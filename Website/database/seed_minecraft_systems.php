@@ -1081,8 +1081,8 @@ MARKDOWN
         'content' => <<<MARKDOWN
 # Babad Sejarah: Runtuhnya Kekaisaran Sions & Eksodus Akbar
 
-> *"Dahulu kala, satu panji menaungi seluruh cakrawala. Namun ketika kecongkakan membuka gerbang Dimensi Kegelapan Umbra demi meraih keabadian, tanah leluhur runtuh ke dalam jurang kehampaan."*<br>
-> — **Arsip Suci Kerajaan, Kitab Babad Sions, Bab I: Bait Kehancuran**
+> *"Dahulu kala, satu panji menaungi seluruh cakrawala. Namun ketika kecongkakan membuka celah ke dimensi kehampaan demi ambisi membebaskan diri dari ketergantungan kosmik, tanah leluhur runtuh ke dalam badai kehancuran. Dari kepulan abu Sions, bangsa fana membangun peradaban baru di bawah tatapan dewan abadi para penjaga cakrawala."*<br>
+> — **Arsip Kosmik Aetherion, Kitab Babad Sions, Fragmen I: Canto Kehampaan**
 
 ---
 
@@ -1101,31 +1101,31 @@ Sepanjang sejarah berdirinya, Kekaisaran Sions memegang teguh satu hukum suci ya
 
 ---
 
-### Tragedi Kaisar Valerius & Bencana Celah Umbra (The Dark Rift Cataclysm)
-Namun, kedamaian abadi tersebut dirusak oleh ketamakan kaisar terakhir: **Valerius**. Terobsesi memperluas kedaulatan hingga ke batas abadi dan menolak kematian fana, sang kaisar secara rahasia memerintahkan para ilmuwan istana untuk menembus batas realitas dan membuka celah ke **Dimensi Kegelapan Umbra**.
+### Tragedi Kaisar Terakhir & Bencana Celah Umbra (The Dark Rift Cataclysm)
+Namun, kedamaian abadi tersebut runtuh oleh ambisi sang Kaisar terakhir — bukan ketamakan, melainkan **The Promethean Hubris**. Para astronom dan arcanist Sions mendeteksi bahwa peradaban mereka diamati secara intensif oleh entitas-entitas dari dimensi atas (*Aetherion*). Dihantui ketakutan bahwa umat manusia selamanya hanya akan menjadi bidak kosmik, sang Kaisar memprakarsai proyek rahasia **Operasi Tabula Obscura**: memanfaatkan gelombang energi kehampaan dari Umbra — **The Void Resonance** — sebagai bahan bakar mandiri untuk membebaskan manusia dari ketergantungan kosmik.
 
-Karena bangsa Sions sama sekali tidak pernah beradaptasi dengan energi Umbra, celah tersebut bergolak liar tak terkendali menjadi badai kosmik hitam (*The Dark Rift Cataclysm*). Langit terbelah, ibukota agung kekaisaran hancur berkeping-keping, dan tahta tunggal Sions runtuh seketika dalam satu malam kelam. Sang kaisar sendiri tertelan kutukan kehampaan dan menjadi entitas bayangan abadi di reruntuhan istana.
+Namun energi Umbra yang liar tidak dapat diikat oleh bejana buatan manusia. Pada malam ritual akbar aktivasi bejana fusi, segel pembatas dimensi hancur dan **The Dark Rift** terbuka lebar. Badai radiasi kehampaan menyapu ibukota dalam hitungan menit; istana emas amblas dan tenggelam ke dalam jurang, legiun dan warga ibukota bermutasi menjadi *The Corrupted Legion*, dan Kekaisaran Sions musnah dalam satu malam kelam. Sang Kaisar sendiri tertelan kutukan kehampaan dan menjadi entitas bayangan abadi di reruntuhan istana yang tenggelam. Dalam hitungan hari, air laut menerobos kawah amblas itu dan menelannya — episentrum bencana kini adalah **Laut Interdicta**, perairan dangkal di jantung benua tempat reruntuhan ibukota terbaring di bawah permukaan.
 
 ---
 
 ### Eksodus Akbar ke Tiga Penjuru Mata Angin (The Great Exodus)
 Dari kepulan abu malapetaka itu, para penyintas yang tercerai-berai mengorganisasi diri dan melarikan diri ke tiga penjuru mata angin, melahirkan **Tiga Kerajaan Berdaulat** yang tegak hingga hari ini:
 
-#### 1. Zenithar (Arah Timur / Zenith) — Dinasti Kerajaan & Kavaleri Elit
-Pihak yang berhasil mempertahankan diri di pusat istana adalah **keluarga dinasti kerajaan (Royal Bloodline)** bersama korps pengawal kehormatan kekaisaran. Membawa serta pusaka mahkota, kitab hukum tata krama, dan emas perbendaharaan, mereka bergerak ke **Arah Timur** menuju dataran tinggi berbatu dan puncak pegunungan cakrawala (*Zenith*). Di sana, mereka mendirikan *Solarium Spire Citadel*, memulihkan martabat kekaisaran, dan mengasah pasif **[Royal Discipline]** untuk menjaga kemurnian tata krama istana.
+#### 1. Zenithar (Arah Timur Laut / Zenith) — Dinasti Kerajaan & Kavaleri Elit
+Pihak yang berhasil mempertahankan diri di pusat istana adalah **keluarga dinasti kerajaan (Royal Bloodline)** bersama korps pengawal kehormatan kekaisaran. Membawa serta pusaka mahkota, kitab hukum tata krama, dan emas perbendaharaan, mereka bergerak ke **Arah Timur Laut** menuju punggungan puncak pegunungan bersalju cakrawala (*Zenith*). Di sana, mereka mendirikan *Solarium Spire Citadel*, memulihkan martabat kekaisaran, dan mengasah pasif **[Royal Discipline]** untuk menjaga kemurnian tata krama istana.
 
 #### 2. Sylvamoor (Arah Barat) — Kaum Pekerja, Petani & Pembela Hayati
 Penyintas yang bergerak ke **Arah Barat** adalah golongan rakyat pekerja keras: para buruh konstruksi, pengrajin batu, arsitek lapangan, dan petani lumbung kekaisaran, didampingi oleh prajurit garda rakyat (gabungan prajurit yang menguasai sihir alam dasar dan prajurit non-sihir yang tangguh). Menolak ambisi takhta yang telah menghancurkan tanah air mereka, mereka memasuki rimba kanopi purba dan pesisir samudra kristal, mendirikan *Eldergrove Sanctuary* dan menerima **[Nature's Blessing]** untuk hidup berdampingan selaras dengan alam dan Pohon Dunia.
 
-#### 3. Solterra (Arah Selatan) — Pesulap Tempur & Veteran Garis Depan
-Kelompok yang mengarah ke **Arah Selatan** adalah para **pesulap tempur agung (Magicians/Arcanists)** serta para prajurit veteran garis depan terkuat dan paling tangguh dari bekas angkatan bersenjata Sions. Mereka sengaja menantang wilayah ekstrem: kawah vulkanik membara, tanah cadas, dan gurun pasir terik. Di sana mereka membangun benteng obsidian *Ignis Bastion Fortress*, menyulut pasif **[Battle Momentum]** yang memadukan kedahsyatan sihir elemen api dengan kekuatan fisik brutal tanpa ampun.
+#### 3. Solterra (Arah Timur, Pesisir Badlands) — Veteran Legiun & Pesulap Tempur
+Kelompok yang mengarah ke **Arah Timur** adalah para prajurit veteran garis depan terkuat bekas legiun Sions bersama para **pesulap tempur agung (Magicians/Arcanists)**. Mereka sengaja menantang wilayah ekstrem di pesisir timur Laut Interdicta: badlands dan mesa membara, ngarai cadas, dan kaldera lahar tepi laut. Di sana mereka membangun benteng obsidian *Ignis Bastion Fortress*, menyulut pasif **[Battle Momentum]** yang memadukan kedahsyatan sihir elemen api dengan kekuatan fisik brutal tanpa ampun.
 
 ---
 
 ### Misteri Reruntuhan Terra Interdicta & Raid Boss Kaisar Valerius
-Tepat di titik tengah alam liar (*Wilderness*) di koordinat `X: 0, Z: 0`, terbentang zona terlarang: **Terra Interdicta** (Reruntuhan Episentrum Sions). Wilayah ini dikelilingi kabut anomali kegelapan dan menolak klaim wilayah biasa.
+Di jantung benua, di bawah perairan **Laut Interdicta** (episentrum purba di sekitar koordinat `X: 0, Z: 0`, kini tenggelam), terbentang zona terlarang: **Terra Interdicta** (Reruntuhan Episentrum Sions). Reruntuhan ibukota terbaring di dasar laut dangkal itu, diselimuti kabut anomali kegelapan, dan menolak klaim wilayah biasa.
 
-Di kedalaman reruntuhan ini, bersemayam **Raid Boss Lv. 100: Valerius — Sang Kaisar Terakhir**. Menumbangkan Valerius menjamin drop **Kunci Void Kaisar (SionsBossKey)** untuk membuka peti shulker tahta purba, serta berpeluang menjatuhkan pedang pusaka dewa **ValeriusVoidblade** dan **Mahkota Dinasti Sions (CrownOfSions)**.
+Di kedalaman reruntuhan ini, bersemayam **Raid Boss Lv. 100: Valerius — Sang Kaisar Terakhir**, wujud bayangan terkutuk dari kaisar terakhir Sions. Menumbangkan Valerius menjamin drop **Kunci Void Kaisar (SionsBossKey)** untuk membuka peti shulker tahta purba, serta berpeluang menjatuhkan pedang pusaka dewa **ValeriusVoidblade** dan **Mahkota Dinasti Sions (CrownOfSions)**.
 
 ---
 
@@ -1153,9 +1153,10 @@ MARKDOWN
         <img src="/assets/themes/apexsions/img/realm-showcase.jpg" alt="Bentang Alam Tiga Kerajaan Apexsions">
     </div>
     <table class="fandom-infobox-table">
-        <tr><td class="fandom-infobox-label">Kerajaan 1</td><td class="fandom-infobox-value"><strong style="color: #fde047;">Zenithar</strong> (Arah Timur • Dinasti Kerajaan Sions)</td></tr>
-        <tr><td class="fandom-infobox-label">Kerajaan 2</td><td class="fandom-infobox-value"><strong style="color: #f87171;">Solterra</strong> (Arah Selatan • Magician &amp; Veteran Perang)</td></tr>
+        <tr><td class="fandom-infobox-label">Kerajaan 1</td><td class="fandom-infobox-value"><strong style="color: #fde047;">Zenithar</strong> (Arah Timur Laut • Dinasti Kerajaan Sions)</td></tr>
+        <tr><td class="fandom-infobox-label">Kerajaan 2</td><td class="fandom-infobox-value"><strong style="color: #f87171;">Solterra</strong> (Arah Timur • Meritokrasi Militer &amp; Industri)</td></tr>
         <tr><td class="fandom-infobox-label">Kerajaan 3</td><td class="fandom-infobox-value"><strong style="color: #4ade80;">Sylvamoor</strong> (Arah Barat • Pekerja &amp; Pejuang Rimba)</td></tr>
+        <tr><td class="fandom-infobox-label">Perairan Tengah</td><td class="fandom-infobox-value"><strong>Laut Interdicta</strong> (Terra Interdicta — reruntuhan Sions yang tenggelam)</td></tr>
         <tr><td class="fandom-infobox-label">Perintah Pilih</td><td class="fandom-infobox-value"><code>/k</code> atau <code>/kingdom choose</code></td></tr>
         <tr><td class="fandom-infobox-label">Pajak Wilayah</td><td class="fandom-infobox-value">Zenithar: 18% • Solterra: 20% • Sylvamoor: 15%</td></tr>
         <tr><td class="fandom-infobox-label">Biaya Perdagangan</td><td class="fandom-infobox-value">Internal: Bebas Pajak • Lintas Kerajaan: Dikenakan Tarif Transportasi</td></tr>
@@ -1166,12 +1167,12 @@ Di Apexsions, tanah air terbagi menjadi tiga kerajaan otonom yang lahir dari Eks
 
 ---
 
-### 1. Zenithar (Celestial & Solar Realm — Teritori Timur)
+### 1. Zenithar (Celestial & Solar Realm — Teritori Timur Laut)
 *Penerus garis keturunan dinasti kekaisaran yang mempertahankan relik suci, pusat perbankan, dan menara peradaban di puncak langit cakrawala.*
 
-- **Asal-Usul Eksodus:** Dinasti & keluarga kerajaan Sions serta kavaleri pengawal kehormatan istana yang melarikan diri ke arah Timur.
+- **Asal-Usul Eksodus:** Dinasti & keluarga kerajaan Sions serta kavaleri pengawal kehormatan istana yang melarikan diri ke arah Timur Laut.
 - **Ibukota:** Solarium Spire Citadel
-- **Koordinat Ibukota:** `world (-3028, 64, -5597)`
+- **Koordinat Ibukota:** `world (3555, 64, -3765)`
 - **Bioma Khas:** Sky Plains, High Peaks, Jagged Peaks
 - **Gelar Raja Tertinggi:** *Monarch of the Sun* (Gelar Tertinggi Pemain: *✦ EMPEROR OF ZENITHAR ✦*)
 - **Pajak Kas Wilayah:** 18% (Kas Pertahanan Solarium Spire & Pemeliharaan Nexus)
@@ -1187,12 +1188,12 @@ Di Apexsions, tanah air terbagi menjadi tiga kerajaan otonom yang lahir dari Eks
 
 ---
 
-### 2. Solterra (Crimson Earth & Fire Empire — Teritori Selatan)
-*Kekaisaran perang perkasa bermahkotakan kawah lahar membara dan bukit pasir cadas.*
+### 2. Solterra (Crimson Earth & Fire Empire — Teritori Timur, Pesisir Laut Interdicta)
+*Kekaisaran perang perkasa bermahkotakan kaldera lahar tepi laut, mesa membara, dan ngarai cadas di pesisir timur Laut Interdicta.*
 
-- **Asal-Usul Eksodus:** Para pesulap tempur agung (arcanists) serta prajurit veteran garis depan terkuat bekas legiun Sions yang bermigrasi ke arah Selatan.
+- **Asal-Usul Eksodus:** Para pesulap tempur agung (arcanists) serta prajurit veteran garis depan terkuat bekas legiun Sions yang bermigrasi ke arah Timur, ke pesisir badlands di tepi Laut Interdicta.
 - **Ibukota:** Ignis Bastion Fortress
-- **Koordinat Ibukota:** `world (-5843, 65, 889)`
+- **Koordinat Ibukota:** `world (1260, 64, -1590)`
 - **Bioma Khas:** Desert, Badlands / Mesa, Savanna Plateau
 - **Gelar Raja Tertinggi:** *Warlord of the Dunes* (Gelar Tertinggi Pemain: *✦ LORD OF SOLTERRA ✦*)
 - **Pajak Kas Wilayah:** 20%
@@ -1214,7 +1215,7 @@ Di Apexsions, tanah air terbagi menjadi tiga kerajaan otonom yang lahir dari Eks
 
 - **Asal-Usul Eksodus:** Kaum buruh pekerja, pembangun, petani lumbung, serta prajurit garda rakyat (sihir alam dan non-sihir) yang mengungsi ke arah Barat.
 - **Ibukota:** Eldergrove Sanctuary
-- **Koordinat Ibukota:** `world (-9666, 64, -4812)`
+- **Koordinat Ibukota:** `world (-4035, 64, 2610)`
 - **Bioma Khas:** Old Growth Taiga, Jungle, Warm Ocean
 - **Gelar Raja Tertinggi:** *Guardian of the World Tree* (Gelar Tertinggi Pemain: *✦ AVATAR OF SYLVAMOOR ✦*)
 - **Pajak Kas Wilayah:** 15% (Sistem gotong-royong swadaya masyarakat)

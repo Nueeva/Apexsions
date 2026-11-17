@@ -39,13 +39,13 @@ Semesta Apexsions berdiri di atas **tiga lapisan eksistensi vertikal** yang teri
                   │         ✦ BENUA APEXSIONS ✦            │
                   │        (Dynamic Equilibrium)           │
                   │                                        │
-                  │   ☀️ ZENITHAR  (Monarki / Trade)      │
-                  │   🌋 SOLTERRA  (Meritokrasi / Industri)│
-                  │   🌿 SYLVAMOOR (Konfederasi / Agraris) │
+                  │   ☀️ ZENITHAR  (Timur Laut / Monarki / Trade)      │
+                  │   🌋 SOLTERRA  (Timur / Meritokrasi / Industri)│
+                  │   🌿 SYLVAMOOR (Barat / Konfederasi / Agraris) │
                   └────────────────────┬───────────────────┘
                                        │
                             Zona Episentrum Luka
-                            Terra Interdicta
+                            Terra Interdicta (Laut Interdicta)
                                        │
                                        ▼
                         ┌──────────────────────────────┐
@@ -93,6 +93,8 @@ Namun, kecongkakan fana mengabaikan hukum kesetimbangan dimensi. Energi Umbra ya
 * Pasukan legiun dan warga ibukota bermutasi menjadi monstrositas tanpa akal budi (*The Corrupted Legion*).
 * Dalam satu malam kelam, Kekaisaran Sions musnah dari muka bumi. Puing-puing episentrum bencana tersebut kini terkutuk menjadi **Terra Interdicta**.
 
+Air laut menerobos masuk ke kawah amblas episentrum dalam hitungan hari, menelan reruntuhan metropolitan Sions untuk selamanya. Kawah kehampaan itu kini menjadi **Laut Interdicta**: perairan dangkal berwarna pirus di jantung benua, tempat puncak-puncak menara istana yang patah menyembul sebagai kepulauan kecil. Tidak ada pelayaran yang diizinkan melintasinya; arus di atas reruntuhan ibukota berputar melawan arah angin, dan kabut tipis berbau belerang tidak pernah benar-benar hilang.
+
 ---
 
 ## 🧭 Bab III: Eksodus Akbar & Terbelahnya Tiga Cara Pandang Fana (The Great Exodus)
@@ -101,29 +103,29 @@ Penyintas dari wilayah perbatasan yang selamat dari malapetaka menyadari tanah l
 
 ```text
                                   [ZENITHAR]
-                             (Arah Timur / Zenith)
+                             (Arah Timur Laut / Zenith)
                           Monarki Konstitusional & Niaga
                            Solarium Spire Citadel
                                     / \
                                    /   \
                                   /     \
                                  /       \
-                                /  TERRA  \
+                                /  LAUT   \
                                / INTERDICTA\
-                              /  (Luka Purba\
-                             /     Sions)    \
+                              / (Sions yang\
+                             /   Tenggelam)   \
                             /                 \
                            /                   \
                [SYLVAMOOR] --------------------- [SOLTERRA]
-           (Arah Barat / Azure)             (Arah Selatan / Crimson)
+           (Arah Barat / Azure)             (Timur / Crimson Shore)
          Konfederasi Dewan Hayati           Meritokrasi Militer & Logam
           Eldergrove Sanctuary              Ignis Bastion Fortress
 ```
 
-1. **Zenithar (Arah Timur) — *Doktrin Disiplin Hukum*:**  
-   Memandang keruntuhan Sions terjadi akibat hilangnya tata krama, etika aristokrat, dan kelemahan disiplin hukum. Mereka mengungsi ke dataran tinggi cakrawala timur (*Zenith*), mendirikan **Solarium Spire Citadel** untuk memulihkan martabat istana, perbankan, dan supremasi hukum.
-2. **Solterra (Arah Selatan) — *Doktrin Kekuatan Tanpa Kompromi*:**  
-   Memandang Sions runtuh bukan karena ambisinya salah, melainkan karena mereka terlalu lemah secara fisik dan lamban mengambil keputusan. Mereka berhijrah ke ngarai cadas badlands dan kaldera lahar selatan, mendirikan **Ignis Bastion Fortress** dengan memadukan industri berat, keberanian baja, dan kekuatan militer tanpa ampun.
+1. **Zenithar (Arah Timur Laut) — *Doktrin Disiplin Hukum*:**  
+   Memandang keruntuhan Sions terjadi akibat hilangnya tata krama, etika aristokrat, dan kelemahan disiplin hukum. Mereka mengungsi ke dataran tinggi dan punggungan puncak salju cakrawala timur laut (*Zenith*), mendirikan **Solarium Spire Citadel** untuk memulihkan martabat istana, perbankan, dan supremasi hukum.
+2. **Solterra (Arah Timur, Pesisir Badlands) — *Doktrin Kekuatan Tanpa Kompromi*:**  
+   Memandang Sions runtuh bukan karena ambisinya salah, melainkan karena mereka terlalu lemah secara fisik dan lamban mengambil keputusan. Mereka berhijrah ke pesisir timur Laut Interdicta — ngarai cadas badlands, mesa membara, dan kaldera lahar tepi laut — mendirikan **Ignis Bastion Fortress** dengan memadukan industri berat, keberanian baja, dan kekuatan militer tanpa ampun.
 3. **Sylvamoor (Arah Barat) — *Doktrin Keselarasan Alam*:**  
    Memandang ambisi teknologi dan militerisme Sions sebagai dosa besar melawan kodrat alam. Mereka mengungsi ke belantara kanopi purba dan pesisir samudra kristal barat, mendirikan **Eldergrove Sanctuary** untuk hidup gotong-royong di bawah naungan sakral Pohon Dunia (*The World Tree*).
 
@@ -135,7 +137,7 @@ Ketiga kerajaan berdaulat memiliki struktur politik yang berbeda dan saling memb
 
 ---
 
-### 1. ☀️ Zenithar — Celestial & Solar Realm (Teritori Timur)
+### 1. ☀️ Zenithar — Celestial & Solar Realm (Teritori Timur Laut)
 
 *Penerus tradisi kehormatan istana yang menjaga kemurnian hukum, tata krama diplomasi, dan perdagangan barang mewah di puncak cakrawala.*
 
@@ -144,7 +146,7 @@ Ketiga kerajaan berdaulat memiliki struktur politik yang berbeda dan saling memb
 ║ KARTOGRAFI & PROFIL RESMI ZENITHAR                                        ║
 ╠════════════════════════════════════════════════════════════════════════════╣
 ║ • Ibukota Kerajaan   : Solarium Spire Citadel                             ║
-║ • Koordinat Pusat    : world (-3028, 64, -5597)                           ║
+║ • Koordinat Pusat    : world (3555, 64, -3765)                           ║
 ║ • Bioma Ekosistem    : Sky Plains, High Peaks, Jagged Peaks, Stony Peaks  ║
 ║ • Elevasi Rata-rata  : Ketinggian Puncak Gunung (Y: 85 - 190)             ║
 ║ • Bentuk Pemerintahan: Constitutional Monarchy (Monarki Konstitusional)   ║
@@ -166,7 +168,7 @@ Ketiga kerajaan berdaulat memiliki struktur politik yang berbeda dan saling memb
 
 ---
 
-### 2. 🌋 Solterra — Crimson Earth & Fire Empire (Teritori Selatan)
+### 2. 🌋 Solterra — Crimson Earth & Fire Empire (Teritori Timur, Pesisir Laut Interdicta)
 
 *Kekaisaran tempur perkasa bermahkotakan kawah lahar mendidih, badlands membara, industri peleburan logam, dan benteng batu obsidian.*
 
@@ -175,7 +177,7 @@ Ketiga kerajaan berdaulat memiliki struktur politik yang berbeda dan saling memb
 ║ KARTOGRAFI & PROFIL RESMI SOLTERRA                                        ║
 ╠════════════════════════════════════════════════════════════════════════════╣
 ║ • Ibukota Kerajaan   : Ignis Bastion Fortress                             ║
-║ • Koordinat Pusat    : world (-5843, 65, 889)                             ║
+║ • Koordinat Pusat    : world (1260, 64, -1590)                             ║
 ║ • Bioma Ekosistem    : Badlands / Mesa, Desert, Savanna Plateau, Caldera  ║
 ║ • Elevasi Rata-rata  : Ngarai Cadas & Lembah Lahar (Y: 55 - 80)           ║
 ║ • Bentuk Pemerintahan: Military Meritocracy (Meritokrasi Militer)         ║
@@ -205,7 +207,7 @@ Ketiga kerajaan berdaulat memiliki struktur politik yang berbeda dan saling memb
 ║ KARTOGRAFI & PROFIL RESMI SYLVAMOOR                                       ║
 ╠════════════════════════════════════════════════════════════════════════════╣
 ║ • Ibukota Kerajaan   : Eldergrove Sanctuary                               ║
-║ • Koordinat Pusat    : world (-9666, 64, -4812)                           ║
+║ • Koordinat Pusat    : world (-4035, 64, 2610)                           ║
 ║ • Bioma Ekosistem    : Old Growth Taiga, Dense Jungle, Warm Ocean, Coast  ║
 ║ • Elevasi Rata-rata  : Lembah Hijau & Pesisir Pantai (Y: 62 - 75)         ║
 ║ • Bentuk Pemerintahan: Council Confederation (Konfederasi Dewan Hayati)   ║
@@ -407,9 +409,9 @@ Dinamika hubungan politik antar-kerajaan fana digerakkan oleh kebutuhan nyata:
 
 ## 🔐 Bab X: Terra Interdicta, Sistem Misteri Sions & Fragmen Arsip Kuno
 
-Di jantung alam liar (*Wilderness*) yang memisahkan ketiga kerajaan, terbentang pusaran anomali paling berbahaya: **Terra Interdicta (Sanctum of Sions)**.
+Di jantung benua, memisahkan ketiga kerajaan, terbentang perairan paling berbahaya di dunia: **Terra Interdicta**, kini dikenal sebagai **Laut Interdicta (The Sunken Sanctum of Sions)** — kawah Dark Rift yang amblas dan ditelan laut. Di bawah permukaan pirusnya terbaring reruntuhan ibukota Kekaisaran Sions: istana emas, menara arcanist, dan bejana fusi Operasi Tabula Obscura.
 
-Wilayah ini bukan sekadar tanah berbahaya, melainkan **Luka Realitas Dunia (*The Wound of the World*)** di mana hukum ruang dan waktu terdistorsi. Untuk menghidupkan rasa ingin tahu komunitas, tersebar **Fragmen Arsip Kuno (*The Sions Mystery System*)** yang terkuak secara bertahap:
+Wilayah ini bukan sekadar perairan berbahaya, melainkan **Luka Realitas Dunia (*The Wound of the World*)** di mana hukum ruang dan waktu terdistorsi. Untuk menghidupkan rasa ingin tahu komunitas, tersebar **Fragmen Arsip Kuno (*The Sions Mystery System*)** yang terkuak secara bertahap:
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
