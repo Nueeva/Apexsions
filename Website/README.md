@@ -60,8 +60,8 @@ Website/
 - **Operations & Administration Hub**: Full suite covering Player Dossiers (`/admin/players`), Claims (`/admin/claims`), Bounties (`/admin/bounties`), Reports & Moderation (`/admin/reports`, `/admin/moderation`), Server Telemetry (`/admin/server`), Dynamic Market Config (`/admin/market`), Incidents (`/admin/incidents`), and Notifications & Automation (`/admin/notifications`, `/admin/automation`).
 
 ### 3. Apexsions Brand Theme (`themes/apexsions`)
-- Modern dark aesthetic tailored for the Apexsions ecosystem with glassmorphism cards and noble gold accents.
-- Live server status badge and one-click IP copy widget (`apexsions.com:32348`).
+- The public theme uses a full-width world panorama, three kingdom illustrations, and a compact header and footer. The homepage gives Java and Bedrock players separate connection instructions.
+- The homepage displays server status and lets players copy `apexsions.com:32348` in one click. Theme assets are maintained in `themes/apexsions/assets/` and published together with the Blade templates.
 - **Webstore Storefront & Multi-Axis Filtering Engine**:
   - **Dual-Axis Dynamic Filter**: Saring 15 varian paket kasta berdasarkan Kategori Kasta (`Semua Kasta`, `Ascendant`, `Archon`, `Sovereign`, `Emperor`, `✦ SIONS ✦`) dan Durasi (`Semua Durasi`, `Permanen`, `Trial 120 Hari`, `Trial 30 Hari`) secara bersamaan tanpa reload halaman, lengkap dengan efek kilau (*glow*) khas peradaban pada tombol aktif.
   - **Subkategori Spesifik**: Filter instan untuk `Pundi Koin & Booster` (`Diamond 💎`, `Booster Server ⚡`) dan `Battlepass` (`Sio Pass 🏆`, `Exsio Pass 👑`).

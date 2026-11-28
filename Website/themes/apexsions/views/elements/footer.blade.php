@@ -1,128 +1,39 @@
-<footer class="apx-footer" aria-label="Footer Website">
-    <div class="container">
-        <!-- Top Slogan Divider: Sovereign Architectural Border -->
-        <div class="apx-footer-top-slogan text-center mb-5">
-            <div class="d-flex align-items-center justify-content-center gap-3">
-                <span class="apx-slogan-line"></span>
-                <span class="apx-slogan-text font-monospace" style="font-size: 0.72rem; letter-spacing: 0.2em; color: #64748b;">
-                    APEXSIONS &bull; THE PEAK CIVILIZATIONS
-                </span>
-                <span class="apx-slogan-line"></span>
-            </div>
+<footer class="apx-front-footer">
+    <div class="apx-front-wrap">
+        <div class="apx-front-footer-top">
+            <a class="apx-navbar-brand" href="{{ route('home') }}">
+                <img class="apx-front-crest" src="{{ theme_asset('img/logo.png') }}" width="34" height="34" alt="" loading="lazy">
+                <span class="apx-brand-title">Apexsions</span>
+            </a>
+
+            <ul class="apx-front-footer-links">
+                <li><a href="{{ route('home') }}#getting-started" data-i18n="home_join_title">Cara bergabung</a></li>
+                <li><a href="{{ route('home') }}#civilizations" data-i18n="home_world_title">Tiga kerajaan</a></li>
+                <li><a href="{{ route('home') }}#ranks" data-i18n="home_rank_title">Hierarki kasta</a></li>
+                @if(plugins()->isEnabled('shop'))
+                    <li><a href="{{ route('shop.home') }}" data-i18n="nav_shop">Toko</a></li>
+                @endif
+                @if(plugins()->isEnabled('wiki'))
+                    <li><a href="{{ route('wiki.index') }}" data-i18n="nav_wiki">Wiki</a></li>
+                @endif
+                <li><a href="{{ route('rules') }}" data-i18n="nav_rules">Peraturan</a></li>
+                <li><a href="{{ route('vote') }}" data-i18n="nav_vote">Vote</a></li>
+            </ul>
+
+            <ul class="apx-front-social">
+                <li><a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="bi bi-discord" aria-hidden="true"></i></a></li>
+                <li><a href="https://youtube.com/@apexsions" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+                <li><a href="https://instagram.com/apexsions" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+                <li><a href="https://x.com/apexsions" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></li>
+            </ul>
         </div>
 
-        <div class="row g-4 gy-5 mb-5 align-items-start">
-            <!-- Brand & Sovereign Manifesto Column -->
-            <div class="col-lg-4 col-md-6 apx-footer-brand-col">
-                <a class="apx-navbar-brand mb-3 d-inline-flex" href="{{ route('home') }}">
-                    <div class="apx-brand-logo-box me-2">
-                        <img src="{{ theme_asset('img/logo.png') }}&v={{ @filemtime(public_path('assets/themes/apexsions/img/logo.png')) ?: '3' }}" alt="Apexsions Crest" class="apx-brand-logo-img" width="42" height="42" loading="lazy">
-                    </div>
-                    <div class="d-flex flex-column">
-                        <span class="apx-brand-title">APEXSIONS</span>
-                        <span class="apx-brand-tagline">THE PEAK CIVILIZATIONS</span>
-                    </div>
-                </a>
-                <p class="apx-footer-desc text-muted small pe-lg-4 mb-4" style="line-height: 1.8;" data-i18n="footer_desc">
-                    Apexsions adalah peradaban berdaulat yang dibentuk oleh komunitas. Tatanan kerajaan otonom, sistem pasar atomik, dan progres kasta sosial yang kompetitif di atas Minecraft 26.2.
-                </p>
-                <div class="apx-footer-verbs small text-uppercase" style="letter-spacing: 0.16em; color: #64748b; font-weight: 600; font-size: 0.72rem;" data-i18n="footer_subline">
-                    MINECRAFT 26.2 &bull; REALM BERDAULAT
-                </div>
-            </div>
-
-            <!-- Column 1: Peradaban -->
-            <div class="col-lg-2 col-md-3 col-6 apx-footer-nav-col">
-                <div class="apx-footer-heading" data-i18n="footer_col_civ">PERADABAN</div>
-                <ul class="apx-footer-list">
-                    <li><a href="{{ route('home') }}"><i class="bi bi-house me-2"></i> <span data-i18n="nav_home">Beranda</span></a></li>
-                    @if(plugins()->isEnabled('shop'))
-                        <li><a href="{{ route('shop.home') }}"><i class="bi bi-cart3 me-2"></i> <span data-i18n="nav_shop">Webstore</span></a></li>
-                    @endif
-                    <li><a href="{{ route('home') }}#civilizations"><i class="bi bi-shield-shaded me-2"></i> <span data-i18n="footer_three_kingdoms">Tiga Kerajaan</span></a></li>
-                    <li><a href="{{ route('home') }}#ranks"><i class="bi bi-crown me-2"></i> <span data-i18n="footer_caste_hierarchy">Hierarki Kasta</span></a></li>
-                    @if(plugins()->isEnabled('wiki'))
-                        <li><a href="{{ route('wiki.index') }}"><i class="bi bi-journal-text me-2"></i> <span data-i18n="footer_wiki_archive">Arsip Wiki</span></a></li>
-                    @endif
-                    <li><a href="{{ route('vote') }}"><i class="bi bi-trophy me-2"></i> <span data-i18n="footer_vote_support">Dukung Vote</span></a></li>
-                </ul>
-            </div>
-
-            <!-- Column 2: Panduan & Kebijakan -->
-            <div class="col-lg-3 col-md-3 col-6 apx-footer-nav-col">
-                <div class="apx-footer-heading" data-i18n="footer_col_guides">PANDUAN &amp; ATURAN</div>
-                <ul class="apx-footer-list">
-                    <li><a href="{{ route('home') }}#getting-started"><i class="bi bi-compass me-2"></i> <span data-i18n="footer_how_to_join">Cara Bergabung</span></a></li>
-                    @if(plugins()->isEnabled('wiki'))
-                        <li><a href="{{ route('wiki.index') }}"><i class="bi bi-book me-2"></i> <span data-i18n="footer_encyclopedia">Ensiklopedia Pemain</span></a></li>
-                    @endif
-                    <li><a href="{{ route('rules') }}"><i class="bi bi-shield-check me-2"></i> <span data-i18n="footer_official_rules">Peraturan Resmi</span></a></li>
-                    <li><a href="{{ route('terms') }}"><i class="bi bi-file-earmark-lock me-2"></i> <span data-i18n="footer_terms_trans">Ketentuan Transaksi</span></a></li>
-                    <li><a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer"><i class="bi bi-headset me-2"></i> <span data-i18n="footer_help_center">Pusat Bantuan</span></a></li>
-                </ul>
-            </div>
-
-            <!-- Column 3: Komunitas & Diplomasi -->
-            <div class="col-lg-3 col-md-6 col-12 apx-footer-nav-col">
-                <div class="apx-footer-heading" data-i18n="footer_col_community">DIPLOMASI KOMUNITAS</div>
-                <ul class="apx-footer-list mb-4">
-                    <li><a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer"><i class="bi bi-discord me-2 text-primary"></i> Discord Komunitas</a></li>
-                    <li><a href="https://youtube.com/@apexsions" target="_blank" rel="noopener noreferrer"><i class="bi bi-youtube me-2 text-danger"></i> YouTube Peradaban</a></li>
-                    <li><a href="https://instagram.com/apexsions" target="_blank" rel="noopener noreferrer"><i class="bi bi-instagram me-2 text-warning"></i> Instagram Resmi</a></li>
-                    <li><a href="https://x.com/apexsions" target="_blank" rel="noopener noreferrer"><i class="bi bi-twitter-x me-2"></i> X (Twitter)</a></li>
-                </ul>
-
-                <!-- Unified Sovereign Server Quick Copy Card -->
-                <div class="apx-footer-quick-copy apx-copyable" data-apx-copy="apexsions.com:32348" role="button" tabindex="0" title="Klik untuk menyalin alamat server" aria-label="Salin Alamat Server apexsions.com:32348">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-2 min-w-0">
-                            <span class="apx-pulse-dot apx-beacon-live flex-shrink-0" style="width: 6px; height: 6px;" aria-hidden="true"></span>
-                            <span class="small font-monospace apx-footer-ip-text text-light fw-semibold text-truncate">apexsions.com:32348</span>
-                        </div>
-                        <span class="badge-copy text-gold small ms-2 flex-shrink-0">
-                            <i class="bi bi-clipboard"></i>
-                        </span>
-                    </div>
-                    <div class="apx-footer-copy-meta text-muted" style="font-size: 0.72rem; margin-top: 3px;">
-                        Java &amp; Bedrock &bull; Port: <span class="font-monospace text-gold">32348</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Copyright & Center Emblem Bar -->
-        <div class="apx-footer-bottom pt-4 border-top border-secondary border-opacity-15">
-            <div class="row align-items-center gy-3">
-                <!-- Left Copyright -->
-                <div class="col-lg-4 text-center text-lg-start">
-                    <div class="apx-footer-copyright-text small mb-1">&copy; {{ date('Y') }} <span data-i18n="footer_copyright">Apexsions. Seluruh hak cipta dilindungi.</span></div>
-                    <div class="text-muted" style="font-size: 0.78rem;" data-i18n="footer_sub_copyright">Dibangun bersama komunitas, untuk peradaban yang berdaulat.</div>
-                </div>
-
-                <!-- Center Emblem -->
-                <div class="col-lg-4 text-center">
-                    <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
-                        <i class="bi bi-shield-shaded text-dim fs-6"></i>
-                    </div>
-                    <div class="apx-emblem-title" style="font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.28em; color: var(--apx-text-dim);">
-                        THE PEAK CIVILIZATIONS
-                    </div>
-                </div>
-
-                <!-- Right Legal -->
-                <div class="col-lg-4 text-center text-lg-end">
-                    <div class="small mb-1">
-                        <a href="{{ route('terms') }}" class="text-muted text-decoration-none me-2" data-i18n="footer_terms">Syarat &amp; Ketentuan</a>
-                        <span class="text-muted">&bull;</span>
-                        <a href="{{ route('privacy') }}" class="text-muted text-decoration-none mx-2" data-i18n="footer_privacy">Kebijakan Privasi</a>
-                        <span class="text-muted">&bull;</span>
-                        <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-none ms-2" data-i18n="footer_contact">Kontak</a>
-                    </div>
-                    <div class="text-muted fst-italic" style="font-size: 0.78rem; font-family: Georgia, serif;">
-                        Same Blocks, Bigger Stories.
-                    </div>
-                </div>
-            </div>
+        <div class="apx-front-footer-bottom">
+            <small>&copy; {{ date('Y') }} Apexsions</small>
+            <ul class="apx-front-footer-links">
+                <li><a href="{{ route('terms') }}" data-i18n="footer_terms">Syarat &amp; ketentuan</a></li>
+                <li><a href="{{ route('privacy') }}" data-i18n="footer_privacy">Kebijakan privasi</a></li>
+            </ul>
         </div>
     </div>
 </footer>

@@ -5,14 +5,42 @@ const APX_I18N = {
     id: {
         // Navigation
         nav_home: 'Beranda',
+        wiki_index_search: 'Cari di wiki',
+        wiki_index_article_count: 'artikel',
+        wiki_index_empty: 'Belum ada kategori.',
+        home_skip: 'Lewati ke konten utama',
+        home_intro: 'Survival Minecraft di tiga kerajaan.',
+        home_copy_ip: 'Salin IP',
+        home_copy_java: 'Salin Java',
+        home_copy_bedrock: 'Salin Bedrock',
+        home_copy_done: 'Alamat disalin.',
+        home_copy_error: 'Gagal menyalin. Salin alamat secara manual.',
+        home_status_pending: 'Mengecek status',
+        home_status_online: 'Server online',
+        home_status_offline: 'Server offline',
+        home_status_unknown: 'Status belum tersedia',
+        home_status_players: 'pemain',
+        home_world_title: 'Tiga kerajaan',
+        home_world_wiki: 'Panduan kerajaan',
+        home_region_zenithar: 'Pegunungan timur',
+        home_region_solterra: 'Dataran vulkanik',
+        home_region_sylvamoor: 'Hutan barat',
+        home_map: 'Buka peta dunia 3D',
+        home_rank_title: 'Hierarki kasta',
+        home_rank_wiki: 'Panduan kasta',
+        home_rank_shop: 'Rank donatur',
+        home_join_title: 'Cara bergabung',
+        home_join_intro: 'Buka daftar server di Minecraft, lalu tambahkan alamat sesuai edisimu.',
+        home_join_guide: 'Panduan pemula',
+        home_join_link: 'Di lobi, ketik <code>/link</code> untuk menautkan akun.',
         nav_civilizations: 'Peradaban',
         nav_gameplay: 'Gameplay',
         nav_leaderboard: 'Leaderboard',
-        nav_realm: 'Realm',
+        nav_realm: 'Dunia',
         nav_feed: 'Kronik Realm',
         nav_bounties: 'Papan Buronan',
         nav_map: 'Atlas Realm',
-        nav_shop: 'Webstore',
+        nav_shop: 'Toko',
         nav_more: 'Lainnya',
         nav_wiki: 'Wiki',
         nav_wiki_sub: 'Mekanisme sistem, kasta & penempaan',
@@ -818,8 +846,9 @@ const APX_I18N = {
 
         // Shop Webstore Keys
         shop_kicker: 'TRANSAKSI RESMI PERADABAN',
-        shop_index_title: 'Webstore Resmi Apexsions',
-        shop_index_sub: 'Selamat datang di pusat logistik peradaban tertinggi. Dukung kelangsungan server sembari memperkuat supremasi karaktermu dengan kasta donatur, seasonal battlepass, booster, dan pundi koin.',
+        shop_index_title: 'Toko Apexsions',
+        shop_index_sub: 'Rank donatur, Battle Pass, koin, dan booster.',
+        shop_order_whatsapp: 'Pesan via WhatsApp',
         shop_nav_home: 'Beranda Toko',
         shop_wa_title: 'Pemesanan Langsung & Terverifikasi via WhatsApp Founder',
         shop_wa_badge: 'AKTIVASI CEPAT',
@@ -829,7 +858,7 @@ const APX_I18N = {
         shop_hub_desc: 'Pilih kategori di bawah atau jelajahi paket unggulan. Setiap kontribusi langsung dialokasikan untuk pemeliharaan server berkecepatan tinggi dan otomatis aktif ke akun Minecraft kamu.',
         shop_btn_explore: 'Mulai Jelajahi Katalog',
         shop_btn_guide: 'Bimbingan Transaksi',
-        shop_featured_title: 'Paket Paling Populer & Direkomendasikan',
+        shop_featured_title: 'Paket unggulan',
         shop_featured_sub: 'Pilihan terfavorit para kaisar dan penguasa peradaban Apexsions.',
         shop_badge_3days: '3 HARI AKTIF',
         shop_badge_perm: 'PERMANEN',
@@ -869,14 +898,42 @@ const APX_I18N = {
     en: {
         // Navigation
         nav_home: 'Home',
+        wiki_index_search: 'Search the wiki',
+        wiki_index_article_count: 'articles',
+        wiki_index_empty: 'No categories yet.',
+        home_skip: 'Skip to main content',
+        home_intro: 'Minecraft survival across three kingdoms.',
+        home_copy_ip: 'Copy IP',
+        home_copy_java: 'Copy Java',
+        home_copy_bedrock: 'Copy Bedrock',
+        home_copy_done: 'Address copied.',
+        home_copy_error: 'Could not copy. Select and copy the address manually.',
+        home_status_pending: 'Checking status',
+        home_status_online: 'Server online',
+        home_status_offline: 'Server offline',
+        home_status_unknown: 'Status unavailable',
+        home_status_players: 'players',
+        home_world_title: 'Three kingdoms',
+        home_world_wiki: 'Kingdom guide',
+        home_region_zenithar: 'Eastern mountains',
+        home_region_solterra: 'Volcanic plains',
+        home_region_sylvamoor: 'Western forest',
+        home_map: 'Open 3D world map',
+        home_rank_title: 'Rank hierarchy',
+        home_rank_wiki: 'Rank guide',
+        home_rank_shop: 'Donor ranks',
+        home_join_title: 'How to join',
+        home_join_intro: 'Open your Minecraft server list and add the address for your edition.',
+        home_join_guide: 'Beginner guide',
+        home_join_link: 'In the lobby, run <code>/link</code> to link your account.',
         nav_civilizations: 'Civilizations',
         nav_gameplay: 'Gameplay',
         nav_leaderboard: 'Leaderboard',
-        nav_realm: 'Realm',
+        nav_realm: 'World',
         nav_feed: 'Realm Chronicles',
         nav_bounties: 'Bounty Board',
         nav_map: 'Realm Atlas',
-        nav_shop: 'Webstore',
+        nav_shop: 'Store',
         nav_more: 'More',
         nav_wiki: 'Wiki',
         nav_wiki_sub: 'Game mechanics, castes & forging',
@@ -1685,8 +1742,9 @@ const APX_I18N = {
 
         // Shop Webstore Keys
         shop_kicker: 'OFFICIAL CIVILIZATION STORE',
-        shop_index_title: 'Apexsions Official Webstore',
-        shop_index_sub: 'Welcome to the citadel logistics hub of the highest civilizations. Support server longevity while elevating your realm supremacy with donor ranks, seasonal battlepass, boosters, and coins.',
+        shop_index_title: 'Apexsions Store',
+        shop_index_sub: 'Donor ranks, Battle Pass, coins, and boosters.',
+        shop_order_whatsapp: 'Order on WhatsApp',
         shop_nav_home: 'Store Home',
         shop_wa_title: 'Direct & Verified Order via WhatsApp Founder',
         shop_wa_badge: 'FAST ACTIVATION',
@@ -1696,7 +1754,7 @@ const APX_I18N = {
         shop_hub_desc: 'Select a category below or explore featured packages. Every contribution directly funds high-performance server hosting and activates automatically on your Minecraft account.',
         shop_btn_explore: 'Start Exploring Catalog',
         shop_btn_guide: 'Order Guidance',
-        shop_featured_title: 'Most Popular & Recommended Packages',
+        shop_featured_title: 'Featured packages',
         shop_featured_sub: 'Top favorites among emperors and rulers of Apexsions.',
         shop_badge_3days: '3 DAYS ACTIVE',
         shop_badge_perm: 'PERMANENT',
@@ -1736,86 +1794,6 @@ const APX_I18N = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 0. Cinematic Inter-Page Transition Dismissal (Highest Priority)
-    const initPageTransitions = () => {
-        const overlay = document.getElementById('apxPageTransition');
-        if (!overlay) return;
-
-        const dismissTransition = () => {
-            overlay.classList.remove('is-navigating', 'is-entering');
-            overlay.classList.add('is-loaded');
-        };
-
-        // Immediate first-tick dismissal
-        dismissTransition();
-        requestAnimationFrame(dismissTransition);
-        setTimeout(dismissTransition, 40);
-
-        window.addEventListener('pageshow', dismissTransition);
-        window.addEventListener('load', dismissTransition);
-
-        document.addEventListener('mouseover', (e) => {
-            const link = e.target.closest('a');
-            if (!link || !link.href) return;
-            if (link.origin !== window.location.origin) return;
-            if (link.hasAttribute('data-prefetched')) return;
-
-            link.setAttribute('data-prefetched', 'true');
-            const prefetchLink = document.createElement('link');
-            prefetchLink.rel = 'prefetch';
-            prefetchLink.href = link.href;
-            document.head.appendChild(prefetchLink);
-        }, { passive: true });
-
-        document.addEventListener('click', (e) => {
-            const link = e.target.closest('a');
-            if (!link) return;
-
-            const href = link.getAttribute('href');
-            if (!href) return;
-
-            if (href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) {
-                return;
-            }
-
-            if (link.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
-                return;
-            }
-            if (link.hasAttribute('data-bs-toggle') || link.hasAttribute('data-apx-copy') || link.hasAttribute('download')) {
-                return;
-            }
-
-            try {
-                const targetUrl = new URL(link.href, window.location.origin);
-                if (targetUrl.origin !== window.location.origin) {
-                    return;
-                }
-
-                if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search && targetUrl.hash) {
-                    return;
-                }
-
-                if (targetUrl.href === window.location.href) {
-                    return;
-                }
-
-                e.preventDefault();
-                overlay.classList.remove('is-loaded');
-                overlay.classList.add('is-navigating');
-
-                setTimeout(() => {
-                    window.location.href = targetUrl.href;
-                }, 200);
-
-                setTimeout(() => {
-                    dismissTransition();
-                }, 2000);
-            } catch (err) {}
-        });
-    };
-
-    initPageTransitions();
-
     // 1. Bilingual Internationalization Engine
     const initLanguageSwitcher = () => {
         const langChoices = document.querySelectorAll('.apx-lang-choice');
@@ -1868,9 +1846,11 @@ document.addEventListener('DOMContentLoaded', () => {
             // Translate Wiki Dynamic Content
             if (typeof WIKI_DATA !== 'undefined') {
                 document.querySelectorAll('[data-wiki-cat-name]').forEach(el => {
-                    const catId = el.getAttribute('data-wiki-cat-name');
-                    if (WIKI_DATA.categories[catId]) {
-                        el.textContent = WIKI_DATA.categories[catId][targetLang] || el.textContent;
+                    const name = el.dataset.wikiSourceName ?? el.textContent.trim();
+                    const category = Object.values(WIKI_DATA.categories).find(entry => entry.id === name);
+                    el.dataset.wikiSourceName = name;
+                    if (category) {
+                        el.textContent = category[targetLang];
                     }
                 });
 
@@ -1922,12 +1902,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.cookie = `apx_locale=${targetLang};path=/;max-age=31536000;SameSite=Lax`;
             } catch (e) {}
 
-            // Re-evaluate dynamic telemetry text in new language
-            try {
-                if (typeof fetchServerStatus === 'function') {
-                    fetchServerStatus();
-                }
-            } catch (err) {}
         };
 
         langChoices.forEach(choice => {
@@ -2149,61 +2123,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initPerkExpanders();
 
-    // 1. One-Click Copy for Server Address & Port with Visual Ripple Feedback
-    const copyElements = document.querySelectorAll('[data-apx-copy]');
-    copyElements.forEach(el => {
-        const handleCopy = (e) => {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
+    const setLocalizedText = (element, key) => {
+        const dictionary = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+        element.dataset.i18n = key;
+        element.textContent = dictionary[key];
+    };
+
+    document.querySelectorAll('button[data-apx-copy]').forEach(button => {
+        const feedback = document.getElementById(button.dataset.apxCopyFeedback);
+        button.addEventListener('click', async () => {
+            if (feedback) feedback.textContent = '';
+            let key = 'home_copy_done';
+            try {
+                await navigator.clipboard.writeText(button.dataset.apxCopy);
+            } catch {
+                key = 'home_copy_error';
             }
-
-            // Tactile Gold Ripple Micro-Interaction
-            if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
-                const rect = el.getBoundingClientRect();
-                const ripple = document.createElement('span');
-                ripple.className = 'apx-ripple-effect';
-                const size = Math.max(rect.width, rect.height);
-                ripple.style.width = ripple.style.height = `${size}px`;
-                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-                el.appendChild(ripple);
-                setTimeout(() => ripple.remove(), 600);
-            }
-
-            const textToCopy = el.getAttribute('data-apx-copy') || 'apexsions.com';
-            navigator.clipboard.writeText(textToCopy).then(() => {
-                const isEn = document.documentElement.lang === 'en';
-                const copiedText = isEn ? 'Copied!' : 'Disalin!';
-                const badgeEl = el.querySelector('.badge-copy');
-                const originalHtml = badgeEl ? badgeEl.innerHTML : el.innerHTML;
-
-                if (badgeEl) {
-                    badgeEl.innerHTML = '<i class="bi bi-check-lg text-success"></i>';
-                    setTimeout(() => {
-                        badgeEl.innerHTML = originalHtml;
-                    }, 2000);
-                } else {
-                    const originalBtnContent = el.innerHTML;
-                    el.innerHTML = `<i class="bi bi-check-lg me-1 text-success"></i> ${copiedText}`;
-                    el.classList.add('border-success');
-
-                    setTimeout(() => {
-                        el.innerHTML = originalBtnContent;
-                        el.classList.remove('border-success');
-                    }, 2000);
-                }
-            }).catch(err => {
-                console.warn('Clipboard write failed:', err);
-            });
-        };
-
-        el.addEventListener('click', handleCopy);
-        el.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleCopy(e);
-            }
+            if (feedback) setLocalizedText(feedback, key);
         });
     });
 
@@ -2237,221 +2173,49 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(step);
     };
 
-    // 3. Live Minecraft Server Bridge Integration (Hoisted Function)
-    function fetchServerStatus() {
-        const playersEl = document.getElementById('apxOnlinePlayers');
-        const playerStatusTextEl = document.getElementById('apxPlayerStatusText');
-        const playerNumbersEl = document.getElementById('apxPlayerNumbers');
-        const footerPlayersEl = document.getElementById('apxFooterPlayers');
-        const footerMaxPlayersEl = document.getElementById('apxFooterMaxPlayers');
-        const footerVersionEl = document.getElementById('apxFooterVersion');
-        const footerBadgeEl = document.getElementById('apxFooterStatusBadge');
-        const footerHeadingDotEl = document.getElementById('apxFooterHeadingDot');
-        const maxPlayersEl = document.getElementById('apxMaxPlayers');
-        const versionEl = document.getElementById('apxVersion');
-        const liveBadgeEl = document.getElementById('apxLiveBadge');
-        const liveSubEl = document.getElementById('apxLiveSub');
-        const liveDotEl = document.getElementById('apxLiveDot');
+    const initHomeServerStatus = () => {
+        const badge = document.getElementById('apxLiveBadge');
+        if (!badge) return;
 
-        const applyStatus = (online, players, maxPlayers, version) => {
-            const count = parseInt(players, 10) || 0;
-            const isEn = document.documentElement.lang === 'en';
+        const dot = document.getElementById('apxLiveDot');
+        const version = document.getElementById('apxVersion');
+        const playerNumbers = document.getElementById('apxPlayerNumbers');
+        const players = document.getElementById('apxOnlinePlayers');
 
-            if (playersEl) animateCounter(playersEl, count, 1200);
-            if (footerPlayersEl) animateCounter(footerPlayersEl, count, 1200);
-            if (maxPlayersEl) animateCounter(maxPlayersEl, maxPlayers ?? 200, 1000);
-            if (footerMaxPlayersEl) animateCounter(footerMaxPlayersEl, maxPlayers ?? 200, 1000);
-            if (versionEl && version) versionEl.textContent = version;
-            if (footerVersionEl && version) footerVersionEl.textContent = version;
-
-            // Dynamic 0-player friendly fallback in hero
-            if (playerStatusTextEl && playerNumbersEl) {
-                if (online && count > 0) {
-                    playerStatusTextEl.classList.add('d-none');
-                    playerNumbersEl.classList.remove('d-none');
-                } else {
-                    playerStatusTextEl.classList.remove('d-none');
-                    playerNumbersEl.classList.add('d-none');
-                    playerStatusTextEl.innerHTML = online
-                        ? (isEn ? 'Gates Open &bull; Ready to Explore' : 'Gerbang Terbuka &bull; Siap Menjelajah')
-                        : (isEn ? 'Realm is Resting' : 'Dunia Sedang Beristirahat');
-                }
-            }
-
-            if (online) {
-                if (liveBadgeEl) liveBadgeEl.textContent = 'SERVER ONLINE';
-                if (liveSubEl) liveSubEl.textContent = isEn ? 'Java & Bedrock Ready' : 'Java & Bedrock Siap';
-                if (liveDotEl) {
-                    liveDotEl.style.background = '#10b981';
-                    liveDotEl.style.boxShadow = '0 0 10px #10b981';
-                }
-                if (footerBadgeEl) {
-                    footerBadgeEl.className = 'apx-status-pill apx-pill-online flex-shrink-0 ms-2';
-                    footerBadgeEl.innerHTML = '<span class="apx-pulse-dot-sm"></span> ONLINE';
-                }
-                if (footerHeadingDotEl) {
-                    footerHeadingDotEl.style.background = '#10b981';
-                    footerHeadingDotEl.style.boxShadow = '0 0 8px #10b981';
-                }
-            } else {
-                if (liveBadgeEl) liveBadgeEl.textContent = 'SERVER OFFLINE';
-                if (liveSubEl) liveSubEl.textContent = isEn ? 'Under Maintenance' : 'Sedang Pemeliharaan';
-                if (liveDotEl) {
-                    liveDotEl.style.background = '#ef4444';
-                    liveDotEl.style.boxShadow = '0 0 10px #ef4444';
-                }
-                if (footerBadgeEl) {
-                    footerBadgeEl.className = 'apx-status-pill apx-pill-offline flex-shrink-0 ms-2';
-                    footerBadgeEl.innerHTML = 'OFFLINE';
-                }
-                if (footerHeadingDotEl) {
-                    footerHeadingDotEl.style.background = '#ef4444';
-                    footerHeadingDotEl.style.boxShadow = 'none';
-                }
-            }
+        const requestStatus = async (url) => {
+            const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
+            if (!response.ok) throw new Error('Server status request failed');
+            const status = await response.json();
+            if (typeof status?.online !== 'boolean') throw new Error('Invalid server status');
+            return status;
         };
 
-        fetch('/api/apexsions-bridge/status')
-            .then(res => {
-                if (!res.ok) throw new Error('Bridge status HTTP ' + res.status);
-                return res.json();
-            })
-            .then(data => {
-                if (data && typeof data.online !== 'undefined') {
-                    applyStatus(Boolean(data.online), data.players ?? 0, data.max_players ?? 200, data.version || '26.2');
-                } else {
-                    throw new Error('Invalid bridge payload');
+        const refresh = async () => {
+            let status;
+            try {
+                status = await requestStatus('/api/apexsions-bridge/status');
+            } catch {
+                try {
+                    const fallback = await requestStatus('https://api.mcstatus.io/v2/status/java/apexsions.com:32348');
+                    status = { online: fallback.online, players: fallback.players?.online, version: fallback.version?.name_clean };
+                } catch {
+                    status = null;
                 }
-            })
-            .catch(() => {
-                fetch('https://api.mcstatus.io/v2/status/java/apexsions.com:32348')
-                    .then(res => res.json())
-                    .then(mcData => {
-                        if (mcData && mcData.online) {
-                            applyStatus(true, mcData.players?.online ?? 0, mcData.players?.max ?? 200, mcData.version?.name_clean || '26.2');
-                        } else {
-                            applyStatus(false, 0, 200, '26.2');
-                        }
-                    })
-                    .catch(() => {
-                        applyStatus(false, 0, 200, '26.2');
-                    });
-            });
-    }
-
-    fetchServerStatus();
-    setInterval(fetchServerStatus, 30000);
-
-    // 3. Interactive Sovereign Altar (Tabbed Kingdom Realm Switcher)
-    const initAltarTabs = () => {
-        const altarTabs = document.querySelectorAll('[data-altar-target]');
-        const altarPanels = document.querySelectorAll('[data-altar-panel]');
-        if (!altarTabs.length || !altarPanels.length) return;
-
-        altarTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const target = tab.getAttribute('data-altar-target');
-                altarTabs.forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                tab.classList.add('active');
-                tab.setAttribute('aria-selected', 'true');
-
-                altarPanels.forEach(panel => {
-                    if (panel.getAttribute('data-altar-panel') === target) {
-                        panel.classList.add('active');
-                    } else {
-                        panel.classList.remove('active');
-                    }
-                });
-            });
-        });
-    };
-    initAltarTabs();
-
-    // 4. Compact Tabbed Caste Matrix
-    const initCasteMatrix = () => {
-        const casteTabs = document.querySelectorAll('[data-caste-target]');
-        const castePanels = document.querySelectorAll('[data-caste-panel]');
-        if (!casteTabs.length || !castePanels.length) return;
-
-        casteTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const target = tab.getAttribute('data-caste-target');
-                casteTabs.forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                tab.classList.add('active');
-                tab.setAttribute('aria-selected', 'true');
-
-                castePanels.forEach(panel => {
-                    if (panel.getAttribute('data-caste-panel') === target) {
-                        panel.classList.add('active');
-                    } else {
-                        panel.classList.remove('active');
-                    }
-                });
-            });
-        });
-    };
-    initCasteMatrix();
-
-    // 5. Sticky Horizon Quick-Dock (Zero-Lag Scroll Navigation)
-    const initHorizonDock = () => {
-        const dockEl = document.getElementById('apxHorizonDock');
-        if (!dockEl) return;
-
-        const dockLinks = dockEl.querySelectorAll('[data-dock-target]');
-        const sections = [
-            document.getElementById('civilizations'),
-            document.getElementById('server-map'),
-            document.getElementById('ranks'),
-            document.getElementById('getting-started')
-        ].filter(Boolean);
-
-        let ticking = false;
-        const onScroll = () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const scrollY = window.scrollY || window.pageYOffset;
-                    if (scrollY > 350) {
-                        dockEl.classList.add('is-visible');
-                    } else {
-                        dockEl.classList.remove('is-visible');
-                    }
-
-                    // Spy active section
-                    let currentSectionId = '';
-                    const scrollMiddle = scrollY + window.innerHeight * 0.4;
-                    for (let i = 0; i < sections.length; i++) {
-                        const sec = sections[i];
-                        const top = sec.offsetTop;
-                        const height = sec.offsetHeight;
-                        if (scrollMiddle >= top && scrollMiddle < top + height) {
-                            currentSectionId = sec.id;
-                            break;
-                        }
-                    }
-
-                    if (currentSectionId) {
-                        dockLinks.forEach(link => {
-                            const isTarget = link.getAttribute('data-dock-target') === currentSectionId;
-                            link.classList.toggle('active', isTarget);
-                        });
-                    }
-
-                    ticking = false;
-                });
-                ticking = true;
             }
+
+            const state = status === null ? 'unknown' : status.online ? 'online' : 'offline';
+            setLocalizedText(badge, 'home_status_' + state);
+            dot.dataset.state = state;
+            playerNumbers.hidden = state !== 'online' || !Number.isInteger(status.players);
+            players.textContent = playerNumbers.hidden ? '' : status.players;
+            if (status?.version) version.textContent = status.version;
+
+            setTimeout(refresh, 30000);
         };
 
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
+        refresh();
     };
-    initHorizonDock();
+    initHomeServerStatus();
 
     // 6. Interactive Rank Hierarchy Filter Fallback
     const rankPills = document.querySelectorAll('[data-rank-filter]');
