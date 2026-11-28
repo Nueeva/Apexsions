@@ -588,47 +588,14 @@ a:hover {
 }
 
 .apx-nav-link {
-    color: var(--apx-text-muted) !important;
-    font-weight: 500;
-    font-size: 0.92rem;
-    padding: 0.42rem 0.85rem !important;
-    border-radius: var(--apx-radius-sm);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    text-decoration: none;
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
+    display: inline-flex;
+    align-items: center;
     gap: 0.35rem;
-    letter-spacing: 0.01em;
-    white-space: nowrap !important;
-    border: 1px solid transparent;
 }
 
-/* Eliminate duplicate dropdown carets across navbar items */
-.apx-nav-link.dropdown-toggle::after,
+/* Account controls already have their own icons. */
 .apx-user-box.dropdown-toggle::after,
 .apx-user-pill.dropdown-toggle::after {
-    display: none !important;
-    content: none !important;
-}
-
-.apx-nav-link:hover {
-    color: var(--apx-text-main) !important;
-    background: var(--apx-bg-surface-hover);
-    border-color: var(--apx-border);
-}
-
-/* Active Link Indicator: Gold Tinted Pill with Soft Glow */
-.apx-nav-link.active {
-    color: var(--apx-text-main) !important;
-    font-weight: 600;
-    background: rgba(201, 164, 92, 0.15) !important;
-    border: 1px solid var(--apx-gold-border) !important;
-    box-shadow: 0 0 14px var(--apx-gold-glow);
-}
-
-.apx-nav-link.active::after {
     display: none !important;
     content: none !important;
 }
@@ -3730,23 +3697,6 @@ code:not(pre code) {
 
 [data-bs-theme="light"] .apx-brand-tagline {
     color: #72552A !important;
-}
-
-[data-bs-theme="light"] .apx-nav-link {
-    color: #334155 !important;
-}
-
-[data-bs-theme="light"] .apx-nav-link:hover {
-    color: #0F172A !important;
-    background: #F1F5F9 !important;
-    border-color: rgba(158, 123, 62, 0.2) !important;
-}
-
-[data-bs-theme="light"] .apx-nav-link.active {
-    background: rgba(158, 123, 62, 0.12) !important;
-    color: #72552A !important;
-    border: 1px solid rgba(158, 123, 62, 0.35) !important;
-    box-shadow: 0 0 12px rgba(158, 123, 62, 0.15) !important;
 }
 
 [data-bs-theme="light"] .apx-lang-btn {

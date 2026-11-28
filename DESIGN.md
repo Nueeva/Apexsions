@@ -177,7 +177,7 @@ The spatial model relies on a symmetrical 12-column architectural grid with gene
 
 - **Container Bounds:** Fixed at `1280px` maximum width with fluid lateral gutters (`clamp(16px, 4vw, 32px)`) to guarantee responsive containment across all viewports.
 - **Vertical Rhythm:** 64px to 96px section padding establishes cathedral-like breathing space; compact intra-card padding (16px to 24px) retains density where information needs to be scanned quickly.
-- **Mobile Reflow:** Cards and ladder tiers stack vertically below 992px (`lg`), with sticky floating navigation collapsing gracefully into a full-bleed glass drawer.
+- **Mobile Reflow:** The homepage uses a dedicated panorama crop below 768px. Kingdom images and connection instructions stack in a single column. The main menu opens in a side drawer.
 
 ## Elevation & Depth
 
@@ -221,13 +221,14 @@ Apexsions avoids diffuse drop shadows and faux-3D bevels in favor of architectur
 - **Focus:** Border snaps to Imperial Gold (`#d4a359`) with a 3px amber halo (`rgba(245, 158, 11, 0.25)`).
 
 ### Navigation
-- **Header:** Sticky obsidian glass (`rgba(6, 8, 13, 0.98)` with 16px backdrop-filter blur).
+- **Header:** Sticky solid surface with a single bottom border.
 - **Brand Mark:** Crest shield alongside uppercase Cinzel title with 0.16em letter-spacing.
-- **Links:** Crisp slate typography (`#cbd5e1`), hovering to pure white. Active state displays crisp white typography with a 16px wide, 2px thick white hairline indicator directly below.
+- **Links:** Short labels in Plus Jakarta Sans. A gold underline indicates the active page.
 
 ### Signature Components
-- **The Living Caste Ladder (`.apx-social-ladder`):** Tier-by-tier physical hierarchy cards from Wanderer to Ancestor, featuring rank weight badges, privilege lists, and gilded tier markers.
-- **Live Telemetry Strip (`.apx-hero-infrastructure`):** Horizontal telemetry metadata bar showing server operational state, live player count, and interactive copy-on-click IP pill with heartbeat emerald dot.
+- **Homepage:** The panorama leads with the official tagline and a gold copy-IP button. Status and player count sit directly beneath the connection controls.
+- **Kingdom gallery:** Three illustrations show the terrain of Zenithar, Solterra, and Sylvamoor. The wiki carries the lore and mechanics. The rank list opens on demand.
+- **Wiki and store:** The wiki opens with search and category links. The store opens with illustrated category links and a compact WhatsApp contact row.
 
 ## Do's and Don'ts
 

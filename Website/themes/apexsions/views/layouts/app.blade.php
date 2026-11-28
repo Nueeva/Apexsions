@@ -157,48 +157,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Apexsions Custom Theme CSS -->
-    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}&v=20260911_lightfix_{{ @filemtime(public_path('assets/themes/apexsions/css/style.css')) ?: time() }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}&amp;v={{ @filemtime(public_path('assets/themes/apexsions/css/style.css')) ?: '1' }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/front.css') }}&amp;v={{ @filemtime(public_path('assets/themes/apexsions/css/front.css')) ?: '1' }}">
     @stack('styles')
 </head>
 <body class="apx-body">
-    <!-- Apexsions Inter-Page Cinematic Transition Overlay -->
-    <div id="apxPageTransition" class="apx-page-transition is-entering" aria-hidden="true">
-        <div class="apx-transition-backdrop"></div>
-        <div class="apx-transition-content">
-            <div class="apx-transition-crest-halo"></div>
-            <div class="apx-transition-crest-wrap">
-                <img src="{{ theme_asset('img/logo.png') }}&v={{ @filemtime(public_path('assets/themes/apexsions/img/logo.png')) ?: '3' }}" alt="Apexsions" class="apx-transition-logo" width="96" height="96">
-            </div>
-            <div class="apx-transition-brand">
-                <span class="apx-transition-title">APEXSIONS</span>
-                <span class="apx-transition-tagline">THE PEAK CIVILIZATIONS</span>
-                <div class="apx-transition-bar">
-                    <div class="apx-transition-bar-fill"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script>
-        (function() {
-            function apxDismiss() {
-                var el = document.getElementById('apxPageTransition');
-                if (el) {
-                    el.classList.remove('is-navigating', 'is-entering');
-                    el.classList.add('is-loaded');
-                }
-            }
-            if (document.readyState === 'interactive' || document.readyState === 'complete') {
-                setTimeout(apxDismiss, 60);
-            } else {
-                document.addEventListener('DOMContentLoaded', function() { setTimeout(apxDismiss, 60); });
-                window.addEventListener('load', apxDismiss);
-            }
-            setTimeout(apxDismiss, 400);
-        })();
-    </script>
-
-    <!-- Skip to Main Content (WCAG 2.4.1 Bypass Blocks) -->
-    <a href="#main-content" class="apx-skip-link">Lewati ke konten utama</a>
+    <a href="#main-content" class="apx-skip-link" data-i18n="home_skip">Lewati ke konten utama</a>
 
     @include('elements.navbar')
 
@@ -226,7 +190,7 @@
 
             @yield('content')
         @else
-            <div class="container content py-5">
+            <div class="container content apx-front-wrap py-5">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
                         <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
@@ -250,7 +214,7 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ theme_asset('js/app.js') }}&t={{ @filemtime(public_path('assets/themes/apexsions/js/app.js')) ?: time() }}"></script>
+    <script src="{{ theme_asset('js/app.js') }}&amp;v={{ @filemtime(public_path('assets/themes/apexsions/js/app.js')) ?: '1' }}"></script>
     @stack('scripts')
     @stack('footer-scripts')
 </body>

@@ -43,64 +43,66 @@
         <div class="mb-2 text-warning fs-3">
             <i class="bi bi-person-badge"></i>
         </div>
-        <h5 class="mb-1" style="font-family: 'Cinzel', Georgia, serif; color: #ffffff;" data-i18n="shop_sidebar_account">Akun Pemain</h5>
+        <h5 class="mb-1" style="font-family: 'Cinzel', Georgia, serif;" data-i18n="shop_sidebar_account">Akun Pemain</h5>
         <p class="small text-muted mb-3" style="line-height: 1.5;" data-i18n="shop_sidebar_account_desc">Masuk untuk melihat keranjang dan klaim perk otomatis ke dalam in-game.</p>
         <a href="{{ route('shop.login') }}" class="btn btn-apx-gold">
-            <i class="bi bi-box-arrow-in-right me-1"></i> <span data-i18n="auth_login">{{ trans('auth.login') }}</span>
+            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> <span data-i18n="nav_login">Masuk</span>
         </a>
     </div>
 @endif
 
-<!-- Categories Navigation List -->
-<div class="list-group mb-4">
-    @if($displayHome)
-        <a href="{{ route('shop.home') }}" class="list-group-item @if($category === null) active @endif">
-            <i class="bi bi-house-door me-2"></i> {{ trans('messages.home') }}
-        </a>
-    @endif
-
-    @foreach($categories as $subCategory)
-        <a href="{{ route('shop.categories.show', $subCategory) }}" class="list-group-item @if($subCategory->is($category)) active @endif">
-            <i class="{{ $subCategory->icon ?? 'bi bi-tag-fill' }} me-2"></i>
-            {{ $subCategory->name }}
-        </a>
-
-        @foreach($subCategory->categories as $cat)
-            <a href="{{ route('shop.categories.show', $cat) }}" class="list-group-item ps-4 @if($cat->is($category)) active @endif">
-                <i class="{{ $cat->icon ?? 'bi bi-chevron-right' }} me-2"></i>
-                {{ $cat->name }}
+@if($showStoreLinks ?? true)
+    <!-- Categories Navigation List -->
+    <div class="list-group mb-4">
+        @if($displayHome)
+            <a href="{{ route('shop.home') }}" class="list-group-item @if($category === null) active @endif">
+                <i class="bi bi-house-door me-2" aria-hidden="true"></i> <span data-i18n="nav_home">Beranda</span>
             </a>
-        @endforeach
-    @endforeach
-</div>
+        @endif
 
-<!-- Direct WhatsApp Helpdesk Widget -->
-<div class="card mb-4" style="background: var(--apx-bg-surface); border: 1px solid var(--apx-gold-border-subtle); border-radius: var(--apx-radius-md);">
-    <div class="card-header py-2 px-3 small text-white fw-bold d-flex align-items-center justify-content-between" style="background: rgba(34, 197, 94, 0.08); border-bottom: 1px solid rgba(34, 197, 94, 0.2);">
-        <span><i class="bi bi-whatsapp text-success me-1"></i> <span data-i18n="shop_sidebar_help">BANTUAN &amp; FOUNDER</span></span>
-        <span class="badge bg-success bg-opacity-25 text-success font-monospace" style="font-size: 0.65rem;">ONLINE</span>
-    </div>
-    <div class="card-body p-3">
-        <p class="small text-muted mb-3" style="font-size: 0.8rem; line-height: 1.4;" data-i18n="shop_sidebar_help_desc">Butuh panduan donasi atau konfirmasi manual? Hubungi salah satu Founder resmi kami:</p>
-        <div class="d-grid gap-2">
-            @php
-                $sidebarAdmins = config('services.whatsapp.admins', [
-                    ['name' => 'Rifqi', 'number' => '6281212994597', 'role' => 'Founder'],
-                    ['name' => 'Friell', 'number' => '6285883161047', 'role' => 'Founder'],
-                ]);
-            @endphp
-            @foreach($sidebarAdmins as $admin)
-                @php
-                    $cleanNum = preg_replace('/[^0-9]/', '', $admin['number']);
-                @endphp
-                <a href="https://wa.me/{{ $cleanNum }}?text={{ rawurlencode('Halo Founder ' . $admin['name'] . ' Apexsions, saya ingin konsultasi atau memesan paket Webstore.') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success d-flex align-items-center justify-content-between px-2 py-2" style="font-size: 0.8rem;">
-                    <span><i class="bi bi-whatsapp me-1"></i> WA {{ $admin['name'] }}</span>
-                    <span class="badge bg-secondary bg-opacity-25 text-white font-monospace" style="font-size: 0.65rem;">{{ $admin['role'] ?? 'Founder' }}</span>
+        @foreach($categories as $subCategory)
+            <a href="{{ route('shop.categories.show', $subCategory) }}" class="list-group-item @if($subCategory->is($category)) active @endif">
+                <i class="{{ $subCategory->icon ?? 'bi bi-tag-fill' }} me-2"></i>
+                {{ $subCategory->name }}
+            </a>
+
+            @foreach($subCategory->categories as $cat)
+                <a href="{{ route('shop.categories.show', $cat) }}" class="list-group-item ps-4 @if($cat->is($category)) active @endif">
+                    <i class="{{ $cat->icon ?? 'bi bi-chevron-right' }} me-2"></i>
+                    {{ $cat->name }}
                 </a>
             @endforeach
+        @endforeach
+    </div>
+
+    <!-- Direct WhatsApp Helpdesk Widget -->
+    <div class="card mb-4" style="background: var(--apx-bg-surface); border: 1px solid var(--apx-gold-border-subtle); border-radius: var(--apx-radius-md);">
+        <div class="card-header py-2 px-3 small text-white fw-bold d-flex align-items-center justify-content-between" style="background: rgba(34, 197, 94, 0.08); border-bottom: 1px solid rgba(34, 197, 94, 0.2);">
+            <span><i class="bi bi-whatsapp text-success me-1"></i> <span data-i18n="shop_sidebar_help">BANTUAN &amp; FOUNDER</span></span>
+            <span class="badge bg-success bg-opacity-25 text-success font-monospace" style="font-size: 0.65rem;">ONLINE</span>
+        </div>
+        <div class="card-body p-3">
+            <p class="small text-muted mb-3" style="font-size: 0.8rem; line-height: 1.4;" data-i18n="shop_sidebar_help_desc">Butuh panduan donasi atau konfirmasi manual? Hubungi salah satu Founder resmi kami:</p>
+            <div class="d-grid gap-2">
+                @php
+                    $sidebarAdmins = config('services.whatsapp.admins', [
+                        ['name' => 'Rifqi', 'number' => '6281212994597', 'role' => 'Founder'],
+                        ['name' => 'Friell', 'number' => '6285883161047', 'role' => 'Founder'],
+                    ]);
+                @endphp
+                @foreach($sidebarAdmins as $admin)
+                    @php
+                        $cleanNum = preg_replace('/[^0-9]/', '', $admin['number']);
+                    @endphp
+                    <a href="https://wa.me/{{ $cleanNum }}?text={{ rawurlencode('Halo Founder ' . $admin['name'] . ' Apexsions, saya ingin konsultasi atau memesan paket Webstore.') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success d-flex align-items-center justify-content-between px-2 py-2" style="font-size: 0.8rem;">
+                        <span><i class="bi bi-whatsapp me-1"></i> WA {{ $admin['name'] }}</span>
+                        <span class="badge bg-secondary bg-opacity-25 text-white font-monospace" style="font-size: 0.65rem;">{{ $admin['role'] ?? 'Founder' }}</span>
+                    </a>
+                @endforeach
+            </div>
         </div>
     </div>
-</div>
+@endif
 
 <!-- Monthly Server Goal Widget -->
 @if($goal >= 0)

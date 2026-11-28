@@ -1,14 +1,8 @@
 <nav class="navbar navbar-expand-xl apx-navbar" aria-label="Navigasi Utama">
-    <div class="container">
-        <!-- Brand Logo & Title -->
+    <div class="container apx-front-wrap">
         <a class="apx-navbar-brand" href="{{ route('home') }}">
-            <div class="apx-brand-logo-box">
-                <img src="{{ theme_asset('img/logo.png') }}&v={{ @filemtime(public_path('assets/themes/apexsions/img/logo.png')) ?: '3' }}" alt="Apexsions Crest" class="apx-brand-logo-img" width="42" height="42">
-            </div>
-            <div class="d-flex flex-column">
-                <span class="apx-brand-title">APEXSIONS</span>
-                <span class="apx-brand-tagline">THE PEAK CIVILIZATIONS</span>
-            </div>
+            <img src="{{ theme_asset('img/logo.png') }}" alt="" class="apx-front-crest" width="42" height="42">
+            <span class="apx-brand-title">Apexsions</span>
         </a>
 
         <!-- Desktop Navigation Links (Center) -->
@@ -127,10 +121,9 @@
                     </a>
                 @endif
 
-                <!-- Dedicated Discord Community CTA Button -->
-                <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="btn btn-apx-discord d-inline-flex align-items-center gap-2" title="Gabung Komunitas Discord">
-                    <i class="bi bi-discord text-white" style="font-size: 1rem;"></i>
-                    <span class="fw-bold" data-i18n="nav_btn_discord">Discord</span>
+                <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="apx-front-account-link">
+                    <i class="bi bi-discord" aria-hidden="true"></i>
+                    <span data-i18n="nav_btn_discord">Discord</span>
                 </a>
 
                 @if(plugins()->isEnabled('shop') && Route::has('shop.cart.index') && request()->is('shop*'))
@@ -175,8 +168,8 @@
                         </ul>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-apx-outline btn-sm px-3 py-2" data-i18n="nav_login">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn btn-apx-gold btn-sm px-3 py-2" data-i18n="nav_register">Daftar</a>
+                    <a href="{{ route('login') }}" class="apx-front-account-link" data-i18n="nav_login">Masuk</a>
+                    <a href="{{ route('register') }}" class="apx-front-account-link" data-i18n="nav_register">Daftar</a>
                 @endauth
             </div>
         </div>
@@ -210,13 +203,8 @@
 <div class="offcanvas offcanvas-end apx-offcanvas-drawer" tabindex="-1" id="apxMobileDrawer" aria-labelledby="apxMobileDrawerLabel">
     <div class="offcanvas-header apx-drawer-header d-flex align-items-center justify-content-between p-3 border-bottom border-secondary border-opacity-15">
         <div class="d-flex align-items-center gap-2" id="apxMobileDrawerLabel">
-            <div class="apx-brand-logo-box" style="width: 36px; height: 36px;">
-                <img src="{{ theme_asset('img/logo.png') }}&v={{ @filemtime(public_path('assets/themes/apexsions/img/logo.png')) ?: '3' }}" alt="Apexsions Crest" class="apx-brand-logo-img" width="36" height="36">
-            </div>
-            <div class="d-flex flex-column">
-                <span class="apx-brand-title" style="font-size: 1.05rem;">APEXSIONS</span>
-                <span class="apx-brand-tagline" style="font-size: 0.52rem;">THE PEAK CIVILIZATIONS</span>
-            </div>
+            <img src="{{ theme_asset('img/logo.png') }}" alt="" class="apx-front-crest" width="36" height="36">
+            <span class="apx-brand-title">Apexsions</span>
         </div>
         <button type="button" class="btn-close apx-drawer-close-btn" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
     </div>
@@ -377,10 +365,9 @@
                 </div>
             </div>
 
-            <!-- Discord Community Button -->
-            <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="btn btn-apx-discord w-100 mb-2 py-2 d-flex align-items-center justify-content-center gap-2">
-                <i class="bi bi-discord"></i>
-                <span class="fw-bold">Gabung Discord Komunitas</span>
+            <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="btn btn-apx-outline w-100 mb-2 py-2 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-discord" aria-hidden="true"></i>
+                <span data-i18n="nav_btn_discord">Discord</span>
             </a>
 
             @auth
