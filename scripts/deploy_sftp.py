@@ -69,9 +69,9 @@ def load_config():
         print(f"❌ Configuration file not found at: {CONFIG_PATH}")
         print("💡 Create 'sftp-config.json' with your credentials:")
         example_config = {
-            "host": "falcon04.jagoanhosting.id",
+            "host": "YOUR_SFTP_HOST_HERE",
             "port": 2022,
-            "username": "lcq3449a.27e4a2f6",
+            "username": "YOUR_SFTP_USERNAME_HERE",
             "password": "YOUR_SFTP_PASSWORD_HERE",
             "remote_path": "plugins"
         }
