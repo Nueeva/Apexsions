@@ -649,9 +649,34 @@ const APX_I18N = {
 
         // Profile Page
         profile_title: 'Profil Pengguna',
-        profile_sub: 'Kelola informasi akun website dan karakter in-game Apexsions Anda.',
+        profile_sub: 'Kelola karakter Minecraft, klaim hadiah harian, dan keamanan akun web Anda.',
+        profile_btn_refresh: 'Segarkan',
         profile_btn_leaderboard: 'Papan Peringkat',
         profile_btn_public: 'Lihat Profil Publik',
+        profile_tab_character: 'Karakter & Hadiah',
+        profile_tab_security: 'Akun & Keamanan',
+        profile_skin_drag_hint: 'Seret untuk memutar',
+        profile_core_level_label: 'Level Peradaban',
+        profile_core_xp_label: 'Exp Karakter',
+        profile_bp_sync_tip: 'Ketik /sync atau /bp in-game untuk update seketika ke web.',
+        profile_quick_actions_title: 'Pintasan Karakter',
+        profile_quick_reset_sub: 'Kirim pembaruan sandi AuthMe langsung ke server.',
+        profile_quick_copy_ip: 'Salin Alamat Server',
+        profile_quick_manage_link: 'Kelola Tautan Minecraft',
+        profile_quick_manage_link_sub: 'Tautkan edisi Java atau Bedrock tambahan.',
+        profile_unlink_p1: 'Skin 3D interaktif & sinkronisasi kasta otomatis',
+        profile_unlink_p2: 'Bonus harian +Rp 5.000 & +25 EXP tiap 24 jam',
+        profile_unlink_p3: 'Reset password AuthMe mandiri dari web',
+        profile_security_authme_desc: 'Lupa kata sandi login di lobi server? Kirim perintah ganti sandi aman langsung ke karakter Minecraft Anda.',
+        profile_danger_title: 'Zona Berbahaya',
+        profile_danger_desc: 'Melepas tautan memutus sinkronisasi profil web dan hadiah harian. Data in-game Anda tetap aman.',
+        profile_modal_pass_hint: 'Minimal 6 karakter, tanpa spasi.',
+        profile_unlink_modal_title: 'Putuskan Tautan Minecraft?',
+        profile_unlink_modal_desc: 'Anda akan melepas karakter Minecraft dari akun web ini. Anda bisa menautkannya kembali kapan saja lewat halaman <code>/link</code>.',
+        profile_unlink_modal_confirm: 'Ya, Putuskan Tautan',
+        profile_pub_share: 'Salin Tautan Profil',
+        profile_pub_manage: 'Kelola Profil',
+        profile_death_copy_coords: 'Salin Koordinat',
         profile_kingdom_label: 'Kerajaan Faksi:',
         profile_kingdom_none: 'Belum Memilih',
         profile_balance_rp: 'Saldo Rupiah:',
@@ -701,25 +726,40 @@ const APX_I18N = {
 
         // Account Link Page
         link_header_title: 'Tautkan Akun Minecraft',
-        link_header_sub: 'Hubungkan akun Java Edition atau Bedrock Edition Anda ke portal web Apexsions',
-        link_pin_success_title: 'Kode PIN Verifikasi Anda Telah Dibuat!',
-        link_pin_success_sub: 'Masuk ke server Minecraft kami dan jalankan perintah berikut dalam waktu <strong>5 menit</strong>:',
-        link_pin_copy: 'Salin',
+        link_header_sub: 'Hubungkan akun Java Edition atau Bedrock Edition untuk sinkronisasi rank, hadiah harian, dan profil 3D.',
+        link_back_profile: 'Kembali ke Profil',
+        link_step1_title: 'Pilih Edisi & Username',
+        link_step1_sub: 'Java Edition atau Bedrock',
+        link_step2_title: 'Ambil Kode PIN 6 Digit',
+        link_step2_sub: 'Berlaku selama 5 menit',
+        link_step3_title: 'Jalankan /link di Server',
+        link_step3_sub: 'Verifikasi otomatis seketika',
+        link_pin_success_title: 'Kode PIN Verifikasi Siap Dipakai',
+        link_pin_success_sub: 'Masuk ke server Minecraft Apexsions dan jalankan perintah berikut dalam waktu <strong>5 menit</strong>:',
+        link_pin_copy: 'Salin Perintah',
         link_pin_target_user: 'Username target:',
         link_pin_valid_until: 'Berlaku hingga:',
         link_connected_title: 'Akun Terhubung Saat Ini',
         link_empty_text: 'Belum ada akun Minecraft yang ditautkan ke akun web ini.',
         link_badge_verified: 'Terverifikasi',
-        link_badge_pending: 'Menunggu In-Game Link',
+        link_badge_pending: 'Menunggu /link',
         link_btn_unlink: 'Lepas',
         link_form_title: 'Tautkan Akun Baru',
+        link_form_sub: 'Pilih platform yang Anda gunakan saat bermain di Apexsions, lalu masukkan username in-game persis seperti di dalam server.',
         link_lbl_username: 'Minecraft Username',
-        link_ph_username: 'Contoh: Steve atau .Steve (Bedrock)',
-        link_floodgate_hint: 'Pemain Bedrock dapat menggunakan prefix Floodgate (misalnya tanda titik atau bintang).',
+        link_ph_username: 'Contoh: Steve atau .Steve',
+        link_floodgate_hint: '3 sampai 32 karakter (huruf, angka, garis bawah). Pemain Bedrock boleh memakai prefix titik (.) atau bintang (*).',
         link_lbl_edition: 'Edisi Minecraft',
-        link_opt_java: '(PC / Mac / Linux)',
-        link_opt_bedrock: '(Geyser / Floodgate / Mobile / Console)',
+        link_opt_java: 'PC / Mac / Linux',
+        link_opt_bedrock: 'HP / Console / Windows',
         link_btn_get_pin: 'Dapatkan Kode PIN Verifikasi',
+        link_tips_title: 'Catatan Penautan',
+        link_tip_1: 'Satu akun web dapat menautkan maksimal 1 akun Java Edition dan 1 akun Bedrock Edition.',
+        link_tip_2: 'PIN berlaku 5 menit. Jika habis, cukup klik tombol buat PIN lagi.',
+        link_tip_server: 'Alamat server Java & Bedrock:',
+        link_unlink_modal_title: 'Lepas Tautan Minecraft?',
+        link_unlink_modal_prefix: 'Yakin ingin melepas akun',
+        link_unlink_modal_suffix: 'dari akun portal web ini? Anda bisa menautkannya kembali kapan saja.',
 
         // Webstore & Shop
         shop_pkg_subtitle: 'Webstore Resmi Apexsions • Transaksi Langsung & Aman',
@@ -1651,25 +1691,61 @@ const APX_I18N = {
 
         // Account Link Page
         link_header_title: 'Link Minecraft Account',
-        link_header_sub: 'Connect your Java Edition or Bedrock Edition account to the Apexsions web portal',
-        link_pin_success_title: 'Your Verification PIN Has Been Generated!',
-        link_pin_success_sub: 'Log in to our Minecraft server and run the following command within <strong>5 minutes</strong>:',
-        link_pin_copy: 'Copy',
+        link_header_sub: 'Connect your Java Edition or Bedrock Edition account for rank sync, daily rewards, and 3D profile.',
+        link_back_profile: 'Back to Profile',
+        link_step1_title: 'Choose Edition & Username',
+        link_step1_sub: 'Java Edition or Bedrock',
+        link_step2_title: 'Generate 6-Digit PIN',
+        link_step2_sub: 'Valid for 5 minutes',
+        link_step3_title: 'Run /link In-Game',
+        link_step3_sub: 'Verified automatically',
+        link_pin_success_title: 'Verification PIN Ready',
+        link_pin_success_sub: 'Join Apexsions Minecraft server and run the following command within <strong>5 minutes</strong>:',
+        link_pin_copy: 'Copy Command',
         link_pin_target_user: 'Target username:',
         link_pin_valid_until: 'Valid until:',
         link_connected_title: 'Currently Linked Accounts',
         link_empty_text: 'No Minecraft account is currently linked to this web account.',
         link_badge_verified: 'Verified',
-        link_badge_pending: 'Pending In-Game Link',
+        link_badge_pending: 'Waiting for /link',
         link_btn_unlink: 'Unlink',
         link_form_title: 'Link New Account',
+        link_form_sub: 'Choose the edition you play on Apexsions, then enter your exact in-game username.',
         link_lbl_username: 'Minecraft Username',
-        link_ph_username: 'Example: Steve or .Steve (Bedrock)',
-        link_floodgate_hint: 'Bedrock players can include their Floodgate prefix (such as a dot or asterisk).',
+        link_ph_username: 'Example: Steve or .Steve',
+        link_floodgate_hint: '3 to 32 characters (letters, numbers, underscores). Bedrock players may include a dot (.) or asterisk (*) prefix.',
         link_lbl_edition: 'Minecraft Edition',
-        link_opt_java: '(PC / Mac / Linux)',
-        link_opt_bedrock: '(Geyser / Floodgate / Mobile / Console)',
+        link_opt_java: 'PC / Mac / Linux',
+        link_opt_bedrock: 'Mobile / Console / Windows',
         link_btn_get_pin: 'Generate Verification PIN',
+        link_tips_title: 'Linking Notes',
+        link_tip_1: 'Each web account can link up to 1 Java Edition and 1 Bedrock Edition account.',
+        link_tip_2: 'PINs expire after 5 minutes. Generate a new one anytime if expired.',
+        link_tip_server: 'Java & Bedrock server address:',
+        link_unlink_modal_title: 'Unlink Minecraft Account?',
+        link_unlink_modal_prefix: 'Are you sure you want to unlink',
+        link_unlink_modal_suffix: 'from this web portal account? You can re-link anytime.',
+        profile_tab_character: 'Character & Rewards',
+        profile_tab_security: 'Account & Security',
+        profile_skin_drag_hint: 'Drag to rotate',
+        profile_quick_actions_title: 'Character Shortcuts',
+        profile_quick_reset_sub: 'Send an AuthMe password update directly to the server.',
+        profile_quick_copy_ip: 'Copy Server Address',
+        profile_quick_manage_link: 'Manage Minecraft Links',
+        profile_quick_manage_link_sub: 'Link an additional Java or Bedrock edition.',
+        profile_unlink_p1: 'Interactive 3D skin & automatic caste sync',
+        profile_unlink_p2: 'Daily +Rp 5,000 & +25 EXP bonus every 24h',
+        profile_unlink_p3: 'Self-service AuthMe password reset from web',
+        profile_security_authme_desc: 'Forgot your lobby login password? Send a secure password update straight to your Minecraft character.',
+        profile_danger_title: 'Danger Zone',
+        profile_danger_desc: 'Unlinking disconnects web profile sync and daily rewards. Your in-game progress remains safe.',
+        profile_modal_pass_hint: 'Minimum 6 characters, no spaces.',
+        profile_unlink_modal_title: 'Unlink Minecraft Account?',
+        profile_unlink_modal_desc: 'You are about to detach your Minecraft character from this web account. You can link it again anytime on <code>/link</code>.',
+        profile_unlink_modal_confirm: 'Yes, Unlink Account',
+        profile_pub_share: 'Copy Profile Link',
+        profile_pub_manage: 'Manage Profile',
+        profile_death_copy_coords: 'Copy Coordinates',
 
         // Webstore & Shop
         shop_pkg_subtitle: 'Apexsions Official Webstore • Direct & Secure Transactions',
@@ -2485,6 +2561,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.apxPaladinViewer && window.apxPaladinViewer.animation) {
                 window.apxPaladinViewer.animation.paused = paused;
             }
+            if (Array.isArray(window.apxSkinViewers)) {
+                window.apxSkinViewers.forEach(v => {
+                    if (v && v.animation) v.animation.paused = paused;
+                });
+            }
             toggles.forEach(btn => {
                 btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
                 const icon = btn.querySelector('i');
@@ -3156,6 +3237,272 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
     initRulesCodex();
+
+    // 4f. Interactive 3D Profile & Public Character Skin Viewer (Locked Polar Angle + Graceful Fallback)
+    const initProfileSkinViewers = () => {
+        document.querySelectorAll('.apx-skin-fallback[data-fallback-src]').forEach(img => {
+            img.addEventListener('error', () => {
+                const fb = img.getAttribute('data-fallback-src');
+                if (fb && img.src !== fb) {
+                    img.src = fb;
+                }
+            }, { once: true });
+        });
+
+        const stages = document.querySelectorAll('[data-apx-skin-stage]');
+        if (!stages.length || typeof window.skinview3d === 'undefined') return;
+        window.apxSkinViewers = window.apxSkinViewers || [];
+
+        const lerp = (a, b, k) => a + (b - a) * k;
+        const smoothstep = (e0, e1, x) => {
+            const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+            return v * v * (3 - 2 * v);
+        };
+
+        stages.forEach(stage => {
+            const canvas = stage.querySelector('.apx-skin-canvas[data-skin-url]');
+            if (!canvas) return;
+            const skinUrl = canvas.getAttribute('data-skin-url');
+            if (!skinUrl) return;
+
+            try {
+                const rect = stage.getBoundingClientRect();
+                const width = Math.max(200, Math.round(rect.width || 240));
+                const height = Math.max(240, Math.round(rect.height || 270));
+                const viewer = new window.skinview3d.SkinViewer({
+                    canvas,
+                    width,
+                    height,
+                    zoom: 0.86,
+                    fov: 38,
+                    preserveDrawingBuffer: true
+                });
+
+                viewer.background = null;
+                viewer.controls.enableZoom = false;
+                viewer.controls.enablePan = false;
+                viewer.controls.enableRotate = true;
+                viewer.controls.enableDamping = true;
+                viewer.controls.dampingFactor = 0.08;
+                viewer.controls.minPolarAngle = Math.PI * 0.43;
+                viewer.controls.maxPolarAngle = Math.PI * 0.55;
+                viewer.autoRotate = false;
+
+                let isDragging = false;
+                let resumeAt = 0;
+                viewer.controls.addEventListener('start', () => { isDragging = true; });
+                viewer.controls.addEventListener('end', () => {
+                    isDragging = false;
+                    resumeAt = performance.now() + 1800;
+                });
+
+                class ApexsionsProfileAnimation extends window.skinview3d.PlayerAnimation {
+                    animate(player) {
+                        const skin = player.skin;
+                        if (!skin) return;
+                        const t = this.progress;
+                        const cycle = t % 12;
+                        const waveW = smoothstep(7.5, 8.2, cycle) * (1 - smoothstep(10.0, 10.7, cycle));
+
+                        player.position.y = Math.sin(t * 2.1) * 0.3;
+                        skin.leftArm.rotation.x = lerp(skin.leftArm.rotation.x, 0.1 + Math.sin(t * 2.1) * 0.04, 0.14);
+                        skin.leftArm.rotation.z = 0.08 + Math.cos(t * 2.1) * 0.03;
+
+                        const rightArmX = (-0.22 + Math.sin(t * 2.1 + 0.5) * 0.05) * (1 - waveW) + (-2.35) * waveW;
+                        const rightArmZ = (-0.09 - Math.cos(t * 2.1) * 0.03) * (1 - waveW) + (-0.25 + Math.sin(t * 10.0) * 0.3) * waveW;
+                        skin.rightArm.rotation.x = lerp(skin.rightArm.rotation.x, rightArmX, 0.16);
+                        skin.rightArm.rotation.z = lerp(skin.rightArm.rotation.z, rightArmZ, 0.16);
+
+                        skin.head.rotation.y = Math.sin(t * 0.75) * 0.2 * (1 - waveW * 0.6);
+                        skin.head.rotation.x = -0.03 + Math.sin(t * 1.2) * 0.04;
+                        skin.head.rotation.z = lerp(skin.head.rotation.z, 0.09 * waveW, 0.14);
+
+                        if (!isDragging && performance.now() > resumeAt) {
+                            player.rotation.y = lerp(player.rotation.y, 0.25 + Math.sin(t * 0.4) * 0.3, 0.03);
+                        }
+                    }
+                }
+
+                viewer.animation = new ApexsionsProfileAnimation();
+                viewer.animation.paused = prefersReducedMotion();
+                window.apxSkinViewers.push(viewer);
+
+                Promise.resolve(viewer.loadSkin(skinUrl)).then(() => {
+                    viewer.render();
+                    requestAnimationFrame(() => stage.classList.add('is-webgl-live'));
+                }).catch(() => {});
+
+                window.addEventListener('resize', () => {
+                    const r = stage.getBoundingClientRect();
+                    if (r.width > 0 && r.height > 0) {
+                        viewer.setSize(Math.round(r.width), Math.round(r.height));
+                    }
+                }, { passive: true });
+            } catch (err) {
+                // Keep crisp static body PNG fallback seamlessly visible
+            }
+        });
+    };
+    initProfileSkinViewers();
+
+    // 4g. Native <dialog> Modals + Cross-Browser Light-Dismiss Fallback
+    const initNativeDialogs = () => {
+        document.querySelectorAll('[data-apx-dialog-open]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-apx-dialog-open');
+                const dlg = id ? document.getElementById(id) : null;
+                if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
+                    dlg.showModal();
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-apx-dialog-close]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const dlg = btn.closest('dialog');
+                if (dlg && dlg.open) dlg.close();
+            });
+        });
+
+        // Dynamic unlink dialog on /link
+        const linkDialog = document.getElementById('apxLinkUnlinkDialog');
+        const linkForm = document.getElementById('apxLinkUnlinkForm');
+        const linkTarget = document.getElementById('apxLinkUnlinkTarget');
+        if (linkDialog && linkForm && linkTarget) {
+            document.querySelectorAll('[data-apx-unlink-open]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    linkForm.setAttribute('action', btn.getAttribute('data-unlink-action') || '#');
+                    linkTarget.textContent = btn.getAttribute('data-unlink-name') || '-';
+                    if (!linkDialog.open && typeof linkDialog.showModal === 'function') {
+                        linkDialog.showModal();
+                    }
+                });
+            });
+        }
+
+        // Auto-open dialogs flagged by server validation errors
+        document.querySelectorAll('dialog[data-apx-auto-open="true"]').forEach(dlg => {
+            if (!dlg.open && typeof dlg.showModal === 'function') {
+                dlg.showModal();
+            }
+        });
+
+        // Progressive fallback for browsers lacking native closedby="any"
+        if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutside = (e, dialog) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            document.querySelectorAll('dialog[closedby="any"]').forEach(dialog => {
+                let pressedOutside = false;
+                dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dialog); });
+                dialog.addEventListener('pointerup', (e) => {
+                    if (pressedOutside && isOutside(e, dialog) && dialog.open) dialog.close();
+                });
+            });
+        }
+    };
+    initNativeDialogs();
+
+    // 4h. Accessible Password Visibility Toggles + Post-Interaction ARIA Validation Sync
+    const initProfileForms = () => {
+        document.querySelectorAll('[data-apx-pw-toggle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-apx-pw-toggle');
+                const input = targetId ? document.getElementById(targetId) : null;
+                if (!input) return;
+                const showing = input.type === 'text';
+                input.type = showing ? 'password' : 'text';
+                btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+                const isEn = document.documentElement.lang === 'en';
+                btn.setAttribute('aria-label', showing
+                    ? (isEn ? 'Show password' : 'Tampilkan password')
+                    : (isEn ? 'Hide password' : 'Sembunyikan password'));
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+            });
+        });
+
+        // Edition hint helper on /link
+        const linkForm = document.querySelector('[data-apx-link-form]');
+        if (linkForm) {
+            const userInput = linkForm.querySelector('#usernameInput');
+            linkForm.querySelectorAll('input[name="edition"]').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    if (!userInput) return;
+                    const isEn = document.documentElement.lang === 'en';
+                    userInput.placeholder = radio.value === 'BEDROCK'
+                        ? (isEn ? 'Example: .Steve or Steve' : 'Contoh: .Steve atau Steve')
+                        : (isEn ? 'Example: Steve' : 'Contoh: Steve');
+                });
+            });
+        }
+
+        // Sync aria-invalid after blur/submit (avoid premature red errors while typing)
+        document.querySelectorAll('[data-apx-validate-form]').forEach(form => {
+            const syncField = (el) => {
+                if (!el.matches || !el.matches('input, select, textarea')) return;
+                const invalid = el.matches(':user-invalid') || el.classList.contains('is-invalid');
+                el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+            };
+            form.addEventListener('blur', (e) => syncField(e.target), true);
+            form.addEventListener('input', (e) => {
+                if (e.target.classList) e.target.classList.remove('is-invalid');
+                syncField(e.target);
+            });
+            form.addEventListener('invalid', (e) => {
+                e.target.setAttribute('aria-invalid', 'true');
+            }, true);
+        });
+    };
+    initProfileForms();
+
+    // 4i. Live Countdowns (Daily Reward HH:MM:SS + Link PIN MM:SS)
+    const initProfileCountdowns = () => {
+        const dailyEl = document.getElementById('dailyRewardCountdown');
+        if (dailyEl) {
+            let secs = parseInt(dailyEl.getAttribute('data-seconds'), 10) || 0;
+            const fmtHMS = (n) => {
+                if (n <= 0) return '00:00:00';
+                const h = Math.floor(n / 3600);
+                const m = Math.floor((n % 3600) / 60);
+                const s = n % 60;
+                return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+            };
+            if (secs > 0) {
+                const timer = setInterval(() => {
+                    secs--;
+                    if (secs <= 0) {
+                        clearInterval(timer);
+                        dailyEl.textContent = '00:00:00';
+                        setTimeout(() => window.location.reload(), 1000);
+                    } else {
+                        dailyEl.textContent = fmtHMS(secs);
+                    }
+                }, 1000);
+            }
+        }
+
+        const pinWrap = document.getElementById('apxPinCountdown');
+        if (pinWrap) {
+            const span = pinWrap.querySelector('span');
+            let secs = parseInt(pinWrap.getAttribute('data-seconds'), 10) || 0;
+            if (span && secs > 0) {
+                const timer = setInterval(() => {
+                    secs--;
+                    if (secs <= 0) {
+                        clearInterval(timer);
+                        span.textContent = '00:00';
+                    } else {
+                        const m = Math.floor(secs / 60);
+                        const s = secs % 60;
+                        span.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                    }
+                }, 1000);
+            }
+        }
+    };
+    initProfileCountdowns();
 
     // 5. Tactile 3D Perspective Tilt + Specular Glare on Gallery Tiles (Desktop only)
     const initCardTilt = () => {
