@@ -286,89 +286,90 @@ const APX_I18N = {
         footer_terms: 'Syarat & Ketentuan',
         footer_privacy: 'Kebijakan Privasi',
         footer_contact: 'Kontak',
-        // Rules Page
+        // Rules Page (Concise Scannable Codex)
         rules_breadcrumb: 'Peraturan Server',
-        rules_header_kicker: 'TATANAN HUKUM & KEDAULATAN',
-        rules_header_title: 'Peraturan Resmi Peradaban Apexsions',
-        rules_header_desc: 'Demi menjaga keadilan kompetisi, keutuhan tatanan sosial, dan kenyamanan seluruh warga, setiap individu yang melangkahkan kaki di Apexsions terikat oleh hukum peradaban berikut. Seluruh aturan didukung oleh <strong>sistem pencegahan otomatis server</strong> dan audit staf.',
-        rules_nav_chat: 'I. Chat & Sosial',
-        rules_nav_gameplay: 'II. Gameplay & Fair Play',
-        rules_nav_ethics: 'III. Etika & Integritas',
-        rules_nav_security: 'IV. Keamanan & Hukum',
-        rules_nav_sanctions: 'Matriks Sanksi',
-        rules_p1_tag: 'BAGIAN PERTAMA',
-        rules_p1_title: 'I. Aturan Komunikasi & Etika Chat',
-        rules_r1_1_title: '1. Spam, Flood & Huruf Kapital Berlebihan',
-        rules_r1_1_desc: 'Dilarang keras mengirim pesan berulang-ulang dalam tempo cepat, membombardir kolom obrolan dengan simbol atau spasi kosong, serta menggunakan huruf kapital (Caps-Lock) melebihi batas wajar yang mengganggu kenyamanan membaca pemain lain.',
-        rules_r1_1_prev: 'Server menjalankan modul SpamChecker otomatis dengan sliding-window limiter (maksimal 3 pesan per 4 detik, jeda minimal 1.2 detik), algoritma kesamaan teks Levenshtein 80%, serta peredam otomatis huruf kapital (Caps dampener) yang secara langsung mengubah teks teriak menjadi huruf kecil normal.',
-        rules_r1_2_title: '2. Bahasa Kasar, Provokasi & Konten Tidak Pantas',
-        rules_r1_2_desc: 'Dilarang menggunakan makian vulgar, kata-kata kotor, percakapan bermuatan seksual eksplisit, maupun provokasi toksik yang berniat memancing amarah antarpemain baik pada saluran chat global, saluran kerajaan, maupun pesan pribadi (whisper/tell).',
-        rules_r1_2_prev: 'Enjin ProfanityChecker dengan normalisasi leetspeak secara otomatis memblokir dan menyensor istilah tabu sebelum diteruskan ke layar publik, serta secara senyap menandai akun untuk dipantau oleh asisten moderasi.',
-        rules_r1_3_title: '3. Bullying, Perilaku Toksik & Pelecehan Personal',
-        rules_r1_3_desc: 'Dilarang merendahkan martabat, mempermalukan, mengintimidasi, atau melakukan perundungan siber secara terus-menerus kepada warga tertentu. Persaingan kasta atau perang kerajaan harus tetap berlangsung dalam koridor sportivitas bermain peran (roleplay), bukan permusuhan pribadi.',
-        rules_r1_3_prev: 'Fitur /report <player> <alasan> langsung membekukan rekaman obrolan 50 baris terakhir ke dalam antrean investigasi StaffReportsDesk untuk diverifikasi tanpa celah manipulasi bukti tangkapan layar.',
-        rules_r1_4_title: '4. Ujaran Kebencian & Pelecehan SARA / Negara / Keluarga',
-        rules_r1_4_desc: 'Dilarang tanpa pengecualian melontarkan ujaran kebencian berlatar belakang Suku, Agama, Ras, Antargolongan (SARA), menistakan simbol kenegaraan, maupun menghina anggota keluarga pemain lain secara tersurat maupun tersirat.',
-        rules_r1_4_prev: 'Modul HateSpeechChecker menerapkan proteksi blokir instan berbobot tinggi. Pelanggaran kategori ini otomatis menerbitkan peringatan prioritas tinggi ke terminal pengawas dan mematikan akses bicara pemain secara seketika.',
-        rules_p2_tag: 'BAGIAN KEDUA',
-        rules_p2_title: 'II. Gameplay, Integritas Wilayah & Fair Play',
-        rules_r2_1_title: '1. Penggunaan Cheat, Hack Client & Modifikasi Ilegal',
-        rules_r2_1_desc: 'Dilarang keras memakai software/mod pihak ketiga yang memberikan keunggulan tidak adil, termasuk namun tidak terbatas pada X-Ray (resource pack tembus pandang atau mod), Baritone, Litematica Printer otomatis, Auto-Clicker, Killaura, Fly, Speed, Jesus, dan free-cam tak resmi.',
-        rules_r2_1_prev: 'Modul AntiXrayListener membatasi jangkauan raytrace interaksi blok (maks 5.8m), memantau anomali kecepatan penambangan bijih berharga (alert staf jika menambang >8 diamond/debris dalam 60s), serta didukung obfuscation ore Paper Engine Native (Anti-Xray mode 2).',
-        rules_r2_2_title: '2. Eksploitasi Bug, Glitch & Duplikasi Sumber Daya',
-        rules_r2_2_desc: 'Dilarang memanfaatkan kelemahan kode Minecraft, celah game, atau bug plugin untuk menggandakan item, memperbanyak saldo Rupiah, atau menerobos batasan sistem. Segala temuan bug wajib dilaporkan kepada pengelola server demi integritas bersama.',
-        rules_r2_2_prev: 'Modul ekonomi ApexsionsEconomy menerapkan arsitektur transaksi atomik ACID dengan penguncian state (lock-boundary). Item dan saldo tidak pernah dapat dipindahkan secara ganda dalam satuan tick yang sama.',
-        rules_r2_3_title: '3. Griefing & Pencurian di Luar Mekanisme Perang Resmi',
-        rules_r2_3_desc: 'Dilarang merusak, membongkar paksa, atau mencuri harta di dalam wilayah kerajaan berdaulat dan rumah warga lain tanpa izin pemilik, kecuali saat peristiwa resmi Kingdom War dideklarasikan sesuai protokol perang.',
-        rules_r2_3_prev: 'Sistem kedaulatan tanah (/claim, /trust, /unclaim) dan ClaimProtectionListener secara otomatis membatalkan event pembongkaran blok, penempatan blok, penuangan cairan, dan pembukaan peti oleh pemain luar. Pemain dapat memvisualisasikan batas tanah via /claim info.',
-        rules_r2_4_title: '4. Eksploitasi Redstone & Mesin Perontok Server (Lag Machine)',
-        rules_r2_4_desc: 'Dilarang membuat clock loop redstone tanpa tombol pemutus, mesin pelempar item berlebihan, instalasi piston masif tanpa peredam, atau mekanisme yang sengaja dirancang untuk menurunkan TPS (Ticks Per Second) server.',
-        rules_r2_4_prev: 'Sistem watchdog otomatis membatasi frekuensi pergantian sinyal redstone. Sirkuit loop yang berdetik melebihi batas toleransi per tick server akan otomatis dibekukan dan diputus demi kestabilan 20 TPS server.',
-        rules_r2_5_title: '5. Combat Logging (Kabur Saat Bertarung)',
-        rules_r2_5_desc: 'Dilarang keluar dari server secara sengaja (disconnect/alt+F4) saat sedang berada dalam pertempuran aktif melawan pemain lain guna menghindari kematian atau kehilangan perlengkapan.',
-        rules_r2_5_prev: 'Modul CombatTag mengunci status pertarungan selama 15 detik. Jika pemain disconnect saat combat tag menyala, server otomatis mengeksekusi karakter, mendrop seluruh inventory di titik logout, dan mencatat status kekalahan.',
-        rules_p3_tag: 'BAGIAN KETIGA',
-        rules_p3_title: 'III. Etika, Integritas Akun & Staf',
-        rules_r3_1_title: '1. Berbohong kepada Staf & Penghindaran Sanksi (Ban Evasion)',
-        rules_r3_1_desc: 'Dilarang memberikan keterangan palsu dalam proses investigasi staf, memalsukan bukti laporan, atau membuat akun baru/alternatif untuk bermain kembali saat akun utama sedang menjalani masa hukuman sanksi.',
-        rules_r3_1_prev: 'Pemeriksaan authoritative UUID dan jejak koneksi IP mendeteksi hubungan akun alternatif secara otomatis. Login baru yang terasosiasi dengan akun terkena sanksi aktif akan otomatis ditolak oleh gerbang inisiasi.',
-        rules_r3_2_title: '2. Batasan Multi-Akun (Alt Accounts)',
-        rules_r3_2_desc: 'Setiap pemain hanya diperkenankan memiliki maksimal 2 (dua) akun Minecraft pribadi. Dilarang menggunakan akun alternatif untuk menimbun starter kit, menduduki kasta ganda di kerajaan berlawanan, atau memanipulasi voting dan pasar lelang.',
-        rules_r3_2_prev: 'Protokol penautan /link portal web menerapkan pembatasan satu akun berdaulat terverifikasi per kartu warga guna menjaga pemerataan perolehan reward harian dan integritas ekonomi.',
-        rules_r3_3_title: '3. Penyamaran Identitas & Penghormatan Staf',
-        rules_r3_3_desc: 'Dilarang meniru nama, prefix, gelar, atau berpura-pura menjadi anggota staf Apexsions (Warden, Herald, Overseer, Architect, Ancestor) untuk memeras atau memperdaya warga. Kritik terhadap keputusan staf disampaikan secara beradab melalui tiket resmi.',
-        rules_r3_3_prev: 'Sistem hirarki kasta ranks.yml memblokir perubahan display name atau prefix nickname (/nick) yang mengandung kata kunci staf yang telah diproteksi oleh izin otoritas.',
-        rules_p4_tag: 'BAGIAN KEEMPAT',
-        rules_p4_title: 'IV. Keamanan, Iklan & Kepatuhan Hukum Negara',
-        rules_r4_1_title: '1. Promosi & Iklan Server Luar Tanpa Izin',
-        rules_r4_1_desc: 'Dilarang menyebarkan alamat IP server Minecraft lain, link komunitas Discord luar, atau tautan promosi komersial tanpa persetujuan resmi dari pihak pengelola Apexsions.',
-        rules_r4_1_prev: 'Modul AdvertisementChecker memindai pesan secara real-time dengan regex IPv4, nama domain global dan nasional (termasuk .my.id, .id, .com, dll.), serta link undangan Discord luar, dan langsung membatalkan pengiriman pesan ke publik.',
-        rules_r4_2_title: '2. Doxxing, Pembocoran Data Pribadi & Ancaman Serangan Cyber',
-        rules_r4_2_desc: 'Dilarang keras mempublikasikan informasi data pribadi orang lain (nama asli, alamat rumah, nomor kontak, media sosial privat) tanpa izin, serta dilarang melontarkan ancaman serangan DDoS atau eksploitasi jaringan.',
-        rules_r4_2_prev: 'Infrastruktur Apexsions dilindungi mitigasi DDoS tingkat enterprise, enkripsi SSL/TLS berlapis, dan kebijakan isolasi data sensitif di mana credential pemain tidak pernah terekspos di log obrolan server.',
-        rules_r4_3_title: '3. Penipuan Transaksi Riil & Pelanggaran UU ITE',
-        rules_r4_3_desc: 'Segala bentuk penipuan finansial uang riil (Rupiah), jual beli akun curian, transaksi pasar gelap di luar Webstore resmi, atau aktivitas yang melanggar Undang-Undang Informasi dan Transaksi Elektronik (UU ITE) Republik Indonesia dilarang mutlak.',
-        rules_r4_3_prev: 'Semua transaksi webstore diproses melalui gateway pembayaran resmi bersertifikat dengan pencatatan audit log permanen dan sistem pengiriman item terverifikasi langsung ke inventori in-game.',
-        rules_sanction_tag: 'STANDAR YURISDIKSI',
-        rules_sanction_title: 'Matriks Tingkatan Sanksi & Eskalasi',
-        rules_th_level: 'Tingkat Sanksi',
-        rules_th_type: 'Jenis Pelanggaran Terkait',
-        rules_th_action: 'Tindakan Penegakan Hukum',
+        rules_header_title: 'Peraturan Server Apexsions',
+        rules_header_desc: 'Ringkas, tegas, dan berlaku sama untuk semua warga maupun donatur di Java & Bedrock.',
+        rules_tldr_ok_title: 'Diizinkan di Server',
+        rules_tldr_ok_1: 'Mod performa & visual: <code>OptiFine</code>, <code>Sodium</code>, <code>Iris</code>, <code>ReplayMod</code>, serta <code>Litematica</code> (hanya tampilan, tanpa auto-printer).',
+        rules_tldr_ok_2: 'Maksimal <code>2 akun pribadi</code> per pemain (tidak dipakai menimbun kit atau memanipulasi vote).',
+        rules_tldr_ok_3: 'PvP dan serangan wilayah resmi saat jadwal <code>Kingdom War</code> berlangsung.',
+        rules_tldr_ban_title: 'Langsung Ban Permanen',
+        rules_tldr_ban_1: '<code>X-Ray</code> (mod/texture pack), <code>Baritone</code>, <code>Killaura</code>, <code>Fly</code>, <code>Auto-Clicker</code>, dan <code>Freecam</code> tak resmi.',
+        rules_tldr_ban_2: 'Duplikasi item/saldo Rupiah, eksploitasi bug, serta <code>Ban Evasion</code> memakai akun alt.',
+        rules_tldr_ban_3: 'Ujaran kebencian SARA, penghinaan keluarga, doxxing, ancaman DDoS, dan penipuan uang riil.',
+        rules_search_ph: 'Cari aturan (mis. X-Ray, alt, grief)...',
+        rules_filter_cat: 'Kategori',
+        rules_cat_all: 'Semua Pasal',
+        rules_filter_sev: 'Tingkat Sanksi',
+        rules_quick_report_title: 'Lihat Pelanggaran?',
+        rules_quick_report_desc: 'Laporkan langsung di in-game agar 50 baris chat otomatis terekam staf:',
+        rules_nav_sanctions: 'Lihat Matriks Sanksi',
+        rules_prevention_title: 'Proteksi otomatis server',
+        rules_p1_title: 'I. Chat & Sosial',
+        rules_r1_1_title: 'Spam, Flood & Caps-Lock Berlebihan',
+        rules_r1_1_desc: 'Dilarang mengirim pesan berulang cepat, memenuhi chat dengan simbol kosong, atau memakai Caps-Lock terus-menerus.',
+        rules_r1_1_prev: 'SpamChecker membatasi maksimal 3 pesan per 4 detik (jeda 1,2 dtk), deteksi kemiripan 80%, dan meredam Caps-Lock otomatis.',
+        rules_r1_2_title: 'Bahasa Kasar, Provokasi & Konten NSFW',
+        rules_r1_2_desc: 'Dilarang memakai makian vulgar, konten seksual eksplisit, atau provokasi toksik di chat global, kerajaan, maupun /tell.',
+        rules_r1_2_prev: 'ProfanityChecker dengan normalisasi leetspeak otomatis menyensor kata terlarang sebelum tampil di layar publik.',
+        rules_r1_3_title: 'Bullying & Pelecehan Personal',
+        rules_r1_3_desc: 'Dilarang mengintimidasi atau merundung pemain secara personal. Rivalitas kerajaan tetap sebatas roleplay in-game.',
+        rules_r1_3_prev: 'Perintah /report <player> <alasan> membekukan 50 baris chat terakhir langsung ke antrean staf tanpa celah edit bukti.',
+        rules_r1_4_title: 'Ujaran Kebencian, SARA & Penghinaan Keluarga',
+        rules_r1_4_desc: 'Nol toleransi untuk ujaran kebencian SARA, penistaan simbol negara, atau penghinaan terhadap keluarga pemain lain.',
+        rules_r1_4_prev: 'HateSpeechChecker langsung memblokir pesan, membisukan pelanggar seketika, dan mengirim alert prioritas ke staf.',
+        rules_p2_title: 'II. Gameplay & Fair Play',
+        rules_r2_1_title: 'Cheat, Hack Client & Mod Ilegal',
+        rules_r2_1_desc: 'Dilarang memakai X-Ray (mod/resource pack), Baritone, Litematica Auto-Printer, Auto-Clicker, Killaura, Fly, Speed, atau freecam tak resmi.',
+        rules_r2_1_prev: 'Anti-Xray mode 2 menyamarkan ore server-side, membatasi jangkauan raytrace 5,8m, serta memantau lonjakan tambang ore.',
+        rules_r2_2_title: 'Eksploitasi Bug & Duplikasi Item / Saldo',
+        rules_r2_2_desc: 'Dilarang memanfaatkan bug Minecraft atau plugin untuk menggandakan barang maupun saldo Rupiah. Segera laporkan bug ke staf.',
+        rules_r2_2_prev: 'ApexsionsEconomy menerapkan transaksi atomik ACID dengan penguncian state agar saldo dan item mustahil terduplikasi.',
+        rules_r2_3_title: 'Griefing & Pencurian di Luar Perang Resmi',
+        rules_r2_3_desc: 'Dilarang merusak atau mencuri di lahan klaim rumah maupun wilayah kerajaan lain tanpa izin, kecuali saat jadwal resmi Kingdom War.',
+        rules_r2_3_prev: 'Sistem klaim (/claim, /trust, /claim info) otomatis membatalkan bongkar blok, tuang cairan, dan buka peti oleh orang luar.',
+        rules_r2_4_title: 'Redstone Loop & Mesin Lag',
+        rules_r2_4_desc: 'Dilarang membuat clock redstone tanpa saklar pemutus atau mesin masif yang sengaja menurunkan TPS server.',
+        rules_r2_4_prev: 'Redstone Watchdog otomatis membekukan sirkuit berdetik berlebih demi menjaga server tetap stabil di 20 TPS.',
+        rules_r2_5_title: 'Combat Logging (Kabur Saat PvP)',
+        rules_r2_5_desc: 'Dilarang sengaja keluar dari server (disconnect / Alt+F4) saat sedang dalam pertarungan PvP aktif.',
+        rules_r2_5_prev: 'CombatTag mengunci status tempur selama 15 detik; keluar saat aktif langsung mengeksekusi karakter dan menjatuhkan inventory.',
+        rules_p3_title: 'III. Akun & Staf',
+        rules_r3_1_title: 'Berbohong ke Staf & Ban Evasion',
+        rules_r3_1_desc: 'Dilarang memalsukan bukti laporan atau memakai akun alternatif untuk bermain saat akun utama sedang menjalani sanksi.',
+        rules_r3_1_prev: 'Pemeriksaan UUID dan jejak koneksi IP otomatis mendeteksi akun terkait sanksi aktif dan menolak login.',
+        rules_r3_2_title: 'Batas Multi-Akun (Maksimal 2 Alt)',
+        rules_r3_2_desc: 'Setiap pemain maksimal memiliki 2 akun pribadi. Dilarang memakai alt untuk menimbun starter kit, manipulasi vote, atau lelang.',
+        rules_r3_2_prev: 'Protokol /link membatasi satu akun Minecraft terverifikasi per akun portal web untuk pemerataan hadiah.',
+        rules_r3_3_title: 'Penyamaran Identitas Staf',
+        rules_r3_3_desc: 'Dilarang meniru nama, prefix, atau mengaku sebagai staf (Ancestor, Architect, Overseer, Warden, Herald) untuk menipu warga.',
+        rules_r3_3_prev: 'ranks.yml otomatis memblokir perubahan /nick yang memakai kata kunci kasta staf.',
+        rules_p4_title: 'IV. Keamanan & Hukum',
+        rules_r4_1_title: 'Promosi Server Luar Tanpa Izin',
+        rules_r4_1_desc: 'Dilarang menyebarkan IP server Minecraft lain, tautan Discord luar, atau iklan komersial tanpa izin pengelola.',
+        rules_r4_1_prev: 'AdvertisementChecker memindai IPv4, domain, dan undangan Discord luar secara real-time lalu membatalkan pengiriman.',
+        rules_r4_2_title: 'Doxxing & Ancaman Serangan Siber',
+        rules_r4_2_desc: 'Dilarang keras menyebarkan data pribadi orang lain tanpa izin maupun mengancam serangan DDoS atau peretasan jaringan.',
+        rules_r4_2_prev: 'Infrastruktur Apexsions memakai mitigasi DDoS, enkripsi TLS, dan isolasi kredensial pemain.',
+        rules_r4_3_title: 'Penipuan Transaksi Uang Riil & UU ITE',
+        rules_r4_3_desc: 'Dilarang melakukan penipuan uang riil, jual-beli akun curian, atau transaksi pasar gelap di luar Toko resmi Apexsions.',
+        rules_r4_3_prev: 'Transaksi resmi hanya lewat Toko web.apexsions.com & WhatsApp Founder terverifikasi dengan catatan audit permanen.',
+        rules_sanction_title: 'Matriks Eskalasi Sanksi',
         rules_t1_badge: 'Tingkat I',
         rules_t1_type: 'Spam ringan, Caps-Lock berlebihan, pelanggaran format chat.',
-        rules_t1_action: 'Peringatan tertulis (Warning) • Mute otomatis 15–60 detik oleh sistem.',
+        rules_t1_action: 'Peringatan tertulis · Mute otomatis 15–60 detik.',
         rules_t2_badge: 'Tingkat II',
-        rules_t2_type: 'Toksisitas berulang, provokasi vulgar, AFK farming tanpa batas, redstone lag ringan.',
-        rules_t2_action: 'Mute obrolan 1 hingga 24 jam • Kick dari server • Pembersihan mesin lag.',
+        rules_t2_type: 'Toksisitas berulang, provokasi vulgar, redstone lag ringan.',
+        rules_t2_action: 'Mute 1–24 jam · Kick · Pembersihan mesin lag.',
         rules_t3_badge: 'Tingkat III',
-        rules_t3_type: 'Griefing wilayah, pelecehan personal berat, combat logging berulang, promosi server lain.',
-        rules_t3_action: 'Temporary Banned 3 hingga 14 hari • Rollback data kerusakan wilayah.',
+        rules_t3_type: 'Griefing wilayah, pelecehan berat, combat log berulang, promosi server lain.',
+        rules_t3_action: 'Temp Ban 3–14 hari · Rollback kerusakan wilayah.',
         rules_t4_badge: 'Tingkat IV',
-        rules_t4_type: 'Cheat/Hack client, duplikasi item, doxxing, SARA ekstrem, penipuan finansial, ban evasion.',
-        rules_t4_action: 'Permanent Banned • IP/UUID Blacklist • Penyitaan total aset in-game.',
-        rules_appeal_tag: 'MEKANISME BANDING',
-        rules_appeal_title: 'Merasa Mendapat Sanksi yang Kurang Tepat?',
-        rules_appeal_desc: 'Setiap warga berhak memperoleh keadilan. Ajukan banding resmi dengan menyertakan bukti kronologis melalui meja tiket staf di peladen Discord resmi Apexsions.',
+        rules_t4_type: 'Hack client, duplikasi item, doxxing, SARA ekstrem, penipuan, ban evasion.',
+        rules_t4_action: 'Permanent Ban · Blacklist IP/UUID · Sita seluruh aset.',
+        rules_appeal_title: 'Merasa Sanksi Kurang Tepat?',
+        rules_appeal_desc: 'Ajukan banding resmi dengan bukti kronologis melalui tiket staf di Discord resmi Apexsions.',
         rules_appeal_btn: 'Buka Tiket Banding',
 
         // Vote Page
@@ -1235,89 +1236,90 @@ const APX_I18N = {
         footer_privacy: 'Privacy Policy',
         footer_contact: 'Contact',
 
-        // Rules Page
+        // Rules Page (Concise Scannable Codex)
         rules_breadcrumb: 'Server Rules',
-        rules_header_kicker: 'LEGAL ORDER & SOVEREIGNTY',
-        rules_header_title: 'Official Regulations of Apexsions',
-        rules_header_desc: 'To preserve fair competition, social cohesion, and the safety of all citizens, every individual entering Apexsions is bound by the sovereign laws below. All rules are actively backed by <strong>automated server-side prevention</strong> and staff audits.',
-        rules_nav_chat: 'I. Chat & Social',
-        rules_nav_gameplay: 'II. Gameplay & Fair Play',
-        rules_nav_ethics: 'III. Ethics & Integrity',
-        rules_nav_security: 'IV. Security & Law',
-        rules_nav_sanctions: 'Sanction Matrix',
-        rules_p1_tag: 'PILLAR ONE',
-        rules_p1_title: 'I. Communication & Chat Ethics',
-        rules_r1_1_title: '1. Spam, Flooding & Excessive Caps-Lock',
-        rules_r1_1_desc: 'Rapidly repeating messages, flooding the chatbox with symbols or whitespace, and excessive capitalization (Caps-Lock) disrupting chat readability are strictly prohibited.',
-        rules_r1_1_prev: 'The server runs an automated SpamChecker with a sliding-window limiter (max 3 messages per 4s, min 1.2s delay), 80% Levenshtein text similarity algorithm, and an automatic Caps dampener that converts shouting into normal lowercase text.',
-        rules_r1_2_title: '2. Vulgar Language, Toxic Provocation & Inappropriate Content',
-        rules_r1_2_desc: 'Vulgar cursing, explicit sexual discourse, and toxic provocation intended to instigate player conflict across global, kingdom, or private channels (/tell) are prohibited.',
-        rules_r1_2_prev: 'The ProfanityChecker engine with leetspeak normalization automatically blocks and filters taboo keywords before reaching the public chat, flagging offenders for staff review.',
-        rules_r1_3_title: '3. Bullying, Toxicity & Personal Harassment',
-        rules_r1_3_desc: 'Demeaning, humiliating, intimidating, or cyber-harassing any citizen is forbidden. Caste rivalries and kingdom wars must remain within the bounds of roleplay sportsmanship, not real-life malice.',
-        rules_r1_3_prev: 'The /report <player> <reason> command freezes the last 50 lines of chat logs directly into the StaffReportsDesk investigation queue, eliminating screenshot forgery.',
-        rules_r1_4_title: '4. Hate Speech & Bigotry (SARA, Nation, Family)',
-        rules_r1_4_desc: 'Hate speech targeting race, religion, ethnicity, nationality, national symbols, or personal family members is strictly forbidden without exception.',
-        rules_r1_4_prev: 'The HateSpeechChecker module enforces zero-tolerance blocking. Violations trigger high-priority alerts to overseer consoles and immediately mute the offender.',
-        rules_p2_tag: 'PILLAR TWO',
-        rules_p2_title: 'II. Gameplay, Territorial Integrity & Fair Play',
-        rules_r2_1_title: '1. Cheating, Hacked Clients & Illegal Modifications',
-        rules_r2_1_desc: 'Using third-party client mods that offer unfair advantages—including X-Ray, Baritone, auto-printers, auto-clickers, killaura, fly, speed, Jesus, and unapproved freecam—is strictly forbidden.',
-        rules_r2_1_prev: 'The AntiXrayListener module enforces raytrace reach limits (max 5.8m), tracks abnormal ore mining velocity spikes (staff alerts when mining >8 diamonds/debris in 60s), supported by Paper Engine Native ore obfuscation (Anti-Xray mode 2).',
-        rules_r2_2_title: '2. Bug Exploitation, Glitching & Resource Duplication',
-        rules_r2_2_desc: 'Exploiting Minecraft glitches or plugin bugs to duplicate items, artificially generate currency, or bypass restrictions is forbidden. Bugs must be reported immediately to staff.',
-        rules_r2_2_prev: 'The ApexsionsEconomy module enforces atomic ACID transactions with strict lock boundaries. Items and currency balances can never be duplicated in the same tick.',
-        rules_r2_3_title: '3. Griefing & Theft Outside Declared Kingdom Wars',
-        rules_r2_3_desc: 'Destroying, breaking into, or stealing from sovereign kingdom territories or claimed homes without permission is prohibited, except during officially scheduled Kingdom Wars.',
-        rules_r2_3_prev: 'The sovereign land claiming system (/claim, /trust, /unclaim) and ClaimProtectionListener automatically block block-break, block-place, fluid dumping, and container access for outsiders. Claim boundaries can be visualized with /claim info.',
-        rules_r2_4_title: '4. Redstone Abuse & Lag Machines',
-        rules_r2_4_desc: 'Creating infinite redstone clock loops without shutoff toggles, excessive item droppers, or contraptions intended to degrade server TPS is prohibited.',
-        rules_r2_4_prev: 'An automated watchdog monitors redstone signal frequency. Loops exceeding tolerance thresholds are frozen instantly to preserve a rock-solid 20 TPS performance.',
-        rules_r2_5_title: '5. Combat Logging (Disconnecting Mid-Combat)',
-        rules_r2_5_desc: 'Deliberately disconnecting or closing the game during active PvP combat to evade death or inventory loss is strictly forbidden.',
-        rules_r2_5_prev: 'The CombatTag module locks players into combat for 15 seconds. Disconnecting during this window triggers instant character execution, dropping all items on the spot.',
-        rules_p3_tag: 'PILLAR THREE',
-        rules_p3_title: 'III. Ethics, Account Integrity & Staff Relations',
-        rules_r3_1_title: '1. Dishonesty to Staff & Ban Evasion',
-        rules_r3_1_desc: 'Falsifying reports, lying during staff investigations, or creating alternate accounts to circumvent active sanctions will result in immediate permanent blacklisting.',
-        rules_r3_1_prev: 'Authoritative UUID verification and IP connection mapping detect alternate accounts automatically, rejecting login attempts linked to actively sanctioned users.',
-        rules_r3_2_title: '2. Multi-Account Policy (Alt Limits)',
-        rules_r3_2_desc: 'Each citizen is allowed at most 2 personal Minecraft accounts. Using alts to hoard starter kits, spy across rival kingdoms, or manipulate markets/votes is prohibited.',
-        rules_r3_2_prev: 'Web portal /link protocol links one verified citizen profile per player, preserving reward fairness and economic stability.',
-        rules_r3_3_title: '3. Staff Impersonation & Respect',
-        rules_r3_3_desc: 'Impersonating staff members (Warden, Herald, Overseer, Architect, Ancestor) with fake names or titles to deceive citizens is strictly forbidden. Constructive feedback belongs in official tickets.',
-        rules_r3_3_prev: 'The ranks.yml hierarchy blocks display name and /nick adjustments containing staff keywords protected by authority permissions.',
-        rules_p4_tag: 'PILLAR FOUR',
-        rules_p4_title: 'IV. Security, Advertising & Legal Compliance',
-        rules_r4_1_title: '1. Unauthorized External Server Advertising',
-        rules_r4_1_desc: 'Broadcasting foreign Minecraft server IPs, unauthorized Discord invite links, or commercial promotions without prior management approval is prohibited.',
-        rules_r4_1_prev: 'The AdvertisementChecker module scans chat in real-time with IPv4, global domain regex, and Discord invite filters, instantly dropping matching messages.',
-        rules_r4_2_title: '2. Doxxing, Privacy Violations & Cyber Threats',
-        rules_r4_2_desc: 'Doxxing private personal data (real names, physical addresses, phone numbers, private social media) or issuing DDoS and network attack threats is an extreme violation.',
-        rules_r4_2_prev: 'Apexsions infrastructure is guarded by enterprise DDoS mitigation, layered TLS encryption, and strict data isolation where credentials are never leaked.',
-        rules_r4_3_title: '3. Real Money Fraud & Cyberlaw Compliance',
-        rules_r4_3_desc: 'Real-world monetary fraud, trading stolen accounts, unapproved black-market trades outside the official Webstore, or illegal cyber activities are universally prohibited.',
-        rules_r4_3_prev: 'All webstore transactions are processed through verified payment channels with immutable audit logging and instant verified in-game fulfillment.',
-        rules_sanction_tag: 'JURISDICTION STANDARDS',
-        rules_sanction_title: 'Sanction Matrix & Penalty Escalation',
-        rules_th_level: 'Sanction Tier',
-        rules_th_type: 'Applicable Infractions',
-        rules_th_action: 'Enforcement Action',
+        rules_header_title: 'Apexsions Server Rules',
+        rules_header_desc: 'Clear, direct, and enforced equally for every citizen and donor on Java & Bedrock.',
+        rules_tldr_ok_title: 'Allowed on Server',
+        rules_tldr_ok_1: 'Performance & visual mods: <code>OptiFine</code>, <code>Sodium</code>, <code>Iris</code>, <code>ReplayMod</code>, and <code>Litematica</code> (viewer only, no auto-printer).',
+        rules_tldr_ok_2: 'Up to <code>2 personal accounts</code> per player (no kit hoarding or vote manipulation).',
+        rules_tldr_ok_3: 'Official PvP and fortress sieges during scheduled <code>Kingdom War</code> windows.',
+        rules_tldr_ban_title: 'Instant Permanent Ban',
+        rules_tldr_ban_1: '<code>X-Ray</code> (mods/texture packs), <code>Baritone</code>, <code>Killaura</code>, <code>Fly</code>, <code>Auto-Clicker</code>, and unapproved <code>Freecam</code>.',
+        rules_tldr_ban_2: 'Item/Rupiah duplication, bug exploitation, and <code>Ban Evasion</code> using alt accounts.',
+        rules_tldr_ban_3: 'Hate speech, family harassment, doxxing, DDoS threats, and real-money fraud.',
+        rules_search_ph: 'Search rules (e.g. X-Ray, alt, grief)...',
+        rules_filter_cat: 'Category',
+        rules_cat_all: 'All Rules',
+        rules_filter_sev: 'Penalty Tier',
+        rules_quick_report_title: 'Spot a Violation?',
+        rules_quick_report_desc: 'Report directly in-game so the last 50 chat lines are frozen for staff:',
+        rules_nav_sanctions: 'View Sanction Matrix',
+        rules_prevention_title: 'Automated server protection',
+        rules_p1_title: 'I. Chat & Social',
+        rules_r1_1_title: 'Spam, Flood & Excessive Caps',
+        rules_r1_1_desc: 'Rapidly repeating messages, flooding empty symbols, or spamming Caps-Lock is forbidden.',
+        rules_r1_1_prev: 'SpamChecker enforces max 3 messages per 4s (1.2s cooldown), 80% similarity filtering, and automatic Caps dampening.',
+        rules_r1_2_title: 'Profanity, Provocation & NSFW Content',
+        rules_r1_2_desc: 'Vulgar insults, explicit sexual content, or toxic baiting across global, kingdom, or /tell channels is prohibited.',
+        rules_r1_2_prev: 'ProfanityChecker with leetspeak normalization censors restricted terms before they reach public chat.',
+        rules_r1_3_title: 'Bullying & Personal Harassment',
+        rules_r1_3_desc: 'Intimidating or personally harassing players is forbidden. Kingdom rivalries stay strictly in-game.',
+        rules_r1_3_prev: 'Running /report <player> <reason> snapshots the last 50 chat lines straight into the staff queue.',
+        rules_r1_4_title: 'Hate Speech & Family Insults',
+        rules_r1_4_desc: 'Zero tolerance for racial, religious, national, or personal family hate speech without exception.',
+        rules_r1_4_prev: 'HateSpeechChecker blocks messages instantly, mutes offenders, and pushes priority alerts to staff.',
+        rules_p2_title: 'II. Gameplay & Fair Play',
+        rules_r2_1_title: 'Cheats, Hacked Clients & Illegal Mods',
+        rules_r2_1_desc: 'X-Ray (mods or texture packs), Baritone, Litematica Auto-Printer, Auto-Clicker, Killaura, Fly, Speed, and unapproved freecam are banned.',
+        rules_r2_1_prev: 'Paper Anti-Xray mode 2 hides ores server-side, enforces 5.8m reach bounds, and tracks ore-mining anomalies.',
+        rules_r2_2_title: 'Bug Exploits & Duplication',
+        rules_r2_2_desc: 'Exploiting Minecraft or plugin bugs to duplicate items or currency is forbidden. Report bugs to staff.',
+        rules_r2_2_prev: 'ApexsionsEconomy runs ACID atomic locks on every transfer so items and balances cannot be duplicated.',
+        rules_r2_3_title: 'Griefing & Theft Outside Official Wars',
+        rules_r2_3_desc: 'Destroying or looting claimed homes or kingdom land without permission is forbidden outside Kingdom War schedules.',
+        rules_r2_3_prev: 'Land claims (/claim, /trust, /claim info) block outsider breaking, placing, fluids, and container access automatically.',
+        rules_r2_4_title: 'Redstone Loops & Lag Machines',
+        rules_r2_4_desc: 'Building unthrottled redstone clocks or massive contraptions meant to drop server TPS is forbidden.',
+        rules_r2_4_prev: 'Redstone Watchdog automatically freezes excessive tick loops to maintain a steady 20 TPS.',
+        rules_r2_5_title: 'Combat Logging',
+        rules_r2_5_desc: 'Disconnecting or Alt+F4 quitting during active PvP combat to avoid death is forbidden.',
+        rules_r2_5_prev: 'CombatTag locks PvP for 15 seconds; logging out kills your character instantly and drops inventory.',
+        rules_p3_title: 'III. Accounts & Staff',
+        rules_r3_1_title: 'Lying to Staff & Ban Evasion',
+        rules_r3_1_desc: 'Forging evidence or using alternate accounts to play during an active ban results in permanent blacklisting.',
+        rules_r3_1_prev: 'UUID and IP telemetry automatically detect alt accounts linked to active bans and block login.',
+        rules_r3_2_title: 'Multi-Account Limit (Max 2 Alts)',
+        rules_r3_2_desc: 'Each player may own at most 2 personal accounts. No using alts to hoard kits, rig votes, or manipulate auctions.',
+        rules_r3_2_prev: 'Web /link binds one verified Minecraft account per portal profile to keep rewards fair.',
+        rules_r3_3_title: 'Staff Impersonation',
+        rules_r3_3_desc: 'Mimicking staff names, prefixes, or roles (Ancestor, Architect, Overseer, Warden, Herald) to deceive players is forbidden.',
+        rules_r3_3_prev: 'ranks.yml blocks /nick values containing protected staff rank titles.',
+        rules_p4_title: 'IV. Security & Law',
+        rules_r4_1_title: 'Unauthorized External Advertising',
+        rules_r4_1_desc: 'Sharing external Minecraft IPs, Discord invites, or commercial ads without permission is prohibited.',
+        rules_r4_1_prev: 'AdvertisementChecker scans IPv4s, domains, and external Discord invites in real time and drops them.',
+        rules_r4_2_title: 'Doxxing & Cyber Threats',
+        rules_r4_2_desc: 'Leaking private personal details without consent or issuing DDoS/network attack threats is strictly forbidden.',
+        rules_r4_2_prev: 'Apexsions infrastructure runs DDoS mitigation, TLS encryption, and strict credential isolation.',
+        rules_r4_3_title: 'Real-Money Fraud & Black Market',
+        rules_r4_3_desc: 'Real-money scams, trading stolen accounts, or off-platform black-market trades outside our official Store are banned.',
+        rules_r4_3_prev: 'Official store purchases are logged with immutable audit trails and verified fulfillment.',
+        rules_sanction_title: 'Sanction Escalation Matrix',
         rules_t1_badge: 'Tier I',
-        rules_t1_type: 'Minor spam, excessive Caps-Lock, chat format non-compliance.',
-        rules_t1_action: 'Formal warning • Automated mute for 15–60 seconds.',
+        rules_t1_type: 'Minor spam, excessive Caps-Lock, chat format violations.',
+        rules_t1_action: 'Warning · Automated 15–60 second mute.',
         rules_t2_badge: 'Tier II',
-        rules_t2_type: 'Repeated toxicity, vulgar provocation, unbounded AFK farming, minor redstone lag.',
-        rules_t2_action: 'Chat mute for 1–24 hours • Server kick • Removal of lag contraption.',
+        rules_t2_type: 'Repeated toxicity, vulgar baiting, minor redstone lag.',
+        rules_t2_action: '1–24 hour mute · Kick · Lag contraption cleared.',
         rules_t3_badge: 'Tier III',
-        rules_t3_type: 'Territory griefing, severe harassment, repeated combat-logging, server advertising.',
-        rules_t3_action: 'Temporary ban for 3–14 days • Full regional rollback of damaged claims.',
+        rules_t3_type: 'Territory griefing, severe harassment, repeated combat logging, advertising.',
+        rules_t3_action: '3–14 day Temp Ban · Full claim rollback.',
         rules_t4_badge: 'Tier IV',
-        rules_t4_type: 'Hacked clients, duping, doxxing, hate speech, real-money fraud, ban evasion.',
-        rules_t4_action: 'Permanent ban • IP/UUID Blacklist • Complete forfeiture of all in-game assets.',
-        rules_appeal_tag: 'APPEAL PROCESS',
-        rules_appeal_title: 'Believe a Penalty Was Issued in Error?',
-        rules_appeal_desc: 'Every citizen is entitled to fair justice. Submit an official appeal with chronological evidence via our Discord ticket desk.',
+        rules_t4_type: 'Hacked clients, duping, doxxing, hate speech, fraud, ban evasion.',
+        rules_t4_action: 'Permanent Ban · IP/UUID Blacklist · Asset forfeiture.',
+        rules_appeal_title: 'Believe a Sanction Was Unfair?',
+        rules_appeal_desc: 'Submit an official appeal with chronological evidence via our Discord staff ticket desk.',
         rules_appeal_btn: 'Open Appeal Ticket',
 
         // Vote Page
@@ -2948,6 +2950,131 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tab) tab.click();
         });
     });
+
+    // Interactive Rules Codex (Live Search, Category & Severity Filters, Direct Share Anchor)
+    const initRulesCodex = () => {
+        const root = document.querySelector('[data-apx-rules-codex]');
+        if (!root) return;
+        const searchInput = document.getElementById('apxRulesSearch');
+        const catBtns = Array.from(root.querySelectorAll('[data-rule-cat]'));
+        const sevBtns = Array.from(root.querySelectorAll('[data-rule-sev]'));
+        const groups = Array.from(root.querySelectorAll('[data-rule-group]'));
+        const cards = Array.from(root.querySelectorAll('[data-rule-item]'));
+        const statusEl = document.getElementById('apxRulesStatus');
+        const emptyEl = document.getElementById('apxRulesEmpty');
+        const resetTop = document.getElementById('apxRulesResetTop');
+        const resetBtn = document.getElementById('apxRulesResetBtn');
+
+        let activeCat = 'all';
+        let activeSev = 'all';
+
+        const applyFilters = () => {
+            const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            let visible = 0;
+
+            cards.forEach(card => {
+                const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+                const matchSev = activeSev === 'all' || card.dataset.sev === activeSev;
+                const hay = (card.dataset.search || '') + ' ' + card.textContent.toLowerCase();
+                const matchQ = !q || hay.includes(q);
+                const show = matchCat && matchSev && matchQ;
+                card.hidden = !show;
+                if (show) visible++;
+            });
+
+            groups.forEach(grp => {
+                const hasVisible = Array.from(grp.querySelectorAll('[data-rule-item]')).some(c => !c.hidden);
+                grp.hidden = !hasVisible;
+            });
+
+            if (statusEl) {
+                const isEn = document.documentElement.lang === 'en';
+                statusEl.innerHTML = isEn
+                    ? `Showing <strong>${visible}</strong> of ${cards.length} rules`
+                    : `Menampilkan <strong>${visible}</strong> dari ${cards.length} pasal`;
+            }
+            if (emptyEl) emptyEl.hidden = visible > 0;
+            const hasActiveFilter = activeCat !== 'all' || activeSev !== 'all' || q.length > 0;
+            if (resetTop) resetTop.hidden = !hasActiveFilter;
+        };
+
+        const resetAll = () => {
+            activeCat = 'all';
+            activeSev = 'all';
+            if (searchInput) searchInput.value = '';
+            catBtns.forEach(b => {
+                const on = b.dataset.ruleCat === 'all';
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            sevBtns.forEach(b => {
+                const on = b.dataset.ruleSev === 'all';
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            applyFilters();
+        };
+
+        catBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeCat = btn.dataset.ruleCat || 'all';
+                catBtns.forEach(b => {
+                    const on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                applyFilters();
+            });
+        });
+
+        sevBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeSev = btn.dataset.ruleSev || 'all';
+                sevBtns.forEach(b => {
+                    const on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                applyFilters();
+            });
+        });
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (resetTop) resetTop.addEventListener('click', resetAll);
+        if (resetBtn) resetBtn.addEventListener('click', resetAll);
+
+        // Copy direct rule link (#rule-2-1) with checkmark feedback
+        root.querySelectorAll('[data-apx-share-rule]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const slug = btn.getAttribute('data-apx-share-rule');
+                const url = `${window.location.origin}${window.location.pathname}#${slug}`;
+                try { await navigator.clipboard.writeText(url); } catch {}
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', `#${slug}`);
+                }
+                const icon = btn.querySelector('i');
+                btn.dataset.copied = 'true';
+                if (icon) icon.className = 'bi bi-check2';
+                setTimeout(() => {
+                    delete btn.dataset.copied;
+                    if (icon) icon.className = 'bi bi-link-45deg';
+                }, 1800);
+            });
+        });
+
+        // Highlight rule when opened directly via #rule-x-y hash
+        const hashId = window.location.hash ? window.location.hash.slice(1) : '';
+        if (hashId) {
+            const target = document.getElementById(hashId);
+            if (target && target.classList.contains('apx-rule-card')) {
+                target.classList.add('is-highlighted');
+                const details = target.querySelector('details');
+                if (details) details.open = true;
+                setTimeout(() => target.classList.remove('is-highlighted'), 3500);
+            }
+        }
+    };
+    initRulesCodex();
 
     // 5. Tactile 3D Perspective Tilt + Specular Glare on Gallery Tiles (Desktop only)
     const initCardTilt = () => {
