@@ -165,6 +165,9 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     // Smart Mob Stacking Engine
     private com.apexsions.core.stack.MobStackManager mobStackManager;
 
+    // Two-line overhead player nameplate (TextDisplay)
+    private com.apexsions.core.nameplate.NameplateManager nameplateManager;
+
     // Dropped Item Stacking & Hologram Engine
     private com.apexsions.core.stack.ItemStackManager itemStackManager;
 
@@ -320,6 +323,11 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             this.mobStackManager = new com.apexsions.core.stack.MobStackManager(this);
             this.mobStackManager.start();
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.stack.MobStackListener(mobStackManager), this);
+
+            // Two-line overhead player nameplate (TextDisplay passenger)
+            this.nameplateManager = new com.apexsions.core.nameplate.NameplateManager(this);
+            this.nameplateManager.start();
+            Bukkit.getPluginManager().registerEvents(nameplateManager, this);
 
             // Dropped Item Stacking & Hologram Engine (TPS stability + uncapped 64+ stacking)
             this.itemStackManager = new com.apexsions.core.stack.ItemStackManager(this);
@@ -528,6 +536,11 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         // Stop mob stacking sweep
         if (mobStackManager != null) {
             mobStackManager.stop();
+        }
+
+        // Remove overhead nameplates
+        if (nameplateManager != null) {
+            nameplateManager.stop();
         }
 
         // Stop item stacking sweep
@@ -905,6 +918,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.bounty.BountyManager getBountyManager() { return bountyManager; }
     public com.apexsions.core.bounty.BountyRepository getBountyRepository() { return bountyRepository; }
     public com.apexsions.core.stack.MobStackManager getMobStackManager() { return mobStackManager; }
+    public com.apexsions.core.nameplate.NameplateManager getNameplateManager() { return nameplateManager; }
     public com.apexsions.core.stack.ItemStackManager getItemStackManager() { return itemStackManager; }
     public com.apexsions.core.container.ContainerSortManager getContainerSortManager() { return containerSortManager; }
     public com.apexsions.core.sleep.SleepManager getSleepManager() { return sleepManager; }

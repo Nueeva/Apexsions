@@ -186,6 +186,15 @@ mob-stacking:
 # mendukung penumpukan melebihi batas 64 vanilla (misal 2 stack cobblestone -> x128).
 # Menghemat entitas server TPS dan menjaga kelancaran FPS klien.
 # ==============================================================================
+
+# Nameplate dua baris di atas kepala player (TextDisplay): lvl + kingdom / rank + nama.
+# Butuh TAB scoreboard-teams.invisible-nametags: true supaya nametag vanilla tidak dobel.
+nameplate:
+  enabled: true
+  # Interval refresh teks & visibilitas (tick, 20 tick = 1 detik)
+  refresh-ticks: 40
+  # Jarak angkat teks dari titik tumpu penumpang (blok)
+  y-offset: 0.35
 item-stacking:
   enabled: true
   # Radius penggabungan item drop terdekat (blok)
