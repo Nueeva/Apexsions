@@ -159,15 +159,12 @@
             </a>
             @foreach($categories as $navCat)
                 @php
-                    $navIcon = trim((string) ($navCat->icon ?? ''));
-                    if ($navIcon === '') {
-                        $navIcon = match ($navCat->slug) {
-                            'rank-donatur' => 'bi bi-award-fill',
-                            'battlepass' => 'bi bi-trophy-fill',
-                            'diamond' => 'bi bi-gem',
-                            default => 'bi bi-tag',
-                        };
-                    }
+                    $navIcon = match ($navCat->slug) {
+                        'rank-donatur' => 'bi bi-award-fill',
+                        'battlepass' => 'bi bi-trophy-fill',
+                        'diamond' => 'bi bi-gem',
+                        default => (str_contains((string) ($navCat->icon ?? ''), 'bi-') && !str_contains((string) ($navCat->icon ?? ''), 'crown') ? $navCat->icon : 'bi bi-tag'),
+                    };
                     $navLabel = trim(str_replace('💎', '', $navCat->name));
                 @endphp
                 <a href="{{ route('shop.categories.show', $navCat) }}" class="apx-store-pill-link @if($category && $navCat->is($category)) active @endif">

@@ -66,15 +66,12 @@
                 @endif
                 @foreach($categories as $subCategory)
                     @php
-                        $sideIcon = trim((string) ($subCategory->icon ?? ''));
-                        if ($sideIcon === '') {
-                            $sideIcon = match ($subCategory->slug) {
-                                'rank-donatur' => 'bi bi-award-fill',
-                                'battlepass' => 'bi bi-trophy-fill',
-                                'diamond' => 'bi bi-gem',
-                                default => 'bi bi-tag',
-                            };
-                        }
+                        $sideIcon = match ($subCategory->slug) {
+                            'rank-donatur' => 'bi bi-award-fill',
+                            'battlepass' => 'bi bi-trophy-fill',
+                            'diamond' => 'bi bi-gem',
+                            default => (str_contains((string) ($subCategory->icon ?? ''), 'bi-') && !str_contains((string) ($subCategory->icon ?? ''), 'crown') ? $subCategory->icon : 'bi bi-tag'),
+                        };
                         $sideName = trim(str_replace('💎', '', $subCategory->name));
                     @endphp
                     <a href="{{ route('shop.categories.show', $subCategory) }}" class="apx-drawer-link @if($subCategory->is($category)) active @endif">
