@@ -514,7 +514,7 @@ const APX_I18N = {
         wiki_all_categories: 'Jelajahi Seluruh Kategori',
         // Legal and Rules Additions
         legal_article_word: 'PASAL',
-        rules_prevention_title: 'BENTUK PENCEGAHAN SISTEM AKTIF:',
+        rules_prevention_title: 'Proteksi otomatis server',
         rules_s_mute: 'Sanksi: Mute',
         rules_s_warn_mute: 'Sanksi: Peringatan / Mute',
         rules_s_mute_tempban: 'Sanksi: Mute &bull; Temp Ban',
