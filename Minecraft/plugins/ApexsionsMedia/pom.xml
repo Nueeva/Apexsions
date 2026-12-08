@@ -47,6 +47,13 @@
             <version>24.1.0</version>
             <scope>provided</scope>
         </dependency>
+        <!-- ApexsionsCore Dependency -->
+        <dependency>
+            <groupId>com.apexsions.core</groupId>
+            <artifactId>ApexsionsCore</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
