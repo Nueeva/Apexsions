@@ -61,7 +61,7 @@
     <meta property="og:description" content="{{ $metaDesc }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ $canonicalUrl }}">
-    <meta property="og:image" content="{{ theme_asset('img/banner-celestial-night.png') }}&amp;v={{ @filemtime(public_path('assets/themes/apexsions/img/banner-celestial-night.png')) ?: '4' }}">
+    <meta property="og:image" content="{{ theme_asset('img/home-panorama.webp') }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Apexsions: The Peak Civilizations">
@@ -73,7 +73,7 @@
     <meta name="twitter:site" content="@Apexsions">
     <meta name="twitter:title" content="{{ $pageTitle }}">
     <meta name="twitter:description" content="{{ $metaDesc }}">
-    <meta name="twitter:image" content="{{ theme_asset('img/banner-celestial-night.png') }}&amp;v={{ @filemtime(public_path('assets/themes/apexsions/img/banner-celestial-night.png')) ?: '4' }}">
+    <meta name="twitter:image" content="{{ theme_asset('img/home-panorama.webp') }}">
     <link rel="shortcut icon" href="{{ theme_asset('img/favicon.ico') }}&amp;v=3">
 
     <!-- Structured Data (Verified real facts only) -->
@@ -112,7 +112,7 @@
                 "genre": ["Survival", "Role-playing", "Sandbox", "Multiplayer"],
                 "gamePlatform": ["Java Edition 26.2", "Bedrock Edition"],
                 "url": "{{ $canonicalBase }}",
-                "image": "{{ theme_asset('img/banner-celestial-night.png') }}",
+                "image": "{{ theme_asset('img/home-panorama.webp') }}",
                 "publisher": {
                     "@@id": "{{ $canonicalBase }}/#organization"
                 }

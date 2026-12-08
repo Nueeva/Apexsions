@@ -1983,10 +1983,47 @@ body.apx-no-motion .apx-realm-particles {
     place-items: center;
 }
 .apx-store-cat-media > img:not(.apx-px-icon) { display: block; width: 100%; height: 100%; object-fit: cover; }
-.apx-store-spotlight-sprite {
-    width: 84px;
-    height: 84px;
-    filter: drop-shadow(0 14px 24px rgba(245, 184, 65, 0.35));
+.apx-store-spotlight-sprite,
+.apx-pkg-spotlight-sprite {
+    width: 88px;
+    height: 88px;
+    transition: transform 240ms var(--apx-ease);
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .apx-store-cat-card:hover .apx-store-spotlight-sprite,
+    .apx-package-card:hover .apx-pkg-spotlight-sprite {
+        transform: translateY(-4px) scale(1.06);
+    }
+}
+
+/* Color-Coded Obsidian Radial Spotlight Stages (Zero AI Slop Store Graphics) */
+.apx-pkg-spotlight {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 48%, rgba(245, 184, 65, 0.24) 0%, #090C14 72%) !important;
+}
+
+.apx-pkg-spotlight--sions { background: radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.30) 0%, rgba(245, 184, 65, 0.14) 38%, #080C15 74%) !important; }
+.apx-pkg-spotlight--emperor { background: radial-gradient(circle at 50% 48%, rgba(239, 68, 68, 0.28) 0%, #0A0B12 74%) !important; }
+.apx-pkg-spotlight--sovereign { background: radial-gradient(circle at 50% 48%, rgba(245, 184, 65, 0.30) 0%, #0B0D14 74%) !important; }
+.apx-pkg-spotlight--archon { background: radial-gradient(circle at 50% 48%, rgba(59, 130, 246, 0.30) 0%, #080C16 74%) !important; }
+.apx-pkg-spotlight--ascendant { background: radial-gradient(circle at 50% 48%, rgba(34, 197, 94, 0.26) 0%, #080E12 74%) !important; }
+.apx-pkg-spotlight--exsio { background: radial-gradient(circle at 50% 48%, rgba(192, 132, 252, 0.30) 0%, #0B0A16 74%) !important; }
+.apx-pkg-spotlight--sio { background: radial-gradient(circle at 50% 48%, rgba(245, 184, 65, 0.26) 0%, #0B0C13 74%) !important; }
+.apx-pkg-spotlight--diamond { background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.30) 0%, #070D16 74%) !important; }
+.apx-pkg-spotlight--booster { background: radial-gradient(circle at 50% 48%, rgba(132, 204, 22, 0.28) 0%, #090E11 74%) !important; }
+
+.apx-pkg-spotlight-stage {
+    flex: 1 1 auto;
+    display: grid;
+    place-items: center;
+    padding-block: 1rem 1.25rem;
 }
 
 .apx-shop-info-grid {
@@ -2149,10 +2186,209 @@ body.apx-no-motion .apx-realm-particles {
 }
 
 footer.apx-footer {
-    padding-block: 2.25rem 2rem;
+    padding-block: 2.25rem 1.75rem;
     color: #B4C3DF;
     background: #0B0E17 !important;
     border-top: 0 !important;
+    overflow: clip;
+}
+
+/* Non-Generic 2-Zone Architectural Command Deck */
+.apx-ft-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+    padding-block-end: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.apx-ft-brand-row {
+    margin-block-end: 1.1rem;
+}
+
+.apx-ft-tagline {
+    display: block;
+    font-family: var(--apx-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #F5B841;
+    letter-spacing: 0.04em;
+    margin-block-start: 0.1rem;
+}
+
+.apx-ft-ticket {
+    width: 100%;
+    max-inline-size: 22rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--apx-r-md);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #F8FAFC;
+    text-align: left;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 150ms var(--apx-ease);
+}
+
+.apx-ft-ticket:hover {
+    border-color: rgba(245, 184, 65, 0.55);
+    background: rgba(255, 255, 255, 0.075);
+    transform: translateY(-2px);
+}
+
+.apx-ft-ticket[data-copied="true"] {
+    background: #16804D !important;
+    border-color: #22C55E !important;
+    color: #FFFFFF !important;
+}
+
+.apx-ft-ticket-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #A5B4CF;
+}
+
+.apx-ft-ticket-live {
+    font-family: var(--apx-font-mono);
+    color: #4ADE80;
+}
+
+.apx-ft-ticket-ip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: var(--apx-font-mono);
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+/* Right: 3-Kingdom Quick Compass Cards + Single-Row Portal Rail */
+.apx-ft-atlas {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.apx-ft-kingdoms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.apx-ft-k-card {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.78rem 0.9rem;
+    border-radius: var(--apx-r-sm);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+    color: #F8FAFC !important;
+    transition: transform 180ms var(--apx-ease), border-color 180ms ease, background-color 180ms ease;
+}
+
+.apx-ft-k-card strong {
+    display: block;
+    font-family: var(--apx-font-display);
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.apx-ft-k-card small {
+    display: block;
+    font-family: var(--apx-font-mono);
+    font-size: 0.71rem;
+    color: #9AA8C3;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .apx-ft-k-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.07); }
+    .apx-ft-k-card--zenithar:hover { border-color: rgba(96, 165, 250, 0.65); }
+    .apx-ft-k-card--solterra:hover { border-color: rgba(251, 146, 60, 0.65); }
+    .apx-ft-k-card--sylvamoor:hover { border-color: rgba(74, 222, 128, 0.65); }
+}
+
+.apx-ft-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1.35rem;
+    padding-block-start: 0.35rem;
+}
+
+.apx-ft-rail a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 36px;
+    font-family: var(--apx-font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #CBD5E1 !important;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.apx-ft-rail a:hover {
+    color: #F5B841 !important;
+}
+
+/* Monumental Full-Bleed Etched Wordmark with Pointer Spotlight */
+.apx-ft-monument {
+    position: relative;
+    padding-block: clamp(1rem, 2.5vw, 1.85rem) clamp(0.65rem, 1.5vw, 1.15rem);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+    user-select: none;
+    overflow: hidden;
+}
+
+.apx-ft-monument span {
+    display: block;
+    font-family: var(--apx-font-display);
+    font-size: clamp(3.3rem, 13.4vw, 11.4rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.86;
+    color: rgba(248, 250, 252, 0.06);
+    -webkit-text-stroke: 1px rgba(245, 184, 65, 0.18);
+    transition: color 250ms ease;
+}
+
+.apx-ft-socials {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.apx-ft-socials a,
+.apx-ft-top-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--apx-r-xs);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #CBD5E1 !important;
+    text-decoration: none;
+    transition: border-color 150ms ease, color 150ms ease, transform 150ms var(--apx-ease);
+}
+
+.apx-ft-socials a:hover,
+.apx-ft-top-btn:hover {
+    border-color: #F5B841;
+    color: #F5B841 !important;
+    transform: translateY(-2px);
 }
 
 .apx-footer-grid {
@@ -2372,6 +2608,10 @@ body.apx-no-motion *::after {
     .apx-trio-layer--left { width: 6.9rem; inset-inline-start: 9%; }
     .apx-trio-layer--right { width: 7.2rem; inset-inline-end: 9%; }
 
+    .apx-ft-deck {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .apx-footer-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -2529,6 +2769,7 @@ body.apx-no-motion *::after {
         font-size: 0.92rem;
     }
 
+    .apx-ft-kingdoms,
     .apx-footer-grid,
     .apx-wiki-grid,
     .apx-shop-info-grid {

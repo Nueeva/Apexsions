@@ -261,7 +261,7 @@
                                 <i class="bi bi-shield-fill text-danger"></i> Emperor
                             </button>
                             <button type="button" class="apx-filter-btn apx-filter-rank apx-rank-btn-sions" data-rank-filter="sions">
-                                <i class="bi bi-award-fill text-warning"></i> ✦ SIONS ✦
+                                <i class="bi bi-award-fill text-warning"></i> SIONS
                             </button>
                         </div>
                         <div>
@@ -309,7 +309,7 @@
                             <i class="bi bi-grid-fill"></i> Semua Paket
                         </button>
                         <button type="button" class="apx-filter-btn apx-filter-subcat" data-subcat-filter="diamond">
-                            <i class="bi bi-gem text-info"></i> 💎 Diamond
+                            <i class="bi bi-gem text-info"></i> Diamond
                         </button>
                         <button type="button" class="apx-filter-btn apx-filter-subcat" data-subcat-filter="booster">
                             <i class="bi bi-lightning-charge-fill text-warning"></i> Booster Server
@@ -381,69 +381,81 @@
                         elseif (str_contains($packageName, 'archon')) $rankKey = 'archon';
                         elseif (str_contains($packageName, 'ascendant')) $rankKey = 'ascendant';
 
+                        $rankSprite = 'item-diamond';
+                        $spotlightTone = 'gold';
                         if ($rankKey === 'sions') {
                             $cardModifierClass = 'apx-pkg-sions';
-                            $defaultImage = theme_asset('img/package-sions.jpg');
-                            $rankCrest = theme_asset('img/ranks/rank-sions.png');
+                            $rankSprite = 'rank-sions';
+                            $spotlightTone = 'sions';
                             $badgeText = $isPermanent ? 'PERMANEN' : ($isTrial120 ? 'TRIAL 120H' : 'TRIAL 30H');
                             $badgeClass = $isPermanent ? 'apx-badge-perm' : 'apx-badge-trial';
                         } elseif ($rankKey === 'emperor') {
                             $cardModifierClass = 'apx-pkg-emperor';
-                            $defaultImage = theme_asset('img/package-emperor.jpg');
-                            $rankCrest = theme_asset('img/ranks/rank-emperor.png');
+                            $rankSprite = 'rank-emperor';
+                            $spotlightTone = 'emperor';
                             $badgeText = $isPermanent ? 'PERMANEN' : ($isTrial120 ? 'TRIAL 120H' : 'TRIAL 30H');
                             $badgeClass = $isPermanent ? 'apx-badge-perm' : 'apx-badge-trial';
                         } elseif ($rankKey === 'sovereign') {
                             $cardModifierClass = 'apx-pkg-sovereign';
-                            $defaultImage = theme_asset('img/package-sovereign.jpg');
-                            $rankCrest = theme_asset('img/ranks/rank-sovereign.png');
+                            $rankSprite = 'rank-sovereign';
+                            $spotlightTone = 'sovereign';
                             $badgeText = $isPermanent ? 'PERMANEN' : ($isTrial120 ? 'TRIAL 120H' : 'TRIAL 30H');
                             $badgeClass = $isPermanent ? 'apx-badge-perm' : 'apx-badge-trial';
                         } elseif ($rankKey === 'archon') {
                             $cardModifierClass = 'apx-pkg-archon';
-                            $defaultImage = theme_asset('img/package-archon.jpg');
-                            $rankCrest = theme_asset('img/ranks/rank-archon.png');
+                            $rankSprite = 'rank-archon';
+                            $spotlightTone = 'archon';
                             $badgeText = $isPermanent ? 'PERMANEN' : ($isTrial120 ? 'TRIAL 120H' : 'TRIAL 30H');
                             $badgeClass = $isPermanent ? 'apx-badge-perm' : 'apx-badge-trial';
                         } elseif ($rankKey === 'ascendant') {
                             $cardModifierClass = 'apx-pkg-ascendant';
-                            $defaultImage = theme_asset('img/package-ascendant.jpg');
-                            $rankCrest = theme_asset('img/ranks/rank-ascendant.png');
+                            $rankSprite = 'rank-ascendant';
+                            $spotlightTone = 'ascendant';
                             $badgeText = $isPermanent ? 'PERMANEN' : ($isTrial120 ? 'TRIAL 120H' : 'TRIAL 30H');
                             $badgeClass = $isPermanent ? 'apx-badge-perm' : 'apx-badge-trial';
                         } elseif (str_contains($packageName, 'exsio pass')) {
                             $cardModifierClass = 'apx-pkg-exsio-pass';
-                            $defaultImage = theme_asset('img/package-exsio-pass.jpg');
+                            $rankSprite = 'pass-exsio';
+                            $spotlightTone = 'exsio';
                             $fallbackIcon = 'bi bi-award-fill';
                             $badgeText = 'ULTIMATE PASS';
                             $badgeClass = 'bg-primary text-white border border-info';
                         } elseif (str_contains($packageName, 'sio pass') || str_contains($packageName, 'pass')) {
                             $cardModifierClass = 'apx-pkg-sio-pass';
-                            $defaultImage = theme_asset('img/package-sio-pass.jpg');
+                            $rankSprite = 'pass-sio';
+                            $spotlightTone = 'sio';
                             $fallbackIcon = 'bi bi-trophy-fill';
                             $badgeText = 'SEASON PASS';
                             $badgeClass = 'bg-warning text-dark border border-warning';
                         } elseif (str_contains($packageName, 'diamond')) {
                             $cardModifierClass = 'apx-pkg-diamond';
-                            $defaultImage = theme_asset('img/package-diamond.jpg');
+                            $rankSprite = 'item-diamond';
+                            $spotlightTone = 'diamond';
                             $fallbackIcon = 'bi bi-gem';
                             $badgeText = 'CURRENCY RESMI';
                             $badgeClass = 'bg-info text-dark fw-bold border border-info';
                             $subcatTag = 'diamond';
                         } elseif (str_contains($packageName, 'booster')) {
+                            $rankSprite = 'item-booster';
+                            $spotlightTone = 'booster';
                             $fallbackIcon = 'bi bi-lightning-charge-fill';
                             $badgeText = 'BOOSTER 72J';
                             $badgeClass = 'bg-warning text-dark';
                             $subcatTag = 'booster';
                         } elseif (str_contains($packageName, 'koin') || str_contains($packageName, 'coin')) {
                             $cardModifierClass = 'apx-pkg-diamond';
+                            $rankSprite = 'item-diamond';
+                            $spotlightTone = 'diamond';
                             $fallbackIcon = 'bi bi-gem';
                             $badgeText = 'DIAMOND';
                             $badgeClass = 'bg-info text-dark';
                             $subcatTag = 'diamond';
                         } else {
+                            $rankSprite = 'chest';
+                            $spotlightTone = 'gold';
                             $badgeText = 'PAKET RESMI';
                         }
+                        $rankCrest = theme_asset('img/pixel/' . $rankSprite . '.svg');
 
                         // Override badge with Webstore Manager custom badge if configured
                         $adminCustomBadge = setting('apexsions.webstore.pkg_' . $package->id . '.badge');
@@ -549,11 +561,11 @@
                     <div class="col-md-6 col-xl-4 apx-package-col" data-duration="{{ $durationTag }}" data-rank="{{ $rankKey ?? 'other' }}" data-subcat="{{ $subcatTag }}">
                         <div class="apx-package-card h-100 d-flex flex-column {{ $cardModifierClass }}">
                             <!-- Zero-Collision Flexbox Header -->
-                            <div class="apx-package-image-wrap position-relative">
+                            <div class="apx-package-image-wrap apx-pkg-spotlight apx-pkg-spotlight--{{ $spotlightTone }} position-relative">
                                 <div class="apx-package-top-bar d-flex justify-content-between align-items-center w-100">
                                     <div class="d-flex align-items-center gap-2">
                                         @if($rankCrest)
-                                            <img class="apx-rank-crest-icon" src="{{ $rankCrest }}" alt="Crest" loading="lazy">
+                                            <img class="apx-px-icon" width="20" height="20" src="{{ $rankCrest }}" alt="" loading="lazy">
                                         @endif
                                         @if($rankKey)
                                             <span class="apx-rank-tier-tag">{{ strtoupper($rankKey) }}</span>
@@ -584,24 +596,13 @@
                                     </div>
                                 </div>
 
-                                @php
-                                    $effectiveImage = $package->hasImage() ? $package->imageUrl() : $defaultImage;
-                                @endphp
-
-                                @if($effectiveImage)
-                                    <img class="apx-package-image" src="{{ $effectiveImage }}" alt="{{ $package->name }} Apexsions Minecraft" loading="lazy" onerror="this.onerror=null; @if($defaultImage) this.src='{{ $defaultImage }}'; @else this.style.display='none'; @endif">
-                                @elseif(str_contains($packageName, 'diamond'))
-                                    <div class="d-flex flex-column align-items-center justify-content-center w-100 h-100 position-relative overflow-hidden" style="background: radial-gradient(circle at center, rgba(6, 182, 212, 0.28) 0%, rgba(15, 23, 42, 0.95) 80%);">
-                                        <div class="position-absolute" style="top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90px; height: 90px; background: rgba(56, 189, 248, 0.25); filter: blur(24px); border-radius: 50%;"></div>
-                                        <i class="bi bi-gem text-info position-relative" style="font-size: 3rem; filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.8));"></i>
-                                        <span class="position-relative small fw-bold font-monospace mt-1" style="color: #67e8f9; font-size: 0.72rem; letter-spacing: 0.1em;">PREMIUM CURRENCY</span>
-                                    </div>
-                                @else
-                                    <div class="d-flex align-items-center justify-content-center w-100 h-100" style="background: rgba(245, 158, 11, 0.08); color: var(--apx-gold); font-size: 2.2rem;">
-                                        <i class="{{ $fallbackIcon }}"></i>
-                                    </div>
-                                @endif
-                                <div class="apx-package-image-overlay"></div>
+                                <div class="apx-pkg-spotlight-stage">
+                                    <img class="apx-px-icon apx-pkg-spotlight-sprite"
+                                         src="{{ $rankCrest }}"
+                                         width="88" height="88"
+                                         alt="{{ $package->name }} Apexsions Minecraft"
+                                         loading="lazy" decoding="async">
+                                </div>
                             </div>
 
                             <div class="apx-package-body d-flex flex-column flex-grow-1">
@@ -684,7 +685,7 @@
                                             <li><i class="bi bi-palette-fill text-warning"></i><span class="text-light">/nick: Bebas Semua Warna &amp; Gradien</span></li>
                                             <li><i class="bi bi-trophy-fill text-warning"></i><span class="text-light">Season Ini Free Sio+Exsio • 15% Diskon Depan</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial90 ? '90' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
                                         @endif
                                     @elseif($rankKey === 'emperor')
                                         <li><i class="bi bi-graph-up-arrow text-danger"></i><span class="text-light">Jual: <strong>+12%</strong> • EXP: <strong>+14%</strong> • Bank: <strong>2.0x</strong></span></li>
@@ -694,7 +695,7 @@
                                             <li><i class="bi bi-palette-fill text-danger"></i><span class="text-light">/nick: Warna Solid (Tanpa Gradien)</span></li>
                                             <li><i class="bi bi-trophy-fill text-danger"></i><span class="text-light">Season Ini Free Sio Pass • 10% Diskon Depan</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial90 ? '90' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
                                         @endif
                                     @elseif($rankKey === 'sovereign')
                                         <li><i class="bi bi-graph-up-arrow text-primary"></i><span class="text-light">Jual: <strong>+8%</strong> • EXP: <strong>+10%</strong> • Bank: <strong>1.5x</strong></span></li>
@@ -704,7 +705,7 @@
                                             <li><i class="bi bi-person-badge-fill text-primary"></i><span class="text-light">/nick: Ganti Nickname (Tanpa Warna)</span></li>
                                             <li><i class="bi bi-shield-check text-primary"></i><span class="text-light">Kit Sovereign + Seluruh Kit Bawah</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial90 ? '90' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
                                         @endif
                                     @elseif($rankKey === 'archon')
                                         <li><i class="bi bi-graph-up-arrow text-info"></i><span class="text-light">Jual: <strong>+5%</strong> • EXP: <strong>+8%</strong> • Bank: <strong>1.2x</strong></span></li>
@@ -713,7 +714,7 @@
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 80.000 In-game</span></li>
                                             <li><i class="bi bi-shield-check text-info"></i><span class="text-light">Kit Archon + Akses Kit Ascendant</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial90 ? '90' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
                                         @endif
                                     @elseif($rankKey === 'ascendant')
                                         <li><i class="bi bi-graph-up-arrow text-success"></i><span class="text-light">Jual: <strong>+3%</strong> • EXP: <strong>+5%</strong></span></li>
@@ -722,7 +723,7 @@
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 50.000 In-game</span></li>
                                             <li><i class="bi bi-shield-check text-success"></i><span class="text-light">Kit Ascendant (/kits &amp; /kit ascendant)</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial90 ? '90' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
                                         @endif
                                     @elseif(str_contains($packageName, 'exsio pass'))
                                         <li><i class="bi bi-check2-circle text-info"></i><span class="text-light fw-bold">Otomatis Membuka Sio Pass (100 Level)</span></li>
@@ -734,7 +735,7 @@
                                         <li><i class="bi bi-trophy-fill text-warning"></i><span class="text-light">Akses Quests Harian, Mingguan &amp; EXP Shop</span></li>
                                         <li><i class="bi bi-gift-fill text-warning"></i><span class="text-light">Kosmetik Eksklusif Musiman &amp; Title</span></li>
                                     @elseif(str_contains($packageName, 'diamond'))
-                                        <li><i class="bi bi-gem text-info"></i><span class="text-light fw-bold">Mata Uang Premium Resmi Server (💎)</span></li>
+                                        <li><i class="bi bi-gem text-info"></i><span class="text-light fw-bold">Mata Uang Premium Resmi Server</span></li>
                                         <li><i class="bi bi-calculator text-info"></i><span class="text-light">Kurs Resmi: <strong>Rp 375 / 1 Diamond</strong></span></li>
                                         <li><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Aktivasi Instan ke Saldo In-game via Daemon</span></li>
                                         <li><i class="bi bi-shield-check text-success"></i><span class="text-light">Transaksi Resmi, Terverifikasi &amp; Aman</span></li>
@@ -833,7 +834,7 @@
                                     <th style="min-width: 125px; color: #67e8f9;">ARCHON</th>
                                     <th style="min-width: 125px; color: #93c5fd;">SOVEREIGN</th>
                                     <th style="min-width: 125px; color: #fca5a5;">EMPEROR</th>
-                                    <th style="min-width: 140px;" class="col-sions">✦ SIONS ✦</th>
+                                    <th style="min-width: 140px;" class="col-sions">SIONS</th>
                                 </tr>
                             </thead>
                             <tbody>

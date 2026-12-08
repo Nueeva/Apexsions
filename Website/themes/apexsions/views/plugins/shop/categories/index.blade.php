@@ -89,26 +89,26 @@
         <div class="apx-store-cats">
             @foreach($categories as $categoryTile)
                 @php
-                    $art = match ($categoryTile->slug) {
-                        'rank-donatur' => 'catalog-ranks.webp',
-                        'diamond' => 'catalog-boosters.webp',
-                        default => null,
-                    };
-                    $pixelSprite = match ($categoryTile->slug) {
-                        'battlepass' => 'trophy.svg',
-                        default => 'chest.svg',
+                    $catMeta = match ($categoryTile->slug) {
+                        'rank-donatur' => ['sprite' => 'rank-sions', 'tone' => 'sions', 'sub' => 'Ascendant hingga Sions'],
+                        'battlepass' => ['sprite' => 'pass-exsio', 'tone' => 'exsio', 'sub' => 'Sio Pass & Exsio Pass 100 Lv'],
+                        'diamond' => ['sprite' => 'item-diamond', 'tone' => 'diamond', 'sub' => 'Diamond & EXP Booster 72 Jam'],
+                        default => ['sprite' => 'chest', 'tone' => 'gold', 'sub' => 'Paket Resmi Apexsions'],
                     };
                 @endphp
                 <a class="apx-store-cat-card" href="{{ route('shop.categories.show', $categoryTile) }}">
-                    <div class="apx-store-cat-media">
-                        @if($art)
-                            <img src="{{ theme_asset('img/'.$art) }}" alt="Kategori {{ $categoryTile->name }}" width="640" height="360" decoding="async">
-                        @else
-                            <img src="{{ theme_asset('img/pixel/'.$pixelSprite) }}" alt="Kategori {{ $categoryTile->name }}" width="84" height="84" class="apx-px-icon apx-store-spotlight-sprite" decoding="async">
-                        @endif
+                    <div class="apx-store-cat-media apx-pkg-spotlight apx-pkg-spotlight--{{ $catMeta['tone'] }}">
+                        <img src="{{ theme_asset('img/pixel/'.$catMeta['sprite'].'.svg') }}"
+                             alt="Kategori {{ $categoryTile->name }}"
+                             width="88" height="88"
+                             class="apx-px-icon apx-store-spotlight-sprite"
+                             decoding="async">
                     </div>
                     <span class="apx-store-cat-foot">
-                        <span>{{ $categoryTile->name }}</span>
+                        <span>
+                            <span class="d-block">{{ $categoryTile->name }}</span>
+                            <small class="d-block text-muted fw-normal" style="font-size: 0.78rem;">{{ $catMeta['sub'] }}</small>
+                        </span>
                         <i class="bi bi-arrow-up-right text-gold" aria-hidden="true"></i>
                     </span>
                 </a>
@@ -154,25 +154,47 @@
                     @forelse($featuredPackages as $package)
                         @php
                             $packageName = strtolower($package->name);
-                            $defaultImage = null;
-                            $fallbackIcon = 'bi bi-gem';
+                            $pkgSprite = 'chest';
+                            $pkgTone = 'gold';
                             $badgeText = null;
                             $badgeTone = 'apx-tag--gold';
 
                             if (str_contains($packageName, 'sions')) {
-                                $defaultImage = theme_asset('img/package-sions.jpg');
+                                $pkgSprite = 'rank-sions';
+                                $pkgTone = 'sions';
                                 $badgeText = 'Permanen';
+                            } elseif (str_contains($packageName, 'emperor')) {
+                                $pkgSprite = 'rank-emperor';
+                                $pkgTone = 'emperor';
+                                $badgeText = 'Rank Tier 4';
+                            } elseif (str_contains($packageName, 'sovereign')) {
+                                $pkgSprite = 'rank-sovereign';
+                                $pkgTone = 'sovereign';
+                                $badgeText = 'Rank Tier 3';
+                            } elseif (str_contains($packageName, 'archon')) {
+                                $pkgSprite = 'rank-archon';
+                                $pkgTone = 'archon';
+                                $badgeText = 'Rank Tier 2';
+                            } elseif (str_contains($packageName, 'ascendant')) {
+                                $pkgSprite = 'rank-ascendant';
+                                $pkgTone = 'ascendant';
+                                $badgeText = 'Rank Tier 1';
                             } elseif (str_contains($packageName, 'exsio pass')) {
-                                $defaultImage = theme_asset('img/package-exsio-pass.jpg');
-                                $fallbackIcon = 'bi bi-award-fill';
-                                $badgeText = 'Season Pass';
+                                $pkgSprite = 'pass-exsio';
+                                $pkgTone = 'exsio';
+                                $badgeText = 'Ultimate Pass';
                             } elseif (str_contains($packageName, 'pass')) {
-                                $defaultImage = theme_asset('img/package-sio-pass.jpg');
-                                $fallbackIcon = 'bi bi-trophy-fill';
+                                $pkgSprite = 'pass-sio';
+                                $pkgTone = 'sio';
                                 $badgeText = 'Season Pass';
                             } elseif (str_contains($packageName, 'booster')) {
-                                $fallbackIcon = 'bi bi-speedometer2';
+                                $pkgSprite = 'item-booster';
+                                $pkgTone = 'booster';
                                 $badgeText = 'Booster 72 Jam';
+                            } elseif (str_contains($packageName, 'diamond')) {
+                                $pkgSprite = 'item-diamond';
+                                $pkgTone = 'diamond';
+                                $badgeText = 'Currency Resmi';
                             }
 
                             $adminCustomBadge = setting('apexsions.webstore.pkg_' . $package->id . '.badge');
@@ -206,20 +228,15 @@
                                 $waMessage = $discountInfo['whatsapp_message'];
                             }
                             $primaryWaUrl = 'https://wa.me/' . $primaryCleanNum . '?text=' . rawurlencode($waMessage);
-                            $effectiveImage = $package->hasImage() ? $package->imageUrl() : $defaultImage;
                         @endphp
 
                         <div class="col-md-6 col-xl-4">
                             <article class="apx-package-card h-100 d-flex flex-column">
-                                <div class="apx-package-image-wrap">
-                                    @if($effectiveImage)
-                                        <img class="apx-package-image" src="{{ $effectiveImage }}" alt="{{ $package->name }}" width="640" height="400" loading="lazy"
-                                             onerror="this.onerror=null; @if($defaultImage) this.src='{{ $defaultImage }}'; @else this.style.display='none'; @endif">
-                                    @else
-                                        <div class="d-flex align-items-center justify-content-center w-100 h-100 text-gold fs-2">
-                                            <i class="{{ $fallbackIcon }}" aria-hidden="true"></i>
-                                        </div>
-                                    @endif
+                                <div class="apx-package-image-wrap apx-pkg-spotlight apx-pkg-spotlight--{{ $pkgTone }}">
+                                    <img class="apx-px-icon apx-pkg-spotlight-sprite"
+                                         src="{{ theme_asset('img/pixel/' . $pkgSprite . '.svg') }}"
+                                         alt="{{ $package->name }}"
+                                         width="88" height="88" loading="lazy" decoding="async">
                                 </div>
 
                                 <div class="apx-package-body d-flex flex-column flex-grow-1">

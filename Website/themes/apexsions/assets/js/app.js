@@ -2940,6 +2940,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     initPeakScrollParallax();
 
+    // Footer 3-Kingdom Jump Cards -> auto-activate clicked kingdom tab on home
+    document.querySelectorAll('[data-apx-jump-kingdom]').forEach(link => {
+        link.addEventListener('click', () => {
+            const k = link.getAttribute('data-apx-jump-kingdom');
+            const tab = k ? document.getElementById(`tab-${k}`) : null;
+            if (tab) tab.click();
+        });
+    });
+
     // 5. Tactile 3D Perspective Tilt + Specular Glare on Gallery Tiles (Desktop only)
     const initCardTilt = () => {
         if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
