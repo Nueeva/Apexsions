@@ -9,30 +9,83 @@ const APX_I18N = {
         wiki_index_article_count: 'artikel',
         wiki_index_empty: 'Belum ada kategori.',
         home_skip: 'Lewati ke konten utama',
-        home_intro: 'Survival Minecraft di tiga kerajaan.',
+        home_intro: 'Survival Minecraft Java & Bedrock 26.2 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah & Diamond, serta musim 120 hari.',
         home_copy_ip: 'Salin IP',
         home_copy_java: 'Salin Java',
         home_copy_bedrock: 'Salin Bedrock',
-        home_copy_done: 'Alamat disalin.',
+        home_copy_done: 'Alamat disalin ke papan klip.',
+        home_copy_btn_done: 'Tersalin',
         home_copy_error: 'Gagal menyalin. Salin alamat secara manual.',
         home_status_pending: 'Mengecek status',
         home_status_online: 'Server online',
         home_status_offline: 'Server offline',
         home_status_unknown: 'Status belum tersedia',
-        home_status_players: 'pemain',
-        home_world_title: 'Tiga kerajaan',
-        home_world_wiki: 'Panduan kerajaan',
-        home_region_zenithar: 'Pegunungan timur',
-        home_region_solterra: 'Dataran vulkanik',
-        home_region_sylvamoor: 'Hutan barat',
+        home_status_players: 'pemain aktif',
+        home_dock_discord_title: 'Komunitas Discord',
+        home_dock_discord_sub: 'Cari klan, pantau jadwal perang, dan hubungi staf.',
+        home_dock_map_title: 'Peta Dunia 3D Live',
+        home_dock_map_sub: 'Lihat batas 3 kerajaan & pemukiman lewat BlueMap.',
+        home_dock_guide_title: 'Panduan 15 Menit Pertama',
+        home_dock_guide_sub: 'Urutan /kit starter, /rtp, pilih kerajaan, hingga /sell.',
+        home_world_title: 'Tiga Kerajaan Berdaulat',
+        home_world_desc: 'Setiap kerajaan punya ibukota, tarif pajak toko, buff pasif, dan kelemahan seimbang yang saling bergantung secara ekonomi.',
+        home_world_wiki: 'Baca panduan kerajaan',
+        home_region_zenithar: 'Monarki & Perbankan (Timur)',
+        home_region_solterra: 'Industri & Tempur (Selatan)',
+        home_region_sylvamoor: 'Agraris & Kanopi (Barat)',
+        home_k_capital: 'Ibukota',
+        home_k_tax: 'Pajak Toko',
+        home_k_passive: 'Pasif Unik',
+        home_k_trade: 'Ekspor Utama',
+        home_k_buffs: 'Keunggulan Nyata',
+        home_k_debuffs: 'Kelemahan Seimbang',
+        home_sys_title: 'Sistem Dunia & 11 Kasta Sosial',
+        home_sys_desc: 'Progresi karakter berjalan dari Wanderer hingga puncak peradaban, didukung 9 modul plugin buatan khusus di Paper 26.2.',
+        home_sys_eco_title: 'Ekonomi Atomik Rupiah & Diamond',
+        home_sys_eco_desc: 'Harga pasar dinamis mengikuti pasokan pemain, lelang 24 jam (/ah), dan barter escrow (/trade) bebas duplikasi.',
+        home_sys_ce_title: '182 Custom Enchants & Fishing',
+        home_sys_ce_desc: '7 tingkat sihir (/ce), bonus set armor, normalizer PvP berbasis skill, serta ekosistem pancing berbobot Gauss.',
+        home_sys_season_title: 'Musim 120 Hari & Perang Nexus',
+        home_sys_season_desc: 'Klaim chunk (/k claim), perang pengepungan terjadwal, dan kalender 3 musim per tahun agar ekonomi tetap segar.',
+        home_caste_tab_patrons: 'Donatur (5)',
+        home_caste_tab_conclave: 'Staf (5)',
+        home_caste_tab_foundation: 'Warga (1)',
         home_map: 'Buka peta dunia 3D',
-        home_rank_title: 'Hierarki kasta',
-        home_rank_wiki: 'Panduan kasta',
-        home_rank_shop: 'Rank donatur',
-        home_join_title: 'Cara bergabung',
-        home_join_intro: 'Buka daftar server di Minecraft, lalu tambahkan alamat sesuai edisimu.',
-        home_join_guide: 'Panduan pemula',
-        home_join_link: 'Di lobi, ketik <code>/link</code> untuk menautkan akun.',
+        home_rank_title: 'Hierarki 11 Kasta',
+        home_rank_wiki: 'Panduan kasta lengkap',
+        home_rank_shop: 'Lihat di Toko',
+        home_join_title: 'Cara Bergabung',
+        home_join_intro: 'Buka menu Multiplayer di Minecraft 26.2 (Java atau Bedrock terbaru), lalu tambahkan alamat server sesuai edisimu.',
+        home_join_guide: 'Panduan 15 Menit',
+        home_join_link: 'Di lobi, ketik <code>/link</code> untuk menautkan akun Minecraft ke portal web.',
+        home_news_title: 'Kabar dari server.',
+        home_news_sub: 'Pembaruan terbaru, acara musim, dan panduan inti peradaban.',
+        home_news_all: 'Semua pengumuman',
+        home_world_lead_a: 'Satu Dunia.',
+        home_world_lead_b: 'Tiga Kedaulatan.',
+        home_rank_lead_a: 'Tatanan Kasta.',
+        home_rank_lead_b: 'Dari Wanderer hingga Puncak.',
+        home_hero_discord: 'Gabung Discord',
+        home_hero_compat: 'Java & Bedrock 26.2 · Port 32348',
+        home_pillar1_title: 'Ekonomi Rupiah & Diamond',
+        home_pillar1_desc: 'Pasar dinamis berbasis pasokan, lelang 24 jam (/ah), dan barter escrow bebas duplikasi.',
+        home_pillar2_title: '182 Custom Enchants',
+        home_pillar2_desc: 'Tujuh tier sihir (/ce), bonus set armor, dan Smart PvP Normalizer berbasis skill.',
+        home_pillar3_title: 'Fishing & Crates Pity',
+        home_pillar3_desc: 'Active Reel 6 kelangkaan, Fishing Vault 1.620 slot, dan peti hadiah dengan proteksi pity.',
+        home_cta_title: 'Petualanganmu dimulai di sini.',
+        home_cta_sub: 'Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.2.',
+        home_cta_ip_label: 'Salin alamat server (Java & Bedrock 26.2)',
+        home_cta_step1: '1. Salin IP',
+        home_cta_step2: '2. Buka Minecraft 26.2',
+        home_cta_step3: '3. Tambah Server',
+        home_motion_on: 'Animasi aktif',
+        home_motion_off: 'Animasi mati',
+        shop_pay_label: 'Metode Pembayaran Resmi:',
+        shop_pay_note: 'Konfirmasi & aktivasi langsung lewat WhatsApp Founder',
+        nav_menu: 'Menu',
+        footer_mojang: 'Bukan produk resmi Minecraft. Tidak disetujui oleh atau berafiliasi dengan Mojang maupun Microsoft.',
+        footer_top: 'Kembali ke atas',
         nav_civilizations: 'Peradaban',
         nav_gameplay: 'Gameplay',
         nav_leaderboard: 'Leaderboard',
@@ -216,9 +269,9 @@ const APX_I18N = {
         // Footer
         footer_desc: 'Apexsions adalah server Minecraft Survival & Kingdom Indonesia di versi 26.2 dengan 3 kerajaan unik, ekonomi dinamis, dan sistem kasta kompetitif.',
         footer_subline: 'MINECRAFT 26.2 • SURVIVAL & KINGDOM',
-        footer_col_civ: 'PERADABAN',
-        footer_col_guides: 'PANDUAN & ATURAN',
-        footer_col_community: 'DIPLOMASI KOMUNITAS',
+        footer_col_civ: 'Jelajahi',
+        footer_col_guides: 'Panduan & Aturan',
+        footer_col_community: 'Komunitas',
         footer_three_kingdoms: 'Tiga Kerajaan',
         footer_caste_hierarchy: 'Hierarki Kasta',
         footer_wiki_archive: 'Arsip Wiki',
@@ -902,30 +955,83 @@ const APX_I18N = {
         wiki_index_article_count: 'articles',
         wiki_index_empty: 'No categories yet.',
         home_skip: 'Skip to main content',
-        home_intro: 'Minecraft survival across three kingdoms.',
+        home_intro: 'Minecraft Java & Bedrock 26.2 survival across three sovereign kingdoms with 11 social castes, Rupiah & Diamond economy, and 120-day seasons.',
         home_copy_ip: 'Copy IP',
         home_copy_java: 'Copy Java',
         home_copy_bedrock: 'Copy Bedrock',
-        home_copy_done: 'Address copied.',
+        home_copy_done: 'Address copied to clipboard.',
+        home_copy_btn_done: 'Copied',
         home_copy_error: 'Could not copy. Select and copy the address manually.',
         home_status_pending: 'Checking status',
         home_status_online: 'Server online',
         home_status_offline: 'Server offline',
         home_status_unknown: 'Status unavailable',
-        home_status_players: 'players',
-        home_world_title: 'Three kingdoms',
-        home_world_wiki: 'Kingdom guide',
-        home_region_zenithar: 'Eastern mountains',
-        home_region_solterra: 'Volcanic plains',
-        home_region_sylvamoor: 'Western forest',
+        home_status_players: 'players online',
+        home_dock_discord_title: 'Discord Community',
+        home_dock_discord_sub: 'Find allies, track siege schedules, and reach staff.',
+        home_dock_map_title: 'Live 3D World Map',
+        home_dock_map_sub: 'Inspect kingdom borders and towns on BlueMap.',
+        home_dock_guide_title: 'First 15 Minutes Guide',
+        home_dock_guide_sub: 'Step-by-step /kit starter, /rtp, kingdom pledge, and /sell.',
+        home_world_title: 'Three Sovereign Kingdoms',
+        home_world_desc: 'Each realm has its own capital, shop tax rate, passive buffs, and balanced weaknesses tied into an interdependent economy.',
+        home_world_wiki: 'Read kingdom guide',
+        home_region_zenithar: 'Monarchy & Banking (East)',
+        home_region_solterra: 'Industry & Combat (South)',
+        home_region_sylvamoor: 'Agrarian & Canopy (West)',
+        home_k_capital: 'Capital',
+        home_k_tax: 'Shop Tax',
+        home_k_passive: 'Unique Passive',
+        home_k_trade: 'Primary Exports',
+        home_k_buffs: 'Active Buffs',
+        home_k_debuffs: 'Balanced Weaknesses',
+        home_sys_title: 'World Systems & 11 Social Castes',
+        home_sys_desc: 'Progress from Wanderer to the top of the realm, powered by 9 custom Paper 26.2 plugins.',
+        home_sys_eco_title: 'Atomic Rupiah & Diamond Economy',
+        home_sys_eco_desc: 'Supply-demand market pricing, 24h auction house (/ah), and escrow-protected barter (/trade).',
+        home_sys_ce_title: '182 Custom Enchants & Fishing',
+        home_sys_ce_desc: '7 enchant tiers (/ce), armor set bonuses, skill-first PvP normalizer, and Gaussian-weight fishing.',
+        home_sys_season_title: '120-Day Seasons & Nexus Wars',
+        home_sys_season_desc: 'Chunk claims (/k claim), scheduled siege windows, and 3 seasonal chronicles per year.',
+        home_caste_tab_patrons: 'Sovereign Patrons (Tier II)',
+        home_caste_tab_conclave: 'Aetherial Conclave (Staff)',
+        home_caste_tab_foundation: 'Foundation Citizen (Tier I)',
         home_map: 'Open 3D world map',
-        home_rank_title: 'Rank hierarchy',
-        home_rank_wiki: 'Rank guide',
-        home_rank_shop: 'Donor ranks',
-        home_join_title: 'How to join',
-        home_join_intro: 'Open your Minecraft server list and add the address for your edition.',
-        home_join_guide: 'Beginner guide',
-        home_join_link: 'In the lobby, run <code>/link</code> to link your account.',
+        home_rank_title: '11-Caste Hierarchy',
+        home_rank_wiki: 'Full caste guide',
+        home_rank_shop: 'View in Store',
+        home_join_title: 'How to Join',
+        home_join_intro: 'Open Multiplayer in Minecraft 26.2 (Java or latest Bedrock) and add the server address for your edition.',
+        home_join_guide: '15-Minute Guide',
+        home_join_link: 'In the lobby, run <code>/link</code> to sync your Minecraft account with the portal.',
+        home_news_title: 'Fresh from the server.',
+        home_news_sub: 'Latest updates, seasonal events, and core realm guides.',
+        home_news_all: 'All announcements',
+        home_world_lead_a: 'One World.',
+        home_world_lead_b: 'Three Sovereignties.',
+        home_rank_lead_a: 'Caste Order.',
+        home_rank_lead_b: 'From Wanderer to Apex.',
+        home_hero_discord: 'Join Discord',
+        home_hero_compat: 'Java & Bedrock 26.2 · Port 32348',
+        home_pillar1_title: 'Rupiah & Diamond Economy',
+        home_pillar1_desc: 'Supply-driven market pricing, 24h auction house (/ah), and dupe-proof escrow barter.',
+        home_pillar2_title: '182 Custom Enchants',
+        home_pillar2_desc: 'Seven enchantment tiers (/ce), armor set bonuses, and skill-first Smart PvP Normalizer.',
+        home_pillar3_title: 'Fishing & Pity Crates',
+        home_pillar3_desc: 'Active Reel with 6 rarities, 1,620-slot Fishing Vault, and crates with guaranteed pity.',
+        home_cta_title: 'Your next adventure starts here.',
+        home_cta_sub: 'Pick your kingdom, claim territory, and trade across the realm on Paper 26.2.',
+        home_cta_ip_label: 'Copy server address (Java & Bedrock 26.2)',
+        home_cta_step1: '1. Copy IP',
+        home_cta_step2: '2. Open Minecraft 26.2',
+        home_cta_step3: '3. Add Server',
+        home_motion_on: 'Animations on',
+        home_motion_off: 'Animations off',
+        shop_pay_label: 'Official Payment Methods:',
+        shop_pay_note: 'Direct confirmation & activation via WhatsApp Founder',
+        nav_menu: 'Menu',
+        footer_mojang: 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
+        footer_top: 'Back to top',
         nav_civilizations: 'Civilizations',
         nav_gameplay: 'Gameplay',
         nav_leaderboard: 'Leaderboard',
@@ -1111,9 +1217,9 @@ const APX_I18N = {
         // Footer
         footer_desc: 'Apexsions is an Indonesian Minecraft Survival & Kingdom server on version 26.2 with 3 unique kingdoms, dynamic economy, and competitive castes.',
         footer_subline: 'MINECRAFT 26.2 • SURVIVAL & KINGDOM',
-        footer_col_civ: 'CIVILIZATION',
-        footer_col_guides: 'GUIDES & RULES',
-        footer_col_community: 'COMMUNITY DIPLOMACY',
+        footer_col_civ: 'Explore',
+        footer_col_guides: 'Guides & Rules',
+        footer_col_community: 'Community',
         footer_three_kingdoms: 'Three Kingdoms',
         footer_caste_hierarchy: 'Caste Hierarchy',
         footer_wiki_archive: 'Wiki Archives',
@@ -1936,6 +2042,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (document.body) {
                 document.body.setAttribute('data-bs-theme', theme);
             }
+            const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+            if (schemeMeta) {
+                schemeMeta.setAttribute('content', theme);
+            }
 
             document.querySelectorAll('.apx-theme-icon-dark').forEach(icon => {
                 icon.classList.toggle('d-none', theme === 'light');
@@ -2033,10 +2143,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentTheme = 'dark';
         try {
             const saved = localStorage.getItem('apx_theme');
-            if (saved && (saved === 'dark' || saved === 'light')) {
+            if (saved === 'dark' || saved === 'light') {
                 currentTheme = saved;
-            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                currentTheme = 'light';
             }
         } catch (e) {}
 
@@ -2130,18 +2238,112 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     document.querySelectorAll('button[data-apx-copy]').forEach(button => {
-        const feedback = document.getElementById(button.dataset.apxCopyFeedback);
+        const feedbackId = button.dataset.apxCopyFeedback;
+        const feedback = feedbackId ? document.getElementById(feedbackId) : null;
+        let resetTimer = null;
+
         button.addEventListener('click', async () => {
             if (feedback) feedback.textContent = '';
-            let key = 'home_copy_done';
+            let ok = true;
             try {
                 await navigator.clipboard.writeText(button.dataset.apxCopy);
             } catch {
-                key = 'home_copy_error';
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = button.dataset.apxCopy;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ok = document.execCommand('copy');
+                    ta.remove();
+                } catch {
+                    ok = false;
+                }
             }
+
+            const key = ok ? 'home_copy_done' : 'home_copy_error';
             if (feedback) setLocalizedText(feedback, key);
+
+            if (ok) {
+                const icon = button.querySelector('.bi-copy, .bi-check2');
+                const labelEl = button.querySelector('[data-apx-copy-label]');
+                const dict = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+
+                button.dataset.copied = 'true';
+                if (typeof window.apxSpawnCopySparks === 'function') {
+                    window.apxSpawnCopySparks(button);
+                }
+                if (icon) {
+                    icon.classList.remove('bi-copy');
+                    icon.classList.add('bi-check2');
+                }
+                if (labelEl) {
+                    if (!labelEl.dataset.origKey && labelEl.dataset.i18n) {
+                        labelEl.dataset.origKey = labelEl.dataset.i18n;
+                    } else if (!labelEl.dataset.origText) {
+                        labelEl.dataset.origText = labelEl.textContent;
+                    }
+                    labelEl.textContent = dict.home_copy_btn_done || 'Tersalin';
+                }
+
+                clearTimeout(resetTimer);
+                resetTimer = setTimeout(() => {
+                    delete button.dataset.copied;
+                    if (icon) {
+                        icon.classList.remove('bi-check2');
+                        icon.classList.add('bi-copy');
+                    }
+                    if (labelEl) {
+                        if (labelEl.dataset.origKey) {
+                            const currDict = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+                            labelEl.textContent = currDict[labelEl.dataset.origKey] || labelEl.textContent;
+                        } else if (labelEl.dataset.origText) {
+                            labelEl.textContent = labelEl.dataset.origText;
+                        }
+                    }
+                }, 2200);
+            }
         });
     });
+
+    // Accessible Tab Groups (3-Kingdom Switcher & 11-Caste Order Tabs)
+    const initApxTabGroups = () => {
+        document.querySelectorAll('[data-apx-tablist]').forEach(tablist => {
+            const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+            if (!tabs.length) return;
+
+            const activateTab = (targetTab, focusIt = false) => {
+                tabs.forEach(tab => {
+                    const isSelected = tab === targetTab;
+                    tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                    tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+                    const panelId = tab.getAttribute('aria-controls');
+                    const panel = panelId ? document.getElementById(panelId) : null;
+                    if (panel) {
+                        panel.hidden = !isSelected;
+                    }
+                });
+                if (focusIt) targetTab.focus();
+            };
+
+            tabs.forEach((tab, idx) => {
+                tab.addEventListener('click', () => activateTab(tab, false));
+                tab.addEventListener('keydown', (e) => {
+                    let nextIdx = null;
+                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+                    else if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = tabs.length - 1;
+                    if (nextIdx !== null) {
+                        e.preventDefault();
+                        activateTab(tabs[nextIdx], true);
+                    }
+                });
+            });
+        });
+    };
+    initApxTabGroups();
 
     // 2. High-Performance Number Counter Ticker (Odometer Roll)
     const animateCounter = (el, target, duration = 1200) => {
@@ -2175,9 +2377,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const initHomeServerStatus = () => {
         const badge = document.getElementById('apxLiveBadge');
-        if (!badge) return;
+        const navCounters = document.querySelectorAll('[data-apx-live-count]');
+        const liveDots = document.querySelectorAll('[data-apx-live-dot], #apxLiveDot');
+        if (!badge && !navCounters.length) return;
 
-        const dot = document.getElementById('apxLiveDot');
         const version = document.getElementById('apxVersion');
         const playerNumbers = document.getElementById('apxPlayerNumbers');
         const players = document.getElementById('apxOnlinePlayers');
@@ -2204,11 +2407,26 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const state = status === null ? 'unknown' : status.online ? 'online' : 'offline';
-            setLocalizedText(badge, 'home_status_' + state);
-            dot.dataset.state = state;
-            playerNumbers.hidden = state !== 'online' || !Number.isInteger(status.players);
-            players.textContent = playerNumbers.hidden ? '' : status.players;
-            if (status?.version) version.textContent = status.version;
+            if (badge) setLocalizedText(badge, 'home_status_' + state);
+            liveDots.forEach(d => { d.dataset.state = state; });
+
+            const hasCount = state === 'online' && Number.isInteger(status.players);
+            if (playerNumbers && players) {
+                playerNumbers.hidden = !hasCount;
+                players.textContent = hasCount ? status.players : '';
+            }
+            navCounters.forEach(el => {
+                if (hasCount) {
+                    el.textContent = String(status.players);
+                } else if (state === 'online') {
+                    el.textContent = 'ON';
+                } else if (state === 'offline') {
+                    el.textContent = 'OFF';
+                } else {
+                    el.textContent = '--';
+                }
+            });
+            if (status?.version && version) version.textContent = status.version;
 
             setTimeout(refresh, 30000);
         };
@@ -2242,130 +2460,535 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 5. Cinematic Scroll Reveal Animations
-    const initScrollAnimations = () => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            return;
-        }
+    // Scroll-aware floating sky navbar on homepage
+    const navEl = document.querySelector('.apx-navbar');
+    if (navEl && document.body.classList.contains('apx-is-home')) {
+        const syncNavScroll = () => {
+            navEl.classList.toggle('is-scrolled', window.scrollY > 48);
+        };
+        syncNavScroll();
+        window.addEventListener('scroll', syncNavScroll, { passive: true });
+    }
 
-        const autoTargets = [
-            '.apx-section-header',
-            '.apx-section-intro',
-            '.apx-altar-wrapper',
-            '.apx-altar-panel',
-            '.apx-caste-matrix-stage',
-            '.apx-caste-mini-card',
-            '.apx-pillar-monolith',
-            '.apx-caste-card',
-            '.apx-caste-banner',
-            '.apx-step-monolith',
-            '.apx-showcase-card',
-            '.apx-rule-card',
-            '.apx-rule-item',
-            '.apx-wiki-category-card',
-            '.apx-wiki-article-item',
-            '.apx-player-identity-card',
-            '.apx-bluemap-container',
-            '.card',
-            '.apx-scroll-reveal'
-        ];
+    // Motion Pause Toggle (Voltraz footer pill + R-39 accessibility control)
+    const initMotionToggle = () => {
+        const toggles = document.querySelectorAll('[data-apx-motion-toggle]');
+        if (!toggles.length) return;
 
-        const elements = document.querySelectorAll(autoTargets.join(', '));
-        if (!elements.length) return;
-
-        if (!('IntersectionObserver' in window)) {
-            elements.forEach(el => el.classList.add('is-revealed'));
-            return;
-        }
-
-        const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-revealed');
-                    obs.unobserve(entry.target);
+        const applyMotion = (paused) => {
+            document.body.classList.toggle('apx-no-motion', paused);
+            if (window.apxPaladinViewer && window.apxPaladinViewer.animation) {
+                window.apxPaladinViewer.animation.paused = paused;
+            }
+            toggles.forEach(btn => {
+                btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                const icon = btn.querySelector('i');
+                const label = btn.querySelector('[data-motion-label]');
+                if (icon) icon.className = paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
+                if (label) {
+                    const dict = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+                    const key = paused ? 'home_motion_off' : 'home_motion_on';
+                    label.dataset.i18n = key;
+                    label.textContent = dict[key] || (paused ? 'Animasi mati' : 'Animasi aktif');
                 }
             });
-        }, {
-            threshold: 0.05,
-            rootMargin: '0px 0px -20px 0px'
+            try { localStorage.setItem('apx_motion_paused', paused ? '1' : '0'); } catch (e) {}
+        };
+
+        let isPaused = false;
+        try { isPaused = localStorage.getItem('apx_motion_paused') === '1'; } catch (e) {}
+        applyMotion(isPaused);
+
+        toggles.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyMotion(!document.body.classList.contains('apx-no-motion'));
+            });
         });
+    };
+    initMotionToggle();
 
-        const winHeight = window.innerHeight;
-        elements.forEach(el => {
-            const rect = el.getBoundingClientRect();
-            if (rect.top < winHeight * 0.92) {
-                el.classList.add('is-revealed');
+    const prefersReducedMotion = () => (
+        document.body.classList.contains('apx-no-motion') ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    );
+
+    // 1. Copy-IP Golden Pixel Spark Burst (GPU WAAPI, 10 micro-sparks)
+    window.apxSpawnCopySparks = (button) => {
+        if (prefersReducedMotion() || !button || !button.animate) return;
+        const rect = button.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const colors = ['#F5B841', '#FFE08A', '#4ADE80', '#FFFFFF'];
+        for (let i = 0; i < 10; i++) {
+            const spark = document.createElement('span');
+            const size = 4 + (i % 3) * 2;
+            const angle = (Math.PI * 2 * i) / 10 + (Math.random() * 0.4 - 0.2);
+            const dist = 34 + Math.random() * 34;
+            spark.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;background:${colors[i % colors.length]};border-radius:1px;pointer-events:none;z-index:9999;`;
+            document.body.appendChild(spark);
+            const anim = spark.animate([
+                { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+                { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist - 12}px)) scale(0.4)`, opacity: 0 }
+            ], { duration: 480, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
+            anim.onfinish = () => spark.remove();
+        }
+    };
+
+    // 2. Interactive 60fps Canvas Golden Ember Field in Hero (Auto-Pauses on Hidden Tab / Motion Off)
+    const initHeroEmbers = () => {
+        const canvas = document.querySelector('.apx-ember-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let w = 0, h = 0, rafId = null;
+        const pointer = { x: -999, y: -999 };
+        const particles = Array.from({ length: 34 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            size: 2.5 + Math.random() * 3.5,
+            vy: 0.18 + Math.random() * 0.36,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.28 + Math.random() * 0.52,
+        }));
+
+        const resize = () => {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = rect.width;
+            h = rect.height;
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        const hero = canvas.closest('.apx-rpg-hero');
+        if (hero && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            hero.addEventListener('pointermove', (e) => {
+                const r = canvas.getBoundingClientRect();
+                pointer.x = e.clientX - r.left;
+                pointer.y = e.clientY - r.top;
+            }, { passive: true });
+            hero.addEventListener('pointerleave', () => { pointer.x = -999; pointer.y = -999; }, { passive: true });
+        }
+
+        const tick = (t) => {
+            if (document.hidden || prefersReducedMotion()) {
+                ctx.clearRect(0, 0, w, h);
+                rafId = requestAnimationFrame(tick);
+                return;
+            }
+            ctx.clearRect(0, 0, w, h);
+            const isLight = document.documentElement.getAttribute('data-bs-theme') === 'light';
+            for (const p of particles) {
+                p.y -= (p.vy / Math.max(h, 400));
+                if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
+                let px = p.x * w + Math.sin(t * 0.001 + p.phase) * 14;
+                let py = p.y * h;
+                const dx = px - pointer.x;
+                const dy = py - pointer.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0 && dist < 110) {
+                    const push = (1 - dist / 110) * 16;
+                    px += (dx / dist) * push;
+                    py += (dy / dist) * push;
+                }
+                const fade = Math.sin(Math.max(0, Math.min(1, p.y)) * Math.PI);
+                ctx.fillStyle = isLight
+                    ? `rgba(180, 114, 12, ${(p.alpha * fade * 0.55).toFixed(3)})`
+                    : `rgba(245, 184, 65, ${(p.alpha * fade).toFixed(3)})`;
+                ctx.fillRect(Math.round(px), Math.round(py), p.size, p.size);
+            }
+            rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+    };
+    initHeroEmbers();
+
+    // 3. Spring-Damped 3-Layer Mouse Parallax on Hero Trio Diorama (Desktop pointer: fine)
+    const initHeroParallax = () => {
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const hero = document.querySelector('.apx-rpg-hero');
+        const layers = Array.from(document.querySelectorAll('[data-parallax-depth]'));
+        if (!hero || !layers.length) return;
+
+        let tx = 0, ty = 0, cx = 0, cy = 0;
+        hero.addEventListener('pointermove', (e) => {
+            if (prefersReducedMotion()) return;
+            const r = hero.getBoundingClientRect();
+            tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+            ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        }, { passive: true });
+        hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; }, { passive: true });
+
+        const step = () => {
+            if (prefersReducedMotion()) {
+                layers.forEach(el => { el.style.transform = ''; });
             } else {
-                el.classList.add('apx-scroll-reveal');
+                cx += (tx - cx) * 0.085;
+                cy += (ty - cy) * 0.085;
+                layers.forEach(el => {
+                    const d = parseFloat(el.getAttribute('data-parallax-depth')) || 1;
+                    el.style.transform = `translate3d(${(cx * d * 10).toFixed(2)}px, ${(cy * d * 6).toFixed(2)}px, 0)`;
+                });
+            }
+            requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+    initHeroParallax();
 
-                const parent = el.parentElement;
-                if (parent && (parent.classList.contains('row') || parent.classList.contains('apx-stepper-grid') || parent.classList.contains('apx-pillar-grid') || parent.classList.contains('apx-caste-matrix-row') || parent.classList.contains('d-flex'))) {
-                    const childIndex = Array.from(parent.children).indexOf(el);
-                    if (childIndex >= 0 && childIndex < 6) {
-                        el.classList.add(`apx-reveal-stagger-${childIndex + 1}`);
+    // 4. Kingdom-Adaptive Aura Morph + Clip-Path Curtain + Sliding Tab Indicator
+    const initKingdomAura = () => {
+        const band = document.getElementById('civilizations');
+        if (!band) return;
+        const tablist = band.querySelector('[data-apx-tablist="kingdoms"]');
+        let slider = null;
+        if (tablist) {
+            slider = document.createElement('span');
+            slider.className = 'apx-tab-slider';
+            slider.setAttribute('aria-hidden', 'true');
+            tablist.classList.add('has-slider');
+            tablist.appendChild(slider);
+        }
+
+        const positionSlider = (tabEl) => {
+            if (!slider || !tabEl || !tablist) return;
+            const listRect = tablist.getBoundingClientRect();
+            const tabRect = tabEl.getBoundingClientRect();
+            if (tabRect.width <= 0 || listRect.width <= 0) return;
+            const x = tabRect.left - listRect.left;
+            const y = tabRect.bottom - listRect.bottom;
+            slider.style.width = `${tabRect.width}px`;
+            slider.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        };
+
+        const activeInit = band.querySelector('[data-kingdom][aria-selected="true"]');
+        if (activeInit) requestAnimationFrame(() => positionSlider(activeInit));
+        window.addEventListener('resize', () => {
+            const curr = band.querySelector('[data-kingdom][aria-selected="true"]');
+            if (curr) positionSlider(curr);
+        }, { passive: true });
+
+        band.querySelectorAll('[data-kingdom]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const k = tab.getAttribute('data-kingdom');
+                if (k) {
+                    band.setAttribute('data-active-kingdom', k);
+                    if (typeof window.apxSetRealmFaction === 'function') {
+                        window.apxSetRealmFaction(k);
                     }
                 }
-
-                observer.observe(el);
-            }
+                positionSlider(tab);
+                const panelId = tab.getAttribute('aria-controls');
+                const panel = panelId ? document.getElementById(panelId) : null;
+                if (panel && !prefersReducedMotion()) {
+                    const img = panel.querySelector('.apx-kingdom-visual img');
+                    if (img && img.animate) {
+                        img.animate([
+                            { clipPath: 'inset(0 0 18% 0)', transform: 'scale(1.04)', opacity: 0.7 },
+                            { clipPath: 'inset(0 0 0 0)', transform: 'scale(1)', opacity: 1 }
+                        ], { duration: 360, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+                    }
+                }
+            });
         });
     };
+    initKingdomAura();
 
-    initScrollAnimations();
+    // 4b. Faction-Adaptive Canvas Particles in #civilizations (Zenithar / Solterra / Sylvamoor)
+    const initRealmParticles = () => {
+        const canvas = document.querySelector('.apx-realm-particles');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-    // 6. 3D Perspective Tilt Micro-Interaction (Desktop Pointer Only)
+        let w = 0, h = 0;
+        let faction = (document.getElementById('civilizations')?.getAttribute('data-active-kingdom')) || 'zenithar';
+        window.apxSetRealmFaction = (k) => { faction = k || 'zenithar'; };
+
+        const dots = Array.from({ length: 30 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            size: 2.5 + Math.random() * 3,
+            speed: 0.14 + Math.random() * 0.28,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.26 + Math.random() * 0.48,
+        }));
+
+        const resize = () => {
+            const r = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = r.width;
+            h = r.height;
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        const tick = (t) => {
+            if (document.hidden || prefersReducedMotion()) {
+                ctx.clearRect(0, 0, w, h);
+                requestAnimationFrame(tick);
+                return;
+            }
+            ctx.clearRect(0, 0, w, h);
+            for (const d of dots) {
+                if (faction === 'solterra') {
+                    // Volcanic forge embers rising upward
+                    d.y -= (d.speed * 1.35) / Math.max(h, 420);
+                    if (d.y < -0.04) { d.y = 1.04; d.x = Math.random(); }
+                    const px = d.x * w + Math.sin(t * 0.002 + d.phase) * 16;
+                    const py = d.y * h;
+                    const fade = Math.sin(Math.max(0, Math.min(1, d.y)) * Math.PI);
+                    ctx.fillStyle = `rgba(251, 146, 60, ${(d.alpha * fade).toFixed(3)})`;
+                    ctx.fillRect(Math.round(px), Math.round(py), d.size, d.size);
+                } else if (faction === 'sylvamoor') {
+                    // Forest canopy fireflies gently orbiting
+                    const px = (d.x * w + Math.sin(t * 0.0008 + d.phase) * 26 + w) % Math.max(w, 1);
+                    const py = (d.y * h + Math.cos(t * 0.001 + d.phase * 1.4) * 18 + h) % Math.max(h, 1);
+                    const pulse = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.003 + d.phase));
+                    ctx.fillStyle = `rgba(74, 222, 128, ${(d.alpha * pulse).toFixed(3)})`;
+                    ctx.fillRect(Math.round(px), Math.round(py), d.size + 1, d.size + 1);
+                } else {
+                    // Zenithar celestial sapphire-gold snow/starlight drifting down
+                    d.y += (d.speed * 0.85) / Math.max(h, 420);
+                    if (d.y > 1.04) { d.y = -0.04; d.x = Math.random(); }
+                    const px = d.x * w + Math.sin(t * 0.0009 + d.phase) * 14;
+                    const py = d.y * h;
+                    const fade = Math.sin(Math.max(0, Math.min(1, d.y)) * Math.PI);
+                    const isGold = d.phase > Math.PI;
+                    ctx.fillStyle = isGold
+                        ? `rgba(245, 184, 65, ${(d.alpha * fade * 0.85).toFixed(3)})`
+                        : `rgba(147, 197, 253, ${(d.alpha * fade).toFixed(3)})`;
+                    ctx.fillRect(Math.round(px), Math.round(py), d.size, d.size);
+                }
+            }
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    };
+    initRealmParticles();
+
+    // 4c. Real-Time Interactive WebGL 3D Minecraft Paladin (skinview3d + Instant Fallback)
+    const initWebGLPaladin = () => {
+        const canvas = document.querySelector('.apx-webgl-paladin');
+        if (!canvas || typeof window.skinview3d === 'undefined') return;
+        const box = canvas.closest('.apx-trio-center-box');
+        const skinUrl = canvas.getAttribute('data-skin-url');
+        if (!box || !skinUrl) return;
+
+        try {
+            const rect = canvas.getBoundingClientRect();
+            const width = Math.max(180, Math.round(rect.width || 280));
+            const height = Math.max(260, Math.round(rect.height || 400));
+            const viewer = new window.skinview3d.SkinViewer({
+                canvas,
+                width,
+                height,
+                skin: skinUrl,
+                zoom: 0.88,
+                fov: 38,
+                preserveDrawingBuffer: true
+            });
+
+            viewer.background = null;
+            viewer.controls.enableZoom = false;
+            viewer.controls.enablePan = false;
+            viewer.controls.enableRotate = true;
+            viewer.autoRotate = false;
+            viewer.playerObject.rotation.y = 0.28;
+
+            const idleAnim = new window.skinview3d.IdleAnimation();
+            idleAnim.speed = 0.85;
+            const walkAnim = new window.skinview3d.WalkingAnimation();
+            walkAnim.speed = 0.65;
+            viewer.animation = idleAnim;
+            viewer.animation.paused = prefersReducedMotion();
+            window.apxPaladinViewer = viewer;
+
+            // Show WebGL cleanly after skin loads; keep crisp WebP fallback if anything errors
+            Promise.resolve(viewer.loadSkin(skinUrl, { model: 'classic' })).then(() => {
+                viewer.render();
+                requestAnimationFrame(() => {
+                    box.classList.add('is-webgl-live');
+                });
+            }).catch(() => {});
+
+            // Pointer-tracked subtle head turning on desktop
+            const hero = canvas.closest('.apx-rpg-hero');
+            if (hero && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                let targetY = 0, targetX = 0, curY = 0, curX = 0;
+                hero.addEventListener('pointermove', (e) => {
+                    if (prefersReducedMotion()) return;
+                    const r = hero.getBoundingClientRect();
+                    targetY = ((e.clientX - r.left) / r.width - 0.62) * 0.65;
+                    targetX = ((e.clientY - r.top) / r.height - 0.45) * 0.35;
+                }, { passive: true });
+                hero.addEventListener('pointerleave', () => { targetY = 0; targetX = 0; }, { passive: true });
+
+                const headLoop = () => {
+                    if (!prefersReducedMotion() && viewer.playerObject && viewer.playerObject.skin) {
+                        curY += (targetY - curY) * 0.08;
+                        curX += (targetX - curX) * 0.08;
+                        viewer.playerObject.skin.head.rotation.y = curY;
+                        viewer.playerObject.skin.head.rotation.x = curX;
+                    }
+                    requestAnimationFrame(headLoop);
+                };
+                requestAnimationFrame(headLoop);
+            }
+
+            // Click Paladin to toggle heroic stride vs calm idle
+            let isWalking = false;
+            let downPos = null;
+            canvas.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+            canvas.addEventListener('pointerup', (e) => {
+                if (!downPos) return;
+                const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                downPos = null;
+                if (moved < 6 && !prefersReducedMotion()) {
+                    isWalking = !isWalking;
+                    viewer.animation = isWalking ? walkAnim : idleAnim;
+                    viewer.animation.paused = false;
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                const r = canvas.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                    viewer.setSize(Math.round(r.width), Math.round(r.height));
+                }
+            }, { passive: true });
+        } catch (err) {
+            // Leave static WebP fallback visible seamlessly if WebGL unavailable
+        }
+    };
+    initWebGLPaladin();
+
+    // 4d. Sliding Golden Indicator on Desktop Navbar
+    const initNavbarSlider = () => {
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const navList = document.querySelector('.apx-nav-links');
+        if (!navList) return;
+        const items = Array.from(navList.querySelectorAll('.apx-nav-item-link'));
+        if (!items.length) return;
+
+        const bar = document.createElement('span');
+        bar.className = 'apx-nav-slider';
+        bar.setAttribute('aria-hidden', 'true');
+        navList.appendChild(bar);
+
+        const moveTo = (el) => {
+            if (!el) { bar.style.opacity = '0'; return; }
+            const lr = navList.getBoundingClientRect();
+            const er = el.getBoundingClientRect();
+            if (er.width <= 0) return;
+            bar.style.width = `${er.width}px`;
+            bar.style.transform = `translate3d(${(er.left - lr.left).toFixed(1)}px, 0, 0)`;
+            bar.style.opacity = '1';
+        };
+
+        const activeLink = navList.querySelector('.apx-nav-item-link.active');
+        if (activeLink) requestAnimationFrame(() => moveTo(activeLink));
+        items.forEach(item => item.addEventListener('pointerenter', () => moveTo(item)));
+        navList.addEventListener('pointerleave', () => moveTo(activeLink || null));
+    };
+    initNavbarSlider();
+
+    // 4e. Cursor Spotlight on 11-Caste Rows + Scroll Parallax on 2-Layer Mountain Peaks
+    const initCasteSpotlight = () => {
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        document.querySelectorAll('.apx-caste-row').forEach(row => {
+            row.addEventListener('pointermove', (e) => {
+                if (prefersReducedMotion()) return;
+                const r = row.getBoundingClientRect();
+                row.style.setProperty('--cx', `${(e.clientX - r.left).toFixed(1)}px`);
+                row.style.setProperty('--cy', `${(e.clientY - r.top).toFixed(1)}px`);
+            }, { passive: true });
+        });
+    };
+    initCasteSpotlight();
+
+    const initPeakScrollParallax = () => {
+        const peaks = Array.from(document.querySelectorAll('[data-scroll-peak]'));
+        if (!peaks.length) return;
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            if (prefersReducedMotion()) {
+                peaks.forEach(el => { el.style.transform = ''; });
+                return;
+            }
+            const vh = window.innerHeight || 800;
+            peaks.forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.bottom < -100 || r.top > vh + 100) return;
+                const progress = (r.top + r.height / 2 - vh / 2) / vh;
+                const shift = progress * (parseFloat(el.getAttribute('data-scroll-peak')) || 22);
+                el.style.transform = `translate3d(${shift.toFixed(1)}px, ${(Math.abs(shift) * 0.16).toFixed(1)}px, 0)`;
+            });
+        };
+        window.addEventListener('scroll', () => {
+            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+    };
+    initPeakScrollParallax();
+
+    // 5. Tactile 3D Perspective Tilt + Specular Glare on Gallery Tiles (Desktop only)
     const initCardTilt = () => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-        const tiltCards = document.querySelectorAll('.apx-tilt-card, .apx-caste-mini-card, .apx-altar-panel, .apx-step-monolith');
-        if (!tiltCards.length) return;
-
-        tiltCards.forEach(card => {
-            if (!card.querySelector('.apx-card-glare')) {
-                const glare = document.createElement('div');
-                glare.className = 'apx-card-glare';
-                card.appendChild(glare);
-            }
-            card.classList.add('apx-tilt-card');
-
-            let bounds;
-            let isHovered = false;
-
-            const onMouseEnter = () => {
-                bounds = card.getBoundingClientRect();
-                isHovered = true;
-                card.style.transition = 'none';
-            };
-
-            const onMouseMove = (e) => {
-                if (!isHovered || !bounds) return;
-                const mouseX = e.clientX - bounds.left;
-                const mouseY = e.clientY - bounds.top;
-                const xPct = mouseX / bounds.width;
-                const yPct = mouseY / bounds.height;
-
-                const xDeg = (yPct - 0.5) * -7; // subtle max 3.5 deg
-                const yDeg = (xPct - 0.5) * 7;
-
-                card.style.transform = `perspective(1000px) rotateX(${xDeg.toFixed(2)}deg) rotateY(${yDeg.toFixed(2)}deg) translateY(-2px)`;
-                card.style.setProperty('--glare-x', `${(xPct * 100).toFixed(1)}%`);
-                card.style.setProperty('--glare-y', `${(yPct * 100).toFixed(1)}%`);
-            };
-
-            const onMouseLeave = () => {
-                isHovered = false;
-                card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        document.querySelectorAll('.apx-tilt-card').forEach(card => {
+            card.addEventListener('pointermove', (e) => {
+                if (prefersReducedMotion()) return;
+                const r = card.getBoundingClientRect();
+                const px = (e.clientX - r.left) / r.width;
+                const py = (e.clientY - r.top) / r.height;
+                const rx = (0.5 - py) * 7;
+                const ry = (px - 0.5) * 7;
+                card.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+                card.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+                card.style.transform = `perspective(760px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+            }, { passive: true });
+            card.addEventListener('pointerleave', () => {
                 card.style.transform = '';
-            };
-
-            card.addEventListener('mouseenter', onMouseEnter, { passive: true });
-            card.addEventListener('mousemove', onMouseMove, { passive: true });
-            card.addEventListener('mouseleave', onMouseLeave, { passive: true });
+            }, { passive: true });
         });
     };
-
     initCardTilt();
+
+    // 6. Choreographed Scroll-Triggered Section Reveals (Non-Hiding WAAPI, Zero Blank Gaps)
+    const initScrollChoreography = () => {
+        const nodes = Array.from(document.querySelectorAll('[data-apx-reveal]'));
+        if (!nodes.length || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
+        const seen = new WeakSet();
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting || seen.has(entry.target)) return;
+                seen.add(entry.target);
+                io.unobserve(entry.target);
+                if (prefersReducedMotion() || !entry.target.animate) return;
+                const delayStr = entry.target.style.getPropertyValue('--reveal-delay') || '0';
+                const delay = parseInt(delayStr, 10) || 0;
+                entry.target.animate([
+                    { opacity: 0.18, transform: 'translateY(18px) scale(0.985)' },
+                    { opacity: 1, transform: 'translateY(0) scale(1)' }
+                ], { duration: 420, delay, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        nodes.forEach(el => io.observe(el));
+    };
+    initScrollChoreography();
+
+    // 5. Ensure any legacy scroll-reveal markers remain visible without hiding content
+    document.querySelectorAll('.apx-scroll-reveal').forEach(el => {
+        el.classList.add('is-revealed');
+    });
 
     // 7. Live Number Ticker for Viewport Counters
     const initNumberTicker = () => {

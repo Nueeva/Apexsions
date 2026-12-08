@@ -136,69 +136,58 @@
 @endpush
 
 @section('content')
-    <!-- Store Header / Hero -->
-    <div class="apx-store-hero">
-        <div class="apx-section-kicker mb-2">
-            <i class="bi bi-shield-check"></i> <span data-i18n="shop_kicker">TRANSAKSI RESMI PERADABAN</span>
-        </div>
-        <h1 class="mb-2">{{ $category->name }}</h1>
-        <p data-i18n="shop_hero_sub">Tingkatkan kasta, kedaulatan, dan supremasi peradabanmu di realm Apexsions dengan mandat resmi, kit berkala, serta perolehan sumber daya terpercaya.</p>
-    </div>
+    <nav aria-label="Breadcrumb">
+        <ol class="apx-breadcrumb">
+            <li><a href="{{ route('shop.home') }}" data-i18n="shop_nav_home">Toko</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-main fw-semibold" aria-current="page">{{ $category->name }}</li>
+        </ol>
+    </nav>
 
-    <!-- Category Switcher Pills -->
+    <header class="apx-page-head">
+        <div>
+            <h1>{{ $category->name }}</h1>
+            <p data-i18n="shop_hero_sub">Pilih paket resmi Apexsions dengan aktivasi langsung ke akun Minecraft kamu.</p>
+        </div>
+    </header>
+
     @if(isset($categories) && count($categories) > 0)
-        <div class="apx-store-nav-bar" role="tablist" aria-label="Pilih Kategori Webstore">
-            <a href="{{ route('shop.home') }}" class="apx-store-pill @if($category === null) active @endif">
-                <i class="bi bi-house-door-fill"></i>
+        <nav class="apx-store-nav-strip" aria-label="Kategori Toko">
+            <a href="{{ route('shop.home') }}" class="apx-store-pill-link @if($category === null) active @endif">
+                <i class="bi bi-house-door" aria-hidden="true"></i>
                 <span data-i18n="shop_nav_home">Beranda Toko</span>
             </a>
             @foreach($categories as $navCat)
-                <a href="{{ route('shop.categories.show', $navCat) }}" class="apx-store-pill @if($category && $navCat->is($category)) active @endif">
-                    <i class="{{ $navCat->icon ?? 'bi bi-tag-fill' }}"></i>
+                <a href="{{ route('shop.categories.show', $navCat) }}" class="apx-store-pill-link @if($category && $navCat->is($category)) active @endif">
+                    <i class="{{ $navCat->icon ?? 'bi bi-tag' }}" aria-hidden="true"></i>
                     <span>{{ $navCat->name }}</span>
                     @if($navCat->packages_count ?? false)
-                        <span class="badge bg-secondary bg-opacity-25 ms-1" style="font-size: 0.65rem;">{{ $navCat->packages_count }}</span>
+                        <span class="apx-tag">{{ $navCat->packages_count }}</span>
                     @endif
                 </a>
             @endforeach
-        </div>
+        </nav>
     @endif
 
-    <!-- WhatsApp Direct Order Notice Banner -->
-    <div class="card mb-4" style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.08) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: var(--apx-radius-md);">
-        <div class="card-body p-3 p-md-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <div class="d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; border-radius: 50%; background: rgba(34, 197, 94, 0.2); color: #4ade80; font-size: 1.6rem; border: 1px solid rgba(34, 197, 94, 0.4);">
-                    <i class="bi bi-whatsapp"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-white mb-1 d-flex align-items-center gap-2" style="font-size: 1.05rem;">
-                        <span data-i18n="shop_wa_title">Pemesanan Langsung &amp; Terverifikasi via WhatsApp Founder</span>
-                        <span class="badge bg-success bg-opacity-25 text-success font-monospace" style="font-size: 0.65rem; letter-spacing: 0.05em;" data-i18n="shop_wa_badge">AKTIVASI CEPAT</span>
-                    </div>
-                    <div class="text-muted small" style="line-height: 1.5;" data-i18n-html="shop_wa_desc">
-                        Pilih paket yang diinginkan lalu hubungi salah satu dari 2 Founder resmi kami:
-                        <strong class="text-white">Rifqi</strong> atau <strong class="text-white">Friell</strong>. Pesanan diproses aman, transparan, dan langsung aktif ke in-game.
-                    </div>
-                </div>
-            </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                @php
-                    $founderAdmins = config('services.whatsapp.admins', [
-                        ['name' => 'Rifqi', 'number' => '6281212994597', 'role' => 'Founder'],
-                        ['name' => 'Friell', 'number' => '6285883161047', 'role' => 'Founder'],
-                    ]);
-                @endphp
-                @foreach($founderAdmins as $adm)
-                    @php
-                        $cleanPhone = preg_replace('/[^0-9]/', '', $adm['number']);
-                    @endphp
-                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ rawurlencode('Halo Founder ' . $adm['name'] . ', saya ingin konsultasi seputar Webstore Apexsions.') }}" target="_blank" rel="noopener noreferrer" class="apx-shop-founder-pill" title="Konsultasi langsung dengan Founder {{ $adm['name'] }}">
-                        <i class="bi bi-whatsapp text-success"></i>
-                        <span>WA {{ $adm['name'] }}</span>
-                    </a>
-                @endforeach
-            </div>
+    @php
+        $founderAdmins = config('services.whatsapp.admins', [
+            ['name' => 'Rifqi', 'number' => '6281212994597', 'role' => 'Founder'],
+            ['name' => 'Friell', 'number' => '6285883161047', 'role' => 'Founder'],
+        ]);
+    @endphp
+    <div class="apx-store-support-bar">
+        <span class="d-inline-flex align-items-center gap-2 fw-bold">
+            <i class="bi bi-whatsapp text-gold" aria-hidden="true"></i>
+            <span data-i18n="shop_wa_title">Pemesanan langsung via WhatsApp Founder</span>
+        </span>
+        <div class="apx-store-support-links">
+            @foreach($founderAdmins as $adm)
+                @php $cleanPhone = preg_replace('/[^0-9]/', '', $adm['number']); @endphp
+                <a href="https://wa.me/{{ $cleanPhone }}?text={{ rawurlencode('Halo Founder ' . $adm['name'] . ', saya ingin konsultasi seputar Toko Apexsions.') }}"
+                   target="_blank" rel="noopener noreferrer" class="apx-link-inline">
+                    WA {{ $adm['name'] }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            @endforeach
         </div>
     </div>
 

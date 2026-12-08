@@ -1,203 +1,198 @@
 @extends('layouts.app')
 
-@section('title', 'Papan Peringkat Realm — Leaderboard')
+@section('title', 'Papan Peringkat Realm | Apexsions')
+@section('description', 'Papan peringkat publik Apexsions: Top 10 Level & EXP, Top 10 Saldo Rupiah, dan dominasi tiga kerajaan.')
 
 @php
-    $rankStyles = [
-        'ancestor' => ['name' => '👑 ANCESTOR', 'badge' => 'background: linear-gradient(135deg, #8B0000, #FF0000); color: #fff;'],
-        'architect' => ['name' => '📐 ARCHITECT', 'badge' => 'background: linear-gradient(135deg, #8E2DE2, #4A00E0); color: #fff;'],
-        'overseer' => ['name' => '👁 OVERSEER', 'badge' => 'background: linear-gradient(135deg, #FFD700, #f39c12); color: #1a1a1a; font-weight: bold;'],
-        'warden' => ['name' => '🛡 WARDEN', 'badge' => 'background: linear-gradient(135deg, #1e3c72, #2a5298); color: #fff;'],
-        'herald' => ['name' => '📜 HERALD', 'badge' => 'background: linear-gradient(135deg, #f857a6, #ff5858); color: #fff;'],
-        'sions' => ['name' => '✦ SIONS', 'badge' => 'background: linear-gradient(135deg, #00FFFF, #FFD700); color: #000; font-weight: bold;'],
-        'emperor' => ['name' => '⚔ EMPEROR', 'badge' => 'background: linear-gradient(135deg, #e52d27, #b31217); color: #fff;'],
-        'sovereign' => ['name' => '⚜ SOVEREIGN', 'badge' => 'background: linear-gradient(135deg, #f39c12, #f1c40f); color: #000; font-weight: bold;'],
-        'archon' => ['name' => '💎 ARCHON', 'badge' => 'background: linear-gradient(135deg, #00c6ff, #0072ff); color: #fff;'],
-        'ascendant' => ['name' => '☘ ASCENDANT', 'badge' => 'background: linear-gradient(135deg, #11998e, #38ef7d); color: #000; font-weight: bold;'],
-        'wanderer' => ['name' => 'Wanderer', 'badge' => 'background: #2c3e50; color: #dfe6e9;'],
+    $rankLabels = [
+        'ancestor' => ['name' => 'Ancestor', 'tone' => 'apx-tag--danger'],
+        'architect' => ['name' => 'Architect', 'tone' => 'apx-tag--gold'],
+        'overseer' => ['name' => 'Overseer', 'tone' => 'apx-tag--gold'],
+        'warden' => ['name' => 'Warden', 'tone' => 'apx-tag--warn'],
+        'herald' => ['name' => 'Herald', 'tone' => 'apx-tag--warn'],
+        'sions' => ['name' => 'Sions', 'tone' => 'apx-tag--gold'],
+        'emperor' => ['name' => 'Emperor', 'tone' => 'apx-tag--gold'],
+        'sovereign' => ['name' => 'Sovereign', 'tone' => 'apx-tag--gold'],
+        'archon' => ['name' => 'Archon', 'tone' => 'apx-tag--zenithar'],
+        'ascendant' => ['name' => 'Ascendant', 'tone' => 'apx-tag--sylvamoor'],
+        'wanderer' => ['name' => 'Wanderer', 'tone' => ''],
     ];
 
-    $kingdomColors = [
-        'ZENITHAR' => ['color' => '#f39c12', 'icon' => 'bi-sun', 'name' => 'Zenithar'],
-        'SOLTERRA' => ['color' => '#e74c3c', 'icon' => 'bi-fire', 'name' => 'Solterra'],
-        'SYLVAMOOR' => ['color' => '#2ecc71', 'icon' => 'bi-tree', 'name' => 'Sylvamoor'],
-        'NONE' => ['color' => '#7f8c8d', 'icon' => 'bi-compass', 'name' => 'Tanpa Kerajaan'],
+    $kingdomMeta = [
+        'ZENITHAR' => ['tag' => 'apx-tag--zenithar', 'icon' => 'bi-sun', 'name' => 'Zenithar', 'img' => 'home-zenithar.webp'],
+        'SOLTERRA' => ['tag' => 'apx-tag--solterra', 'icon' => 'bi-fire', 'name' => 'Solterra', 'img' => 'home-solterra.webp'],
+        'SYLVAMOOR' => ['tag' => 'apx-tag--sylvamoor', 'icon' => 'bi-tree', 'name' => 'Sylvamoor', 'img' => 'home-sylvamoor.webp'],
+        'NONE' => ['tag' => '', 'icon' => 'bi-compass', 'name' => 'Tanpa Kerajaan', 'img' => null],
     ];
 @endphp
 
 @section('content')
-<div class="container py-5">
-    <!-- Header Title -->
-    <div class="text-center mb-5 apx-scroll-reveal">
-        <div class="apx-badge-chiseled apx-badge-chiseled-warning mb-3">
-            <i class="bi bi-trophy-fill"></i> <span data-i18n="leaderboard_kicker">DEWAN KEHORMATAN APEXSIONS</span>
+    <header class="apx-page-head">
+        <div>
+            <h1 data-i18n="leaderboard_title">Papan Peringkat Peradaban</h1>
+            <p data-i18n="leaderboard_desc">Peringkat warga tertinggi berdasarkan Level &amp; EXP serta Saldo Rupiah. Akun staf dan Aetherion disaring otomatis.</p>
         </div>
-        <h1 class="display-5 fw-bold font-cinzel text-gold mb-2" data-i18n="leaderboard_title">Papan Peringkat Peradaban</h1>
-        <p class="text-secondary max-w-600 mx-auto" data-i18n="leaderboard_desc">
-            Catatan kejayaan pengembara terhebat, kekayaan konglomerat kerajaan, dan dominasi faksi Tiga Kerajaan di seluruh realm Apexsions.
-        </p>
-    </div>
+        @if(Route::has('apexsions-bridge.feed'))
+            <a href="{{ route('apexsions-bridge.feed') }}" class="apx-btn apx-btn-outline">
+                <i class="bi bi-broadcast" aria-hidden="true"></i>
+                <span data-i18n="nav_feed">Kronik Realm</span>
+            </a>
+        @endif
+    </header>
 
-    <!-- ==================== THREE KINGDOMS DOMINANCE ==================== -->
-    <div class="row g-4 mb-5">
-        @foreach($kingdoms as $kKey => $kData)
-            <div class="col-md-4 apx-scroll-reveal apx-reveal-stagger-{{ $loop->iteration }}">
-                <div class="card apx-tilt-card bg-dark border-secondary border-opacity-25 h-100 shadow overflow-hidden position-relative" style="background: radial-gradient(circle at top, {{ $kData['color'] }}15, rgba(18,22,34,0.98) 75%) !important; border: 1px solid var(--apx-gold-border-subtle) !important;">
-                    <div class="card-body p-4 text-center">
-                        <div class="mb-3">
-                            <span class="d-inline-flex p-3 rounded-circle shadow" style="background: {{ $kData['color'] }}20; color: {{ $kData['color'] }}; font-size: 2rem;">
-                                <i class="bi {{ $kData['name'] === 'Zenithar' ? 'bi-sun-fill' : ($kData['name'] === 'Solterra' ? 'bi-fire' : 'bi-tree-fill') }}"></i>
-                            </span>
+    <!-- Three Kingdoms Dominance Summary with Real Kingdom Scenery -->
+    <section aria-label="Dominasi Tiga Kerajaan">
+        <div class="apx-lb-kingdoms">
+            @foreach($kingdoms as $kKey => $kData)
+                @php
+                    $kUpper = strtoupper($kKey);
+                    $km = $kingdomMeta[$kUpper] ?? $kingdomMeta['NONE'];
+                @endphp
+                <article class="apx-lb-kingdom-card">
+                    @if(!empty($km['img']))
+                        <img src="{{ theme_asset('img/' . $km['img']) }}" alt="" class="apx-lb-kingdom-bg" width="576" height="416" loading="lazy">
+                    @endif
+                    <div class="apx-lb-kingdom-top">
+                        <div>
+                            <h2 class="mb-1" data-i18n="kingdom_{{ strtolower($kKey) }}_name">{{ $kData['name'] }}</h2>
+                            <p class="small mb-0" style="color: #D2CBBF;">{{ $kData['tagline'] }}</p>
                         </div>
-                        <h3 class="h4 fw-bold text-white font-cinzel mb-1" data-i18n="kingdom_{{ strtolower($kKey) }}_name">{{ $kData['name'] }}</h3>
-                        <p class="text-muted small mb-3">{{ $kData['tagline'] }}</p>
+                        <span class="apx-tag {{ $km['tag'] }}">
+                            <i class="bi {{ $km['icon'] }}" aria-hidden="true"></i> {{ $km['name'] }}
+                        </span>
+                    </div>
 
-                        <div class="row g-2 border-top border-secondary border-opacity-25 pt-3">
-                            <div class="col-6">
-                                <span class="text-muted small d-block" data-i18n="leaderboard_population">Populasi:</span>
-                                <span class="h5 fw-bold text-white mb-0">{{ number_format($kData['count']) }}</span> <small class="text-muted" data-i18n="leaderboard_citizens">Warga</small>
-                            </div>
-                            <div class="col-6">
-                                <span class="text-muted small d-block" data-i18n="leaderboard_power_level">Kekuatan Level:</span>
-                                <span class="h5 fw-bold" style="color: {{ $kData['color'] }};">{{ number_format($kData['total_levels']) }}</span> <small class="text-muted" data-i18n="leaderboard_lv">Lv</small>
-                            </div>
+                    <div class="apx-lb-kingdom-stats">
+                        <div>
+                            <span class="small d-block" style="color: #A5AFC0;" data-i18n="leaderboard_population">Populasi</span>
+                            <strong class="h5 fw-bold apx-mono text-white mb-0">{{ number_format($kData['count']) }}</strong>
+                            <small style="color: #A5AFC0;" data-i18n="leaderboard_citizens">Warga</small>
+                        </div>
+                        <div>
+                            <span class="small d-block" style="color: #A5AFC0;" data-i18n="leaderboard_power_level">Total Level</span>
+                            <strong class="h5 fw-bold apx-mono" style="color: #E5C285;" >{{ number_format($kData['total_levels']) }}</strong>
+                            <small style="color: #A5AFC0;" data-i18n="leaderboard_lv">Lv</small>
                         </div>
                     </div>
-                </div>
-            </div>
-        @endforeach
-    </div>
+                </article>
+            @endforeach
+        </div>
+    </section>
 
-    <!-- ==================== TOP PROGRESSION & ECONOMY TABLES ==================== -->
+    <!-- Strictly 2 Public Leaderboard Tables: Level & EXP + Rupiah Economy -->
     <div class="row g-4">
-        <!-- 1. Top Level Progression -->
-        <div class="col-lg-6 apx-scroll-reveal apx-reveal-stagger-1">
-            <div class="card bg-dark border-secondary border-opacity-25 h-100 shadow" style="border: 1px solid var(--apx-gold-border-subtle) !important;">
-                <div class="card-header bg-black bg-opacity-30 border-secondary border-opacity-25 p-3 d-flex align-items-center justify-content-between">
-                    <h2 class="h5 fw-bold text-gold font-cinzel mb-0">
-                        <i class="bi bi-star-fill text-warning me-2"></i> <span data-i18n="leaderboard_top_level_title">Top 10 Level &amp; Pengalaman (EXP)</span>
-                    </h2>
-                    <span class="apx-badge-chiseled apx-badge-chiseled-warning" data-i18n="leaderboard_badge_progression">Progresi</span>
+        <div class="col-lg-6">
+            <section class="apx-panel h-100 overflow-hidden" aria-labelledby="lb-level-heading">
+                <div class="apx-panel-head">
+                    <h2 id="lb-level-heading" data-i18n="leaderboard_top_level_title">Top 10 Level &amp; Pengalaman (EXP)</h2>
+                    <span class="apx-tag apx-tag--gold" data-i18n="leaderboard_badge_progression">Progresi</span>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-dark table-hover align-middle mb-0">
-                            <thead class="text-secondary small text-uppercase bg-black bg-opacity-40">
+                <div class="apx-table-wrap" tabindex="0" role="region" aria-labelledby="lb-level-heading">
+                    <table class="apx-table">
+                        <caption class="visually-hidden">Daftar 10 pemain dengan Level dan EXP tertinggi</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 56px;">#</th>
+                                <th scope="col" data-i18n="leaderboard_th_player">Pemain</th>
+                                <th scope="col" data-i18n="leaderboard_th_rank">Kasta</th>
+                                <th scope="col" class="apx-col-num" data-i18n="leaderboard_th_level_xp">Level &amp; XP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($topLevels as $idx => $p)
+                                @php
+                                    $rKey = strtolower($p->rank ?? 'wanderer');
+                                    $rInfo = $rankLabels[$rKey] ?? $rankLabels['wanderer'];
+                                    $posClass = $idx < 3 ? 'apx-rank-num--' . ($idx + 1) : '';
+                                @endphp
                                 <tr>
-                                    <th class="ps-3 py-3" style="width: 60px;">#</th>
-                                    <th data-i18n="leaderboard_th_player">Pemain</th>
-                                    <th data-i18n="leaderboard_th_rank">Rank</th>
-                                    <th class="text-end pe-3" data-i18n="leaderboard_th_level_xp">Level &amp; XP</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($topLevels as $idx => $p)
-                                    @php
-                                        $rKey = strtolower($p->rank ?? 'wanderer');
-                                        $rInfo = $rankStyles[$rKey] ?? $rankStyles['wanderer'];
-                                    @endphp
-                                    <tr>
-                                        <td class="ps-3 fw-bold">
-                                            @if($idx === 0) <span class="text-warning"><i class="bi bi-award-fill"></i> 1</span>
-                                            @elseif($idx === 1) <span class="text-secondary"><i class="bi bi-award-fill"></i> 2</span>
-                                            @elseif($idx === 2) <span class="text-danger"><i class="bi bi-award-fill"></i> 3</span>
-                                            @else <span class="text-muted">{{ $idx + 1 }}</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <a href="{{ url('/player/' . ($p->minecraft_uuid ?: $p->id)) }}" class="text-decoration-none text-white d-flex align-items-center gap-2">
-                                                <img src="https://mc-heads.net/avatar/{{ $p->minecraft_uuid ?: $p->minecraft_username }}/32" alt="{{ $p->minecraft_username }}" class="rounded" width="32" height="32">
-                                                <div>
-                                                    <span class="fw-bold">{{ $p->minecraft_username }}</span>
-                                                    @if($p->active_title)
-                                                        <span class="d-block small text-warning opacity-75">{{ strip_tags($p->active_title) }}</span>
-                                                    @endif
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <span class="badge" style="{{ $rInfo['badge'] }}">
-                                                {{ $rInfo['name'] }}
+                                    <td><span class="apx-rank-num {{ $posClass }}">{{ $idx + 1 }}</span></td>
+                                    <td>
+                                        <a href="{{ url('/player/' . ($p->minecraft_uuid ?: $p->id)) }}" class="apx-player-cell">
+                                            <img src="https://mc-heads.net/avatar/{{ $p->minecraft_uuid ?: $p->minecraft_username }}/32"
+                                                 alt="" class="apx-mc-head" width="32" height="32" loading="lazy">
+                                            <span>
+                                                <span class="d-block">{{ $p->minecraft_username }}</span>
+                                                @if($p->active_title)
+                                                    <span class="d-block small text-muted fw-normal">{{ strip_tags($p->active_title) }}</span>
+                                                @endif
                                             </span>
-                                        </td>
-                                        <td class="text-end pe-3">
-                                            <span class="fw-bold text-gold">Lv. {{ $p->level }}</span>
-                                            <span class="d-block small text-muted">{{ number_format($p->xp) }} XP</span>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="text-center py-4 text-muted" data-i18n="leaderboard_empty_players">Belum ada data pemain terverifikasi.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                                        </a>
+                                    </td>
+                                    <td><span class="apx-tag {{ $rInfo['tone'] }}">{{ $rInfo['name'] }}</span></td>
+                                    <td class="apx-col-num">
+                                        <strong class="text-gold apx-mono">Lv. {{ $p->level }}</strong>
+                                        <span class="d-block small text-muted apx-mono">{{ number_format($p->xp) }} XP</span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted" data-i18n="leaderboard_empty_players">
+                                        Belum ada data pemain terverifikasi. Masuk ke server dan ketik <code>/link</code> untuk sinkronisasi progres.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-            </div>
+            </section>
         </div>
 
-        <!-- 2. Top Economy Balance -->
-        <div class="col-lg-6 apx-scroll-reveal apx-reveal-stagger-2">
-            <div class="card bg-dark border-secondary border-opacity-25 h-100 shadow" style="border: 1px solid var(--apx-gold-border-subtle) !important;">
-                <div class="card-header bg-black bg-opacity-30 border-secondary border-opacity-25 p-3 d-flex align-items-center justify-content-between">
-                    <h2 class="h5 fw-bold text-gold font-cinzel mb-0">
-                        <i class="bi bi-cash-coin text-success me-2"></i> <span data-i18n="leaderboard_top_balance_title">Top 10 Konglomerat Realm (Saldo)</span>
-                    </h2>
-                    <span class="apx-badge-chiseled apx-badge-chiseled-success" data-i18n="leaderboard_badge_economy">Ekonomi</span>
+        <div class="col-lg-6">
+            <section class="apx-panel h-100 overflow-hidden" aria-labelledby="lb-eco-heading">
+                <div class="apx-panel-head">
+                    <h2 id="lb-eco-heading" data-i18n="leaderboard_top_balance_title">Top 10 Perbendaharaan Saldo Rupiah</h2>
+                    <span class="apx-tag apx-tag--online" data-i18n="leaderboard_badge_economy">Ekonomi</span>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-dark table-hover align-middle mb-0">
-                            <thead class="text-secondary small text-uppercase bg-black bg-opacity-40">
+                <div class="apx-table-wrap" tabindex="0" role="region" aria-labelledby="lb-eco-heading">
+                    <table class="apx-table">
+                        <caption class="visually-hidden">Daftar 10 pemain dengan saldo Rupiah tertinggi</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 56px;">#</th>
+                                <th scope="col" data-i18n="leaderboard_th_player">Pemain</th>
+                                <th scope="col" data-i18n="leaderboard_th_kingdom">Kerajaan</th>
+                                <th scope="col" class="apx-col-num" data-i18n="leaderboard_th_wealth">Kekayaan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($topBalances as $idx => $p)
+                                @php
+                                    $kKey = strtoupper($p->kingdom ?? 'NONE');
+                                    $kInfo = $kingdomMeta[$kKey] ?? $kingdomMeta['NONE'];
+                                    $posClass = $idx < 3 ? 'apx-rank-num--' . ($idx + 1) : '';
+                                @endphp
                                 <tr>
-                                    <th class="ps-3 py-3" style="width: 60px;">#</th>
-                                    <th data-i18n="leaderboard_th_player">Pemain</th>
-                                    <th data-i18n="leaderboard_th_kingdom">Kerajaan</th>
-                                    <th class="text-end pe-3" data-i18n="leaderboard_th_wealth">Kekayaan</th>
+                                    <td><span class="apx-rank-num {{ $posClass }}">{{ $idx + 1 }}</span></td>
+                                    <td>
+                                        <a href="{{ url('/player/' . ($p->minecraft_uuid ?: $p->id)) }}" class="apx-player-cell">
+                                            <img src="https://mc-heads.net/avatar/{{ $p->minecraft_uuid ?: $p->minecraft_username }}/32"
+                                                 alt="" class="apx-mc-head" width="32" height="32" loading="lazy">
+                                            <span>{{ $p->minecraft_username }}</span>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="apx-tag {{ $kInfo['tag'] }}">
+                                            <i class="bi {{ $kInfo['icon'] }}" aria-hidden="true"></i>
+                                            <span data-i18n="kingdom_{{ strtolower($kKey) }}_name">{{ $kInfo['name'] }}</span>
+                                        </span>
+                                    </td>
+                                    <td class="apx-col-num">
+                                        <strong class="apx-mono" style="color: var(--apx-online);">Rp {{ number_format($p->balance_rupiah, 0, ',', '.') }}</strong>
+                                        <span class="d-block small text-muted apx-mono">{{ number_format($p->balance_diamond, 0, ',', '.') }} Diamond</span>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($topBalances as $idx => $p)
-                                    @php
-                                        $kKey = strtoupper($p->kingdom ?? 'NONE');
-                                        $kInfo = $kingdomColors[$kKey] ?? $kingdomColors['NONE'];
-                                    @endphp
-                                    <tr>
-                                        <td class="ps-3 fw-bold">
-                                            @if($idx === 0) <span class="text-warning"><i class="bi bi-cash-coin"></i> 1</span>
-                                            @elseif($idx === 1) <span class="text-secondary"><i class="bi bi-cash-coin"></i> 2</span>
-                                            @elseif($idx === 2) <span class="text-danger"><i class="bi bi-cash-coin"></i> 3</span>
-                                            @else <span class="text-muted">{{ $idx + 1 }}</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <a href="{{ url('/player/' . ($p->minecraft_uuid ?: $p->id)) }}" class="text-decoration-none text-white d-flex align-items-center gap-2">
-                                                <img src="https://mc-heads.net/avatar/{{ $p->minecraft_uuid ?: $p->minecraft_username }}/32" alt="{{ $p->minecraft_username }}" class="rounded" width="32" height="32">
-                                                <span class="fw-bold">{{ $p->minecraft_username }}</span>
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <span class="badge" style="background: {{ $kInfo['color'] }}20; color: {{ $kInfo['color'] }}; border: 1px solid {{ $kInfo['color'] }}40;">
-                                                <i class="bi {{ $kInfo['icon'] }}"></i> <span data-i18n="kingdom_{{ strtolower($kKey) }}_name">{{ $kInfo['name'] }}</span>
-                                            </span>
-                                        </td>
-                                        <td class="text-end pe-3">
-                                            <span class="fw-bold text-success">Rp {{ number_format($p->balance_rupiah, 0, ',', '.') }}</span>
-                                            <span class="d-block small text-info">💎 {{ number_format($p->balance_diamond, 0, ',', '.') }}</span>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="text-center py-4 text-muted" data-i18n="leaderboard_empty_economy">Belum ada data kekayaan pemain.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted" data-i18n="leaderboard_empty_economy">
+                                        Belum ada data saldo pemain yang tercatat dari server game.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
-</div>
 @endsection

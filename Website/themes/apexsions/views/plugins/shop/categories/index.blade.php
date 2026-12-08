@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Webstore Apexsions | Rank, Diamond & BattlePass Minecraft')
-@section('description', 'Beli Rank, Diamond, BattlePass, dan berbagai item premium untuk mendukung perjalananmu di server Minecraft Apexsions.')
+@section('title', 'Toko Apexsions | Rank, Diamond & Battlepass Minecraft')
+@section('description', 'Beli Rank Donatur, Battlepass, Diamond, dan booster server untuk akun Minecraft kamu di Toko resmi Apexsions.')
 
 @push('scripts')
     <script>
@@ -46,49 +46,70 @@
 @endpush
 
 @section('content')
-    <header class="apx-front-page-heading">
-        <h1 data-i18n="shop_index_title">Toko Apexsions</h1>
-        <p data-i18n="shop_index_sub">Rank donatur, Battle Pass, koin, dan booster.</p>
+    <header class="apx-page-head">
+        <div>
+            <h1 data-i18n="shop_index_title">Toko Apexsions</h1>
+            <p data-i18n="shop_index_sub">Rank donatur, Battle Pass, koin Diamond, dan booster server dengan aktivasi ke akun Minecraft kamu.</p>
+        </div>
     </header>
 
     @php
         $founderAdmins = config('services.whatsapp.admins', []);
     @endphp
-    <div class="apx-front-store-support">
-        <span><i class="bi bi-whatsapp" aria-hidden="true"></i> <span data-i18n="shop_order_whatsapp">Pesan via WhatsApp</span></span>
-        <div>
-            @foreach($founderAdmins as $admin)
-                @php
-                    $phone = preg_replace('/[^0-9]/', '', $admin['number']);
-                @endphp
-                <a href="https://wa.me/{{ $phone }}?text={{ rawurlencode('Halo ' . $admin['name'] . ', saya ingin bertanya tentang Toko Apexsions.') }}"
-                   target="_blank" rel="noopener noreferrer" class="apx-front-text-link">
-                    {{ $admin['name'] }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                </a>
-            @endforeach
+    @if(!empty($founderAdmins))
+        <div class="apx-store-support-bar">
+            <span class="d-inline-flex align-items-center gap-2 fw-bold">
+                <i class="bi bi-whatsapp text-gold" aria-hidden="true"></i>
+                <span data-i18n="shop_order_whatsapp">Pesan langsung via WhatsApp Founder</span>
+            </span>
+            <div class="apx-store-support-links">
+                @foreach($founderAdmins as $admin)
+                    @php
+                        $phone = preg_replace('/[^0-9]/', '', $admin['number']);
+                    @endphp
+                    <a href="https://wa.me/{{ $phone }}?text={{ rawurlencode('Halo ' . $admin['name'] . ', saya ingin bertanya tentang Toko Apexsions.') }}"
+                       target="_blank" rel="noopener noreferrer" class="apx-link-inline">
+                        {{ $admin['name'] }}
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @endforeach
+            </div>
         </div>
+    @endif
+
+    <div class="apx-pay-trust" aria-label="Metode Pembayaran Resmi">
+        <span class="fw-semibold" data-i18n="shop_pay_label">Metode Pembayaran Resmi:</span>
+        <span class="apx-pay-pill">QRIS</span>
+        <span class="apx-pay-pill">Transfer Bank</span>
+        <span class="apx-pay-pill">GoPay / OVO / DANA</span>
+        <span data-i18n="shop_pay_note">Konfirmasi &amp; aktivasi langsung lewat WhatsApp Founder</span>
     </div>
 
     @if(isset($categories) && $categories->isNotEmpty())
-        <div class="apx-front-store-categories">
+        <div class="apx-store-cats">
             @foreach($categories as $categoryTile)
                 @php
                     $art = match ($categoryTile->slug) {
                         'rank-donatur' => 'catalog-ranks.webp',
-                        'battlepass' => 'catalog-battle-pass.webp',
                         'diamond' => 'catalog-boosters.webp',
                         default => null,
                     };
+                    $pixelSprite = match ($categoryTile->slug) {
+                        'battlepass' => 'trophy.svg',
+                        default => 'chest.svg',
+                    };
                 @endphp
-                <a class="apx-front-store-category" href="{{ route('shop.categories.show', $categoryTile) }}">
-                    @if($art)
-                        <img src="{{ theme_asset('img/'.$art) }}" alt="" width="640" height="380" decoding="async">
-                    @else
-                        <i class="{{ $categoryTile->icon ?? 'bi bi-box-seam' }}" aria-hidden="true"></i>
-                    @endif
-                    <span class="apx-front-store-category-label">
-                        {{ $categoryTile->name }}
-                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                <a class="apx-store-cat-card" href="{{ route('shop.categories.show', $categoryTile) }}">
+                    <div class="apx-store-cat-media">
+                        @if($art)
+                            <img src="{{ theme_asset('img/'.$art) }}" alt="Kategori {{ $categoryTile->name }}" width="640" height="360" decoding="async">
+                        @else
+                            <img src="{{ theme_asset('img/pixel/'.$pixelSprite) }}" alt="Kategori {{ $categoryTile->name }}" width="84" height="84" class="apx-px-icon apx-store-spotlight-sprite" decoding="async">
+                        @endif
+                    </div>
+                    <span class="apx-store-cat-foot">
+                        <span>{{ $categoryTile->name }}</span>
+                        <i class="bi bi-arrow-up-right text-gold" aria-hidden="true"></i>
                     </span>
                 </a>
             @endforeach
@@ -97,18 +118,12 @@
 
     <div class="row g-4" id="shop">
         <div class="col-lg-9">
-            <!-- Featured Packages Grid -->
-            <div class="mb-5">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                    <div>
-                        <h2 class="apx-front-store-featured" data-i18n="shop_featured_title">Paket unggulan</h2>
-                    </div>
-                </div>
+            <div class="mb-4">
+                <h2 class="h3 fw-bold mb-3" data-i18n="shop_featured_title">Paket Unggulan</h2>
 
                 @php
                     $linkedAccount = auth()->check() ? \Azuriom\Plugin\ApexsionsBridge\Models\MinecraftAccount::where('user_id', auth()->id())->first() : null;
 
-                    // Collect featured packages from Webstore Manager settings or fallback
                     $featuredPackages = collect();
                     if (isset($categories)) {
                         foreach ($categories as $cat) {
@@ -121,7 +136,6 @@
                         }
                     }
 
-                    // Fallback to default featured packages if none explicitly chosen
                     if ($featuredPackages->isEmpty() && isset($categories)) {
                         foreach ($categories as $cat) {
                             foreach ($cat->packages as $pkg) {
@@ -140,48 +154,30 @@
                     @forelse($featuredPackages as $package)
                         @php
                             $packageName = strtolower($package->name);
-                            $pkgCategory = $package->category;
                             $defaultImage = null;
                             $fallbackIcon = 'bi bi-gem';
-                            $cardModifierClass = '';
-                            $rankCrest = null;
                             $badgeText = null;
-                            $badgeClass = '';
-
-                            $isTrial30 = str_contains($packageName, '30 hari') || str_contains($packageName, 'trial 30');
-                            $isTrial120 = str_contains($packageName, '120 hari') || str_contains($packageName, 'trial 120') || str_contains($packageName, '90 hari') || str_contains($packageName, 'trial 90');
-                            $isTrial = $isTrial30 || $isTrial120 || str_contains($packageName, 'trial');
-                            $isPermanent = str_contains($packageName, 'permanen');
+                            $badgeTone = 'apx-tag--gold';
 
                             if (str_contains($packageName, 'sions')) {
-                                $cardModifierClass = 'apx-pkg-sions';
                                 $defaultImage = theme_asset('img/package-sions.jpg');
-                                $rankCrest = theme_asset('img/ranks/rank-sions.png');
-                                $badgeText = 'PERMANEN';
-                                $badgeClass = 'apx-badge-perm';
+                                $badgeText = 'Permanen';
                             } elseif (str_contains($packageName, 'exsio pass')) {
-                                $cardModifierClass = 'apx-pkg-exsio-pass';
                                 $defaultImage = theme_asset('img/package-exsio-pass.jpg');
                                 $fallbackIcon = 'bi bi-award-fill';
-                                $badgeText = 'ULTIMATE PASS';
-                                $badgeClass = 'bg-primary text-white border border-info';
+                                $badgeText = 'Season Pass';
                             } elseif (str_contains($packageName, 'pass')) {
-                                $cardModifierClass = 'apx-pkg-sio-pass';
                                 $defaultImage = theme_asset('img/package-sio-pass.jpg');
                                 $fallbackIcon = 'bi bi-trophy-fill';
-                                $badgeText = 'SEASON PASS';
-                                $badgeClass = 'bg-warning text-dark border border-warning';
+                                $badgeText = 'Season Pass';
                             } elseif (str_contains($packageName, 'booster')) {
-                                $fallbackIcon = 'bi bi-lightning-charge-fill';
-                                $badgeText = 'BOOSTER 72J';
-                                $badgeClass = 'bg-warning text-dark';
+                                $fallbackIcon = 'bi bi-speedometer2';
+                                $badgeText = 'Booster 72 Jam';
                             }
 
-                            // Custom badge from Webstore Manager
                             $adminCustomBadge = setting('apexsions.webstore.pkg_' . $package->id . '.badge');
                             if (!empty($adminCustomBadge)) {
                                 $badgeText = $adminCustomBadge;
-                                $badgeClass = 'bg-warning text-dark fw-bold border border-warning shadow-sm';
                             }
 
                             $discountInfo = \Azuriom\Plugin\ApexsionsBridge\Services\BattlepassDiscountService::calculateDiscount(
@@ -210,56 +206,34 @@
                                 $waMessage = $discountInfo['whatsapp_message'];
                             }
                             $primaryWaUrl = 'https://wa.me/' . $primaryCleanNum . '?text=' . rawurlencode($waMessage);
+                            $effectiveImage = $package->hasImage() ? $package->imageUrl() : $defaultImage;
                         @endphp
 
                         <div class="col-md-6 col-xl-4">
-                            <div class="apx-package-card h-100 d-flex flex-column {{ $cardModifierClass }}">
-                                <div class="apx-package-image-wrap position-relative">
-                                    <div class="apx-package-top-bar d-flex justify-content-between align-items-center w-100">
-                                        <div class="d-flex align-items-center gap-2">
-                                            @if($rankCrest)
-                                                <img class="apx-rank-crest-icon" src="{{ $rankCrest }}" alt="Crest" loading="lazy">
-                                            @endif
-                                            @if(str_contains($packageName, 'sions'))
-                                                <span class="apx-rank-tier-tag">SIONS</span>
-                                            @endif
-                                        </div>
-
-                                        <div>
-                                            @if($badgeText)
-                                                <span class="apx-package-badge {{ $badgeClass }}">
-                                                    @if($isPermanent)
-                                                        <i class="bi bi-patch-check-fill me-1"></i>
-                                                    @else
-                                                        <i class="bi bi-star-fill me-1"></i>
-                                                    @endif
-                                                    {{ $badgeText }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    @php
-                                        $effectiveImage = $package->hasImage() ? $package->imageUrl() : $defaultImage;
-                                    @endphp
-
+                            <article class="apx-package-card h-100 d-flex flex-column">
+                                <div class="apx-package-image-wrap">
                                     @if($effectiveImage)
-                                        <img class="apx-package-image" src="{{ $effectiveImage }}" alt="{{ $package->name }}" loading="lazy" onerror="this.onerror=null; @if($defaultImage) this.src='{{ $defaultImage }}'; @else this.style.display='none'; @endif">
+                                        <img class="apx-package-image" src="{{ $effectiveImage }}" alt="{{ $package->name }}" width="640" height="400" loading="lazy"
+                                             onerror="this.onerror=null; @if($defaultImage) this.src='{{ $defaultImage }}'; @else this.style.display='none'; @endif">
                                     @else
-                                        <div class="d-flex align-items-center justify-content-center w-100 h-100" style="background: rgba(245, 158, 11, 0.08); color: var(--apx-gold); font-size: 2.2rem;">
-                                            <i class="{{ $fallbackIcon }}"></i>
+                                        <div class="d-flex align-items-center justify-content-center w-100 h-100 text-gold fs-2">
+                                            <i class="{{ $fallbackIcon }}" aria-hidden="true"></i>
                                         </div>
                                     @endif
-                                    <div class="apx-package-image-overlay"></div>
                                 </div>
 
                                 <div class="apx-package-body d-flex flex-column flex-grow-1">
-                                    <h3 class="apx-package-title">{{ $package->name }}</h3>
+                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                        <h3 class="apx-package-title mb-0">{{ $package->name }}</h3>
+                                        @if($badgeText)
+                                            <span class="apx-tag {{ $badgeTone }}">{{ $badgeText }}</span>
+                                        @endif
+                                    </div>
 
-                                    <div class="apx-package-price-wrap mb-2">
+                                    <div class="mb-2">
                                         @if($discountInfo['has_discount'])
                                             <span class="apx-package-price-del">Rp {{ number_format($discountInfo['original_price'], 0, ',', '.') }}</span>
-                                            <span class="apx-package-price text-success">Rp {{ number_format($discountInfo['discounted_price'], 0, ',', '.') }}</span>
+                                            <span class="apx-package-price" style="color: var(--apx-online);">Rp {{ number_format($discountInfo['discounted_price'], 0, ',', '.') }}</span>
                                         @elseif($package->isDiscounted())
                                             <span class="apx-package-price-del">{{ shop_format_amount($package->getOriginalPrice()) }}</span>
                                             <span class="apx-package-price">{{ shop_format_amount($package->getPrice()) }}</span>
@@ -270,64 +244,97 @@
 
                                     @if($discountInfo['has_discount'])
                                         <div class="mb-2">
-                                            <span class="apx-discount-chip">
-                                                <i class="bi bi-tag-fill"></i> Hemat Rp {{ number_format($discountInfo['savings'], 0, ',', '.') }} (Diskon {{ $discountInfo['discount_percent'] }}% Rank {{ $discountInfo['eligible_rank'] }})
+                                            <span class="apx-tag apx-tag--online">
+                                                Hemat Rp {{ number_format($discountInfo['savings'], 0, ',', '.') }} ({{ $discountInfo['discount_percent'] }}% Rank {{ $discountInfo['eligible_rank'] }})
                                             </span>
                                         </div>
                                     @endif
 
                                     @if($package->short_description)
-                                        <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.6;">
-                                            {{ $package->short_description }}
-                                        </p>
+                                        <p class="text-muted small mb-3">{{ $package->short_description }}</p>
                                     @endif
 
-                                    <ul class="apx-package-perks mb-3">
+                                    <ul class="apx-package-perks">
                                         @if(str_contains($packageName, 'sions'))
-                                            <li><i class="bi bi-house-door-fill text-warning"></i><span class="text-light">10 Homes • 20 Lelang • 15 Custom Enchants</span></li>
-                                            <li><i class="bi bi-clock-history text-warning"></i><span class="text-light">RTP 50s • Jual +17% • EXP +20% • Bank 3.0x</span></li>
-                                            <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 300.000 Server Money</span></li>
-                                            <li><i class="bi bi-palette-fill text-warning"></i><span class="text-light">/nick: Bebas Semua Warna &amp; Gradien</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>10 Homes, 20 Lelang, 15 Custom Enchants</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>RTP 50d, Jual +17%, EXP +20%, Bank 3.0x</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Bonus Rp 300.000 saldo in-game</span></li>
                                         @elseif(str_contains($packageName, 'exsio pass'))
-                                            <li><i class="bi bi-check2-circle text-info"></i><span class="text-light fw-bold">Otomatis Membuka Sio Pass Penuh (100 Level)</span></li>
-                                            <li><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Instan Skip +20 Level Awal Battlepass</span></li>
-                                            <li><i class="bi bi-cash text-success"></i><span class="text-light">Bonus Tunai Rp 50.000 Saldo In-game</span></li>
-                                            <li><i class="bi bi-percent text-info"></i><span class="text-light">Diskon 15% untuk Pemegang Rank Sions</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Membuka Sio Pass Penuh (100 Level)</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Skip langsung +20 Level awal</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Bonus Rp 50.000 saldo &amp; diskon 15% Rank Sions</span></li>
                                         @elseif(str_contains($packageName, 'booster'))
-                                            <li><i class="bi bi-check2-circle text-warning"></i><span class="text-light">Pengganda Pengalaman 2x Lipat</span></li>
-                                            <li><i class="bi bi-check2-circle text-warning"></i><span class="text-light">Durasi Penuh 72 Jam Real-Time</span></li>
-                                            <li><i class="bi bi-check2-circle text-warning"></i><span class="text-light">Berlaku untuk Leveling &amp; Pass</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Pengganda EXP 2x selama 72 jam</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Berlaku untuk progresi Level &amp; Battlepass</span></li>
                                         @else
-                                            <li><i class="bi bi-check2-circle text-warning"></i><span class="text-light">Aktivasi Otomatis via Akun Minecraft</span></li>
-                                            <li><i class="bi bi-shield-check text-warning"></i><span class="text-light">Dukungan Transaksi Aman &amp; Terverifikasi</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Aktivasi otomatis ke akun Minecraft</span></li>
+                                            <li><i class="bi bi-check2 text-gold" aria-hidden="true"></i><span>Tercatat resmi pada riwayat akun</span></li>
                                         @endif
                                     </ul>
 
-                                    <div class="apx-package-footer mt-auto d-flex flex-column gap-2">
-                                        <a href="{{ $primaryWaUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-apx-wa w-100 py-2">
-                                            <i class="bi bi-whatsapp me-1"></i> <span data-i18n="shop_btn_wa">Pesan Cepat via WhatsApp</span>
+                                    <div class="mt-auto">
+                                        <a href="{{ $primaryWaUrl }}" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-wa w-100">
+                                            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                                            <span data-i18n="shop_btn_wa">Pesan via WhatsApp</span>
                                         </a>
                                     </div>
                                 </div>
-                            </div>
+                            </article>
                         </div>
                     @empty
                         <div class="col-12">
-                            <div class="alert alert-secondary text-center py-4">
-                                <i class="bi bi-info-circle fs-3 d-block mb-2 text-warning"></i>
-                                <div>Belum ada paket unggulan yang ditampilkan. Silakan jelajahi kategori di atas.</div>
+                            <div class="apx-panel p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <div>
+                                    <p class="mb-1 fw-bold text-main">Pilih kategori di atas untuk melihat daftar lengkap paket.</p>
+                                    <p class="text-muted small mb-0">Rank Donatur (Ascendant hingga Sions), Sio Pass / Exsio Pass, serta Diamond &amp; Booster.</p>
+                                </div>
+                                @if(isset($categories) && $categories->isNotEmpty())
+                                    <a href="{{ route('shop.categories.show', $categories->first()) }}" class="apx-btn apx-btn-gold">
+                                        Lihat {{ $categories->first()->name }}
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     @endforelse
                 </div>
-            </div>
 
+                <div class="apx-shop-info-grid" aria-label="Jaminan Layanan Toko">
+                    <div class="apx-shop-info-card">
+                        <img src="{{ theme_asset('img/pixel/star.svg') }}" alt="" width="24" height="24" class="apx-px-icon apx-px-icon--md">
+                        <div>
+                            <h3 data-i18n="shop_g1_title">Aktivasi Instan</h3>
+                            <p data-i18n="shop_g1_desc">Sinkronisasi real-time via WebBridge langsung ke akun in-game.</p>
+                        </div>
+                    </div>
+                    <div class="apx-shop-info-card">
+                        <img src="{{ theme_asset('img/pixel/crystal.svg') }}" alt="" width="24" height="24" class="apx-px-icon apx-px-icon--md">
+                        <div>
+                            <h3 data-i18n="shop_g2_title">Pembayaran Fleksibel</h3>
+                            <p data-i18n="shop_g2_desc">Mendukung QRIS, GoPay, OVO, DANA, ShopeePay, dan Transfer Bank.</p>
+                        </div>
+                    </div>
+                    <div class="apx-shop-info-card">
+                        <img src="{{ theme_asset('img/pixel/shield.svg') }}" alt="" width="24" height="24" class="apx-px-icon apx-px-icon--md">
+                        <div>
+                            <h3 data-i18n="shop_g3_title">Terikat UUID Pemain</h3>
+                            <p data-i18n="shop_g3_desc">Rank dan item tercatat aman pada UUID Minecraft unik milikmu.</p>
+                        </div>
+                    </div>
+                    <div class="apx-shop-info-card">
+                        <img src="{{ theme_asset('img/pixel/crown.svg') }}" alt="" width="24" height="24" class="apx-px-icon apx-px-icon--md">
+                        <div>
+                            <h3 data-i18n="shop_g4_title">Panduan Founder Langsung</h3>
+                            <p data-i18n="shop_g4_desc">Konsultasi dan konfirmasi pesanan dibantu langsung oleh Rifqi &amp; Friell.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <aside class="col-lg-3 apx-shop-sidebar">
+
+        <aside class="col-lg-3">
             @include('shop::categories._sidebar', ['showStoreLinks' => false])
         </aside>
     </div>
 
-    <!-- Package Detail / Purchase Modal -->
     <div class="modal fade" id="itemModal" tabindex="-1" role="dialog" aria-labelledby="itemModalLabel" aria-hidden="true"></div>
 @endsection
