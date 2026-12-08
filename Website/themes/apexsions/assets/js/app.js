@@ -3327,10 +3327,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 viewer.animation.paused = prefersReducedMotion();
                 window.apxSkinViewers.push(viewer);
 
-                Promise.resolve(viewer.loadSkin(skinUrl)).then(() => {
-                    viewer.render();
-                    requestAnimationFrame(() => stage.classList.add('is-webgl-live'));
-                }).catch(() => {});
+                const skinName = (canvas.getAttribute('data-skin-name') || '').replace(/^[.*]+/, '');
+                const skinFallbacks = [skinUrl];
+                if (skinName) {
+                    skinFallbacks.push(`https://minotar.net/skin/${encodeURIComponent(skinName)}`);
+                }
+                skinFallbacks.push('https://mc-heads.net/skin/MHF_Steve');
+
+                const tryLoadSkin = async (urls) => {
+                    for (const url of urls) {
+                        if (!url) continue;
+                        try {
+                            await Promise.resolve(viewer.loadSkin(url));
+                            viewer.render();
+                            requestAnimationFrame(() => stage.classList.add('is-webgl-live'));
+                            return;
+                        } catch {
+                            // Try next CORS-safe skin source
+                        }
+                    }
+                };
+                tryLoadSkin(skinFallbacks);
 
                 window.addEventListener('resize', () => {
                     const r = stage.getBoundingClientRect();

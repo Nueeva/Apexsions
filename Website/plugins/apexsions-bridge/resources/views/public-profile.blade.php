@@ -111,6 +111,7 @@
             @if($skinTextureUrl)
                 <canvas class="apx-skin-canvas"
                         data-skin-url="{{ $skinTextureUrl }}"
+                        data-skin-name="{{ $account->minecraft_username }}"
                         width="240"
                         height="310"
                         aria-label="Model karakter 3D {{ $account->minecraft_username }}"></canvas>
