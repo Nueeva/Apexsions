@@ -65,14 +65,26 @@
                     </a>
                 @endif
                 @foreach($categories as $subCategory)
+                    @php
+                        $sideIcon = trim((string) ($subCategory->icon ?? ''));
+                        if ($sideIcon === '') {
+                            $sideIcon = match ($subCategory->slug) {
+                                'rank-donatur' => 'bi bi-award-fill',
+                                'battlepass' => 'bi bi-trophy-fill',
+                                'diamond' => 'bi bi-gem',
+                                default => 'bi bi-tag',
+                            };
+                        }
+                        $sideName = trim(str_replace('💎', '', $subCategory->name));
+                    @endphp
                     <a href="{{ route('shop.categories.show', $subCategory) }}" class="apx-drawer-link @if($subCategory->is($category)) active @endif">
-                        <i class="{{ $subCategory->icon ?? 'bi bi-tag' }} text-gold" aria-hidden="true"></i>
-                        <span>{{ $subCategory->name }}</span>
+                        <i class="{{ $sideIcon }} text-gold" aria-hidden="true"></i>
+                        <span>{{ $sideName }}</span>
                     </a>
                     @foreach($subCategory->categories as $cat)
                         <a href="{{ route('shop.categories.show', $cat) }}" class="apx-drawer-link ps-4 @if($cat->is($category)) active @endif">
-                            <i class="{{ $cat->icon ?? 'bi bi-chevron-right' }} text-gold" aria-hidden="true"></i>
-                            <span>{{ $cat->name }}</span>
+                            <i class="{{ trim((string) ($cat->icon ?? '')) ?: 'bi bi-chevron-right' }} text-gold" aria-hidden="true"></i>
+                            <span>{{ trim(str_replace('💎', '', $cat->name)) }}</span>
                         </a>
                     @endforeach
                 @endforeach

@@ -74,11 +74,11 @@
             'labelKey' => 'home_caste_tab_patrons',
             'label' => 'Donatur (5)',
             'items' => [
-                ['prefix' => '[Sions]', 'tier' => 'Tier II · Apex Donator', 'weight' => 70, 'color' => '#38BDF8', 'perks' => '10 Homes, 20 Lelang, 15 Custom Enchants, Bank 3.0x, Jual +17%, bonus Rp 300.000.'],
-                ['prefix' => '[Emperor]', 'tier' => 'Tier II · Donator 4', 'weight' => 60, 'color' => '#FCA5A5', 'perks' => '8 Homes, 15 Lelang, 12 Custom Enchants, Bank 2.5x, diskon Battlepass & kit rutin.'],
-                ['prefix' => '[Sovereign]', 'tier' => 'Tier II · Donator 3', 'weight' => 50, 'color' => '#F5B841', 'perks' => '6 Homes, 12 Lelang, 10 Custom Enchants, cooldown RTP lebih singkat, akses /nick.'],
-                ['prefix' => '[Archon]', 'tier' => 'Tier II · Donator 2', 'weight' => 40, 'color' => '#93C5FD', 'perks' => '5 Homes, 8 Lelang, 8 Custom Enchants, tambahan EXP progresi & kit bangsawan.'],
-                ['prefix' => '[Ascendant]', 'tier' => 'Tier II · Donator 1', 'weight' => 30, 'color' => '#86EFAC', 'perks' => '3 Homes, 5 Lelang, 6 Custom Enchants, batas klaim ekstra & akses kit pemula.'],
+                ['prefix' => '[Sions]', 'tier' => 'Tier II · Apex Donator', 'weight' => 70, 'color' => '#38BDF8', 'perks' => '10 Homes, 20 Lelang, 15 Custom Enchants, Bank 3.0x, Jual +17%, EXP +20%, bonus Rp 300.000.'],
+                ['prefix' => '[Emperor]', 'tier' => 'Tier II · Donator 4', 'weight' => 60, 'color' => '#FCA5A5', 'perks' => '7 Homes, 14 Lelang, 11 Custom Enchants, Bank 2.0x, Jual +12%, EXP +14%, bonus Rp 180.000.'],
+                ['prefix' => '[Sovereign]', 'tier' => 'Tier II · Donator 3', 'weight' => 50, 'color' => '#F5B841', 'perks' => '5 Homes, 10 Lelang, 8 Custom Enchants, Bank 1.5x, Jual +8%, akses /nick, bonus Rp 120.000.'],
+                ['prefix' => '[Archon]', 'tier' => 'Tier II · Donator 2', 'weight' => 40, 'color' => '#93C5FD', 'perks' => '4 Homes, 7 Lelang, 6 Custom Enchants, Bank 1.2x, Jual +5%, EXP +8%, bonus Rp 80.000.'],
+                ['prefix' => '[Ascendant]', 'tier' => 'Tier II · Donator 1', 'weight' => 30, 'color' => '#86EFAC', 'perks' => '3 Homes, 4 Lelang, 5 Custom Enchants, Jual +3%, EXP +5%, kit pemula, bonus Rp 50.000.'],
             ],
         ],
         'conclave' => [

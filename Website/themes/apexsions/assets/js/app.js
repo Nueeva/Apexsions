@@ -2982,12 +2982,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 seen.add(entry.target);
                 io.unobserve(entry.target);
                 if (prefersReducedMotion() || !entry.target.animate) return;
-                const delayStr = entry.target.style.getPropertyValue('--reveal-delay') || '0';
-                const delay = parseInt(delayStr, 10) || 0;
                 entry.target.animate([
-                    { opacity: 0.18, transform: 'translateY(18px) scale(0.985)' },
-                    { opacity: 1, transform: 'translateY(0) scale(1)' }
-                ], { duration: 420, delay, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
+                    { opacity: 0.78, transform: 'translateY(14px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ], { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
             });
         }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
         nodes.forEach(el => io.observe(el));

@@ -106,7 +106,7 @@
                     </div>
                     <span class="apx-store-cat-foot">
                         <span>
-                            <span class="d-block">{{ $categoryTile->name }}</span>
+                            <span class="d-block">{{ trim(str_replace('💎', '', $categoryTile->name)) }}</span>
                             <small class="d-block text-muted fw-normal" style="font-size: 0.78rem;">{{ $catMeta['sub'] }}</small>
                         </span>
                         <i class="bi bi-arrow-up-right text-gold" aria-hidden="true"></i>

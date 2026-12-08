@@ -158,9 +158,21 @@
                 <span data-i18n="shop_nav_home">Beranda Toko</span>
             </a>
             @foreach($categories as $navCat)
+                @php
+                    $navIcon = trim((string) ($navCat->icon ?? ''));
+                    if ($navIcon === '') {
+                        $navIcon = match ($navCat->slug) {
+                            'rank-donatur' => 'bi bi-award-fill',
+                            'battlepass' => 'bi bi-trophy-fill',
+                            'diamond' => 'bi bi-gem',
+                            default => 'bi bi-tag',
+                        };
+                    }
+                    $navLabel = trim(str_replace('💎', '', $navCat->name));
+                @endphp
                 <a href="{{ route('shop.categories.show', $navCat) }}" class="apx-store-pill-link @if($category && $navCat->is($category)) active @endif">
-                    <i class="{{ $navCat->icon ?? 'bi bi-tag' }}" aria-hidden="true"></i>
-                    <span>{{ $navCat->name }}</span>
+                    <i class="{{ $navIcon }}" aria-hidden="true"></i>
+                    <span>{{ $navLabel }}</span>
                     @if($navCat->packages_count ?? false)
                         <span class="apx-tag">{{ $navCat->packages_count }}</span>
                     @endif
@@ -799,44 +811,46 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- Rank Benefit Comparison Matrix Section -->
-            @if(str_contains(strtolower($category->name), 'rank') || str_contains(strtolower($category->slug ?? ''), 'rank'))
-                <div class="apx-rank-matrix-wrap mt-5" id="matrix">
-                    <div class="apx-rank-matrix-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-                        <div>
-                            <div class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1 mb-2 font-monospace" style="font-size: 0.72rem;">
-                                <i class="bi bi-table me-1"></i> MATRIKS KEHORMATAN PERADABAN
-                            </div>
-                            <h3 class="font-cinzel text-white fw-bold mb-1" style="font-size: 1.35rem;">
-                                Perbandingan Benefit &amp; Hak Istimewa Kasta Resmi
-                            </h3>
-                            <p class="text-muted small mb-0">
-                                Pahami seluruh perbedaan hak istimewa, limitasi sumber daya, dan perintah portabel dari Warga Biasa hingga kasta puncak SIONS.
-                            </p>
-                        </div>
-                        <a href="#shop" class="btn btn-sm btn-apx-outline">
-                            <i class="bi bi-arrow-up-circle me-1"></i> Kembali ke Paket
-                        </a>
+    <!-- Full-Width Rank Benefit Comparison Matrix Section (Zero Horizontal Clipping on Desktop) -->
+    @if(str_contains(strtolower($category->name), 'rank') || str_contains(strtolower($category->slug ?? ''), 'rank'))
+        <div class="apx-rank-matrix-wrap mt-5" id="matrix">
+            <div class="apx-rank-matrix-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <div class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1 mb-2 font-monospace" style="font-size: 0.72rem;">
+                        <i class="bi bi-table me-1"></i> MATRIKS KEHORMATAN PERADABAN
                     </div>
+                    <h2 class="text-white fw-bold mb-1" style="font-size: 1.35rem;">
+                        Perbandingan Benefit &amp; Hak Istimewa Kasta Resmi
+                    </h2>
+                    <p class="text-muted small mb-0">
+                        Pahami seluruh perbedaan hak istimewa, limitasi sumber daya, dan perintah portabel dari Warga Biasa hingga kasta puncak SIONS.
+                    </p>
+                </div>
+                <a href="#shop" class="btn btn-sm btn-apx-outline">
+                    <i class="bi bi-arrow-up-circle me-1"></i> Kembali ke Paket
+                </a>
+            </div>
 
-                    <div class="apx-rank-matrix-scroll-hint d-lg-none">
-                        <i class="bi bi-arrow-left-right me-1"></i> Geser tabel ke samping untuk melihat seluruh kasta
-                    </div>
+            <div class="apx-rank-matrix-scroll-hint d-lg-none">
+                <i class="bi bi-arrow-left-right me-1"></i> Geser tabel ke samping untuk melihat seluruh kasta
+            </div>
 
-                    <div class="apx-rank-matrix-table-scroll">
-                        <table class="apx-rank-matrix-table">
-                            <thead>
-                                <tr>
-                                    <th style="min-width: 220px;">FITUR / HAK ISTIMEWA</th>
-                                    <th style="min-width: 110px;">WARGA BIASA</th>
-                                    <th style="min-width: 125px; color: #6ee7b7;">ASCENDANT</th>
-                                    <th style="min-width: 125px; color: #67e8f9;">ARCHON</th>
-                                    <th style="min-width: 125px; color: #93c5fd;">SOVEREIGN</th>
-                                    <th style="min-width: 125px; color: #fca5a5;">EMPEROR</th>
-                                    <th style="min-width: 140px;" class="col-sions">SIONS</th>
-                                </tr>
-                            </thead>
+            <div class="apx-rank-matrix-table-scroll">
+                <table class="apx-rank-matrix-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 195px;">FITUR / HAK ISTIMEWA</th>
+                            <th style="min-width: 96px;">WARGA</th>
+                            <th style="min-width: 108px; color: #6ee7b7;">ASCENDANT</th>
+                            <th style="min-width: 108px; color: #67e8f9;">ARCHON</th>
+                            <th style="min-width: 112px; color: #93c5fd;">SOVEREIGN</th>
+                            <th style="min-width: 112px; color: #fca5a5;">EMPEROR</th>
+                            <th style="min-width: 128px;" class="col-sions">SIONS</th>
+                        </tr>
+                    </thead>
                             <tbody>
                                 <tr>
                                     <td><i class="bi bi-house-door-fill text-warning me-2"></i>Batas Home (/sethome)</td>
@@ -946,13 +960,11 @@
                                     <td class="text-danger fw-bold">Rp 180.000</td>
                                     <td class="col-sions apx-matrix-val-gold">Rp 300.000 (Non-Duplikasi)</td>
                                 </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            @endif
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
+    @endif
 
     <!-- Package Detail / Purchase Modal -->
     <div class="modal fade" id="itemModal" tabindex="-1" role="dialog" aria-labelledby="itemModalLabel" aria-hidden="true"></div>
