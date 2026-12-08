@@ -95,18 +95,8 @@
                 @endif
             </ul>
 
-            <!-- Desktop Utility Controls (Persistent Copy-IP + Live Players, Theme, Lang, Account) -->
+            <!-- Desktop Utility Controls (Clean Navigation Hierarchy: Theme, Lang, Cart on Shop, Account) -->
             <div class="apx-nav-actions d-none d-xl-flex">
-                <button type="button" class="apx-nav-ip-pill" data-apx-copy="apexsions.com:32348"
-                        aria-label="Salin alamat server apexsions.com:32348">
-                    <i class="bi bi-copy" aria-hidden="true"></i>
-                    <span data-apx-copy-label="true">apexsions.com:32348</span>
-                    <span class="apx-nav-ip-count" title="Status Server">
-                        <span class="apx-status-dot" data-apx-live-dot="true" aria-hidden="true"></span>
-                        <span data-apx-live-count="true">--</span>
-                    </span>
-                </button>
-
                 <button class="apx-icon-btn apx-theme-toggle" type="button" aria-label="Ganti Tema Gelap atau Terang" title="Ganti Tema">
                     <i class="bi bi-moon-stars-fill apx-theme-icon-dark" aria-hidden="true"></i>
                     <i class="bi bi-sun-fill apx-theme-icon-light d-none" aria-hidden="true"></i>
@@ -203,18 +193,6 @@
 
     <div class="offcanvas-body d-flex flex-column justify-content-between gap-3">
         <div>
-            <button type="button" class="apx-nav-ip-pill w-100 justify-content-between mb-3"
-                    data-apx-copy="apexsions.com:32348" aria-label="Salin alamat server apexsions.com:32348">
-                <span class="d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-copy" aria-hidden="true"></i>
-                    <span data-apx-copy-label="true">apexsions.com:32348</span>
-                </span>
-                <span class="apx-nav-ip-count">
-                    <span class="apx-status-dot" data-apx-live-dot="true" aria-hidden="true"></span>
-                    <span data-apx-live-count="true">--</span>
-                </span>
-            </button>
-
             <nav aria-label="Navigasi Mobile">
                 <ul class="list-unstyled d-grid gap-1 mb-3">
                     <li>

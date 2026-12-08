@@ -2276,6 +2276,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof window.apxSpawnCopySparks === 'function') {
                     window.apxSpawnCopySparks(button);
                 }
+                if (typeof window.apxShowToast === 'function') {
+                    window.apxShowToast(dict.home_copy_done || 'Disalin ke papan klip.');
+                }
                 if (icon) {
                     icon.classList.remove('bi-copy');
                     icon.classList.add('bi-check2');
@@ -2514,7 +2517,24 @@ document.addEventListener('DOMContentLoaded', () => {
         (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     );
 
-    // 1. Copy-IP Golden Pixel Spark Burst (GPU WAAPI, 10 micro-sparks)
+    // 1. Copy-IP Golden Pixel Spark Burst + Global Tactile Toast
+    let toastEl = null;
+    let toastTimer = null;
+    window.apxShowToast = (msg) => {
+        if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.className = 'apx-copy-toast';
+            toastEl.setAttribute('role', 'status');
+            toastEl.setAttribute('aria-live', 'polite');
+            toastEl.innerHTML = '<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span></span>';
+            document.body.appendChild(toastEl);
+        }
+        toastEl.querySelector('span').textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+    };
+
     window.apxSpawnCopySparks = (button) => {
         if (prefersReducedMotion() || !button || !button.animate) return;
         const rect = button.getBoundingClientRect();
@@ -2802,14 +2822,110 @@ document.addEventListener('DOMContentLoaded', () => {
             viewer.controls.enableZoom = false;
             viewer.controls.enablePan = false;
             viewer.controls.enableRotate = true;
+            viewer.controls.enableDamping = true;
+            viewer.controls.dampingFactor = 0.08;
+            // Lock vertical polar angle so user can smoothly inspect horizontally without ever flipping upside down
+            viewer.controls.minPolarAngle = Math.PI * 0.43;
+            viewer.controls.maxPolarAngle = Math.PI * 0.55;
             viewer.autoRotate = false;
-            viewer.playerObject.rotation.y = 0.28;
 
-            const idleAnim = new window.skinview3d.IdleAnimation();
-            idleAnim.speed = 0.85;
-            const walkAnim = new window.skinview3d.WalkingAnimation();
-            walkAnim.speed = 0.65;
-            viewer.animation = idleAnim;
+            const hero = canvas.closest('.apx-rpg-hero');
+            const pointerLook = { targetY: 0, targetX: 0, curY: 0, curX: 0, active: false };
+            if (hero && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                hero.addEventListener('pointermove', (e) => {
+                    if (prefersReducedMotion()) return;
+                    const r = hero.getBoundingClientRect();
+                    pointerLook.targetY = ((e.clientX - r.left) / r.width - 0.64) * 0.62;
+                    pointerLook.targetX = ((e.clientY - r.top) / r.height - 0.45) * 0.28;
+                    pointerLook.active = true;
+                }, { passive: true });
+                hero.addEventListener('pointerleave', () => {
+                    pointerLook.targetY = 0;
+                    pointerLook.targetX = 0;
+                    pointerLook.active = false;
+                }, { passive: true });
+            }
+
+            let isUserDragging = false;
+            let resumeAutoAt = 0;
+            viewer.controls.addEventListener('start', () => { isUserDragging = true; });
+            viewer.controls.addEventListener('end', () => {
+                isUserDragging = false;
+                resumeAutoAt = performance.now() + 1800;
+            });
+
+            const smoothstep = (e0, e1, x) => {
+                const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+                return v * v * (3 - 2 * v);
+            };
+            const lerp = (a, b, k) => a + (b - a) * k;
+
+            // Custom 4-Phase Automatic Choreographed Hero Animation (Guard -> Stride & Pan -> Royal Wave -> Settle)
+            class ApexsionsHeroAnimation extends window.skinview3d.PlayerAnimation {
+                animate(player) {
+                    const skin = player.skin;
+                    if (!skin) return;
+                    const t = this.progress;
+                    const cycle = t % 14;
+
+                    // Phase weights with smooth overlapping transitions (zero robotic jumps)
+                    const strideW = smoothstep(4.2, 5.0, cycle) * (1 - smoothstep(8.4, 9.2, cycle));
+                    const waveW = smoothstep(9.1, 9.8, cycle) * (1 - smoothstep(11.6, 12.4, cycle));
+                    const guardW = Math.max(0, 1 - strideW - waveW);
+
+                    // 1. Subtle breathing & stride step bob
+                    const breath = Math.sin(t * 2.3) * 0.35;
+                    const stepBob = Math.abs(Math.sin(t * 6.0)) * 0.55 * strideW;
+                    player.position.y = breath * (1 - strideW * 0.4) + stepBob;
+
+                    // 2. Legs (heroic planted stance -> rhythmic patrol march)
+                    const legSwing = Math.sin(t * 6.0) * 0.62 * strideW;
+                    skin.leftLeg.rotation.x = lerp(skin.leftLeg.rotation.x, legSwing + 0.05 * guardW, 0.16);
+                    skin.rightLeg.rotation.x = lerp(skin.rightLeg.rotation.x, -legSwing - 0.05 * guardW, 0.16);
+                    skin.leftLeg.rotation.z = lerp(skin.leftLeg.rotation.z, 0.03 * guardW, 0.14);
+                    skin.rightLeg.rotation.z = lerp(skin.rightLeg.rotation.z, -0.03 * guardW, 0.14);
+
+                    // 3. Left arm (guard balance -> patrol counter-swing)
+                    const leftArmX = (-Math.sin(t * 6.0) * 0.54) * strideW + (0.14 + Math.sin(t * 2.3) * 0.04) * guardW + 0.1 * waveW;
+                    const leftArmZ = 0.09 + Math.cos(t * 2.3) * 0.035;
+                    skin.leftArm.rotation.x = lerp(skin.leftArm.rotation.x, leftArmX, 0.16);
+                    skin.leftArm.rotation.z = lerp(skin.leftArm.rotation.z, leftArmZ, 0.16);
+
+                    // 4. Right arm (heroic guard salute -> patrol swing -> warm wave greeting!)
+                    const guardArmX = -0.34 + Math.sin(t * 2.3 + 0.6) * 0.05;
+                    const strideArmX = Math.sin(t * 6.0) * 0.54;
+                    const waveArmX = -2.42;
+                    const rightArmX = guardArmX * guardW + strideArmX * strideW + waveArmX * waveW;
+                    const rightArmZ = (-0.10 - Math.cos(t * 2.3) * 0.03) * (1 - waveW) + (-0.26 + Math.sin(t * 10.5) * 0.34) * waveW;
+                    skin.rightArm.rotation.x = lerp(skin.rightArm.rotation.x, rightArmX, 0.18);
+                    skin.rightArm.rotation.z = lerp(skin.rightArm.rotation.z, rightArmZ, 0.18);
+
+                    // 5. Torso counter-twist + automatic gentle showcase yaw (pauses while user drags)
+                    skin.body.rotation.y = lerp(skin.body.rotation.y, Math.sin(t * 6.0) * 0.08 * strideW, 0.15);
+                    if (!isUserDragging && performance.now() > resumeAutoAt) {
+                        const targetYaw = 0.22 + Math.sin(t * 0.45) * 0.34 * (1 - waveW * 0.7);
+                        player.rotation.y = lerp(player.rotation.y, targetYaw, 0.035);
+                    }
+
+                    // 6. Head tracking (cursor look blended with friendly wave tilt & horizon scan)
+                    const autoHeadY = Math.sin(t * 0.85) * 0.22 * (1 - waveW);
+                    const autoHeadX = -0.04 + Math.sin(t * 1.4) * 0.05;
+                    const wantHeadY = pointerLook.active ? pointerLook.targetY : autoHeadY;
+                    const wantHeadX = pointerLook.active ? pointerLook.targetX : autoHeadX;
+                    pointerLook.curY = lerp(pointerLook.curY, wantHeadY, 0.1);
+                    pointerLook.curX = lerp(pointerLook.curX, wantHeadX, 0.1);
+                    skin.head.rotation.y = pointerLook.curY;
+                    skin.head.rotation.x = pointerLook.curX;
+                    skin.head.rotation.z = lerp(skin.head.rotation.z, 0.11 * waveW, 0.14);
+
+                    if (player.cape) {
+                        player.cape.rotation.x = 0.16 + Math.sin(t * 2.5) * 0.04 + 0.18 * strideW;
+                    }
+                }
+            }
+
+            const heroAnim = new ApexsionsHeroAnimation();
+            viewer.animation = heroAnim;
             viewer.animation.paused = prefersReducedMotion();
             window.apxPaladinViewer = viewer;
 
@@ -2820,45 +2936,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     box.classList.add('is-webgl-live');
                 });
             }).catch(() => {});
-
-            // Pointer-tracked subtle head turning on desktop
-            const hero = canvas.closest('.apx-rpg-hero');
-            if (hero && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-                let targetY = 0, targetX = 0, curY = 0, curX = 0;
-                hero.addEventListener('pointermove', (e) => {
-                    if (prefersReducedMotion()) return;
-                    const r = hero.getBoundingClientRect();
-                    targetY = ((e.clientX - r.left) / r.width - 0.62) * 0.65;
-                    targetX = ((e.clientY - r.top) / r.height - 0.45) * 0.35;
-                }, { passive: true });
-                hero.addEventListener('pointerleave', () => { targetY = 0; targetX = 0; }, { passive: true });
-
-                const headLoop = () => {
-                    if (!prefersReducedMotion() && viewer.playerObject && viewer.playerObject.skin) {
-                        curY += (targetY - curY) * 0.08;
-                        curX += (targetX - curX) * 0.08;
-                        viewer.playerObject.skin.head.rotation.y = curY;
-                        viewer.playerObject.skin.head.rotation.x = curX;
-                    }
-                    requestAnimationFrame(headLoop);
-                };
-                requestAnimationFrame(headLoop);
-            }
-
-            // Click Paladin to toggle heroic stride vs calm idle
-            let isWalking = false;
-            let downPos = null;
-            canvas.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
-            canvas.addEventListener('pointerup', (e) => {
-                if (!downPos) return;
-                const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-                downPos = null;
-                if (moved < 6 && !prefersReducedMotion()) {
-                    isWalking = !isWalking;
-                    viewer.animation = isWalking ? walkAnim : idleAnim;
-                    viewer.animation.paused = false;
-                }
-            });
 
             window.addEventListener('resize', () => {
                 const r = canvas.getBoundingClientRect();
@@ -3055,6 +3132,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const icon = btn.querySelector('i');
                 btn.dataset.copied = 'true';
                 if (icon) icon.className = 'bi bi-check2';
+                if (typeof window.apxShowToast === 'function') {
+                    const isEn = document.documentElement.lang === 'en';
+                    window.apxShowToast(isEn ? 'Rule link copied.' : 'Tautan pasal disalin.');
+                }
                 setTimeout(() => {
                     delete btn.dataset.copied;
                     if (icon) icon.className = 'bi bi-link-45deg';

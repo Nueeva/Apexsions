@@ -243,7 +243,7 @@
                                 data-skin-url="{{ theme_asset('img/skins/paladin.png') }}"
                                 width="320" height="440"
                                 aria-label="Karakter 3D Ksatria Paladin interaktif yang bisa diputar"></canvas>
-                        <span class="apx-trio-hint" aria-hidden="true">Drag 360° &middot; Klik jalan</span>
+                        <span class="apx-trio-hint" aria-hidden="true">Geser untuk putar</span>
                     </div>
                 </div>
             </div>

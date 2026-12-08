@@ -250,12 +250,12 @@
                 <div class="apx-rank-filter-bar mb-4 p-3 d-flex flex-column gap-3">
                     <!-- Row 1: Filter Kategori Kasta -->
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <div class="d-flex align-items-center gap-1 flex-wrap">
                             <span class="text-warning small fw-bold me-1 d-flex align-items-center gap-1">
                                 <i class="bi bi-shield-shaded"></i> <span>Kasta:</span>
                             </span>
                             <button type="button" class="apx-filter-btn apx-filter-rank active" data-rank-filter="all">
-                                <i class="bi bi-grid-fill"></i> Semua Kasta
+                                <i class="bi bi-grid-fill"></i> Semua
                             </button>
                             <button type="button" class="apx-filter-btn apx-filter-rank apx-rank-btn-ascendant" data-rank-filter="ascendant">
                                 <i class="bi bi-shield-fill text-success"></i> Ascendant
