@@ -61,9 +61,20 @@ public class MobStackListener implements Listener {
             return;
         }
 
+        EntityDamageEvent lastDamage = entity.getLastDamageCause();
+
+        // Command kills (vanilla /kill, plugin kill commands) carry DamageCause.KILL
+        // or SUICIDE. Admins expect the whole stack gone, not decrement-and-respawn,
+        // so treat them like the other bulk-kill paths: scaled loot/XP, no replacement.
+        if (lastDamage != null
+                && (lastDamage.getCause() == EntityDamageEvent.DamageCause.KILL
+                    || lastDamage.getCause() == EntityDamageEvent.DamageCause.SUICIDE)) {
+            stackManager.dropRemainingLootAndExp(entity, count - 1, event);
+            return;
+        }
+
         // Fall damage protection: when a mob grinder drop kills a stacked mob,
         // kill the remaining stack and drop loot/XP so the farm doesn't stall.
-        EntityDamageEvent lastDamage = entity.getLastDamageCause();
         if (stackManager.isKillStackOnFall() && lastDamage != null && lastDamage.getCause() == EntityDamageEvent.DamageCause.FALL) {
             stackManager.dropRemainingLootAndExp(entity, count - 1, event);
             return;
