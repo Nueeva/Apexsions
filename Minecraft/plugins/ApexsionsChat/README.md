@@ -2,7 +2,7 @@
 
 Plugin komunikasi, obrolan interaktif, pamer item, permainan obrolan, dan sistem moderasi keamanan (*AdvancedChat style*) untuk server **Apexsions**.
 
-> **Game Server Domain:** `apexsions.com:32348` (Java & Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

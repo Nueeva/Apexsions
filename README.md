@@ -22,8 +22,12 @@ Apexsions/
 │   ├── placeholders/     # Panduan lengkap PlaceholderAPI per modul plugin
 │   ├── prompts/          # Spesifikasi sistem prompt AI Minecraft Plugin Engineer
 │   └── *.md              # Manual teknis modul & panduan integrasi database
+├── .github/workflows/     # GitHub Actions CI build 9 plugin Minecraft (build.yml)
 ├── .agents/               # Custom rules & workflows untuk Google Antigravity & AI Agents
-├── graphify-out/          # Persistent Knowledge Graph (11.8k+ nodes, visualizer, audit report)
+├── analysis/              # Laporan analisis teknis per-plugin (9 modul)
+├── graphify-out/          # Persistent Knowledge Graph (14.8k+ nodes, 45.2k+ edges, 685 komunitas)
+├── scripts/               # Desktop Panel Pterodactyl (panel_lite.py) & deploy SFTP (deploy_sftp.py)
+├── ANALYSIS_REPORT.md     # Ringkasan audit & laporan analisis monorepo
 ├── CHANGELOG.md           # Riwayat perubahan kronologis & panduan handoff AI/dev
 ├── DOKUMENTASI.md         # Master Technical Documentation & Ecosystem State
 ├── GEMINI.md              # AI Agent Development Guidelines
@@ -102,10 +106,13 @@ Apexsions/
   - **Mortal Incarnation Engine (`MortalEmulationManager`)**: Fitur avatar penyamaran fana staf (`/ac emulate <ZENITHAR|SOLTERRA|SYLVAMOOR|OFF>`) untuk menguji toko kerajaan, buff/debuff, dan perizinan dari sudut pandang warga biasa tanpa merusak data permanen di database.
   - Tampilan profil khusus `✦ Aetherion (Conclave) ✦` dan PlaceholderAPI `%apexsions_kingdom%` -> `AETHERION`.
   - Hak kedaulatan tanah tak terbatas (`∞`), bebas pajak upkeep ($Rp 0/hari$), bypass combat tag saat teleportasi darurat, dan bypass pembatasan TPA Essentials.
-- **3 Kerajaan Berdaulat Pasca-Runtuhnya Kekaisaran Sions**:
-  - **Zenithar** (Arah Timur / Zenith): Penerus Dinasti & Keluarga Kerajaan Sions yang bertahan bersama kavaleri kehormatan di puncak cakrawala (*Buff: Speed +8%, Luck +15%, [Royal Discipline] Damage +6%, [Royal Aegis] 20% Reduksi Damage Masuk, Diskon 30% Pajak Lelang, Bunga Bank +25%, Diskon 15% Blok Toko; Debuff: Kerentanan Racun & Wither +15%, +12% Cepat Lapar, -10% Kecepatan Menambang, Biaya Tempa Anvil +1 EXP*).
-  - **Solterra** (Arah Selatan): Persekutuan Pesulap Tempur (Magician) & Prajurit Garis Depan tangguh di kawah vulkanik cadas (*Buff: High Damage, Critical, Mining Speed; Debuff: -2 HP Darah, Vulnerability, Cepat Lapar*).
-  - **Sylvamoor** (Arah Barat): Peradaban Mandiri Kaum Pekerja, Petani, dan Pejuang Rimba di kanopi purba (*Buff: +2 HP Darah, Pertahanan Rimba +15%, Racun Stop di 3 Hati, Drop Rate; Debuff: Mabuk Ketinggian, Kerentanan Api, Reduced PvP*).
+- **3 Kerajaan Berdaulat Pasca-Runtuhnya Kekaisaran Sions** *(selaras peta nyata & `LORE.md`)*:
+  - **Zenithar** (Timur Laut / Zenith): Penerus Dinasti & Keluarga Kerajaan Sions yang bertahan bersama kavaleri kehormatan di puncak cakrawala (*Buff: Speed +8%, Luck +15%, [Royal Discipline] Damage +6%, [Royal Aegis] 20% Reduksi Damage Masuk, Diskon 30% Pajak Lelang, Bunga Bank +25%, Diskon 15% Blok Toko; Debuff: Kerentanan Racun & Wither +15%, +12% Cepat Lapar, -10% Kecepatan Menambang, Biaya Tempa Anvil +1 EXP*).
+  - **Solterra** (Timur / Pesisir Timur): Persekutuan Pesulap Tempur (Magician) & Prajurit Garis Depan tangguh di pesisir & kawah vulkanik cadas (*Buff: High Damage, Critical, Mining Speed; Debuff: -2 HP Darah, Vulnerability, Cepat Lapar*).
+  - **Sylvamoor** (Barat): Peradaban Mandiri Kaum Pekerja, Petani, dan Pejuang Rimba di kanopi purba (*Buff: +2 HP Darah, Pertahanan Rimba +15%, Racun Stop di 3 Hati, Drop Rate; Debuff: Mabuk Ketinggian, Kerentanan Api, Reduced PvP*).
+- **Two-Line `TextDisplay` Player Nameplate (`NameplateManager`) & MobStack `/kill` Fix**:
+  - Nameplate 2 baris di atas kepala pemain menggunakan Paper `TextDisplay` (baris 1: Level + Kerajaan, baris 2: Rank + Nama) dengan kontrol konfigurasi `nameplate.*` di `config.yml`.
+  - Perintah `/kill` (`DamageCause.KILL`/`SUICIDE`) menumbangkan seluruh tumpukan MobStack secara tuntas dengan loot & XP berskala.
 - **Terra Interdicta (Reruntuhan Kuno Sions)**:
   - Zona bahaya kuno maut berstatus terlarang dengan 11 titik batas poligon permanen.
   - *Hourly Temporal Engine*: Reset otomatis setiap 60 menit memulihkan blok rusak/terubah ke kondisi awal disertai peringatan anomali temporal.
@@ -650,9 +657,12 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
   - Halaman vote reward dan artikel warta berita
   - Ensiklopedia wiki (banner portal, topik populer, hasil pencarian, dan artikel)
 
-### C. Kredensial & Server Produksi (Production VPS):
-- **Alamat IP VPS**: `89.144.53.100` (Port SSH: `22`)
-- **Domain Web Live**: `https://web.apexsions.com` (atau `http://89.144.53.100`)
+### C. Kredensial & Server Produksi (Production VPS & Game Server Raznar):
+- **Game Server Hosting (Raznar):** Panel `https://console-ptero.raznar.id` (Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`, Runtime live **Paper 26.3** / `java_25_graalvm`)
+- **Alamat Koneksi Game:** Java `apexsions.com` (SRV → `25089`) atau `play.apexsions.com:25089` · Bedrock `play.apexsions.com` port **`25089`** · SFTP `game-gnl-sgp13.raznar-server.uk:2022`
+- **Origin VPS Web**: Node privat via Cloudflare Tunnel `apexsions-web-sg` (PHP 8.3-FPM + Nginx + MySQL)
+- **Domain Web Live**: `https://web.apexsions.com` & `https://apexsions.com` (via Cloudflare Tunnel `apexsions-web-sg`)
+- **Discord Komunitas Resmi**: `https://discord.gg/4HzntXKYXg`
 - **Web Root Directory**: `/var/www/azuriom`
 - **Jalur Tema Kustom**: `/var/www/azuriom/themes/apexsions`
 - **Jalur Plugin Jembatan**: `/var/www/azuriom/plugins/apexsions-bridge`
@@ -692,7 +702,7 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
    - Eksekusi in-game via `ApexsionsEconomy`: `ecoadmin give {player} {amount} diamond`.
    - Artwork visual kristal Diamond 3D berkualitas tinggi dengan efek radial cyan glow.
 3. **Integrasi Peta Real-Time Server (BlueMap — Server Map)**:
-   - Endpoint backend: `http://apexsions.com:32076/` (berjalan independen pada port server Minecraft).
+   - URL Publik HTTPS: `https://maps.apexsions.com/` (Cloudflare Tunnel `apexsions-web-sg`; direct node Raznar: `http://play.apexsions.com:10039/`).
    - Tautan menu navigasi Desktop & Mobile Drawer: `🗺 Server Map` (`bi-map`).
    - Section beranda: **Explore Apexsions World** dengan indikator status real-time (`🟢 Map Online` ber-cache 60 detik).
    - Halaman landing terdedikasi: `/server-map` dengan panduan sektor 3 kerajaan, preview interaktif, dan tombol aksi pembuka tab baru dengan atribut keamanan `target="_blank" rel="noopener noreferrer"`.
@@ -711,7 +721,7 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
 
 ## 🧠 5. Navigasi Arsitektur Berbasis Knowledge Graph (`graphify`)
 
-Monorepo Apexsions mengintegrasikan **Graphify Knowledge Graph** (`graphify-out/`) yang memetakan seluruh kelas, service, event listener, dan antarmuka web (14.095+ nodes, 42.998+ edges, 629 komunitas modul).
+Monorepo Apexsions mengintegrasikan **Graphify Knowledge Graph** (`graphify-out/`) yang memetakan seluruh kelas, service, event listener, dan antarmuka web (**14.808 nodes**, **45.245 edges**, **685 komunitas modul**, diperbarui 9 Desember 2026).
 
 ### Perintah Cepat Pengembang:
 - **Visualisasi Interaktif:** `Start-Process "graphify-out/graph.html"` (Buka di browser).

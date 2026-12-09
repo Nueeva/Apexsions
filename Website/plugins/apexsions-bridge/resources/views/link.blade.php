@@ -1,126 +1,334 @@
 @extends('layouts.app')
 
-@section('title', 'Tautkan Akun Minecraft — Apexsions')
+@section('title', 'Tautkan Akun Minecraft')
+
+@php
+    $pinData = session('success_pin');
+    $hasVerified = $accounts->contains(fn ($a) => $a->isVerified());
+    $step1State = ($pinData || $hasVerified) ? 'done' : 'active';
+    $step2State = $pinData ? 'done' : ($hasVerified ? 'done' : 'todo');
+    $step3State = $pinData ? 'active' : ($hasVerified ? 'done' : 'todo');
+
+    $pinSecondsLeft = 0;
+    if ($pinData && !empty($pinData['expires_at'])) {
+        try {
+            $pinSecondsLeft = (int) max(0, \Illuminate\Support\Carbon::now()->diffInSeconds(\Illuminate\Support\Carbon::parse($pinData['expires_at']), false));
+        } catch (\Throwable $e) {
+            $pinSecondsLeft = 300;
+        }
+    }
+    $pinMins = (int) floor($pinSecondsLeft / 60);
+    $pinSecs = (int) ($pinSecondsLeft % 60);
+    $selectedEdition = old('edition', 'JAVA');
+@endphp
 
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card shadow-lg border-0 bg-dark text-white rounded-4 overflow-hidden mb-4">
-                <div class="card-header bg-gradient p-4 border-bottom border-secondary d-flex justify-content-between align-items-center">
-                    <div>
-                        <h4 class="mb-1 fw-bold text-white"><i class="bi bi-controller text-info me-2"></i> <span data-i18n="link_header_title">Tautkan Akun Minecraft</span></h4>
-                        <p class="text-muted small mb-0" data-i18n="link_header_sub">Hubungkan akun Java Edition atau Bedrock Edition Anda ke portal web Apexsions</p>
-                    </div>
-                    <span class="apx-badge-chiseled"><i class="bi bi-shield-check me-1"></i> Identity Model v2.2</span>
-                </div>
+<nav aria-label="Breadcrumb">
+    <ol class="apx-breadcrumb">
+        <li><a href="{{ route('home') }}" data-i18n="nav_home">Beranda</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="{{ url('/profile') }}" data-i18n="profile_title">Profil Pengguna</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-main fw-semibold" aria-current="page" data-i18n="link_header_title">Tautkan Akun Minecraft</li>
+    </ol>
+</nav>
 
-                <div class="card-body p-4">
-                    @if(session('success_pin'))
-                        <div class="alert alert-success border-0 shadow rounded-3 p-4 mb-4 text-center">
-                            <div class="mb-2 text-success"><i class="bi bi-key-fill display-4"></i></div>
-                            <h5 class="fw-bold text-dark mb-1" data-i18n="link_pin_success_title">Kode PIN Verifikasi Anda Telah Dibuat!</h5>
-                            <p class="text-muted small mb-3" data-i18n-html="link_pin_success_sub">
-                                Masuk ke server Minecraft kami dan jalankan perintah berikut dalam waktu <strong>5 menit</strong>:
-                            </p>
-                            <div class="d-inline-flex align-items-center bg-white p-3 rounded-3 shadow-sm border mb-3">
-                                <span class="fs-4 fw-mono text-primary fw-bold letter-spacing-2 me-3">
-                                    /link {{ session('success_pin')['code'] }}
-                                </span>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="navigator.clipboard.writeText('/link {{ session('success_pin')['code'] }}')">
-                                    <i class="bi bi-clipboard"></i> <span data-i18n="link_pin_copy">Salin</span>
-                                </button>
-                            </div>
-                            <div class="text-muted small">
-                                <span data-i18n="link_pin_target_user">Username target:</span> <strong>{{ session('success_pin')['username'] }}</strong> | <span data-i18n="link_pin_valid_until">Berlaku hingga:</span> {{ session('success_pin')['expires_at'] }}
-                            </div>
-                        </div>
-                    @endif
+<header class="apx-page-head apx-profile-head">
+    <div>
+        <h1 data-i18n="link_header_title">Tautkan Akun Minecraft</h1>
+        <p data-i18n="link_header_sub">Hubungkan akun Java Edition atau Bedrock Edition untuk sinkronisasi rank, hadiah harian, dan profil 3D.</p>
+    </div>
+    <div class="apx-profile-head-actions">
+        <a href="{{ url('/profile') }}" class="apx-btn apx-btn-secondary apx-btn-sm">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span data-i18n="link_back_profile">Kembali ke Profil</span>
+        </a>
+    </div>
+</header>
 
-                    @if(session('error'))
-                        <div class="alert alert-danger border-0 rounded-3 mb-4">
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-                        </div>
-                    @endif
+<!-- Visual 3-Step Linking Stepper -->
+<nav aria-label="Langkah Penautan Akun" class="apx-link-stepper">
+    <ol class="apx-stepper-list">
+        <li class="apx-step-item is-{{ $step1State }}" @if($step1State === 'active') aria-current="step" @endif>
+            <span class="apx-step-num" aria-hidden="true">
+                @if($step1State === 'done') <i class="bi bi-check-lg"></i> @else 1 @endif
+            </span>
+            <div>
+                <strong data-i18n="link_step1_title">Pilih Edisi &amp; Username</strong>
+                <span data-i18n="link_step1_sub">Java Edition atau Bedrock</span>
+            </div>
+        </li>
+        <li class="apx-step-item is-{{ $step2State }}" @if($step2State === 'active') aria-current="step" @endif>
+            <span class="apx-step-num" aria-hidden="true">
+                @if($step2State === 'done') <i class="bi bi-check-lg"></i> @else 2 @endif
+            </span>
+            <div>
+                <strong data-i18n="link_step2_title">Ambil Kode PIN 6 Digit</strong>
+                <span data-i18n="link_step2_sub">Berlaku selama 5 menit</span>
+            </div>
+        </li>
+        <li class="apx-step-item is-{{ $step3State }}" @if($step3State === 'active') aria-current="step" @endif>
+            <span class="apx-step-num" aria-hidden="true">
+                @if($step3State === 'done') <i class="bi bi-check-lg"></i> @else 3 @endif
+            </span>
+            <div>
+                <strong data-i18n="link_step3_title">Jalankan /link di Server</strong>
+                <span data-i18n="link_step3_sub">Verifikasi otomatis seketika</span>
+            </div>
+        </li>
+    </ol>
+</nav>
 
-                    @if(session('success'))
-                        <div class="alert alert-success border-0 rounded-3 mb-4">
-                            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-                        </div>
-                    @endif
-
-                    <h5 class="fw-bold mb-3 text-light" data-i18n="link_connected_title">Akun Terhubung Saat Ini</h5>
-                    @if($accounts->isEmpty())
-                        <div class="text-center py-4 border border-secondary border-dashed rounded-3 mb-4 bg-black bg-opacity-25">
-                            <i class="bi bi-person-x display-6 text-muted mb-2"></i>
-                            <p class="text-muted mb-0" data-i18n="link_empty_text">Belum ada akun Minecraft yang ditautkan ke akun web ini.</p>
-                        </div>
-                    @else
-                        <div class="list-group mb-4">
-                            @foreach($accounts as $acc)
-                                <div class="list-group-item list-group-item-dark d-flex justify-content-between align-items-center rounded-3 mb-2 border-secondary p-3">
-                                    <div class="d-flex align-items-center">
-                                        <img src="https://crafatar.com/avatars/{{ $acc->minecraft_uuid ?? 'steve' }}?size=48&overlay" alt="{{ $acc->minecraft_username }}" class="rounded shadow-sm me-3" style="width: 48px; height: 48px;">
-                                        <div>
-                                            <div class="fw-bold fs-5 text-white">{{ $acc->minecraft_username }}</div>
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                @if($acc->isVerified())
-                                                    <span class="badge bg-success"><i class="bi bi-check2"></i> <span data-i18n="link_badge_verified">Terverifikasi</span></span>
-                                                @else
-                                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> <span data-i18n="link_badge_pending">Menunggu In-Game Link</span></span>
-                                                @endif
-                                                <span class="badge bg-secondary">{{ $acc->edition }} ({{ $acc->auth_mode }})</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <form action="{{ route('apexsions-bridge.link.unlink', $acc) }}" method="POST" onsubmit="return confirm(document.documentElement.lang === 'en' ? 'Are you sure you want to unlink this Minecraft account?' : 'Yakin ingin melepas tautan akun Minecraft ini?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                                            <i class="bi bi-trash me-1"></i> <span data-i18n="link_btn_unlink">Lepas</span>
-                                        </button>
-                                    </form>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    <hr class="border-secondary my-4">
-
-                    <h5 class="fw-bold mb-3 text-light" data-i18n="link_form_title">Tautkan Akun Baru</h5>
-                    <form action="{{ route('apexsions-bridge.link.pin') }}" method="POST" class="bg-black bg-opacity-25 p-4 rounded-3 border border-secondary">
-                        @csrf
-                        <div class="mb-3">
-                            <label for="usernameInput" class="form-label text-light fw-semibold" data-i18n="link_lbl_username">Minecraft Username</label>
-                            <input type="text" name="username" id="usernameInput" class="form-control bg-dark text-white border-secondary" placeholder="Contoh: Steve atau .Steve (Bedrock)" data-i18n-placeholder="link_ph_username" required>
-                            <div class="form-text text-muted small" data-i18n="link_floodgate_hint">Pemain Bedrock dapat menggunakan prefix Floodgate (misalnya tanda titik atau bintang).</div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label text-light fw-semibold" data-i18n="link_lbl_edition">Edisi Minecraft</label>
-                            <div class="d-flex gap-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="edition" id="editionJava" value="JAVA" checked>
-                                    <label class="form-check-label text-light" for="editionJava">
-                                        <strong>Java Edition</strong> <span data-i18n="link_opt_java">(PC / Mac / Linux)</span>
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="edition" id="editionBedrock" value="BEDROCK">
-                                    <label class="form-check-label text-light" for="editionBedrock">
-                                        <strong>Bedrock Edition</strong> <span data-i18n="link_opt_bedrock">(Geyser / Floodgate / Mobile / Console)</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
-                            <i class="bi bi-shield-plus me-1"></i> <span data-i18n="link_btn_get_pin">Dapatkan Kode PIN Verifikasi</span>
-                        </button>
-                    </form>
+<!-- Active PIN Command Card -->
+@if($pinData)
+    <section class="apx-pin-banner" aria-labelledby="apxPinBannerTitle">
+        <div class="apx-pin-banner-head">
+            <div class="apx-pin-title-group">
+                <img src="{{ theme_asset('img/pixel/key.svg') }}" alt="" width="30" height="30" class="apx-px-icon apx-px-icon--md">
+                <div>
+                    <h2 id="apxPinBannerTitle" data-i18n="link_pin_success_title">Kode PIN Verifikasi Siap Dipakai</h2>
+                    <p data-i18n-html="link_pin_success_sub">
+                        Masuk ke server Minecraft Apexsions dan jalankan perintah berikut dalam waktu <strong>5 menit</strong>:
+                    </p>
                 </div>
             </div>
+            <span class="apx-tag apx-tag--gold apx-mono" id="apxPinCountdown" data-seconds="{{ $pinSecondsLeft }}">
+                <i class="bi bi-clock" aria-hidden="true"></i>
+                <span>{{ sprintf('%02d:%02d', $pinMins, $pinSecs) }}</span>
+            </span>
         </div>
-    </div>
+
+        <div class="apx-pin-cmd-row">
+            <code class="apx-pin-code">/link {{ $pinData['code'] }}</code>
+            <button type="button"
+                    class="apx-btn apx-btn-primary apx-btn-tactile"
+                    data-apx-copy="/link {{ $pinData['code'] }}">
+                <i class="bi bi-copy" aria-hidden="true"></i>
+                <span data-apx-copy-label="true" data-i18n="link_pin_copy">Salin Perintah</span>
+            </button>
+        </div>
+
+        <div class="apx-pin-meta">
+            <span>
+                <span data-i18n="link_pin_target_user">Username target:</span>
+                <strong>{{ $pinData['username'] }}</strong>
+            </span>
+            <span class="apx-pin-sep" aria-hidden="true">&middot;</span>
+            <span>
+                <span data-i18n="link_pin_valid_until">Berlaku hingga:</span>
+                <span class="apx-mono">{{ $pinData['expires_at'] }}</span>
+            </span>
+            <span class="apx-pin-sep" aria-hidden="true">&middot;</span>
+            <button type="button" class="apx-inline-copy-btn" data-apx-copy="apexsions.com">
+                <i class="bi bi-copy" aria-hidden="true"></i>
+                <span data-apx-copy-label="true">apexsions.com</span>
+            </button>
+        </div>
+    </section>
+@endif
+
+<!-- 2-Column Main Workspace -->
+<div class="apx-link-grid">
+    <!-- Left Column: Link New Account Form -->
+    <section class="apx-panel apx-form-card" aria-labelledby="linkFormHeading">
+        <div class="apx-form-card-head">
+            <h2 id="linkFormHeading" data-i18n="link_form_title">Tautkan Akun Baru</h2>
+            <p data-i18n="link_form_sub">Pilih platform yang Anda gunakan saat bermain di Apexsions, lalu masukkan username in-game persis seperti di dalam server.</p>
+        </div>
+
+        <form action="{{ route('apexsions-bridge.link.pin') }}" method="POST" aria-labelledby="linkFormHeading" data-apx-link-form data-apx-validate-form>
+            @csrf
+
+            <fieldset class="apx-edition-fieldset">
+                <legend class="apx-label" data-i18n="link_lbl_edition">Edisi Minecraft</legend>
+                <div class="apx-edition-grid">
+                    <div class="apx-edition-option">
+                        <input class="visually-hidden"
+                               type="radio"
+                               name="edition"
+                               id="editionJava"
+                               value="JAVA"
+                               @checked($selectedEdition !== 'BEDROCK')>
+                        <label class="apx-edition-card" for="editionJava">
+                            <span class="apx-edition-icon"><i class="bi bi-pc-display" aria-hidden="true"></i></span>
+                            <span class="apx-edition-copy">
+                                <strong>Java Edition</strong>
+                                <small data-i18n="link_opt_java">PC / Mac / Linux</small>
+                            </span>
+                            <span class="apx-edition-check" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></span>
+                        </label>
+                    </div>
+
+                    <div class="apx-edition-option">
+                        <input class="visually-hidden"
+                               type="radio"
+                               name="edition"
+                               id="editionBedrock"
+                               value="BEDROCK"
+                               @checked($selectedEdition === 'BEDROCK')>
+                        <label class="apx-edition-card" for="editionBedrock">
+                            <span class="apx-edition-icon"><i class="bi bi-phone" aria-hidden="true"></i></span>
+                            <span class="apx-edition-copy">
+                                <strong>Bedrock Edition</strong>
+                                <small data-i18n="link_opt_bedrock">HP / Console / Windows</small>
+                            </span>
+                            <span class="apx-edition-check" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></span>
+                        </label>
+                    </div>
+                </div>
+                @error('edition')
+                    <span class="apx-field-error" role="alert">{{ $message }}</span>
+                @enderror
+            </fieldset>
+
+            <div class="apx-field">
+                <label for="usernameInput" class="apx-label" data-i18n="link_lbl_username">Minecraft Username</label>
+                <span id="usernameFormatHint" class="apx-field-hint" data-i18n="link_floodgate_hint">
+                    3 sampai 32 karakter (huruf, angka, garis bawah). Pemain Bedrock boleh memakai prefix titik (.) atau bintang (*).
+                </span>
+                <input type="text"
+                       name="username"
+                       id="usernameInput"
+                       class="apx-input @error('username') is-invalid @enderror"
+                       value="{{ old('username') }}"
+                       minlength="3"
+                       maxlength="32"
+                       pattern="[a-zA-Z0-9_.*]+"
+                       autocomplete="username"
+                       autocorrect="off"
+                       autocapitalize="none"
+                       spellcheck="false"
+                       enterkeyhint="done"
+                       aria-describedby="usernameFormatHint"
+                       @error('username') aria-invalid="true" @enderror
+                       placeholder="Contoh: Steve atau .Steve"
+                       data-i18n-placeholder="link_ph_username"
+                       required>
+                @error('username')
+                    <span class="apx-field-error" role="alert">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <button type="submit" class="apx-btn apx-btn-primary apx-btn-tactile w-100">
+                <i class="bi bi-key-fill" aria-hidden="true"></i>
+                <span data-i18n="link_btn_get_pin">Dapatkan Kode PIN Verifikasi</span>
+            </button>
+        </form>
+    </section>
+
+    <!-- Right Column: Connected Accounts + Quick Guide -->
+    <aside class="apx-link-side" aria-label="Status Akun Terhubung">
+        <div class="apx-panel">
+            <div class="apx-panel-head">
+                <h2 data-i18n="link_connected_title">Akun Terhubung Saat Ini</h2>
+                <span class="apx-tag apx-mono">{{ $accounts->count() }} / 2</span>
+            </div>
+
+            <div class="apx-linked-list-wrap">
+                @if($accounts->isEmpty())
+                    <div class="apx-linked-empty">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i>
+                        <p data-i18n="link_empty_text">Belum ada akun Minecraft yang ditautkan ke akun web ini.</p>
+                    </div>
+                @else
+                    <ul class="apx-linked-list">
+                        @foreach($accounts as $acc)
+                            @php
+                                $accIsBedrock = strtoupper($acc->edition ?? 'JAVA') === 'BEDROCK';
+                                $avatarId = (!$accIsBedrock && ($acc->minecraft_uuid || $acc->minecraft_username))
+                                    ? ($acc->minecraft_uuid ?: $acc->minecraft_username)
+                                    : 'MHF_Steve';
+                            @endphp
+                            <li class="apx-linked-item">
+                                <div class="apx-linked-user">
+                                    <img src="https://mc-heads.net/avatar/{{ rawurlencode($avatarId) }}/48"
+                                         alt="{{ $acc->minecraft_username }}"
+                                         class="apx-linked-avatar"
+                                         width="44"
+                                         height="44"
+                                         loading="lazy"
+                                         decoding="async">
+                                    <div>
+                                        <div class="apx-linked-name">{{ $acc->minecraft_username }}</div>
+                                        <div class="apx-linked-badges">
+                                            @if($acc->isVerified())
+                                                <span class="apx-tag apx-tag--online">
+                                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                                    <span data-i18n="link_badge_verified">Terverifikasi</span>
+                                                </span>
+                                            @else
+                                                <span class="apx-tag apx-tag--warn">
+                                                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                                                    <span data-i18n="link_badge_pending">Menunggu /link</span>
+                                                </span>
+                                            @endif
+                                            <span class="apx-tag">{{ $accIsBedrock ? 'Bedrock Edition' : 'Java Edition' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="button"
+                                        class="apx-btn apx-btn-danger apx-btn-sm"
+                                        data-apx-unlink-open
+                                        data-unlink-action="{{ route('apexsions-bridge.link.unlink', $acc) }}"
+                                        data-unlink-name="{{ $acc->minecraft_username }}">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                    <span data-i18n="link_btn_unlink">Lepas</span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </div>
+
+        <div class="apx-panel apx-link-tips">
+            <h3 data-i18n="link_tips_title">Catatan Penautan</h3>
+            <ul>
+                <li data-i18n="link_tip_1">Satu akun web dapat menautkan maksimal 1 akun Java Edition dan 1 akun Bedrock Edition.</li>
+                <li data-i18n="link_tip_2">PIN berlaku 5 menit. Jika habis, cukup klik tombol buat PIN lagi.</li>
+                <li>
+                    <span data-i18n="link_tip_server">Alamat server Java &amp; Bedrock:</span>
+                    <button type="button" class="apx-inline-copy-btn" data-apx-copy="apexsions.com">
+                        <code data-apx-copy-label="true">apexsions.com</code>
+                        <i class="bi bi-copy" aria-hidden="true"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </aside>
 </div>
+
+<!-- Native <dialog> for Safe Unlink Confirmation -->
+<dialog id="apxLinkUnlinkDialog" class="apx-dialog apx-dialog--danger" closedby="any" aria-labelledby="apxLinkUnlinkTitle">
+    <div class="apx-dialog-head">
+        <h2 id="apxLinkUnlinkTitle">
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            <span data-i18n="link_unlink_modal_title">Lepas Tautan Minecraft?</span>
+        </h2>
+        <button type="button" class="apx-dialog-close" data-apx-dialog-close aria-label="Tutup dialog">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <div class="apx-dialog-body">
+        <p class="mb-0">
+            <span data-i18n="link_unlink_modal_prefix">Yakin ingin melepas akun</span>
+            <strong id="apxLinkUnlinkTarget">-</strong>
+            <span data-i18n="link_unlink_modal_suffix">dari akun portal web ini? Anda bisa menautkannya kembali kapan saja.</span>
+        </p>
+    </div>
+
+    <div class="apx-dialog-foot">
+        <button type="button" class="apx-btn apx-btn-secondary" data-apx-dialog-close autofocus data-i18n="profile_modal_btn_cancel">Batal</button>
+        <form id="apxLinkUnlinkForm" action="#" method="POST">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="apx-btn apx-btn-danger">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span data-i18n="link_btn_unlink">Lepas</span>
+            </button>
+        </form>
+    </div>
+</dialog>
 @endsection

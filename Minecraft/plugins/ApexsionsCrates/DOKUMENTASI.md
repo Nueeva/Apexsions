@@ -2,7 +2,7 @@
 
 Panduan teknis resmi modul **`ApexsionsCrates`** untuk ekosistem peti hadiah, kunci dual-currency, animasi berbasis paket (ProtocolLib / PacketEvents), milestone pity progression, dan integrasi Master Admin Hub **Apexsions — The Peak Civilizations**.
 
-> **Game Server Domain:** `apexsions.com:32348` (Java & Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

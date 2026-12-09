@@ -1,885 +1,585 @@
 @extends('layouts.app')
 
-@section('title', 'Apexsions - Minecraft Survival & Kingdom Server Indonesia')
-@section('description', 'Bergabunglah di Apexsions, server Minecraft Indonesia dengan sistem Survival, Kingdom, BattlePass, Economy, Auction, Custom Enchants, Crates, dan dunia yang terus berkembang.')
+@section('title', 'Apexsions | Server Minecraft Survival & Kerajaan Indonesia')
+@section('description', 'Bermain Minecraft Survival Java & Bedrock 26.3 di tiga kerajaan Apexsions (Zenithar, Solterra, Sylvamoor) dengan 11 kasta sosial dan ekonomi Rupiah. Gabung di apexsions.com (Bedrock: play.apexsions.com:25089).')
+
+@push('scripts')
+    <script src="{{ theme_asset('js/vendor/skinview3d.bundle.js') }}" defer></script>
+@endpush
 
 @section('content')
-<!-- Panoramic Hero Section: Viewport Adaptive (Fits 100% Player Screen at Normal Zoom) -->
-<section class="apx-hero-panoramic">
-    <div class="apx-hero-panoramic-bg"></div>
-
-    <div class="container position-relative d-flex flex-column justify-content-center h-100 py-4" style="z-index: 2; flex: 1;">
-        <div class="row py-2">
-            <div class="col-xl-8 col-lg-9">
-                <!-- Stately Sovereign Identity Kicker -->
-                <div class="apx-hero-brand-mark mb-2">
-                    <span data-i18n="hero_brand_mark">APEXSIONS &bull; SERVER MINECRAFT INDONESIA</span>
-                </div>
-
-                <!-- Official Tagline Headline -->
-                <h1 class="apx-hero-headline" data-i18n="hero_headline">
-                    The Peak Civilizations
-                </h1>
-
-                <!-- Atmospheric, Concise Narrative Subtext -->
-                <p class="apx-hero-subtext mb-4" data-i18n="hero_subtext">
-                    Sebelas kasta sosial, tiga pilihan kerajaan, dan dunia survival yang dibangun langsung oleh para pemain.
-                </p>
-
-                <!-- Action Group: Two Clear Sovereign Paths (Explore or Copy Server IP) -->
-                <div class="apx-hero-action-group d-flex align-items-center gap-3 mb-3 flex-wrap">
-                    <a href="#civilizations" class="btn btn-apx-sovereign apx-sheen-periodic">
-                        <span data-i18n="hero_btn_explore">JELAJAHI KERAJAAN</span> <i class="bi bi-arrow-down ms-1"></i>
-                    </a>
-
-                    <!-- Direct Tactile Server IP Button (Noble Glass Pill) -->
-                    <div class="apx-hero-ip-block apx-copyable" data-apx-copy="apexsions.com:32348" role="button" tabindex="0" title="Klik untuk menyalin alamat server" aria-label="Salin Alamat Server apexsions.com:32348">
-                        <i class="bi bi-controller text-gold me-1"></i>
-                        <span class="apx-ip-address font-monospace">apexsions.com:32348</span>
-                        <span class="badge-copy apx-ip-copy-tag ms-2">
-                            <i class="bi bi-clipboard me-1"></i><span class="apx-copy-label" data-i18n="hero_btn_copy">Salin</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Organic Live Server Telemetry (Unboxed, Atmospheric Text Line) -->
-                <div class="apx-hero-telemetry d-flex align-items-center gap-2 flex-wrap">
-                    <span class="apx-pulse-dot apx-beacon-live" id="apxLiveDot" aria-hidden="true"></span>
-                    <span class="apx-telemetry-status text-emerald fw-bold small" id="apxLiveBadge" data-i18n="hero_status_online">SERVER ONLINE</span>
-                    <span class="text-secondary opacity-30">&bull;</span>
-                    <span class="apx-telemetry-players small" id="apxPlayerCountContainer">
-                        <span id="apxPlayerStatusText" data-i18n="hero_status_ready">Gerbang Terbuka &bull; Siap Menjelajah</span>
-                        <span id="apxPlayerNumbers" class="d-none">
-                            <span class="text-gold fw-bold" id="apxOnlinePlayers">0</span> / <span id="apxMaxPlayers">200</span> <span data-i18n="hero_citizens">Warga Online</span>
-                        </span>
-                    </span>
-                    <span class="text-secondary opacity-30">&bull;</span>
-                    <span class="apx-telemetry-editions small text-muted font-monospace">
-                        Java &amp; Bedrock v<span id="apxVersion">26.2</span>
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section: A WORLD BUILT BY PLAYERS (2-Column Asymmetric Showcase) -->
-<section class="apx-section apx-world-section position-relative overflow-hidden" id="civilizations">
-    <div class="container position-relative" style="z-index: 2;">
-        <!-- Header / Intro -->
-        <div class="apx-section-intro mb-5">
-            <div class="d-flex align-items-center gap-3 mb-2">
-                <span class="apx-section-kicker" data-i18n="world_kicker">LORE &amp; TIGA KERAJAAN</span>
-            </div>
-            <h2 class="apx-world-title mb-3" data-i18n="world_title">
-                Runtuhnya Kekaisaran Sions &amp; Eksodus Tiga Kerajaan
-            </h2>
-            <p class="apx-world-lead text-muted" style="max-width: 820px; font-size: 1.05rem; line-height: 1.75;" data-i18n-html="world_lead">
-                Satu peradaban mahaluas, <strong>Kekaisaran Sions</strong>, runtuh setelah pembukaan portal ke <strong>Dimensi Kegelapan Umbra</strong>. <em>Eksodus Akbar</em> melahirkan tiga wilayah berdaulat yang mandiri dengan keunggulan dan tantangan uniknya masing-masing.
-            </p>
-        </div>
-
-        <!-- Interactive Sovereign Altar (Tabbed Kingdom Realm Switcher) -->
-        <div class="apx-altar-wrapper mb-4">
-            <!-- Altar Tab Navigation -->
-            <div class="apx-altar-tabs-nav mb-3" role="tablist" aria-label="Pilihan Kerajaan Berdaulat">
-                <button type="button" class="apx-altar-tab-btn active" data-altar-target="zenithar" role="tab" aria-selected="true">
-                    <i class="bi bi-compass text-gold me-2"></i><span class="fw-bold">Zenithar</span>
-                    <span class="apx-altar-tab-badge ms-2" data-i18n="zenithar_badge">TIMUR</span>
-                </button>
-                <button type="button" class="apx-altar-tab-btn" data-altar-target="solterra" role="tab" aria-selected="false">
-                    <i class="bi bi-fire text-danger me-2"></i><span class="fw-bold">Solterra</span>
-                    <span class="apx-altar-tab-badge ms-2" data-i18n="solterra_badge">SELATAN</span>
-                </button>
-                <button type="button" class="apx-altar-tab-btn" data-altar-target="sylvamoor" role="tab" aria-selected="false">
-                    <i class="bi bi-tree text-info me-2"></i><span class="fw-bold">Sylvamoor</span>
-                    <span class="apx-altar-tab-badge ms-2" data-i18n="sylvamoor_badge">BARAT</span>
-                </button>
-            </div>
-
-            <!-- Altar Stage Panels -->
-            <div class="apx-altar-stage">
-                <!-- Panel 1: Zenithar -->
-                <div class="apx-altar-panel active apx-kingdom-zenithar" data-altar-panel="zenithar" role="tabpanel">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-7">
-                            <div class="apx-province-header mb-2">
-                                <span class="apx-province-type"><i class="bi bi-compass me-1"></i> <span data-i18n="zenithar_type">TERITORI TIMUR &bull; DINASTI KERAJAAN</span></span>
-                                <h3 class="apx-province-name">Zenithar</h3>
-                            </div>
-                            <p class="apx-province-desc mb-3" data-i18n="zenithar_desc">
-                                Dipimpin oleh keluarga dinasti dan pengawal elit Kekaisaran Sions yang mengungsi ke timur menuju puncak cakrawala. Menjunjung kemurnian tata krama istana, kavaleri suci, dan kubah menara langit.
-                            </p>
-                            <!-- Visual Scannable Spec Chips -->
-                            <div class="d-flex flex-wrap gap-2 mb-3">
-                                <span class="apx-spec-chip"><i class="bi bi-bank text-gold"></i> Puncak Cakrawala</span>
-                                <span class="apx-spec-chip"><i class="bi bi-gem text-gold"></i> Solarium Spire</span>
-                                <span class="apx-spec-chip"><i class="bi bi-coin text-gold"></i> Tambang Emas Murni</span>
-                                <span class="apx-spec-chip"><i class="bi bi-building text-gold"></i> Arsitektur Megah</span>
-                            </div>
-                            <!-- Buffs & Debuffs Summary -->
-                            <div class="apx-altar-effects p-3 mb-3">
-                                <div class="mb-2">
-                                    <span class="apx-buff-label fw-bold text-uppercase small me-2"><i class="bi bi-shield-plus me-1"></i> Buff:</span>
-                                    <span class="small text-muted" data-i18n-html="zenithar_buffs">
-                                        <span class="text-success fw-semibold">+8% Speed</span>, <span class="text-success fw-semibold">+15% Luck</span>, <span class="text-success fw-semibold">[Royal Discipline] +6% Damage</span>, <span class="text-success fw-semibold">[Royal Aegis] 20% Reduksi Damage</span>, <span class="text-success fw-semibold">Diskon 30% Pajak Lelang &amp; Bunga Bank +25%</span>.
-                                    </span>
-                                </div>
-                                <div>
-                                    <span class="apx-debuff-label fw-bold text-uppercase small me-2"><i class="bi bi-shield-minus me-1"></i> Debuff:</span>
-                                    <span class="small text-muted" data-i18n-html="zenithar_debuffs">
-                                        <span class="apx-debuff-text fw-semibold">+15% Rentan Racun &amp; Wither</span>, <span class="apx-debuff-text fw-semibold">+12% Cepat Lapar</span>, <span class="apx-debuff-text fw-semibold">-10% Mining Speed</span>.
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-5 text-lg-end">
-                            @if(plugins()->isEnabled('wiki'))
-                                <a href="{{ route('wiki.show', 'tiga-kerajaan') }}" class="btn btn-apx-gold px-4 py-2">
-                                    <i class="bi bi-journal-bookmark me-2"></i><span data-i18n="zenithar_link">Pelajari Kerajaan Zenithar</span>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Panel 2: Solterra -->
-                <div class="apx-altar-panel apx-kingdom-solterra" data-altar-panel="solterra" role="tabpanel">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-7">
-                            <div class="apx-province-header mb-2">
-                                <span class="apx-province-type"><i class="bi bi-compass me-1"></i> <span data-i18n="solterra_type">TERITORI SELATAN &bull; MAGICIAN &amp; VETERAN</span></span>
-                                <h3 class="apx-province-name">Solterra</h3>
-                            </div>
-                            <p class="apx-province-desc mb-3" data-i18n="solterra_desc">
-                                Dibentuk oleh para pesulap tempur agung dan prajurit garis depan terkuat bekas legiun Sions di selatan. Memadukan sihir api elemen dengan penempaan senjata berat brutal di atas cadas vulkanik.
-                            </p>
-                            <!-- Visual Scannable Spec Chips -->
-                            <div class="d-flex flex-wrap gap-2 mb-3">
-                                <span class="apx-spec-chip"><i class="bi bi-fire text-danger"></i> Cadas Vulkanik</span>
-                                <span class="apx-spec-chip"><i class="bi bi-cone-striped text-danger"></i> Kawah Lahar</span>
-                                <span class="apx-spec-chip"><i class="bi bi-shield-shaded text-danger"></i> Ignis Bastion</span>
-                                <span class="apx-spec-chip"><i class="bi bi-hammer text-danger"></i> Penempaan Berat</span>
-                            </div>
-                            <!-- Buffs & Debuffs Summary -->
-                            <div class="apx-altar-effects p-3 mb-3">
-                                <div class="mb-2">
-                                    <span class="apx-buff-label fw-bold text-uppercase small me-2"><i class="bi bi-shield-plus me-1"></i> Buff:</span>
-                                    <span class="small text-muted" data-i18n-html="solterra_buffs">
-                                        <span class="text-success fw-semibold">[Battle Momentum] +15% Damage</span>, <span class="text-success fw-semibold">+10% Critical</span>, <span class="text-success fw-semibold">+10% Mining Speed</span>, <span class="text-success fw-semibold">Rasio Jual Ore Tinggi (30%)</span>.
-                                    </span>
-                                </div>
-                                <div>
-                                    <span class="apx-debuff-label fw-bold text-uppercase small me-2"><i class="bi bi-shield-minus me-1"></i> Debuff:</span>
-                                    <span class="small text-muted" data-i18n-html="solterra_debuffs">
-                                        <span class="apx-debuff-text fw-semibold">-2 HP Maksimal (9 Hati)</span>, <span class="apx-debuff-text fw-semibold">+8% Damage Masuk</span>, <span class="apx-debuff-text fw-semibold">+7% Cepat Lapar</span>.
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-5 text-lg-end">
-                            @if(plugins()->isEnabled('wiki'))
-                                <a href="{{ route('wiki.show', 'tiga-kerajaan') }}" class="btn btn-apx-gold px-4 py-2">
-                                    <i class="bi bi-journal-bookmark me-2"></i><span data-i18n="solterra_link">Pelajari Kerajaan Solterra</span>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Panel 3: Sylvamoor -->
-                <div class="apx-altar-panel apx-kingdom-sylvamoor" data-altar-panel="sylvamoor" role="tabpanel">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-7">
-                            <div class="apx-province-header mb-2">
-                                <span class="apx-province-type"><i class="bi bi-compass me-1"></i> <span data-i18n="sylvamoor_type">TERITORI BARAT &bull; PEKERJA &amp; PEJUANG RIMBA</span></span>
-                                <h3 class="apx-province-name">Sylvamoor</h3>
-                            </div>
-                            <p class="apx-province-desc mb-3" data-i18n="sylvamoor_desc">
-                                Dibangun oleh kaum pekerja, pembangun, petani lumbung, dan pejuang rimba yang mengungsi ke belantara rimba barat. Mengisolasi diri dan hidup selaras menjaga kelestarian Pohon Dunia.
-                            </p>
-                            <!-- Visual Scannable Spec Chips -->
-                            <div class="d-flex flex-wrap gap-2 mb-3">
-                                <span class="apx-spec-chip"><i class="bi bi-tree text-info"></i> Rimba Kanopi Purba</span>
-                                <span class="apx-spec-chip"><i class="bi bi-water text-info"></i> Samudra Kristal</span>
-                                <span class="apx-spec-chip"><i class="bi bi-flower1 text-info"></i> Eldergrove</span>
-                                <span class="apx-spec-chip"><i class="bi bi-basket text-info"></i> Lumbung Pangan</span>
-                            </div>
-                            <!-- Buffs & Debuffs Summary -->
-                            <div class="apx-altar-effects p-3 mb-3">
-                                <div class="mb-2">
-                                    <span class="apx-buff-label fw-bold text-uppercase small me-2"><i class="bi bi-shield-plus me-1"></i> Buff:</span>
-                                    <span class="small text-muted" data-i18n-html="sylvamoor_buffs">
-                                        <span class="text-success fw-semibold">[Nature's Blessing] +2 HP (11 Hati)</span>, <span class="text-success fw-semibold">+12% Luck</span>, <span class="text-success fw-semibold">+7% Extra Drops</span>, <span class="text-success fw-semibold">Defense Rimba (+15%)</span>, <span class="text-success fw-semibold">Kelembapan Lahan Abadi</span>.
-                                    </span>
-                                </div>
-                                <div>
-                                    <span class="apx-debuff-label fw-bold text-uppercase small me-2"><i class="bi bi-shield-minus me-1"></i> Debuff:</span>
-                                    <span class="small text-muted" data-i18n-html="sylvamoor_debuffs">
-                                        <span class="apx-debuff-text fw-semibold">Mabuk Ketinggian Y &gt; 110</span>, <span class="apx-debuff-text fw-semibold">+15% Damage Api</span>, <span class="apx-debuff-text fw-semibold">-10% PvP &amp; Mining</span>.
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-5 text-lg-end">
-                            @if(plugins()->isEnabled('wiki'))
-                                <a href="{{ route('wiki.show', 'tiga-kerajaan') }}" class="btn btn-apx-gold px-4 py-2">
-                                    <i class="bi bi-journal-bookmark me-2"></i><span data-i18n="sylvamoor_link">Pelajari Kerajaan Sylvamoor</span>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section Footnote Accents -->
-        <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top border-secondary border-opacity-15 text-uppercase small flex-wrap gap-2" style="letter-spacing: 0.16em; color: var(--apx-text-dim);">
-            <div>PILIH KERAJAANMU &bull; TENTUKAN JALANMU</div>
-            <div>THE PEAK CIVILIZATIONS</div>
-        </div>
-    </div>
-</section>
-
-@if(\Azuriom\Plugin\ApexsionsBridge\Services\ServerMapService::isMapEnabled())
 @php
-    $serverMapUrl = \Azuriom\Plugin\ApexsionsBridge\Services\ServerMapService::getMapUrl();
-    $serverMapOnline = \Azuriom\Plugin\ApexsionsBridge\Services\ServerMapService::isMapOnline();
+    $kingdoms = [
+        [
+            'id' => 'zenithar',
+            'name' => 'Zenithar',
+            'sprite' => 'crown.svg',
+            'tagClass' => 'apx-tag--zenithar',
+            'regionKey' => 'home_region_zenithar',
+            'region' => 'Timur · Pajak 18%',
+            'image' => 'home-zenithar.webp',
+            'capital' => 'Solarium Spire Citadel',
+            'coords' => '-3028, 64, -5597',
+            'summary' => 'Monarki pegunungan timur yang menguasai perbankan kerajaan, bursa lelang, dan diplomasi perdagangan lintas benua.',
+            'buffs' => [
+                '+8% Speed & +15% Luck',
+                'Royal Aegis (-20% Damage)',
+                'Diskon 30% pajak lelang (/ah)',
+                'Bunga bank +25% · Pajak 18%',
+            ],
+            'tradeoff' => 'Kelemahan seimbang: +15% rentan Racun & Wither, +12% rasa lapar, -10% kecepatan menambang, dan biaya Anvil +1 Lv.',
+        ],
+        [
+            'id' => 'solterra',
+            'name' => 'Solterra',
+            'sprite' => 'sword.svg',
+            'tagClass' => 'apx-tag--solterra',
+            'regionKey' => 'home_region_solterra',
+            'region' => 'Selatan · Pajak 20%',
+            'image' => 'home-solterra.webp',
+            'capital' => 'Ignis Bastion Fortress',
+            'coords' => '-5843, 65, 889',
+            'summary' => 'Meritokrasi tempur di cadas vulkanik selatan yang mendominasi tambang logam berat, penempaan senjata, dan perang wilayah.',
+            'buffs' => [
+                '+15% Total Damage & +10% Crit',
+                '+10% Mining Speed & +2% Defense',
+                'Rasio jual hasil tambang 30%',
+                'Tarif pajak toko 20%',
+            ],
+            'tradeoff' => 'Kelemahan seimbang: -2 Max HP (total 9 hati), +8% damage diterima, +7% lebih cepat lapar, dan lahan tanam cepat kering.',
+        ],
+        [
+            'id' => 'sylvamoor',
+            'name' => 'Sylvamoor',
+            'sprite' => 'heart.svg',
+            'tagClass' => 'apx-tag--sylvamoor',
+            'regionKey' => 'home_region_sylvamoor',
+            'region' => 'Barat · Pajak 15%',
+            'image' => 'home-sylvamoor.webp',
+            'capital' => 'Eldergrove Sanctuary',
+            'coords' => '-9666, 64, -4812',
+            'summary' => 'Konfederasi agraris di hutan kanopi barat dengan tarif pajak terendah, ketahanan hidup tertinggi, dan lumbung pangan benua.',
+            'buffs' => [
+                '+2 Max HP (11 hati) & +15% Defense',
+                'Racun berhenti di 3 hati',
+                '+10% Panen, +12% Luck & +7% Drop',
+                'Tarif pajak terendah 15%',
+            ],
+            'tradeoff' => 'Kelemahan seimbang: -10% PvP Damage, -10% Mining Speed, +15% damage api, dan mabuk ketinggian di atas Y 110.',
+        ],
+    ];
+
+    $casteGroups = [
+        'patrons' => [
+            'labelKey' => 'home_caste_tab_patrons',
+            'label' => 'Donatur (5)',
+            'items' => [
+                ['prefix' => '[Sions]', 'tier' => 'Tier II · Apex Donator', 'weight' => 70, 'color' => '#38BDF8', 'perks' => '10 Homes, 20 Lelang, 15 Custom Enchants, Bank 3.0x, Jual +17%, EXP +20%, bonus Rp 300.000.'],
+                ['prefix' => '[Emperor]', 'tier' => 'Tier II · Donator 4', 'weight' => 60, 'color' => '#FCA5A5', 'perks' => '7 Homes, 14 Lelang, 11 Custom Enchants, Bank 2.0x, Jual +12%, EXP +14%, bonus Rp 180.000.'],
+                ['prefix' => '[Sovereign]', 'tier' => 'Tier II · Donator 3', 'weight' => 50, 'color' => '#F5B841', 'perks' => '5 Homes, 10 Lelang, 8 Custom Enchants, Bank 1.5x, Jual +8%, akses /nick, bonus Rp 120.000.'],
+                ['prefix' => '[Archon]', 'tier' => 'Tier II · Donator 2', 'weight' => 40, 'color' => '#93C5FD', 'perks' => '4 Homes, 7 Lelang, 6 Custom Enchants, Bank 1.2x, Jual +5%, EXP +8%, bonus Rp 80.000.'],
+                ['prefix' => '[Ascendant]', 'tier' => 'Tier II · Donator 1', 'weight' => 30, 'color' => '#86EFAC', 'perks' => '3 Homes, 4 Lelang, 5 Custom Enchants, Jual +3%, EXP +5%, kit pemula, bonus Rp 50.000.'],
+            ],
+        ],
+        'conclave' => [
+            'labelKey' => 'home_caste_tab_conclave',
+            'label' => 'Staf (5)',
+            'items' => [
+                ['prefix' => '[Ancestor]', 'tier' => 'Tier V · Founder', 'weight' => 100, 'color' => '#FCA5A5', 'perks' => 'Pemilik dan perancang utama hukum dunia, siklus musim 120 hari, dan arah pengembangan.'],
+                ['prefix' => '[Architect]', 'tier' => 'Tier IV · Otoritas', 'weight' => 95, 'color' => '#D8B4FE', 'perks' => 'Arsitektur dunia, pembangunan ibukota kerajaan, dungeon, dan stabilitas teknis plugin.'],
+                ['prefix' => '[Overseer]', 'tier' => 'Tier IV · Otoritas', 'weight' => 95, 'color' => '#F5B841', 'perks' => 'Audit keseimbangan ekonomi, inspeksi celah anomali, dan integritas kompetisi.'],
+                ['prefix' => '[Warden]', 'tier' => 'Tier III · Head Staff', 'weight' => 90, 'color' => '#93C5FD', 'perks' => 'Penegakan peraturan server, penanganan tiket banding, dan koordinasi moderasi.'],
+                ['prefix' => '[Herald]', 'tier' => 'Tier III · Moderator', 'weight' => 80, 'color' => '#FDA4AF', 'perks' => 'Pembimbing warga baru, moderasi obrolan harian, dan dukungan komunitas Discord.'],
+            ],
+        ],
+        'foundation' => [
+            'labelKey' => 'home_caste_tab_foundation',
+            'label' => 'Warga (1)',
+            'items' => [
+                ['prefix' => '[Wanderer]', 'tier' => 'Tier I · Default', 'weight' => 10, 'color' => '#CBD5E1', 'perks' => 'Kasta awal seluruh pemain baru. Bebas pilih kerajaan, /k claim, /ah, /ce, dan naik level hingga Lv. 100.'],
+            ],
+        ],
+    ];
+
+    $wikiEnabled = plugins()->isEnabled('wiki');
+    $shopEnabled = plugins()->isEnabled('shop');
+    $mapEnabled = plugins()->isEnabled('apexsions-bridge')
+        && \Azuriom\Plugin\ApexsionsBridge\Services\ServerMapService::isMapEnabled();
+
+    $newsItems = [];
+    if (isset($posts) && $posts->isNotEmpty()) {
+        foreach ($posts->take(4) as $post) {
+            $newsItems[] = [
+                'title' => $post->title,
+                'summary' => $post->description ?: \Illuminate\Support\Str::limit(strip_tags($post->content), 140),
+                'url' => route('posts.show', $post),
+                'image' => $post->hasImage() ? $post->imageUrl() : theme_asset('img/home-panorama.webp'),
+                'tag' => $post->is_pinned ? 'Sorotan' : 'Berita',
+                'date' => $post->published_at ? $post->published_at->format('d M Y') : 'Musim I',
+            ];
+        }
+    }
+
+    if (count($newsItems) === 0) {
+        $newsItems = [
+            [
+                'title' => 'Panduan 15 Menit Pertama di Paper 26.3',
+                'summary' => 'Langkah cepat mengambil /kit starter, memilih kerajaan pertama, melindungi wilayah dengan /k claim, dan mulai berdagang di pasar dinamis.',
+                'url' => $wikiEnabled ? route('wiki.pages.show', ['panduan-pemula', 'panduan-15-menit-pertama']) : route('rules'),
+                'image' => theme_asset('img/home-panorama.webp'),
+                'tag' => 'Panduan Utama',
+                'date' => 'Musim I · 26.3',
+            ],
+            [
+                'title' => 'Sio Pass & Misi Musim 120 Hari',
+                'summary' => 'Selesaikan misi harian dan mingguan untuk membuka 100 tingkat hadiah di jalur gratis maupun premium.',
+                'url' => $shopEnabled ? route('shop.home') : route('home'),
+                'image' => theme_asset('img/home-solterra.webp'),
+                'tag' => 'Battle Pass',
+                'date' => 'Ekonomi & Progresi',
+            ],
+            [
+                'title' => '182 Custom Enchants & Smart PvP Normalizer',
+                'summary' => 'Tujuh tier sihir tempaan di /ce dengan sistem penyeimbang duel agar pertarungan tetap ditentukan oleh taktik.',
+                'url' => $wikiEnabled ? route('wiki.index') : route('rules'),
+                'image' => theme_asset('img/home-zenithar.webp'),
+                'tag' => 'Sistem Tempur',
+                'date' => 'Paper 26.3',
+            ],
+            [
+                'title' => 'Papan Peringkat Level & Perbendaharaan Rupiah',
+                'summary' => 'Pantau sepuluh warga dengan EXP dan saldo tertinggi lintas tiga kerajaan secara terbuka tanpa akun staf.',
+                'url' => url('/leaderboard'),
+                'image' => theme_asset('img/home-sylvamoor.webp'),
+                'tag' => 'Kompetisi',
+                'date' => 'Live WebBridge',
+            ],
+        ];
+    }
+
+    $featuredNews = $newsItems[0];
+    $secondaryNews = array_slice($newsItems, 1, 3);
 @endphp
 
-<!-- Section: Explore Apexsions World (Tactical Cartography & Sovereign Atlas) -->
-<section class="apx-section apx-map-section position-relative overflow-hidden py-5 py-lg-6" id="server-map">
-    <div class="container position-relative" style="z-index: 2;">
-        <div class="apx-map-monolith p-4 p-md-5">
-            <div class="row align-items-center g-4 g-lg-5">
-                <!-- Left Column: Cartographic Intel & Sovereign Navigation -->
-                <div class="col-lg-7">
-                    <!-- Clean Telemetry Badges (Anti-slop: zero raw debug slash box) -->
-                    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
-                        <span class="apx-section-kicker mb-0" data-i18n="map_kicker">PETA 3D LIVE</span>
-                        <span class="apx-badge-chiseled apx-badge-chiseled-success">
-                            <span class="apx-pulse-dot-sm apx-beacon-live me-1"></span>
-                            <span data-i18n="{{ $serverMapOnline ? 'map_status_online' : 'map_status_standby' }}">
-                                {{ $serverMapOnline ? 'ATLAS ONLINE' : 'ATLAS STANDBY' }}
-                            </span>
-                        </span>
-                        <span class="apx-badge-chiseled">
-                            <i class="bi bi-layers-half text-gold me-1"></i> BLUEMAP 3D
-                        </span>
-                        <span class="apx-badge-chiseled text-gold">
-                            <i class="bi bi-geo-alt text-gold me-1"></i> <span data-i18n="map_telemetry_center">PUSAT TIGA KERAJAAN</span>
-                        </span>
-                    </div>
+<!-- 1. Original Apexsions Asymmetric Hero + 3-Kingdom Trio Diorama & 60fps Canvas Embers (Zero Eyebrow Pill) -->
+<section class="apx-rpg-hero" aria-labelledby="home-title">
+    <div class="apx-hero-backdrop" aria-hidden="true">
+        <img src="{{ theme_asset('img/home-panorama.webp') }}" width="1376" height="768" alt="">
+    </div>
 
-                    <h2 class="apx-world-title mb-3" data-i18n="map_title">
-                        Jelajahi Dunia Apexsions dalam 3D
-                    </h2>
+    <canvas class="apx-ember-canvas" aria-hidden="true"></canvas>
 
-                    <p class="apx-world-lead text-sub mb-4" data-i18n="map_lead">
-                        Lihat seluruh dunia Apexsions secara real-time lewat BlueMap 3D. Pantau wilayah kerajaan, pemukiman warga, dan aktivitas pemain langsung dari browser.
-                    </p>
+    <div class="apx-wrap">
+        <div class="apx-hero-grid">
+            <div class="apx-hero-copy">
+                <h1 id="home-title">
+                    Apexsions
+                    <span class="apx-hero-sub-line" lang="en">The Peak Civilizations</span>
+                </h1>
 
-                    <!-- Cartographic Capabilities (Architectural Pillars, anti-slop) -->
-                    <div class="row g-3 mb-4 apx-carto-capabilities">
-                        <div class="col-md-4 col-sm-6">
-                            <div class="apx-carto-spec-card h-100">
-                                <div class="d-flex align-items-center gap-2 mb-1.5">
-                                    <i class="bi bi-compass text-gold"></i>
-                                    <span class="apx-spec-title fw-semibold text-main" data-i18n="map_feat_persp_title">Navigasi Bebas 360°</span>
-                                </div>
-                                <div class="apx-spec-desc text-dim" data-i18n="map_feat_persp_desc">Rotasi bebas, sudut isometrik, dan inspeksi detail kontur dunia.</div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 col-sm-6">
-                            <div class="apx-carto-spec-card h-100">
-                                <div class="d-flex align-items-center gap-2 mb-1.5">
-                                    <i class="bi bi-geo-alt text-gold"></i>
-                                    <span class="apx-spec-title fw-semibold text-main" data-i18n="map_feat_track_title">Posisi Pemain Live</span>
-                                </div>
-                                <div class="apx-spec-desc text-dim" data-i18n="map_feat_track_desc">Pantau koordinat dan posisi pemain yang sedang online secara real-time.</div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 col-sm-12">
-                            <div class="apx-carto-spec-card h-100">
-                                <div class="d-flex align-items-center gap-2 mb-1.5">
-                                    <i class="bi bi-shield text-gold"></i>
-                                    <span class="apx-spec-title fw-semibold text-main" data-i18n="map_feat_bounds_title">Wilayah 3 Kerajaan</span>
-                                </div>
-                                <div class="apx-spec-desc text-dim" data-i18n="map_feat_bounds_desc">Visualisasi batas wilayah Zenithar, Solterra, dan Sylvamoor.</div>
-                            </div>
-                        </div>
-                    </div>
+                <p class="apx-hero-desc" data-i18n="home_intro">
+                    Survival Minecraft Java &amp; Bedrock 26.3 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah &amp; Diamond, serta musim 120 hari.
+                </p>
 
-                    <!-- Actions Bar -->
-                    <div class="d-flex flex-wrap align-items-center gap-3">
-                        <a href="{{ $serverMapUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-apx-gold px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2">
-                            <i class="bi bi-compass"></i>
-                            <span data-i18n="map_btn_open">Buka Peta 3D BlueMap</span>
-                            <i class="bi bi-box-arrow-up-right small ms-1"></i>
-                        </a>
-                        <span class="text-dim small font-monospace d-inline-flex align-items-center gap-2">
-                            <i class="bi bi-globe2 text-gold opacity-75"></i>
-                            <span data-i18n="map_tab_note">Buka BlueMap Full Screen di Tab Baru</span>
-                        </span>
-                    </div>
+                <div class="apx-hero-btns">
+                    <button type="button" class="apx-btn apx-btn-primary apx-btn-tactile" id="apxCopyAddress"
+                            data-apx-copy="apexsions.com" data-apx-copy-feedback="home-copy-feedback">
+                        <img src="{{ theme_asset('img/pixel/sword.svg') }}" alt="" width="18" height="18" class="apx-px-icon">
+                        <span data-i18n="home_copy_ip" data-apx-copy-label="true">Salin IP</span>
+                        <code class="ms-1">apexsions.com</code>
+                    </button>
+
+                    <a class="apx-btn apx-btn-outline apx-btn-tactile-outline" href="#getting-started">
+                        <span data-i18n="home_join_title">Cara Bergabung</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
                 </div>
 
-                <!-- Right Column: Tactical Cartography Viewport Frame -->
-                <div class="col-lg-5">
-                    <a href="{{ $serverMapUrl }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none d-block apx-carto-link">
-                        <div class="apx-carto-viewport position-relative overflow-hidden">
-                            <!-- Background Cartography Media Layer -->
-                            <div class="apx-carto-media-layer">
-                                <img src="{{ theme_asset('img/realm-showcase.jpg') }}" alt="Apexsions Realm Cartography Viewport" class="apx-carto-media-img" loading="lazy" decoding="async" width="800" height="450">
-                                <div class="apx-carto-vignette"></div>
-                                <div class="apx-carto-scanlines"></div>
-                            </div>
-
-                            <!-- Imperial Chiseled Corner Reticles -->
-                            <span class="apx-carto-bracket apx-bracket-tl"></span>
-                            <span class="apx-carto-bracket apx-bracket-tr"></span>
-                            <span class="apx-carto-bracket apx-bracket-bl"></span>
-                            <span class="apx-carto-bracket apx-bracket-br"></span>
-
-                            <!-- HUD Header: Top Telemetry -->
-                            <div class="apx-carto-hud-top d-flex justify-content-between align-items-center">
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="apx-hud-indicator {{ $serverMapOnline ? 'is-live' : 'is-idle' }}"></span>
-                                    <span class="apx-hud-title font-monospace" data-i18n="map_viewport_tag">BLUEMAP 3D // LIVE</span>
-                                </div>
-                                <span class="apx-hud-coords font-monospace" data-i18n="map_hud_scope">STATUS MAP: AKTIF</span>
-                            </div>
-
-                            <!-- HUD Center: Tactical Reticle & Territory Scope -->
-                            <div class="apx-carto-hud-center text-center">
-                                <div class="apx-carto-reticle mx-auto mb-2">
-                                    <i class="bi bi-crosshair2"></i>
-                                </div>
-                                <h4 class="font-cinzel apx-carto-realm-title mb-1.5" data-i18n="map_viewport_title">
-                                    Peta 3D Tiga Kerajaan
-                                </h4>
-                                <div class="apx-carto-kingdoms d-flex justify-content-center align-items-center gap-2 font-monospace">
-                                    <span class="apx-kingdom-tag tag-zenithar">ZENITHAR</span>
-                                    <span class="apx-tag-separator">•</span>
-                                    <span class="apx-kingdom-tag tag-solterra">SOLTERRA</span>
-                                    <span class="apx-tag-separator">•</span>
-                                    <span class="apx-kingdom-tag tag-sylvamoor">SYLVAMOOR</span>
-                                </div>
-                            </div>
-
-                            <!-- HUD Footer: Interactive Action Strip -->
-                            <div class="apx-carto-hud-bottom d-flex justify-content-between align-items-center">
-                                <span class="apx-hud-lens font-monospace">FOV 3D &bull; 60 FPS</span>
-                                <span class="apx-hud-action-cta d-inline-flex align-items-center gap-1.5 font-monospace">
-                                    <span data-i18n="map_viewport_prompt">BUKA PETA LAYAR PENUH</span>
-                                    <i class="bi bi-arrow-up-right small"></i>
-                                </span>
-                            </div>
-                        </div>
+                <!-- Clean Unadorned Inline Live Server Telemetry (Zero Pill Clutter) -->
+                <div class="apx-hero-telemetry" aria-label="Status Server Minecraft Apexsions">
+                    <span class="apx-status-dot" id="apxLiveDot" aria-hidden="true"></span>
+                    <span id="apxLiveBadge" data-i18n="home_status_pending">Mengecek status</span>
+                    <span id="apxPlayerNumbers" hidden>&middot; <strong id="apxOnlinePlayers"></strong> <span data-i18n="home_status_players">pemain</span></span>
+                    <span class="apx-ping-bars" role="img" aria-label="Sinyal server">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>Java &amp; Bedrock <span id="apxVersion">26.3</span></span>
+                    <span aria-hidden="true">&middot;</span>
+                    <a class="apx-link-inline" style="min-block-size: 32px;" href="https://discord.gg/4HzntXKYXg" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-discord" aria-hidden="true"></i>
+                        <span>Discord</span>
                     </a>
+                </div>
+
+                <output class="apx-copy-feedback" id="home-copy-feedback" role="status"></output>
+            </div>
+
+            <!-- 3-Kingdom RPG Hero Trio Diorama Stage with Spring Mouse Parallax -->
+            <div class="apx-trio-stage" aria-label="Tiga karakter perwakilan kerajaan Apexsions">
+                <div class="apx-trio-aura" aria-hidden="true"></div>
+                <div class="apx-trio-ground" aria-hidden="true"></div>
+
+                <img src="{{ theme_asset('img/pixel/crown.svg') }}" alt="" width="36" height="36" class="apx-orbit-sprite apx-orbit-sprite--1" data-parallax-depth="2.2" aria-hidden="true">
+                <img src="{{ theme_asset('img/pixel/sword.svg') }}" alt="" width="36" height="36" class="apx-orbit-sprite apx-orbit-sprite--2" data-parallax-depth="2.5" aria-hidden="true">
+                <img src="{{ theme_asset('img/pixel/chest.svg') }}" alt="" width="36" height="36" class="apx-orbit-sprite apx-orbit-sprite--3" data-parallax-depth="1.9" aria-hidden="true">
+                <img src="{{ theme_asset('img/pixel/crystal.svg') }}" alt="" width="36" height="36" class="apx-orbit-sprite apx-orbit-sprite--4" data-parallax-depth="2.1" aria-hidden="true">
+
+                <div class="apx-trio-layer apx-trio-layer--left" data-parallax-depth="0.9">
+                    <img src="{{ theme_asset('img/hero-mage-3d.webp') }}" width="464" height="825" fetchpriority="high"
+                         class="apx-trio-char" alt="Penjelajah sihir Sylvamoor">
+                </div>
+
+                <div class="apx-trio-layer apx-trio-layer--right" data-parallax-depth="1.05">
+                    <img src="{{ theme_asset('img/hero-samurai-3d.webp') }}" width="454" height="828" fetchpriority="high"
+                         class="apx-trio-char" alt="Prajurit zirah Solterra">
+                </div>
+
+                <div class="apx-trio-layer apx-trio-layer--center" data-parallax-depth="1.5">
+                    <div class="apx-trio-center-box">
+                        <img src="{{ theme_asset('img/hero-knight-3d.webp') }}" width="454" height="825" fetchpriority="high"
+                             class="apx-trio-char apx-trio-fallback" alt="Ksatria kerajaan Zenithar">
+                        <canvas class="apx-webgl-paladin"
+                                data-skin-url="{{ theme_asset('img/skins/paladin.png') }}"
+                                width="320" height="440"
+                                aria-label="Karakter 3D Ksatria Paladin interaktif yang bisa diputar"></canvas>
+                        <span class="apx-trio-hint" aria-hidden="true">Geser untuk putar</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
-@endif
 
-<!-- Official Rank Hierarchy Showcase (Pure Visual Artwork & Clean Showcase) -->
-<section class="apx-section apx-ranks-section py-5" id="ranks">
-    <div class="container">
-        <!-- Section Header -->
-        <div class="text-center mb-5">
-            <div class="apx-section-kicker mb-2" data-i18n="caste_kicker">SISTEM RANK &amp; KASTA</div>
-            <h2 class="apx-world-title mb-2" data-i18n="caste_title">
-                Hierarki 11 Kasta Apexsions
+<!-- 2-Layer Parallax Mountain Peaks Horizon ("The Peak Civilizations" Signature Divider) -->
+<div class="apx-peaks-divider apx-peaks--to-realm" aria-hidden="true">
+    <svg class="apx-peak-back" data-scroll-peak="-26" viewBox="0 0 1440 96" preserveAspectRatio="none" focusable="false">
+        <path fill="currentColor" d="M0,96 L0,62 L130,30 L245,56 L410,14 L560,52 L735,20 L910,58 L1085,10 L1255,48 L1380,26 L1440,46 L1440,96 Z"></path>
+    </svg>
+    <svg class="apx-peak-front" viewBox="0 0 1440 96" preserveAspectRatio="none" focusable="false">
+        <path fill="currentColor" d="M0,96 L0,76 L115,48 L225,70 L370,22 L505,66 L665,34 L820,74 L985,18 L1150,62 L1310,36 L1440,68 L1440,96 Z"></path>
+        <path class="apx-peak-rim" d="M0,76 L115,48 L225,70 L370,22 L505,66 L665,34 L820,74 L985,18 L1150,62 L1310,36 L1440,68"></path>
+    </svg>
+</div>
+
+<!-- 2. Kingdom-Adaptive Showcase Band (Dynamic Aura Morph + Faction Particles + Clip-Path Curtain) -->
+<section class="apx-realm-band" id="civilizations" data-active-kingdom="zenithar" aria-labelledby="world-title">
+    <canvas class="apx-realm-particles" aria-hidden="true"></canvas>
+    <div class="apx-wrap">
+        <div class="apx-realm-head" data-apx-reveal>
+            <h2 id="world-title">
+                <span data-i18n="home_world_lead_a">Satu Dunia.</span>
+                <span class="apx-realm-head-accent" data-i18n="home_world_lead_b">Tiga Kedaulatan.</span>
             </h2>
-            <p class="text-muted mx-auto" style="max-width: 680px; font-size: 1rem; line-height: 1.7;" data-i18n="caste_lead">
-                Dari pemain baru (Wanderer) hingga jajaran founder, setiap rank memiliki weight, batas klaim wilayah, dan hak istimewa tersendiri di server.
+            <p data-i18n="home_world_desc">
+                Setiap kerajaan punya ibukota, tarif pajak toko, buff pasif, dan kelemahan seimbang yang saling bergantung secara ekonomi.
             </p>
         </div>
 
-        <!-- Compact Tabbed Caste Matrix Navigation -->
-        <div class="apx-caste-matrix-nav mb-4" role="tablist" aria-label="Navigasi Hierarki Kasta">
-            <button type="button" class="apx-caste-matrix-tab active" data-caste-target="authority" role="tab" aria-selected="true">
-                <i class="bi bi-crown text-gold me-2"></i><span data-i18n="caste_tab_authority">Founder &amp; Otoritas (3)</span>
-            </button>
-            <button type="button" class="apx-caste-matrix-tab" data-caste-target="nobles" role="tab" aria-selected="false">
-                <i class="bi bi-star-fill text-gold me-2"></i><span data-i18n="caste_tab_nobles">Rank Donatur (5)</span>
-            </button>
-            <button type="button" class="apx-caste-matrix-tab" data-caste-target="staff" role="tab" aria-selected="false">
-                <i class="bi bi-shield-shaded text-blue me-2"></i><span data-i18n="caste_tab_staff">Staf &amp; Moderator (2)</span>
-            </button>
-            <button type="button" class="apx-caste-matrix-tab" data-caste-target="foundation" role="tab" aria-selected="false">
-                <i class="bi bi-compass text-dim me-2"></i><span data-i18n="caste_tab_foundation">Warga Baru (1)</span>
-            </button>
+        <div class="apx-mode-tabs" role="tablist" aria-label="Pilih Kerajaan Apexsions" data-apx-tablist="kingdoms">
+            @foreach($kingdoms as $idx => $k)
+                <button type="button" class="apx-mode-tab" role="tab"
+                        id="tab-{{ $k['id'] }}"
+                        data-kingdom="{{ $k['id'] }}"
+                        aria-controls="panel-{{ $k['id'] }}"
+                        aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
+                        tabindex="{{ $idx === 0 ? '0' : '-1' }}">
+                    <span class="apx-mode-tab-left">
+                        <img src="{{ theme_asset('img/pixel/' . $k['sprite']) }}" alt="" width="24" height="24" class="apx-px-icon apx-px-icon--md">
+                        <span>{{ $k['name'] }}</span>
+                    </span>
+                    <span class="apx-tag {{ $k['tagClass'] }}">{{ $k['region'] }}</span>
+                </button>
+            @endforeach
         </div>
 
-        <!-- Compact Tabbed Caste Matrix Panels -->
-        <div class="apx-caste-matrix-stage">
+        <div class="apx-realm-card" data-apx-reveal style="--reveal-delay: 50ms;">
+            @foreach($kingdoms as $idx => $k)
+                <div class="apx-kingdom-stage" role="tabpanel" id="panel-{{ $k['id'] }}"
+                     aria-labelledby="tab-{{ $k['id'] }}" @if($idx !== 0) hidden @endif>
+                    <figure class="apx-kingdom-visual">
+                        <img src="{{ theme_asset('img/' . $k['image']) }}" width="576" height="416"
+                             loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" decoding="async"
+                             alt="Ibukota kerajaan {{ $k['name'] }} ({{ $k['capital'] }})">
+                        <figcaption class="apx-kingdom-caption-chip">
+                            <span>{{ $k['capital'] }}</span>
+                            <code>{{ $k['coords'] }}</code>
+                        </figcaption>
+                    </figure>
 
-            <!-- Panel 1: Tahta & Otoritas (Ancestor, Architect, Overseer) -->
-            <div class="apx-caste-matrix-panel active" data-caste-panel="authority" role="tabpanel">
-                <div class="row g-4 align-items-stretch">
-                    <!-- 1. The Ancestor (Tier V - Weight 100) -->
-                    <div class="col-lg-4 col-md-6">
-                        <div class="apx-caste-mini-card apx-card-apex h-100 d-flex flex-column justify-content-between">
-                            <div>
-                                <img src="{{ theme_asset('img/ranks/rank-ancestor.png') }}" alt="Banner Resmi Kasta The Ancestor" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="85">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="apx-caste-tier-badge text-gold" data-i18n="caste_ancestor_badge">TAHTA TERTINGGI</span>
-                                    <span class="apx-weight-pill gold">WEIGHT 100</span>
-                                </div>
-                                <h3 class="apx-caste-name mb-1">The Ancestor</h3>
-                                <div class="apx-caste-prefix text-gold mb-2"><i class="bi bi-crown"></i> ✦ ANCESTOR ✦</div>
-                                <p class="apx-caste-desc small mb-3" data-i18n="caste_ancestor_desc">
-                                    Sang leluhur agung dan pendiri peradaban. Pemegang mandat tertinggi atas hukum, arsitektur, dan kedaulatan seluruh realm Apexsions.
-                                </p>
-                                <ul class="apx-caste-perks small mb-3">
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_ancestor_p1">Mandat Tertinggi Dekrit Kerajaan</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_ancestor_p2">Kedaulatan Mutlak Seluruh Realm</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_ancestor_p3">Mahkota Segel Leluhur Abadi</span></li>
-                                </ul>
-                            </div>
-                            <div>
-                                @if(plugins()->isEnabled('wiki'))
-                                    <a href="{{ route('wiki.show', 'hierarki-kasta') }}" class="btn btn-apx-outline btn-sm w-100">
-                                        <span data-i18n="caste_btn_mandate">Pelajari Mandat</span> <i class="bi bi-chevron-right ms-1"></i>
-                                    </a>
-                                @endif
-                            </div>
+                    <div class="apx-kingdom-copy">
+                        <div class="mb-2">
+                            <span class="apx-tag {{ $k['tagClass'] }}" data-i18n="{{ $k['regionKey'] }}">{{ $k['region'] }}</span>
                         </div>
-                    </div>
+                        <h3>{{ $k['name'] }}</h3>
+                        <p>{{ $k['summary'] }}</p>
 
-                    <!-- 2. Architect (Tier IV - Weight 95) -->
-                    <div class="col-lg-4 col-md-6">
-                        <div class="apx-caste-mini-card h-100 d-flex flex-column justify-content-between">
-                            <div>
-                                <img src="{{ theme_asset('img/ranks/rank-architect.png') }}" alt="Banner Resmi Kasta Architect" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="84">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="apx-caste-tier-badge text-purple" data-i18n="caste_authority_badge">DEWAN OTORITAS</span>
-                                    <span class="apx-weight-pill">WEIGHT 95</span>
-                                </div>
-                                <h3 class="apx-caste-name mb-1">Architect</h3>
-                                <div class="apx-caste-prefix text-purple mb-2"><i class="bi bi-compass-fill"></i> ARCHITECT</div>
-                                <p class="apx-caste-desc small mb-3" data-i18n="caste_architect_desc">
-                                    Perancang tata ruang dan pembangun peradaban. Mengatur cetak biru arsitektur realm, struktur kota, dan batas kedaulatan wilayah.
-                                </p>
-                                <ul class="apx-caste-perks small mb-3">
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_architect_p1">Otoritas Cetak Biru Pembangunan</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_architect_p2">Pengawasan Tata Ruang Realm</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_architect_p3">Akses Konsol &amp; Inspeksi Properti</span></li>
-                                </ul>
-                            </div>
-                            <div>
-                                @if(plugins()->isEnabled('wiki'))
-                                    <a href="{{ route('wiki.show', 'hierarki-kasta') }}" class="btn btn-apx-outline btn-sm w-100">
-                                        <span data-i18n="caste_btn_role">Pelajari Peran</span> <i class="bi bi-chevron-right ms-1"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
+                        <ul class="apx-inline-checks">
+                            @foreach($k['buffs'] as $b)
+                                <li><i class="bi bi-check2" aria-hidden="true"></i>{{ $b }}</li>
+                            @endforeach
+                        </ul>
 
-                    <!-- 3. Overseer (Tier IV - Weight 95) -->
-                    <div class="col-lg-4 col-md-6">
-                        <div class="apx-caste-mini-card h-100 d-flex flex-column justify-content-between">
-                            <div>
-                                <img src="{{ theme_asset('img/ranks/rank-overseer.png') }}" alt="Banner Resmi Kasta Overseer" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="81">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="apx-caste-tier-badge text-gold" data-i18n="caste_authority_badge">DEWAN OTORITAS</span>
-                                    <span class="apx-weight-pill">WEIGHT 95</span>
-                                </div>
-                                <h3 class="apx-caste-name mb-1">Overseer</h3>
-                                <div class="apx-caste-prefix text-gold mb-2"><i class="bi bi-eye-fill"></i> OVERSEER</div>
-                                <p class="apx-caste-desc small mb-3" data-i18n="caste_overseer_desc">
-                                    Mata pengawas kedaulatan dan kestabilan dunia. Memantau integritas transaksi ekonomi, kepatuhan peradaban, dan audit peradilan.
-                                </p>
-                                <ul class="apx-caste-perks small mb-3">
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_overseer_p1">Audit Transaksi &amp; Keadilan Realm</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_overseer_p2">Pemantauan Pasar &amp; Kas Kerajaan</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_overseer_p3">Akses Meja Investigasi &amp; Log Realm</span></li>
-                                </ul>
-                            </div>
-                            <div>
-                                @if(plugins()->isEnabled('wiki'))
-                                    <a href="{{ route('wiki.show', 'hierarki-kasta') }}" class="btn btn-apx-outline btn-sm w-100">
-                                        <span data-i18n="caste_btn_role">Pelajari Peran</span> <i class="bi bi-chevron-right ms-1"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                        <p class="apx-tradeoff-note">{{ $k['tradeoff'] }}</p>
 
-            <!-- Panel 2: Ordo Bangsawan (Sions, Emperor, Sovereign, Archon, Ascendant) -->
-            <div class="apx-caste-matrix-panel" data-caste-panel="nobles" role="tabpanel">
-                <div class="apx-tier-ascension-grid">
-                    <!-- 4. Sions (Weight 70) -->
-                    <div class="apx-caste-mini-card d-flex flex-column justify-content-between">
-                        <div>
-                            <img src="{{ theme_asset('img/ranks/rank-sions.png') }}" alt="Banner Resmi Kasta Sions" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="132">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="apx-caste-tier-badge text-gold" data-i18n="caste_sions_badge">APEX NOBLE</span>
-                                <span class="apx-weight-pill gold">WEIGHT 70</span>
-                            </div>
-                            <h3 class="apx-caste-name mb-1">Sions</h3>
-                            <div class="apx-caste-prefix text-gold mb-2"><i class="bi bi-star-fill"></i> ✦ SIONS ✦</div>
-                            <p class="apx-caste-desc small mb-2" data-i18n="caste_sions_desc">Bangsawan puncak peradaban. Pilar kemakmuran tertinggi realm dengan keistimewaan absolut.</p>
-                            <ul class="apx-caste-perks small mb-3">
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_sions_p1">+15 Batas Klaim Wilayah</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_sions_p2">Kit Sions Eksklusif</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_sions_p3">Siaran Kedatangan Megah</span></li>
-                            </ul>
-                        </div>
-                        <div>
-                            @if(plugins()->isEnabled('shop'))
-                                <a href="{{ route('shop.categories.show', 'rank-donatur') }}" class="btn btn-apx-gold btn-sm w-100">
-                                    <span data-i18n="caste_btn_webstore_small">Webstore</span> <i class="bi bi-chevron-right ms-1"></i>
+                        <div class="d-flex flex-wrap gap-3">
+                            @if($mapEnabled)
+                                <a class="apx-link-inline" id="server-map" href="{{ \Azuriom\Plugin\ApexsionsBridge\Services\ServerMapService::getMapUrl() }}"
+                                   target="_blank" rel="noopener noreferrer">
+                                    <span data-i18n="home_map">Buka peta dunia 3D</span>
+                                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                                 </a>
                             @endif
-                        </div>
-                    </div>
-
-                    <!-- 5. Emperor (Weight 60) -->
-                    <div class="apx-caste-mini-card d-flex flex-column justify-content-between">
-                        <div>
-                            <img src="{{ theme_asset('img/ranks/rank-emperor.png') }}" alt="Banner Resmi Kasta Emperor" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="86">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="apx-caste-tier-badge" data-i18n="caste_emperor_badge">DONATUR TIER 4</span>
-                                <span class="apx-weight-pill">WEIGHT 60</span>
-                            </div>
-                            <h3 class="apx-caste-name mb-1">Emperor</h3>
-                            <div class="apx-caste-prefix mb-2"><i class="bi bi-gem"></i> EMPEROR</div>
-                            <p class="apx-caste-desc small mb-2" data-i18n="caste_emperor_desc">Bangsawan penakluk berwibawa tinggi. Penguasa langit dengan hak terbang di wilayah klaim.</p>
-                            <ul class="apx-caste-perks small mb-3">
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_emperor_p1">Hak Terbang /fly di Wilayah</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_emperor_p2">+10 Batas Klaim Wilayah</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_emperor_p3">Kit Bulanan Gear Lengkap</span></li>
-                            </ul>
-                        </div>
-                        <div>
-                            @if(plugins()->isEnabled('shop'))
-                                <a href="{{ route('shop.categories.show', 'rank-donatur') }}" class="btn btn-apx-outline btn-sm w-100">
-                                    <span data-i18n="caste_btn_webstore_small">Webstore</span> <i class="bi bi-chevron-right ms-1"></i>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- 6. Sovereign (Weight 50) -->
-                    <div class="apx-caste-mini-card d-flex flex-column justify-content-between">
-                        <div>
-                            <img src="{{ theme_asset('img/ranks/rank-sovereign.png') }}" alt="Banner Resmi Kasta Sovereign" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="86">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="apx-caste-tier-badge" data-i18n="caste_sovereign_badge">DONATUR TIER 3</span>
-                                <span class="apx-weight-pill">WEIGHT 50</span>
-                            </div>
-                            <h3 class="apx-caste-name mb-1">Sovereign</h3>
-                            <div class="apx-caste-prefix mb-2"><i class="bi bi-feather"></i> SOVEREIGN</div>
-                            <p class="apx-caste-desc small mb-2" data-i18n="caste_sovereign_desc">Tuan tanah emas peradaban. Menguasai jalur niaga bebas tarif dagang lintas kerajaan.</p>
-                            <ul class="apx-caste-perks small mb-3">
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_sovereign_p1">Bebas Tarif Dagang Wilayah</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_sovereign_p2">+7 Batas Klaim Wilayah</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_sovereign_p3">Kit Sovereign 14 Harian</span></li>
-                            </ul>
-                        </div>
-                        <div>
-                            @if(plugins()->isEnabled('shop'))
-                                <a href="{{ route('shop.categories.show', 'rank-donatur') }}" class="btn btn-apx-outline btn-sm w-100">
-                                    <span data-i18n="caste_btn_webstore_small">Webstore</span> <i class="bi bi-chevron-right ms-1"></i>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- 7. Archon (Weight 40) -->
-                    <div class="apx-caste-mini-card d-flex flex-column justify-content-between">
-                        <div>
-                            <img src="{{ theme_asset('img/ranks/rank-archon.png') }}" alt="Banner Resmi Kasta Archon" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="87">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="apx-caste-tier-badge" data-i18n="caste_archon_badge">DONATUR TIER 2</span>
-                                <span class="apx-weight-pill">WEIGHT 40</span>
-                            </div>
-                            <h3 class="apx-caste-name mb-1">Archon</h3>
-                            <div class="apx-caste-prefix mb-2"><i class="bi bi-lightning-charge"></i> ARCHON</div>
-                            <p class="apx-caste-desc small mb-2" data-i18n="caste_archon_desc">Kaum perajin kristal dan cendekiawan realm. Menikmati utilitas workbench portabel di mana saja.</p>
-                            <ul class="apx-caste-perks small mb-3">
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_archon_p1">Akses /ec &amp; /anvil Portabel</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_archon_p2">+4 Batas Klaim Wilayah</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_archon_p3">Kit Mingguan &amp; Kosmetik</span></li>
-                            </ul>
-                        </div>
-                        <div>
-                            @if(plugins()->isEnabled('shop'))
-                                <a href="{{ route('shop.categories.show', 'rank-donatur') }}" class="btn btn-apx-outline btn-sm w-100">
-                                    <span data-i18n="caste_btn_webstore_small">Webstore</span> <i class="bi bi-chevron-right ms-1"></i>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- 8. Ascendant (Weight 30) -->
-                    <div class="apx-caste-mini-card d-flex flex-column justify-content-between">
-                        <div>
-                            <img src="{{ theme_asset('img/ranks/rank-ascendant.png') }}" alt="Banner Resmi Kasta Ascendant" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="85">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="apx-caste-tier-badge" data-i18n="caste_ascendant_badge">DONATUR TIER 1</span>
-                                <span class="apx-weight-pill">WEIGHT 30</span>
-                            </div>
-                            <h3 class="apx-caste-name mb-1">Ascendant</h3>
-                            <div class="apx-caste-prefix mb-2"><i class="bi bi-flower1"></i> ASCENDANT</div>
-                            <p class="apx-caste-desc small mb-2" data-i18n="caste_ascendant_desc">Warga terhormat yang membuktikan dedikasinya. Prioritas antrean masuk dan perbekalan harian.</p>
-                            <ul class="apx-caste-perks small mb-3">
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_ascendant_p1">Bypass Antrean Masuk Server</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_ascendant_p2">+2 Batas Klaim Wilayah</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_ascendant_p3">Kit Ascendant Harian</span></li>
-                            </ul>
-                        </div>
-                        <div>
-                            @if(plugins()->isEnabled('shop'))
-                                <a href="{{ route('shop.categories.show', 'rank-donatur') }}" class="btn btn-apx-outline btn-sm w-100">
-                                    <span data-i18n="caste_btn_webstore_small">Webstore</span> <i class="bi bi-chevron-right ms-1"></i>
+                            @if($wikiEnabled)
+                                <a class="apx-link-inline" href="{{ route('wiki.show', 'tiga-kerajaan') }}">
+                                    <span data-i18n="home_world_wiki">Baca panduan kerajaan</span>
+                                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                                 </a>
                             @endif
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Panel 3: Administrasi & Staf (Warden, Herald) -->
-            <div class="apx-caste-matrix-panel" data-caste-panel="staff" role="tabpanel">
-                <div class="row g-4 align-items-stretch">
-                    <!-- 9. Warden (Weight 90) -->
-                    <div class="col-md-6">
-                        <div class="apx-caste-mini-card h-100 d-flex flex-column justify-content-between">
-                            <div>
-                                <img src="{{ theme_asset('img/ranks/rank-warden.png') }}" alt="Banner Resmi Kasta Warden" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="85">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="apx-caste-tier-badge text-blue" data-i18n="caste_staff_badge">ADMINISTRASI &amp; STAF</span>
-                                    <span class="apx-weight-pill">WEIGHT 90</span>
-                                </div>
-                                <h3 class="apx-caste-name mb-1">Warden</h3>
-                                <div class="apx-caste-prefix text-blue mb-2"><i class="bi bi-shield-shaded"></i> WARDEN</div>
-                                <p class="apx-caste-desc small mb-3" data-i18n="caste_warden_desc">
-                                    Penjaga gerbang utama dan kepala staf administrasi peradaban di bawah naungan Dewan Otoritas. Mengawasi kestabilan wilayah, tribunal keadilan, dan ketertiban hukum dunia.
-                                </p>
-                                <ul class="apx-caste-perks small mb-3">
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_warden_p1">Otoritas Tribunal &amp; Keamanan Realm</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_warden_p2">Pengawasan Integritas Transaksi &amp; War</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_warden_p3">Hak Inspeksi Wilayah Berdaulat</span></li>
-                                </ul>
-                            </div>
-                            <div>
-                                @if(plugins()->isEnabled('wiki'))
-                                    <a href="{{ route('wiki.show', 'hierarki-kasta') }}" class="btn btn-apx-outline btn-sm w-100">
-                                        <span data-i18n="caste_btn_role">Pelajari Peran</span> <i class="bi bi-chevron-right ms-1"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 10. Herald (Weight 80) -->
-                    <div class="col-md-6">
-                        <div class="apx-caste-mini-card h-100 d-flex flex-column justify-content-between">
-                            <div>
-                                <img src="{{ theme_asset('img/ranks/rank-herald.png') }}" alt="Banner Resmi Kasta Herald" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="84">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="apx-caste-tier-badge text-pink" data-i18n="caste_staff_badge">ADMINISTRASI &amp; STAF</span>
-                                    <span class="apx-weight-pill">WEIGHT 80</span>
-                                </div>
-                                <h3 class="apx-caste-name mb-1">Herald</h3>
-                                <div class="apx-caste-prefix text-pink mb-2"><i class="bi bi-chat-quote"></i> HERALD</div>
-                                <p class="apx-caste-desc small mb-3" data-i18n="caste_herald_desc">
-                                    Utusan resmi, pembawa maklumat peradaban, dan moderator realm. Menjembatani suara warga dengan dewan penguasa dan menjaga etika publik.
-                                </p>
-                                <ul class="apx-caste-perks small mb-3">
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_herald_p1">Moderasi &amp; Diplomasi Publik</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_herald_p2">Penegakan Etika Peradaban</span></li>
-                                    <li><i class="bi bi-check2"></i> <span data-i18n="caste_herald_p3">Akses Meja Laporan Warga</span></li>
-                                </ul>
-                            </div>
-                            <div>
-                                @if(plugins()->isEnabled('wiki'))
-                                    <a href="{{ route('wiki.show', 'hierarki-kasta') }}" class="btn btn-apx-outline btn-sm w-100">
-                                        <span data-i18n="caste_btn_role">Pelajari Peran</span> <i class="bi bi-chevron-right ms-1"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Panel 4: Fondasi Warga (Wanderer) -->
-            <div class="apx-caste-matrix-panel" data-caste-panel="foundation" role="tabpanel">
-                <div class="apx-caste-mini-card apx-card-foundation">
-                    <img src="{{ theme_asset('img/ranks/rank-wanderer.png') }}" alt="Banner Resmi Kasta Wanderer" class="apx-caste-banner" loading="lazy" decoding="async" width="952" height="88">
-                    <div class="row align-items-center gy-3">
-                        <div class="col-lg-4 col-md-5">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="apx-caste-tier-badge" data-i18n="caste_wanderer_badge">WARGA PERINTIS</span>
-                                <span class="apx-weight-pill">WEIGHT 10</span>
-                            </div>
-                            <h3 class="apx-caste-name mb-1">Wanderer</h3>
-                            <div class="apx-caste-prefix mb-1"><i class="bi bi-compass"></i> WANDERER</div>
-                            <span class="text-dim small" data-i18n="caste_wanderer_sub">Pijakan Awal Seluruh Warga Baru</span>
-                        </div>
-                        <div class="col-lg-5 col-md-7">
-                            <p class="apx-caste-desc mb-2" data-i18n="caste_wanderer_desc">
-                                Fondasi dan jiwa peradaban Apexsions. Setiap legenda dimulai dari warga baru yang berani menancapkan pijakan pertama di alam liar.
-                            </p>
-                            <ul class="apx-caste-perks mb-0 small">
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_wanderer_p1">Akses Penuh ke Tiga Kerajaan</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_wanderer_p2">Partisipasi Pasar &amp; Lelang Escrow</span></li>
-                                <li><i class="bi bi-check2"></i> <span data-i18n="caste_wanderer_p3">Batas Wilayah Awal &amp; Progresi Bebas</span></li>
-                            </ul>
-                        </div>
-                        <div class="col-lg-3 text-lg-end">
-                            <a href="#getting-started" class="btn btn-apx-outline btn-sm">
-                                <span data-i18n="caste_btn_join">Cara Bergabung</span> <i class="bi bi-chevron-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+            @endforeach
         </div>
 
-        <!-- Section Action Footer -->
-        <div class="text-center mt-5">
-            <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap">
-                @if(plugins()->isEnabled('wiki'))
-                    <a href="{{ route('wiki.show', 'hierarki-kasta') }}" class="btn btn-apx-gold px-4 py-2">
-                        <i class="bi bi-journal-text me-2"></i> <span data-i18n="caste_btn_full_guide">Panduan Lengkap Kasta</span>
-                    </a>
-                @endif
-                @if(plugins()->isEnabled('shop'))
-                    <a href="{{ route('shop.categories.show', 'rank-donatur') }}" class="btn btn-apx-outline px-4 py-2">
-                        <i class="bi bi-crown me-2"></i> <span data-i18n="caste_btn_webstore">Jelajahi Kasta di Webstore</span>
-                    </a>
-                @endif
+        <!-- 3D Tilt & Specular Glare World Gallery (Swipeable Scroll-Snap on Mobile) -->
+        <div class="apx-stagger-gallery" aria-label="Galeri Bentang Alam Apexsions" data-apx-reveal style="--reveal-delay: 100ms;">
+            <figure class="apx-gallery-tile apx-tilt-card">
+                <img src="{{ theme_asset('img/home-panorama.webp') }}" width="1376" height="768" loading="lazy" decoding="async"
+                     alt="Pelabuhan kerajaan, jembatan batu, dan benteng utama dunia Apexsions">
+                <figcaption>Gerbang Pelabuhan Utama</figcaption>
+            </figure>
+            <figure class="apx-gallery-tile apx-tilt-card">
+                <img src="{{ theme_asset('img/home-zenithar.webp') }}" width="576" height="416" loading="lazy" decoding="async"
+                     alt="Menara Solarium Spire Citadel di kerajaan Zenithar">
+                <figcaption>Zenithar &middot; Solarium Spire</figcaption>
+            </figure>
+            <figure class="apx-gallery-tile apx-tilt-card">
+                <img src="{{ theme_asset('img/home-solterra.webp') }}" width="576" height="416" loading="lazy" decoding="async"
+                     alt="Benteng Ignis Bastion di cadas vulkanik Solterra">
+                <figcaption>Solterra &middot; Ignis Bastion</figcaption>
+            </figure>
+            <figure class="apx-gallery-tile apx-tilt-card">
+                <img src="{{ theme_asset('img/home-sylvamoor.webp') }}" width="576" height="416" loading="lazy" decoding="async"
+                     alt="Pemukiman rimba kanopi Eldergrove Sanctuary di Sylvamoor">
+                <figcaption>Sylvamoor &middot; Eldergrove</figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- 2-Layer Parallax Mountain Peaks Descent back to Editorial Canvas -->
+<div class="apx-peaks-divider apx-peaks--from-realm" aria-hidden="true">
+    <svg class="apx-peak-back" data-scroll-peak="24" viewBox="0 0 1440 96" preserveAspectRatio="none" focusable="false">
+        <path fill="currentColor" d="M0,96 L0,52 L170,22 L335,58 L520,16 L690,54 L880,24 L1060,60 L1240,18 L1440,56 L1440,96 Z"></path>
+    </svg>
+    <svg class="apx-peak-front" viewBox="0 0 1440 96" preserveAspectRatio="none" focusable="false">
+        <path fill="currentColor" d="M0,96 L0,68 L155,34 L310,72 L485,26 L655,66 L835,32 L1015,74 L1200,24 L1355,64 L1440,48 L1440,96 Z"></path>
+        <path class="apx-peak-rim" d="M0,68 L155,34 L310,72 L485,26 L655,66 L835,32 L1015,74 L1200,24 L1355,64 L1440,48"></path>
+    </svg>
+</div>
+
+<!-- 3. Borderless 3-Pillar Feature Strip -->
+<section aria-label="Sistem Inti Paper 26.3">
+    <div class="apx-wrap">
+        <div class="apx-pillars-strip" data-apx-reveal>
+            <div class="apx-pillar-item">
+                <img src="{{ theme_asset('img/pixel/crown.svg') }}" alt="" width="32" height="32" class="apx-px-icon apx-px-icon--lg">
+                <div>
+                    <h2 data-i18n="home_pillar1_title">Ekonomi Rupiah &amp; Diamond</h2>
+                    <p data-i18n="home_pillar1_desc">Pasar dinamis berbasis pasokan, lelang 24 jam (/ah), dan barter escrow bebas duplikasi.</p>
+                </div>
+            </div>
+
+            <div class="apx-pillar-item">
+                <img src="{{ theme_asset('img/pixel/sword.svg') }}" alt="" width="32" height="32" class="apx-px-icon apx-px-icon--lg">
+                <div>
+                    <h2 data-i18n="home_pillar2_title">182 Custom Enchants</h2>
+                    <p data-i18n="home_pillar2_desc">Tujuh tier sihir (/ce), bonus set armor, dan Smart PvP Normalizer berbasis skill.</p>
+                </div>
+            </div>
+
+            <div class="apx-pillar-item">
+                <img src="{{ theme_asset('img/pixel/chest.svg') }}" alt="" width="32" height="32" class="apx-px-icon apx-px-icon--lg">
+                <div>
+                    <h2 data-i18n="home_pillar3_title">Fishing &amp; Crates Pity</h2>
+                    <p data-i18n="home_pillar3_desc">Active Reel 6 kelangkaan, Fishing Vault 1.620 slot, dan peti hadiah dengan proteksi pity.</p>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-
-<!-- Connected Rite of Passage (Onboarding Stepper Section) -->
-<section class="apx-section apx-onboarding-section py-5" id="getting-started">
-    <div class="container py-3">
-        <div class="apx-section-header text-center mb-5">
-            <div class="apx-section-kicker mb-2" data-i18n="step_kicker">PANDUAN PEMULA</div>
-            <h2 class="apx-section-title" data-i18n="step_title">Cara Masuk ke Server Apexsions</h2>
-            <p class="text-muted mx-auto" style="max-width: 620px; font-size: 1rem; line-height: 1.7;" data-i18n="step_lead">
-                Tiga langkah mudah untuk mulai bermain di Java Edition maupun Bedrock Edition.
-            </p>
+<!-- 4. Fresh From The Server: 1+3 Asymmetric Magazine Editorial Grid -->
+<section class="apx-section" aria-labelledby="news-title">
+    <div class="apx-wrap">
+        <div class="apx-two-tone-head" data-apx-reveal>
+            <div>
+                <h2 id="news-title" data-i18n="home_news_title">Kabar dari server.</h2>
+                <p class="apx-two-tone-aside mt-2" data-i18n="home_news_sub">Pembaruan terbaru, acara musim, dan panduan inti peradaban.</p>
+            </div>
+            @if(Route::has('posts.index'))
+                <a class="apx-link-inline" href="{{ route('posts.index') }}">
+                    <span data-i18n="home_news_all">Semua pengumuman</span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            @elseif($wikiEnabled)
+                <a class="apx-link-inline" href="{{ route('wiki.index') }}">
+                    <span data-i18n="nav_wiki">Wiki</span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            @endif
         </div>
 
-        <!-- Connected 3-Step Monolith Stepper -->
-        <div class="apx-stepper-grid">
-            <!-- Step 1: Pasang Klien -->
-            <div class="apx-step-monolith">
-                <div class="apx-step-phase-label mb-3" data-i18n="step1_phase">LANGKAH 1</div>
-                <h3 class="apx-step-title" data-i18n="step1_title">Klien Minecraft 26.2</h3>
-                <p class="apx-step-desc" data-i18n-html="step1_desc">
-                    Gunakan Minecraft versi resmi atau launcher pilihanmu pada versi <strong>26.2</strong>. Mendukung penuh koneksi <strong>Java Edition &amp; Bedrock Edition</strong>.
-                </p>
-                <div class="apx-step-action mt-auto">
-                    <span class="text-dim small" data-i18n="step1_meta">Java &amp; Bedrock Crossplay</span>
+        <div class="apx-news-grid" data-apx-reveal style="--reveal-delay: 50ms;">
+            <article class="apx-news-featured">
+                <a class="apx-news-featured-media apx-tilt-card" href="{{ $featuredNews['url'] }}">
+                    <img src="{{ $featuredNews['image'] }}" width="1376" height="768" loading="lazy" decoding="async"
+                         alt="{{ $featuredNews['title'] }}">
+                </a>
+                <div class="apx-news-meta">
+                    <span class="apx-tag apx-tag--gold">{{ $featuredNews['tag'] }}</span>
+                    <span>{{ $featuredNews['date'] }}</span>
                 </div>
-            </div>
+                <h3><a href="{{ $featuredNews['url'] }}">{{ $featuredNews['title'] }}</a></h3>
+                <p>{{ $featuredNews['summary'] }}</p>
+            </article>
 
-            <!-- Step 2: Tembus Gerbang (Salin IP) -->
-            <div class="apx-step-monolith">
-                <div class="apx-step-phase-label mb-3" data-i18n="step2_phase">LANGKAH 2</div>
-                <h3 class="apx-step-title" data-i18n="step2_title">Alamat Server &amp; Port</h3>
-                <p class="apx-step-desc" data-i18n-html="step2_desc">
-                    Buka menu Multiplayer dan masukkan alamat server <code>apexsions.com:32348</code>. Untuk pemain Bedrock, masukkan IP <code>apexsions.com</code> dengan Port <code>32348</code>.
-                </p>
-                <div class="apx-step-action mt-auto d-flex flex-column gap-2">
-                    <button type="button" class="btn btn-apx-outline apx-btn-copy w-100" data-apx-copy="apexsions.com:32348" aria-label="Salin Alamat Server Java">
-                        <i class="bi bi-laptop me-1"></i> <span data-i18n="step2_copy_java">Salin Java &bull; apexsions.com:32348</span>
-                    </button>
-                    <button type="button" class="btn btn-apx-outline apx-btn-copy w-100" data-apx-copy="IP: apexsions.com | Port: 32348" aria-label="Salin IP dan Port Bedrock">
-                        <i class="bi bi-phone me-1"></i> <span data-i18n="step2_copy_bedrock">Salin Bedrock &bull; IP: apexsions.com | Port: 32348</span>
-                    </button>
+            <div class="apx-news-stack">
+                @foreach($secondaryNews as $item)
+                    <article class="apx-news-row">
+                        <div>
+                            <div class="apx-news-meta">
+                                <span class="apx-tag">{{ $item['tag'] }}</span>
+                                <span>{{ $item['date'] }}</span>
+                            </div>
+                            <h3><a href="{{ $item['url'] }}">{{ $item['title'] }}</a></h3>
+                            <p>{{ $item['summary'] }}</p>
+                        </div>
+                        <a href="{{ $item['url'] }}" aria-label="{{ $item['title'] }}">
+                            <img src="{{ $item['image'] }}" width="92" height="92" loading="lazy" decoding="async"
+                                 class="apx-news-thumb" alt="">
+                        </a>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Clean 11-Caste Ladder with Authentic Minecraft Chat Prefix Chips -->
+<section class="apx-section" id="ranks" aria-labelledby="ranks-title">
+    <div class="apx-wrap">
+        <div class="apx-two-tone-head" data-apx-reveal>
+            <h2 id="ranks-title">
+                <span data-i18n="home_rank_lead_a">Tatanan Kasta.</span>
+                <span class="apx-two-tone-muted" data-i18n="home_rank_lead_b">Dari Wanderer hingga Puncak.</span>
+            </h2>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="apx-segmented" role="tablist" aria-label="Kelompok Kasta" data-apx-tablist="castes">
+                    @foreach($casteGroups as $gKey => $group)
+                        <button type="button" class="apx-seg-btn" role="tab"
+                                id="tab-caste-{{ $gKey }}"
+                                aria-controls="panel-caste-{{ $gKey }}"
+                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                tabindex="{{ $loop->first ? '0' : '-1' }}"
+                                data-i18n="{{ $group['labelKey'] }}">
+                            {{ $group['label'] }}
+                        </button>
+                    @endforeach
                 </div>
-            </div>
 
-            <!-- Step 3: Ikrar Peradaban -->
-            <div class="apx-step-monolith">
-                <div class="apx-step-phase-label mb-3" data-i18n="step3_phase">LANGKAH 3</div>
-                <h3 class="apx-step-title" data-i18n="step3_title">Tautkan Akun (/link)</h3>
-                <p class="apx-step-desc" data-i18n-html="step3_desc">
-                    Setelah berada di lobi server, ketik perintah <code>/link</code> untuk menerima kode verifikasi guna menautkan akun dengan portal web.
+                @if($shopEnabled)
+                    <a class="apx-link-inline" href="{{ route('shop.categories.show', 'rank-donatur') }}">
+                        <span data-i18n="home_rank_shop">Lihat di Toko</span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @endif
+            </div>
+        </div>
+
+        @foreach($casteGroups as $gKey => $group)
+            <div class="apx-caste-ladder" role="tabpanel" id="panel-caste-{{ $gKey }}"
+                 aria-labelledby="tab-caste-{{ $gKey }}" @if(!$loop->first) hidden @endif data-apx-reveal>
+                @foreach($group['items'] as $rank)
+                    <div class="apx-caste-row">
+                        <div>
+                            <span class="apx-prefix-chip" style="color: {{ $rank['color'] }};">
+                                <span class="apx-caste-dot" style="background: {{ $rank['color'] }};" aria-hidden="true"></span>
+                                <span>{{ $rank['prefix'] }}</span>
+                            </span>
+                            <span class="apx-caste-tier">{{ $rank['tier'] }}</span>
+                        </div>
+                        <p class="apx-caste-perks">{{ $rank['perks'] }}</p>
+                        <span class="apx-caste-weight">Bobot {{ $rank['weight'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</section>
+
+<!-- 6. Original Apexsions Radiant Gold Closing Command Banner -->
+<section class="apx-cta-banner-section" id="getting-started" aria-labelledby="join-title">
+    <div class="apx-wrap">
+        <div class="apx-cta-banner" data-apx-reveal>
+            <div>
+                <h2 id="join-title" data-i18n="home_cta_title">Petualanganmu dimulai di sini.</h2>
+                <p data-i18n="home_cta_sub">
+                    Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.3.
                 </p>
-                <div class="apx-step-action mt-auto">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    @if($wikiEnabled)
+                        <a class="apx-banner-dark-link" href="{{ route('wiki.pages.show', ['panduan-pemula', 'panduan-15-menit-pertama']) }}">
+                            <span data-i18n="home_join_guide">Panduan 15 Menit</span>
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    @endif
                     @auth
                         @if(plugins()->isEnabled('apexsions-bridge'))
-                            <a href="{{ route('apexsions-bridge.link.index') }}" class="btn btn-apx-outline apx-btn-copy w-100">
-                                <i class="bi bi-controller me-1"></i> <span data-i18n="step3_btn_link">Buka Portal Tautkan</span>
+                            <a class="apx-banner-dark-link" href="{{ route('apexsions-bridge.link.index') }}">
+                                <span data-i18n="nav_link_mc">Tautkan Minecraft</span>
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                             </a>
-                        @else
-                            <span class="text-dim small" data-i18n="step3_registered">Akun Anda Terdaftar</span>
                         @endif
                     @else
-                        <a href="{{ route('register') }}" class="btn btn-apx-outline apx-btn-copy w-100">
-                            <i class="bi bi-person-plus me-1"></i> <span data-i18n="step3_btn_register">Daftar Akun Web</span>
+                        <a class="apx-banner-dark-link" href="{{ route('register') }}">
+                            <span data-i18n="nav_register">Daftar</span>
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                         </a>
                     @endauth
                 </div>
             </div>
-        </div>
 
-        <!-- Callout Banner: Panduan 15 Menit Pertama Warga Baru -->
-        <div class="apx-quick-guide-banner mt-4 p-4 text-center position-relative overflow-hidden">
-            <div class="row align-items-center">
-                <div class="col-lg-8 text-lg-start mb-3 mb-lg-0">
-                    <span class="badge mb-2 apx-guide-callout-badge" data-i18n="guide_callout_badge">
-                        <i class="bi bi-compass-fill me-1"></i> PANDUAN KILAT PEMAIN BARU
-                    </span>
-                    <h3 class="mb-1 apx-guide-callout-title" data-i18n="guide_callout_title">
-                        Baru Pertama Kali Masuk ke Server?
-                    </h3>
-                    <p class="apx-guide-callout-desc small mb-0" data-i18n="guide_callout_desc">
-                        Pelajari panduan 15 menit pertama: cara mengambil starter kit, memilih kerajaan, klaim lahan rumah, hingga mencari uang Rupiah pertama.
-                    </p>
+            <div>
+                <span class="apx-banner-label" data-i18n="home_cta_ip_label">Salin alamat server (Java &amp; Bedrock 26.3)</span>
+                <button type="button" class="apx-banner-copy-box"
+                        data-apx-copy="apexsions.com" data-apx-copy-feedback="join-copy-feedback">
+                    <span data-apx-copy-label="true">apexsions.com</span>
+                    <i class="bi bi-copy" aria-hidden="true"></i>
+                </button>
+
+                <div class="apx-banner-bedrock-row">
+                    <span>Bedrock: IP <strong>play.apexsions.com</strong> &middot; Port <code>25089</code></span>
+                    <button type="button" class="apx-banner-bedrock-btn"
+                            data-apx-copy="IP: play.apexsions.com | Port: 25089" data-apx-copy-feedback="join-copy-feedback">
+                        <i class="bi bi-copy" aria-hidden="true"></i>
+                        <span data-i18n="home_copy_bedrock" data-apx-copy-label="true">Salin Bedrock</span>
+                    </button>
                 </div>
-                <div class="col-lg-4 text-lg-end">
-                    @if(plugins()->isEnabled('wiki'))
-                        <a href="{{ route('wiki.pages.show', ['panduan-pemula', 'panduan-15-menit-pertama']) }}" class="btn btn-apx-gold">
-                            <i class="bi bi-book-half me-1"></i> <span data-i18n="guide_callout_btn">Buka Panduan 15 Menit</span>
-                        </a>
-                    @endif
+
+                <div class="apx-banner-steps">
+                    <span data-i18n="home_cta_step1">1. Salin IP</span>
+                    <span aria-hidden="true">&rarr;</span>
+                    <span data-i18n="home_cta_step2">2. Buka Minecraft 26.3</span>
+                    <span aria-hidden="true">&rarr;</span>
+                    <span data-i18n="home_cta_step3">3. Tambah Server</span>
                 </div>
+
+                <output class="apx-banner-feedback" id="join-copy-feedback" role="status"></output>
             </div>
         </div>
     </div>
 </section>
-
-<!-- Sticky Horizon Quick-Dock (Floating Page Navigation) -->
-<nav class="apx-horizon-dock" id="apxHorizonDock" aria-label="Navigasi Cepat Halaman">
-    <div class="apx-dock-container">
-        <a href="#civilizations" class="apx-dock-item" data-dock-target="civilizations" title="Kerajaan">
-            <i class="bi bi-shield-shaded apx-dock-icon"></i>
-            <span class="apx-dock-label" data-i18n="dock_civ">Kerajaan</span>
-        </a>
-        @if(\Azuriom\Plugin\ApexsionsBridge\Services\ServerMapService::isMapEnabled())
-        <a href="#server-map" class="apx-dock-item" data-dock-target="server-map" title="Peta 3D">
-            <i class="bi bi-map apx-dock-icon"></i>
-            <span class="apx-dock-label" data-i18n="dock_map">Peta 3D</span>
-        </a>
-        @endif
-        <a href="#ranks" class="apx-dock-item" data-dock-target="ranks" title="Kasta">
-            <i class="bi bi-crown apx-dock-icon"></i>
-            <span class="apx-dock-label" data-i18n="dock_ranks">Kasta</span>
-        </a>
-        <a href="#getting-started" class="apx-dock-item" data-dock-target="getting-started" title="Cara Masuk">
-            <i class="bi bi-play-circle-fill apx-dock-icon"></i>
-            <span class="apx-dock-label" data-i18n="dock_join">Cara Masuk</span>
-        </a>
-    </div>
-</nav>
 @endsection

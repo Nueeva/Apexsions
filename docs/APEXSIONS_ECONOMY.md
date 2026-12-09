@@ -2,7 +2,7 @@
 
 Panduan teknis dan operasional lengkap untuk modul **`ApexsionsEconomy`** (Sistem Multi-Currency Rupiah & Diamond, Transfer Cepat `/pay`, Pasar Lelang `/ah` dengan Escrow Claim, serta Barter/Trade Kerajaan).
 
-> **Game Server Domain:** `apexsions.com:32348` (Java & Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

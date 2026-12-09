@@ -2,7 +2,7 @@
 
 Panduan teknis modul `ApexsionsChat` untuk pengaturan channel, moderasi keamanan, dan sistem laporan.
 
-> **Game Server Domain:** `apexsions.com:32348` (Java & Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

@@ -4,10 +4,10 @@
 > **Repository:** `Nueeva/Apexsions`  
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom)  
 > **Tagline:** `The Peak Civilizations`  
-> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (153 Commits)  
+> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 9 Desember 2026)
 > **Format:** Berdasarkan standar [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
-Dokumen ini mendokumentasikan **seluruh 153 riwayat commit** repositori secara lengkap, mendalam, dan terstruktur ke dalam 7 milestone pengembangan dari awal mula inisiasi proyek (27 Agustus 2026) hingga kondisi stabil terkini (17 September 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
+Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (9 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
 
 ---
 
@@ -18,21 +18,46 @@ Bagi AI Agent atau developer yang melanjutkan pekerjaan di repositori ini, perha
 1. **Brand Identity Mandate:**
    - Nama server adalah strictly **`Apexsions`**.
    - Dilarang keras menambahkan akhiran seperti "Network", "Kingdom", "SMP" pada teks UI, chat, nama kelas, atau dokumentasi.
-2. **Kanon Tiga Kerajaan Berdaulat & Upper Dimension:**
-   - **☀️ Zenithar (Timur):** Ibukota *Solarium Spire Citadel*, Pajak Kas `18.0%`. Spesialisasi: Kecepatan (+8%), Keberuntungan (+15%), [Royal Discipline] (+6% Damage), [Royal Aegis] (20% Reduksi Damage Masuk), Diskon Lelang 30%, Bunga Bank +25%, Diskon Blok Toko 15%. Debuff: Racun/Wither +15%, Aristocratic Exhaustion (+12% Cepat Lapar), Mining -10%, Anvil repair +1 EXP.
-   - **🔥 Solterra (Selatan):** Ibukota *Ignis Bastion Fortress*, Pajak Kas `20.0%`. Spesialisasi: Penyerang Agresif, [Battle Momentum] (+15% Damage), (+10% Crit Damage), (+2% Defense), (+10% Mining Speed), Rasio Jual Ore Tinggi (30%). Debuff: -2 HP (9 Hati), Vulnerability (+8% Damage Masuk), Cepat Lapar (+7%), Lahan Cepat Kering.
+2. **Kanon Tiga Kerajaan Berdaulat & Upper Dimension** *(selaras `LORE.md` commit `91aacf6`)*:
+   - **☀️ Zenithar (Timur Laut):** Ibukota *Solarium Spire Citadel*, Pajak Kas `18.0%`. Spesialisasi: Kecepatan (+8%), Keberuntungan (+15%), [Royal Discipline] (+6% Damage), [Royal Aegis] (20% Reduksi Damage Masuk), Diskon Lelang 30%, Bunga Bank +25%, Diskon Blok Toko 15%. Debuff: Racun/Wither +15%, Aristocratic Exhaustion (+12% Cepat Lapar), Mining -10%, Anvil repair +1 EXP.
+   - **🔥 Solterra (Timur / Pesisir Timur):** Ibukota *Ignis Bastion Fortress*, Pajak Kas `20.0%`. Spesialisasi: Penyerang Agresif, [Battle Momentum] (+15% Damage), (+10% Crit Damage), (+2% Defense), (+10% Mining Speed), Rasio Jual Ore Tinggi (30%). Debuff: -2 HP (9 Hati), Vulnerability (+8% Damage Masuk), Cepat Lapar (+7%), Lahan Cepat Kering.
    - **🌿 Sylvamoor (Barat):** Ibukota *Eldergrove Sanctuary*, Pajak Kas `15.0%`. Spesialisasi: Ketahanan Fisik, [Nature's Blessing] (+2 HP / 11 Hati), (+12% Luck), (+7% Mob Drops), Pertahanan Rimba (+15%), [Forest Grace] Racun Stop di 3 Hati, Lahan Abadi Basah. Debuff: Mabuk Ketinggian di Y > 110 (Hunger/Weakness), Kerentanan Terbakar Api (+15%), Mining -10%, Serangan PvP -10% & PvE -5%.
    - **✦ Dimensi Atas Aetherion (`The Aetherial Conclave`):** Seluruh staf (Weight $\ge 80$), operator (OP), dan entitas kosmik tidak terikat pada sistem 3 kerajaan fana, bebas pajak wilayah, dan memiliki klaim tanah tak terbatas.
 3. **Standar Kompilasi & Build:**
    - Build spesifik per-plugin: `powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 <PluginName>` (e.g. `Core`, `Chat`, `Fishing`).
    - Hindari full build `-all` kecuali terdapat perubahan arsitektur global pada parent pom.
 4. **Deploy & Sinkronisasi Langsung:**
-   - **Game Server (SFTP):** `falcon04.jagoanhosting.id:2022` (SFTP via `ssh2`).
-   - **Web Server VPS (Azuriom):** `89.144.53.100:22` (SSH via `ssh2`).
+   - **Game Server (Raznar Pterodactyl & SFTP):** Panel `https://console-ptero.raznar.id` (Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`), SFTP `game-gnl-sgp13.raznar-server.uk:2022`, Java `apexsions.com` (SRV → `25089`) / Bedrock `play.apexsions.com:25089`, BlueMap HTTPS `https://maps.apexsions.com/` (node `:10039`), Discord `https://discord.gg/4HzntXKYXg`.
+   - **Web Platform (Azuriom):** `https://web.apexsions.com` & `https://apexsions.com` (melalui Cloudflare Tunnel `apexsions-web-sg`).
    - **WebBridge Deliveries:** Perintah in-game dari web atau script dijalankan via antrean tabel database `deliveries` (`action_id`, `command`, `status: PENDING`).
 5. **Kebijakan Git & Git Safety Mandate:**
    - Selalu lakukan validasi lokal sebelum commit.
    - **DILARANG push langsung ke branch main/master.** Mandate lama auto-push dicabut dan diganti. Seluruh pekerjaan wajib menggunakan branch baru (`audit/YYYY-MM-roundN`, `feat/...`, `fix/...`) dan diajukan lewat Pull Request (PR). Pengecualian satu-satunya adalah apabila user secara eksplisit memberikan instruksi tertulis "push ke main" di pesan pada saat itu.
+
+---
+
+## 🚀 Raznar Hosting Migration, Nameplate Engine, MobStack Fix & CI/CD Hardening [v1.4.0]
+> **Periode Pengembangan:** 2 Oktober – 9 Desember 2026 | **Status:** Implemented, Live-Verified (Raznar API/DNS/BlueMap) & Graph Synced
+
+### Added
+- **Two-Line `TextDisplay` Player Nameplate (`173cf99`):** Implementasi `NameplateManager` di `ApexsionsCore` menampilkan Level + Kerajaan (baris 1) dan Rank + Nama (baris 2) dengan toggle konfigurasi `nameplate.*` di `config.yml`.
+- **GitHub Actions CI Build Workflow (`5eb88b0`):** Penambahan `.github/workflows/build.yml` untuk build otomatis seluruh 9 plugin resmi di runner GitHub.
+- **Laporan Analisis Repositori & Per-Plugin (`baa50e9`):** Menambahkan `ANALYSIS_REPORT.md` dan 9 laporan audit per-modul di direktori `analysis/`.
+
+### Changed
+- **Migrasi Hosting Game Server ke Raznar (`feat/migrate-raznar-panel`):**
+  - Migrasi Pterodactyl Panel (`https://console-ptero.raznar.id`, Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`), SFTP (`game-gnl-sgp13.raznar-server.uk:2022`), port koneksi Java/Bedrock (`apexsions.com` via DNS SRV / `play.apexsions.com:25089`), dan BlueMap (`http://play.apexsions.com:10039/`).
+  - Sinkronisasi `scripts/panel_lite.py`, `PterodactylService.php`, `ServerMapService.php`, `ServerOpsService.php`, `LinkVerificationController.php`, template tema/admin web, `Website/deploy/nginx-azuriom.conf`, `ApexsionsCore` BlueMap URL, `.gitlab-ci.yml`, seluruh dokumentasi, dan Knowledge Graph (`graphify-out/`).
+- **Penyelarasan Geografi Kanon Lore (`91aacf6`):** Menyamakan `LORE.md` dan `seed_minecraft_systems.php` dengan peta dunia nyata (Laut Interdicta, Zenithar Timur Laut, Solterra Pesisir Timur).
+- **Higiene Kredensial SFTP (`67e06d7` & `.gitlab-ci.yml`):** Mengganti host/username SFTP asli di template contoh dan CI menjadi placeholder/variabel rahasia.
+
+### Fixed
+- **Cloudflare `HTTP 403 / Error 1010` pada Klien Pterodactyl:** Menambahkan header `User-Agent` eksplisit (`ApexsionsPanel/1.0` & `ApexsionsBridge/1.0`) agar seluruh endpoint API, upload, dan download Raznar tidak diblokir Cloudflare Browser Integrity Check.
+- **Health-Check BlueMap HTTPS & Loop Delivery LuckPerms:** Memperbaiki `ServerMapService::isMapOnline()` agar mendeteksi port skema HTTPS (`443`) dengan fallback `play.apexsions.com:10039`, serta mengubah auto-sync rank di `PlayerSyncController.php` & `RankService.php` agar memakai UUID otoritatif dengan cooldown 30 menit & batas 3 percobaan/24 jam.
+- **Tautan Discord Resmi & Data Live Real:** Seluruh tautan Discord website, TAB, dan whitelist anti-iklan `ApexsionsChat` diperbarui ke `https://discord.gg/4HzntXKYXg`; default `max_players` (`100`) & versi runtime (`26.3`) diselaraskan dengan server live.
+- **MobStack `/kill` Full-Stack Slay (`701a4bd`):** `DamageCause.KILL` / `SUICIDE` kini menumbangkan seluruh stack mob sekaligus dengan skala loot dan XP yang benar.
+- **SQLite Fallback & Integritas Data (`59d056f`, `8f5d0e0`):** Migrasi SQL langsung tanpa terblokir versi Flyway, pencegahan reset data pemain karena timestamp SQLite, serta penegakan batas kerajaan pada TPA & `/sethome`.
+- **Dependensi Kompilasi `ApexsionsMedia` (`88c2878`):** Deklarasi eksplisit dependensi `ApexsionsCore` pada `Minecraft/plugins/ApexsionsMedia/pom.xml`.
 
 ---
 

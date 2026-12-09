@@ -8,70 +8,70 @@
 :root,
 [data-bs-theme="dark"],
 body[data-bs-theme="dark"] {
-    /* Obsidian & Void Black Architecture (The Peak Civilizations) */
-    --apx-void-black: #090A0D;      /* Background Utama / Deepest Void */
-    --apx-deep-obsidian: #111318;   /* Elemen Deep Surface / Elevated Base */
-    --apx-obsidian: #181A20;        /* Primary Surface / Cards / Panels */
-    --apx-soft-obsidian: #222630;   /* Raised Surface / Inputs / Hover */
+    /* Carved Obsidian-Slate Architecture (Synced with front.css) */
+    --apx-void-black: #0A0D12;
+    --apx-deep-obsidian: #0D1118;
+    --apx-obsidian: #131720;
+    --apx-soft-obsidian: #1A202C;
 
     --apx-bg-deep: var(--apx-void-black);
     --apx-bg-base: var(--apx-void-black);
     --apx-bg-surface: var(--apx-obsidian);
     --apx-bg-card: var(--apx-obsidian);
-    --apx-bg-surface-raised: var(--apx-deep-obsidian);
-    --apx-bg-surface-hover: var(--apx-soft-obsidian);
-    --apx-bg-input: var(--apx-deep-obsidian);
-    --apx-bg-input-focus: #141720;
-    --apx-bg-navbar: rgba(9, 10, 13, 0.95);
-    --apx-bg-gradient: linear-gradient(180deg, #07080a 0%, #090A0D 50%, #111318 100%);
+    --apx-bg-surface-raised: var(--apx-soft-obsidian);
+    --apx-bg-surface-hover: #212836;
+    --apx-bg-input: #05070B;
+    --apx-bg-input-focus: #131720;
+    --apx-bg-navbar: #0D1118;
+    --apx-bg-gradient: linear-gradient(180deg, #0A0D12 0%, #0D1118 100%);
 
-    /* Imperial Royal & Radiant Gold Hierarchy */
-    --apx-gold-radiant: #F1D58A;    /* Radiant Gold */
-    --apx-gold-light: #E8C878;      /* Light Gold / Highlight & Glow */
-    --apx-gold: #C9A45C;            /* Royal Gold / Primary Accent */
-    --apx-gold-antique: #9E7B3E;    /* Antique Gold */
-    --apx-gold-dark: #72552A;       /* Deep Gold */
+    /* Champagne Citadel Gold Hierarchy */
+    --apx-gold-radiant: #EEDBC1;
+    --apx-gold-light: #E2BE84;
+    --apx-gold: #CAA775;
+    --apx-gold-antique: #966D3D;
+    --apx-gold-dark: #72552A;
 
-    --apx-gold-glow: rgba(201, 164, 92, 0.18);
-    --apx-gold-border: rgba(201, 164, 92, 0.30);
-    --apx-gold-border-subtle: rgba(201, 164, 92, 0.15);
+    --apx-gold-glow: rgba(202, 167, 117, 0.14);
+    --apx-gold-border: rgba(202, 167, 117, 0.44);
+    --apx-gold-border-subtle: rgba(219, 205, 189, 0.13);
 
-    /* Mythic Emerald / Online Status */
-    --apx-emerald: #10b981;
-    --apx-emerald-light: #34d399;
+    /* Online Status */
+    --apx-emerald: #34D399;
+    --apx-emerald-light: #34D399;
     --apx-emerald-dark: #047857;
-    --apx-emerald-glow: rgba(16, 185, 129, 0.25);
+    --apx-emerald-glow: rgba(52, 211, 153, 0.16);
 
-    /* Celestial Ivory & Marble Typography (WCAG AAA High-Contrast > 17:1) */
-    --apx-ivory-light: #FFFDF8;     /* Ivory Light / Pure Highlight */
-    --apx-ivory-celestial: #F4EFE6; /* Celestial Ivory / Primary Headings & Brand */
-    --apx-ivory-marble: #DDD7CC;    /* Marble / Primary Body Copy */
-    --apx-ivory-stone: #B8B1A5;     /* Stone / Secondary Text & Muted Labels */
+    /* Warm Alabaster & Mist Typography */
+    --apx-ivory-light: #FFFDF8;
+    --apx-ivory-celestial: #F3EBE0;
+    --apx-ivory-marble: #DDD6CA;
+    --apx-ivory-stone: #A6B0C2;
 
     --apx-text-main: var(--apx-ivory-celestial);
     --apx-text-sub: var(--apx-ivory-marble);
     --apx-text-muted: var(--apx-ivory-stone);
-    --apx-text-dim: #8E877D;
+    --apx-text-dim: #8F99AB;
 
     /* Borders & Shadows */
-    --apx-border: rgba(244, 239, 230, 0.10);
-    --apx-border-hover: rgba(201, 164, 92, 0.45);
-    --apx-shadow-card: 0 10px 28px -6px rgba(0, 0, 0, 0.75);
-    --apx-shadow-elevated: 0 18px 40px -8px rgba(0, 0, 0, 0.90);
+    --apx-border: rgba(219, 205, 189, 0.13);
+    --apx-border-hover: rgba(202, 167, 117, 0.44);
+    --apx-shadow-card: 0 14px 32px -10px rgba(2, 4, 9, 0.72);
+    --apx-shadow-elevated: 0 18px 40px -10px rgba(2, 4, 9, 0.84);
 
     /* Radii & Timing */
-    --apx-radius-lg: 12px;
-    --apx-radius-md: 8px;
+    --apx-radius-lg: 14px;
+    --apx-radius-md: 10px;
     --apx-radius-sm: 6px;
     --apx-radius-xs: 4px;
-    --apx-transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    --apx-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
     /* Bootstrap 5 Native Dark Mode Variable Overrides */
     --bs-body-bg: var(--apx-bg-base);
-    --bs-body-color: var(--apx-text-main);
+    --bs-body-color: var(--apx-text-sub);
     --bs-card-bg: var(--apx-bg-surface);
     --bs-card-color: var(--apx-text-main);
-    --bs-card-border-color: var(--apx-gold-border-subtle);
+    --bs-card-border-color: var(--apx-border);
     --bs-border-color: var(--apx-border);
     --bs-tertiary-bg: var(--apx-bg-surface-raised);
     --bs-primary: var(--apx-gold);
@@ -79,70 +79,70 @@ body[data-bs-theme="dark"] {
 
 [data-bs-theme="light"],
 body[data-bs-theme="light"] {
-    /* Sovereign Ivory Architecture (Clean, Aristocratic, High-Contrast) */
-    --apx-void-black: #F6F8FA;
-    --apx-deep-obsidian: #EDF2F7;
+    /* Daylight Limestone Architecture (Synced with front.css) */
+    --apx-void-black: #F5F2EB;
+    --apx-deep-obsidian: #ECE7DD;
     --apx-obsidian: #FFFFFF;
-    --apx-soft-obsidian: #E2E8F0;
+    --apx-soft-obsidian: #E3DDD0;
 
-    --apx-bg-deep: #F6F8FA;
-    --apx-bg-base: #F6F8FA;
+    --apx-bg-deep: #F5F2EB;
+    --apx-bg-base: #F5F2EB;
     --apx-bg-surface: #FFFFFF;
     --apx-bg-card: #FFFFFF;
-    --apx-bg-surface-raised: #F8FAFC;
-    --apx-bg-surface-hover: #F1F5F9;
+    --apx-bg-surface-raised: #ECE7DD;
+    --apx-bg-surface-hover: #E3DDD0;
     --apx-bg-input: #FFFFFF;
     --apx-bg-input-focus: #FFFFFF;
-    --apx-bg-navbar: rgba(255, 255, 255, 0.95);
-    --apx-bg-gradient: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 50%, #EDF2F7 100%);
+    --apx-bg-navbar: #FCFBF8;
+    --apx-bg-gradient: linear-gradient(180deg, #F5F2EB 0%, #ECE7DD 100%);
 
     /* Warm Gold Accents for Light Canvas */
-    --apx-gold-radiant: #8C6A2E;
-    --apx-gold-light: #72552A;
-    --apx-gold: #9E7B3E;
-    --apx-gold-antique: #72552A;
-    --apx-gold-dark: #57401C;
+    --apx-gold-radiant: #5B4016;
+    --apx-gold-light: #7C5A24;
+    --apx-gold: #7C5A24;
+    --apx-gold-antique: #5B4016;
+    --apx-gold-dark: #432F10;
 
-    --apx-gold-glow: rgba(158, 123, 62, 0.15);
-    --apx-gold-border: rgba(158, 123, 62, 0.35);
-    --apx-gold-border-subtle: rgba(158, 123, 62, 0.18);
+    --apx-gold-glow: rgba(124, 90, 36, 0.12);
+    --apx-gold-border: rgba(124, 90, 36, 0.45);
+    --apx-gold-border-subtle: rgba(20, 24, 33, 0.14);
 
-    /* Mythic Emerald / Online Status */
-    --apx-emerald: #059669;
-    --apx-emerald-light: #10b981;
-    --apx-emerald-dark: #047857;
-    --apx-emerald-glow: rgba(5, 150, 105, 0.20);
+    /* Online Status */
+    --apx-emerald: #047857;
+    --apx-emerald-light: #047857;
+    --apx-emerald-dark: #065F46;
+    --apx-emerald-glow: rgba(4, 120, 87, 0.14);
 
-    /* Rich Charcoal & Slate Typography (WCAG AAA Contrast > 14:1) */
-    --apx-ivory-light: #0F172A;
-    --apx-ivory-celestial: #0F172A;
-    --apx-ivory-marble: #334155;
-    --apx-ivory-stone: #526075;
+    /* High-Contrast Limestone Ink */
+    --apx-ivory-light: #141821;
+    --apx-ivory-celestial: #141821;
+    --apx-ivory-marble: #2D3442;
+    --apx-ivory-stone: #525C6E;
 
-    --apx-text-main: #0F172A;
-    --apx-text-sub: #334155;
-    --apx-text-muted: #526075;
-    --apx-text-dim: #718096;
+    --apx-text-main: #141821;
+    --apx-text-sub: #2D3442;
+    --apx-text-muted: #525C6E;
+    --apx-text-dim: #5E687A;
 
     /* Borders & Soft Shadows */
-    --apx-border: rgba(158, 123, 62, 0.20);
-    --apx-border-hover: rgba(158, 123, 62, 0.45);
-    --apx-shadow-card: 0 4px 18px rgba(15, 23, 42, 0.07);
-    --apx-shadow-elevated: 0 12px 36px rgba(15, 23, 42, 0.12);
+    --apx-border: rgba(20, 24, 33, 0.14);
+    --apx-border-hover: rgba(124, 90, 36, 0.45);
+    --apx-shadow-card: 0 10px 26px -10px rgba(20, 24, 33, 0.14);
+    --apx-shadow-elevated: 0 16px 36px -10px rgba(20, 24, 33, 0.18);
 
     /* Radii & Timing */
-    --apx-radius-lg: 12px;
-    --apx-radius-md: 8px;
+    --apx-radius-lg: 14px;
+    --apx-radius-md: 10px;
     --apx-radius-sm: 6px;
     --apx-radius-xs: 4px;
-    --apx-transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    --apx-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
     /* Bootstrap 5 Native Light Mode Overrides */
     --bs-body-bg: var(--apx-bg-base);
-    --bs-body-color: var(--apx-text-main);
+    --bs-body-color: var(--apx-text-sub);
     --bs-card-bg: var(--apx-bg-surface);
     --bs-card-color: var(--apx-text-main);
-    --bs-card-border-color: var(--apx-gold-border-subtle);
+    --bs-card-border-color: var(--apx-border);
     --bs-border-color: var(--apx-border);
     --bs-tertiary-bg: var(--apx-bg-surface-raised);
     --bs-primary: var(--apx-gold);
@@ -165,10 +165,9 @@ html[data-bs-theme="light"] {
 
 body.apx-body {
     background-color: var(--apx-bg-deep);
-    background-image: var(--apx-bg-gradient);
-    background-attachment: fixed;
+    background-image: none;
     color: var(--apx-text-sub);
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 1rem;
     line-height: 1.65;
     margin: 0;
@@ -181,16 +180,16 @@ body.apx-body {
 
 /* Typography Hierarchy */
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    letter-spacing: -0.02em;
     color: var(--apx-text-main);
     font-weight: 800;
 }
 
 .apx-font-cinzel, .apx-brand-title {
-    font-family: 'Cinzel', Georgia, serif;
-    letter-spacing: 0.04em;
-    font-weight: 700;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0.03em;
+    font-weight: 800;
 }
 
 p, span, label, div {
@@ -588,47 +587,14 @@ a:hover {
 }
 
 .apx-nav-link {
-    color: var(--apx-text-muted) !important;
-    font-weight: 500;
-    font-size: 0.92rem;
-    padding: 0.42rem 0.85rem !important;
-    border-radius: var(--apx-radius-sm);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    text-decoration: none;
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
+    display: inline-flex;
+    align-items: center;
     gap: 0.35rem;
-    letter-spacing: 0.01em;
-    white-space: nowrap !important;
-    border: 1px solid transparent;
 }
 
-/* Eliminate duplicate dropdown carets across navbar items */
-.apx-nav-link.dropdown-toggle::after,
+/* Account controls already have their own icons. */
 .apx-user-box.dropdown-toggle::after,
 .apx-user-pill.dropdown-toggle::after {
-    display: none !important;
-    content: none !important;
-}
-
-.apx-nav-link:hover {
-    color: var(--apx-text-main) !important;
-    background: var(--apx-bg-surface-hover);
-    border-color: var(--apx-border);
-}
-
-/* Active Link Indicator: Gold Tinted Pill with Soft Glow */
-.apx-nav-link.active {
-    color: var(--apx-text-main) !important;
-    font-weight: 600;
-    background: rgba(201, 164, 92, 0.15) !important;
-    border: 1px solid var(--apx-gold-border) !important;
-    box-shadow: 0 0 14px var(--apx-gold-glow);
-}
-
-.apx-nav-link.active::after {
     display: none !important;
     content: none !important;
 }
@@ -1402,7 +1368,7 @@ a:hover {
 }
 
 .apx-caste-prefix {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Source Sans 3', sans-serif;
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--apx-text-muted);
@@ -2948,14 +2914,13 @@ a:hover {
 
 /* Fandom Lore Quotes / Excerpts */
 .fandom-lore-box {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.06) 0%, rgba(15, 20, 32, 0.85) 100%);
+    background: var(--apx-bg-surface-raised);
     border: 1px solid var(--apx-gold-border);
-    border-left: 5px solid var(--apx-gold);
     border-radius: var(--apx-radius-sm);
     padding: 1.25rem 1.75rem;
     margin: 1.75rem 0;
     font-style: italic;
-    color: #fef08a;
+    color: var(--apx-text-main);
     position: relative;
 }
 
@@ -3104,9 +3069,9 @@ a:hover {
 }
 
 .apx-wiki-sidebar .list-group-item.active {
-    background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, var(--apx-bg-surface-raised) 100%) !important;
-    color: var(--apx-gold-light) !important;
-    border-left: 4px solid var(--apx-gold) !important;
+    background: var(--apx-gold-tint) !important;
+    color: var(--apx-gold) !important;
+    border-color: var(--apx-gold-border) !important;
     font-weight: 700;
 }
 
@@ -3142,7 +3107,7 @@ a:hover {
     border-radius: var(--apx-radius-md);
     padding: 1.25rem 1.5rem;
     margin: 1.5rem 0;
-    border-left: 4px solid;
+    border: 1px solid var(--apx-border);
     font-size: 0.95rem;
 }
 
@@ -3730,23 +3695,6 @@ code:not(pre code) {
 
 [data-bs-theme="light"] .apx-brand-tagline {
     color: #72552A !important;
-}
-
-[data-bs-theme="light"] .apx-nav-link {
-    color: #334155 !important;
-}
-
-[data-bs-theme="light"] .apx-nav-link:hover {
-    color: #0F172A !important;
-    background: #F1F5F9 !important;
-    border-color: rgba(158, 123, 62, 0.2) !important;
-}
-
-[data-bs-theme="light"] .apx-nav-link.active {
-    background: rgba(158, 123, 62, 0.12) !important;
-    color: #72552A !important;
-    border: 1px solid rgba(158, 123, 62, 0.35) !important;
-    box-shadow: 0 0 12px rgba(158, 123, 62, 0.15) !important;
 }
 
 [data-bs-theme="light"] .apx-lang-btn {
@@ -4951,10 +4899,10 @@ code:not(pre code) {
 .apx-wiki-body blockquote {
     margin: 1.5rem 0;
     padding: 1rem 1.5rem;
-    background: rgba(245, 158, 11, 0.06);
-    border-left: 4px solid var(--apx-gold);
-    border-radius: 0 var(--apx-radius-sm) var(--apx-radius-sm) 0;
-    color: #e2e8f0;
+    background: var(--apx-bg-surface-raised);
+    border: 1px solid var(--apx-gold-border);
+    border-radius: var(--apx-radius-sm);
+    color: var(--apx-text-sub);
     font-style: italic;
 }
 
@@ -5004,9 +4952,8 @@ code:not(pre code) {
 
 /* Callout Box for 15-Minute Guides */
 .apx-wiki-step-box {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(13, 18, 30, 0.7) 100%);
+    background: var(--apx-bg-surface-raised);
     border: 1px solid var(--apx-gold-border);
-    border-left: 4px solid var(--apx-gold);
     border-radius: var(--apx-radius-sm);
     padding: 1.25rem 1.5rem;
     margin: 1.5rem 0;
@@ -5323,9 +5270,8 @@ code:not(pre code) {
 }
 
 .apx-prevention-box {
-    background: rgba(16, 185, 129, 0.07);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    border-left: 4px solid var(--apx-emerald);
+    background: var(--apx-bg-surface-raised);
+    border: 1px solid var(--apx-border);
     border-radius: var(--apx-radius-xs);
     padding: 0.95rem 1.25rem;
     margin-top: 0.85rem;
@@ -5540,7 +5486,7 @@ code:not(pre code) {
 .apx-lang-current-label {
     font-size: 0.76rem;
     letter-spacing: 0.06em;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Archivo', sans-serif;
 }
 
 /* ==========================================================================

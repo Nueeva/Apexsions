@@ -36,7 +36,7 @@
                         </span>
                     @endif
                     <span class="badge bg-black bg-opacity-50 text-white-50 border border-secondary border-opacity-20 px-2 py-1 small font-monospace">
-                        Port :32076
+                        HTTPS Live • :10039
                     </span>
                 </div>
 
@@ -85,7 +85,7 @@
             </div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" onclick="toggleMapSource()" id="btnToggleMapSource" title="Ganti jalur koneksi">
-                    <i class="bi bi-arrow-left-right me-1"></i> <span id="mapSourceLabel">Jalur: Web Proxy (Port 80)</span>
+                    <i class="bi bi-arrow-left-right me-1"></i> <span id="mapSourceLabel">Jalur: HTTPS (maps.apexsions.com)</span>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="reloadMapFrame()" title="Muat Ulang Peta">
                     <i class="bi bi-arrow-clockwise"></i>
@@ -96,13 +96,13 @@
             </div>
         </div>
         <div class="ratio ratio-16x9 position-relative" style="min-height: 560px; background: #090c13;">
-            <iframe id="apexLiveMapFrame" src="{{ url('/bluemap/#world:-6500:0:-3500:1500:0:0:0:0:perspective.') }}" title="Apexsions Live World Map" loading="lazy" allow="fullscreen; xr-spatial-tracking; clipboard-read; clipboard-write" allowfullscreen style="border: 0; width: 100%; height: 100%; background: #000;"></iframe>
+            <iframe id="apexLiveMapFrame" src="{{ $mapUrl }}" title="Apexsions Live World Map" loading="lazy" allow="fullscreen; xr-spatial-tracking; clipboard-read; clipboard-write" allowfullscreen style="border: 0; width: 100%; height: 100%; background: #000;"></iframe>
         </div>
     </div>
 
     <script>
-        const proxyMapUrl = "{{ url('/bluemap/#world:-6500:0:-3500:1500:0:0:0:0:perspective.') }}";
-        const directMapUrl = "{{ $mapUrl }}";
+        const proxyMapUrl = "{{ $mapUrl }}";
+        const directMapUrl = "http://play.apexsions.com:10039/";
         let isUsingProxy = true;
 
         function toggleMapSource() {
@@ -110,11 +110,11 @@
             const label = document.getElementById('mapSourceLabel');
             if (isUsingProxy) {
                 frame.src = directMapUrl;
-                label.textContent = "Jalur: Direct (:32076)";
+                label.textContent = "Jalur: Direct (:10039)";
                 isUsingProxy = false;
             } else {
                 frame.src = proxyMapUrl;
-                label.textContent = "Jalur: Web Proxy (Port 80)";
+                label.textContent = "Jalur: HTTPS (maps.apexsions.com)";
                 isUsingProxy = true;
             }
         }

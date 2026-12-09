@@ -120,13 +120,13 @@ deploy:game-server:
   script:
     - echo "=== Deploying Built JARs to Minecraft Game Server via SFTP ==="
     - |
-      SFTP_TARGET_HOST="${SFTP_HOST:-falcon04.jagoanhosting.id}"
+      SFTP_TARGET_HOST="${SFTP_HOST:-game-gnl-sgp13.raznar-server.uk}"
       SFTP_TARGET_PORT="${SFTP_PORT:-2022}"
-      SFTP_TARGET_USER="${SFTP_USER:-rifqiariansyah123jt3.27e4a2f6}"
+      SFTP_TARGET_USER="${SFTP_USER:-}"
       
-      if [ -z "$SFTP_PASS" ]; then
-        echo "⚠ Variabel SFTP_PASS belum diset di GitLab CI/CD Variables."
-        echo "Silakan atur SFTP_PASS di Settings > CI/CD > Variables untuk auto-deploy."
+      if [ -z "$SFTP_TARGET_USER" ] || [ -z "$SFTP_PASS" ]; then
+        echo "⚠ Variabel SFTP_USER atau SFTP_PASS belum diset di GitLab CI/CD Variables."
+        echo "Silakan atur SFTP_USER dan SFTP_PASS di Settings > CI/CD > Variables untuk auto-deploy."
         exit 0
       fi
       

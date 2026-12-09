@@ -2,7 +2,7 @@
 
 Panduan teknis dan operasional lengkap untuk modul **`ApexsionsMedia`** (Sistem Render Banner & Logo Gambar Multi-Tile Async, Raytrace Line-of-Sight Hover Glowing, Penempatan Fleksibel, dan Konfirmasi Aksi Tautan Web / Salin Clipboard).
 
-> **Game Server Domain:** `apexsions.com:32348` (Java & Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---
@@ -99,7 +99,7 @@ Pemain dapat mengklik kanan pada banner untuk memicu aksi URL dengan 3 pilihan m
 
 ### C. Memasang Banner Lengkap dengan Tautan URL Discord:
 ```bash
-/media create discord https://example.com/discord.png 3 2 https://discord.gg/apexsions CHAT_PROMPT
+/media create discord https://example.com/discord.png 3 2 https://discord.gg/4HzntXKYXg CHAT_PROMPT
 ```
 
 ### D. Mengaplikasikan Banner yang Sudah Dibuat ke Tempat Lain:

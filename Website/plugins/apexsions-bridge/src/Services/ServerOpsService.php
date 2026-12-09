@@ -163,7 +163,7 @@ class ServerOpsService
                 'badge_class' => 'bg-info text-dark',
                 'label' => 'ONLINE (SOCKET PING)',
                 'description' => 'Merespons ping soket (telemetri bridge sedang sinkronisasi).',
-                'source' => 'Direct Socket Ping (Port 32348)',
+                'source' => 'Direct Socket Ping (Port 25089)',
                 'last_updated' => 'Baru saja',
                 'is_online' => true,
             ];
