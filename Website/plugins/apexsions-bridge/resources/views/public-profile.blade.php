@@ -3,228 +3,315 @@
 @section('title', 'Karakter: ' . $account->minecraft_username)
 
 @php
-    $rankStyles = [
-        'ancestor' => ['name' => '👑 ANCESTOR', 'badge' => 'background: linear-gradient(135deg, #8B0000, #FF0000); color: #fff; box-shadow: 0 0 15px rgba(255,0,0,0.4);'],
-        'architect' => ['name' => '📐 ARCHITECT', 'badge' => 'background: linear-gradient(135deg, #8E2DE2, #4A00E0); color: #fff; box-shadow: 0 0 15px rgba(142,45,226,0.4);'],
-        'overseer' => ['name' => '👁 OVERSEER', 'badge' => 'background: linear-gradient(135deg, #FFD700, #f39c12); color: #1a1a1a; box-shadow: 0 0 15px rgba(243,156,18,0.4); font-weight: bold;'],
-        'warden' => ['name' => '🛡 WARDEN', 'badge' => 'background: linear-gradient(135deg, #1e3c72, #2a5298); color: #fff; box-shadow: 0 0 15px rgba(42,82,152,0.4);'],
-        'herald' => ['name' => '📜 HERALD', 'badge' => 'background: linear-gradient(135deg, #f857a6, #ff5858); color: #fff; box-shadow: 0 0 15px rgba(248,87,166,0.4);'],
-        'sions' => ['name' => '✦ SIONS', 'badge' => 'background: linear-gradient(135deg, #00FFFF, #FFD700); color: #000; box-shadow: 0 0 15px rgba(0,255,255,0.4); font-weight: bold;'],
-        'emperor' => ['name' => '⚔ EMPEROR', 'badge' => 'background: linear-gradient(135deg, #e52d27, #b31217); color: #fff;'],
-        'sovereign' => ['name' => '⚜ SOVEREIGN', 'badge' => 'background: linear-gradient(135deg, #f39c12, #f1c40f); color: #000; font-weight: bold;'],
-        'archon' => ['name' => '💎 ARCHON', 'badge' => 'background: linear-gradient(135deg, #00c6ff, #0072ff); color: #fff;'],
-        'ascendant' => ['name' => '☘ ASCENDANT', 'badge' => 'background: linear-gradient(135deg, #11998e, #38ef7d); color: #000; font-weight: bold;'],
-        'wanderer' => ['name' => 'Wanderer', 'badge' => 'background: #2c3e50; color: #dfe6e9;'],
+    $rankMeta = [
+        'ancestor'  => ['label' => 'ANCESTOR',  'sprite' => 'crown.svg'],
+        'architect' => ['label' => 'ARCHITECT', 'sprite' => 'crystal.svg'],
+        'overseer'  => ['label' => 'OVERSEER',  'sprite' => 'star.svg'],
+        'warden'    => ['label' => 'WARDEN',    'sprite' => 'shield.svg'],
+        'herald'    => ['label' => 'HERALD',    'sprite' => 'book.svg'],
+        'sions'     => ['label' => 'SIONS',     'sprite' => 'rank-sions.svg'],
+        'emperor'   => ['label' => 'EMPEROR',   'sprite' => 'rank-emperor.svg'],
+        'sovereign' => ['label' => 'SOVEREIGN', 'sprite' => 'rank-sovereign.svg'],
+        'archon'    => ['label' => 'ARCHON',    'sprite' => 'rank-archon.svg'],
+        'ascendant' => ['label' => 'ASCENDANT', 'sprite' => 'rank-ascendant.svg'],
+        'wanderer'  => ['label' => 'WANDERER',  'sprite' => 'compass.svg'],
     ];
 
     $currentRankKey = strtolower($account->rank ?? 'wanderer');
-    $currentRankInfo = $rankStyles[$currentRankKey] ?? $rankStyles['wanderer'];
+    if (!isset($rankMeta[$currentRankKey])) {
+        $currentRankKey = 'wanderer';
+    }
+    $currentRank = $rankMeta[$currentRankKey];
 
     $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
     $isStaff = in_array($currentRankKey, $staffRanks, true);
 
-    $kingdomColors = [
-        'ZENITHAR' => ['color' => '#f39c12', 'icon' => 'bi-sun', 'name' => 'Zenithar'],
-        'SOLTERRA' => ['color' => '#e74c3c', 'icon' => 'bi-fire', 'name' => 'Solterra'],
-        'SYLVAMOOR' => ['color' => '#2ecc71', 'icon' => 'bi-tree', 'name' => 'Sylvamoor'],
-        'AETHERION' => ['color' => '#00f2fe', 'icon' => 'bi-stars', 'name' => 'Aetherion (The Conclave)'],
-        'NONE' => ['color' => '#7f8c8d', 'icon' => 'bi-compass', 'name' => 'Belum Memilih'],
+    $kingdomMeta = [
+        'ZENITHAR'  => ['slug' => 'zenithar',  'icon' => 'bi-sun-fill',  'name' => 'Zenithar',                 'tag' => 'apx-tag--zenithar'],
+        'SOLTERRA'  => ['slug' => 'solterra',  'icon' => 'bi-fire',      'name' => 'Solterra',                 'tag' => 'apx-tag--solterra'],
+        'SYLVAMOOR' => ['slug' => 'sylvamoor', 'icon' => 'bi-tree-fill', 'name' => 'Sylvamoor',                'tag' => 'apx-tag--sylvamoor'],
+        'AETHERION' => ['slug' => 'aetherion', 'icon' => 'bi-stars',     'name' => 'Aetherion (The Conclave)', 'tag' => 'apx-tag--aetherion'],
+        'NONE'      => ['slug' => 'none',      'icon' => 'bi-compass',   'name' => 'Belum Memilih',            'tag' => ''],
     ];
     $currentKingdomKey = strtoupper($account->kingdom ?? 'NONE');
     if ($isStaff && ($currentKingdomKey === 'NONE' || empty($currentKingdomKey))) {
         $currentKingdomKey = 'AETHERION';
     }
-    $currentKingdom = $kingdomColors[$currentKingdomKey] ?? $kingdomColors['NONE'];
+    $currentKingdom = $kingdomMeta[$currentKingdomKey] ?? $kingdomMeta['NONE'];
 
     $xpPercent = 0;
     if ($account->required_xp > 0) {
         $xpPercent = min(100, max(0, round(($account->xp / $account->required_xp) * 100)));
     }
+
+    $isBedrock = strtoupper($account->edition ?? 'JAVA') === 'BEDROCK';
+    $resolvedBodyUrl = $avatarBody ?? ('https://mc-heads.net/body/' . rawurlencode($account->minecraft_uuid ?: $account->minecraft_username) . '/right');
+    $skinTextureUrl = '';
+    if (preg_match('#mc-heads\.net/body/([^/]+)#', $resolvedBodyUrl, $m)) {
+        $skinTextureUrl = 'https://mc-heads.net/skin/' . $m[1];
+    }
+
+    $isOwner = auth()->check() && auth()->id() === $account->user_id;
+    $canSeeDeath = auth()->check()
+        && ($isOwner || (auth()->user()->role && auth()->user()->role->power >= 80))
+        && !empty($account->last_death_location)
+        && is_array($account->last_death_location);
 @endphp
 
+@if($skinTextureUrl)
+    @push('scripts')
+        <script src="{{ theme_asset('js/vendor/skinview3d.bundle.js') }}" defer></script>
+    @endpush
+@endif
+
 @section('content')
-<div class="container py-5">
-    <div class="mb-4">
-        <a href="{{ url('/leaderboard') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i> <span data-i18n="profile_pub_back">Kembali ke Papan Peringkat</span>
-        </a>
+<nav aria-label="Breadcrumb">
+    <ol class="apx-breadcrumb">
+        <li><a href="{{ route('home') }}" data-i18n="nav_home">Beranda</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="{{ url('/leaderboard') }}" data-i18n="profile_btn_leaderboard">Papan Peringkat</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-main fw-semibold" aria-current="page">{{ $account->minecraft_username }}</li>
+    </ol>
+</nav>
+
+<div class="apx-pub-topbar">
+    <a href="{{ url('/leaderboard') }}" class="apx-btn apx-btn-secondary apx-btn-sm">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span data-i18n="profile_pub_back">Kembali ke Papan Peringkat</span>
+    </a>
+    <div class="apx-profile-head-actions">
+        <button type="button" class="apx-btn apx-btn-secondary apx-btn-sm" data-apx-copy="{{ url()->current() }}">
+            <i class="bi bi-share" aria-hidden="true"></i>
+            <span data-apx-copy-label="true" data-i18n="profile_pub_share">Salin Tautan Profil</span>
+        </button>
+        @if($isOwner)
+            <a href="{{ url('/profile') }}" class="apx-btn apx-btn-primary apx-btn-sm">
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+                <span data-i18n="profile_pub_manage">Kelola Profil</span>
+            </a>
+        @endif
     </div>
-
-    <!-- Character Card Hero -->
-    <div class="card bg-dark border-gold shadow-lg overflow-hidden" style="background: radial-gradient(circle at top right, rgba(243, 156, 18, 0.15), rgba(18, 22, 34, 0.98) 75%) !important;">
-        <div class="card-body p-4 p-md-5">
-            <div class="row align-items-center g-4">
-                <!-- 3D Body Column -->
-                <div class="col-md-4 text-center">
-                    <div class="position-relative d-inline-block">
-                        <div class="position-absolute top-50 start-50 translate-middle w-100 h-100 rounded-circle" style="background: radial-gradient(circle, rgba(243,156,18,0.25) 0%, transparent 70%); filter: blur(25px); z-index: 0;"></div>
-                        <img src="{{ $avatarBody ?? ('https://mc-heads.net/body/'.($account->minecraft_uuid ?: $account->minecraft_username).'/right') }}" 
-                             alt="{{ $account->minecraft_username }}" 
-                             class="img-fluid position-relative" 
-                             style="max-height: 280px; filter: drop-shadow(0 12px 20px rgba(0,0,0,0.7)); z-index: 1;">
-                    </div>
-                </div>
-
-                <!-- Info Column -->
-                <div class="col-md-8">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                        <h1 class="display-6 fw-bold text-white font-cinzel mb-0">{{ $account->minecraft_username }}</h1>
-                        @if(strtoupper($account->edition ?? 'JAVA') === 'BEDROCK')
-                            <span class="badge" style="background: #1e88e5; color: #fff;"><i class="bi bi-phone me-1"></i>Bedrock Edition</span>
-                        @else
-                            <span class="badge" style="background: #43a047; color: #fff;"><i class="bi bi-pc-display me-1"></i>Java Edition</span>
-                        @endif
-                    </div>
-
-                    <div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
-                        <span class="badge px-3 py-2 text-uppercase" style="{{ $currentRankInfo['badge'] }}">
-                            {{ $currentRankInfo['name'] }}
-                        </span>
-                        @if($currentKingdomKey === 'AETHERION')
-                            <span class="badge px-3 py-2" style="background: rgba(0, 242, 254, 0.15); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.5); box-shadow: 0 0 12px rgba(0, 242, 254, 0.3);">
-                                <i class="bi bi-stars me-1"></i> <span data-i18n="kingdom_aetherion_name">Aetherion (The Conclave)</span>
-                            </span>
-                        @else
-                            <span class="badge px-3 py-2" style="background: {{ $currentKingdom['color'] }}20; color: {{ $currentKingdom['color'] }}; border: 1px solid {{ $currentKingdom['color'] }}40;">
-                                <i class="bi {{ $currentKingdom['icon'] }} me-1"></i> <span data-i18n="profile_pub_kingdom_prefix">Kerajaan</span> <span data-i18n="kingdom_{{ strtolower($currentKingdomKey) }}_name">{{ $currentKingdom['name'] }}</span>
-                            </span>
-                        @endif
-                        @if($account->active_title)
-                            <span class="badge bg-warning text-dark fw-bold px-3 py-2">
-                                <i class="bi bi-award-fill me-1"></i> {{ strip_tags($account->active_title) }}
-                            </span>
-                        @endif
-                    </div>
-
-                    <!-- Core Civilization Level & XP Bar -->
-                    <div class="mb-3 p-2 px-3 rounded bg-black bg-opacity-30 border border-secondary border-opacity-25">
-                        <div class="d-flex justify-content-between align-items-center text-sm mb-1">
-                            <span class="fw-bold text-gold">
-                                <i class="bi bi-shield-shaded text-warning me-1"></i>
-                                <span data-i18n="profile_core_level_label">Level Peradaban</span> {{ $account->level }}
-                            </span>
-                            <span class="text-muted small">
-                                <span data-i18n="profile_core_xp_label">Exp Karakter</span>: {{ number_format($account->xp) }} / {{ number_format($account->required_xp) }} XP ({{ $xpPercent }}%)
-                            </span>
-                        </div>
-                        <div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.1); border-radius: 4px;">
-                            <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ $xpPercent }}%;" aria-valuenow="{{ $xpPercent }}" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-
-                    <!-- Economy Stats Grid (Rupiah & Diamond) -->
-                    <div class="row g-2 mb-3">
-                        <div class="col-sm-6">
-                            <div class="p-2 px-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25 d-flex align-items-center justify-content-between h-100">
-                                <span class="text-secondary small"><i class="bi bi-cash-coin text-success me-1"></i> <span data-i18n="profile_balance_rp">Saldo Rupiah:</span></span>
-                                <span class="fw-bold text-white small">Rp {{ number_format($account->balance_rupiah, 0, ',', '.') }}</span>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="p-2 px-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25 d-flex align-items-center justify-content-between h-100">
-                                <span class="text-secondary small"><i class="bi bi-gem text-info me-1"></i> <span data-i18n="profile_balance_dia">Diamond:</span></span>
-                                <span class="fw-bold text-white small">💎 {{ number_format($account->balance_diamond, 0, ',', '.') }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Detailed Meta Info Grid -->
-                    <div class="row g-3 border-top border-secondary border-opacity-25 pt-3 text-secondary small">
-                        <div class="col-sm-6">
-                            <span class="d-block text-muted" data-i18n="profile_pub_tier_title">Gelar Tingkat:</span>
-                            <span class="text-white fw-bold">
-                                @if($account->level_title)
-                                    {{ strip_tags($account->level_title) }}
-                                @else
-                                    <span data-i18n="profile_pub_default_title">Pengelana Awal</span>
-                                @endif
-                            </span>
-                        </div>
-                        <div class="col-sm-6">
-                            <span class="d-block text-muted" data-i18n="profile_pub_last_seen">Terakhir Aktif:</span>
-                            <span class="text-white fw-bold">{{ $account->last_seen_at ? $account->last_seen_at->diffForHumans() : 'Baru Saja' }}</span>
-                        </div>
-                        <div class="col-sm-6">
-                            <span class="d-block text-muted" data-i18n="profile_pub_uuid">Minecraft UUID:</span>
-                            <span class="text-white font-monospace small">{{ $account->minecraft_uuid ?: '-' }}</span>
-                        </div>
-                        <div class="col-sm-6">
-                            <span class="d-block text-muted" data-i18n="profile_pub_status">Status Akun:</span>
-                            @if($account->verified_at)
-                                <span class="text-success fw-bold"><i class="bi bi-patch-check-fill me-1"></i> <span data-i18n="profile_pub_verified">Terverifikasi Resmi</span></span>
-                            @else
-                                <span class="text-warning fw-bold"><i class="bi bi-shield me-1"></i> <span data-i18n="profile_pub_unlinked">Karakter In-Game</span></span>
-                                <small class="d-block text-muted" style="font-size: 0.72rem;" data-i18n="profile_pub_claim_hint">Ketik /link di Minecraft untuk klaim web</small>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @if(auth()->check() && (auth()->id() === $account->user_id || (auth()->user()->role && auth()->user()->role->power >= 80)) && !empty($account->last_death_location) && is_array($account->last_death_location))
-        @php
-            $death = $account->last_death_location;
-            $dWorld = $death['world'] ?? 'world';
-            $dX = (int) ($death['x'] ?? 0);
-            $dY = (int) ($death['y'] ?? 64);
-            $dZ = (int) ($death['z'] ?? 0);
-            $dCause = $death['death_cause'] ?? 'Tidak diketahui';
-            $dTime = $death['death_time'] ?? null;
-            $blueMapBase = config('apexsions-bridge.map_url', 'http://apexsions.com:32076/');
-            $blueMapBase = rtrim($blueMapBase, '/');
-            $blueMapUrl = "{$blueMapBase}/#{$dWorld}:{$dX}:{$dY}:{$dZ}:500:0:0:0:0:perspective";
-        @endphp
-        <div class="card bg-dark border border-danger border-opacity-50 shadow-lg mt-4" style="background: linear-gradient(135deg, rgba(220, 38, 38, 0.1), rgba(18, 22, 34, 0.95)) !important;">
-            <div class="card-body p-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="p-2 rounded bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30">
-                            <i class="bi bi-compass-fill fs-5"></i>
-                        </div>
-                        <div>
-                            <h5 class="fw-bold text-white mb-0" data-i18n="profile_death_title">Titik Kematian Terakhir (Privat)</h5>
-                            <small class="text-muted" data-i18n="profile_death_sub">Hanya dapat dilihat oleh pemilik akun & staf</small>
-                        </div>
-                    </div>
-                    <span class="badge bg-danger text-white px-3 py-2">
-                        <i class="bi bi-lock-fill me-1"></i> <span data-i18n="profile_death_private_badge">Khusus Pemilik Akun</span>
-                    </span>
-                </div>
-                <div class="row g-3">
-                    <div class="col-sm-4">
-                        <div class="p-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
-                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.72rem;" data-i18n="profile_death_dim">Dimensi</small>
-                            <span class="text-warning fw-bold font-monospace">{{ $dWorld }}</span>
-                        </div>
-                    </div>
-                    <div class="col-sm-8">
-                        <div class="p-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
-                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.72rem;" data-i18n="profile_death_coords">Koordinat Terakhir</small>
-                            <span class="text-white fw-bold font-monospace">X: {{ $dX }} &bull; Y: {{ $dY }} &bull; Z: {{ $dZ }}</span>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="p-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
-                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.72rem;" data-i18n="profile_death_cause">Penyebab Kematian</small>
-                            <span class="text-danger fw-bold">{{ $dCause }}</span>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="p-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
-                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.72rem;" data-i18n="profile_death_time">Waktu Kejadian</small>
-                            <span class="text-light">{{ $dTime ? \Carbon\Carbon::parse($dTime)->diffForHumans() . ' (' . \Carbon\Carbon::parse($dTime)->format('d M Y H:i') . ')' : 'Sesi Terakhir' }}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top border-secondary border-opacity-25">
-                    <a href="{{ $blueMapUrl }}" target="_blank" class="btn btn-sm btn-outline-info fw-bold">
-                        <i class="bi bi-map-fill me-1"></i> <span data-i18n="profile_death_bluemap_btn">Buka di Peta 3D BlueMap</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    @endif
 </div>
+
+<!-- Public Character Dossier Card -->
+<article class="apx-dossier-hero apx-dossier-hero--{{ $currentKingdom['slug'] }}">
+    <!-- Left Pedestal: Interactive 3D Skin Stage -->
+    <div class="apx-dossier-stage-col">
+        <div class="apx-skin-stage" data-apx-skin-stage>
+            <div class="apx-skin-aura" aria-hidden="true"></div>
+            <img src="{{ $resolvedBodyUrl }}"
+                 alt="{{ $account->minecraft_username }}"
+                 class="apx-skin-fallback"
+                 width="148"
+                 height="240"
+                 loading="eager"
+                 decoding="async"
+                 data-fallback-src="{{ theme_asset('img/hero-knight-3d.webp') }}">
+            @if($skinTextureUrl)
+                <canvas class="apx-skin-canvas"
+                        data-skin-url="{{ $skinTextureUrl }}"
+                        data-skin-name="{{ $account->minecraft_username }}"
+                        width="240"
+                        height="310"
+                        aria-label="Model karakter 3D {{ $account->minecraft_username }}"></canvas>
+                <span class="apx-skin-hint" data-i18n="profile_skin_drag_hint">Seret untuk memutar</span>
+            @endif
+        </div>
+
+        <div class="apx-dossier-rank-row">
+            <span class="apx-rank-chip apx-rank-chip--{{ $currentRankKey }}">
+                <img src="{{ theme_asset('img/pixel/' . $currentRank['sprite']) }}" alt="" width="16" height="16" class="apx-px-icon">
+                <span>{{ $currentRank['label'] }}</span>
+            </span>
+            <span class="apx-tag">
+                <i class="bi {{ $isBedrock ? 'bi-phone' : 'bi-pc-display' }}" aria-hidden="true"></i>
+                {{ $isBedrock ? 'Bedrock' : 'Java' }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Right Column: Identity, Progression, Economy & Metadata -->
+    <div class="apx-dossier-info-col">
+        <div class="apx-dossier-identity">
+            <div class="apx-dossier-name-row">
+                <h1>{{ $account->minecraft_username }}</h1>
+                @if($account->active_title)
+                    <span class="apx-tag apx-tag--gold">
+                        <i class="bi bi-award-fill" aria-hidden="true"></i>
+                        {{ strip_tags($account->active_title) }}
+                    </span>
+                @endif
+            </div>
+
+            <div class="apx-dossier-meta-line">
+                <span class="apx-tag {{ $currentKingdom['tag'] }}">
+                    <i class="bi {{ $currentKingdom['icon'] }}" aria-hidden="true"></i>
+                    @if($currentKingdomKey === 'AETHERION')
+                        <span data-i18n="kingdom_aetherion_name">Aetherion (The Conclave)</span>
+                    @elseif($currentKingdomKey === 'NONE')
+                        <span data-i18n="kingdom_none_name">Belum Memilih</span>
+                    @else
+                        <span data-i18n="profile_pub_kingdom_prefix">Kerajaan</span>
+                        <span data-i18n="kingdom_{{ strtolower($currentKingdomKey) }}_name">{{ $currentKingdom['name'] }}</span>
+                    @endif
+                </span>
+                @if($account->verified_at)
+                    <span class="apx-tag apx-tag--online">
+                        <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                        <span data-i18n="profile_pub_verified">Terverifikasi Resmi</span>
+                    </span>
+                @else
+                    <span class="apx-tag apx-tag--warn">
+                        <i class="bi bi-shield" aria-hidden="true"></i>
+                        <span data-i18n="profile_pub_unlinked">Karakter In-Game</span>
+                    </span>
+                @endif
+            </div>
+        </div>
+
+        <!-- Civilization Level & XP Progress -->
+        <div class="apx-meter-card">
+            <div class="apx-meter-head">
+                <span class="apx-meter-title">
+                    <img src="{{ theme_asset('img/pixel/star.svg') }}" alt="" width="18" height="18" class="apx-px-icon">
+                    <span data-i18n="profile_core_level_label">Level Peradaban</span>
+                    <strong class="apx-mono">{{ $account->level }}</strong>
+                </span>
+                <span class="apx-meter-stat apx-mono">
+                    {{ number_format($account->xp) }} / {{ number_format($account->required_xp) }} XP ({{ $xpPercent }}%)
+                </span>
+            </div>
+            <div class="apx-meter-track" role="progressbar" aria-label="Progress Level Peradaban" aria-valuenow="{{ $xpPercent }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="apx-meter-fill apx-meter-fill--gold" style="width: {{ $xpPercent }}%;"></div>
+            </div>
+        </div>
+
+        <!-- Dual Economy KPIs -->
+        <div class="apx-dossier-kpis">
+            <div class="apx-kpi-card">
+                <div class="apx-kpi-icon">
+                    <img src="{{ theme_asset('img/pixel/crown.svg') }}" alt="" width="24" height="24" class="apx-px-icon apx-px-icon--md">
+                </div>
+                <div>
+                    <span class="apx-kpi-label" data-i18n="profile_balance_rp">Saldo Rupiah</span>
+                    <strong class="apx-kpi-value apx-mono">Rp {{ number_format($account->balance_rupiah, 0, ',', '.') }}</strong>
+                </div>
+            </div>
+
+            <div class="apx-kpi-card">
+                <div class="apx-kpi-icon">
+                    <img src="{{ theme_asset('img/pixel/item-diamond.svg') }}" alt="" width="24" height="24" class="apx-px-icon apx-px-icon--md">
+                </div>
+                <div>
+                    <span class="apx-kpi-label" data-i18n="profile_balance_dia">Saldo Diamond</span>
+                    <strong class="apx-kpi-value apx-mono">{{ number_format($account->balance_diamond, 0, ',', '.') }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Metadata Grid -->
+        <dl class="apx-pub-meta-grid">
+            <div class="apx-pub-meta-cell">
+                <dt data-i18n="profile_pub_tier_title">Gelar Tingkat</dt>
+                <dd>
+                    @if($account->level_title)
+                        {{ strip_tags($account->level_title) }}
+                    @else
+                        <span data-i18n="profile_pub_default_title">Pengelana Awal</span>
+                    @endif
+                </dd>
+            </div>
+            <div class="apx-pub-meta-cell">
+                <dt data-i18n="profile_pub_last_seen">Terakhir Aktif</dt>
+                <dd>{{ $account->last_seen_at ? $account->last_seen_at->copy()->locale('id')->diffForHumans() : 'Baru Saja' }}</dd>
+            </div>
+            <div class="apx-pub-meta-cell">
+                <dt data-i18n="profile_pub_uuid">Minecraft UUID</dt>
+                <dd class="apx-mono apx-uuid-cell">
+                    <span>{{ $account->minecraft_uuid ?: '-' }}</span>
+                    @if($account->minecraft_uuid)
+                        <button type="button" class="apx-icon-copy-btn" data-apx-copy="{{ $account->minecraft_uuid }}" aria-label="Salin UUID">
+                            <i class="bi bi-copy" aria-hidden="true"></i>
+                        </button>
+                    @endif
+                </dd>
+            </div>
+            <div class="apx-pub-meta-cell">
+                <dt data-i18n="profile_pub_status">Status Akun</dt>
+                <dd>
+                    @if($account->verified_at)
+                        <span class="apx-text-online" data-i18n="profile_pub_verified">Terverifikasi Resmi</span>
+                    @else
+                        <span data-i18n="profile_pub_unlinked">Karakter In-Game</span>
+                        <small class="apx-claim-hint" data-i18n="profile_pub_claim_hint">Ketik /link di Minecraft untuk klaim web</small>
+                    @endif
+                </dd>
+            </div>
+        </dl>
+    </div>
+</article>
+
+@if($canSeeDeath)
+    @php
+        $death = $account->last_death_location;
+        $dWorld = $death['world'] ?? 'world';
+        $dX = (int) ($death['x'] ?? 0);
+        $dY = (int) ($death['y'] ?? 64);
+        $dZ = (int) ($death['z'] ?? 0);
+        $dCause = $death['death_cause'] ?? 'Tidak diketahui';
+        $dTime = $death['death_time'] ?? null;
+        $configuredMap = (string) config('apexsions-bridge.map_url', 'https://maps.apexsions.com');
+        $blueMapBase = (empty($configuredMap) || str_contains($configuredMap, ':32076'))
+            ? 'https://maps.apexsions.com'
+            : rtrim($configuredMap, '/');
+        $blueMapUrl = "{$blueMapBase}/#{$dWorld}:{$dX}:{$dY}:{$dZ}:500:0:0:0:0:perspective";
+        $coordString = "{$dX} {$dY} {$dZ}";
+    @endphp
+    <section class="apx-panel apx-death-card" aria-labelledby="apxDeathTitle">
+        <div class="apx-death-head">
+            <div class="apx-death-title-wrap">
+                <span class="apx-death-icon" aria-hidden="true"><i class="bi bi-compass-fill"></i></span>
+                <div>
+                    <h2 id="apxDeathTitle" data-i18n="profile_death_title">Titik Kematian Terakhir (Privat)</h2>
+                    <p data-i18n="profile_death_sub">Hanya dapat dilihat oleh pemilik akun &amp; staf</p>
+                </div>
+            </div>
+            <span class="apx-tag apx-tag--danger">
+                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                <span data-i18n="profile_death_private_badge">Khusus Pemilik Akun</span>
+            </span>
+        </div>
+
+        <div class="apx-death-grid">
+            <div class="apx-death-cell">
+                <span class="apx-death-label" data-i18n="profile_death_dim">Dimensi</span>
+                <strong class="apx-mono">{{ $dWorld }}</strong>
+            </div>
+            <div class="apx-death-cell">
+                <span class="apx-death-label" data-i18n="profile_death_coords">Koordinat Terakhir</span>
+                <strong class="apx-mono">X: {{ $dX }} &middot; Y: {{ $dY }} &middot; Z: {{ $dZ }}</strong>
+            </div>
+            <div class="apx-death-cell">
+                <span class="apx-death-label" data-i18n="profile_death_cause">Penyebab Kematian</span>
+                <strong class="apx-text-danger">{{ $dCause }}</strong>
+            </div>
+            <div class="apx-death-cell">
+                <span class="apx-death-label" data-i18n="profile_death_time">Waktu Kejadian</span>
+                <strong>{{ $dTime ? \Carbon\Carbon::parse($dTime)->locale('id')->diffForHumans() . ' (' . \Carbon\Carbon::parse($dTime)->timezone('Asia/Jakarta')->format('d M Y H:i') . ' WIB)' : 'Sesi Terakhir' }}</strong>
+            </div>
+        </div>
+
+        <div class="apx-death-actions">
+            <a href="{{ $blueMapUrl }}" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-primary apx-btn-sm">
+                <i class="bi bi-map-fill" aria-hidden="true"></i>
+                <span data-i18n="profile_death_bluemap_btn">Buka di Peta 3D BlueMap</span>
+            </a>
+            <button type="button" class="apx-btn apx-btn-secondary apx-btn-sm" data-apx-copy="{{ $coordString }}">
+                <i class="bi bi-copy" aria-hidden="true"></i>
+                <span data-apx-copy-label="true" data-i18n="profile_death_copy_coords">Salin Koordinat</span>
+            </button>
+        </div>
+    </section>
+@endif
 @endsection

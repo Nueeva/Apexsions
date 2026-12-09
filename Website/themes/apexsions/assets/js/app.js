@@ -5,14 +5,95 @@ const APX_I18N = {
     id: {
         // Navigation
         nav_home: 'Beranda',
+        wiki_index_search: 'Cari di wiki',
+        wiki_index_article_count: 'artikel',
+        wiki_index_empty: 'Belum ada kategori.',
+        home_skip: 'Lewati ke konten utama',
+        home_intro: 'Survival Minecraft Java & Bedrock 26.2 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah & Diamond, serta musim 120 hari.',
+        home_copy_ip: 'Salin IP',
+        home_copy_java: 'Salin Java',
+        home_copy_bedrock: 'Salin Bedrock',
+        home_copy_done: 'Alamat disalin ke papan klip.',
+        home_copy_btn_done: 'Tersalin',
+        home_copy_error: 'Gagal menyalin. Salin alamat secara manual.',
+        home_status_pending: 'Mengecek status',
+        home_status_online: 'Server online',
+        home_status_offline: 'Server offline',
+        home_status_unknown: 'Status belum tersedia',
+        home_status_players: 'pemain aktif',
+        home_dock_discord_title: 'Komunitas Discord',
+        home_dock_discord_sub: 'Cari klan, pantau jadwal perang, dan hubungi staf.',
+        home_dock_map_title: 'Peta Dunia 3D Live',
+        home_dock_map_sub: 'Lihat batas 3 kerajaan & pemukiman lewat BlueMap.',
+        home_dock_guide_title: 'Panduan 15 Menit Pertama',
+        home_dock_guide_sub: 'Urutan /kit starter, /rtp, pilih kerajaan, hingga /sell.',
+        home_world_title: 'Tiga Kerajaan Berdaulat',
+        home_world_desc: 'Setiap kerajaan punya ibukota, tarif pajak toko, buff pasif, dan kelemahan seimbang yang saling bergantung secara ekonomi.',
+        home_world_wiki: 'Baca panduan kerajaan',
+        home_region_zenithar: 'Monarki & Perbankan (Timur)',
+        home_region_solterra: 'Industri & Tempur (Selatan)',
+        home_region_sylvamoor: 'Agraris & Kanopi (Barat)',
+        home_k_capital: 'Ibukota',
+        home_k_tax: 'Pajak Toko',
+        home_k_passive: 'Pasif Unik',
+        home_k_trade: 'Ekspor Utama',
+        home_k_buffs: 'Keunggulan Nyata',
+        home_k_debuffs: 'Kelemahan Seimbang',
+        home_sys_title: 'Sistem Dunia & 11 Kasta Sosial',
+        home_sys_desc: 'Progresi karakter berjalan dari Wanderer hingga puncak peradaban, didukung 9 modul plugin buatan khusus di Paper 26.2.',
+        home_sys_eco_title: 'Ekonomi Atomik Rupiah & Diamond',
+        home_sys_eco_desc: 'Harga pasar dinamis mengikuti pasokan pemain, lelang 24 jam (/ah), dan barter escrow (/trade) bebas duplikasi.',
+        home_sys_ce_title: '182 Custom Enchants & Fishing',
+        home_sys_ce_desc: '7 tingkat sihir (/ce), bonus set armor, normalizer PvP berbasis skill, serta ekosistem pancing berbobot Gauss.',
+        home_sys_season_title: 'Musim 120 Hari & Perang Nexus',
+        home_sys_season_desc: 'Klaim chunk (/k claim), perang pengepungan terjadwal, dan kalender 3 musim per tahun agar ekonomi tetap segar.',
+        home_caste_tab_patrons: 'Donatur (5)',
+        home_caste_tab_conclave: 'Staf (5)',
+        home_caste_tab_foundation: 'Warga (1)',
+        home_map: 'Buka peta dunia 3D',
+        home_rank_title: 'Hierarki 11 Kasta',
+        home_rank_wiki: 'Panduan kasta lengkap',
+        home_rank_shop: 'Lihat di Toko',
+        home_join_title: 'Cara Bergabung',
+        home_join_intro: 'Buka menu Multiplayer di Minecraft 26.2 (Java atau Bedrock terbaru), lalu tambahkan alamat server sesuai edisimu.',
+        home_join_guide: 'Panduan 15 Menit',
+        home_join_link: 'Di lobi, ketik <code>/link</code> untuk menautkan akun Minecraft ke portal web.',
+        home_news_title: 'Kabar dari server.',
+        home_news_sub: 'Pembaruan terbaru, acara musim, dan panduan inti peradaban.',
+        home_news_all: 'Semua pengumuman',
+        home_world_lead_a: 'Satu Dunia.',
+        home_world_lead_b: 'Tiga Kedaulatan.',
+        home_rank_lead_a: 'Tatanan Kasta.',
+        home_rank_lead_b: 'Dari Wanderer hingga Puncak.',
+        home_hero_discord: 'Gabung Discord',
+        home_hero_compat: 'Java & Bedrock 26.2 · Port 32348',
+        home_pillar1_title: 'Ekonomi Rupiah & Diamond',
+        home_pillar1_desc: 'Pasar dinamis berbasis pasokan, lelang 24 jam (/ah), dan barter escrow bebas duplikasi.',
+        home_pillar2_title: '182 Custom Enchants',
+        home_pillar2_desc: 'Tujuh tier sihir (/ce), bonus set armor, dan Smart PvP Normalizer berbasis skill.',
+        home_pillar3_title: 'Fishing & Crates Pity',
+        home_pillar3_desc: 'Active Reel 6 kelangkaan, Fishing Vault 1.620 slot, dan peti hadiah dengan proteksi pity.',
+        home_cta_title: 'Petualanganmu dimulai di sini.',
+        home_cta_sub: 'Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.2.',
+        home_cta_ip_label: 'Salin alamat server (Java & Bedrock 26.2)',
+        home_cta_step1: '1. Salin IP',
+        home_cta_step2: '2. Buka Minecraft 26.2',
+        home_cta_step3: '3. Tambah Server',
+        home_motion_on: 'Animasi aktif',
+        home_motion_off: 'Animasi mati',
+        shop_pay_label: 'Metode Pembayaran Resmi:',
+        shop_pay_note: 'Konfirmasi & aktivasi langsung lewat WhatsApp Founder',
+        nav_menu: 'Menu',
+        footer_mojang: 'Bukan produk resmi Minecraft. Tidak disetujui oleh atau berafiliasi dengan Mojang maupun Microsoft.',
+        footer_top: 'Kembali ke atas',
         nav_civilizations: 'Peradaban',
         nav_gameplay: 'Gameplay',
         nav_leaderboard: 'Leaderboard',
-        nav_realm: 'Realm',
+        nav_realm: 'Dunia',
         nav_feed: 'Kronik Realm',
         nav_bounties: 'Papan Buronan',
         nav_map: 'Atlas Realm',
-        nav_shop: 'Webstore',
+        nav_shop: 'Toko',
         nav_more: 'Lainnya',
         nav_wiki: 'Wiki',
         nav_wiki_sub: 'Mekanisme sistem, kasta & penempaan',
@@ -188,9 +269,9 @@ const APX_I18N = {
         // Footer
         footer_desc: 'Apexsions adalah server Minecraft Survival & Kingdom Indonesia di versi 26.2 dengan 3 kerajaan unik, ekonomi dinamis, dan sistem kasta kompetitif.',
         footer_subline: 'MINECRAFT 26.2 • SURVIVAL & KINGDOM',
-        footer_col_civ: 'PERADABAN',
-        footer_col_guides: 'PANDUAN & ATURAN',
-        footer_col_community: 'DIPLOMASI KOMUNITAS',
+        footer_col_civ: 'Jelajahi',
+        footer_col_guides: 'Panduan & Aturan',
+        footer_col_community: 'Komunitas',
         footer_three_kingdoms: 'Tiga Kerajaan',
         footer_caste_hierarchy: 'Hierarki Kasta',
         footer_wiki_archive: 'Arsip Wiki',
@@ -205,89 +286,90 @@ const APX_I18N = {
         footer_terms: 'Syarat & Ketentuan',
         footer_privacy: 'Kebijakan Privasi',
         footer_contact: 'Kontak',
-        // Rules Page
+        // Rules Page (Concise Scannable Codex)
         rules_breadcrumb: 'Peraturan Server',
-        rules_header_kicker: 'TATANAN HUKUM & KEDAULATAN',
-        rules_header_title: 'Peraturan Resmi Peradaban Apexsions',
-        rules_header_desc: 'Demi menjaga keadilan kompetisi, keutuhan tatanan sosial, dan kenyamanan seluruh warga, setiap individu yang melangkahkan kaki di Apexsions terikat oleh hukum peradaban berikut. Seluruh aturan didukung oleh <strong>sistem pencegahan otomatis server</strong> dan audit staf.',
-        rules_nav_chat: 'I. Chat & Sosial',
-        rules_nav_gameplay: 'II. Gameplay & Fair Play',
-        rules_nav_ethics: 'III. Etika & Integritas',
-        rules_nav_security: 'IV. Keamanan & Hukum',
-        rules_nav_sanctions: 'Matriks Sanksi',
-        rules_p1_tag: 'BAGIAN PERTAMA',
-        rules_p1_title: 'I. Aturan Komunikasi & Etika Chat',
-        rules_r1_1_title: '1. Spam, Flood & Huruf Kapital Berlebihan',
-        rules_r1_1_desc: 'Dilarang keras mengirim pesan berulang-ulang dalam tempo cepat, membombardir kolom obrolan dengan simbol atau spasi kosong, serta menggunakan huruf kapital (Caps-Lock) melebihi batas wajar yang mengganggu kenyamanan membaca pemain lain.',
-        rules_r1_1_prev: 'Server menjalankan modul SpamChecker otomatis dengan sliding-window limiter (maksimal 3 pesan per 4 detik, jeda minimal 1.2 detik), algoritma kesamaan teks Levenshtein 80%, serta peredam otomatis huruf kapital (Caps dampener) yang secara langsung mengubah teks teriak menjadi huruf kecil normal.',
-        rules_r1_2_title: '2. Bahasa Kasar, Provokasi & Konten Tidak Pantas',
-        rules_r1_2_desc: 'Dilarang menggunakan makian vulgar, kata-kata kotor, percakapan bermuatan seksual eksplisit, maupun provokasi toksik yang berniat memancing amarah antarpemain baik pada saluran chat global, saluran kerajaan, maupun pesan pribadi (whisper/tell).',
-        rules_r1_2_prev: 'Enjin ProfanityChecker dengan normalisasi leetspeak secara otomatis memblokir dan menyensor istilah tabu sebelum diteruskan ke layar publik, serta secara senyap menandai akun untuk dipantau oleh asisten moderasi.',
-        rules_r1_3_title: '3. Bullying, Perilaku Toksik & Pelecehan Personal',
-        rules_r1_3_desc: 'Dilarang merendahkan martabat, mempermalukan, mengintimidasi, atau melakukan perundungan siber secara terus-menerus kepada warga tertentu. Persaingan kasta atau perang kerajaan harus tetap berlangsung dalam koridor sportivitas bermain peran (roleplay), bukan permusuhan pribadi.',
-        rules_r1_3_prev: 'Fitur /report <player> <alasan> langsung membekukan rekaman obrolan 50 baris terakhir ke dalam antrean investigasi StaffReportsDesk untuk diverifikasi tanpa celah manipulasi bukti tangkapan layar.',
-        rules_r1_4_title: '4. Ujaran Kebencian & Pelecehan SARA / Negara / Keluarga',
-        rules_r1_4_desc: 'Dilarang tanpa pengecualian melontarkan ujaran kebencian berlatar belakang Suku, Agama, Ras, Antargolongan (SARA), menistakan simbol kenegaraan, maupun menghina anggota keluarga pemain lain secara tersurat maupun tersirat.',
-        rules_r1_4_prev: 'Modul HateSpeechChecker menerapkan proteksi blokir instan berbobot tinggi. Pelanggaran kategori ini otomatis menerbitkan peringatan prioritas tinggi ke terminal pengawas dan mematikan akses bicara pemain secara seketika.',
-        rules_p2_tag: 'BAGIAN KEDUA',
-        rules_p2_title: 'II. Gameplay, Integritas Wilayah & Fair Play',
-        rules_r2_1_title: '1. Penggunaan Cheat, Hack Client & Modifikasi Ilegal',
-        rules_r2_1_desc: 'Dilarang keras memakai software/mod pihak ketiga yang memberikan keunggulan tidak adil, termasuk namun tidak terbatas pada X-Ray (resource pack tembus pandang atau mod), Baritone, Litematica Printer otomatis, Auto-Clicker, Killaura, Fly, Speed, Jesus, dan free-cam tak resmi.',
-        rules_r2_1_prev: 'Modul AntiXrayListener membatasi jangkauan raytrace interaksi blok (maks 5.8m), memantau anomali kecepatan penambangan bijih berharga (alert staf jika menambang >8 diamond/debris dalam 60s), serta didukung obfuscation ore Paper Engine Native (Anti-Xray mode 2).',
-        rules_r2_2_title: '2. Eksploitasi Bug, Glitch & Duplikasi Sumber Daya',
-        rules_r2_2_desc: 'Dilarang memanfaatkan kelemahan kode Minecraft, celah game, atau bug plugin untuk menggandakan item, memperbanyak saldo Rupiah, atau menerobos batasan sistem. Segala temuan bug wajib dilaporkan kepada pengelola server demi integritas bersama.',
-        rules_r2_2_prev: 'Modul ekonomi ApexsionsEconomy menerapkan arsitektur transaksi atomik ACID dengan penguncian state (lock-boundary). Item dan saldo tidak pernah dapat dipindahkan secara ganda dalam satuan tick yang sama.',
-        rules_r2_3_title: '3. Griefing & Pencurian di Luar Mekanisme Perang Resmi',
-        rules_r2_3_desc: 'Dilarang merusak, membongkar paksa, atau mencuri harta di dalam wilayah kerajaan berdaulat dan rumah warga lain tanpa izin pemilik, kecuali saat peristiwa resmi Kingdom War dideklarasikan sesuai protokol perang.',
-        rules_r2_3_prev: 'Sistem kedaulatan tanah (/claim, /trust, /unclaim) dan ClaimProtectionListener secara otomatis membatalkan event pembongkaran blok, penempatan blok, penuangan cairan, dan pembukaan peti oleh pemain luar. Pemain dapat memvisualisasikan batas tanah via /claim info.',
-        rules_r2_4_title: '4. Eksploitasi Redstone & Mesin Perontok Server (Lag Machine)',
-        rules_r2_4_desc: 'Dilarang membuat clock loop redstone tanpa tombol pemutus, mesin pelempar item berlebihan, instalasi piston masif tanpa peredam, atau mekanisme yang sengaja dirancang untuk menurunkan TPS (Ticks Per Second) server.',
-        rules_r2_4_prev: 'Sistem watchdog otomatis membatasi frekuensi pergantian sinyal redstone. Sirkuit loop yang berdetik melebihi batas toleransi per tick server akan otomatis dibekukan dan diputus demi kestabilan 20 TPS server.',
-        rules_r2_5_title: '5. Combat Logging (Kabur Saat Bertarung)',
-        rules_r2_5_desc: 'Dilarang keluar dari server secara sengaja (disconnect/alt+F4) saat sedang berada dalam pertempuran aktif melawan pemain lain guna menghindari kematian atau kehilangan perlengkapan.',
-        rules_r2_5_prev: 'Modul CombatTag mengunci status pertarungan selama 15 detik. Jika pemain disconnect saat combat tag menyala, server otomatis mengeksekusi karakter, mendrop seluruh inventory di titik logout, dan mencatat status kekalahan.',
-        rules_p3_tag: 'BAGIAN KETIGA',
-        rules_p3_title: 'III. Etika, Integritas Akun & Staf',
-        rules_r3_1_title: '1. Berbohong kepada Staf & Penghindaran Sanksi (Ban Evasion)',
-        rules_r3_1_desc: 'Dilarang memberikan keterangan palsu dalam proses investigasi staf, memalsukan bukti laporan, atau membuat akun baru/alternatif untuk bermain kembali saat akun utama sedang menjalani masa hukuman sanksi.',
-        rules_r3_1_prev: 'Pemeriksaan authoritative UUID dan jejak koneksi IP mendeteksi hubungan akun alternatif secara otomatis. Login baru yang terasosiasi dengan akun terkena sanksi aktif akan otomatis ditolak oleh gerbang inisiasi.',
-        rules_r3_2_title: '2. Batasan Multi-Akun (Alt Accounts)',
-        rules_r3_2_desc: 'Setiap pemain hanya diperkenankan memiliki maksimal 2 (dua) akun Minecraft pribadi. Dilarang menggunakan akun alternatif untuk menimbun starter kit, menduduki kasta ganda di kerajaan berlawanan, atau memanipulasi voting dan pasar lelang.',
-        rules_r3_2_prev: 'Protokol penautan /link portal web menerapkan pembatasan satu akun berdaulat terverifikasi per kartu warga guna menjaga pemerataan perolehan reward harian dan integritas ekonomi.',
-        rules_r3_3_title: '3. Penyamaran Identitas & Penghormatan Staf',
-        rules_r3_3_desc: 'Dilarang meniru nama, prefix, gelar, atau berpura-pura menjadi anggota staf Apexsions (Warden, Herald, Overseer, Architect, Ancestor) untuk memeras atau memperdaya warga. Kritik terhadap keputusan staf disampaikan secara beradab melalui tiket resmi.',
-        rules_r3_3_prev: 'Sistem hirarki kasta ranks.yml memblokir perubahan display name atau prefix nickname (/nick) yang mengandung kata kunci staf yang telah diproteksi oleh izin otoritas.',
-        rules_p4_tag: 'BAGIAN KEEMPAT',
-        rules_p4_title: 'IV. Keamanan, Iklan & Kepatuhan Hukum Negara',
-        rules_r4_1_title: '1. Promosi & Iklan Server Luar Tanpa Izin',
-        rules_r4_1_desc: 'Dilarang menyebarkan alamat IP server Minecraft lain, link komunitas Discord luar, atau tautan promosi komersial tanpa persetujuan resmi dari pihak pengelola Apexsions.',
-        rules_r4_1_prev: 'Modul AdvertisementChecker memindai pesan secara real-time dengan regex IPv4, nama domain global dan nasional (termasuk .my.id, .id, .com, dll.), serta link undangan Discord luar, dan langsung membatalkan pengiriman pesan ke publik.',
-        rules_r4_2_title: '2. Doxxing, Pembocoran Data Pribadi & Ancaman Serangan Cyber',
-        rules_r4_2_desc: 'Dilarang keras mempublikasikan informasi data pribadi orang lain (nama asli, alamat rumah, nomor kontak, media sosial privat) tanpa izin, serta dilarang melontarkan ancaman serangan DDoS atau eksploitasi jaringan.',
-        rules_r4_2_prev: 'Infrastruktur Apexsions dilindungi mitigasi DDoS tingkat enterprise, enkripsi SSL/TLS berlapis, dan kebijakan isolasi data sensitif di mana credential pemain tidak pernah terekspos di log obrolan server.',
-        rules_r4_3_title: '3. Penipuan Transaksi Riil & Pelanggaran UU ITE',
-        rules_r4_3_desc: 'Segala bentuk penipuan finansial uang riil (Rupiah), jual beli akun curian, transaksi pasar gelap di luar Webstore resmi, atau aktivitas yang melanggar Undang-Undang Informasi dan Transaksi Elektronik (UU ITE) Republik Indonesia dilarang mutlak.',
-        rules_r4_3_prev: 'Semua transaksi webstore diproses melalui gateway pembayaran resmi bersertifikat dengan pencatatan audit log permanen dan sistem pengiriman item terverifikasi langsung ke inventori in-game.',
-        rules_sanction_tag: 'STANDAR YURISDIKSI',
-        rules_sanction_title: 'Matriks Tingkatan Sanksi & Eskalasi',
-        rules_th_level: 'Tingkat Sanksi',
-        rules_th_type: 'Jenis Pelanggaran Terkait',
-        rules_th_action: 'Tindakan Penegakan Hukum',
+        rules_header_title: 'Peraturan Server Apexsions',
+        rules_header_desc: 'Ringkas, tegas, dan berlaku sama untuk semua warga maupun donatur di Java & Bedrock.',
+        rules_tldr_ok_title: 'Diizinkan di Server',
+        rules_tldr_ok_1: 'Mod performa & visual: <code>OptiFine</code>, <code>Sodium</code>, <code>Iris</code>, <code>ReplayMod</code>, serta <code>Litematica</code> (hanya tampilan, tanpa auto-printer).',
+        rules_tldr_ok_2: 'Maksimal <code>2 akun pribadi</code> per pemain (tidak dipakai menimbun kit atau memanipulasi vote).',
+        rules_tldr_ok_3: 'PvP dan serangan wilayah resmi saat jadwal <code>Kingdom War</code> berlangsung.',
+        rules_tldr_ban_title: 'Langsung Ban Permanen',
+        rules_tldr_ban_1: '<code>X-Ray</code> (mod/texture pack), <code>Baritone</code>, <code>Killaura</code>, <code>Fly</code>, <code>Auto-Clicker</code>, dan <code>Freecam</code> tak resmi.',
+        rules_tldr_ban_2: 'Duplikasi item/saldo Rupiah, eksploitasi bug, serta <code>Ban Evasion</code> memakai akun alt.',
+        rules_tldr_ban_3: 'Ujaran kebencian SARA, penghinaan keluarga, doxxing, ancaman DDoS, dan penipuan uang riil.',
+        rules_search_ph: 'Cari aturan (mis. X-Ray, alt, grief)...',
+        rules_filter_cat: 'Kategori',
+        rules_cat_all: 'Semua Pasal',
+        rules_filter_sev: 'Tingkat Sanksi',
+        rules_quick_report_title: 'Lihat Pelanggaran?',
+        rules_quick_report_desc: 'Laporkan langsung di in-game agar 50 baris chat otomatis terekam staf:',
+        rules_nav_sanctions: 'Lihat Matriks Sanksi',
+        rules_prevention_title: 'Proteksi otomatis server',
+        rules_p1_title: 'I. Chat & Sosial',
+        rules_r1_1_title: 'Spam, Flood & Caps-Lock Berlebihan',
+        rules_r1_1_desc: 'Dilarang mengirim pesan berulang cepat, memenuhi chat dengan simbol kosong, atau memakai Caps-Lock terus-menerus.',
+        rules_r1_1_prev: 'SpamChecker membatasi maksimal 3 pesan per 4 detik (jeda 1,2 dtk), deteksi kemiripan 80%, dan meredam Caps-Lock otomatis.',
+        rules_r1_2_title: 'Bahasa Kasar, Provokasi & Konten NSFW',
+        rules_r1_2_desc: 'Dilarang memakai makian vulgar, konten seksual eksplisit, atau provokasi toksik di chat global, kerajaan, maupun /tell.',
+        rules_r1_2_prev: 'ProfanityChecker dengan normalisasi leetspeak otomatis menyensor kata terlarang sebelum tampil di layar publik.',
+        rules_r1_3_title: 'Bullying & Pelecehan Personal',
+        rules_r1_3_desc: 'Dilarang mengintimidasi atau merundung pemain secara personal. Rivalitas kerajaan tetap sebatas roleplay in-game.',
+        rules_r1_3_prev: 'Perintah /report <player> <alasan> membekukan 50 baris chat terakhir langsung ke antrean staf tanpa celah edit bukti.',
+        rules_r1_4_title: 'Ujaran Kebencian, SARA & Penghinaan Keluarga',
+        rules_r1_4_desc: 'Nol toleransi untuk ujaran kebencian SARA, penistaan simbol negara, atau penghinaan terhadap keluarga pemain lain.',
+        rules_r1_4_prev: 'HateSpeechChecker langsung memblokir pesan, membisukan pelanggar seketika, dan mengirim alert prioritas ke staf.',
+        rules_p2_title: 'II. Gameplay & Fair Play',
+        rules_r2_1_title: 'Cheat, Hack Client & Mod Ilegal',
+        rules_r2_1_desc: 'Dilarang memakai X-Ray (mod/resource pack), Baritone, Litematica Auto-Printer, Auto-Clicker, Killaura, Fly, Speed, atau freecam tak resmi.',
+        rules_r2_1_prev: 'Anti-Xray mode 2 menyamarkan ore server-side, membatasi jangkauan raytrace 5,8m, serta memantau lonjakan tambang ore.',
+        rules_r2_2_title: 'Eksploitasi Bug & Duplikasi Item / Saldo',
+        rules_r2_2_desc: 'Dilarang memanfaatkan bug Minecraft atau plugin untuk menggandakan barang maupun saldo Rupiah. Segera laporkan bug ke staf.',
+        rules_r2_2_prev: 'ApexsionsEconomy menerapkan transaksi atomik ACID dengan penguncian state agar saldo dan item mustahil terduplikasi.',
+        rules_r2_3_title: 'Griefing & Pencurian di Luar Perang Resmi',
+        rules_r2_3_desc: 'Dilarang merusak atau mencuri di lahan klaim rumah maupun wilayah kerajaan lain tanpa izin, kecuali saat jadwal resmi Kingdom War.',
+        rules_r2_3_prev: 'Sistem klaim (/claim, /trust, /claim info) otomatis membatalkan bongkar blok, tuang cairan, dan buka peti oleh orang luar.',
+        rules_r2_4_title: 'Redstone Loop & Mesin Lag',
+        rules_r2_4_desc: 'Dilarang membuat clock redstone tanpa saklar pemutus atau mesin masif yang sengaja menurunkan TPS server.',
+        rules_r2_4_prev: 'Redstone Watchdog otomatis membekukan sirkuit berdetik berlebih demi menjaga server tetap stabil di 20 TPS.',
+        rules_r2_5_title: 'Combat Logging (Kabur Saat PvP)',
+        rules_r2_5_desc: 'Dilarang sengaja keluar dari server (disconnect / Alt+F4) saat sedang dalam pertarungan PvP aktif.',
+        rules_r2_5_prev: 'CombatTag mengunci status tempur selama 15 detik; keluar saat aktif langsung mengeksekusi karakter dan menjatuhkan inventory.',
+        rules_p3_title: 'III. Akun & Staf',
+        rules_r3_1_title: 'Berbohong ke Staf & Ban Evasion',
+        rules_r3_1_desc: 'Dilarang memalsukan bukti laporan atau memakai akun alternatif untuk bermain saat akun utama sedang menjalani sanksi.',
+        rules_r3_1_prev: 'Pemeriksaan UUID dan jejak koneksi IP otomatis mendeteksi akun terkait sanksi aktif dan menolak login.',
+        rules_r3_2_title: 'Batas Multi-Akun (Maksimal 2 Alt)',
+        rules_r3_2_desc: 'Setiap pemain maksimal memiliki 2 akun pribadi. Dilarang memakai alt untuk menimbun starter kit, manipulasi vote, atau lelang.',
+        rules_r3_2_prev: 'Protokol /link membatasi satu akun Minecraft terverifikasi per akun portal web untuk pemerataan hadiah.',
+        rules_r3_3_title: 'Penyamaran Identitas Staf',
+        rules_r3_3_desc: 'Dilarang meniru nama, prefix, atau mengaku sebagai staf (Ancestor, Architect, Overseer, Warden, Herald) untuk menipu warga.',
+        rules_r3_3_prev: 'ranks.yml otomatis memblokir perubahan /nick yang memakai kata kunci kasta staf.',
+        rules_p4_title: 'IV. Keamanan & Hukum',
+        rules_r4_1_title: 'Promosi Server Luar Tanpa Izin',
+        rules_r4_1_desc: 'Dilarang menyebarkan IP server Minecraft lain, tautan Discord luar, atau iklan komersial tanpa izin pengelola.',
+        rules_r4_1_prev: 'AdvertisementChecker memindai IPv4, domain, dan undangan Discord luar secara real-time lalu membatalkan pengiriman.',
+        rules_r4_2_title: 'Doxxing & Ancaman Serangan Siber',
+        rules_r4_2_desc: 'Dilarang keras menyebarkan data pribadi orang lain tanpa izin maupun mengancam serangan DDoS atau peretasan jaringan.',
+        rules_r4_2_prev: 'Infrastruktur Apexsions memakai mitigasi DDoS, enkripsi TLS, dan isolasi kredensial pemain.',
+        rules_r4_3_title: 'Penipuan Transaksi Uang Riil & UU ITE',
+        rules_r4_3_desc: 'Dilarang melakukan penipuan uang riil, jual-beli akun curian, atau transaksi pasar gelap di luar Toko resmi Apexsions.',
+        rules_r4_3_prev: 'Transaksi resmi hanya lewat Toko web.apexsions.com & WhatsApp Founder terverifikasi dengan catatan audit permanen.',
+        rules_sanction_title: 'Matriks Eskalasi Sanksi',
         rules_t1_badge: 'Tingkat I',
         rules_t1_type: 'Spam ringan, Caps-Lock berlebihan, pelanggaran format chat.',
-        rules_t1_action: 'Peringatan tertulis (Warning) • Mute otomatis 15–60 detik oleh sistem.',
+        rules_t1_action: 'Peringatan tertulis · Mute otomatis 15–60 detik.',
         rules_t2_badge: 'Tingkat II',
-        rules_t2_type: 'Toksisitas berulang, provokasi vulgar, AFK farming tanpa batas, redstone lag ringan.',
-        rules_t2_action: 'Mute obrolan 1 hingga 24 jam • Kick dari server • Pembersihan mesin lag.',
+        rules_t2_type: 'Toksisitas berulang, provokasi vulgar, redstone lag ringan.',
+        rules_t2_action: 'Mute 1–24 jam · Kick · Pembersihan mesin lag.',
         rules_t3_badge: 'Tingkat III',
-        rules_t3_type: 'Griefing wilayah, pelecehan personal berat, combat logging berulang, promosi server lain.',
-        rules_t3_action: 'Temporary Banned 3 hingga 14 hari • Rollback data kerusakan wilayah.',
+        rules_t3_type: 'Griefing wilayah, pelecehan berat, combat log berulang, promosi server lain.',
+        rules_t3_action: 'Temp Ban 3–14 hari · Rollback kerusakan wilayah.',
         rules_t4_badge: 'Tingkat IV',
-        rules_t4_type: 'Cheat/Hack client, duplikasi item, doxxing, SARA ekstrem, penipuan finansial, ban evasion.',
-        rules_t4_action: 'Permanent Banned • IP/UUID Blacklist • Penyitaan total aset in-game.',
-        rules_appeal_tag: 'MEKANISME BANDING',
-        rules_appeal_title: 'Merasa Mendapat Sanksi yang Kurang Tepat?',
-        rules_appeal_desc: 'Setiap warga berhak memperoleh keadilan. Ajukan banding resmi dengan menyertakan bukti kronologis melalui meja tiket staf di peladen Discord resmi Apexsions.',
+        rules_t4_type: 'Hack client, duplikasi item, doxxing, SARA ekstrem, penipuan, ban evasion.',
+        rules_t4_action: 'Permanent Ban · Blacklist IP/UUID · Sita seluruh aset.',
+        rules_appeal_title: 'Merasa Sanksi Kurang Tepat?',
+        rules_appeal_desc: 'Ajukan banding resmi dengan bukti kronologis melalui tiket staf di Discord resmi Apexsions.',
         rules_appeal_btn: 'Buka Tiket Banding',
 
         // Vote Page
@@ -432,7 +514,7 @@ const APX_I18N = {
         wiki_all_categories: 'Jelajahi Seluruh Kategori',
         // Legal and Rules Additions
         legal_article_word: 'PASAL',
-        rules_prevention_title: 'BENTUK PENCEGAHAN SISTEM AKTIF:',
+        rules_prevention_title: 'Proteksi otomatis server',
         rules_s_mute: 'Sanksi: Mute',
         rules_s_warn_mute: 'Sanksi: Peringatan / Mute',
         rules_s_mute_tempban: 'Sanksi: Mute &bull; Temp Ban',
@@ -567,9 +649,34 @@ const APX_I18N = {
 
         // Profile Page
         profile_title: 'Profil Pengguna',
-        profile_sub: 'Kelola informasi akun website dan karakter in-game Apexsions Anda.',
+        profile_sub: 'Kelola karakter Minecraft, klaim hadiah harian, dan keamanan akun web Anda.',
+        profile_btn_refresh: 'Segarkan',
         profile_btn_leaderboard: 'Papan Peringkat',
         profile_btn_public: 'Lihat Profil Publik',
+        profile_tab_character: 'Karakter & Hadiah',
+        profile_tab_security: 'Akun & Keamanan',
+        profile_skin_drag_hint: 'Seret untuk memutar',
+        profile_core_level_label: 'Level Peradaban',
+        profile_core_xp_label: 'Exp Karakter',
+        profile_bp_sync_tip: 'Ketik /sync atau /bp in-game untuk update seketika ke web.',
+        profile_quick_actions_title: 'Pintasan Karakter',
+        profile_quick_reset_sub: 'Kirim pembaruan sandi AuthMe langsung ke server.',
+        profile_quick_copy_ip: 'Salin Alamat Server',
+        profile_quick_manage_link: 'Kelola Tautan Minecraft',
+        profile_quick_manage_link_sub: 'Tautkan edisi Java atau Bedrock tambahan.',
+        profile_unlink_p1: 'Skin 3D interaktif & sinkronisasi kasta otomatis',
+        profile_unlink_p2: 'Bonus harian +Rp 5.000 & +25 EXP tiap 24 jam',
+        profile_unlink_p3: 'Reset password AuthMe mandiri dari web',
+        profile_security_authme_desc: 'Lupa kata sandi login di lobi server? Kirim perintah ganti sandi aman langsung ke karakter Minecraft Anda.',
+        profile_danger_title: 'Zona Berbahaya',
+        profile_danger_desc: 'Melepas tautan memutus sinkronisasi profil web dan hadiah harian. Data in-game Anda tetap aman.',
+        profile_modal_pass_hint: 'Minimal 6 karakter, tanpa spasi.',
+        profile_unlink_modal_title: 'Putuskan Tautan Minecraft?',
+        profile_unlink_modal_desc: 'Anda akan melepas karakter Minecraft dari akun web ini. Anda bisa menautkannya kembali kapan saja lewat halaman <code>/link</code>.',
+        profile_unlink_modal_confirm: 'Ya, Putuskan Tautan',
+        profile_pub_share: 'Salin Tautan Profil',
+        profile_pub_manage: 'Kelola Profil',
+        profile_death_copy_coords: 'Salin Koordinat',
         profile_kingdom_label: 'Kerajaan Faksi:',
         profile_kingdom_none: 'Belum Memilih',
         profile_balance_rp: 'Saldo Rupiah:',
@@ -619,25 +726,40 @@ const APX_I18N = {
 
         // Account Link Page
         link_header_title: 'Tautkan Akun Minecraft',
-        link_header_sub: 'Hubungkan akun Java Edition atau Bedrock Edition Anda ke portal web Apexsions',
-        link_pin_success_title: 'Kode PIN Verifikasi Anda Telah Dibuat!',
-        link_pin_success_sub: 'Masuk ke server Minecraft kami dan jalankan perintah berikut dalam waktu <strong>5 menit</strong>:',
-        link_pin_copy: 'Salin',
+        link_header_sub: 'Hubungkan akun Java Edition atau Bedrock Edition untuk sinkronisasi rank, hadiah harian, dan profil 3D.',
+        link_back_profile: 'Kembali ke Profil',
+        link_step1_title: 'Pilih Edisi & Username',
+        link_step1_sub: 'Java Edition atau Bedrock',
+        link_step2_title: 'Ambil Kode PIN 6 Digit',
+        link_step2_sub: 'Berlaku selama 5 menit',
+        link_step3_title: 'Jalankan /link di Server',
+        link_step3_sub: 'Verifikasi otomatis seketika',
+        link_pin_success_title: 'Kode PIN Verifikasi Siap Dipakai',
+        link_pin_success_sub: 'Masuk ke server Minecraft Apexsions dan jalankan perintah berikut dalam waktu <strong>5 menit</strong>:',
+        link_pin_copy: 'Salin Perintah',
         link_pin_target_user: 'Username target:',
         link_pin_valid_until: 'Berlaku hingga:',
         link_connected_title: 'Akun Terhubung Saat Ini',
         link_empty_text: 'Belum ada akun Minecraft yang ditautkan ke akun web ini.',
         link_badge_verified: 'Terverifikasi',
-        link_badge_pending: 'Menunggu In-Game Link',
+        link_badge_pending: 'Menunggu /link',
         link_btn_unlink: 'Lepas',
         link_form_title: 'Tautkan Akun Baru',
+        link_form_sub: 'Pilih platform yang Anda gunakan saat bermain di Apexsions, lalu masukkan username in-game persis seperti di dalam server.',
         link_lbl_username: 'Minecraft Username',
-        link_ph_username: 'Contoh: Steve atau .Steve (Bedrock)',
-        link_floodgate_hint: 'Pemain Bedrock dapat menggunakan prefix Floodgate (misalnya tanda titik atau bintang).',
+        link_ph_username: 'Contoh: Steve atau .Steve',
+        link_floodgate_hint: '3 sampai 32 karakter (huruf, angka, garis bawah). Pemain Bedrock boleh memakai prefix titik (.) atau bintang (*).',
         link_lbl_edition: 'Edisi Minecraft',
-        link_opt_java: '(PC / Mac / Linux)',
-        link_opt_bedrock: '(Geyser / Floodgate / Mobile / Console)',
+        link_opt_java: 'PC / Mac / Linux',
+        link_opt_bedrock: 'HP / Console / Windows',
         link_btn_get_pin: 'Dapatkan Kode PIN Verifikasi',
+        link_tips_title: 'Catatan Penautan',
+        link_tip_1: 'Satu akun web dapat menautkan maksimal 1 akun Java Edition dan 1 akun Bedrock Edition.',
+        link_tip_2: 'PIN berlaku 5 menit. Jika habis, cukup klik tombol buat PIN lagi.',
+        link_tip_server: 'Alamat server Java & Bedrock:',
+        link_unlink_modal_title: 'Lepas Tautan Minecraft?',
+        link_unlink_modal_prefix: 'Yakin ingin melepas akun',
+        link_unlink_modal_suffix: 'dari akun portal web ini? Anda bisa menautkannya kembali kapan saja.',
 
         // Webstore & Shop
         shop_pkg_subtitle: 'Webstore Resmi Apexsions • Transaksi Langsung & Aman',
@@ -818,8 +940,9 @@ const APX_I18N = {
 
         // Shop Webstore Keys
         shop_kicker: 'TRANSAKSI RESMI PERADABAN',
-        shop_index_title: 'Webstore Resmi Apexsions',
-        shop_index_sub: 'Selamat datang di pusat logistik peradaban tertinggi. Dukung kelangsungan server sembari memperkuat supremasi karaktermu dengan kasta donatur, seasonal battlepass, booster, dan pundi koin.',
+        shop_index_title: 'Toko Apexsions',
+        shop_index_sub: 'Rank donatur, Battle Pass, koin, dan booster.',
+        shop_order_whatsapp: 'Pesan via WhatsApp',
         shop_nav_home: 'Beranda Toko',
         shop_wa_title: 'Pemesanan Langsung & Terverifikasi via WhatsApp Founder',
         shop_wa_badge: 'AKTIVASI CEPAT',
@@ -829,7 +952,7 @@ const APX_I18N = {
         shop_hub_desc: 'Pilih kategori di bawah atau jelajahi paket unggulan. Setiap kontribusi langsung dialokasikan untuk pemeliharaan server berkecepatan tinggi dan otomatis aktif ke akun Minecraft kamu.',
         shop_btn_explore: 'Mulai Jelajahi Katalog',
         shop_btn_guide: 'Bimbingan Transaksi',
-        shop_featured_title: 'Paket Paling Populer & Direkomendasikan',
+        shop_featured_title: 'Paket unggulan',
         shop_featured_sub: 'Pilihan terfavorit para kaisar dan penguasa peradaban Apexsions.',
         shop_badge_3days: '3 HARI AKTIF',
         shop_badge_perm: 'PERMANEN',
@@ -869,14 +992,95 @@ const APX_I18N = {
     en: {
         // Navigation
         nav_home: 'Home',
+        wiki_index_search: 'Search the wiki',
+        wiki_index_article_count: 'articles',
+        wiki_index_empty: 'No categories yet.',
+        home_skip: 'Skip to main content',
+        home_intro: 'Minecraft Java & Bedrock 26.2 survival across three sovereign kingdoms with 11 social castes, Rupiah & Diamond economy, and 120-day seasons.',
+        home_copy_ip: 'Copy IP',
+        home_copy_java: 'Copy Java',
+        home_copy_bedrock: 'Copy Bedrock',
+        home_copy_done: 'Address copied to clipboard.',
+        home_copy_btn_done: 'Copied',
+        home_copy_error: 'Could not copy. Select and copy the address manually.',
+        home_status_pending: 'Checking status',
+        home_status_online: 'Server online',
+        home_status_offline: 'Server offline',
+        home_status_unknown: 'Status unavailable',
+        home_status_players: 'players online',
+        home_dock_discord_title: 'Discord Community',
+        home_dock_discord_sub: 'Find allies, track siege schedules, and reach staff.',
+        home_dock_map_title: 'Live 3D World Map',
+        home_dock_map_sub: 'Inspect kingdom borders and towns on BlueMap.',
+        home_dock_guide_title: 'First 15 Minutes Guide',
+        home_dock_guide_sub: 'Step-by-step /kit starter, /rtp, kingdom pledge, and /sell.',
+        home_world_title: 'Three Sovereign Kingdoms',
+        home_world_desc: 'Each realm has its own capital, shop tax rate, passive buffs, and balanced weaknesses tied into an interdependent economy.',
+        home_world_wiki: 'Read kingdom guide',
+        home_region_zenithar: 'Monarchy & Banking (East)',
+        home_region_solterra: 'Industry & Combat (South)',
+        home_region_sylvamoor: 'Agrarian & Canopy (West)',
+        home_k_capital: 'Capital',
+        home_k_tax: 'Shop Tax',
+        home_k_passive: 'Unique Passive',
+        home_k_trade: 'Primary Exports',
+        home_k_buffs: 'Active Buffs',
+        home_k_debuffs: 'Balanced Weaknesses',
+        home_sys_title: 'World Systems & 11 Social Castes',
+        home_sys_desc: 'Progress from Wanderer to the top of the realm, powered by 9 custom Paper 26.2 plugins.',
+        home_sys_eco_title: 'Atomic Rupiah & Diamond Economy',
+        home_sys_eco_desc: 'Supply-demand market pricing, 24h auction house (/ah), and escrow-protected barter (/trade).',
+        home_sys_ce_title: '182 Custom Enchants & Fishing',
+        home_sys_ce_desc: '7 enchant tiers (/ce), armor set bonuses, skill-first PvP normalizer, and Gaussian-weight fishing.',
+        home_sys_season_title: '120-Day Seasons & Nexus Wars',
+        home_sys_season_desc: 'Chunk claims (/k claim), scheduled siege windows, and 3 seasonal chronicles per year.',
+        home_caste_tab_patrons: 'Sovereign Patrons (Tier II)',
+        home_caste_tab_conclave: 'Aetherial Conclave (Staff)',
+        home_caste_tab_foundation: 'Foundation Citizen (Tier I)',
+        home_map: 'Open 3D world map',
+        home_rank_title: '11-Caste Hierarchy',
+        home_rank_wiki: 'Full caste guide',
+        home_rank_shop: 'View in Store',
+        home_join_title: 'How to Join',
+        home_join_intro: 'Open Multiplayer in Minecraft 26.2 (Java or latest Bedrock) and add the server address for your edition.',
+        home_join_guide: '15-Minute Guide',
+        home_join_link: 'In the lobby, run <code>/link</code> to sync your Minecraft account with the portal.',
+        home_news_title: 'Fresh from the server.',
+        home_news_sub: 'Latest updates, seasonal events, and core realm guides.',
+        home_news_all: 'All announcements',
+        home_world_lead_a: 'One World.',
+        home_world_lead_b: 'Three Sovereignties.',
+        home_rank_lead_a: 'Caste Order.',
+        home_rank_lead_b: 'From Wanderer to Apex.',
+        home_hero_discord: 'Join Discord',
+        home_hero_compat: 'Java & Bedrock 26.2 · Port 32348',
+        home_pillar1_title: 'Rupiah & Diamond Economy',
+        home_pillar1_desc: 'Supply-driven market pricing, 24h auction house (/ah), and dupe-proof escrow barter.',
+        home_pillar2_title: '182 Custom Enchants',
+        home_pillar2_desc: 'Seven enchantment tiers (/ce), armor set bonuses, and skill-first Smart PvP Normalizer.',
+        home_pillar3_title: 'Fishing & Pity Crates',
+        home_pillar3_desc: 'Active Reel with 6 rarities, 1,620-slot Fishing Vault, and crates with guaranteed pity.',
+        home_cta_title: 'Your next adventure starts here.',
+        home_cta_sub: 'Pick your kingdom, claim territory, and trade across the realm on Paper 26.2.',
+        home_cta_ip_label: 'Copy server address (Java & Bedrock 26.2)',
+        home_cta_step1: '1. Copy IP',
+        home_cta_step2: '2. Open Minecraft 26.2',
+        home_cta_step3: '3. Add Server',
+        home_motion_on: 'Animations on',
+        home_motion_off: 'Animations off',
+        shop_pay_label: 'Official Payment Methods:',
+        shop_pay_note: 'Direct confirmation & activation via WhatsApp Founder',
+        nav_menu: 'Menu',
+        footer_mojang: 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
+        footer_top: 'Back to top',
         nav_civilizations: 'Civilizations',
         nav_gameplay: 'Gameplay',
         nav_leaderboard: 'Leaderboard',
-        nav_realm: 'Realm',
+        nav_realm: 'World',
         nav_feed: 'Realm Chronicles',
         nav_bounties: 'Bounty Board',
         nav_map: 'Realm Atlas',
-        nav_shop: 'Webstore',
+        nav_shop: 'Store',
         nav_more: 'More',
         nav_wiki: 'Wiki',
         nav_wiki_sub: 'Game mechanics, castes & forging',
@@ -1054,9 +1258,9 @@ const APX_I18N = {
         // Footer
         footer_desc: 'Apexsions is an Indonesian Minecraft Survival & Kingdom server on version 26.2 with 3 unique kingdoms, dynamic economy, and competitive castes.',
         footer_subline: 'MINECRAFT 26.2 • SURVIVAL & KINGDOM',
-        footer_col_civ: 'CIVILIZATION',
-        footer_col_guides: 'GUIDES & RULES',
-        footer_col_community: 'COMMUNITY DIPLOMACY',
+        footer_col_civ: 'Explore',
+        footer_col_guides: 'Guides & Rules',
+        footer_col_community: 'Community',
         footer_three_kingdoms: 'Three Kingdoms',
         footer_caste_hierarchy: 'Caste Hierarchy',
         footer_wiki_archive: 'Wiki Archives',
@@ -1072,89 +1276,90 @@ const APX_I18N = {
         footer_privacy: 'Privacy Policy',
         footer_contact: 'Contact',
 
-        // Rules Page
+        // Rules Page (Concise Scannable Codex)
         rules_breadcrumb: 'Server Rules',
-        rules_header_kicker: 'LEGAL ORDER & SOVEREIGNTY',
-        rules_header_title: 'Official Regulations of Apexsions',
-        rules_header_desc: 'To preserve fair competition, social cohesion, and the safety of all citizens, every individual entering Apexsions is bound by the sovereign laws below. All rules are actively backed by <strong>automated server-side prevention</strong> and staff audits.',
-        rules_nav_chat: 'I. Chat & Social',
-        rules_nav_gameplay: 'II. Gameplay & Fair Play',
-        rules_nav_ethics: 'III. Ethics & Integrity',
-        rules_nav_security: 'IV. Security & Law',
-        rules_nav_sanctions: 'Sanction Matrix',
-        rules_p1_tag: 'PILLAR ONE',
-        rules_p1_title: 'I. Communication & Chat Ethics',
-        rules_r1_1_title: '1. Spam, Flooding & Excessive Caps-Lock',
-        rules_r1_1_desc: 'Rapidly repeating messages, flooding the chatbox with symbols or whitespace, and excessive capitalization (Caps-Lock) disrupting chat readability are strictly prohibited.',
-        rules_r1_1_prev: 'The server runs an automated SpamChecker with a sliding-window limiter (max 3 messages per 4s, min 1.2s delay), 80% Levenshtein text similarity algorithm, and an automatic Caps dampener that converts shouting into normal lowercase text.',
-        rules_r1_2_title: '2. Vulgar Language, Toxic Provocation & Inappropriate Content',
-        rules_r1_2_desc: 'Vulgar cursing, explicit sexual discourse, and toxic provocation intended to instigate player conflict across global, kingdom, or private channels (/tell) are prohibited.',
-        rules_r1_2_prev: 'The ProfanityChecker engine with leetspeak normalization automatically blocks and filters taboo keywords before reaching the public chat, flagging offenders for staff review.',
-        rules_r1_3_title: '3. Bullying, Toxicity & Personal Harassment',
-        rules_r1_3_desc: 'Demeaning, humiliating, intimidating, or cyber-harassing any citizen is forbidden. Caste rivalries and kingdom wars must remain within the bounds of roleplay sportsmanship, not real-life malice.',
-        rules_r1_3_prev: 'The /report <player> <reason> command freezes the last 50 lines of chat logs directly into the StaffReportsDesk investigation queue, eliminating screenshot forgery.',
-        rules_r1_4_title: '4. Hate Speech & Bigotry (SARA, Nation, Family)',
-        rules_r1_4_desc: 'Hate speech targeting race, religion, ethnicity, nationality, national symbols, or personal family members is strictly forbidden without exception.',
-        rules_r1_4_prev: 'The HateSpeechChecker module enforces zero-tolerance blocking. Violations trigger high-priority alerts to overseer consoles and immediately mute the offender.',
-        rules_p2_tag: 'PILLAR TWO',
-        rules_p2_title: 'II. Gameplay, Territorial Integrity & Fair Play',
-        rules_r2_1_title: '1. Cheating, Hacked Clients & Illegal Modifications',
-        rules_r2_1_desc: 'Using third-party client mods that offer unfair advantages—including X-Ray, Baritone, auto-printers, auto-clickers, killaura, fly, speed, Jesus, and unapproved freecam—is strictly forbidden.',
-        rules_r2_1_prev: 'The AntiXrayListener module enforces raytrace reach limits (max 5.8m), tracks abnormal ore mining velocity spikes (staff alerts when mining >8 diamonds/debris in 60s), supported by Paper Engine Native ore obfuscation (Anti-Xray mode 2).',
-        rules_r2_2_title: '2. Bug Exploitation, Glitching & Resource Duplication',
-        rules_r2_2_desc: 'Exploiting Minecraft glitches or plugin bugs to duplicate items, artificially generate currency, or bypass restrictions is forbidden. Bugs must be reported immediately to staff.',
-        rules_r2_2_prev: 'The ApexsionsEconomy module enforces atomic ACID transactions with strict lock boundaries. Items and currency balances can never be duplicated in the same tick.',
-        rules_r2_3_title: '3. Griefing & Theft Outside Declared Kingdom Wars',
-        rules_r2_3_desc: 'Destroying, breaking into, or stealing from sovereign kingdom territories or claimed homes without permission is prohibited, except during officially scheduled Kingdom Wars.',
-        rules_r2_3_prev: 'The sovereign land claiming system (/claim, /trust, /unclaim) and ClaimProtectionListener automatically block block-break, block-place, fluid dumping, and container access for outsiders. Claim boundaries can be visualized with /claim info.',
-        rules_r2_4_title: '4. Redstone Abuse & Lag Machines',
-        rules_r2_4_desc: 'Creating infinite redstone clock loops without shutoff toggles, excessive item droppers, or contraptions intended to degrade server TPS is prohibited.',
-        rules_r2_4_prev: 'An automated watchdog monitors redstone signal frequency. Loops exceeding tolerance thresholds are frozen instantly to preserve a rock-solid 20 TPS performance.',
-        rules_r2_5_title: '5. Combat Logging (Disconnecting Mid-Combat)',
-        rules_r2_5_desc: 'Deliberately disconnecting or closing the game during active PvP combat to evade death or inventory loss is strictly forbidden.',
-        rules_r2_5_prev: 'The CombatTag module locks players into combat for 15 seconds. Disconnecting during this window triggers instant character execution, dropping all items on the spot.',
-        rules_p3_tag: 'PILLAR THREE',
-        rules_p3_title: 'III. Ethics, Account Integrity & Staff Relations',
-        rules_r3_1_title: '1. Dishonesty to Staff & Ban Evasion',
-        rules_r3_1_desc: 'Falsifying reports, lying during staff investigations, or creating alternate accounts to circumvent active sanctions will result in immediate permanent blacklisting.',
-        rules_r3_1_prev: 'Authoritative UUID verification and IP connection mapping detect alternate accounts automatically, rejecting login attempts linked to actively sanctioned users.',
-        rules_r3_2_title: '2. Multi-Account Policy (Alt Limits)',
-        rules_r3_2_desc: 'Each citizen is allowed at most 2 personal Minecraft accounts. Using alts to hoard starter kits, spy across rival kingdoms, or manipulate markets/votes is prohibited.',
-        rules_r3_2_prev: 'Web portal /link protocol links one verified citizen profile per player, preserving reward fairness and economic stability.',
-        rules_r3_3_title: '3. Staff Impersonation & Respect',
-        rules_r3_3_desc: 'Impersonating staff members (Warden, Herald, Overseer, Architect, Ancestor) with fake names or titles to deceive citizens is strictly forbidden. Constructive feedback belongs in official tickets.',
-        rules_r3_3_prev: 'The ranks.yml hierarchy blocks display name and /nick adjustments containing staff keywords protected by authority permissions.',
-        rules_p4_tag: 'PILLAR FOUR',
-        rules_p4_title: 'IV. Security, Advertising & Legal Compliance',
-        rules_r4_1_title: '1. Unauthorized External Server Advertising',
-        rules_r4_1_desc: 'Broadcasting foreign Minecraft server IPs, unauthorized Discord invite links, or commercial promotions without prior management approval is prohibited.',
-        rules_r4_1_prev: 'The AdvertisementChecker module scans chat in real-time with IPv4, global domain regex, and Discord invite filters, instantly dropping matching messages.',
-        rules_r4_2_title: '2. Doxxing, Privacy Violations & Cyber Threats',
-        rules_r4_2_desc: 'Doxxing private personal data (real names, physical addresses, phone numbers, private social media) or issuing DDoS and network attack threats is an extreme violation.',
-        rules_r4_2_prev: 'Apexsions infrastructure is guarded by enterprise DDoS mitigation, layered TLS encryption, and strict data isolation where credentials are never leaked.',
-        rules_r4_3_title: '3. Real Money Fraud & Cyberlaw Compliance',
-        rules_r4_3_desc: 'Real-world monetary fraud, trading stolen accounts, unapproved black-market trades outside the official Webstore, or illegal cyber activities are universally prohibited.',
-        rules_r4_3_prev: 'All webstore transactions are processed through verified payment channels with immutable audit logging and instant verified in-game fulfillment.',
-        rules_sanction_tag: 'JURISDICTION STANDARDS',
-        rules_sanction_title: 'Sanction Matrix & Penalty Escalation',
-        rules_th_level: 'Sanction Tier',
-        rules_th_type: 'Applicable Infractions',
-        rules_th_action: 'Enforcement Action',
+        rules_header_title: 'Apexsions Server Rules',
+        rules_header_desc: 'Clear, direct, and enforced equally for every citizen and donor on Java & Bedrock.',
+        rules_tldr_ok_title: 'Allowed on Server',
+        rules_tldr_ok_1: 'Performance & visual mods: <code>OptiFine</code>, <code>Sodium</code>, <code>Iris</code>, <code>ReplayMod</code>, and <code>Litematica</code> (viewer only, no auto-printer).',
+        rules_tldr_ok_2: 'Up to <code>2 personal accounts</code> per player (no kit hoarding or vote manipulation).',
+        rules_tldr_ok_3: 'Official PvP and fortress sieges during scheduled <code>Kingdom War</code> windows.',
+        rules_tldr_ban_title: 'Instant Permanent Ban',
+        rules_tldr_ban_1: '<code>X-Ray</code> (mods/texture packs), <code>Baritone</code>, <code>Killaura</code>, <code>Fly</code>, <code>Auto-Clicker</code>, and unapproved <code>Freecam</code>.',
+        rules_tldr_ban_2: 'Item/Rupiah duplication, bug exploitation, and <code>Ban Evasion</code> using alt accounts.',
+        rules_tldr_ban_3: 'Hate speech, family harassment, doxxing, DDoS threats, and real-money fraud.',
+        rules_search_ph: 'Search rules (e.g. X-Ray, alt, grief)...',
+        rules_filter_cat: 'Category',
+        rules_cat_all: 'All Rules',
+        rules_filter_sev: 'Penalty Tier',
+        rules_quick_report_title: 'Spot a Violation?',
+        rules_quick_report_desc: 'Report directly in-game so the last 50 chat lines are frozen for staff:',
+        rules_nav_sanctions: 'View Sanction Matrix',
+        rules_prevention_title: 'Automated server protection',
+        rules_p1_title: 'I. Chat & Social',
+        rules_r1_1_title: 'Spam, Flood & Excessive Caps',
+        rules_r1_1_desc: 'Rapidly repeating messages, flooding empty symbols, or spamming Caps-Lock is forbidden.',
+        rules_r1_1_prev: 'SpamChecker enforces max 3 messages per 4s (1.2s cooldown), 80% similarity filtering, and automatic Caps dampening.',
+        rules_r1_2_title: 'Profanity, Provocation & NSFW Content',
+        rules_r1_2_desc: 'Vulgar insults, explicit sexual content, or toxic baiting across global, kingdom, or /tell channels is prohibited.',
+        rules_r1_2_prev: 'ProfanityChecker with leetspeak normalization censors restricted terms before they reach public chat.',
+        rules_r1_3_title: 'Bullying & Personal Harassment',
+        rules_r1_3_desc: 'Intimidating or personally harassing players is forbidden. Kingdom rivalries stay strictly in-game.',
+        rules_r1_3_prev: 'Running /report <player> <reason> snapshots the last 50 chat lines straight into the staff queue.',
+        rules_r1_4_title: 'Hate Speech & Family Insults',
+        rules_r1_4_desc: 'Zero tolerance for racial, religious, national, or personal family hate speech without exception.',
+        rules_r1_4_prev: 'HateSpeechChecker blocks messages instantly, mutes offenders, and pushes priority alerts to staff.',
+        rules_p2_title: 'II. Gameplay & Fair Play',
+        rules_r2_1_title: 'Cheats, Hacked Clients & Illegal Mods',
+        rules_r2_1_desc: 'X-Ray (mods or texture packs), Baritone, Litematica Auto-Printer, Auto-Clicker, Killaura, Fly, Speed, and unapproved freecam are banned.',
+        rules_r2_1_prev: 'Paper Anti-Xray mode 2 hides ores server-side, enforces 5.8m reach bounds, and tracks ore-mining anomalies.',
+        rules_r2_2_title: 'Bug Exploits & Duplication',
+        rules_r2_2_desc: 'Exploiting Minecraft or plugin bugs to duplicate items or currency is forbidden. Report bugs to staff.',
+        rules_r2_2_prev: 'ApexsionsEconomy runs ACID atomic locks on every transfer so items and balances cannot be duplicated.',
+        rules_r2_3_title: 'Griefing & Theft Outside Official Wars',
+        rules_r2_3_desc: 'Destroying or looting claimed homes or kingdom land without permission is forbidden outside Kingdom War schedules.',
+        rules_r2_3_prev: 'Land claims (/claim, /trust, /claim info) block outsider breaking, placing, fluids, and container access automatically.',
+        rules_r2_4_title: 'Redstone Loops & Lag Machines',
+        rules_r2_4_desc: 'Building unthrottled redstone clocks or massive contraptions meant to drop server TPS is forbidden.',
+        rules_r2_4_prev: 'Redstone Watchdog automatically freezes excessive tick loops to maintain a steady 20 TPS.',
+        rules_r2_5_title: 'Combat Logging',
+        rules_r2_5_desc: 'Disconnecting or Alt+F4 quitting during active PvP combat to avoid death is forbidden.',
+        rules_r2_5_prev: 'CombatTag locks PvP for 15 seconds; logging out kills your character instantly and drops inventory.',
+        rules_p3_title: 'III. Accounts & Staff',
+        rules_r3_1_title: 'Lying to Staff & Ban Evasion',
+        rules_r3_1_desc: 'Forging evidence or using alternate accounts to play during an active ban results in permanent blacklisting.',
+        rules_r3_1_prev: 'UUID and IP telemetry automatically detect alt accounts linked to active bans and block login.',
+        rules_r3_2_title: 'Multi-Account Limit (Max 2 Alts)',
+        rules_r3_2_desc: 'Each player may own at most 2 personal accounts. No using alts to hoard kits, rig votes, or manipulate auctions.',
+        rules_r3_2_prev: 'Web /link binds one verified Minecraft account per portal profile to keep rewards fair.',
+        rules_r3_3_title: 'Staff Impersonation',
+        rules_r3_3_desc: 'Mimicking staff names, prefixes, or roles (Ancestor, Architect, Overseer, Warden, Herald) to deceive players is forbidden.',
+        rules_r3_3_prev: 'ranks.yml blocks /nick values containing protected staff rank titles.',
+        rules_p4_title: 'IV. Security & Law',
+        rules_r4_1_title: 'Unauthorized External Advertising',
+        rules_r4_1_desc: 'Sharing external Minecraft IPs, Discord invites, or commercial ads without permission is prohibited.',
+        rules_r4_1_prev: 'AdvertisementChecker scans IPv4s, domains, and external Discord invites in real time and drops them.',
+        rules_r4_2_title: 'Doxxing & Cyber Threats',
+        rules_r4_2_desc: 'Leaking private personal details without consent or issuing DDoS/network attack threats is strictly forbidden.',
+        rules_r4_2_prev: 'Apexsions infrastructure runs DDoS mitigation, TLS encryption, and strict credential isolation.',
+        rules_r4_3_title: 'Real-Money Fraud & Black Market',
+        rules_r4_3_desc: 'Real-money scams, trading stolen accounts, or off-platform black-market trades outside our official Store are banned.',
+        rules_r4_3_prev: 'Official store purchases are logged with immutable audit trails and verified fulfillment.',
+        rules_sanction_title: 'Sanction Escalation Matrix',
         rules_t1_badge: 'Tier I',
-        rules_t1_type: 'Minor spam, excessive Caps-Lock, chat format non-compliance.',
-        rules_t1_action: 'Formal warning • Automated mute for 15–60 seconds.',
+        rules_t1_type: 'Minor spam, excessive Caps-Lock, chat format violations.',
+        rules_t1_action: 'Warning · Automated 15–60 second mute.',
         rules_t2_badge: 'Tier II',
-        rules_t2_type: 'Repeated toxicity, vulgar provocation, unbounded AFK farming, minor redstone lag.',
-        rules_t2_action: 'Chat mute for 1–24 hours • Server kick • Removal of lag contraption.',
+        rules_t2_type: 'Repeated toxicity, vulgar baiting, minor redstone lag.',
+        rules_t2_action: '1–24 hour mute · Kick · Lag contraption cleared.',
         rules_t3_badge: 'Tier III',
-        rules_t3_type: 'Territory griefing, severe harassment, repeated combat-logging, server advertising.',
-        rules_t3_action: 'Temporary ban for 3–14 days • Full regional rollback of damaged claims.',
+        rules_t3_type: 'Territory griefing, severe harassment, repeated combat logging, advertising.',
+        rules_t3_action: '3–14 day Temp Ban · Full claim rollback.',
         rules_t4_badge: 'Tier IV',
-        rules_t4_type: 'Hacked clients, duping, doxxing, hate speech, real-money fraud, ban evasion.',
-        rules_t4_action: 'Permanent ban • IP/UUID Blacklist • Complete forfeiture of all in-game assets.',
-        rules_appeal_tag: 'APPEAL PROCESS',
-        rules_appeal_title: 'Believe a Penalty Was Issued in Error?',
-        rules_appeal_desc: 'Every citizen is entitled to fair justice. Submit an official appeal with chronological evidence via our Discord ticket desk.',
+        rules_t4_type: 'Hacked clients, duping, doxxing, hate speech, fraud, ban evasion.',
+        rules_t4_action: 'Permanent Ban · IP/UUID Blacklist · Asset forfeiture.',
+        rules_appeal_title: 'Believe a Sanction Was Unfair?',
+        rules_appeal_desc: 'Submit an official appeal with chronological evidence via our Discord staff ticket desk.',
         rules_appeal_btn: 'Open Appeal Ticket',
 
         // Vote Page
@@ -1486,25 +1691,61 @@ const APX_I18N = {
 
         // Account Link Page
         link_header_title: 'Link Minecraft Account',
-        link_header_sub: 'Connect your Java Edition or Bedrock Edition account to the Apexsions web portal',
-        link_pin_success_title: 'Your Verification PIN Has Been Generated!',
-        link_pin_success_sub: 'Log in to our Minecraft server and run the following command within <strong>5 minutes</strong>:',
-        link_pin_copy: 'Copy',
+        link_header_sub: 'Connect your Java Edition or Bedrock Edition account for rank sync, daily rewards, and 3D profile.',
+        link_back_profile: 'Back to Profile',
+        link_step1_title: 'Choose Edition & Username',
+        link_step1_sub: 'Java Edition or Bedrock',
+        link_step2_title: 'Generate 6-Digit PIN',
+        link_step2_sub: 'Valid for 5 minutes',
+        link_step3_title: 'Run /link In-Game',
+        link_step3_sub: 'Verified automatically',
+        link_pin_success_title: 'Verification PIN Ready',
+        link_pin_success_sub: 'Join Apexsions Minecraft server and run the following command within <strong>5 minutes</strong>:',
+        link_pin_copy: 'Copy Command',
         link_pin_target_user: 'Target username:',
         link_pin_valid_until: 'Valid until:',
         link_connected_title: 'Currently Linked Accounts',
         link_empty_text: 'No Minecraft account is currently linked to this web account.',
         link_badge_verified: 'Verified',
-        link_badge_pending: 'Pending In-Game Link',
+        link_badge_pending: 'Waiting for /link',
         link_btn_unlink: 'Unlink',
         link_form_title: 'Link New Account',
+        link_form_sub: 'Choose the edition you play on Apexsions, then enter your exact in-game username.',
         link_lbl_username: 'Minecraft Username',
-        link_ph_username: 'Example: Steve or .Steve (Bedrock)',
-        link_floodgate_hint: 'Bedrock players can include their Floodgate prefix (such as a dot or asterisk).',
+        link_ph_username: 'Example: Steve or .Steve',
+        link_floodgate_hint: '3 to 32 characters (letters, numbers, underscores). Bedrock players may include a dot (.) or asterisk (*) prefix.',
         link_lbl_edition: 'Minecraft Edition',
-        link_opt_java: '(PC / Mac / Linux)',
-        link_opt_bedrock: '(Geyser / Floodgate / Mobile / Console)',
+        link_opt_java: 'PC / Mac / Linux',
+        link_opt_bedrock: 'Mobile / Console / Windows',
         link_btn_get_pin: 'Generate Verification PIN',
+        link_tips_title: 'Linking Notes',
+        link_tip_1: 'Each web account can link up to 1 Java Edition and 1 Bedrock Edition account.',
+        link_tip_2: 'PINs expire after 5 minutes. Generate a new one anytime if expired.',
+        link_tip_server: 'Java & Bedrock server address:',
+        link_unlink_modal_title: 'Unlink Minecraft Account?',
+        link_unlink_modal_prefix: 'Are you sure you want to unlink',
+        link_unlink_modal_suffix: 'from this web portal account? You can re-link anytime.',
+        profile_tab_character: 'Character & Rewards',
+        profile_tab_security: 'Account & Security',
+        profile_skin_drag_hint: 'Drag to rotate',
+        profile_quick_actions_title: 'Character Shortcuts',
+        profile_quick_reset_sub: 'Send an AuthMe password update directly to the server.',
+        profile_quick_copy_ip: 'Copy Server Address',
+        profile_quick_manage_link: 'Manage Minecraft Links',
+        profile_quick_manage_link_sub: 'Link an additional Java or Bedrock edition.',
+        profile_unlink_p1: 'Interactive 3D skin & automatic caste sync',
+        profile_unlink_p2: 'Daily +Rp 5,000 & +25 EXP bonus every 24h',
+        profile_unlink_p3: 'Self-service AuthMe password reset from web',
+        profile_security_authme_desc: 'Forgot your lobby login password? Send a secure password update straight to your Minecraft character.',
+        profile_danger_title: 'Danger Zone',
+        profile_danger_desc: 'Unlinking disconnects web profile sync and daily rewards. Your in-game progress remains safe.',
+        profile_modal_pass_hint: 'Minimum 6 characters, no spaces.',
+        profile_unlink_modal_title: 'Unlink Minecraft Account?',
+        profile_unlink_modal_desc: 'You are about to detach your Minecraft character from this web account. You can link it again anytime on <code>/link</code>.',
+        profile_unlink_modal_confirm: 'Yes, Unlink Account',
+        profile_pub_share: 'Copy Profile Link',
+        profile_pub_manage: 'Manage Profile',
+        profile_death_copy_coords: 'Copy Coordinates',
 
         // Webstore & Shop
         shop_pkg_subtitle: 'Apexsions Official Webstore • Direct & Secure Transactions',
@@ -1685,8 +1926,9 @@ const APX_I18N = {
 
         // Shop Webstore Keys
         shop_kicker: 'OFFICIAL CIVILIZATION STORE',
-        shop_index_title: 'Apexsions Official Webstore',
-        shop_index_sub: 'Welcome to the citadel logistics hub of the highest civilizations. Support server longevity while elevating your realm supremacy with donor ranks, seasonal battlepass, boosters, and coins.',
+        shop_index_title: 'Apexsions Store',
+        shop_index_sub: 'Donor ranks, Battle Pass, coins, and boosters.',
+        shop_order_whatsapp: 'Order on WhatsApp',
         shop_nav_home: 'Store Home',
         shop_wa_title: 'Direct & Verified Order via WhatsApp Founder',
         shop_wa_badge: 'FAST ACTIVATION',
@@ -1696,7 +1938,7 @@ const APX_I18N = {
         shop_hub_desc: 'Select a category below or explore featured packages. Every contribution directly funds high-performance server hosting and activates automatically on your Minecraft account.',
         shop_btn_explore: 'Start Exploring Catalog',
         shop_btn_guide: 'Order Guidance',
-        shop_featured_title: 'Most Popular & Recommended Packages',
+        shop_featured_title: 'Featured packages',
         shop_featured_sub: 'Top favorites among emperors and rulers of Apexsions.',
         shop_badge_3days: '3 DAYS ACTIVE',
         shop_badge_perm: 'PERMANENT',
@@ -1736,86 +1978,6 @@ const APX_I18N = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 0. Cinematic Inter-Page Transition Dismissal (Highest Priority)
-    const initPageTransitions = () => {
-        const overlay = document.getElementById('apxPageTransition');
-        if (!overlay) return;
-
-        const dismissTransition = () => {
-            overlay.classList.remove('is-navigating', 'is-entering');
-            overlay.classList.add('is-loaded');
-        };
-
-        // Immediate first-tick dismissal
-        dismissTransition();
-        requestAnimationFrame(dismissTransition);
-        setTimeout(dismissTransition, 40);
-
-        window.addEventListener('pageshow', dismissTransition);
-        window.addEventListener('load', dismissTransition);
-
-        document.addEventListener('mouseover', (e) => {
-            const link = e.target.closest('a');
-            if (!link || !link.href) return;
-            if (link.origin !== window.location.origin) return;
-            if (link.hasAttribute('data-prefetched')) return;
-
-            link.setAttribute('data-prefetched', 'true');
-            const prefetchLink = document.createElement('link');
-            prefetchLink.rel = 'prefetch';
-            prefetchLink.href = link.href;
-            document.head.appendChild(prefetchLink);
-        }, { passive: true });
-
-        document.addEventListener('click', (e) => {
-            const link = e.target.closest('a');
-            if (!link) return;
-
-            const href = link.getAttribute('href');
-            if (!href) return;
-
-            if (href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) {
-                return;
-            }
-
-            if (link.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
-                return;
-            }
-            if (link.hasAttribute('data-bs-toggle') || link.hasAttribute('data-apx-copy') || link.hasAttribute('download')) {
-                return;
-            }
-
-            try {
-                const targetUrl = new URL(link.href, window.location.origin);
-                if (targetUrl.origin !== window.location.origin) {
-                    return;
-                }
-
-                if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search && targetUrl.hash) {
-                    return;
-                }
-
-                if (targetUrl.href === window.location.href) {
-                    return;
-                }
-
-                e.preventDefault();
-                overlay.classList.remove('is-loaded');
-                overlay.classList.add('is-navigating');
-
-                setTimeout(() => {
-                    window.location.href = targetUrl.href;
-                }, 200);
-
-                setTimeout(() => {
-                    dismissTransition();
-                }, 2000);
-            } catch (err) {}
-        });
-    };
-
-    initPageTransitions();
-
     // 1. Bilingual Internationalization Engine
     const initLanguageSwitcher = () => {
         const langChoices = document.querySelectorAll('.apx-lang-choice');
@@ -1868,9 +2030,11 @@ document.addEventListener('DOMContentLoaded', () => {
             // Translate Wiki Dynamic Content
             if (typeof WIKI_DATA !== 'undefined') {
                 document.querySelectorAll('[data-wiki-cat-name]').forEach(el => {
-                    const catId = el.getAttribute('data-wiki-cat-name');
-                    if (WIKI_DATA.categories[catId]) {
-                        el.textContent = WIKI_DATA.categories[catId][targetLang] || el.textContent;
+                    const name = el.dataset.wikiSourceName ?? el.textContent.trim();
+                    const category = Object.values(WIKI_DATA.categories).find(entry => entry.id === name);
+                    el.dataset.wikiSourceName = name;
+                    if (category) {
+                        el.textContent = category[targetLang];
                     }
                 });
 
@@ -1922,12 +2086,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.cookie = `apx_locale=${targetLang};path=/;max-age=31536000;SameSite=Lax`;
             } catch (e) {}
 
-            // Re-evaluate dynamic telemetry text in new language
-            try {
-                if (typeof fetchServerStatus === 'function') {
-                    fetchServerStatus();
-                }
-            } catch (err) {}
         };
 
         langChoices.forEach(choice => {
@@ -1961,6 +2119,10 @@ document.addEventListener('DOMContentLoaded', () => {
             document.documentElement.setAttribute('data-bs-theme', theme);
             if (document.body) {
                 document.body.setAttribute('data-bs-theme', theme);
+            }
+            const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+            if (schemeMeta) {
+                schemeMeta.setAttribute('content', theme);
             }
 
             document.querySelectorAll('.apx-theme-icon-dark').forEach(icon => {
@@ -2059,10 +2221,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentTheme = 'dark';
         try {
             const saved = localStorage.getItem('apx_theme');
-            if (saved && (saved === 'dark' || saved === 'light')) {
+            if (saved === 'dark' || saved === 'light') {
                 currentTheme = saved;
-            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                currentTheme = 'light';
             }
         } catch (e) {}
 
@@ -2149,63 +2309,122 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initPerkExpanders();
 
-    // 1. One-Click Copy for Server Address & Port with Visual Ripple Feedback
-    const copyElements = document.querySelectorAll('[data-apx-copy]');
-    copyElements.forEach(el => {
-        const handleCopy = (e) => {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
+    const setLocalizedText = (element, key) => {
+        const dictionary = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+        element.dataset.i18n = key;
+        element.textContent = dictionary[key];
+    };
 
-            // Tactile Gold Ripple Micro-Interaction
-            if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
-                const rect = el.getBoundingClientRect();
-                const ripple = document.createElement('span');
-                ripple.className = 'apx-ripple-effect';
-                const size = Math.max(rect.width, rect.height);
-                ripple.style.width = ripple.style.height = `${size}px`;
-                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-                el.appendChild(ripple);
-                setTimeout(() => ripple.remove(), 600);
-            }
+    document.querySelectorAll('button[data-apx-copy]').forEach(button => {
+        const feedbackId = button.dataset.apxCopyFeedback;
+        const feedback = feedbackId ? document.getElementById(feedbackId) : null;
+        let resetTimer = null;
 
-            const textToCopy = el.getAttribute('data-apx-copy') || 'apexsions.com';
-            navigator.clipboard.writeText(textToCopy).then(() => {
-                const isEn = document.documentElement.lang === 'en';
-                const copiedText = isEn ? 'Copied!' : 'Disalin!';
-                const badgeEl = el.querySelector('.badge-copy');
-                const originalHtml = badgeEl ? badgeEl.innerHTML : el.innerHTML;
-
-                if (badgeEl) {
-                    badgeEl.innerHTML = '<i class="bi bi-check-lg text-success"></i>';
-                    setTimeout(() => {
-                        badgeEl.innerHTML = originalHtml;
-                    }, 2000);
-                } else {
-                    const originalBtnContent = el.innerHTML;
-                    el.innerHTML = `<i class="bi bi-check-lg me-1 text-success"></i> ${copiedText}`;
-                    el.classList.add('border-success');
-
-                    setTimeout(() => {
-                        el.innerHTML = originalBtnContent;
-                        el.classList.remove('border-success');
-                    }, 2000);
+        button.addEventListener('click', async () => {
+            if (feedback) feedback.textContent = '';
+            let ok = true;
+            try {
+                await navigator.clipboard.writeText(button.dataset.apxCopy);
+            } catch {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = button.dataset.apxCopy;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ok = document.execCommand('copy');
+                    ta.remove();
+                } catch {
+                    ok = false;
                 }
-            }).catch(err => {
-                console.warn('Clipboard write failed:', err);
-            });
-        };
+            }
 
-        el.addEventListener('click', handleCopy);
-        el.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleCopy(e);
+            const key = ok ? 'home_copy_done' : 'home_copy_error';
+            if (feedback) setLocalizedText(feedback, key);
+
+            if (ok) {
+                const icon = button.querySelector('.bi-copy, .bi-check2');
+                const labelEl = button.querySelector('[data-apx-copy-label]');
+                const dict = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+
+                button.dataset.copied = 'true';
+                if (typeof window.apxSpawnCopySparks === 'function') {
+                    window.apxSpawnCopySparks(button);
+                }
+                if (typeof window.apxShowToast === 'function') {
+                    window.apxShowToast(dict.home_copy_done || 'Disalin ke papan klip.');
+                }
+                if (icon) {
+                    icon.classList.remove('bi-copy');
+                    icon.classList.add('bi-check2');
+                }
+                if (labelEl) {
+                    if (!labelEl.dataset.origKey && labelEl.dataset.i18n) {
+                        labelEl.dataset.origKey = labelEl.dataset.i18n;
+                    } else if (!labelEl.dataset.origText) {
+                        labelEl.dataset.origText = labelEl.textContent;
+                    }
+                    labelEl.textContent = dict.home_copy_btn_done || 'Tersalin';
+                }
+
+                clearTimeout(resetTimer);
+                resetTimer = setTimeout(() => {
+                    delete button.dataset.copied;
+                    if (icon) {
+                        icon.classList.remove('bi-check2');
+                        icon.classList.add('bi-copy');
+                    }
+                    if (labelEl) {
+                        if (labelEl.dataset.origKey) {
+                            const currDict = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+                            labelEl.textContent = currDict[labelEl.dataset.origKey] || labelEl.textContent;
+                        } else if (labelEl.dataset.origText) {
+                            labelEl.textContent = labelEl.dataset.origText;
+                        }
+                    }
+                }, 2200);
             }
         });
     });
+
+    // Accessible Tab Groups (3-Kingdom Switcher & 11-Caste Order Tabs)
+    const initApxTabGroups = () => {
+        document.querySelectorAll('[data-apx-tablist]').forEach(tablist => {
+            const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+            if (!tabs.length) return;
+
+            const activateTab = (targetTab, focusIt = false) => {
+                tabs.forEach(tab => {
+                    const isSelected = tab === targetTab;
+                    tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                    tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+                    const panelId = tab.getAttribute('aria-controls');
+                    const panel = panelId ? document.getElementById(panelId) : null;
+                    if (panel) {
+                        panel.hidden = !isSelected;
+                    }
+                });
+                if (focusIt) targetTab.focus();
+            };
+
+            tabs.forEach((tab, idx) => {
+                tab.addEventListener('click', () => activateTab(tab, false));
+                tab.addEventListener('keydown', (e) => {
+                    let nextIdx = null;
+                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+                    else if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = tabs.length - 1;
+                    if (nextIdx !== null) {
+                        e.preventDefault();
+                        activateTab(tabs[nextIdx], true);
+                    }
+                });
+            });
+        });
+    };
+    initApxTabGroups();
 
     // 2. High-Performance Number Counter Ticker (Odometer Roll)
     const animateCounter = (el, target, duration = 1200) => {
@@ -2237,221 +2456,65 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(step);
     };
 
-    // 3. Live Minecraft Server Bridge Integration (Hoisted Function)
-    function fetchServerStatus() {
-        const playersEl = document.getElementById('apxOnlinePlayers');
-        const playerStatusTextEl = document.getElementById('apxPlayerStatusText');
-        const playerNumbersEl = document.getElementById('apxPlayerNumbers');
-        const footerPlayersEl = document.getElementById('apxFooterPlayers');
-        const footerMaxPlayersEl = document.getElementById('apxFooterMaxPlayers');
-        const footerVersionEl = document.getElementById('apxFooterVersion');
-        const footerBadgeEl = document.getElementById('apxFooterStatusBadge');
-        const footerHeadingDotEl = document.getElementById('apxFooterHeadingDot');
-        const maxPlayersEl = document.getElementById('apxMaxPlayers');
-        const versionEl = document.getElementById('apxVersion');
-        const liveBadgeEl = document.getElementById('apxLiveBadge');
-        const liveSubEl = document.getElementById('apxLiveSub');
-        const liveDotEl = document.getElementById('apxLiveDot');
+    const initHomeServerStatus = () => {
+        const badge = document.getElementById('apxLiveBadge');
+        const navCounters = document.querySelectorAll('[data-apx-live-count]');
+        const liveDots = document.querySelectorAll('[data-apx-live-dot], #apxLiveDot');
+        if (!badge && !navCounters.length) return;
 
-        const applyStatus = (online, players, maxPlayers, version) => {
-            const count = parseInt(players, 10) || 0;
-            const isEn = document.documentElement.lang === 'en';
+        const version = document.getElementById('apxVersion');
+        const playerNumbers = document.getElementById('apxPlayerNumbers');
+        const players = document.getElementById('apxOnlinePlayers');
 
-            if (playersEl) animateCounter(playersEl, count, 1200);
-            if (footerPlayersEl) animateCounter(footerPlayersEl, count, 1200);
-            if (maxPlayersEl) animateCounter(maxPlayersEl, maxPlayers ?? 200, 1000);
-            if (footerMaxPlayersEl) animateCounter(footerMaxPlayersEl, maxPlayers ?? 200, 1000);
-            if (versionEl && version) versionEl.textContent = version;
-            if (footerVersionEl && version) footerVersionEl.textContent = version;
-
-            // Dynamic 0-player friendly fallback in hero
-            if (playerStatusTextEl && playerNumbersEl) {
-                if (online && count > 0) {
-                    playerStatusTextEl.classList.add('d-none');
-                    playerNumbersEl.classList.remove('d-none');
-                } else {
-                    playerStatusTextEl.classList.remove('d-none');
-                    playerNumbersEl.classList.add('d-none');
-                    playerStatusTextEl.innerHTML = online
-                        ? (isEn ? 'Gates Open &bull; Ready to Explore' : 'Gerbang Terbuka &bull; Siap Menjelajah')
-                        : (isEn ? 'Realm is Resting' : 'Dunia Sedang Beristirahat');
-                }
-            }
-
-            if (online) {
-                if (liveBadgeEl) liveBadgeEl.textContent = 'SERVER ONLINE';
-                if (liveSubEl) liveSubEl.textContent = isEn ? 'Java & Bedrock Ready' : 'Java & Bedrock Siap';
-                if (liveDotEl) {
-                    liveDotEl.style.background = '#10b981';
-                    liveDotEl.style.boxShadow = '0 0 10px #10b981';
-                }
-                if (footerBadgeEl) {
-                    footerBadgeEl.className = 'apx-status-pill apx-pill-online flex-shrink-0 ms-2';
-                    footerBadgeEl.innerHTML = '<span class="apx-pulse-dot-sm"></span> ONLINE';
-                }
-                if (footerHeadingDotEl) {
-                    footerHeadingDotEl.style.background = '#10b981';
-                    footerHeadingDotEl.style.boxShadow = '0 0 8px #10b981';
-                }
-            } else {
-                if (liveBadgeEl) liveBadgeEl.textContent = 'SERVER OFFLINE';
-                if (liveSubEl) liveSubEl.textContent = isEn ? 'Under Maintenance' : 'Sedang Pemeliharaan';
-                if (liveDotEl) {
-                    liveDotEl.style.background = '#ef4444';
-                    liveDotEl.style.boxShadow = '0 0 10px #ef4444';
-                }
-                if (footerBadgeEl) {
-                    footerBadgeEl.className = 'apx-status-pill apx-pill-offline flex-shrink-0 ms-2';
-                    footerBadgeEl.innerHTML = 'OFFLINE';
-                }
-                if (footerHeadingDotEl) {
-                    footerHeadingDotEl.style.background = '#ef4444';
-                    footerHeadingDotEl.style.boxShadow = 'none';
-                }
-            }
+        const requestStatus = async (url) => {
+            const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
+            if (!response.ok) throw new Error('Server status request failed');
+            const status = await response.json();
+            if (typeof status?.online !== 'boolean') throw new Error('Invalid server status');
+            return status;
         };
 
-        fetch('/api/apexsions-bridge/status')
-            .then(res => {
-                if (!res.ok) throw new Error('Bridge status HTTP ' + res.status);
-                return res.json();
-            })
-            .then(data => {
-                if (data && typeof data.online !== 'undefined') {
-                    applyStatus(Boolean(data.online), data.players ?? 0, data.max_players ?? 200, data.version || '26.2');
-                } else {
-                    throw new Error('Invalid bridge payload');
+        const refresh = async () => {
+            let status;
+            try {
+                status = await requestStatus('/api/apexsions-bridge/status');
+            } catch {
+                try {
+                    const fallback = await requestStatus('https://api.mcstatus.io/v2/status/java/apexsions.com:32348');
+                    status = { online: fallback.online, players: fallback.players?.online, version: fallback.version?.name_clean };
+                } catch {
+                    status = null;
                 }
-            })
-            .catch(() => {
-                fetch('https://api.mcstatus.io/v2/status/java/apexsions.com:32348')
-                    .then(res => res.json())
-                    .then(mcData => {
-                        if (mcData && mcData.online) {
-                            applyStatus(true, mcData.players?.online ?? 0, mcData.players?.max ?? 200, mcData.version?.name_clean || '26.2');
-                        } else {
-                            applyStatus(false, 0, 200, '26.2');
-                        }
-                    })
-                    .catch(() => {
-                        applyStatus(false, 0, 200, '26.2');
-                    });
-            });
-    }
-
-    fetchServerStatus();
-    setInterval(fetchServerStatus, 30000);
-
-    // 3. Interactive Sovereign Altar (Tabbed Kingdom Realm Switcher)
-    const initAltarTabs = () => {
-        const altarTabs = document.querySelectorAll('[data-altar-target]');
-        const altarPanels = document.querySelectorAll('[data-altar-panel]');
-        if (!altarTabs.length || !altarPanels.length) return;
-
-        altarTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const target = tab.getAttribute('data-altar-target');
-                altarTabs.forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                tab.classList.add('active');
-                tab.setAttribute('aria-selected', 'true');
-
-                altarPanels.forEach(panel => {
-                    if (panel.getAttribute('data-altar-panel') === target) {
-                        panel.classList.add('active');
-                    } else {
-                        panel.classList.remove('active');
-                    }
-                });
-            });
-        });
-    };
-    initAltarTabs();
-
-    // 4. Compact Tabbed Caste Matrix
-    const initCasteMatrix = () => {
-        const casteTabs = document.querySelectorAll('[data-caste-target]');
-        const castePanels = document.querySelectorAll('[data-caste-panel]');
-        if (!casteTabs.length || !castePanels.length) return;
-
-        casteTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const target = tab.getAttribute('data-caste-target');
-                casteTabs.forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
-                });
-                tab.classList.add('active');
-                tab.setAttribute('aria-selected', 'true');
-
-                castePanels.forEach(panel => {
-                    if (panel.getAttribute('data-caste-panel') === target) {
-                        panel.classList.add('active');
-                    } else {
-                        panel.classList.remove('active');
-                    }
-                });
-            });
-        });
-    };
-    initCasteMatrix();
-
-    // 5. Sticky Horizon Quick-Dock (Zero-Lag Scroll Navigation)
-    const initHorizonDock = () => {
-        const dockEl = document.getElementById('apxHorizonDock');
-        if (!dockEl) return;
-
-        const dockLinks = dockEl.querySelectorAll('[data-dock-target]');
-        const sections = [
-            document.getElementById('civilizations'),
-            document.getElementById('server-map'),
-            document.getElementById('ranks'),
-            document.getElementById('getting-started')
-        ].filter(Boolean);
-
-        let ticking = false;
-        const onScroll = () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const scrollY = window.scrollY || window.pageYOffset;
-                    if (scrollY > 350) {
-                        dockEl.classList.add('is-visible');
-                    } else {
-                        dockEl.classList.remove('is-visible');
-                    }
-
-                    // Spy active section
-                    let currentSectionId = '';
-                    const scrollMiddle = scrollY + window.innerHeight * 0.4;
-                    for (let i = 0; i < sections.length; i++) {
-                        const sec = sections[i];
-                        const top = sec.offsetTop;
-                        const height = sec.offsetHeight;
-                        if (scrollMiddle >= top && scrollMiddle < top + height) {
-                            currentSectionId = sec.id;
-                            break;
-                        }
-                    }
-
-                    if (currentSectionId) {
-                        dockLinks.forEach(link => {
-                            const isTarget = link.getAttribute('data-dock-target') === currentSectionId;
-                            link.classList.toggle('active', isTarget);
-                        });
-                    }
-
-                    ticking = false;
-                });
-                ticking = true;
             }
+
+            const state = status === null ? 'unknown' : status.online ? 'online' : 'offline';
+            if (badge) setLocalizedText(badge, 'home_status_' + state);
+            liveDots.forEach(d => { d.dataset.state = state; });
+
+            const hasCount = state === 'online' && Number.isInteger(status.players);
+            if (playerNumbers && players) {
+                playerNumbers.hidden = !hasCount;
+                players.textContent = hasCount ? status.players : '';
+            }
+            navCounters.forEach(el => {
+                if (hasCount) {
+                    el.textContent = String(status.players);
+                } else if (state === 'online') {
+                    el.textContent = 'ON';
+                } else if (state === 'offline') {
+                    el.textContent = 'OFF';
+                } else {
+                    el.textContent = '--';
+                }
+            });
+            if (status?.version && version) version.textContent = status.version;
+
+            setTimeout(refresh, 30000);
         };
 
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
+        refresh();
     };
-    initHorizonDock();
+    initHomeServerStatus();
 
     // 6. Interactive Rank Hierarchy Filter Fallback
     const rankPills = document.querySelectorAll('[data-rank-filter]');
@@ -2478,130 +2541,1033 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 5. Cinematic Scroll Reveal Animations
-    const initScrollAnimations = () => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            return;
-        }
+    // Scroll-aware floating sky navbar on homepage
+    const navEl = document.querySelector('.apx-navbar');
+    if (navEl && document.body.classList.contains('apx-is-home')) {
+        const syncNavScroll = () => {
+            navEl.classList.toggle('is-scrolled', window.scrollY > 48);
+        };
+        syncNavScroll();
+        window.addEventListener('scroll', syncNavScroll, { passive: true });
+    }
 
-        const autoTargets = [
-            '.apx-section-header',
-            '.apx-section-intro',
-            '.apx-altar-wrapper',
-            '.apx-altar-panel',
-            '.apx-caste-matrix-stage',
-            '.apx-caste-mini-card',
-            '.apx-pillar-monolith',
-            '.apx-caste-card',
-            '.apx-caste-banner',
-            '.apx-step-monolith',
-            '.apx-showcase-card',
-            '.apx-rule-card',
-            '.apx-rule-item',
-            '.apx-wiki-category-card',
-            '.apx-wiki-article-item',
-            '.apx-player-identity-card',
-            '.apx-bluemap-container',
-            '.card',
-            '.apx-scroll-reveal'
-        ];
+    // Motion Pause Toggle (Voltraz footer pill + R-39 accessibility control)
+    const initMotionToggle = () => {
+        const toggles = document.querySelectorAll('[data-apx-motion-toggle]');
+        if (!toggles.length) return;
 
-        const elements = document.querySelectorAll(autoTargets.join(', '));
-        if (!elements.length) return;
-
-        if (!('IntersectionObserver' in window)) {
-            elements.forEach(el => el.classList.add('is-revealed'));
-            return;
-        }
-
-        const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-revealed');
-                    obs.unobserve(entry.target);
+        const applyMotion = (paused) => {
+            document.body.classList.toggle('apx-no-motion', paused);
+            if (window.apxPaladinViewer && window.apxPaladinViewer.animation) {
+                window.apxPaladinViewer.animation.paused = paused;
+            }
+            if (Array.isArray(window.apxSkinViewers)) {
+                window.apxSkinViewers.forEach(v => {
+                    if (v && v.animation) v.animation.paused = paused;
+                });
+            }
+            toggles.forEach(btn => {
+                btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                const icon = btn.querySelector('i');
+                const label = btn.querySelector('[data-motion-label]');
+                if (icon) icon.className = paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
+                if (label) {
+                    const dict = APX_I18N[document.documentElement.lang] ?? APX_I18N.id;
+                    const key = paused ? 'home_motion_off' : 'home_motion_on';
+                    label.dataset.i18n = key;
+                    label.textContent = dict[key] || (paused ? 'Animasi mati' : 'Animasi aktif');
                 }
             });
-        }, {
-            threshold: 0.05,
-            rootMargin: '0px 0px -20px 0px'
+            try { localStorage.setItem('apx_motion_paused', paused ? '1' : '0'); } catch (e) {}
+        };
+
+        let isPaused = false;
+        try { isPaused = localStorage.getItem('apx_motion_paused') === '1'; } catch (e) {}
+        applyMotion(isPaused);
+
+        toggles.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyMotion(!document.body.classList.contains('apx-no-motion'));
+            });
+        });
+    };
+    initMotionToggle();
+
+    const prefersReducedMotion = () => (
+        document.body.classList.contains('apx-no-motion') ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    );
+
+    // 1. Copy-IP Golden Pixel Spark Burst + Global Tactile Toast
+    let toastEl = null;
+    let toastTimer = null;
+    window.apxShowToast = (msg) => {
+        if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.className = 'apx-copy-toast';
+            toastEl.setAttribute('role', 'status');
+            toastEl.setAttribute('aria-live', 'polite');
+            toastEl.innerHTML = '<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span></span>';
+            document.body.appendChild(toastEl);
+        }
+        toastEl.querySelector('span').textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+    };
+
+    window.apxSpawnCopySparks = (button) => {
+        if (prefersReducedMotion() || !button || !button.animate) return;
+        const rect = button.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const colors = ['#F5B841', '#FFE08A', '#4ADE80', '#FFFFFF'];
+        for (let i = 0; i < 10; i++) {
+            const spark = document.createElement('span');
+            const size = 4 + (i % 3) * 2;
+            const angle = (Math.PI * 2 * i) / 10 + (Math.random() * 0.4 - 0.2);
+            const dist = 34 + Math.random() * 34;
+            spark.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;background:${colors[i % colors.length]};border-radius:1px;pointer-events:none;z-index:9999;`;
+            document.body.appendChild(spark);
+            const anim = spark.animate([
+                { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+                { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist - 12}px)) scale(0.4)`, opacity: 0 }
+            ], { duration: 480, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
+            anim.onfinish = () => spark.remove();
+        }
+    };
+
+    // 2. Interactive 60fps Canvas Golden Ember Field in Hero (Auto-Pauses on Hidden Tab / Motion Off)
+    const initHeroEmbers = () => {
+        const canvas = document.querySelector('.apx-ember-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let w = 0, h = 0, rafId = null;
+        const pointer = { x: -999, y: -999 };
+        const particles = Array.from({ length: 34 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            size: 2.5 + Math.random() * 3.5,
+            vy: 0.18 + Math.random() * 0.36,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.28 + Math.random() * 0.52,
+        }));
+
+        const resize = () => {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = rect.width;
+            h = rect.height;
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        const hero = canvas.closest('.apx-rpg-hero');
+        if (hero && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            hero.addEventListener('pointermove', (e) => {
+                const r = canvas.getBoundingClientRect();
+                pointer.x = e.clientX - r.left;
+                pointer.y = e.clientY - r.top;
+            }, { passive: true });
+            hero.addEventListener('pointerleave', () => { pointer.x = -999; pointer.y = -999; }, { passive: true });
+        }
+
+        const tick = (t) => {
+            if (document.hidden || prefersReducedMotion()) {
+                ctx.clearRect(0, 0, w, h);
+                rafId = requestAnimationFrame(tick);
+                return;
+            }
+            ctx.clearRect(0, 0, w, h);
+            const isLight = document.documentElement.getAttribute('data-bs-theme') === 'light';
+            for (const p of particles) {
+                p.y -= (p.vy / Math.max(h, 400));
+                if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
+                let px = p.x * w + Math.sin(t * 0.001 + p.phase) * 14;
+                let py = p.y * h;
+                const dx = px - pointer.x;
+                const dy = py - pointer.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0 && dist < 110) {
+                    const push = (1 - dist / 110) * 16;
+                    px += (dx / dist) * push;
+                    py += (dy / dist) * push;
+                }
+                const fade = Math.sin(Math.max(0, Math.min(1, p.y)) * Math.PI);
+                ctx.fillStyle = isLight
+                    ? `rgba(180, 114, 12, ${(p.alpha * fade * 0.55).toFixed(3)})`
+                    : `rgba(245, 184, 65, ${(p.alpha * fade).toFixed(3)})`;
+                ctx.fillRect(Math.round(px), Math.round(py), p.size, p.size);
+            }
+            rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+    };
+    initHeroEmbers();
+
+    // 3. Spring-Damped 3-Layer Mouse Parallax on Hero Trio Diorama (Desktop pointer: fine)
+    const initHeroParallax = () => {
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const hero = document.querySelector('.apx-rpg-hero');
+        const layers = Array.from(document.querySelectorAll('[data-parallax-depth]'));
+        if (!hero || !layers.length) return;
+
+        let tx = 0, ty = 0, cx = 0, cy = 0;
+        hero.addEventListener('pointermove', (e) => {
+            if (prefersReducedMotion()) return;
+            const r = hero.getBoundingClientRect();
+            tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+            ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        }, { passive: true });
+        hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; }, { passive: true });
+
+        const step = () => {
+            if (prefersReducedMotion()) {
+                layers.forEach(el => { el.style.transform = ''; });
+            } else {
+                cx += (tx - cx) * 0.085;
+                cy += (ty - cy) * 0.085;
+                layers.forEach(el => {
+                    const d = parseFloat(el.getAttribute('data-parallax-depth')) || 1;
+                    el.style.transform = `translate3d(${(cx * d * 10).toFixed(2)}px, ${(cy * d * 6).toFixed(2)}px, 0)`;
+                });
+            }
+            requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+    initHeroParallax();
+
+    // 4. Kingdom-Adaptive Aura Morph + Clip-Path Curtain + Sliding Tab Indicator
+    const initKingdomAura = () => {
+        const band = document.getElementById('civilizations');
+        if (!band) return;
+        const tablist = band.querySelector('[data-apx-tablist="kingdoms"]');
+        let slider = null;
+        if (tablist) {
+            slider = document.createElement('span');
+            slider.className = 'apx-tab-slider';
+            slider.setAttribute('aria-hidden', 'true');
+            tablist.classList.add('has-slider');
+            tablist.appendChild(slider);
+        }
+
+        const positionSlider = (tabEl) => {
+            if (!slider || !tabEl || !tablist) return;
+            const listRect = tablist.getBoundingClientRect();
+            const tabRect = tabEl.getBoundingClientRect();
+            if (tabRect.width <= 0 || listRect.width <= 0) return;
+            const x = tabRect.left - listRect.left;
+            const y = tabRect.bottom - listRect.bottom;
+            slider.style.width = `${tabRect.width}px`;
+            slider.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        };
+
+        const activeInit = band.querySelector('[data-kingdom][aria-selected="true"]');
+        if (activeInit) requestAnimationFrame(() => positionSlider(activeInit));
+        window.addEventListener('resize', () => {
+            const curr = band.querySelector('[data-kingdom][aria-selected="true"]');
+            if (curr) positionSlider(curr);
+        }, { passive: true });
+
+        band.querySelectorAll('[data-kingdom]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const k = tab.getAttribute('data-kingdom');
+                if (k) {
+                    band.setAttribute('data-active-kingdom', k);
+                    if (typeof window.apxSetRealmFaction === 'function') {
+                        window.apxSetRealmFaction(k);
+                    }
+                }
+                positionSlider(tab);
+                const panelId = tab.getAttribute('aria-controls');
+                const panel = panelId ? document.getElementById(panelId) : null;
+                if (panel && !prefersReducedMotion()) {
+                    const img = panel.querySelector('.apx-kingdom-visual img');
+                    if (img && img.animate) {
+                        img.animate([
+                            { clipPath: 'inset(0 0 18% 0)', transform: 'scale(1.04)', opacity: 0.7 },
+                            { clipPath: 'inset(0 0 0 0)', transform: 'scale(1)', opacity: 1 }
+                        ], { duration: 360, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+                    }
+                }
+            });
+        });
+    };
+    initKingdomAura();
+
+    // 4b. Faction-Adaptive Canvas Particles in #civilizations (Zenithar / Solterra / Sylvamoor)
+    const initRealmParticles = () => {
+        const canvas = document.querySelector('.apx-realm-particles');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let w = 0, h = 0;
+        let faction = (document.getElementById('civilizations')?.getAttribute('data-active-kingdom')) || 'zenithar';
+        window.apxSetRealmFaction = (k) => { faction = k || 'zenithar'; };
+
+        const dots = Array.from({ length: 30 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            size: 2.5 + Math.random() * 3,
+            speed: 0.14 + Math.random() * 0.28,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.26 + Math.random() * 0.48,
+        }));
+
+        const resize = () => {
+            const r = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = r.width;
+            h = r.height;
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        const tick = (t) => {
+            if (document.hidden || prefersReducedMotion()) {
+                ctx.clearRect(0, 0, w, h);
+                requestAnimationFrame(tick);
+                return;
+            }
+            ctx.clearRect(0, 0, w, h);
+            for (const d of dots) {
+                if (faction === 'solterra') {
+                    // Volcanic forge embers rising upward
+                    d.y -= (d.speed * 1.35) / Math.max(h, 420);
+                    if (d.y < -0.04) { d.y = 1.04; d.x = Math.random(); }
+                    const px = d.x * w + Math.sin(t * 0.002 + d.phase) * 16;
+                    const py = d.y * h;
+                    const fade = Math.sin(Math.max(0, Math.min(1, d.y)) * Math.PI);
+                    ctx.fillStyle = `rgba(251, 146, 60, ${(d.alpha * fade).toFixed(3)})`;
+                    ctx.fillRect(Math.round(px), Math.round(py), d.size, d.size);
+                } else if (faction === 'sylvamoor') {
+                    // Forest canopy fireflies gently orbiting
+                    const px = (d.x * w + Math.sin(t * 0.0008 + d.phase) * 26 + w) % Math.max(w, 1);
+                    const py = (d.y * h + Math.cos(t * 0.001 + d.phase * 1.4) * 18 + h) % Math.max(h, 1);
+                    const pulse = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.003 + d.phase));
+                    ctx.fillStyle = `rgba(74, 222, 128, ${(d.alpha * pulse).toFixed(3)})`;
+                    ctx.fillRect(Math.round(px), Math.round(py), d.size + 1, d.size + 1);
+                } else {
+                    // Zenithar celestial sapphire-gold snow/starlight drifting down
+                    d.y += (d.speed * 0.85) / Math.max(h, 420);
+                    if (d.y > 1.04) { d.y = -0.04; d.x = Math.random(); }
+                    const px = d.x * w + Math.sin(t * 0.0009 + d.phase) * 14;
+                    const py = d.y * h;
+                    const fade = Math.sin(Math.max(0, Math.min(1, d.y)) * Math.PI);
+                    const isGold = d.phase > Math.PI;
+                    ctx.fillStyle = isGold
+                        ? `rgba(245, 184, 65, ${(d.alpha * fade * 0.85).toFixed(3)})`
+                        : `rgba(147, 197, 253, ${(d.alpha * fade).toFixed(3)})`;
+                    ctx.fillRect(Math.round(px), Math.round(py), d.size, d.size);
+                }
+            }
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    };
+    initRealmParticles();
+
+    // 4c. Real-Time Interactive WebGL 3D Minecraft Paladin (skinview3d + Instant Fallback)
+    const initWebGLPaladin = () => {
+        const canvas = document.querySelector('.apx-webgl-paladin');
+        if (!canvas || typeof window.skinview3d === 'undefined') return;
+        const box = canvas.closest('.apx-trio-center-box');
+        const skinUrl = canvas.getAttribute('data-skin-url');
+        if (!box || !skinUrl) return;
+
+        try {
+            const rect = canvas.getBoundingClientRect();
+            const width = Math.max(180, Math.round(rect.width || 280));
+            const height = Math.max(260, Math.round(rect.height || 400));
+            const viewer = new window.skinview3d.SkinViewer({
+                canvas,
+                width,
+                height,
+                skin: skinUrl,
+                zoom: 0.88,
+                fov: 38,
+                preserveDrawingBuffer: true
+            });
+
+            viewer.background = null;
+            viewer.controls.enableZoom = false;
+            viewer.controls.enablePan = false;
+            viewer.controls.enableRotate = true;
+            viewer.controls.enableDamping = true;
+            viewer.controls.dampingFactor = 0.08;
+            // Lock vertical polar angle so user can smoothly inspect horizontally without ever flipping upside down
+            viewer.controls.minPolarAngle = Math.PI * 0.43;
+            viewer.controls.maxPolarAngle = Math.PI * 0.55;
+            viewer.autoRotate = false;
+
+            const hero = canvas.closest('.apx-rpg-hero');
+            const pointerLook = { targetY: 0, targetX: 0, curY: 0, curX: 0, active: false };
+            if (hero && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                hero.addEventListener('pointermove', (e) => {
+                    if (prefersReducedMotion()) return;
+                    const r = hero.getBoundingClientRect();
+                    pointerLook.targetY = ((e.clientX - r.left) / r.width - 0.64) * 0.62;
+                    pointerLook.targetX = ((e.clientY - r.top) / r.height - 0.45) * 0.28;
+                    pointerLook.active = true;
+                }, { passive: true });
+                hero.addEventListener('pointerleave', () => {
+                    pointerLook.targetY = 0;
+                    pointerLook.targetX = 0;
+                    pointerLook.active = false;
+                }, { passive: true });
+            }
+
+            let isUserDragging = false;
+            let resumeAutoAt = 0;
+            viewer.controls.addEventListener('start', () => { isUserDragging = true; });
+            viewer.controls.addEventListener('end', () => {
+                isUserDragging = false;
+                resumeAutoAt = performance.now() + 1800;
+            });
+
+            const smoothstep = (e0, e1, x) => {
+                const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+                return v * v * (3 - 2 * v);
+            };
+            const lerp = (a, b, k) => a + (b - a) * k;
+
+            // Custom 4-Phase Automatic Choreographed Hero Animation (Guard -> Stride & Pan -> Royal Wave -> Settle)
+            class ApexsionsHeroAnimation extends window.skinview3d.PlayerAnimation {
+                animate(player) {
+                    const skin = player.skin;
+                    if (!skin) return;
+                    const t = this.progress;
+                    const cycle = t % 14;
+
+                    // Phase weights with smooth overlapping transitions (zero robotic jumps)
+                    const strideW = smoothstep(4.2, 5.0, cycle) * (1 - smoothstep(8.4, 9.2, cycle));
+                    const waveW = smoothstep(9.1, 9.8, cycle) * (1 - smoothstep(11.6, 12.4, cycle));
+                    const guardW = Math.max(0, 1 - strideW - waveW);
+
+                    // 1. Subtle breathing & stride step bob
+                    const breath = Math.sin(t * 2.3) * 0.35;
+                    const stepBob = Math.abs(Math.sin(t * 6.0)) * 0.55 * strideW;
+                    player.position.y = breath * (1 - strideW * 0.4) + stepBob;
+
+                    // 2. Legs (heroic planted stance -> rhythmic patrol march)
+                    const legSwing = Math.sin(t * 6.0) * 0.62 * strideW;
+                    skin.leftLeg.rotation.x = lerp(skin.leftLeg.rotation.x, legSwing + 0.05 * guardW, 0.16);
+                    skin.rightLeg.rotation.x = lerp(skin.rightLeg.rotation.x, -legSwing - 0.05 * guardW, 0.16);
+                    skin.leftLeg.rotation.z = lerp(skin.leftLeg.rotation.z, 0.03 * guardW, 0.14);
+                    skin.rightLeg.rotation.z = lerp(skin.rightLeg.rotation.z, -0.03 * guardW, 0.14);
+
+                    // 3. Left arm (guard balance -> patrol counter-swing)
+                    const leftArmX = (-Math.sin(t * 6.0) * 0.54) * strideW + (0.14 + Math.sin(t * 2.3) * 0.04) * guardW + 0.1 * waveW;
+                    const leftArmZ = 0.09 + Math.cos(t * 2.3) * 0.035;
+                    skin.leftArm.rotation.x = lerp(skin.leftArm.rotation.x, leftArmX, 0.16);
+                    skin.leftArm.rotation.z = lerp(skin.leftArm.rotation.z, leftArmZ, 0.16);
+
+                    // 4. Right arm (heroic guard salute -> patrol swing -> warm wave greeting!)
+                    const guardArmX = -0.34 + Math.sin(t * 2.3 + 0.6) * 0.05;
+                    const strideArmX = Math.sin(t * 6.0) * 0.54;
+                    const waveArmX = -2.42;
+                    const rightArmX = guardArmX * guardW + strideArmX * strideW + waveArmX * waveW;
+                    const rightArmZ = (-0.10 - Math.cos(t * 2.3) * 0.03) * (1 - waveW) + (-0.26 + Math.sin(t * 10.5) * 0.34) * waveW;
+                    skin.rightArm.rotation.x = lerp(skin.rightArm.rotation.x, rightArmX, 0.18);
+                    skin.rightArm.rotation.z = lerp(skin.rightArm.rotation.z, rightArmZ, 0.18);
+
+                    // 5. Torso counter-twist + automatic gentle showcase yaw (pauses while user drags)
+                    skin.body.rotation.y = lerp(skin.body.rotation.y, Math.sin(t * 6.0) * 0.08 * strideW, 0.15);
+                    if (!isUserDragging && performance.now() > resumeAutoAt) {
+                        const targetYaw = 0.22 + Math.sin(t * 0.45) * 0.34 * (1 - waveW * 0.7);
+                        player.rotation.y = lerp(player.rotation.y, targetYaw, 0.035);
+                    }
+
+                    // 6. Head tracking (cursor look blended with friendly wave tilt & horizon scan)
+                    const autoHeadY = Math.sin(t * 0.85) * 0.22 * (1 - waveW);
+                    const autoHeadX = -0.04 + Math.sin(t * 1.4) * 0.05;
+                    const wantHeadY = pointerLook.active ? pointerLook.targetY : autoHeadY;
+                    const wantHeadX = pointerLook.active ? pointerLook.targetX : autoHeadX;
+                    pointerLook.curY = lerp(pointerLook.curY, wantHeadY, 0.1);
+                    pointerLook.curX = lerp(pointerLook.curX, wantHeadX, 0.1);
+                    skin.head.rotation.y = pointerLook.curY;
+                    skin.head.rotation.x = pointerLook.curX;
+                    skin.head.rotation.z = lerp(skin.head.rotation.z, 0.11 * waveW, 0.14);
+
+                    if (player.cape) {
+                        player.cape.rotation.x = 0.16 + Math.sin(t * 2.5) * 0.04 + 0.18 * strideW;
+                    }
+                }
+            }
+
+            const heroAnim = new ApexsionsHeroAnimation();
+            viewer.animation = heroAnim;
+            viewer.animation.paused = prefersReducedMotion();
+            window.apxPaladinViewer = viewer;
+
+            // Show WebGL cleanly after skin loads; keep crisp WebP fallback if anything errors
+            Promise.resolve(viewer.loadSkin(skinUrl, { model: 'classic' })).then(() => {
+                viewer.render();
+                requestAnimationFrame(() => {
+                    box.classList.add('is-webgl-live');
+                });
+            }).catch(() => {});
+
+            window.addEventListener('resize', () => {
+                const r = canvas.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                    viewer.setSize(Math.round(r.width), Math.round(r.height));
+                }
+            }, { passive: true });
+        } catch (err) {
+            // Leave static WebP fallback visible seamlessly if WebGL unavailable
+        }
+    };
+    initWebGLPaladin();
+
+    // 4d. Sliding Golden Indicator on Desktop Navbar
+    const initNavbarSlider = () => {
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const navList = document.querySelector('.apx-nav-links');
+        if (!navList) return;
+        const items = Array.from(navList.querySelectorAll('.apx-nav-item-link'));
+        if (!items.length) return;
+
+        const bar = document.createElement('span');
+        bar.className = 'apx-nav-slider';
+        bar.setAttribute('aria-hidden', 'true');
+        navList.appendChild(bar);
+
+        const moveTo = (el) => {
+            if (!el) { bar.style.opacity = '0'; return; }
+            const lr = navList.getBoundingClientRect();
+            const er = el.getBoundingClientRect();
+            if (er.width <= 0) return;
+            bar.style.width = `${er.width}px`;
+            bar.style.transform = `translate3d(${(er.left - lr.left).toFixed(1)}px, 0, 0)`;
+            bar.style.opacity = '1';
+        };
+
+        const activeLink = navList.querySelector('.apx-nav-item-link.active');
+        if (activeLink) requestAnimationFrame(() => moveTo(activeLink));
+        items.forEach(item => item.addEventListener('pointerenter', () => moveTo(item)));
+        navList.addEventListener('pointerleave', () => moveTo(activeLink || null));
+    };
+    initNavbarSlider();
+
+    // 4e. Cursor Spotlight on 11-Caste Rows + Scroll Parallax on 2-Layer Mountain Peaks
+    const initCasteSpotlight = () => {
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        document.querySelectorAll('.apx-caste-row').forEach(row => {
+            row.addEventListener('pointermove', (e) => {
+                if (prefersReducedMotion()) return;
+                const r = row.getBoundingClientRect();
+                row.style.setProperty('--cx', `${(e.clientX - r.left).toFixed(1)}px`);
+                row.style.setProperty('--cy', `${(e.clientY - r.top).toFixed(1)}px`);
+            }, { passive: true });
+        });
+    };
+    initCasteSpotlight();
+
+    const initPeakScrollParallax = () => {
+        const peaks = Array.from(document.querySelectorAll('[data-scroll-peak]'));
+        if (!peaks.length) return;
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            if (prefersReducedMotion()) {
+                peaks.forEach(el => { el.style.transform = ''; });
+                return;
+            }
+            const vh = window.innerHeight || 800;
+            peaks.forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.bottom < -100 || r.top > vh + 100) return;
+                const progress = (r.top + r.height / 2 - vh / 2) / vh;
+                const shift = progress * (parseFloat(el.getAttribute('data-scroll-peak')) || 22);
+                el.style.transform = `translate3d(${shift.toFixed(1)}px, ${(Math.abs(shift) * 0.16).toFixed(1)}px, 0)`;
+            });
+        };
+        window.addEventListener('scroll', () => {
+            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+    };
+    initPeakScrollParallax();
+
+    // Footer 3-Kingdom Jump Cards -> auto-activate clicked kingdom tab on home
+    document.querySelectorAll('[data-apx-jump-kingdom]').forEach(link => {
+        link.addEventListener('click', () => {
+            const k = link.getAttribute('data-apx-jump-kingdom');
+            const tab = k ? document.getElementById(`tab-${k}`) : null;
+            if (tab) tab.click();
+        });
+    });
+
+    // Interactive Rules Codex (Live Search, Category & Severity Filters, Direct Share Anchor)
+    const initRulesCodex = () => {
+        const root = document.querySelector('[data-apx-rules-codex]');
+        if (!root) return;
+        const searchInput = document.getElementById('apxRulesSearch');
+        const catBtns = Array.from(root.querySelectorAll('[data-rule-cat]'));
+        const sevBtns = Array.from(root.querySelectorAll('[data-rule-sev]'));
+        const groups = Array.from(root.querySelectorAll('[data-rule-group]'));
+        const cards = Array.from(root.querySelectorAll('[data-rule-item]'));
+        const statusEl = document.getElementById('apxRulesStatus');
+        const emptyEl = document.getElementById('apxRulesEmpty');
+        const resetTop = document.getElementById('apxRulesResetTop');
+        const resetBtn = document.getElementById('apxRulesResetBtn');
+
+        let activeCat = 'all';
+        let activeSev = 'all';
+
+        const applyFilters = () => {
+            const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            let visible = 0;
+
+            cards.forEach(card => {
+                const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+                const matchSev = activeSev === 'all' || card.dataset.sev === activeSev;
+                const hay = (card.dataset.search || '') + ' ' + card.textContent.toLowerCase();
+                const matchQ = !q || hay.includes(q);
+                const show = matchCat && matchSev && matchQ;
+                card.hidden = !show;
+                if (show) visible++;
+            });
+
+            groups.forEach(grp => {
+                const hasVisible = Array.from(grp.querySelectorAll('[data-rule-item]')).some(c => !c.hidden);
+                grp.hidden = !hasVisible;
+            });
+
+            if (statusEl) {
+                const isEn = document.documentElement.lang === 'en';
+                statusEl.innerHTML = isEn
+                    ? `Showing <strong>${visible}</strong> of ${cards.length} rules`
+                    : `Menampilkan <strong>${visible}</strong> dari ${cards.length} pasal`;
+            }
+            if (emptyEl) emptyEl.hidden = visible > 0;
+            const hasActiveFilter = activeCat !== 'all' || activeSev !== 'all' || q.length > 0;
+            if (resetTop) resetTop.hidden = !hasActiveFilter;
+        };
+
+        const resetAll = () => {
+            activeCat = 'all';
+            activeSev = 'all';
+            if (searchInput) searchInput.value = '';
+            catBtns.forEach(b => {
+                const on = b.dataset.ruleCat === 'all';
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            sevBtns.forEach(b => {
+                const on = b.dataset.ruleSev === 'all';
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            applyFilters();
+        };
+
+        catBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeCat = btn.dataset.ruleCat || 'all';
+                catBtns.forEach(b => {
+                    const on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                applyFilters();
+            });
         });
 
-        const winHeight = window.innerHeight;
-        elements.forEach(el => {
-            const rect = el.getBoundingClientRect();
-            if (rect.top < winHeight * 0.92) {
-                el.classList.add('is-revealed');
-            } else {
-                el.classList.add('apx-scroll-reveal');
+        sevBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeSev = btn.dataset.ruleSev || 'all';
+                sevBtns.forEach(b => {
+                    const on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                applyFilters();
+            });
+        });
 
-                const parent = el.parentElement;
-                if (parent && (parent.classList.contains('row') || parent.classList.contains('apx-stepper-grid') || parent.classList.contains('apx-pillar-grid') || parent.classList.contains('apx-caste-matrix-row') || parent.classList.contains('d-flex'))) {
-                    const childIndex = Array.from(parent.children).indexOf(el);
-                    if (childIndex >= 0 && childIndex < 6) {
-                        el.classList.add(`apx-reveal-stagger-${childIndex + 1}`);
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (resetTop) resetTop.addEventListener('click', resetAll);
+        if (resetBtn) resetBtn.addEventListener('click', resetAll);
+
+        // Copy direct rule link (#rule-2-1) with checkmark feedback
+        root.querySelectorAll('[data-apx-share-rule]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const slug = btn.getAttribute('data-apx-share-rule');
+                const url = `${window.location.origin}${window.location.pathname}#${slug}`;
+                try { await navigator.clipboard.writeText(url); } catch {}
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', `#${slug}`);
+                }
+                const icon = btn.querySelector('i');
+                btn.dataset.copied = 'true';
+                if (icon) icon.className = 'bi bi-check2';
+                if (typeof window.apxShowToast === 'function') {
+                    const isEn = document.documentElement.lang === 'en';
+                    window.apxShowToast(isEn ? 'Rule link copied.' : 'Tautan pasal disalin.');
+                }
+                setTimeout(() => {
+                    delete btn.dataset.copied;
+                    if (icon) icon.className = 'bi bi-link-45deg';
+                }, 1800);
+            });
+        });
+
+        // Highlight rule when opened directly via #rule-x-y hash
+        const hashId = window.location.hash ? window.location.hash.slice(1) : '';
+        if (hashId) {
+            const target = document.getElementById(hashId);
+            if (target && target.classList.contains('apx-rule-card')) {
+                target.classList.add('is-highlighted');
+                const details = target.querySelector('details');
+                if (details) details.open = true;
+                setTimeout(() => target.classList.remove('is-highlighted'), 3500);
+            }
+        }
+    };
+    initRulesCodex();
+
+    // 4f. Interactive 3D Profile & Public Character Skin Viewer (Locked Polar Angle + Graceful Fallback)
+    const initProfileSkinViewers = () => {
+        document.querySelectorAll('.apx-skin-fallback[data-fallback-src]').forEach(img => {
+            img.addEventListener('error', () => {
+                const fb = img.getAttribute('data-fallback-src');
+                if (fb && img.src !== fb) {
+                    img.src = fb;
+                }
+            }, { once: true });
+        });
+
+        const stages = document.querySelectorAll('[data-apx-skin-stage]');
+        if (!stages.length || typeof window.skinview3d === 'undefined') return;
+        window.apxSkinViewers = window.apxSkinViewers || [];
+
+        const lerp = (a, b, k) => a + (b - a) * k;
+        const smoothstep = (e0, e1, x) => {
+            const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+            return v * v * (3 - 2 * v);
+        };
+
+        stages.forEach(stage => {
+            const canvas = stage.querySelector('.apx-skin-canvas[data-skin-url]');
+            if (!canvas) return;
+            const skinUrl = canvas.getAttribute('data-skin-url');
+            if (!skinUrl) return;
+
+            try {
+                const rect = stage.getBoundingClientRect();
+                const width = Math.max(200, Math.round(rect.width || 240));
+                const height = Math.max(240, Math.round(rect.height || 270));
+                const viewer = new window.skinview3d.SkinViewer({
+                    canvas,
+                    width,
+                    height,
+                    zoom: 0.86,
+                    fov: 38,
+                    preserveDrawingBuffer: true
+                });
+
+                viewer.background = null;
+                viewer.controls.enableZoom = false;
+                viewer.controls.enablePan = false;
+                viewer.controls.enableRotate = true;
+                viewer.controls.enableDamping = true;
+                viewer.controls.dampingFactor = 0.08;
+                viewer.controls.minPolarAngle = Math.PI * 0.43;
+                viewer.controls.maxPolarAngle = Math.PI * 0.55;
+                viewer.autoRotate = false;
+
+                let isDragging = false;
+                let resumeAt = 0;
+                viewer.controls.addEventListener('start', () => { isDragging = true; });
+                viewer.controls.addEventListener('end', () => {
+                    isDragging = false;
+                    resumeAt = performance.now() + 1800;
+                });
+
+                class ApexsionsProfileAnimation extends window.skinview3d.PlayerAnimation {
+                    animate(player) {
+                        const skin = player.skin;
+                        if (!skin) return;
+                        const t = this.progress;
+                        const cycle = t % 12;
+                        const waveW = smoothstep(7.5, 8.2, cycle) * (1 - smoothstep(10.0, 10.7, cycle));
+
+                        player.position.y = Math.sin(t * 2.1) * 0.3;
+                        skin.leftArm.rotation.x = lerp(skin.leftArm.rotation.x, 0.1 + Math.sin(t * 2.1) * 0.04, 0.14);
+                        skin.leftArm.rotation.z = 0.08 + Math.cos(t * 2.1) * 0.03;
+
+                        const rightArmX = (-0.22 + Math.sin(t * 2.1 + 0.5) * 0.05) * (1 - waveW) + (-2.35) * waveW;
+                        const rightArmZ = (-0.09 - Math.cos(t * 2.1) * 0.03) * (1 - waveW) + (-0.25 + Math.sin(t * 10.0) * 0.3) * waveW;
+                        skin.rightArm.rotation.x = lerp(skin.rightArm.rotation.x, rightArmX, 0.16);
+                        skin.rightArm.rotation.z = lerp(skin.rightArm.rotation.z, rightArmZ, 0.16);
+
+                        skin.head.rotation.y = Math.sin(t * 0.75) * 0.2 * (1 - waveW * 0.6);
+                        skin.head.rotation.x = -0.03 + Math.sin(t * 1.2) * 0.04;
+                        skin.head.rotation.z = lerp(skin.head.rotation.z, 0.09 * waveW, 0.14);
+
+                        if (!isDragging && performance.now() > resumeAt) {
+                            player.rotation.y = lerp(player.rotation.y, 0.25 + Math.sin(t * 0.4) * 0.3, 0.03);
+                        }
                     }
                 }
 
-                observer.observe(el);
+                viewer.animation = new ApexsionsProfileAnimation();
+                viewer.animation.paused = prefersReducedMotion();
+                window.apxSkinViewers.push(viewer);
+
+                const skinName = (canvas.getAttribute('data-skin-name') || '').replace(/^[.*]+/, '');
+                const skinFallbacks = [skinUrl];
+                if (skinName) {
+                    skinFallbacks.push(`https://minotar.net/skin/${encodeURIComponent(skinName)}`);
+                }
+                skinFallbacks.push('https://mc-heads.net/skin/MHF_Steve');
+
+                const tryLoadSkin = async (urls) => {
+                    for (const url of urls) {
+                        if (!url) continue;
+                        try {
+                            await Promise.resolve(viewer.loadSkin(url));
+                            viewer.render();
+                            requestAnimationFrame(() => stage.classList.add('is-webgl-live'));
+                            return;
+                        } catch {
+                            // Try next CORS-safe skin source
+                        }
+                    }
+                };
+                tryLoadSkin(skinFallbacks);
+
+                window.addEventListener('resize', () => {
+                    const r = stage.getBoundingClientRect();
+                    if (r.width > 0 && r.height > 0) {
+                        viewer.setSize(Math.round(r.width), Math.round(r.height));
+                    }
+                }, { passive: true });
+            } catch (err) {
+                // Keep crisp static body PNG fallback seamlessly visible
             }
         });
     };
+    initProfileSkinViewers();
 
-    initScrollAnimations();
+    // 4g. Native <dialog> Modals + Cross-Browser Light-Dismiss Fallback
+    const initNativeDialogs = () => {
+        document.querySelectorAll('[data-apx-dialog-open]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-apx-dialog-open');
+                const dlg = id ? document.getElementById(id) : null;
+                if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
+                    dlg.showModal();
+                }
+            });
+        });
 
-    // 6. 3D Perspective Tilt Micro-Interaction (Desktop Pointer Only)
+        document.querySelectorAll('[data-apx-dialog-close]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const dlg = btn.closest('dialog');
+                if (dlg && dlg.open) dlg.close();
+            });
+        });
+
+        // Dynamic unlink dialog on /link
+        const linkDialog = document.getElementById('apxLinkUnlinkDialog');
+        const linkForm = document.getElementById('apxLinkUnlinkForm');
+        const linkTarget = document.getElementById('apxLinkUnlinkTarget');
+        if (linkDialog && linkForm && linkTarget) {
+            document.querySelectorAll('[data-apx-unlink-open]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    linkForm.setAttribute('action', btn.getAttribute('data-unlink-action') || '#');
+                    linkTarget.textContent = btn.getAttribute('data-unlink-name') || '-';
+                    if (!linkDialog.open && typeof linkDialog.showModal === 'function') {
+                        linkDialog.showModal();
+                    }
+                });
+            });
+        }
+
+        // Auto-open dialogs flagged by server validation errors
+        document.querySelectorAll('dialog[data-apx-auto-open="true"]').forEach(dlg => {
+            if (!dlg.open && typeof dlg.showModal === 'function') {
+                dlg.showModal();
+            }
+        });
+
+        // Progressive fallback for browsers lacking native closedby="any"
+        if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutside = (e, dialog) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            document.querySelectorAll('dialog[closedby="any"]').forEach(dialog => {
+                let pressedOutside = false;
+                dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dialog); });
+                dialog.addEventListener('pointerup', (e) => {
+                    if (pressedOutside && isOutside(e, dialog) && dialog.open) dialog.close();
+                });
+            });
+        }
+    };
+    initNativeDialogs();
+
+    // 4h. Accessible Password Visibility Toggles + Post-Interaction ARIA Validation Sync
+    const initProfileForms = () => {
+        document.querySelectorAll('[data-apx-pw-toggle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-apx-pw-toggle');
+                const input = targetId ? document.getElementById(targetId) : null;
+                if (!input) return;
+                const showing = input.type === 'text';
+                input.type = showing ? 'password' : 'text';
+                btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+                const isEn = document.documentElement.lang === 'en';
+                btn.setAttribute('aria-label', showing
+                    ? (isEn ? 'Show password' : 'Tampilkan password')
+                    : (isEn ? 'Hide password' : 'Sembunyikan password'));
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+            });
+        });
+
+        // Edition hint helper on /link
+        const linkForm = document.querySelector('[data-apx-link-form]');
+        if (linkForm) {
+            const userInput = linkForm.querySelector('#usernameInput');
+            linkForm.querySelectorAll('input[name="edition"]').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    if (!userInput) return;
+                    const isEn = document.documentElement.lang === 'en';
+                    userInput.placeholder = radio.value === 'BEDROCK'
+                        ? (isEn ? 'Example: .Steve or Steve' : 'Contoh: .Steve atau Steve')
+                        : (isEn ? 'Example: Steve' : 'Contoh: Steve');
+                });
+            });
+        }
+
+        // Sync aria-invalid after blur/submit (avoid premature red errors while typing)
+        document.querySelectorAll('[data-apx-validate-form]').forEach(form => {
+            const syncField = (el) => {
+                if (!el.matches || !el.matches('input, select, textarea')) return;
+                const invalid = el.matches(':user-invalid') || el.classList.contains('is-invalid');
+                el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+            };
+            form.addEventListener('blur', (e) => syncField(e.target), true);
+            form.addEventListener('input', (e) => {
+                if (e.target.classList) e.target.classList.remove('is-invalid');
+                syncField(e.target);
+            });
+            form.addEventListener('invalid', (e) => {
+                e.target.setAttribute('aria-invalid', 'true');
+            }, true);
+        });
+    };
+    initProfileForms();
+
+    // 4i. Live Countdowns (Daily Reward HH:MM:SS + Link PIN MM:SS)
+    const initProfileCountdowns = () => {
+        const dailyEl = document.getElementById('dailyRewardCountdown');
+        if (dailyEl) {
+            let secs = parseInt(dailyEl.getAttribute('data-seconds'), 10) || 0;
+            const fmtHMS = (n) => {
+                if (n <= 0) return '00:00:00';
+                const h = Math.floor(n / 3600);
+                const m = Math.floor((n % 3600) / 60);
+                const s = n % 60;
+                return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+            };
+            if (secs > 0) {
+                const timer = setInterval(() => {
+                    secs--;
+                    if (secs <= 0) {
+                        clearInterval(timer);
+                        dailyEl.textContent = '00:00:00';
+                        setTimeout(() => window.location.reload(), 1000);
+                    } else {
+                        dailyEl.textContent = fmtHMS(secs);
+                    }
+                }, 1000);
+            }
+        }
+
+        const pinWrap = document.getElementById('apxPinCountdown');
+        if (pinWrap) {
+            const span = pinWrap.querySelector('span');
+            let secs = parseInt(pinWrap.getAttribute('data-seconds'), 10) || 0;
+            if (span && secs > 0) {
+                const timer = setInterval(() => {
+                    secs--;
+                    if (secs <= 0) {
+                        clearInterval(timer);
+                        span.textContent = '00:00';
+                    } else {
+                        const m = Math.floor(secs / 60);
+                        const s = secs % 60;
+                        span.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                    }
+                }, 1000);
+            }
+        }
+    };
+    initProfileCountdowns();
+
+    // 5. Tactile 3D Perspective Tilt + Specular Glare on Gallery Tiles (Desktop only)
     const initCardTilt = () => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-        const tiltCards = document.querySelectorAll('.apx-tilt-card, .apx-caste-mini-card, .apx-altar-panel, .apx-step-monolith');
-        if (!tiltCards.length) return;
-
-        tiltCards.forEach(card => {
-            if (!card.querySelector('.apx-card-glare')) {
-                const glare = document.createElement('div');
-                glare.className = 'apx-card-glare';
-                card.appendChild(glare);
-            }
-            card.classList.add('apx-tilt-card');
-
-            let bounds;
-            let isHovered = false;
-
-            const onMouseEnter = () => {
-                bounds = card.getBoundingClientRect();
-                isHovered = true;
-                card.style.transition = 'none';
-            };
-
-            const onMouseMove = (e) => {
-                if (!isHovered || !bounds) return;
-                const mouseX = e.clientX - bounds.left;
-                const mouseY = e.clientY - bounds.top;
-                const xPct = mouseX / bounds.width;
-                const yPct = mouseY / bounds.height;
-
-                const xDeg = (yPct - 0.5) * -7; // subtle max 3.5 deg
-                const yDeg = (xPct - 0.5) * 7;
-
-                card.style.transform = `perspective(1000px) rotateX(${xDeg.toFixed(2)}deg) rotateY(${yDeg.toFixed(2)}deg) translateY(-2px)`;
-                card.style.setProperty('--glare-x', `${(xPct * 100).toFixed(1)}%`);
-                card.style.setProperty('--glare-y', `${(yPct * 100).toFixed(1)}%`);
-            };
-
-            const onMouseLeave = () => {
-                isHovered = false;
-                card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        document.querySelectorAll('.apx-tilt-card').forEach(card => {
+            card.addEventListener('pointermove', (e) => {
+                if (prefersReducedMotion()) return;
+                const r = card.getBoundingClientRect();
+                const px = (e.clientX - r.left) / r.width;
+                const py = (e.clientY - r.top) / r.height;
+                const rx = (0.5 - py) * 7;
+                const ry = (px - 0.5) * 7;
+                card.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+                card.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+                card.style.transform = `perspective(760px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+            }, { passive: true });
+            card.addEventListener('pointerleave', () => {
                 card.style.transform = '';
-            };
-
-            card.addEventListener('mouseenter', onMouseEnter, { passive: true });
-            card.addEventListener('mousemove', onMouseMove, { passive: true });
-            card.addEventListener('mouseleave', onMouseLeave, { passive: true });
+            }, { passive: true });
         });
     };
-
     initCardTilt();
+
+    // 6. Choreographed Scroll-Triggered Section Reveals (Non-Hiding WAAPI, Zero Blank Gaps)
+    const initScrollChoreography = () => {
+        const nodes = Array.from(document.querySelectorAll('[data-apx-reveal]'));
+        if (!nodes.length || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
+        const seen = new WeakSet();
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting || seen.has(entry.target)) return;
+                seen.add(entry.target);
+                io.unobserve(entry.target);
+                if (prefersReducedMotion() || !entry.target.animate) return;
+                entry.target.animate([
+                    { opacity: 0.78, transform: 'translateY(14px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ], { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        nodes.forEach(el => io.observe(el));
+    };
+    initScrollChoreography();
+
+    // 5. Ensure any legacy scroll-reveal markers remain visible without hiding content
+    document.querySelectorAll('.apx-scroll-reveal').forEach(el => {
+        el.classList.add('is-revealed');
+    });
 
     // 7. Live Number Ticker for Viewport Counters
     const initNumberTicker = () => {

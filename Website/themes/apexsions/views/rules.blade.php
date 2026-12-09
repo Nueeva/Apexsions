@@ -1,483 +1,505 @@
 @extends('layouts.app')
 
-@section('title', 'Peraturan Server & Sistem Pencegahan')
-@section('description', 'Peraturan resmi peradaban Minecraft Apexsions: tata krama chat, integritas gameplay, etika perang kerajaan, perlindungan teritori, dan sanksi pelanggaran.')
+@section('title', 'Peraturan Server | Apexsions')
+@section('description', 'Peraturan resmi server Minecraft Apexsions: panduan singkat boleh dan dilarang, 15 pasal aturan interaktif dengan pencarian, serta matriks eskalasi sanksi.')
 
 @section('content')
-<div class="apx-rules-page py-5">
-    <div class="container py-4">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb apx-breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-gold text-decoration-none" data-i18n="nav_home">Beranda</a></li>
-                <li class="breadcrumb-item active text-white" aria-current="page" data-i18n="rules_breadcrumb">Peraturan Server</li>
-            </ol>
-        </nav>
+@php
+    $ruleSections = [
+        [
+            'id' => 'chat',
+            'num' => 'I',
+            'titleKey' => 'rules_p1_title',
+            'title' => 'Chat & Sosial',
+            'sprite' => 'book.svg',
+            'items' => [
+                [
+                    'code' => '1.1',
+                    'slug' => 'rule-1-1',
+                    'severity' => 'light',
+                    'badgeTone' => 'apx-tag--warn',
+                    'badgeKey' => 'rules_s_mute',
+                    'badge' => 'Mute',
+                    'titleKey' => 'rules_r1_1_title',
+                    'title' => 'Spam, Flood & Caps-Lock Berlebihan',
+                    'descKey' => 'rules_r1_1_desc',
+                    'desc' => 'Dilarang mengirim pesan berulang cepat, memenuhi chat dengan simbol kosong, atau memakai Caps-Lock terus-menerus.',
+                    'prevKey' => 'rules_r1_1_prev',
+                    'prev' => 'SpamChecker membatasi maksimal 3 pesan per 4 detik (jeda 1,2 dtk), deteksi kemiripan 80%, dan meredam Caps-Lock otomatis.',
+                    'keywords' => 'spam flood caps chat pesan berulang',
+                ],
+                [
+                    'code' => '1.2',
+                    'slug' => 'rule-1-2',
+                    'severity' => 'light',
+                    'badgeTone' => 'apx-tag--warn',
+                    'badgeKey' => 'rules_s_warn_mute',
+                    'badge' => 'Peringatan / Mute',
+                    'titleKey' => 'rules_r1_2_title',
+                    'title' => 'Bahasa Kasar, Provokasi & Konten NSFW',
+                    'descKey' => 'rules_r1_2_desc',
+                    'desc' => 'Dilarang memakai makian vulgar, konten seksual eksplisit, atau provokasi toksik di chat global, kerajaan, maupun /tell.',
+                    'prevKey' => 'rules_r1_2_prev',
+                    'prev' => 'ProfanityChecker dengan normalisasi leetspeak otomatis menyensor kata terlarang sebelum tampil di layar publik.',
+                    'keywords' => 'kasar toksik toxic vulgar nsfw kata kotor provokasi',
+                ],
+                [
+                    'code' => '1.3',
+                    'slug' => 'rule-1-3',
+                    'severity' => 'medium',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_mute_tempban',
+                    'badge' => 'Mute · Temp Ban',
+                    'titleKey' => 'rules_r1_3_title',
+                    'title' => 'Bullying & Pelecehan Personal',
+                    'descKey' => 'rules_r1_3_desc',
+                    'desc' => 'Dilarang mengintimidasi atau merundung pemain secara personal. Rivalitas kerajaan tetap sebatas roleplay in-game.',
+                    'prevKey' => 'rules_r1_3_prev',
+                    'prev' => 'Perintah /report <player> <alasan> membekukan 50 baris chat terakhir langsung ke antrean staf tanpa celah edit bukti.',
+                    'keywords' => 'bully bullying pelecehan intimidasi report',
+                ],
+                [
+                    'code' => '1.4',
+                    'slug' => 'rule-1-4',
+                    'severity' => 'severe',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_perm_ban',
+                    'badge' => 'Permanent Ban',
+                    'titleKey' => 'rules_r1_4_title',
+                    'title' => 'Ujaran Kebencian, SARA & Penghinaan Keluarga',
+                    'descKey' => 'rules_r1_4_desc',
+                    'desc' => 'Nol toleransi untuk ujaran kebencian SARA, penistaan simbol negara, atau penghinaan terhadap keluarga pemain lain.',
+                    'prevKey' => 'rules_r1_4_prev',
+                    'prev' => 'HateSpeechChecker langsung memblokir pesan, membisukan pelanggar seketika, dan mengirim alert prioritas ke staf.',
+                    'keywords' => 'sara rasis agama keluarga kebencian hate speech',
+                ],
+            ],
+        ],
+        [
+            'id' => 'gameplay',
+            'num' => 'II',
+            'titleKey' => 'rules_p2_title',
+            'title' => 'Gameplay & Fair Play',
+            'sprite' => 'sword.svg',
+            'items' => [
+                [
+                    'code' => '2.1',
+                    'slug' => 'rule-2-1',
+                    'severity' => 'severe',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_perm_ban',
+                    'badge' => 'Permanent Ban',
+                    'titleKey' => 'rules_r2_1_title',
+                    'title' => 'Cheat, Hack Client & Mod Ilegal',
+                    'descKey' => 'rules_r2_1_desc',
+                    'desc' => 'Dilarang memakai X-Ray (mod/resource pack), Baritone, Litematica Auto-Printer, Auto-Clicker, Killaura, Fly, Speed, atau freecam tak resmi.',
+                    'prevKey' => 'rules_r2_1_prev',
+                    'prev' => 'Anti-Xray mode 2 menyamarkan ore server-side, membatasi jangkauan raytrace 5,8m, serta memantau lonjakan tambang ore.',
+                    'keywords' => 'cheat hack xray x-ray baritone litematica autoclicker killaura fly mod',
+                ],
+                [
+                    'code' => '2.2',
+                    'slug' => 'rule-2-2',
+                    'severity' => 'severe',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_rollback_permban',
+                    'badge' => 'Rollback · Permanent Ban',
+                    'titleKey' => 'rules_r2_2_title',
+                    'title' => 'Eksploitasi Bug & Duplikasi Item / Saldo',
+                    'descKey' => 'rules_r2_2_desc',
+                    'desc' => 'Dilarang memanfaatkan bug Minecraft atau plugin untuk menggandakan barang maupun saldo Rupiah. Segera laporkan bug ke staf.',
+                    'prevKey' => 'rules_r2_2_prev',
+                    'prev' => 'ApexsionsEconomy menerapkan transaksi atomik ACID dengan penguncian state agar saldo dan item mustahil terduplikasi.',
+                    'keywords' => 'bug glitch dupe duplikasi exploit saldo rupiah',
+                ],
+                [
+                    'code' => '2.3',
+                    'slug' => 'rule-2-3',
+                    'severity' => 'medium',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_rollback_tempban',
+                    'badge' => 'Rollback · Temp Ban',
+                    'titleKey' => 'rules_r2_3_title',
+                    'title' => 'Griefing & Pencurian di Luar Perang Resmi',
+                    'descKey' => 'rules_r2_3_desc',
+                    'desc' => 'Dilarang merusak atau mencuri di lahan klaim rumah maupun wilayah kerajaan lain tanpa izin, kecuali saat jadwal resmi Kingdom War.',
+                    'prevKey' => 'rules_r2_3_prev',
+                    'prev' => 'Sistem klaim (/claim, /trust, /claim info) otomatis membatalkan bongkar blok, tuang cairan, dan buka peti oleh orang luar.',
+                    'keywords' => 'grief griefing curi maling claim klaim war perang rumah',
+                ],
+                [
+                    'code' => '2.4',
+                    'slug' => 'rule-2-4',
+                    'severity' => 'medium',
+                    'badgeTone' => 'apx-tag--warn',
+                    'badgeKey' => 'rules_s_confiscate_tempban',
+                    'badge' => 'Sita Mesin · Temp Ban',
+                    'titleKey' => 'rules_r2_4_title',
+                    'title' => 'Redstone Loop & Mesin Lag',
+                    'descKey' => 'rules_r2_4_desc',
+                    'desc' => 'Dilarang membuat clock redstone tanpa saklar pemutus atau mesin masif yang sengaja menurunkan TPS server.',
+                    'prevKey' => 'rules_r2_4_prev',
+                    'prev' => 'Redstone Watchdog otomatis membekukan sirkuit berdetik berlebih demi menjaga server tetap stabil di 20 TPS.',
+                    'keywords' => 'redstone lag tps mesin clock farm',
+                ],
+                [
+                    'code' => '2.5',
+                    'slug' => 'rule-2-5',
+                    'severity' => 'light',
+                    'badgeTone' => 'apx-tag--warn',
+                    'badgeKey' => 'rules_s_death_drop',
+                    'badge' => 'Mati Otomatis · Drop Item',
+                    'titleKey' => 'rules_r2_5_title',
+                    'title' => 'Combat Logging (Kabur Saat PvP)',
+                    'descKey' => 'rules_r2_5_desc',
+                    'desc' => 'Dilarang sengaja keluar dari server (disconnect / Alt+F4) saat sedang dalam pertarungan PvP aktif.',
+                    'prevKey' => 'rules_r2_5_prev',
+                    'prev' => 'CombatTag mengunci status tempur selama 15 detik; keluar saat aktif langsung mengeksekusi karakter dan menjatuhkan inventory.',
+                    'keywords' => 'combat log disconnect pvp kabur keluar alt f4',
+                ],
+            ],
+        ],
+        [
+            'id' => 'ethics',
+            'num' => 'III',
+            'titleKey' => 'rules_p3_title',
+            'title' => 'Akun & Staf',
+            'sprite' => 'crown.svg',
+            'items' => [
+                [
+                    'code' => '3.1',
+                    'slug' => 'rule-3-1',
+                    'severity' => 'severe',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_blacklist',
+                    'badge' => 'Blacklist Permanen',
+                    'titleKey' => 'rules_r3_1_title',
+                    'title' => 'Berbohong ke Staf & Ban Evasion',
+                    'descKey' => 'rules_r3_1_desc',
+                    'desc' => 'Dilarang memalsukan bukti laporan atau memakai akun alternatif untuk bermain saat akun utama sedang menjalani sanksi.',
+                    'prevKey' => 'rules_r3_1_prev',
+                    'prev' => 'Pemeriksaan UUID dan jejak koneksi IP otomatis mendeteksi akun terkait sanksi aktif dan menolak login.',
+                    'keywords' => 'bohong staf ban evasion alt akun palsu bukti',
+                ],
+                [
+                    'code' => '3.2',
+                    'slug' => 'rule-3-2',
+                    'severity' => 'light',
+                    'badgeTone' => 'apx-tag--warn',
+                    'badgeKey' => 'rules_s_freeze_alt',
+                    'badge' => 'Bekukan Akun Alt',
+                    'titleKey' => 'rules_r3_2_title',
+                    'title' => 'Batas Multi-Akun (Maksimal 2 Alt)',
+                    'descKey' => 'rules_r3_2_desc',
+                    'desc' => 'Setiap pemain maksimal memiliki 2 akun pribadi. Dilarang memakai alt untuk menimbun starter kit, manipulasi vote, atau lelang.',
+                    'prevKey' => 'rules_r3_2_prev',
+                    'prev' => 'Protokol /link membatasi satu akun Minecraft terverifikasi per akun portal web untuk pemerataan hadiah.',
+                    'keywords' => 'alt multi akun ganda dua akun starter kit vote',
+                ],
+                [
+                    'code' => '3.3',
+                    'slug' => 'rule-3-3',
+                    'severity' => 'medium',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_mute_tempban',
+                    'badge' => 'Mute · Temp Ban',
+                    'titleKey' => 'rules_r3_3_title',
+                    'title' => 'Penyamaran Identitas Staf',
+                    'descKey' => 'rules_r3_3_desc',
+                    'desc' => 'Dilarang meniru nama, prefix, atau mengaku sebagai staf (Ancestor, Architect, Overseer, Warden, Herald) untuk menipu warga.',
+                    'prevKey' => 'rules_r3_3_prev',
+                    'prev' => 'ranks.yml otomatis memblokir perubahan /nick yang memakai kata kunci kasta staf.',
+                    'keywords' => 'staf staff admin menyamar nick prefix palsu',
+                ],
+            ],
+        ],
+        [
+            'id' => 'security',
+            'num' => 'IV',
+            'titleKey' => 'rules_p4_title',
+            'title' => 'Keamanan & Hukum',
+            'sprite' => 'shield.svg',
+            'items' => [
+                [
+                    'code' => '4.1',
+                    'slug' => 'rule-4-1',
+                    'severity' => 'medium',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_perm_mute_ban',
+                    'badge' => 'Mute Permanen · Ban',
+                    'titleKey' => 'rules_r4_1_title',
+                    'title' => 'Promosi Server Luar Tanpa Izin',
+                    'descKey' => 'rules_r4_1_desc',
+                    'desc' => 'Dilarang menyebarkan IP server Minecraft lain, tautan Discord luar, atau iklan komersial tanpa izin pengelola.',
+                    'prevKey' => 'rules_r4_1_prev',
+                    'prev' => 'AdvertisementChecker memindai IPv4, domain, dan undangan Discord luar secara real-time lalu membatalkan pengiriman.',
+                    'keywords' => 'promosi iklan ip server lain discord link',
+                ],
+                [
+                    'code' => '4.2',
+                    'slug' => 'rule-4-2',
+                    'severity' => 'severe',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_perm_ban_legal',
+                    'badge' => 'Permanent Ban · Hukum',
+                    'titleKey' => 'rules_r4_2_title',
+                    'title' => 'Doxxing & Ancaman Serangan Siber',
+                    'descKey' => 'rules_r4_2_desc',
+                    'desc' => 'Dilarang keras menyebarkan data pribadi orang lain tanpa izin maupun mengancam serangan DDoS atau peretasan jaringan.',
+                    'prevKey' => 'rules_r4_2_prev',
+                    'prev' => 'Infrastruktur Apexsions memakai mitigasi DDoS, enkripsi TLS, dan isolasi kredensial pemain.',
+                    'keywords' => 'doxx doxxing privasi ddos hack siber data pribadi',
+                ],
+                [
+                    'code' => '4.3',
+                    'slug' => 'rule-4-3',
+                    'severity' => 'severe',
+                    'badgeTone' => 'apx-tag--danger',
+                    'badgeKey' => 'rules_s_perm_ban',
+                    'badge' => 'Permanent Ban',
+                    'titleKey' => 'rules_r4_3_title',
+                    'title' => 'Penipuan Transaksi Uang Riil & UU ITE',
+                    'descKey' => 'rules_r4_3_desc',
+                    'desc' => 'Dilarang melakukan penipuan uang riil, jual-beli akun curian, atau transaksi pasar gelap di luar Toko resmi Apexsions.',
+                    'prevKey' => 'rules_r4_3_prev',
+                    'prev' => 'Transaksi resmi hanya lewat Toko web.apexsions.com & WhatsApp Founder terverifikasi dengan catatan audit permanen.',
+                    'keywords' => 'penipuan scam rmt uang riil akun curian blackmarket toko',
+                ],
+            ],
+        ],
+    ];
+@endphp
 
-        <!-- Page Header -->
-        <div class="apx-section-header text-center mb-5 apx-scroll-reveal">
-            <div class="apx-section-kicker mb-2" data-i18n="rules_header_kicker">TATANAN HUKUM &amp; KEDAULATAN</div>
-            <h1 class="apx-section-title display-5 mb-3" data-i18n="rules_header_title">Peraturan Resmi Peradaban Apexsions</h1>
-            <p class="text-muted mx-auto" style="max-width: 760px; font-size: 1.05rem; line-height: 1.8;" data-i18n-html="rules_header_desc">
-                Demi menjaga keadilan kompetisi, keutuhan tatanan sosial, dan kenyamanan seluruh warga, setiap individu yang melangkahkan kaki di Apexsions terikat oleh hukum peradaban berikut. Seluruh aturan didukung oleh <strong>sistem pencegahan otomatis server</strong> dan audit staf.
-            </p>
+<nav aria-label="Breadcrumb">
+    <ol class="apx-breadcrumb">
+        <li><a href="{{ route('home') }}" data-i18n="nav_home">Beranda</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-main fw-semibold" aria-current="page" data-i18n="rules_breadcrumb">Peraturan Server</li>
+    </ol>
+</nav>
+
+<header class="apx-page-head apx-rules-head">
+    <div>
+        <h1 data-i18n="rules_header_title">Peraturan Server Apexsions</h1>
+        <p data-i18n="rules_header_desc">
+            Ringkas, tegas, dan berlaku sama untuk semua warga maupun donatur di Java &amp; Bedrock.
+        </p>
+    </div>
+    <div class="apx-rules-meta-strip">
+        <span><strong>15</strong> Pasal</span>
+        <span aria-hidden="true">&middot;</span>
+        <span><strong>4</strong> Kategori</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Auto-Guard 24/7</span>
+    </div>
+</header>
+
+<!-- 10-Second Allowed vs Instant-Ban Quick Cheatsheet -->
+<section class="apx-rules-tldr" aria-label="Ringkasan Cepat Boleh dan Dilarang">
+    <div class="apx-tldr-card apx-tldr-card--ok">
+        <div class="apx-tldr-head">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <h2 data-i18n="rules_tldr_ok_title">Diizinkan di Server</h2>
+        </div>
+        <ul>
+            <li data-i18n-html="rules_tldr_ok_1">Mod performa &amp; visual: <code>OptiFine</code>, <code>Sodium</code>, <code>Iris</code>, <code>ReplayMod</code>, serta <code>Litematica</code> (hanya tampilan, tanpa auto-printer).</li>
+            <li data-i18n-html="rules_tldr_ok_2">Maksimal <code>2 akun pribadi</code> per pemain (tidak dipakai menimbun kit atau memanipulasi vote).</li>
+            <li data-i18n-html="rules_tldr_ok_3">PvP dan serangan wilayah resmi saat jadwal <code>Kingdom War</code> berlangsung.</li>
+        </ul>
+    </div>
+
+    <div class="apx-tldr-card apx-tldr-card--ban">
+        <div class="apx-tldr-head">
+            <i class="bi bi-slash-circle-fill" aria-hidden="true"></i>
+            <h2 data-i18n="rules_tldr_ban_title">Langsung Ban Permanen</h2>
+        </div>
+        <ul>
+            <li data-i18n-html="rules_tldr_ban_1"><code>X-Ray</code> (mod/texture pack), <code>Baritone</code>, <code>Killaura</code>, <code>Fly</code>, <code>Auto-Clicker</code>, dan <code>Freecam</code> tak resmi.</li>
+            <li data-i18n-html="rules_tldr_ban_2">Duplikasi item/saldo Rupiah, eksploitasi bug, serta <code>Ban Evasion</code> memakai akun alt.</li>
+            <li data-i18n-html="rules_tldr_ban_3">Ujaran kebencian SARA, penghinaan keluarga, doxxing, ancaman DDoS, dan penipuan uang riil.</li>
+        </ul>
+    </div>
+</section>
+
+<!-- 2-Column Interactive Rules Codex -->
+<div class="apx-rules-layout" data-apx-rules-codex>
+    <!-- Left Sticky Command Rail -->
+    <aside class="apx-rules-rail" aria-label="Filter dan Navigasi Peraturan">
+        <div class="apx-rules-search-wrap">
+            <label for="apxRulesSearch" class="visually-hidden">Cari pasal peraturan</label>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" id="apxRulesSearch" class="apx-input apx-rules-search-input"
+                   placeholder="Cari aturan (mis. X-Ray, alt, grief)..."
+                   data-i18n-placeholder="rules_search_ph" autocomplete="off">
         </div>
 
-        <!-- Pillar Navigation Bar (Quick Jump) -->
-        <div class="d-flex justify-content-center flex-wrap gap-2 mb-5 apx-scroll-reveal apx-reveal-stagger-1">
-            <a href="#pillar-chat" class="btn btn-apx-outline btn-sm py-2 px-3">
-                <i class="bi bi-chat-quote-fill me-1 text-gold"></i> <span data-i18n="rules_nav_chat">I. Chat &amp; Sosial</span>
-            </a>
-            <a href="#pillar-gameplay" class="btn btn-apx-outline btn-sm py-2 px-3">
-                <i class="bi bi-shield-shaded me-1 text-gold"></i> <span data-i18n="rules_nav_gameplay">II. Gameplay &amp; Fair Play</span>
-            </a>
-            <a href="#pillar-ethics" class="btn btn-apx-outline btn-sm py-2 px-3">
-                <i class="bi bi-person-check-fill me-1 text-gold"></i> <span data-i18n="rules_nav_ethics">III. Etika &amp; Integritas</span>
-            </a>
-            <a href="#pillar-security" class="btn btn-apx-outline btn-sm py-2 px-3">
-                <i class="bi bi-lock-fill me-1 text-gold"></i> <span data-i18n="rules_nav_security">IV. Keamanan &amp; Hukum</span>
-            </a>
-            <a href="#pillar-sanctions" class="btn btn-apx-outline btn-sm py-2 px-3">
-                <i class="bi bi-hammer me-1 text-gold"></i> <span data-i18n="rules_nav_sanctions">Matriks Sanksi</span>
-            </a>
-        </div>
-
-        <div class="row g-4 justify-content-center">
-            <div class="col-lg-10">
-
-                <!-- ===================================================================
-                     PILLAR I: CHAT & KOMUNIKASI
-                     =================================================================== -->
-                <div class="apx-rule-card mb-5 apx-scroll-reveal" id="pillar-chat">
-                    <div class="apx-rule-card-header">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apx-rule-icon-box">
-                                <i class="bi bi-chat-square-text-fill text-gold fs-4"></i>
-                            </div>
-                            <div>
-                                <span class="apx-rule-pillar-tag" data-i18n="rules_p1_tag">BAGIAN PERTAMA</span>
-                                <h2 class="apx-rule-pillar-title mb-0" data-i18n="rules_p1_title">I. Aturan Komunikasi &amp; Etika Chat</h2>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="apx-rule-card-body">
-                        <!-- Rule 1.1 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r1_1_title">1. Spam, Flood &amp; Huruf Kapital Berlebihan</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-warning" data-i18n="rules_s_mute">Sanksi: Mute</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r1_1_desc">
-                                Dilarang keras mengirim pesan berulang-ulang dalam tempo cepat, membombardir kolom obrolan dengan simbol atau spasi kosong, serta menggunakan huruf kapital (Caps-Lock) melebihi batas wajar yang mengganggu kenyamanan membaca pemain lain.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r1_1_prev">
-                                    Server menjalankan modul <code>SpamChecker</code> otomatis dengan sliding-window limiter (maksimal 3 pesan per 4 detik, jeda minimal 1.2 detik), algoritma kesamaan teks Levenshtein 80%, serta peredam otomatis huruf kapital (Caps dampener) yang secara langsung mengubah teks teriak menjadi huruf kecil normal.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 1.2 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r1_2_title">2. Bahasa Kasar, Provokasi &amp; Konten Tidak Pantas</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-warning" data-i18n="rules_s_warn_mute">Sanksi: Peringatan / Mute</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r1_2_desc">
-                                Dilarang menggunakan makian vulgar, kata-kata kotor, percakapan bermuatan seksual eksplisit, maupun provokasi toksik yang berniat memancing amarah antarpemain baik pada saluran chat global, saluran kerajaan, maupun pesan pribadi (whisper/tell).
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r1_2_prev">
-                                    Enjin <code>ProfanityChecker</code> dengan normalisasi leetspeak secara otomatis memblokir dan menyensor istilah tabu sebelum diteruskan ke layar publik, serta secara senyap menandai akun untuk dipantau oleh asisten moderasi.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 1.3 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r1_3_title">3. Bullying, Perilaku Toksik &amp; Pelecehan Personal</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n-html="rules_s_mute_tempban">Sanksi: Mute &bull; Temp Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r1_3_desc">
-                                Dilarang merendahkan martabat, mempermalukan, mengintimidasi, atau melakukan perundungan siber secara terus-menerus kepada warga tertentu. Persaingan kasta atau perang kerajaan harus tetap berlangsung dalam koridor sportivitas bermain peran (roleplay), bukan permusuhan pribadi.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r1_3_prev">
-                                    Fitur <code>/report &lt;player&gt; &lt;alasan&gt;</code> langsung membekukan rekaman obrolan 50 baris terakhir ke dalam antrean investigasi <code>StaffReportsDesk</code> untuk diverifikasi tanpa celah manipulasi bukti tangkapan layar.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 1.4 -->
-                        <div class="apx-rule-item mb-0">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r1_4_title">4. Ujaran Kebencian &amp; Pelecehan SARA / Negara / Keluarga</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n="rules_s_perm_ban">Sanksi: Permanent Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r1_4_desc">
-                                Dilarang tanpa pengecualian melontarkan ujaran kebencian berlatar belakang Suku, Agama, Ras, Antargolongan (SARA), menistakan simbol kenegaraan, maupun menghina anggota keluarga pemain lain secara tersurat maupun tersirat.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r1_4_prev">
-                                    Modul <code>HateSpeechChecker</code> menerapkan proteksi blokir instan berbobot tinggi. Pelanggaran kategori ini otomatis menerbitkan peringatan prioritas tinggi ke terminal pengawas dan mematikan akses bicara pemain secara seketika.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ===================================================================
-                     PILLAR II: GAMEPLAY, INTEGRITAS & FAIR PLAY
-                     =================================================================== -->
-                <div class="apx-rule-card mb-5 apx-scroll-reveal" id="pillar-gameplay">
-                    <div class="apx-rule-card-header">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apx-rule-icon-box">
-                                <i class="bi bi-controller text-gold fs-4"></i>
-                            </div>
-                            <div>
-                                <span class="apx-rule-pillar-tag" data-i18n="rules_p2_tag">BAGIAN KEDUA</span>
-                                <h2 class="apx-rule-pillar-title mb-0" data-i18n="rules_p2_title">II. Gameplay, Integritas Wilayah &amp; Fair Play</h2>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="apx-rule-card-body">
-                        <!-- Rule 2.1 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r2_1_title">1. Penggunaan Cheat, Hack Client &amp; Modifikasi Ilegal</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n="rules_s_perm_ban">Sanksi: Permanent Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r2_1_desc">
-                                Dilarang keras memakai software/mod pihak ketiga yang memberikan keunggulan tidak adil, termasuk namun tidak terbatas pada X-Ray (resource pack tembus pandang atau mod), Baritone, Litematica Printer otomatis, Auto-Clicker, Killaura, Fly, Speed, Jesus, dan free-cam tak resmi.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r2_1_prev">
-                                    Pencegahan server-side membatasi jangkauan raytrace interaksi blok, menyamarkan data block ore di bawah tanah (anti-xray native engine), membatasi CPS interaksi, serta mendeteksi anomali transmisi paket pergerakan pemain.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 2.2 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r2_2_title">2. Eksploitasi Bug, Glitch &amp; Duplikasi Sumber Daya</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n-html="rules_s_rollback_permban">Sanksi: Rollback Data &bull; Permanent Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r2_2_desc">
-                                Dilarang memanfaatkan kelemahan kode Minecraft, celah game, atau bug plugin untuk menggandakan item, memperbanyak saldo Rupiah, atau menerobos batasan sistem. Segala temuan bug wajib dilaporkan kepada pengelola server demi integritas bersama.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r2_2_prev">
-                                    Modul ekonomi <code>ApexsionsEconomy</code> menerapkan arsitektur transaksi atomik ACID dengan penguncian state (lock-boundary). Item dan saldo tidak pernah dapat dipindahkan secara ganda dalam satuan tick yang sama.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 2.3 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r2_3_title">3. Griefing &amp; Pencurian di Luar Mekanisme Perang Resmi</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n-html="rules_s_rollback_tempban">Sanksi: Rollback Wilayah &bull; Temp Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r2_3_desc">
-                                Dilarang merusak, membongkar paksa, atau mencuri harta di dalam wilayah kerajaan berdaulat dan rumah warga lain tanpa izin pemilik, kecuali saat peristiwa resmi Kingdom War dideklarasikan sesuai protokol perang.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r2_3_prev">
-                                    Sistem proteksi kedaulatan tanah (<code>/claim</code>, <code>/trust</code>, <code>/unclaim</code>) dan <code>ClaimProtectionListener</code> secara otomatis membatalkan event pembongkaran blok, penempatan blok, penuangan cairan, dan pembukaan peti oleh pemain luar. Pemain dapat memvisualisasikan batas chunk dengan partikel emas via <code>/claim info</code>.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 2.4 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r2_4_title">4. Eksploitasi Redstone &amp; Mesin Perontok Server (Lag Machine)</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-warning" data-i18n-html="rules_s_confiscate_tempban">Sanksi: Sita Mesin &bull; Temp Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r2_4_desc">
-                                Dilarang membuat clock loop redstone tanpa tombol pemutus, mesin pelempar item berlebihan, instalasi piston masif tanpa peredam, atau mekanisme yang sengaja dirancang untuk menurunkan TPS (Ticks Per Second) server.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r2_4_prev">
-                                    Sistem watchdog otomatis membatasi frekuensi pergantian sinyal redstone. Sirkuit loop yang berdetik melebihi batas toleransi per tick server akan otomatis dibekukan dan diputus demi kestabilan 20 TPS server.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 2.5 -->
-                        <div class="apx-rule-item mb-0">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r2_5_title">5. Combat Logging (Kabur Saat Bertarung)</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-warning" data-i18n-html="rules_s_death_drop">Sanksi: Kematian Otomatis &bull; Drop Item</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r2_5_desc">
-                                Dilarang keluar dari server secara sengaja (disconnect/alt+F4) saat sedang berada dalam pertempuran aktif melawan pemain lain guna menghindari kematian atau kehilangan perlengkapan.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r2_5_prev">
-                                    Modul <code>CombatTag</code> mengunci status pertarungan selama 15 detik. Jika pemain disconnect saat combat tag menyala, server otomatis mengeksekusi karakter, mendrop seluruh inventory di titik logout, dan mencatat status kekalahan.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ===================================================================
-                     PILLAR III: ETIKA, INTEGRITAS & AKUN
-                     =================================================================== -->
-                <div class="apx-rule-card mb-5 apx-scroll-reveal" id="pillar-ethics">
-                    <div class="apx-rule-card-header">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apx-rule-icon-box">
-                                <i class="bi bi-person-lines-fill text-gold fs-4"></i>
-                            </div>
-                            <div>
-                                <span class="apx-rule-pillar-tag" data-i18n="rules_p3_tag">BAGIAN KETIGA</span>
-                                <h2 class="apx-rule-pillar-title mb-0" data-i18n="rules_p3_title">III. Etika, Integritas Akun &amp; Staf</h2>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="apx-rule-card-body">
-                        <!-- Rule 3.1 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r3_1_title">1. Berbohong kepada Staf &amp; Penghindaran Sanksi (Ban Evasion)</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n="rules_s_blacklist">Sanksi: Blacklist Permanen</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r3_1_desc">
-                                Dilarang memberikan keterangan palsu dalam proses investigasi staf, memalsukan bukti laporan, atau membuat akun baru/alternatif untuk bermain kembali saat akun utama sedang menjalani masa hukuman sanksi.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r3_1_prev">
-                                    Pemeriksaan authoritative UUID dan jejak koneksi IP mendeteksi hubungan akun alternatif secara otomatis. Login baru yang terasosiasi dengan akun terkena sanksi aktif akan otomatis ditolak oleh gerbang inisiasi.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 3.2 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r3_2_title">2. Batasan Multi-Akun (Alt Accounts)</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-warning" data-i18n="rules_s_freeze_alt">Sanksi: Pembekuan Akun Alt</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r3_2_desc">
-                                Setiap pemain hanya diperkenankan memiliki maksimal 2 (dua) akun Minecraft pribadi. Dilarang menggunakan akun alternatif untuk menimbun starter kit, menduduki kasta ganda di kerajaan berlawanan, atau memanipulasi voting dan pasar lelang.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r3_2_prev">
-                                    Protokol penautan <code>/link</code> portal web menerapkan pembatasan satu akun berdaulat terverifikasi per kartu warga guna menjaga pemerataan perolehan reward harian dan integritas ekonomi.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 3.3 -->
-                        <div class="apx-rule-item mb-0">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r3_3_title">3. Penyamaran Identitas &amp; Penghormatan Staf</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n-html="rules_s_mute_tempban">Sanksi: Mute &bull; Temp Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r3_3_desc">
-                                Dilarang meniru nama, prefix, gelar, atau berpura-pura menjadi anggota staf Apexsions (Warden, Herald, Overseer, Architect, Ancestor) untuk memeras atau memperdaya warga. Kritik terhadap keputusan staf disampaikan secara beradab melalui tiket resmi.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r3_3_prev">
-                                    Sistem hirarki kasta <code>ranks.yml</code> memblokir perubahan display name atau prefix nickname (<code>/nick</code>) yang mengandung kata kunci staf yang telah diproteksi oleh izin otoritas.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ===================================================================
-                     PILLAR IV: KEAMANAN, IKLAN & KEPATUHAN HUKUM
-                     =================================================================== -->
-                <div class="apx-rule-card mb-5 apx-scroll-reveal" id="pillar-security">
-                    <div class="apx-rule-card-header">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apx-rule-icon-box">
-                                <i class="bi bi-shield-lock-fill text-gold fs-4"></i>
-                            </div>
-                            <div>
-                                <span class="apx-rule-pillar-tag" data-i18n="rules_p4_tag">BAGIAN KEEMPAT</span>
-                                <h2 class="apx-rule-pillar-title mb-0" data-i18n="rules_p4_title">IV. Keamanan, Iklan &amp; Kepatuhan Hukum Negara</h2>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="apx-rule-card-body">
-                        <!-- Rule 4.1 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r4_1_title">1. Promosi &amp; Iklan Server Luar Tanpa Izin</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n-html="rules_s_perm_mute_ban">Sanksi: Mute Permanen &bull; Banned</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r4_1_desc">
-                                Dilarang menyebarkan alamat IP server Minecraft lain, link komunitas Discord luar, atau tautan promosi komersial tanpa persetujuan resmi dari pihak pengelola Apexsions.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r4_1_prev">
-                                    Modul <code>AdvertisementChecker</code> memindai pesan secara real-time dengan regex IPv4, nama domain global dan nasional (termasuk <code>.my.id</code>, <code>.id</code>, <code>.com</code>, dll.), serta link undangan Discord luar, dan langsung membatalkan pengiriman pesan ke publik.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 4.2 -->
-                        <div class="apx-rule-item">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r4_2_title">2. Doxxing, Pembocoran Data Pribadi &amp; Ancaman Serangan Cyber</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n-html="rules_s_perm_ban_legal">Sanksi: Permanent Ban &bull; Hukum Pidana</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r4_2_desc">
-                                Dilarang keras mempublikasikan informasi data pribadi orang lain (nama asli, alamat rumah, nomor kontak, media sosial privat) tanpa izin, serta dilarang melontarkan ancaman serangan DDoS atau eksploitasi jaringan.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r4_2_prev">
-                                    Infrastruktur Apexsions dilindungi mitigasi DDoS tingkat enterprise, enkripsi SSL/TLS berlapis, dan kebijakan isolasi data sensitif di mana credential pemain tidak pernah terekspos di log obrolan server.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rule 4.3 -->
-                        <div class="apx-rule-item mb-0">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h3 class="apx-rule-item-title" data-i18n="rules_r4_3_title">3. Penipuan Transaksi Riil &amp; Pelanggaran UU ITE</h3>
-                                <span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n="rules_s_perm_ban">Sanksi: Permanent Ban</span>
-                            </div>
-                            <p class="apx-rule-item-desc" data-i18n="rules_r4_3_desc">
-                                Segala bentuk penipuan finansial uang riil (Rupiah), jual beli akun curian, transaksi pasar gelap di luar Webstore resmi, atau aktivitas yang melanggar Undang-Undang Informasi dan Transaksi Elektronik (UU ITE) Republik Indonesia dilarang mutlak.
-                            </p>
-                            <div class="apx-prevention-box">
-                                <div class="apx-prevention-header">
-                                    <i class="bi bi-shield-check text-emerald me-1"></i> <span data-i18n="rules_prevention_title">BENTUK PENCEGAHAN SISTEM AKTIF:</span>
-                                </div>
-                                <div class="apx-prevention-text" data-i18n="rules_r4_3_prev">
-                                    Semua transaksi webstore diproses melalui gateway pembayaran resmi bersertifikat dengan pencatatan audit log permanen dan sistem pengiriman item terverifikasi langsung ke inventori in-game.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ===================================================================
-                     SANCTIONS MATRIX TABLE
-                     =================================================================== -->
-                <div class="apx-rule-card mb-5 apx-scroll-reveal" id="pillar-sanctions">
-                    <div class="apx-rule-card-header">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apx-rule-icon-box">
-                                <i class="bi bi-hammer text-gold fs-4"></i>
-                            </div>
-                            <div>
-                                <span class="apx-rule-pillar-tag" data-i18n="rules_sanction_tag">STANDAR YURISDIKSI</span>
-                                <h2 class="apx-rule-pillar-title mb-0" data-i18n="rules_sanction_title">Matriks Tingkatan Sanksi &amp; Eskalasi</h2>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="apx-rule-card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table apx-sanction-table mb-0">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 20%;" data-i18n="rules_th_level">Tingkat Sanksi</th>
-                                        <th style="width: 40%;" data-i18n="rules_th_type">Jenis Pelanggaran Terkait</th>
-                                        <th style="width: 40%;" data-i18n="rules_th_action">Tindakan Penegakan Hukum</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><span class="apx-badge-chiseled" data-i18n="rules_t1_badge">Tingkat I</span></td>
-                                        <td data-i18n="rules_t1_type">Spam ringan, Caps-Lock berlebihan, pelanggaran format chat.</td>
-                                        <td data-i18n="rules_t1_action">Peringatan tertulis (Warning) &bull; Mute otomatis 15–60 detik oleh sistem.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="apx-badge-chiseled apx-badge-chiseled-warning" data-i18n="rules_t2_badge">Tingkat II</span></td>
-                                        <td data-i18n="rules_t2_type">Toksisitas berulang, provokasi vulgar, AFK farming tanpa batas, redstone lag ringan.</td>
-                                        <td data-i18n="rules_t2_action">Mute obrolan 1 hingga 24 jam &bull; Kick dari server &bull; Pembersihan mesin lag.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n="rules_t3_badge">Tingkat III</span></td>
-                                        <td data-i18n="rules_t3_type">Griefing wilayah, pelecehan personal berat, combat logging berulang, promosi server lain.</td>
-                                        <td data-i18n="rules_t3_action">Temporary Banned 3 hingga 14 hari &bull; Rollback data kerusakan wilayah.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="apx-badge-chiseled apx-badge-chiseled-danger" data-i18n="rules_t4_badge">Tingkat IV</span></td>
-                                        <td data-i18n="rules_t4_type">Cheat/Hack client, duplikasi item, doxxing, SARA ekstrem, penipuan finansial, ban evasion.</td>
-                                        <td data-i18n="rules_t4_action">Permanent Banned &bull; IP/UUID Blacklist &bull; Penyitaan total aset in-game.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Callout: Cara Mengajukan Banding Sanksi -->
-                <div class="p-4 rounded position-relative overflow-hidden apx-scroll-reveal" style="background: linear-gradient(135deg, rgba(212, 163, 89, 0.1) 0%, rgba(13, 18, 30, 0.85) 100%); border: 1px solid var(--apx-gold-border); border-radius: var(--apx-radius-md);">
-                    <div class="row align-items-center">
-                        <div class="col-lg-8 text-lg-start mb-3 mb-lg-0">
-                            <span class="apx-badge-chiseled apx-badge-chiseled-warning mb-2">
-                                <i class="bi bi-envelope-paper-heart-fill me-1"></i> <span data-i18n="rules_appeal_tag">MEKANISME BANDING</span>
-                            </span>
-                            <h3 class="mb-1 text-white" style="font-family: 'Cinzel', Georgia, serif; font-size: 1.35rem;" data-i18n="rules_appeal_title">
-                                Merasa Mendapat Sanksi yang Kurang Tepat?
-                            </h3>
-                            <p class="text-muted small mb-0" data-i18n="rules_appeal_desc">
-                                Setiap warga berhak memperoleh keadilan. Ajukan banding resmi dengan menyertakan bukti kronologis melalui meja tiket staf di peladen Discord resmi Apexsions.
-                            </p>
-                        </div>
-                        <div class="col-lg-4 text-lg-end">
-                            <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="btn btn-apx-gold">
-                                <i class="bi bi-discord me-1"></i> <span data-i18n="rules_appeal_btn">Buka Tiket Banding</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
+        <div class="apx-rules-rail-group">
+            <span class="apx-rules-rail-label" data-i18n="rules_filter_cat">Kategori</span>
+            <div class="apx-rules-cat-list" role="tablist" aria-label="Filter Kategori Peraturan">
+                <button type="button" class="apx-rules-cat-btn is-active" data-rule-cat="all" aria-pressed="true">
+                    <span data-i18n="rules_cat_all">Semua Pasal</span>
+                    <span class="apx-rules-count">15</span>
+                </button>
+                @foreach($ruleSections as $sec)
+                    <button type="button" class="apx-rules-cat-btn" data-rule-cat="{{ $sec['id'] }}" aria-pressed="false">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <img src="{{ theme_asset('img/pixel/' . $sec['sprite']) }}" alt="" width="16" height="16" class="apx-px-icon" style="width:16px;height:16px;">
+                            <span>{{ $sec['num'] }}. {{ $sec['title'] }}</span>
+                        </span>
+                        <span class="apx-rules-count">{{ count($sec['items']) }}</span>
+                    </button>
+                @endforeach
             </div>
         </div>
+
+        <div class="apx-rules-rail-group">
+            <span class="apx-rules-rail-label" data-i18n="rules_filter_sev">Tingkat Sanksi</span>
+            <div class="apx-rules-sev-row">
+                <button type="button" class="apx-rules-sev-pill is-active" data-rule-sev="all" aria-pressed="true">Semua</button>
+                <button type="button" class="apx-rules-sev-pill" data-rule-sev="severe" aria-pressed="false">Permanent Ban</button>
+                <button type="button" class="apx-rules-sev-pill" data-rule-sev="medium" aria-pressed="false">Temp Ban</button>
+                <button type="button" class="apx-rules-sev-pill" data-rule-sev="light" aria-pressed="false">Mute / Ringan</button>
+            </div>
+        </div>
+
+        <div class="apx-rules-help-box">
+            <div class="apx-rules-help-title" data-i18n="rules_quick_report_title">Lihat Pelanggaran?</div>
+            <p class="small text-muted mb-2" data-i18n="rules_quick_report_desc">Laporkan langsung di in-game agar 50 baris chat otomatis terekam staf:</p>
+            <button type="button" class="apx-rules-cmd-btn w-100 mb-2" data-apx-copy="/report <player> <alasan>">
+                <code data-apx-copy-label="true">/report &lt;player&gt; &lt;alasan&gt;</code>
+                <i class="bi bi-copy" aria-hidden="true"></i>
+            </button>
+            <div class="d-flex flex-column gap-2">
+                <a href="#pillar-sanctions" class="apx-link-inline" style="min-block-size: 34px; font-size: 0.84rem;">
+                    <i class="bi bi-layers" aria-hidden="true"></i>
+                    <span data-i18n="rules_nav_sanctions">Lihat Matriks Sanksi</span>
+                </a>
+                <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-gold w-100" style="min-block-size: 40px; font-size: 0.84rem;">
+                    <i class="bi bi-discord" aria-hidden="true"></i>
+                    <span data-i18n="rules_appeal_btn">Buka Tiket Banding</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Scannable Rulebook Content -->
+    <div class="apx-rules-main">
+        <div class="apx-rules-toolbar">
+            <span class="apx-rules-status" id="apxRulesStatus">Menampilkan <strong>15</strong> dari 15 pasal</span>
+            <button type="button" class="apx-rules-reset-link" id="apxRulesResetTop" hidden>Reset filter</button>
+        </div>
+
+        @foreach($ruleSections as $sec)
+            <section class="apx-rule-group" id="pillar-{{ $sec['id'] }}" data-rule-group="{{ $sec['id'] }}" aria-labelledby="heading-{{ $sec['id'] }}">
+                <div class="apx-rule-group-head">
+                    <img src="{{ theme_asset('img/pixel/' . $sec['sprite']) }}" alt="" width="22" height="22" class="apx-px-icon">
+                    <h2 id="heading-{{ $sec['id'] }}" data-i18n="{{ $sec['titleKey'] }}">{{ $sec['num'] }}. {{ $sec['title'] }}</h2>
+                </div>
+
+                <div class="apx-rule-stack">
+                    @foreach($sec['items'] as $rule)
+                        <article class="apx-rule-card"
+                                 id="{{ $rule['slug'] }}"
+                                 data-rule-item
+                                 data-cat="{{ $sec['id'] }}"
+                                 data-sev="{{ $rule['severity'] }}"
+                                 data-search="{{ strtolower($rule['code'] . ' ' . $rule['title'] . ' ' . $rule['desc'] . ' ' . $rule['keywords']) }}">
+                            <div class="apx-rule-card-top">
+                                <div class="apx-rule-card-title-wrap">
+                                    <span class="apx-rule-code">&sect;{{ $rule['code'] }}</span>
+                                    <h3 data-i18n="{{ $rule['titleKey'] }}">{{ $rule['title'] }}</h3>
+                                </div>
+                                <div class="apx-rule-card-actions">
+                                    <span class="apx-tag {{ $rule['badgeTone'] }}" data-i18n-html="{{ $rule['badgeKey'] }}">{{ $rule['badge'] }}</span>
+                                    <button type="button" class="apx-rule-share-btn"
+                                            data-apx-share-rule="{{ $rule['slug'] }}"
+                                            aria-label="Salin tautan pasal {{ $rule['code'] }}"
+                                            title="Salin tautan pasal">
+                                        <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p class="apx-rule-card-desc" data-i18n="{{ $rule['descKey'] }}">{{ $rule['desc'] }}</p>
+
+                            <details class="apx-rule-shield">
+                                <summary>
+                                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                                    <span data-i18n="rules_prevention_title">Proteksi otomatis server</span>
+                                    <i class="bi bi-chevron-down ms-auto" aria-hidden="true"></i>
+                                </summary>
+                                <p data-i18n="{{ $rule['prevKey'] }}">{{ $rule['prev'] }}</p>
+                            </details>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endforeach
+
+        <!-- Empty Search Result State -->
+        <div class="apx-panel p-4 text-center" id="apxRulesEmpty" hidden>
+            <p class="fw-bold text-main mb-1">Tidak ada pasal yang cocok dengan pencarianmu.</p>
+            <p class="small text-muted mb-3">Coba kata kunci lain seperti <code>X-Ray</code>, <code>alt</code>, <code>grief</code>, atau <code>combat</code>.</p>
+            <button type="button" class="apx-btn apx-btn-outline" id="apxRulesResetBtn">Tampilkan Semua Pasal</button>
+        </div>
+
+        <!-- Visual 4-Tier Escalation Ladder -->
+        <section class="apx-escalation-section" id="pillar-sanctions" aria-labelledby="sanctions-heading">
+            <div class="apx-rule-group-head mb-3">
+                <img src="{{ theme_asset('img/pixel/trophy.svg') }}" alt="" width="22" height="22" class="apx-px-icon">
+                <h2 id="sanctions-heading" data-i18n="rules_sanction_title">Matriks Eskalasi Sanksi</h2>
+            </div>
+
+            <div class="apx-escalation-grid">
+                <div class="apx-esc-card apx-esc-card--t1">
+                    <div class="apx-esc-head">
+                        <span class="apx-tag" data-i18n="rules_t1_badge">Tingkat I</span>
+                        <span class="apx-esc-label">Ringan</span>
+                    </div>
+                    <p class="apx-esc-type" data-i18n="rules_t1_type">Spam ringan, Caps-Lock berlebihan, pelanggaran format chat.</p>
+                    <div class="apx-esc-action" data-i18n="rules_t1_action">Peringatan tertulis &middot; Mute otomatis 15–60 detik.</div>
+                </div>
+
+                <div class="apx-esc-card apx-esc-card--t2">
+                    <div class="apx-esc-head">
+                        <span class="apx-tag apx-tag--warn" data-i18n="rules_t2_badge">Tingkat II</span>
+                        <span class="apx-esc-label">Sedang</span>
+                    </div>
+                    <p class="apx-esc-type" data-i18n="rules_t2_type">Toksisitas berulang, provokasi vulgar, redstone lag ringan.</p>
+                    <div class="apx-esc-action" data-i18n="rules_t2_action">Mute 1–24 jam &middot; Kick &middot; Pembersihan mesin lag.</div>
+                </div>
+
+                <div class="apx-esc-card apx-esc-card--t3">
+                    <div class="apx-esc-head">
+                        <span class="apx-tag apx-tag--danger" data-i18n="rules_t3_badge">Tingkat III</span>
+                        <span class="apx-esc-label">Berat</span>
+                    </div>
+                    <p class="apx-esc-type" data-i18n="rules_t3_type">Griefing wilayah, pelecehan berat, combat log berulang, promosi server lain.</p>
+                    <div class="apx-esc-action" data-i18n="rules_t3_action">Temp Ban 3–14 hari &middot; Rollback kerusakan wilayah.</div>
+                </div>
+
+                <div class="apx-esc-card apx-esc-card--t4">
+                    <div class="apx-esc-head">
+                        <span class="apx-tag apx-tag--danger" data-i18n="rules_t4_badge">Tingkat IV</span>
+                        <span class="apx-esc-label">Kritis</span>
+                    </div>
+                    <p class="apx-esc-type" data-i18n="rules_t4_type">Hack client, duplikasi item, doxxing, SARA ekstrem, penipuan, ban evasion.</p>
+                    <div class="apx-esc-action" data-i18n="rules_t4_action">Permanent Ban &middot; Blacklist IP/UUID &middot; Sita seluruh aset.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clean Appeal Strip -->
+        <section class="apx-rules-appeal">
+            <div>
+                <h2 data-i18n="rules_appeal_title">Merasa Sanksi Kurang Tepat?</h2>
+                <p data-i18n="rules_appeal_desc">Ajukan banding resmi dengan bukti kronologis melalui tiket staf di Discord resmi Apexsions.</p>
+            </div>
+            <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-gold">
+                <i class="bi bi-discord" aria-hidden="true"></i>
+                <span data-i18n="rules_appeal_btn">Buka Tiket Banding</span>
+            </a>
+        </section>
     </div>
 </div>
 @endsection

@@ -39,7 +39,7 @@ Accessed via desktop and mobile web browsers by players before launching Minecra
 
 - **Official Name:** Exclusively **Apexsions**. Suffixes such as "Kingdom", "Network", or "SMP" are strictly forbidden.
 - **Tagline:** **The Peak Civilizations**.
-- **Visual Tone:** Monolithic Obsidian, Celestial Ivory & Royal Gold. Deep cosmic void blacks (`#090A0D`), obsidian surfaces (`#181A20`, `#111318`), royal and radiant golds (`#C9A45C`, `#E8C878`), celestial ivory typography (`#F4EFE6`, `#DDD7CC`), subtle gold halos, glassmorphic card borders, and ancient classical typography (Cinzel headers paired with Plus Jakarta Sans body text).
+- **Visual Tone:** Original Sovereign Minecraft RPG Portal (Midnight Obsidian `#090C14` / `#121520` default + Sunlit Limestone `#F8F7F4` light mode, Radiant Gold `#F5B841` / `#8A5600` accents, `Bricolage Grotesque` + `Manrope` + `Chivo Mono`, 14 local 16x16 pixel-art RPG sprites, real-time WebGL 3D `skinview3d` Paladin trio diorama, 2-layer parallax mountain peak dividers, and faction-adaptive particle canvases).
 
 ## Evidence on Hand
 
