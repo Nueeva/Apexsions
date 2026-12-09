@@ -2,7 +2,7 @@
 
 Panduan teknis dan operasional lengkap untuk modul **`ApexsionsCore`** (Otoritas Wilayah Kerajaan, Sistem Warp GUI & Admin GUI, Master Admin Hub, Title Vault, Particle Cosmetics, Perlindungan PvP Teritorial, Progresi Karakter, XP Engine, Navigasi BlueMap, Kingdom War, Combat Tag, dan Enforcer TPA EssentialsX).
 
-> **Game Server Domain:** `apexsions.com:32348` (Java & Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
 > **Web Platform Domain:** `https://web.apexsions.com`
 > **WebBridge Endpoint:** `https://web.apexsions.com/api/apexsions-bridge`
 
@@ -356,3 +356,15 @@ Engine utilitas resolusi nama pemain serbaguna (`com.apexsions.core.util.PlayerR
    - Resolusi UUID persis, nama luring persis, atau nama luring tanpa titik dengan lookup teroptimasi dari cache server.
 4. **Dual Tab-Completion**:
    - Menyuntikkan dua varian nama bagi pemain Bedrock (`.Player` dan `Player`) pada argumen `<player>` agar pemain mobile maupun PC dapat melakukan autokomplit secara mulus.
+
+---
+
+## 🏷️ 18. Two-Line `TextDisplay` Player Nameplate, MobStack `/kill` Fix & SQLite Fallback
+
+1. **Two-Line `TextDisplay` Player Nameplate (`com.apexsions.core.nameplate.NameplateManager`)**:
+   - Menampilkan nameplate dua baris di atas kepala pemain menggunakan entitas `TextDisplay` Paper native: baris pertama menampilkan **Level & Kerajaan**, baris kedua menampilkan **Rank & Nama Pemain**.
+   - Dapat dikonfigurasi lewat blok `nameplate.*` di `config.yml`.
+2. **MobStack `/kill` Full-Stack Slay (`com.apexsions.core.stack.MobStackListener`)**:
+   - Kematian akibat perintah `/kill` (`DamageCause.KILL` / `SUICIDE`) menumbangkan seluruh tumpukan mob sekaligus dengan loot dan XP yang diskalakan sesuai ukuran stack, bukan sekadar mengurangi 1 dan respawn ulang.
+3. **Stabilitas SQLite Fallback & Batas Kerajaan**:
+   - Saat PostgreSQL tidak terjangkau (`database.auto-fallback: true`), fallback SQLite mengeksekusi migrasi SQL langsung tanpa terhambat pengecekan versi Flyway, menjaga timestamp data pemain agar tidak ter-reset, serta menegakkan batas TPA dan `/sethome` per kerajaan.

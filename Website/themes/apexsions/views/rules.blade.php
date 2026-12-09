@@ -374,7 +374,7 @@
                     <i class="bi bi-layers" aria-hidden="true"></i>
                     <span data-i18n="rules_nav_sanctions">Lihat Matriks Sanksi</span>
                 </a>
-                <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-gold w-100" style="min-block-size: 40px; font-size: 0.84rem;">
+                <a href="https://discord.gg/4HzntXKYXg" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-gold w-100" style="min-block-size: 40px; font-size: 0.84rem;">
                     <i class="bi bi-discord" aria-hidden="true"></i>
                     <span data-i18n="rules_appeal_btn">Buka Tiket Banding</span>
                 </a>
@@ -495,7 +495,7 @@
                 <h2 data-i18n="rules_appeal_title">Merasa Sanksi Kurang Tepat?</h2>
                 <p data-i18n="rules_appeal_desc">Ajukan banding resmi dengan bukti kronologis melalui tiket staf di Discord resmi Apexsions.</p>
             </div>
-            <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-gold">
+            <a href="https://discord.gg/4HzntXKYXg" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-gold">
                 <i class="bi bi-discord" aria-hidden="true"></i>
                 <span data-i18n="rules_appeal_btn">Buka Tiket Banding</span>
             </a>

@@ -36,7 +36,7 @@ Masa trial 30 hari menyediakan akses penuh ke fitur enterprise GitLab Ultimate s
 * **Unduh Artefak:** File `.jar` yang berhasil dikompilasi tersimpan rapi di tab **Build > Artifacts** dan dapat diunduh langsung kapan saja selama 30 hari.
 
 ### C. Continuous Deployment (CD via SFTP)
-* Pekerjaan `deploy:game-server` di [`.gitlab-ci.yml`](../.gitlab-ci.yml) siap mengunggah hasil build langsung ke server game Jagoanhosting (`falcon04.jagoanhosting.id:2022`).
+* Pekerjaan `deploy:game-server` di [`.gitlab-ci.yml`](../.gitlab-ci.yml) siap mengunggah hasil build langsung ke server game Raznar (`game-gnl-sgp13.raznar-server.uk:2022`).
 * Secara default diatur `when: manual` sehingga Anda cukup mengeklik tombol **Play (▶)** di halaman pipeline GitLab saat server siap diperbarui.
 
 ---
@@ -79,7 +79,7 @@ Setelah perintah di atas dijalankan:
 
 | Variabel | Fungsi | Nilai Default | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `SFTP_HOST` | Host SFTP Game Server | `falcon04.jagoanhosting.id` | Otomatis terkonfigurasi di `.gitlab-ci.yml` |
-| `SFTP_PORT` | Port SFTP Game Server | `2022` | Port game server Jagoanhosting |
-| `SFTP_USER` | Username Akun SFTP | `rifqiariansyah123jt3.27e4a2f6` | Akun game server |
+| `SFTP_HOST` | Host SFTP Game Server | `game-gnl-sgp13.raznar-server.uk` | Otomatis terkonfigurasi di `.gitlab-ci.yml` |
+| `SFTP_PORT` | Port SFTP Game Server | `2022` | Port SFTP game server Raznar |
+| `SFTP_USER` | Username Akun SFTP | *(Diset di GitLab Settings)* | Format `<panel_username>.3de1ccf2` — pasang di *Settings > CI/CD > Variables* |
 | `SFTP_PASS` | Password Akun SFTP | *(Diset di GitLab Settings)* | Pasang di *Settings > CI/CD > Variables* (Masked & Protected) |

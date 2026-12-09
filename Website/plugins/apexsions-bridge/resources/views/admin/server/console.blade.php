@@ -257,12 +257,12 @@
                 <div class="modal-body text-white">
                     <div class="mb-3">
                         <label class="form-label text-white-50 small fw-bold">Pterodactyl Panel Base URL</label>
-                        <input type="url" name="pterodactyl_url" class="form-control bg-secondary bg-opacity-25 text-white border-secondary" value="{{ $panelUrl }}" required placeholder="https://stellar.jagoanhosting.id">
+                        <input type="url" name="pterodactyl_url" class="form-control bg-secondary bg-opacity-25 text-white border-secondary" value="{{ $panelUrl }}" required placeholder="https://console-ptero.raznar.id">
                         <div class="form-text text-muted">URL panel Pterodactyl hosting Anda tanpa garis miring di akhir.</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-white-50 small fw-bold">Server Identifier (Short UUID)</label>
-                        <input type="text" name="pterodactyl_server_id" class="form-control bg-secondary bg-opacity-25 text-white border-secondary" value="{{ $serverId }}" required placeholder="27e4a2f6">
+                        <input type="text" name="pterodactyl_server_id" class="form-control bg-secondary bg-opacity-25 text-white border-secondary" value="{{ $serverId }}" required placeholder="3de1ccf2">
                         <div class="form-text text-muted">ID 8 karakter server Pterodactyl Anda (tertera di URL panel).</div>
                     </div>
                     <div class="mb-3">

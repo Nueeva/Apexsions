@@ -25,19 +25,19 @@
                         </a>
                     </div>
 
-                    <button type="button" class="apx-ft-ticket" data-apx-copy="apexsions.com:32348"
-                            aria-label="Salin alamat server apexsions.com:32348">
+                    <button type="button" class="apx-ft-ticket" data-apx-copy="apexsions.com"
+                            aria-label="Salin alamat server apexsions.com">
                         <span class="apx-ft-ticket-top">
                             <span class="d-inline-flex align-items-center gap-2">
                                 <span class="apx-status-dot" data-apx-live-dot="true" aria-hidden="true"></span>
-                                <span>Java &amp; Bedrock 26.2</span>
+                                <span>Java &amp; Bedrock 26.3</span>
                             </span>
                             <span class="apx-ft-ticket-live">
                                 <span data-apx-live-count="true">--</span> online
                             </span>
                         </span>
                         <span class="apx-ft-ticket-ip">
-                            <span data-apx-copy-label="true">apexsions.com:32348</span>
+                            <span data-apx-copy-label="true">apexsions.com</span>
                             <i class="bi bi-copy" aria-hidden="true"></i>
                         </span>
                     </button>
@@ -110,7 +110,7 @@
                     </ul>
 
                     <div class="apx-ft-socials" aria-label="Media Sosial Apexsions">
-                        <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="bi bi-discord" aria-hidden="true"></i></a>
+                        <a href="https://discord.gg/4HzntXKYXg" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="bi bi-discord" aria-hidden="true"></i></a>
                         <a href="https://youtube.com/@apexsions" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a>
                         <a href="https://instagram.com/apexsions" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
                         <a href="https://x.com/apexsions" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>

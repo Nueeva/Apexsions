@@ -106,22 +106,32 @@ class PlayerSyncController extends Controller
             $finalRank = $currentWebRank;
             $finalRankDisplay = $currentWebMeta['display_name'] ?? ucfirst($currentWebRank);
 
-            // Re-deliver command if no pending/processing or recent delivery exists (5 min cooldown)
+            // Re-deliver command using authoritative UUID (avoids LuckPerms "user could not be found" on username)
+            // with 30-minute cooldown and 24-hour loop cap (max 3 attempts/day)
             $hasPending = \Azuriom\Plugin\ApexsionsBridge\Models\Delivery::where('player_uuid', $uuid)
                 ->where(function ($q) {
                     $q->whereIn('status', ['PENDING', 'PROCESSING'])
-                      ->orWhere('created_at', '>=', Carbon::now()->subMinutes(5));
+                      ->orWhere('created_at', '>=', Carbon::now()->subMinutes(30));
                 })
                 ->where('command', 'LIKE', "%parent set {$finalRank}%")
                 ->exists();
 
-            if (!$hasPending) {
+            $recentAttempts = \Azuriom\Plugin\ApexsionsBridge\Models\Delivery::where('player_uuid', $uuid)
+                ->where('idempotency_key', 'LIKE', "AUTOSYNC_{$uuid}_{$finalRank}%")
+                ->where('created_at', '>=', Carbon::now()->subDay())
+                ->count();
+
+            if (!$hasPending && $recentAttempts < 3) {
+                $lpTarget = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid)
+                    ? $uuid
+                    : $username;
+
                 \Azuriom\Plugin\ApexsionsBridge\Models\Delivery::create([
                     'action_id' => (string) \Illuminate\Support\Str::uuid(),
-                    'idempotency_key' => 'AUTOSYNC_' . $uuid . '_' . $finalRank,
+                    'idempotency_key' => 'AUTOSYNC_' . $uuid . '_' . $finalRank . '_' . Carbon::now()->format('YmdH'),
                     'player_uuid' => $uuid,
                     'player_username' => $username,
-                    'command' => "lp user {$username} parent set {$finalRank}",
+                    'command' => "lp user {$lpTarget} parent set {$finalRank}",
                     'status' => 'PENDING',
                 ]);
             }

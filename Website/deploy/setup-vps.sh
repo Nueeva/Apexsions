@@ -219,6 +219,6 @@ echo " Database User : azuriom_user                             "
 echo " Database Pass : ${DB_PASS}                               "
 echo " Web Domains   : https://web.apexsions.com               "
 echo "                 https://apexsions.com                   "
-echo " Direct IP URL : http://89.144.53.100                     "
+echo " Web Portal    : https://web.apexsions.com                  "
 echo "=========================================================="
 

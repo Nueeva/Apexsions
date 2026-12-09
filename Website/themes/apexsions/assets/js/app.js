@@ -9,7 +9,7 @@ const APX_I18N = {
         wiki_index_article_count: 'artikel',
         wiki_index_empty: 'Belum ada kategori.',
         home_skip: 'Lewati ke konten utama',
-        home_intro: 'Survival Minecraft Java & Bedrock 26.2 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah & Diamond, serta musim 120 hari.',
+        home_intro: 'Survival Minecraft Java & Bedrock 26.3 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah & Diamond, serta musim 120 hari.',
         home_copy_ip: 'Salin IP',
         home_copy_java: 'Salin Java',
         home_copy_bedrock: 'Salin Bedrock',
@@ -40,7 +40,7 @@ const APX_I18N = {
         home_k_buffs: 'Keunggulan Nyata',
         home_k_debuffs: 'Kelemahan Seimbang',
         home_sys_title: 'Sistem Dunia & 11 Kasta Sosial',
-        home_sys_desc: 'Progresi karakter berjalan dari Wanderer hingga puncak peradaban, didukung 9 modul plugin buatan khusus di Paper 26.2.',
+        home_sys_desc: 'Progresi karakter berjalan dari Wanderer hingga puncak peradaban, didukung 9 modul plugin buatan khusus di Paper 26.3.',
         home_sys_eco_title: 'Ekonomi Atomik Rupiah & Diamond',
         home_sys_eco_desc: 'Harga pasar dinamis mengikuti pasokan pemain, lelang 24 jam (/ah), dan barter escrow (/trade) bebas duplikasi.',
         home_sys_ce_title: '182 Custom Enchants & Fishing',
@@ -55,7 +55,7 @@ const APX_I18N = {
         home_rank_wiki: 'Panduan kasta lengkap',
         home_rank_shop: 'Lihat di Toko',
         home_join_title: 'Cara Bergabung',
-        home_join_intro: 'Buka menu Multiplayer di Minecraft 26.2 (Java atau Bedrock terbaru), lalu tambahkan alamat server sesuai edisimu.',
+        home_join_intro: 'Buka menu Multiplayer di Minecraft 26.3 (Java atau Bedrock terbaru), lalu tambahkan alamat server sesuai edisimu.',
         home_join_guide: 'Panduan 15 Menit',
         home_join_link: 'Di lobi, ketik <code>/link</code> untuk menautkan akun Minecraft ke portal web.',
         home_news_title: 'Kabar dari server.',
@@ -66,7 +66,7 @@ const APX_I18N = {
         home_rank_lead_a: 'Tatanan Kasta.',
         home_rank_lead_b: 'Dari Wanderer hingga Puncak.',
         home_hero_discord: 'Gabung Discord',
-        home_hero_compat: 'Java & Bedrock 26.2 · Port 32348',
+        home_hero_compat: 'Java & Bedrock 26.3 · Port 25089',
         home_pillar1_title: 'Ekonomi Rupiah & Diamond',
         home_pillar1_desc: 'Pasar dinamis berbasis pasokan, lelang 24 jam (/ah), dan barter escrow bebas duplikasi.',
         home_pillar2_title: '182 Custom Enchants',
@@ -74,10 +74,10 @@ const APX_I18N = {
         home_pillar3_title: 'Fishing & Crates Pity',
         home_pillar3_desc: 'Active Reel 6 kelangkaan, Fishing Vault 1.620 slot, dan peti hadiah dengan proteksi pity.',
         home_cta_title: 'Petualanganmu dimulai di sini.',
-        home_cta_sub: 'Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.2.',
-        home_cta_ip_label: 'Salin alamat server (Java & Bedrock 26.2)',
+        home_cta_sub: 'Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.3.',
+        home_cta_ip_label: 'Salin alamat server (Java & Bedrock 26.3)',
         home_cta_step1: '1. Salin IP',
-        home_cta_step2: '2. Buka Minecraft 26.2',
+        home_cta_step2: '2. Buka Minecraft 26.3',
         home_cta_step3: '3. Tambah Server',
         home_motion_on: 'Animasi aktif',
         home_motion_off: 'Animasi mati',
@@ -247,14 +247,14 @@ const APX_I18N = {
         step_title: 'Cara Masuk ke Server Apexsions',
         step_lead: 'Tiga langkah mudah untuk mulai bermain di Java Edition maupun Bedrock Edition.',
         step1_phase: 'LANGKAH 1',
-        step1_title: 'Klien Minecraft 26.2',
-        step1_desc: 'Gunakan Minecraft versi resmi atau launcher pilihanmu pada versi <strong>26.2</strong>. Mendukung penuh koneksi <strong>Java Edition &amp; Bedrock Edition</strong>.',
+        step1_title: 'Klien Minecraft 26.3',
+        step1_desc: 'Gunakan Minecraft versi resmi atau launcher pilihanmu pada versi <strong>26.3</strong>. Mendukung penuh koneksi <strong>Java Edition &amp; Bedrock Edition</strong>.',
         step1_meta: 'Java & Bedrock Crossplay',
         step2_phase: 'LANGKAH 2',
         step2_title: 'Alamat Server & Port',
-        step2_desc: 'Buka menu Multiplayer dan masukkan alamat server <code>apexsions.com:32348</code>. Untuk pemain Bedrock, masukkan IP <code>apexsions.com</code> dengan Port <code>32348</code>.',
-        step2_copy_java: 'Salin Java • apexsions.com:32348',
-        step2_copy_bedrock: 'Salin Bedrock • IP: apexsions.com | Port: 32348',
+        step2_desc: 'Buka menu Multiplayer dan masukkan alamat server <code>apexsions.com</code> (atau <code>play.apexsions.com:25089</code>). Untuk pemain Bedrock, masukkan IP <code>play.apexsions.com</code> dengan Port <code>25089</code>.',
+        step2_copy_java: 'Salin Java • apexsions.com',
+        step2_copy_bedrock: 'Salin Bedrock • play.apexsions.com:25089',
         step3_phase: 'LANGKAH 3',
         step3_title: 'Tautkan Akun (/link)',
         step3_desc: 'Setelah berada di lobi server, ketik perintah <code>/link</code> untuk menerima kode verifikasi guna menautkan akun dengan portal web.',
@@ -267,8 +267,8 @@ const APX_I18N = {
         guide_callout_btn: 'Buka Panduan 15 Menit',
 
         // Footer
-        footer_desc: 'Apexsions adalah server Minecraft Survival & Kingdom Indonesia di versi 26.2 dengan 3 kerajaan unik, ekonomi dinamis, dan sistem kasta kompetitif.',
-        footer_subline: 'MINECRAFT 26.2 • SURVIVAL & KINGDOM',
+        footer_desc: 'Apexsions adalah server Minecraft Survival & Kingdom Indonesia di versi 26.3 dengan 3 kerajaan unik, ekonomi dinamis, dan sistem kasta kompetitif.',
+        footer_subline: 'MINECRAFT 26.3 • SURVIVAL & KINGDOM',
         footer_col_civ: 'Jelajahi',
         footer_col_guides: 'Panduan & Aturan',
         footer_col_community: 'Komunitas',
@@ -499,7 +499,7 @@ const APX_I18N = {
         // Wiki
         wiki_badge: 'ENSIKLOPEDIA & PANDUAN',
         wiki_portal_badge: 'ARSIP RESMI REALM',
-        wiki_runtime_ver: '• Versi Runtime Minecraft 26.2',
+        wiki_runtime_ver: '• Versi Runtime Minecraft 26.3',
         wiki_portal_title: 'Pusat Pengetahuan & Sejarah Peradaban Puncak',
         wiki_portal_desc: 'Selamat datang di ensiklopedia resmi Apexsions. Temukan dokumentasi lengkap tentang 3 Kerajaan berdaulat, 11 hierarki kasta resmi, 182 Custom Enchants beserta efek set bonus armor, sistem undian Crates, ekosistem bahari Fishing, sistem tempur RPG, panduan pasar dinamis, serta peta jalan dari pengelana menjadi penguasa wilayah.',
         wiki_popular_label: 'Topik Populer:',
@@ -996,7 +996,7 @@ const APX_I18N = {
         wiki_index_article_count: 'articles',
         wiki_index_empty: 'No categories yet.',
         home_skip: 'Skip to main content',
-        home_intro: 'Minecraft Java & Bedrock 26.2 survival across three sovereign kingdoms with 11 social castes, Rupiah & Diamond economy, and 120-day seasons.',
+        home_intro: 'Minecraft Java & Bedrock 26.3 survival across three sovereign kingdoms with 11 social castes, Rupiah & Diamond economy, and 120-day seasons.',
         home_copy_ip: 'Copy IP',
         home_copy_java: 'Copy Java',
         home_copy_bedrock: 'Copy Bedrock',
@@ -1027,7 +1027,7 @@ const APX_I18N = {
         home_k_buffs: 'Active Buffs',
         home_k_debuffs: 'Balanced Weaknesses',
         home_sys_title: 'World Systems & 11 Social Castes',
-        home_sys_desc: 'Progress from Wanderer to the top of the realm, powered by 9 custom Paper 26.2 plugins.',
+        home_sys_desc: 'Progress from Wanderer to the top of the realm, powered by 9 custom Paper 26.3 plugins.',
         home_sys_eco_title: 'Atomic Rupiah & Diamond Economy',
         home_sys_eco_desc: 'Supply-demand market pricing, 24h auction house (/ah), and escrow-protected barter (/trade).',
         home_sys_ce_title: '182 Custom Enchants & Fishing',
@@ -1042,7 +1042,7 @@ const APX_I18N = {
         home_rank_wiki: 'Full caste guide',
         home_rank_shop: 'View in Store',
         home_join_title: 'How to Join',
-        home_join_intro: 'Open Multiplayer in Minecraft 26.2 (Java or latest Bedrock) and add the server address for your edition.',
+        home_join_intro: 'Open Multiplayer in Minecraft 26.3 (Java or latest Bedrock) and add the server address for your edition.',
         home_join_guide: '15-Minute Guide',
         home_join_link: 'In the lobby, run <code>/link</code> to sync your Minecraft account with the portal.',
         home_news_title: 'Fresh from the server.',
@@ -1053,7 +1053,7 @@ const APX_I18N = {
         home_rank_lead_a: 'Caste Order.',
         home_rank_lead_b: 'From Wanderer to Apex.',
         home_hero_discord: 'Join Discord',
-        home_hero_compat: 'Java & Bedrock 26.2 · Port 32348',
+        home_hero_compat: 'Java & Bedrock 26.3 · Port 25089',
         home_pillar1_title: 'Rupiah & Diamond Economy',
         home_pillar1_desc: 'Supply-driven market pricing, 24h auction house (/ah), and dupe-proof escrow barter.',
         home_pillar2_title: '182 Custom Enchants',
@@ -1061,10 +1061,10 @@ const APX_I18N = {
         home_pillar3_title: 'Fishing & Pity Crates',
         home_pillar3_desc: 'Active Reel with 6 rarities, 1,620-slot Fishing Vault, and crates with guaranteed pity.',
         home_cta_title: 'Your next adventure starts here.',
-        home_cta_sub: 'Pick your kingdom, claim territory, and trade across the realm on Paper 26.2.',
-        home_cta_ip_label: 'Copy server address (Java & Bedrock 26.2)',
+        home_cta_sub: 'Pick your kingdom, claim territory, and trade across the realm on Paper 26.3.',
+        home_cta_ip_label: 'Copy server address (Java & Bedrock 26.3)',
         home_cta_step1: '1. Copy IP',
-        home_cta_step2: '2. Open Minecraft 26.2',
+        home_cta_step2: '2. Open Minecraft 26.3',
         home_cta_step3: '3. Add Server',
         home_motion_on: 'Animations on',
         home_motion_off: 'Animations off',
@@ -1236,14 +1236,14 @@ const APX_I18N = {
         step_title: 'How to Join Apexsions',
         step_lead: 'Three simple steps to start playing on Java Edition or Bedrock Edition.',
         step1_phase: 'STEP 1',
-        step1_title: 'Minecraft Client 26.2',
-        step1_desc: 'Launch official Minecraft or your client of choice on version <strong>26.2</strong>. Full cross-play support for both <strong>Java Edition &amp; Bedrock Edition</strong>.',
+        step1_title: 'Minecraft Client 26.3',
+        step1_desc: 'Launch official Minecraft or your client of choice on version <strong>26.3</strong>. Full cross-play support for both <strong>Java Edition &amp; Bedrock Edition</strong>.',
         step1_meta: 'Java & Bedrock Crossplay',
         step2_phase: 'STEP 2',
         step2_title: 'Server Address & Port',
-        step2_desc: 'Navigate to Multiplayer and connect to <code>apexsions.com:32348</code>. For Bedrock players, use IP <code>apexsions.com</code> with Port <code>32348</code>.',
-        step2_copy_java: 'Copy Java • apexsions.com:32348',
-        step2_copy_bedrock: 'Copy Bedrock • IP: apexsions.com | Port: 32348',
+        step2_desc: 'Navigate to Multiplayer and connect to <code>apexsions.com</code> (or <code>play.apexsions.com:25089</code>). For Bedrock players, use IP <code>play.apexsions.com</code> with Port <code>25089</code>.',
+        step2_copy_java: 'Copy Java • apexsions.com',
+        step2_copy_bedrock: 'Copy Bedrock • play.apexsions.com:25089',
         step3_phase: 'STEP 3',
         step3_title: 'Link Account (/link)',
         step3_desc: 'Once inside the server lobby, type <code>/link</code> to receive your verification code to link your account to the web portal.',
@@ -1256,8 +1256,8 @@ const APX_I18N = {
         guide_callout_btn: 'Open 15-Minute Guide',
 
         // Footer
-        footer_desc: 'Apexsions is an Indonesian Minecraft Survival & Kingdom server on version 26.2 with 3 unique kingdoms, dynamic economy, and competitive castes.',
-        footer_subline: 'MINECRAFT 26.2 • SURVIVAL & KINGDOM',
+        footer_desc: 'Apexsions is an Indonesian Minecraft Survival & Kingdom server on version 26.3 with 3 unique kingdoms, dynamic economy, and competitive castes.',
+        footer_subline: 'MINECRAFT 26.3 • SURVIVAL & KINGDOM',
         footer_col_civ: 'Explore',
         footer_col_guides: 'Guides & Rules',
         footer_col_community: 'Community',
@@ -1489,7 +1489,7 @@ const APX_I18N = {
         // Wiki
         wiki_badge: 'ENCYCLOPEDIA & GUIDES',
         wiki_portal_badge: 'OFFICIAL REALM ARCHIVES',
-        wiki_runtime_ver: '• Minecraft 26.2 Runtime Version',
+        wiki_runtime_ver: '• Minecraft 26.3 Runtime Version',
         wiki_portal_title: 'Center of Knowledge & Peak Civilizations Lore',
         wiki_portal_desc: 'Welcome to the official Apexsions encyclopedia. Explore comprehensive archives on 3 sovereign Kingdoms, 11 official castes, 182 Custom Enchants with armor set bonus effects, Crates lottery systems, Marine Fishing ecosystems, RPG combat normalizers, dynamic market guides, and the roadmap from wanderer to territorial lord.',
         wiki_popular_label: 'Popular Topics:',
@@ -2480,7 +2480,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 status = await requestStatus('/api/apexsions-bridge/status');
             } catch {
                 try {
-                    const fallback = await requestStatus('https://api.mcstatus.io/v2/status/java/apexsions.com:32348');
+                    const fallback = await requestStatus('https://api.mcstatus.io/v2/status/java/apexsions.com');
                     status = { online: fallback.online, players: fallback.players?.online, version: fallback.version?.name_clean };
                 } catch {
                     status = null;
@@ -3706,20 +3706,20 @@ const WIKI_DATA = {
 <div class="table-responsive mb-4"><table class="table fandom-stat-table">
 <thead><tr><th>Platform</th><th>Host / IP Address</th><th>Port</th><th>Minecraft Version</th></tr></thead>
 <tbody>
-<tr><td><strong>Java Edition</strong> (PC / Mac / Linux)</td><td><code>apexsions.com</code></td><td><code>32348</code></td><td><strong>26.2</strong> (Paper API)</td></tr>
-<tr><td><strong>Bedrock Edition</strong> (Mobile / Win10 / Console)</td><td><code>apexsions.com</code></td><td><strong><code>32348</code></strong></td><td>Latest Bedrock Version</td></tr>
+<tr><td><strong>Java Edition</strong> (PC / Mac / Linux)</td><td><code>apexsions.com</code></td><td><code>25089</code> (Auto SRV)</td><td><strong>26.3</strong> (Paper API)</td></tr>
+<tr><td><strong>Bedrock Edition</strong> (Mobile / Win10 / Console)</td><td><code>play.apexsions.com</code></td><td><strong><code>25089</code></strong></td><td>Latest Bedrock Version</td></tr>
 </tbody>
 </table></div>
 <hr>
 <h3>Quick Connection Steps</h3>
 <ol>
-<li><strong>Launch Minecraft:</strong> Ensure you are running Minecraft <strong>26.2</strong> (Java Edition) or the latest Bedrock release.</li>
+<li><strong>Launch Minecraft:</strong> Ensure you are running Minecraft <strong>26.3</strong> (Java Edition) or the latest Bedrock release.</li>
 <li><strong>Multiplayer Menu:</strong> Click <strong>Add Server</strong>.</li>
 <li><strong>Enter Credentials:</strong>
 <ul>
 <li><strong>Server Name:</strong> Apexsions</li>
-<li><strong>Server Address:</strong> <code>apexsions.com:32348</code></li>
-<li><em>(For Bedrock, explicitly set Port to <code>32348</code>)</em></li>
+<li><strong>Server Address (Java):</strong> <code>apexsions.com</code> <em>(or <code>play.apexsions.com:25089</code>)</em></li>
+<li><em>(For Bedrock, use IP <code>play.apexsions.com</code> and set Port to <code>25089</code>)</em></li>
 </ul></li>
 <li><strong>Join Realm:</strong> Click <strong>Join Server</strong>. You will be welcomed at the central civilization plaza.</li>
 <li><strong>Claim Equipment:</strong> Use <code>/kit starter</code> to immediately embark on your journey.</li>

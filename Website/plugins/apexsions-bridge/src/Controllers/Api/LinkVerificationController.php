@@ -415,20 +415,20 @@ class LinkVerificationController extends Controller
         } catch (\Throwable $ignored) {
         }
 
-        // 2. Direct socket ping to apexsions.com:32348 (cached 15s)
+        // 2. Direct socket ping to play.apexsions.com:25089 (cached 15s)
         $pingData = Cache::remember('apexsions.direct_socket_ping', now()->addSeconds(15), function () {
             try {
-                $ping = new MinecraftPing('apexsions.com', 32348);
+                $ping = new MinecraftPing('play.apexsions.com', 25089);
                 $res = $ping->ping(3);
                 $ping->close();
 
                 return [
                     'online' => true,
                     'players' => (int) ($res['players']['online'] ?? 0),
-                    'max_players' => (int) ($res['players']['max'] ?? 500),
+                    'max_players' => (int) ($res['players']['max'] ?? 100),
                     'player_list' => array_column($res['players']['sample'] ?? [], 'name'),
                     'tps' => 20.0,
-                    'version' => $res['version']['name'] ?? '26.2',
+                    'version' => $res['version']['name'] ?? '26.3',
                     'ram_used_mb' => 0,
                     'ram_max_mb' => 0,
                     'uptime_seconds' => 0,

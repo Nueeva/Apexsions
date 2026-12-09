@@ -85,7 +85,7 @@
                             <h2 class="h2 fw-bold mb-2" data-wiki-title-id="{{ $catPage->id }}">{{ $catPage->title }}</h2>
                             <div class="d-flex align-items-center flex-wrap gap-2 text-muted small">
                                 <span class="apx-tag apx-tag--gold" data-i18n="wiki_official_doc">Panduan Resmi</span>
-                                <span class="apx-tag">Paper MC 26.2</span>
+                                <span class="apx-tag">Paper MC 26.3</span>
                                 <span class="apx-tag">~{{ max(1, ceil(str_word_count(strip_tags($catPage->content)) / 180)) }} <span data-i18n="wiki_min_read">menit baca</span></span>
                             </div>
                         </div>

@@ -2,7 +2,7 @@
 
 Panduan teknis dan operasional lengkap untuk modul **`ApexsionsChat`** (Sistem Komunikasi Terpadu, Channel MiniMessage, ID-Card Profil Sosial, Showcase Item, Offline Mail, Chat Games, Pengumuman, Chat Settings GUI, dan Moderasi Lapis Tiga).
 
-> **Game Server Domain:** `apexsions.com:32348` (Java & Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

@@ -119,9 +119,9 @@
                 <span class="apx-mono">{{ $pinData['expires_at'] }}</span>
             </span>
             <span class="apx-pin-sep" aria-hidden="true">&middot;</span>
-            <button type="button" class="apx-inline-copy-btn" data-apx-copy="apexsions.com:32348">
+            <button type="button" class="apx-inline-copy-btn" data-apx-copy="apexsions.com">
                 <i class="bi bi-copy" aria-hidden="true"></i>
-                <span data-apx-copy-label="true">apexsions.com:32348</span>
+                <span data-apx-copy-label="true">apexsions.com</span>
             </button>
         </div>
     </section>
@@ -289,8 +289,8 @@
                 <li data-i18n="link_tip_2">PIN berlaku 5 menit. Jika habis, cukup klik tombol buat PIN lagi.</li>
                 <li>
                     <span data-i18n="link_tip_server">Alamat server Java &amp; Bedrock:</span>
-                    <button type="button" class="apx-inline-copy-btn" data-apx-copy="apexsions.com:32348">
-                        <code data-apx-copy-label="true">apexsions.com:32348</code>
+                    <button type="button" class="apx-inline-copy-btn" data-apx-copy="apexsions.com">
+                        <code data-apx-copy-label="true">apexsions.com</code>
                         <i class="bi bi-copy" aria-hidden="true"></i>
                     </button>
                 </li>

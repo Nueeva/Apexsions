@@ -12,7 +12,7 @@ class ServerMapService
      */
     public static function getMapUrl(): string
     {
-        return setting('apexsions.map_url', 'http://apexsions.com:32076/');
+        return setting('apexsions.map_url', env('APEXSIONS_MAP_URL', 'https://maps.apexsions.com/'));
     }
 
     /**
@@ -51,19 +51,20 @@ class ServerMapService
         return Cache::remember('apexsions.map_online_status', 60, function () {
             $url = self::getMapUrl();
             $parts = parse_url($url);
-            $host = $parts['host'] ?? 'apexsions.com';
-            $port = (int) ($parts['port'] ?? 32076);
+            $scheme = strtolower((string) ($parts['scheme'] ?? 'https'));
+            $host = $parts['host'] ?? 'maps.apexsions.com';
+            $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
 
-            $connection = @fsockopen($host, $port, $errno, $errstr, 1.5);
+            $connection = @fsockopen($host, $port, $errno, $errstr, 2.0);
             if (is_resource($connection)) {
                 fclose($connection);
                 return true;
             }
 
-            // Fallback: check loopback on VPS
-            $localConn = @fsockopen('127.0.0.1', 32076, $errno, $errstr, 1.0);
-            if (is_resource($localConn)) {
-                fclose($localConn);
+            // Fallback: check direct Raznar BlueMap node allocation
+            $directConn = @fsockopen('play.apexsions.com', 10039, $errno, $errstr, 1.5);
+            if (is_resource($directConn)) {
+                fclose($directConn);
                 return true;
             }
 
@@ -78,7 +79,7 @@ class ServerMapService
     {
         Setting::updateSettings([
             'apexsions.map_enabled' => !empty($data['map_enabled']),
-            'apexsions.map_url' => $data['map_url'] ?? 'http://apexsions.com:32076/',
+            'apexsions.map_url' => $data['map_url'] ?? 'https://maps.apexsions.com/',
             'apexsions.map_health_check' => !empty($data['map_health_check']),
             'apexsions.map_nav_visible' => !empty($data['map_nav_visible']),
         ]);

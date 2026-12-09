@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Apexsions | Server Minecraft Survival & Kerajaan Indonesia')
-@section('description', 'Bermain Minecraft Survival Java & Bedrock 26.2 di tiga kerajaan Apexsions (Zenithar, Solterra, Sylvamoor) dengan 11 kasta sosial dan ekonomi Rupiah. Gabung di apexsions.com:32348.')
+@section('description', 'Bermain Minecraft Survival Java & Bedrock 26.3 di tiga kerajaan Apexsions (Zenithar, Solterra, Sylvamoor) dengan 11 kasta sosial dan ekonomi Rupiah. Gabung di apexsions.com (Bedrock: play.apexsions.com:25089).')
 
 @push('scripts')
     <script src="{{ theme_asset('js/vendor/skinview3d.bundle.js') }}" defer></script>
@@ -123,12 +123,12 @@
     if (count($newsItems) === 0) {
         $newsItems = [
             [
-                'title' => 'Panduan 15 Menit Pertama di Paper 26.2',
+                'title' => 'Panduan 15 Menit Pertama di Paper 26.3',
                 'summary' => 'Langkah cepat mengambil /kit starter, memilih kerajaan pertama, melindungi wilayah dengan /k claim, dan mulai berdagang di pasar dinamis.',
                 'url' => $wikiEnabled ? route('wiki.pages.show', ['panduan-pemula', 'panduan-15-menit-pertama']) : route('rules'),
                 'image' => theme_asset('img/home-panorama.webp'),
                 'tag' => 'Panduan Utama',
-                'date' => 'Musim I · 26.2',
+                'date' => 'Musim I · 26.3',
             ],
             [
                 'title' => 'Sio Pass & Misi Musim 120 Hari',
@@ -144,7 +144,7 @@
                 'url' => $wikiEnabled ? route('wiki.index') : route('rules'),
                 'image' => theme_asset('img/home-zenithar.webp'),
                 'tag' => 'Sistem Tempur',
-                'date' => 'Paper 26.2',
+                'date' => 'Paper 26.3',
             ],
             [
                 'title' => 'Papan Peringkat Level & Perbendaharaan Rupiah',
@@ -178,15 +178,15 @@
                 </h1>
 
                 <p class="apx-hero-desc" data-i18n="home_intro">
-                    Survival Minecraft Java &amp; Bedrock 26.2 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah &amp; Diamond, serta musim 120 hari.
+                    Survival Minecraft Java &amp; Bedrock 26.3 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah &amp; Diamond, serta musim 120 hari.
                 </p>
 
                 <div class="apx-hero-btns">
                     <button type="button" class="apx-btn apx-btn-primary apx-btn-tactile" id="apxCopyAddress"
-                            data-apx-copy="apexsions.com:32348" data-apx-copy-feedback="home-copy-feedback">
+                            data-apx-copy="apexsions.com" data-apx-copy-feedback="home-copy-feedback">
                         <img src="{{ theme_asset('img/pixel/sword.svg') }}" alt="" width="18" height="18" class="apx-px-icon">
                         <span data-i18n="home_copy_ip" data-apx-copy-label="true">Salin IP</span>
-                        <code class="ms-1">apexsions.com:32348</code>
+                        <code class="ms-1">apexsions.com</code>
                     </button>
 
                     <a class="apx-btn apx-btn-outline apx-btn-tactile-outline" href="#getting-started">
@@ -204,9 +204,9 @@
                         <span></span><span></span><span></span><span></span><span></span>
                     </span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>Java &amp; Bedrock <span id="apxVersion">26.2</span></span>
+                    <span>Java &amp; Bedrock <span id="apxVersion">26.3</span></span>
                     <span aria-hidden="true">&middot;</span>
-                    <a class="apx-link-inline" style="min-block-size: 32px;" href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer">
+                    <a class="apx-link-inline" style="min-block-size: 32px;" href="https://discord.gg/4HzntXKYXg" target="_blank" rel="noopener noreferrer">
                         <i class="bi bi-discord" aria-hidden="true"></i>
                         <span>Discord</span>
                     </a>
@@ -380,7 +380,7 @@
 </div>
 
 <!-- 3. Borderless 3-Pillar Feature Strip -->
-<section aria-label="Sistem Inti Paper 26.2">
+<section aria-label="Sistem Inti Paper 26.3">
     <div class="apx-wrap">
         <div class="apx-pillars-strip" data-apx-reveal>
             <div class="apx-pillar-item">
@@ -527,7 +527,7 @@
             <div>
                 <h2 id="join-title" data-i18n="home_cta_title">Petualanganmu dimulai di sini.</h2>
                 <p data-i18n="home_cta_sub">
-                    Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.2.
+                    Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.3.
                 </p>
                 <div class="d-flex flex-wrap align-items-center gap-3">
                     @if($wikiEnabled)
@@ -553,17 +553,17 @@
             </div>
 
             <div>
-                <span class="apx-banner-label" data-i18n="home_cta_ip_label">Salin alamat server (Java &amp; Bedrock 26.2)</span>
+                <span class="apx-banner-label" data-i18n="home_cta_ip_label">Salin alamat server (Java &amp; Bedrock 26.3)</span>
                 <button type="button" class="apx-banner-copy-box"
-                        data-apx-copy="apexsions.com:32348" data-apx-copy-feedback="join-copy-feedback">
-                    <span data-apx-copy-label="true">apexsions.com:32348</span>
+                        data-apx-copy="apexsions.com" data-apx-copy-feedback="join-copy-feedback">
+                    <span data-apx-copy-label="true">apexsions.com</span>
                     <i class="bi bi-copy" aria-hidden="true"></i>
                 </button>
 
                 <div class="apx-banner-bedrock-row">
-                    <span>Bedrock: IP <strong>apexsions.com</strong> &middot; Port <code>32348</code></span>
+                    <span>Bedrock: IP <strong>play.apexsions.com</strong> &middot; Port <code>25089</code></span>
                     <button type="button" class="apx-banner-bedrock-btn"
-                            data-apx-copy="IP: apexsions.com | Port: 32348" data-apx-copy-feedback="join-copy-feedback">
+                            data-apx-copy="IP: play.apexsions.com | Port: 25089" data-apx-copy-feedback="join-copy-feedback">
                         <i class="bi bi-copy" aria-hidden="true"></i>
                         <span data-i18n="home_copy_bedrock" data-apx-copy-label="true">Salin Bedrock</span>
                     </button>
@@ -572,7 +572,7 @@
                 <div class="apx-banner-steps">
                     <span data-i18n="home_cta_step1">1. Salin IP</span>
                     <span aria-hidden="true">&rarr;</span>
-                    <span data-i18n="home_cta_step2">2. Buka Minecraft 26.2</span>
+                    <span data-i18n="home_cta_step2">2. Buka Minecraft 26.3</span>
                     <span aria-hidden="true">&rarr;</span>
                     <span data-i18n="home_cta_step3">3. Tambah Server</span>
                 </div>

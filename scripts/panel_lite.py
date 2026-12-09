@@ -393,9 +393,9 @@ COMMON_COMMANDS = sorted(set(list(COMMAND_TREE.keys()) + list(SERVER_COMMANDS.ke
 def load_config():
     if not CONFIG_PATH.exists():
         example = {
-            "panel_url": "https://stellar.jagoanhosting.id",
+            "panel_url": "https://console-ptero.raznar.id",
             "api_key": "ptlc_YOUR_KEY_HERE",
-            "server_id": "27e4a2f6"
+            "server_id": "3de1ccf2"
         }
         with open(CONFIG_PATH, "w", encoding="utf-8") as f:
             json.dump(example, f, indent=2)
@@ -448,7 +448,8 @@ class PterodactylAPI:
         self.headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Accept": "application/json",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "User-Agent": "ApexsionsPanel/1.0"
         }
         self.ssl_ctx = ssl.create_default_context()
         self.ssl_ctx.check_hostname = False
@@ -561,7 +562,10 @@ class PterodactylAPI:
         req = urllib.request.Request(
             target_url,
             data=bytes(body),
-            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "User-Agent": "ApexsionsPanel/1.0"
+            },
             method="POST"
         )
         with urllib.request.urlopen(req, context=self.ssl_ctx, timeout=120) as resp:
@@ -607,9 +611,9 @@ class PanelLiteApp:
 
         # Load configuration
         self.cfg = load_config()
-        self.panel_url = self.cfg.get("panel_url", "https://stellar.jagoanhosting.id")
+        self.panel_url = self.cfg.get("panel_url", "https://console-ptero.raznar.id")
         self.api_key = self.cfg.get("api_key", "")
-        self.server_id = self.cfg.get("server_id", "27e4a2f6")
+        self.server_id = self.cfg.get("server_id", "3de1ccf2")
         self.website_url = self.cfg.get("website_url", "https://web.apexsions.com")
         self.bridge_secret = self.cfg.get("bridge_secret", "apexsions_bridge_key_live_2026")
 
@@ -719,7 +723,7 @@ class PanelLiteApp:
         lbl_title = tk.Label(brand_frame, text="APEXSIONS", font=("Segoe UI", 13, "bold"), fg=self.accent_gold, bg=self.card_bg)
         lbl_title.pack(side="left")
 
-        lbl_host = tk.Label(brand_frame, text="apexsions.com:32348", font=("Segoe UI", 9), fg=self.text_dim, bg=self.card_bg)
+        lbl_host = tk.Label(brand_frame, text="play.apexsions.com:25089", font=("Segoe UI", 9), fg=self.text_dim, bg=self.card_bg)
         lbl_host.pack(side="left", padx=(8, 12))
 
         self.lbl_status = tk.Label(brand_frame, text=" ● CONNECTING... ", font=("Segoe UI", 9, "bold"), fg="#ffffff", bg="#64748b", padx=8, pady=2)
@@ -1847,7 +1851,7 @@ class PanelLiteApp:
         def _worker():
             try:
                 d_url = self.api.get_download_url(full_remote_path)
-                req = urllib.request.Request(d_url)
+                req = urllib.request.Request(d_url, headers={"User-Agent": "ApexsionsPanel/1.0"})
                 with urllib.request.urlopen(req, context=self.api.ssl_ctx, timeout=60) as resp:
                     with open(save_path, "wb") as f_out:
                         f_out.write(resp.read())
@@ -2029,13 +2033,13 @@ class PanelLiteApp:
         self.lbl_server_name = tk.Label(card_server, text="Name: Apexsions", font=("Segoe UI", 9), fg=self.text_main, bg=self.card_bg)
         self.lbl_server_name.pack(anchor="w", padx=12, pady=2)
 
-        self.lbl_server_node = tk.Label(card_server, text="Node: falcon04", font=("Segoe UI", 9), fg=self.text_main, bg=self.card_bg)
+        self.lbl_server_node = tk.Label(card_server, text="Node: GAME-GNL-SGP13", font=("Segoe UI", 9), fg=self.text_main, bg=self.card_bg)
         self.lbl_server_node.pack(anchor="w", padx=12, pady=2)
 
-        self.lbl_server_uuid = tk.Label(card_server, text="UUID: 27e4a2f6-8330-4ff0-bde3-9d5660650e03", font=("Segoe UI", 8), fg=self.text_dim, bg=self.card_bg)
+        self.lbl_server_uuid = tk.Label(card_server, text="UUID: 3de1ccf2-984d-4199-a215-440b0140b06a", font=("Segoe UI", 8), fg=self.text_dim, bg=self.card_bg)
         self.lbl_server_uuid.pack(anchor="w", padx=12, pady=2)
 
-        self.lbl_server_sftp = tk.Label(card_server, text="SFTP: falcon04.jagoanhosting.id:2022", font=("Segoe UI", 9), fg="#38bdf8", bg=self.card_bg)
+        self.lbl_server_sftp = tk.Label(card_server, text="SFTP: game-gnl-sgp13.raznar-server.uk:2022", font=("Segoe UI", 9), fg="#38bdf8", bg=self.card_bg)
         self.lbl_server_sftp.pack(anchor="w", padx=12, pady=2)
 
         # Startup Command Card
@@ -2086,7 +2090,7 @@ class PanelLiteApp:
 
                 def _update():
                     name = info.get("name", "Apexsions")
-                    node = info.get("node", "falcon04")
+                    node = info.get("node", "GAME-GNL-SGP13")
                     uuid_val = info.get("uuid", "")
                     sftp = info.get("sftp_details", {})
                     sftp_str = f"SFTP Host: {sftp.get('ip')}:{sftp.get('port')}" if sftp else "SFTP: Available"

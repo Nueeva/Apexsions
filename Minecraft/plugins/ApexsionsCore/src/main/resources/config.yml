@@ -74,7 +74,7 @@ death-coords:
   # Jeda pengiriman pesan setelah respawn dalam tick (20 ticks = 1 detik)
   notify-delay-ticks: 20
   # URL dasar satelit BlueMap untuk tombol [Buka Peta 3D]
-  bluemap-base-url: "http://apexsions.com:32076/"
+  bluemap-base-url: "https://maps.apexsions.com/"
 
 # ==============================================================================
 # Player Grave / Tombstone (/grave, /tombstone, /nisan)

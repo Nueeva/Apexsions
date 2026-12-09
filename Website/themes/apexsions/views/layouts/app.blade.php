@@ -33,7 +33,7 @@
             $pageTitle = $rawTitle . ' | ' . $site;
         }
 
-        $defaultDesc = 'Apexsions adalah server Minecraft Survival Java & Bedrock 26.2 Indonesia dengan tiga kerajaan berdaulat, 11 kasta sosial, ekonomi Rupiah & Diamond, Battlepass, dan perang wilayah.';
+        $defaultDesc = 'Apexsions adalah server Minecraft Survival Java & Bedrock 26.3 Indonesia dengan tiga kerajaan berdaulat, 11 kasta sosial, ekonomi Rupiah & Diamond, Battlepass, dan perang wilayah.';
         $rawDesc = trim($__env->yieldContent('description'));
         if (empty($rawDesc) || $rawDesc === 'The Peak Civilizations' || $rawDesc === setting('description')) {
             $metaDesc = $defaultDesc;
@@ -49,7 +49,7 @@
     <title>{{ $pageTitle }}</title>
 
     <meta name="description" content="{{ $metaDesc }}">
-    <meta name="keywords" content="Apexsions, Server Minecraft Indonesia, Minecraft Survival Indonesia, Minecraft Java Bedrock Indonesia, Minecraft 26.2">
+    <meta name="keywords" content="Apexsions, Server Minecraft Indonesia, Minecraft Survival Indonesia, Minecraft Java Bedrock Indonesia, Minecraft 26.3">
     <meta name="author" content="Apexsions">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0A0D12">
@@ -87,9 +87,9 @@
                 "name": "Apexsions",
                 "url": "{{ $canonicalBase }}",
                 "logo": "{{ theme_asset('img/logo.png') }}",
-                "description": "Apexsions: The Peak Civilizations. Server Minecraft Survival Java & Bedrock 26.2 Indonesia.",
+                "description": "Apexsions: The Peak Civilizations. Server Minecraft Survival Java & Bedrock 26.3 Indonesia.",
                 "sameAs": [
-                    "https://discord.gg/apexsions",
+                    "https://discord.gg/4HzntXKYXg",
                     "https://minecraft-mp.com/server/363636/"
                 ]
             },
@@ -110,7 +110,7 @@
                 "name": "Apexsions: The Peak Civilizations",
                 "description": "Server Minecraft Survival Kerajaan dengan 3 kerajaan berdaulat (Zenithar, Solterra, Sylvamoor), 11 kasta sosial, ekonomi Rupiah & Diamond, dan perang wilayah.",
                 "genre": ["Survival", "Role-playing", "Sandbox", "Multiplayer"],
-                "gamePlatform": ["Java Edition 26.2", "Bedrock Edition"],
+                "gamePlatform": ["Java Edition 26.3", "Bedrock Edition"],
                 "url": "{{ $canonicalBase }}",
                 "image": "{{ theme_asset('img/home-panorama.webp') }}",
                 "publisher": {

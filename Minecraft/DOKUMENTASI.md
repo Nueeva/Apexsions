@@ -500,8 +500,8 @@ Ekosistem Apexsions mengintegrasikan server Minecraft (Paper 26.2) dengan portal
 Mengintegrasikan ekosistem autentikasi aman tanpa hambatan (*zero-friction*) bagi pemain Java Original dan Bedrock, sekaligus memproteksi akun pemain crack dari pembajakan nama:
 
 ### A. Matriks Kompatibilitas Runtime
-- **Server Engine:** Paper version 26.2-92-main (Minecraft 26.2, Java 21 LTS).
-- **Domain Server Game:** `apexsions.com` (Port Server: **32348** untuk Java & Bedrock — `apexsions.com:32348`).
+- **Server Engine:** Paper API build target `26.2` (Java 21 LTS); runtime live Raznar: **Paper 26.3** (`ghcr.io/notyusta/yolks:java_25_graalvm`).
+- **Domain Server Game:** Java `apexsions.com` (DNS SRV → `game-gnl-sgp13.raznar.net:25089`) / `play.apexsions.com:25089` · Bedrock `play.apexsions.com` Port **`25089`**.
 - **Domain Platform Web:** `https://web.apexsions.com`.
 - **Packet Interceptor:** ProtocolLib v5.4.0.
 - **Cross-Platform Bridge:** Geyser-Spigot v2.11.3 + Floodgate v2.2.5 (Prefix: `.`).

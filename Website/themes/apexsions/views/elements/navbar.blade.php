@@ -266,7 +266,7 @@
                 </div>
             </div>
 
-            <a href="https://discord.gg/apexsions" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-outline w-100">
+            <a href="https://discord.gg/4HzntXKYXg" target="_blank" rel="noopener noreferrer" class="apx-btn apx-btn-outline w-100">
                 <i class="bi bi-discord" aria-hidden="true"></i> Discord
             </a>
 

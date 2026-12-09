@@ -13,7 +13,7 @@ class PterodactylService
      */
     public static function getPanelUrl(): string
     {
-        return rtrim((string) setting('apexsions.pterodactyl_url', env('PTERODACTYL_URL', 'https://stellar.jagoanhosting.id')), '/');
+        return rtrim((string) setting('apexsions.pterodactyl_url', env('PTERODACTYL_URL', 'https://console-ptero.raznar.id')), '/');
     }
 
     /**
@@ -29,7 +29,7 @@ class PterodactylService
      */
     public static function getServerId(): string
     {
-        return (string) setting('apexsions.pterodactyl_server_id', env('PTERODACTYL_SERVER_ID', '27e4a2f6'));
+        return (string) setting('apexsions.pterodactyl_server_id', env('PTERODACTYL_SERVER_ID', '3de1ccf2'));
     }
 
     /**
@@ -49,6 +49,7 @@ class PterodactylService
             'Authorization' => 'Bearer ' . self::getApiKey(),
             'Accept' => 'application/json',
             'Content-Type' => 'application/json',
+            'User-Agent' => 'ApexsionsBridge/1.0',
         ])->withoutVerifying()->timeout($timeout);
     }
 

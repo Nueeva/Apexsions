@@ -29,7 +29,7 @@
     <section class="apx-panel mt-4 overflow-hidden" aria-labelledby="wiki-quick-cmds">
         <div class="apx-panel-head">
             <h2 id="wiki-quick-cmds">Perintah Cepat Warga Baru</h2>
-            <span class="apx-tag apx-tag--gold">Paper 26.2</span>
+            <span class="apx-tag apx-tag--gold">Paper 26.3</span>
         </div>
         <div class="apx-table-wrap" tabindex="0" role="region" aria-labelledby="wiki-quick-cmds">
             <table class="apx-table">

@@ -495,16 +495,20 @@ class RankService
             $expiresAt = now()->addDays($durationDays);
         }
 
-        // 1. Create delivery command for LuckPerms
+        // 1. Create delivery command for LuckPerms (prefer authoritative UUID to avoid username cache misses)
+        $lpTarget = (!empty($account->minecraft_uuid) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', (string) $account->minecraft_uuid))
+            ? $account->minecraft_uuid
+            : $account->minecraft_username;
+
         $commands = [];
-        $commands[] = "lp user {$account->minecraft_username} parent set {$normalizedRank}";
+        $commands[] = "lp user {$lpTarget} parent set {$normalizedRank}";
 
         if ($normalizedType === 'PERMANENT') {
-            $commands[] = "lp user {$account->minecraft_username} permission set apexsions.rank.permanent true";
-            $commands[] = "lp user {$account->minecraft_username} permission unset apexsions.rank.trial";
+            $commands[] = "lp user {$lpTarget} permission set apexsions.rank.permanent true";
+            $commands[] = "lp user {$lpTarget} permission unset apexsions.rank.trial";
         } else {
-            $commands[] = "lp user {$account->minecraft_username} permission set apexsions.rank.trial true";
-            $commands[] = "lp user {$account->minecraft_username} permission unset apexsions.rank.permanent";
+            $commands[] = "lp user {$lpTarget} permission set apexsions.rank.trial true";
+            $commands[] = "lp user {$lpTarget} permission unset apexsions.rank.permanent";
         }
 
         $compoundCommand = implode("\n", $commands);
@@ -693,14 +697,18 @@ class RankService
             $restoreRankMeta = self::getRank($restoreRank);
             $restoreDisplayName = $restoreRankMeta['display_name'] ?? ucfirst($restoreRank);
 
-            // Set back in LuckPerms
+            // Set back in LuckPerms (prefer authoritative UUID)
+            $lpTarget = (!empty($account->minecraft_uuid) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', (string) $account->minecraft_uuid))
+                ? $account->minecraft_uuid
+                : $account->minecraft_username;
+
             $expireCommands = [];
-            $expireCommands[] = "lp user {$account->minecraft_username} parent set {$restoreRank}";
-            $expireCommands[] = "lp user {$account->minecraft_username} permission unset apexsions.rank.trial";
+            $expireCommands[] = "lp user {$lpTarget} parent set {$restoreRank}";
+            $expireCommands[] = "lp user {$lpTarget} permission unset apexsions.rank.trial";
             if ($restoreRank !== 'wanderer') {
-                $expireCommands[] = "lp user {$account->minecraft_username} permission set apexsions.rank.permanent true";
+                $expireCommands[] = "lp user {$lpTarget} permission set apexsions.rank.permanent true";
             } else {
-                $expireCommands[] = "lp user {$account->minecraft_username} permission unset apexsions.rank.permanent";
+                $expireCommands[] = "lp user {$lpTarget} permission unset apexsions.rank.permanent";
             }
             $command = implode("\n", $expireCommands);
 

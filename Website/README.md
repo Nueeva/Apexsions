@@ -61,7 +61,7 @@ Website/
 
 ### 3. Apexsions Brand Theme (`themes/apexsions`)
 - The public theme uses a full-width world panorama, three kingdom illustrations, and a compact header and footer. The homepage gives Java and Bedrock players separate connection instructions.
-- The homepage displays server status and lets players copy `apexsions.com:32348` in one click. Theme assets are maintained in `themes/apexsions/assets/` and published together with the Blade templates.
+- The homepage displays live server status and lets players copy `apexsions.com` (Java SRV → `25089`) and `play.apexsions.com:25089` (Bedrock) in one click. Theme assets are maintained in `themes/apexsions/assets/` and published together with the Blade templates.
 - **Webstore Storefront & Multi-Axis Filtering Engine**:
   - **Dual-Axis Dynamic Filter**: Saring 15 varian paket kasta berdasarkan Kategori Kasta (`Semua Kasta`, `Ascendant`, `Archon`, `Sovereign`, `Emperor`, `✦ SIONS ✦`) dan Durasi (`Semua Durasi`, `Permanen`, `Trial 120 Hari`, `Trial 30 Hari`) secara bersamaan tanpa reload halaman, lengkap dengan efek kilau (*glow*) khas peradaban pada tombol aktif.
   - **Subkategori Spesifik**: Filter instan untuk `Pundi Koin & Booster` (`Diamond 💎`, `Booster Server ⚡`) dan `Battlepass` (`Sio Pass 🏆`, `Exsio Pass 👑`).

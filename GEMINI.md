@@ -643,10 +643,12 @@ Gunakan fitur Java 21 secara wajar.
 ## Minecraft Platform
 
 ```text
-Paper API (Minecraft 26.2)
-Target Runtime: Minecraft 26.2
-Server Address: apexsions.com
-Server Port: 32348 (Java Edition & Bedrock Edition)
+Paper API (Compile Target: Minecraft 26.2 / Live Runtime: Paper 26.3 on java_25_graalvm)
+Server Address (Java): apexsions.com (DNS SRV -> game-gnl-sgp13.raznar.net:25089) atau play.apexsions.com:25089
+Server Address (Bedrock): play.apexsions.com:25089 (Geyser-Spigot + Floodgate)
+BlueMap Live Webserver: https://maps.apexsions.com/ (direct Raznar node: http://play.apexsions.com:10039/)
+Discord Komunitas Resmi: https://discord.gg/4HzntXKYXg
+Pterodactyl Hosting (Raznar): https://console-ptero.raznar.id (Server ID: 3de1ccf2, Node: GAME-GNL-SGP13)
 ```
 
 Jangan mengubah target platform tanpa explicit project decision.

@@ -25,11 +25,8 @@ Dokumen ini adalah **Single Source of Truth** untuk seluruh pengembang dan AI Co
 ## 🌐 2. Infrastruktur & Kredensial Server Produksi
 
 ### A. Web Server VPS (Azuriom CMS & Web Platform)
-- **IP Address:** `89.144.53.100`
-- **SSH Port:** `22`
-- **Username:** `root`
-- **Password:** `GANTI_DENGAN_PASSWORD_BARU`
-- **Domain Resmi:** `https://web.apexsions.com` (Akses langsung IP: `http://89.144.53.100`)
+- **Akses Origin:** Private Tailscale Node melalui Cloudflare Tunnel `apexsions-web-sg` *(IP publik lama sudah dinonaktifkan)*
+- **Domain Resmi:** `https://web.apexsions.com` & `https://apexsions.com`
 - **Web Root:** `/var/www/azuriom`
 - **Custom Theme Path:** `/var/www/azuriom/themes/apexsions`
 - **Public Theme Assets:** `/var/www/azuriom/public/assets/themes/apexsions`
@@ -44,15 +41,19 @@ chown -R www-data:www-data /var/www/azuriom/themes/apexsions /var/www/azuriom/pu
 systemctl reload nginx
 ```
 
-### B. Game Server Minecraft (Jagoanhosting Pterodactyl SFTP)
-- **Domain Server Game:** `apexsions.com` (Port Server: **32348** untuk Java Edition & Bedrock Edition — `apexsions.com:32348`)
+### B. Game Server Minecraft (Raznar Pterodactyl SFTP)
+- **Panel Pterodactyl:** `https://console-ptero.raznar.id` (Server ID: `3de1ccf2`, UUID: `3de1ccf2-984d-4199-a215-440b0140b06a`, Node: `GAME-GNL-SGP13`)
+- **WebSocket Wings:** `wss://game-gnl-sgp13.raznar-server.uk:8443/api/servers/3de1ccf2-984d-4199-a215-440b0140b06a/ws`
+- **Alamat Server Java Edition:** `apexsions.com` (DNS SRV `_minecraft._tcp.apexsions.com` → `game-gnl-sgp13.raznar.net:25089`) atau langsung `play.apexsions.com:25089`
+- **Alamat Server Bedrock Edition:** `play.apexsions.com` Port **`25089`** (`51.79.163.165:25089`, Geyser-Spigot + Floodgate)
+- **Alokasi Port Raznar (`51.79.163.165`):** Primary `25089` (Java & Bedrock), `10039` (BlueMap 3D), `19221` (cadangan/tambahan)
 - **Domain Platform Web:** `https://web.apexsions.com`
-- **Host / Server:** `falcon04.jagoanhosting.id`
+- **Host / Server SFTP:** `game-gnl-sgp13.raznar-server.uk`
 - **Port SFTP:** `2022`
-- **Username:** `rifqiariansyah123jt3.27e4a2f6`
-- **Password:** `GANTI_DENGAN_PASSWORD_BARU`
-- **Protokol:** SFTP (`sftp://falcon04.jagoanhosting.id:2022`)
-- **Runtime:** Paper API (Minecraft 26.2), Java 21 LTS.
+- **Username:** `<PANEL_USERNAME>.3de1ccf2`
+- **Password:** `GANTI_DENGAN_PASSWORD_PANEL`
+- **Protokol:** SFTP (`sftp://game-gnl-sgp13.raznar-server.uk:2022`)
+- **Spesifikasi & Runtime Live:** RAM `8000 MB`, Disk `50000 MB`, CPU `600%`, `max-players=100`, Paper API build target `26.2` / Java 21 LTS (runtime live Raznar: **Paper 26.3** di container `ghcr.io/notyusta/yolks:java_25_graalvm`).
 
 ### C. WebBridge API, Security Token & Queue Reliability
 - **Endpoint:** `https://web.apexsions.com/api/apexsions-bridge`
@@ -63,11 +64,12 @@ systemctl reload nginx
 - **Public Profile Security:** Route `/player/{identifier}` strictly read-only. Permintaan HTTP GET dengan UUID acak tidak lagi menyisipkan record akun baru ke database guna memitigasi serangan DoS / database flooding.
 - **Konfigurasi Lokal Minecraft:** `Minecraft/plugins/ApexsionsCore/src/main/resources/config.yml` (`web-bridge`)
 
-### D. BlueMap 3D Interactive Server Map
-- **Port BlueMap Live:** `32076`
-- **URL Direct VPS:** `http://89.144.53.100:32076`
+### D. BlueMap 3D Interactive Server Map & Komunitas Discord
+- **URL Publik HTTPS (Cloudflare Tunnel `apexsions-web-sg`):** `https://maps.apexsions.com/` *(terverifikasi `200 OK`)*
+- **URL Direct Node Raznar:** `http://play.apexsions.com:10039/` (`http://51.79.163.165:10039/`, aktif pada `plugins/BlueMap/webserver.conf`)
 - **URL Internal Website:** `https://web.apexsions.com/server-map` (Route `apexsions-bridge.server-map`)
-- **Status Integrasi:** Terhubung langsung dengan controller `ServerMapController.php`, live health-check probe port, serta fallback standby jika server offline.
+- **Discord Komunitas Resmi:** `https://discord.gg/4HzntXKYXg`
+- **Status Integrasi:** Terhubung dengan `ServerMapController.php` / `ServerMapService.php`, live health-check HTTPS (dengan fallback node port `10039`), serta fallback standby jika server offline.
 
 ---
 
@@ -498,7 +500,7 @@ Disuntikkan secara statis di `<head>` master layout `themes/apexsions/views/layo
    - Memastikan algoritma pencarian Google tidak mencampuradukkan indeks atau menyajikan snippet yang keliru terhadap entitas bisnis lain.
 
 ### C. Proteksi Domain Liar & Mitigasi Backlink Parasitik (*Rogue Domain Neutralization*)
-Server VPS (`89.144.53.100`) dikonfigurasi dengan blok `default_server` pada Nginx untuk menangkal domain eksternal yang mengarahkan IP address atau DNS record tanpa izin (misalnya domain spam `professionelle-dachsanierung.com`):
+Server VPS web (`apexsions-web-sg`) dikonfigurasi dengan blok `default_server` pada Nginx untuk menangkal domain eksternal yang mengarahkan IP address atau DNS record tanpa izin (misalnya domain spam `professionelle-dachsanierung.com`):
 ```nginx
 server {
     listen 80 default_server;
@@ -935,7 +937,7 @@ Sistem ini didesain khusus untuk menyelesaikan tantangan operasional staf dan pe
 - **Fitur Otomasi Cloud (`.gitlab-ci.yml`):**
   1. **DevSecOps Scanners:** SAST (Semgrep/SpotBugs), Secret Detection, dan Dependency Scanning (Gemnasium) aktif di setiap commit.
   2. **Cloud Maven Compiler:** Kompilasi 9 plugin resmi via container Java 21 LTS dengan caching dependensi dan penyimpanan artefak JAR 30 hari.
-  3. **Continuous Deployment (SFTP):** Pengunggahan JAR otomatis ke game server Jagoanhosting (`falcon04.jagoanhosting.id:2022`).
+  3. **Continuous Deployment (SFTP):** Pengunggahan JAR otomatis ke game server Raznar (`game-gnl-sgp13.raznar-server.uk:2022`).
 - **Strategi Siklus Hidup Lisensi:** Panduan operasional masa trial (hingga 12 Oktober 2026) dan transisi fallback tanpa dampak operasional terdokumentasi lengkap pada [`docs/GITLAB_ULTIMATE_INTEGRATION.md`](docs/GITLAB_ULTIMATE_INTEGRATION.md).
 
 ---
@@ -985,3 +987,21 @@ Untuk mengatasi kendala ketidaknyamanan pemain dalam mengetik nama rekan bermain
    - **ApexsionsCustomEnchants**: `/ace givebook <player>`, `/ace givedust <player>`, dll.
    - **ApexsionsCrates**: `/crates givekey <player>`, dll.
    - **ApexsionsFishing**: `/fish givebait <player>`, `/fish giverod <player>`, `/vault <player>`, dll.
+
+---
+
+## 🧭 24. Pembaruan Ekosistem Terbaru (Okt – Des 2026)
+
+1. **Migrasi Hosting Game Server ke Raznar, HTTPS BlueMap, Discord Resmi & Perbaikan Bug Live (Des 2026):**
+   - Seluruh konfigurasi panel desktop (`scripts/panel_lite.py`, `panel-config.example.json`), contoh SFTP (`sftp-config.example.json`), plugin jembatan web (`PterodactylService.php`, `ServerMapService.php`, `LinkVerificationController.php`, `console.blade.php`), konfigurasi reverse proxy Nginx (`Website/deploy/nginx-azuriom.conf`), dan pipeline CI/CD (`.gitlab-ci.yml`) telah dimigrasi dari Jagoanhosting ke **Raznar** (`https://console-ptero.raznar.id`, server `3de1ccf2`, node `GAME-GNL-SGP13`, Java/Bedrock port `25089`, BlueMap HTTPS `https://maps.apexsions.com/` / node `10039`, Discord `https://discord.gg/4HzntXKYXg`).
+   - Penambahan header `User-Agent` eksplisit (`ApexsionsPanel/1.0` pada `scripts/panel_lite.py` dan `ApexsionsBridge/1.0` pada `PterodactylService.php`) untuk mencegah blokir Cloudflare Browser Integrity Check (`HTTP 403 / Error 1010`).
+   - Perbaikan bug health-check HTTPS pada `ServerMapService::isMapOnline()` (port mengikuti skema URL `443`/`80` dengan fallback `play.apexsions.com:10039`) serta perbaikan loop auto-sync LuckPerms di `PlayerSyncController.php` & `RankService.php` (pakai UUID otoritatif + cooldown 30 menit & batas 3 percobaan/24 jam).
+2. **Two-Line `TextDisplay` Player Nameplate (`NameplateManager`) & Perbaikan `/kill` MobStack (`MobStackListener`):**
+   - `ApexsionsCore` menambahkan `com.apexsions.core.nameplate.NameplateManager` yang merender nameplate pemain dua baris berbasis Paper `TextDisplay` (baris 1: Level & Kerajaan, baris 2: Rank & Nama) dengan konfigurasi `nameplate.*` di `config.yml`.
+   - `MobStackListener` memperbaiki interaksi `/kill` (`DamageCause.KILL` / `SUICIDE`) agar langsung menumbangkan seluruh tumpukan mob beserta skala loot dan XP yang proporsional alih-alih mengurangi 1 dan respawn ulang.
+3. **Stabilitas SQLite Fallback & Integritas Data Pemain (`59d056f`, `8f5d0e0`):**
+   - Fallback SQLite menggunakan migrasi SQL langsung tanpa terhambat pengecekan versi Flyway, mencegah reset data pemain akibat parsing timestamp SQLite, serta memperketat batas TPA & `/sethome` antar kerajaan.
+4. **GitHub Actions CI & Laporan Analisis Repositori (`5eb88b0`, `88c2878`, `baa50e9`):**
+   - Menambahkan workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) untuk kompilasi otomatis 9 plugin resmi pada setiap push/PR di GitHub (melengkapi `.gitlab-ci.yml`), menyertakan deklarasi dependensi `ApexsionsCore` di `ApexsionsMedia/pom.xml`, serta menyimpan laporan analisis menyeluruh di [`ANALYSIS_REPORT.md`](ANALYSIS_REPORT.md) dan [`analysis/`](analysis/).
+5. **Penyelarasan Geografi Lore dengan Peta Dunia Nyata (`91aacf6`):**
+   - Kanon geografi pada [`LORE.md`](LORE.md) dan seeder wiki diselaraskan: **Zenithar** (Timur Laut), **Solterra** (Timur / Pesisir Timur), **Sylvamoor** (Barat), dan **Laut Interdicta** sebagai episentrum kawah berair di jantung benua.

@@ -31,7 +31,7 @@ Accessed via desktop and mobile web browsers by players before launching Minecra
 ## Capabilities and Constraints
 
 - **Platform Architecture:** Built on the Azuriom CMS platform utilizing Laravel Blade templates, custom CSS stylesheets, and responsive vanilla JavaScript.
-- **Live Integration:** Connected to the Paper 26.2 backend cluster for real-time status query and player authentication.
+- **Live Integration:** Connected to the Paper backend cluster on Raznar (`apexsions.com` Java SRV → `25089`, `play.apexsions.com:25089` Bedrock, live runtime Paper 26.3, BlueMap `https://maps.apexsions.com/`, Discord `https://discord.gg/4HzntXKYXg`) for real-time status query and player authentication.
 - **Hierarchy Structure:** Authoritative 11-tier rank system (`ancestor` [100], `architect` [95], `overseer` [95], `warden` [90], `herald` [80], `sions` [70], `emperor` [60], `sovereign` [50], `archon` [40], `ascendant` [30], `wanderer` [10]).
 - **Workflow Path:** Configured as `comp-first` (visual compositions and aesthetic alignment precede code modifications).
 
@@ -46,7 +46,7 @@ Accessed via desktop and mobile web browsers by players before launching Minecra
 - Core server rank hierarchy defined in [`ranks.yml`](file:///c:/Users/Friel/Documents/Rifqi%20Ariansyah/Apexsions/ranks.yml).
 - Active customized theme codebase in [`Website/themes/apexsions/`](file:///c:/Users/Friel/Documents/Rifqi%20Ariansyah/Apexsions/Website/themes/apexsions/).
 - Complete database seeders reflecting all 9 plugins in the Apexsions suite in [`Website/database/seed_minecraft_systems.php`](file:///c:/Users/Friel/Documents/Rifqi%20Ariansyah/Apexsions/Website/database/seed_minecraft_systems.php).
-- Live server deployment running at `http://89.144.53.100/` and local development server at `http://127.0.0.1:8000/`.
+- Live web portal deployment running at `https://web.apexsions.com/` (Cloudflare Tunnel `apexsions-web-sg`) and local development server at `http://127.0.0.1:8000/`.
 
 ## Product Principles
 

@@ -354,7 +354,7 @@
             <div class="d-flex align-items-center gap-2">
                 @if($mapOnline)
                     <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1 font-monospace">
-                        🟢 Map Online (:32076)
+                        🟢 Map Online (HTTPS)
                     </span>
                 @else
                     <span class="badge bg-secondary bg-opacity-25 text-white-50 border border-secondary border-opacity-50 px-2 py-1 font-monospace">
@@ -377,7 +377,7 @@
                             <input type="url" name="map_url" id="map_url" class="form-control bg-black border-secondary text-white font-monospace" value="{{ $mapUrl }}" required>
                         </div>
                         <div class="form-text text-white-50" style="font-size: 0.75rem;">
-                            Default: <code>http://apexsions.com:32076/</code>
+                            Default: <code>https://maps.apexsions.com/</code> (direct node: <code>http://play.apexsions.com:10039/</code>)
                         </div>
                     </div>
                     <div class="col-lg-6">

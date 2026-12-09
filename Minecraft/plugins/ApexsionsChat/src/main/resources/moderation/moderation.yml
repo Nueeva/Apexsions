@@ -61,6 +61,7 @@ advertising:
     - "web.apexsions.my.id"
     - "apexsions.net"
     - "discord.gg/apexsions"
+    - "discord.gg/4HzntXKYXg"
   block-ip-addresses: true
   block-domains: true
   block-discord-invites: true

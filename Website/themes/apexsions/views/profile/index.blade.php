@@ -361,12 +361,12 @@
                         <i class="bi bi-chevron-right" aria-hidden="true"></i>
                     </button>
 
-                    <button type="button" class="apx-quick-row" data-apx-copy="apexsions.com:32348">
+                    <button type="button" class="apx-quick-row" data-apx-copy="apexsions.com">
                         <span class="apx-quick-row-main">
                             <i class="bi bi-copy" aria-hidden="true"></i>
                             <span>
                                 <strong data-i18n="profile_quick_copy_ip">Salin Alamat Server</strong>
-                                <small class="apx-mono" data-apx-copy-label="true">apexsions.com:32348</small>
+                                <small class="apx-mono" data-apx-copy-label="true">apexsions.com</small>
                             </span>
                         </span>
                         <i class="bi bi-clipboard" aria-hidden="true"></i>
