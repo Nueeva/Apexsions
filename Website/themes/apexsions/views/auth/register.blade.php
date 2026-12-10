@@ -1,161 +1,250 @@
 @extends('layouts.app')
 
-@section('title', trans('auth.register'))
+@section('title', trans('auth.register') . ' | Apexsions')
+@section('description', 'Buat akun portal resmi Apexsions untuk menautkan karakter Minecraft Java & Bedrock, klaim bonus harian, dan mengakses toko resmi.')
 
 @section('content')
-<div class="apx-auth-wrapper">
-    <div class="apx-auth-card">
-        <div class="apx-auth-header">
-            <img src="{{ theme_asset('img/logo.png') }}&v={{ @filemtime(public_path('assets/themes/apexsions/img/logo.png')) ?: '3' }}" alt="Apexsions Crest" class="rounded-3 shadow-lg mb-3 border border-warning" width="80" height="80" style="object-fit: contain; padding: 4px; background: rgba(12, 16, 26, 0.95);">
-            <h1 class="apx-auth-title" data-i18n="auth_reg_title">{{ trans('auth.register') }}</h1>
-            <p class="apx-auth-subtitle">Apexsions | The Peak Civilizations</p>
-        </div>
+@php
+    $logoVersion = @filemtime(public_path('assets/themes/apexsions/img/logo.png')) ?: '4';
+@endphp
 
-        <!-- Registration Step Progress Indicator -->
-        <div class="apx-step-progress">
-            <div class="apx-step-item active">
-                <div class="apx-step-circle">1</div>
-                <div class="apx-step-label">Data Akun</div>
-            </div>
-            <div class="apx-step-item">
-                <div class="apx-step-circle">2</div>
-                <div class="apx-step-label">Verifikasi</div>
-            </div>
-            <div class="apx-step-item">
-                <div class="apx-step-circle">3</div>
-                <div class="apx-step-label">Aktif</div>
-            </div>
-        </div>
+    <nav aria-label="Breadcrumb">
+        <ol class="apx-breadcrumb">
+            <li><a href="{{ route('home') }}" data-i18n="nav_home">Beranda</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-main fw-semibold" aria-current="page" data-i18n="auth_reg_title">{{ trans('auth.register') }}</li>
+        </ol>
+    </nav>
 
-        <form method="POST" action="{{ route('register') }}" id="register-form">
-            @csrf
-
-            <div class="mb-3">
-                <label class="form-label" for="name">
-                    <i class="bi bi-person me-1 text-warning"></i> <span data-i18n="auth_reg_name_label">{{ trans('auth.name') }}</span>
-                </label>
-                <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" placeholder="Nickname in-game Minecraft Anda" data-i18n-placeholder="auth_reg_ign_ph" required autocomplete="name" autofocus>
-
-                @error('name')
-                    <span class="invalid-feedback d-block mt-1" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label" for="email">
-                    <i class="bi bi-envelope me-1 text-warning"></i> <span data-i18n="auth_reg_email_label">{{ trans('auth.email') }}</span>
-                </label>
-                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" placeholder="Alamat email aktif" data-i18n-placeholder="auth_reg_email_ph" required autocomplete="email">
-
-                @error('email')
-                    <span class="invalid-feedback d-block mt-1" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label" for="password">
-                    <i class="bi bi-key me-1 text-warning"></i> <span data-i18n="auth_reg_pass_label">{{ trans('auth.password') }}</span>
-                </label>
-                <div class="input-group">
-                    <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" placeholder="Minimal 8 karakter" data-i18n-placeholder="auth_reg_pass_ph" required autocomplete="new-password">
-                    <button type="button" class="btn btn-outline-secondary apx-password-toggle" onclick="togglePasswordVisibility('password', this)" aria-label="Show password" title="Show password">
-                        <i class="bi bi-eye"></i>
-                    </button>
-                </div>
-                <div class="form-text small text-muted"><i class="bi bi-info-circle me-1"></i>Minimal 8 karakter.</div>
-
-                @error('password')
-                    <span class="invalid-feedback d-block mt-1" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label" for="password-confirm">
-                    <i class="bi bi-shield-check me-1 text-warning"></i> <span data-i18n="auth_reg_confirm_label">{{ trans('auth.confirm_password') }}</span>
-                </label>
-                <div class="input-group">
-                    <input id="password-confirm" type="password" class="form-control" name="password_confirmation" placeholder="Ulangi kata sandi" data-i18n-placeholder="auth_reg_confirm_ph" required autocomplete="new-password">
-                    <button type="button" class="btn btn-outline-secondary apx-password-toggle" onclick="togglePasswordVisibility('password-confirm', this)" aria-label="Show password" title="Show password">
-                        <i class="bi bi-eye"></i>
-                    </button>
-                </div>
-            </div>
-
-            @if($registerConditions !== null)
-                <div class="mb-3">
-                    <div class="form-check">
-                        <input class="form-check-input @error('conditions') is-invalid @enderror" type="checkbox" name="conditions" id="conditions" required @checked(old('conditions'))>
-
-                        <label class="form-check-label small" for="conditions">
-                            {{ $registerConditions }}
-                        </label>
-
-                        @error('conditions')
-                            <span class="invalid-feedback d-block mt-1" role="alert">
-                                <strong>{{ $message }}</strong>
-                            </span>
-                        @enderror
+    <section class="apx-auth-stage" aria-labelledby="auth-register-heading">
+        <!-- Form Panel First in DOM: Keeps Submit Button Accessible Above Mobile Keyboards -->
+        <div class="apx-panel apx-auth-panel">
+            <header class="apx-auth-panel-head">
+                <div class="apx-auth-brand-inline">
+                    <img src="{{ theme_asset('img/logo.png') }}&amp;v={{ $logoVersion }}" alt="Apexsions" width="44" height="44" class="apx-auth-logo-sm">
+                    <div>
+                        <h1 id="auth-register-heading" data-i18n="auth_reg_heading">Buat Akun Warga Apexsions</h1>
+                        <p data-i18n="auth_reg_sub">Gunakan nickname Minecraft kamu agar penautan /link berjalan lebih cepat.</p>
                     </div>
                 </div>
-            @endif
+            </header>
 
-            @include('elements.captcha', ['center' => true])
+            <ol class="apx-auth-steps" aria-label="Tahapan Pendaftaran">
+                <li class="is-active" aria-current="step">
+                    <span class="apx-auth-step-dot">1</span>
+                    <span data-i18n="auth_step_1">Data Akun</span>
+                </li>
+                <li>
+                    <span class="apx-auth-step-dot">2</span>
+                    <span data-i18n="auth_step_2">Tautkan /link</span>
+                </li>
+                <li>
+                    <span class="apx-auth-step-dot">3</span>
+                    <span data-i18n="auth_step_3">Mulai Main</span>
+                </li>
+            </ol>
 
-            <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-apx-gold py-2" id="register-submit-btn">
-                    <i class="bi bi-check2-circle me-1"></i> <span data-i18n="auth_reg_btn">{{ trans('auth.register') }}</span>
+            <form method="POST" action="{{ route('register') }}" id="register-form" data-apx-validate-form data-apx-submit-lock data-loading-text="Memproses Registrasi...">
+                @csrf
+
+                <div class="apx-field">
+                    <label class="apx-label" for="name" data-i18n="auth_reg_name_label">{{ trans('auth.name') }}</label>
+                    <span id="reg-name-hint" class="apx-field-hint" data-i18n="auth_reg_name_hint">Samakan dengan nickname Minecraft Java atau Bedrock kamu.</span>
+                    <input id="name"
+                           type="text"
+                           class="apx-input @error('name') is-invalid @enderror"
+                           name="name"
+                           value="{{ old('name') }}"
+                           placeholder="Nickname in-game Minecraft kamu"
+                           data-i18n-placeholder="auth_reg_ign_ph"
+                           required
+                           minlength="3"
+                           maxlength="25"
+                           autocomplete="username"
+                           spellcheck="false"
+                           autocapitalize="none"
+                           autocorrect="off"
+                           enterkeyhint="next"
+                           autofocus
+                           aria-describedby="reg-name-hint"
+                           data-error="reg-name-error"
+                           @error('name') aria-invalid="true" @else aria-invalid="false" @enderror>
+
+                    <div id="reg-name-error" class="apx-client-error" data-i18n="auth_err_name_req">Isi nama akun minimal 3 karakter.</div>
+                    @error('name')
+                        <div class="apx-field-error" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="apx-field">
+                    <label class="apx-label" for="email" data-i18n="auth_reg_email_label">{{ trans('auth.email') }}</label>
+                    <input id="email"
+                           type="email"
+                           class="apx-input @error('email') is-invalid @enderror"
+                           name="email"
+                           value="{{ old('email') }}"
+                           placeholder="nama@email.com"
+                           data-i18n-placeholder="auth_reg_email_ph"
+                           required
+                           autocomplete="email"
+                           spellcheck="false"
+                           enterkeyhint="next"
+                           data-error="reg-email-error"
+                           @error('email') aria-invalid="true" @else aria-invalid="false" @enderror>
+
+                    <div id="reg-email-error" class="apx-client-error" data-i18n="auth_err_email_fmt">Masukkan alamat email yang valid, contoh: kamu@email.com.</div>
+                    @error('email')
+                        <div class="apx-field-error" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="apx-field">
+                    <label class="apx-label" for="password" data-i18n="auth_reg_pass_label">{{ trans('auth.password') }}</label>
+                    <span id="reg-pass-hint" class="apx-field-hint" data-i18n="auth_reg_pass_hint">Minimal 8 karakter. Disarankan memakai kombinasi huruf dan angka.</span>
+                    <div class="apx-pw-wrap">
+                        <input id="password"
+                               type="password"
+                               class="apx-input @error('password') is-invalid @enderror"
+                               name="password"
+                               placeholder="Minimal 8 karakter"
+                               data-i18n-placeholder="auth_reg_pass_ph"
+                               required
+                               minlength="8"
+                               autocomplete="new-password"
+                               enterkeyhint="next"
+                               aria-describedby="reg-pass-hint"
+                               data-error="reg-pass-error"
+                               @error('password') aria-invalid="true" @else aria-invalid="false" @enderror>
+                        <button type="button"
+                                class="apx-pw-toggle"
+                                data-apx-pw-toggle="password"
+                                aria-pressed="false"
+                                aria-label="Tampilkan password">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div id="reg-pass-error" class="apx-client-error" data-i18n="auth_err_pass_min">Kata sandi harus terdiri dari minimal 8 karakter.</div>
+                    @error('password')
+                        <div class="apx-field-error" role="alert">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="apx-field">
+                    <label class="apx-label" for="password-confirm" data-i18n="auth_reg_confirm_label">{{ trans('auth.confirm_password') }}</label>
+                    <div class="apx-pw-wrap">
+                        <input id="password-confirm"
+                               type="password"
+                               class="apx-input"
+                               name="password_confirmation"
+                               placeholder="Ulangi kata sandi"
+                               data-i18n-placeholder="auth_reg_confirm_ph"
+                               required
+                               minlength="8"
+                               autocomplete="new-password"
+                               enterkeyhint="done"
+                               data-apx-match-target="password"
+                               data-error="reg-confirm-error"
+                               aria-invalid="false">
+                        <button type="button"
+                                class="apx-pw-toggle"
+                                data-apx-pw-toggle="password-confirm"
+                                aria-pressed="false"
+                                aria-label="Tampilkan konfirmasi password">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div id="reg-confirm-error" class="apx-client-error" data-i18n="auth_err_pass_match">Konfirmasi kata sandi harus sama persis.</div>
+                </div>
+
+                @if($registerConditions !== null)
+                    <div class="apx-field">
+                        <label class="apx-check-row" for="conditions">
+                            <input class="apx-check-input @error('conditions') is-invalid @enderror" type="checkbox" name="conditions" id="conditions" required @checked(old('conditions'))>
+                            <span>{{ $registerConditions }}</span>
+                        </label>
+                        @error('conditions')
+                            <div class="apx-field-error" role="alert">{{ $message }}</div>
+                        @enderror
+                    </div>
+                @endif
+
+                @include('elements.captcha', ['center' => true])
+
+                <button type="submit" class="apx-btn apx-btn-primary apx-btn-tactile w-100 mt-3" id="register-submit-btn">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    <span data-i18n="auth_reg_btn">{{ trans('auth.register') }}</span>
                 </button>
-            </div>
-        </form>
+            </form>
 
-        <div class="apx-auth-footer">
-            <span data-i18n="auth_reg_has_account">Sudah memiliki akun?</span> <a href="{{ route('login') }}" class="text-warning fw-bold" data-i18n="auth_reg_login_link">Masuk sekarang</a>
+            <footer class="apx-auth-panel-foot">
+                <span data-i18n="auth_reg_has_account">Sudah memiliki akun?</span>
+                <a href="{{ route('login') }}" class="apx-auth-switch-link" data-i18n="auth_reg_login_link">Masuk sekarang</a>
+            </footer>
         </div>
-    </div>
-</div>
 
-<script>
-function togglePasswordVisibility(inputId, toggleBtn) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    const icon = toggleBtn.querySelector('i');
-    if (input.type === 'password') {
-        input.type = 'text';
-        if (icon) {
-            icon.classList.remove('bi-eye');
-            icon.classList.add('bi-eye-slash');
-        }
-        toggleBtn.setAttribute('aria-label', 'Hide password');
-        toggleBtn.setAttribute('title', 'Hide password');
-    } else {
-        input.type = 'password';
-        if (icon) {
-            icon.classList.remove('bi-eye-slash');
-            icon.classList.add('bi-eye');
-        }
-        toggleBtn.setAttribute('aria-label', 'Show password');
-        toggleBtn.setAttribute('title', 'Show password');
-    }
-}
+        <!-- Sovereign Showcase Panel (Left on Desktop, Below Form on Mobile) -->
+        <aside class="apx-auth-showcase" aria-label="Panduan Mulai di Apexsions">
+            <img src="{{ theme_asset('img/home-panorama.webp') }}" alt="" class="apx-auth-showcase-bg" width="960" height="540" loading="lazy">
 
-// Double submit protection
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('register-form');
-    const submitBtn = document.getElementById('register-submit-btn');
-    if (form && submitBtn) {
-        form.addEventListener('submit', function () {
-            if (form.checkValidity()) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Memproses Registrasi...';
-            }
-        });
-    }
-});
-</script>
+            <div class="apx-auth-showcase-body">
+                <div class="apx-auth-crest-lockup">
+                    <img src="{{ theme_asset('img/logo.png') }}&amp;v={{ $logoVersion }}" alt="Apexsions Crest" width="54" height="54" class="apx-auth-crest-img">
+                    <div>
+                        <strong class="apx-auth-crest-name">Apexsions</strong>
+                        <span class="apx-auth-crest-tag">The Peak Civilizations</span>
+                    </div>
+                </div>
+
+                <h2 class="apx-auth-showcase-title" data-i18n="auth_showcase_reg_title">Mulai Perjalanan di Tiga Kerajaan</h2>
+                <p class="apx-auth-showcase-desc" data-i18n="auth_showcase_reg_desc">Setelah mendaftar, buka halaman /link untuk menyambungkan karakter Minecraft kamu dalam waktu kurang dari satu menit.</p>
+
+                <ul class="apx-auth-perk-list">
+                    <li>
+                        <span class="apx-auth-perk-icon">
+                            <img src="{{ theme_asset('img/pixel/compass.svg') }}" alt="" width="24" height="24" class="apx-pixel-art">
+                        </span>
+                        <div>
+                            <strong data-i18n="auth_reg_perk_1_title">Dukungan Java &amp; Bedrock</strong>
+                            <span data-i18n="auth_reg_perk_1_desc">Satu akun web bisa menautkan 1 karakter Java dan 1 karakter Bedrock sekaligus.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="apx-auth-perk-icon">
+                            <img src="{{ theme_asset('img/pixel/trophy.svg') }}" alt="" width="24" height="24" class="apx-pixel-art">
+                        </span>
+                        <div>
+                            <strong data-i18n="auth_reg_perk_2_title">Papan Peringkat &amp; Profil Publik</strong>
+                            <span data-i18n="auth_reg_perk_2_desc">Tampilkan gelar, kasta, dan peringkat realm kamu di halaman profil UUID resmi.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="apx-auth-perk-icon">
+                            <img src="{{ theme_asset('img/pixel/key.svg') }}" alt="" width="24" height="24" class="apx-pixel-art">
+                        </span>
+                        <div>
+                            <strong data-i18n="auth_reg_perk_3_title">Auto-Reward Vote &amp; Toko Resmi</strong>
+                            <span data-i18n="auth_reg_perk_3_desc">Semua hadiah vote dan paket toko terkirim otomatis bahkan saat kamu offline.</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="apx-auth-connect-box">
+                    <div class="apx-auth-connect-row">
+                        <span class="apx-auth-connect-label">Java 26.3</span>
+                        <button type="button" class="apx-auth-copy-pill" data-apx-copy="apexsions.com">
+                            <span class="apx-mono">apexsions.com</span>
+                            <i class="bi bi-copy" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="apx-auth-connect-row">
+                        <span class="apx-auth-connect-label">Bedrock</span>
+                        <button type="button" class="apx-auth-copy-pill" data-apx-copy="play.apexsions.com:25089">
+                            <span class="apx-mono">play.apexsions.com:25089</span>
+                            <i class="bi bi-copy" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </section>
 @endsection

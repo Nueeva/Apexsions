@@ -17,22 +17,51 @@
 
     $siteMeta = [
         'minecraft-mp' => [
+            'sub_key' => 'vote_site_mp_sub',
             'sub' => 'Daftar Server Minecraft Global',
-            'icon' => 'bi-trophy-fill',
+            'sprite' => 'trophy.svg',
+            'reset_key' => 'vote_cd_24h',
+            'reset' => 'Reset 24 Jam',
+            'desc_key' => 'vote_site_mp_desc',
             'desc' => 'Berikan suara untuk Apexsions setiap 24 jam. Hadiah langsung dikirim ke in-game begitu suara masuk.',
         ],
         'topg' => [
-            'sub' => 'Peringkat Komunitas (Reset 12 Jam)',
-            'icon' => 'bi-globe-americas',
+            'sub_key' => 'vote_site_topg_sub',
+            'sub' => 'Peringkat Komunitas Global',
+            'sprite' => 'star.svg',
+            'reset_key' => 'vote_cd_12h',
+            'reset' => 'Reset 12 Jam',
+            'desc_key' => 'vote_site_topg_desc',
             'desc' => 'Siklus reset lebih cepat setiap 12 jam sehingga kamu bisa mengumpulkan kunci peti dua kali sehari.',
         ],
         'planetminecraft' => [
+            'sub_key' => 'vote_site_pmc_sub',
             'sub' => 'Komunitas Builder & Survival',
-            'icon' => 'bi-compass-fill',
+            'sprite' => 'compass.svg',
+            'reset_key' => 'vote_cd_24h',
+            'reset' => 'Reset 24 Jam',
+            'desc_key' => 'vote_site_pmc_desc',
             'desc' => 'Bantu menaikkan peringkat Apexsions di direktori komunitas Minecraft global.',
         ],
     ];
+
+    $totalSites = count($sites);
+    $completedToday = 0;
+    foreach ($sites as $s) {
+        $cd = $cooldowns[$s->slug] ?? ['ready' => true];
+        if (!($cd['ready'] ?? true)) {
+            $completedToday++;
+        }
+    }
+    $fallbackAvatar = theme_asset('img/pixel/shield.svg');
 @endphp
+
+<div class="apx-vote-portal"
+     data-apx-vote-portal
+     data-vote-url="{{ url('/vote') }}"
+     data-check-url="{{ url('/vote/check-status') }}"
+     data-csrf="{{ csrf_token() }}"
+     data-fallback-avatar="{{ $fallbackAvatar }}">
 
     <nav aria-label="Breadcrumb">
         <ol class="apx-breadcrumb">
@@ -45,63 +74,111 @@
     <header class="apx-page-head">
         <div>
             <h1 data-i18n="vote_title">Suarakan Kedaulatan Apexsions</h1>
-            <p data-i18n="vote_desc">
-                Setiap suara sah di situs voting resmi otomatis menghadiahkan <strong>3x Vote Crate Keys</strong> dan <strong>Rp 1.000</strong> langsung ke inventaris kamu, baik saat online maupun offline.
+            <p data-i18n="vote_desc_short">
+                Setiap suara sah di situs voting resmi otomatis menghadiahkan 3x Vote Crate Keys dan Rp 1.000 langsung ke inventaris kamu, baik saat online maupun offline.
             </p>
         </div>
-        <span class="apx-tag apx-tag--online">Auto-Reward Aktif</span>
+        <span class="apx-tag apx-tag--online">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <span data-i18n="vote_auto_active">Auto-Reward Aktif</span>
+        </span>
     </header>
 
-    <!-- Voter Identity & Real Stats Panel -->
+    <!-- Voter Identity, Daily Progress & Real Stats Panel -->
     <section class="apx-panel mb-4 overflow-hidden" aria-label="Profil Penerima Hadiah Vote">
         <div class="apx-voter-bar">
-            <img id="voterAvatar" src="https://mc-heads.net/avatar/{{ $activeUsername ?: 'steve' }}/56"
-                 class="apx-mc-head" style="width:56px;height:56px;" width="56" height="56" alt="Avatar pemain">
+            <img id="voterAvatar"
+                 src="https://mc-heads.net/avatar/{{ $activeUsername ?: 'Steve' }}/56"
+                 data-apx-avatar
+                 data-fallback="{{ $fallbackAvatar }}"
+                 class="apx-mc-head apx-voter-avatar"
+                 width="56"
+                 height="56"
+                 alt="Avatar pemain">
 
-            <div>
-                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                    <label for="voterUsername" class="fw-bold small text-main mb-0" data-i18n="vote_recipient">Username Minecraft Penerima Hadiah</label>
+            <div class="apx-voter-identity">
+                <div class="apx-voter-label-row">
+                    <label for="voterUsername" class="apx-label" data-i18n="vote_recipient">Username Minecraft Penerima Hadiah</label>
                     @if($linkedAccount)
-                        <span class="apx-tag apx-tag--online">Akun Tertaut Resmi</span>
+                        <span class="apx-tag apx-tag--online" data-i18n="vote_linked_badge">Akun Tertaut Resmi</span>
                     @endif
                 </div>
-                <div class="d-flex flex-wrap gap-2" style="max-inline-size: 30rem;">
-                    <input type="text" id="voterUsername" class="apx-input flex-grow-1" style="width:auto;"
-                           placeholder="Masukkan username Minecraft kamu..." value="{{ $activeUsername ?: '' }}" maxlength="32">
-                    <button type="button" class="apx-btn apx-btn-gold" onclick="updateVoterIdentity()">
-                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Perbarui
-                    </button>
-                </div>
-                <small class="text-muted d-block mt-1">Masukkan username persis sama saat voting di situs luar agar hadiah otomatis masuk.</small>
+
+                <form class="apx-voter-form" data-apx-vote-form>
+                    <input type="text"
+                           id="voterUsername"
+                           name="username"
+                           class="apx-input apx-voter-input"
+                           placeholder="Masukkan username Minecraft kamu..."
+                           data-i18n-placeholder="vote_username_ph"
+                           value="{{ $activeUsername ?: '' }}"
+                           maxlength="32"
+                           autocomplete="username"
+                           spellcheck="false"
+                           autocapitalize="none"
+                           autocorrect="off"
+                           enterkeyhint="done">
+                    <div class="apx-voter-actions">
+                        <button type="submit" class="apx-btn apx-btn-primary apx-btn-tactile">
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                            <span data-i18n="vote_btn_update">Perbarui</span>
+                        </button>
+                        <button type="button" class="apx-btn apx-btn-secondary" data-apx-vote-copy title="Salin username untuk ditempel di situs vote">
+                            <i class="bi bi-copy" aria-hidden="true"></i>
+                            <span data-i18n="vote_btn_copy_user">Salin</span>
+                        </button>
+                    </div>
+                </form>
+
+                <small class="apx-field-hint" data-i18n="vote_username_hint">Klik Salin lalu tempel persis sama saat voting di situs luar agar hadiah otomatis masuk.</small>
             </div>
 
-            <div class="apx-panel p-3" style="background: var(--apx-surface-2);">
-                <div class="small fw-bold text-gold mb-1">Hadiah per Suara</div>
-                <div class="small text-main">3x Vote Crate Keys</div>
-                <div class="small text-main">Rp 1.000 Saldo Realm</div>
+            <div class="apx-vote-reward-card">
+                <div class="apx-vote-reward-title" data-i18n="vote_reward_per_vote">Hadiah per Suara</div>
+                <div class="apx-vote-reward-line">
+                    <img src="{{ theme_asset('img/pixel/key.svg') }}" alt="" width="18" height="18" class="apx-pixel-art">
+                    <span>3x Vote Crate Keys</span>
+                </div>
+                <div class="apx-vote-reward-line">
+                    <img src="{{ theme_asset('img/pixel/chest.svg') }}" alt="" width="18" height="18" class="apx-pixel-art">
+                    <span data-i18n="vote_reward_rupiah">Rp 1.000 Saldo Realm</span>
+                </div>
             </div>
         </div>
+
+        @if($totalSites > 0)
+            <div class="apx-vote-progress-strip">
+                <div class="apx-vote-progress-head">
+                    <span data-i18n="vote_daily_progress">Progres Vote Harian</span>
+                    <strong class="apx-mono">{{ $completedToday }} / {{ $totalSites }} <span data-i18n="vote_portals_done">Portal Selesai</span></strong>
+                </div>
+                <progress class="apx-progress apx-progress--online"
+                          value="{{ $completedToday }}"
+                          max="{{ $totalSites }}"
+                          aria-label="Progres vote harian: {{ $completedToday }} dari {{ $totalSites }} portal"></progress>
+            </div>
+        @endif
 
         <div class="apx-voter-stats">
             <div class="apx-stat-cell">
-                <small>Total Suara Kamu</small>
+                <small data-i18n="vote_stat_total">Total Suara Kamu</small>
                 <strong class="text-gold">{{ number_format($voterStats['total']) }}</strong>
             </div>
             <div class="apx-stat-cell">
-                <small>Bulan Ini</small>
+                <small data-i18n="vote_stat_month">Bulan Ini</small>
                 <strong>{{ number_format($voterStats['this_month']) }}</strong>
             </div>
             <div class="apx-stat-cell">
-                <small>Minggu Ini</small>
+                <small data-i18n="vote_stat_week">Minggu Ini</small>
                 <strong>{{ number_format($voterStats['this_week']) }}</strong>
             </div>
             <div class="apx-stat-cell">
-                <small>Hari Ini</small>
-                <strong style="color: var(--apx-online);">{{ number_format($voterStats['today']) }}</strong>
+                <small data-i18n="vote_stat_today">Hari Ini</small>
+                <strong class="apx-stat-online">{{ number_format($voterStats['today']) }}</strong>
             </div>
             <div class="apx-stat-cell">
-                <small>Streak Harian</small>
-                <strong>{{ $voterStats['streak'] }} Hari</strong>
+                <small data-i18n="vote_stat_streak">Streak Harian</small>
+                <strong>{{ $voterStats['streak'] }} <span data-i18n="vote_unit_days">Hari</span></strong>
             </div>
         </div>
     </section>
@@ -112,50 +189,67 @@
             @forelse($sites as $index => $site)
                 @php
                     $meta = $siteMeta[$site->slug] ?? [
+                        'sub_key' => 'vote_site_default_sub',
                         'sub' => 'Platform Voting Resmi',
-                        'icon' => 'bi-patch-check-fill',
+                        'sprite' => 'key.svg',
+                        'reset_key' => 'vote_cd_24h',
+                        'reset' => 'Reset 24 Jam',
+                        'desc_key' => 'vote_site_default_desc',
                         'desc' => 'Berikan suara untuk server Apexsions dan terima hadiah otomatis ke akun Minecraft kamu.',
                     ];
                     $cdData = $cooldowns[$site->slug] ?? ['ready' => true, 'human_time' => null];
                     $isReady = $cdData['ready'];
                     $num = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
                 @endphp
-                <article class="apx-vote-portal-card" id="card-{{ $site->slug }}">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="apx-mono fw-bold text-gold">{{ $num }}</span>
-                        @if($isReady)
-                            <span class="apx-tag apx-tag--online">Siap Vote</span>
-                        @else
-                            <span class="apx-tag apx-tag--warn">Cooldown: {{ $cdData['human_time'] }}</span>
-                        @endif
-                    </div>
-
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="apx-wiki-cat-icon">
-                            <i class="bi {{ $meta['icon'] }}" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                            <h2 class="h5 fw-bold mb-0">{{ $site->name }}</h2>
-                            <span class="small text-muted">{{ $meta['sub'] }}</span>
+                <article class="apx-vote-portal-card {{ $isReady ? 'is-ready' : 'is-cooldown' }}" id="card-{{ $site->slug }}">
+                    <div class="apx-vote-card-top">
+                        <span class="apx-vote-card-index apx-mono">{{ $num }}</span>
+                        <div class="apx-vote-card-badges">
+                            <span class="apx-vote-reset-pill" data-i18n="{{ $meta['reset_key'] }}">{{ $meta['reset'] }}</span>
+                            @if($isReady)
+                                <span class="apx-tag apx-tag--online" data-i18n="vote_status_ready">Siap Vote</span>
+                            @else
+                                <span class="apx-tag apx-tag--warn"><span data-i18n="vote_status_cooldown">Cooldown</span>: {{ $cdData['human_time'] }}</span>
+                            @endif
                         </div>
                     </div>
 
-                    <p class="text-muted small mb-3 flex-grow-1">{{ $meta['desc'] }}</p>
-
-                    <div class="p-2 px-3 rounded mb-3 small" style="background: var(--apx-surface-2); border: 1px solid var(--apx-border);">
-                        <strong class="text-main">3x Vote Keys</strong> + <strong style="color: var(--apx-online);">Rp 1.000</strong> otomatis
+                    <div class="apx-vote-card-head">
+                        <span class="apx-vote-portal-icon">
+                            <img src="{{ theme_asset('img/pixel/' . $meta['sprite']) }}" alt="" width="28" height="28" class="apx-pixel-art">
+                        </span>
+                        <div>
+                            <h2 class="h5 fw-bold mb-0">{{ $site->name }}</h2>
+                            <span class="small text-muted" data-i18n="{{ $meta['sub_key'] }}">{{ $meta['sub'] }}</span>
+                        </div>
                     </div>
 
-                    <a href="{{ $site->vote_url }}" target="_blank" rel="noopener noreferrer"
-                       class="apx-btn {{ $isReady ? 'apx-btn-gold' : 'apx-btn-outline' }} w-100" onclick="trackVoteClick('{{ $site->slug }}')">
-                        <span>{{ $isReady ? 'Beri Suara di ' . $site->name : 'Buka ' . $site->name . ' (Cooldown)' }}</span>
+                    <p class="text-muted small mb-3 flex-grow-1" data-i18n="{{ $meta['desc_key'] }}">{{ $meta['desc'] }}</p>
+
+                    <div class="apx-vote-loot-bar">
+                        <img src="{{ theme_asset('img/pixel/key.svg') }}" alt="" width="16" height="16" class="apx-pixel-art">
+                        <span><strong class="text-main">3x Vote Keys</strong> + <strong class="apx-lb-rupiah">Rp 1.000</strong> <span data-i18n="vote_auto_suffix">otomatis</span></span>
+                    </div>
+
+                    <a href="{{ $site->vote_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="apx-btn {{ $isReady ? 'apx-btn-primary apx-btn-tactile' : 'apx-btn-secondary' }} w-100"
+                       data-apx-vote-open="{{ $site->slug }}">
+                        <span>
+                            @if($isReady)
+                                <span data-i18n="vote_cta_prefix">Beri Suara di</span> {{ $site->name }}
+                            @else
+                                <span data-i18n="vote_cta_open">Buka</span> {{ $site->name }} (<span data-i18n="vote_status_cooldown">Cooldown</span>)
+                            @endif
+                        </span>
                         <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                     </a>
                 </article>
             @empty
                 <div class="apx-panel p-4 text-center" style="grid-column: 1 / -1;">
-                    <p class="fw-bold text-main mb-1">Belum ada situs voting aktif saat ini.</p>
-                    <p class="text-muted small mb-0">Daftar platform sedang disinkronkan oleh pengelola server. Silakan cek kembali beberapa saat lagi.</p>
+                    <p class="fw-bold text-main mb-1" data-i18n="vote_empty_sites_title">Belum ada situs voting aktif saat ini.</p>
+                    <p class="text-muted small mb-0" data-i18n="vote_empty_sites_desc">Daftar platform sedang disinkronkan oleh pengelola server. Silakan cek kembali beberapa saat lagi.</p>
                 </div>
             @endforelse
         </div>
@@ -166,41 +260,44 @@
         <div class="col-lg-6">
             <section class="apx-panel h-100 overflow-hidden" aria-labelledby="vote-personal-heading">
                 <div class="apx-panel-head">
-                    <h2 id="vote-personal-heading">Riwayat Suara Kamu</h2>
+                    <h2 id="vote-personal-heading" data-i18n="vote_personal_title">Riwayat Suara Kamu</h2>
                     <span class="apx-tag" id="historyUsernameBadge">{{ $activeUsername ?: 'Belum Diisi' }}</span>
                 </div>
                 <div class="apx-table-wrap" tabindex="0" role="region" aria-labelledby="vote-personal-heading">
-                    <table class="apx-table">
+                    <table class="apx-table apx-table--vote">
                         <caption class="visually-hidden">Riwayat vote dan status pengiriman hadiah akun kamu</caption>
                         <thead>
                             <tr>
-                                <th scope="col">Platform</th>
-                                <th scope="col">Waktu</th>
-                                <th scope="col">Imbalan</th>
-                                <th scope="col">Status</th>
+                                <th scope="col" data-i18n="vote_th_platform">Platform</th>
+                                <th scope="col" class="apx-col-hide-sm" data-i18n="vote_th_time">Waktu</th>
+                                <th scope="col" data-i18n="vote_th_reward">Imbalan</th>
+                                <th scope="col" class="apx-col-num" data-i18n="vote_th_status">Status</th>
                             </tr>
                         </thead>
                         <tbody id="personalHistoryTable">
                             @forelse($personalHistory as $vote)
                                 <tr>
-                                    <td>{{ $vote->site ? $vote->site->name : $vote->site_slug }}</td>
-                                    <td class="apx-mono">{{ $vote->voted_at->format('d M H:i') }}</td>
-                                    <td>3 Keys + Rp 1k</td>
                                     <td>
+                                        <span class="d-block fw-semibold text-main">{{ $vote->site ? $vote->site->name : $vote->site_slug }}</span>
+                                        <span class="apx-lb-mobile-pill apx-mono small text-muted">{{ $vote->voted_at->format('d M H:i') }}</span>
+                                    </td>
+                                    <td class="apx-mono apx-col-hide-sm apx-nowrap">{{ $vote->voted_at->format('d M H:i') }}</td>
+                                    <td class="apx-nowrap">3 Keys + Rp 1k</td>
+                                    <td class="apx-col-num">
                                         @if($vote->reward_status === 'REWARDED')
-                                            <span class="apx-tag apx-tag--online">Diterima</span>
+                                            <span class="apx-tag apx-tag--online" data-i18n="vote_st_rewarded">Diterima</span>
                                         @elseif($vote->reward_status === 'FAILED')
-                                            <span class="apx-tag apx-tag--danger">Gagal</span>
+                                            <span class="apx-tag apx-tag--danger" data-i18n="vote_st_failed">Gagal</span>
                                         @elseif($vote->reward_status === 'PARTIAL')
-                                            <span class="apx-tag apx-tag--warn">Sebagian</span>
+                                            <span class="apx-tag apx-tag--warn" data-i18n="vote_st_partial">Sebagian</span>
                                         @else
-                                            <span class="apx-tag">Memproses</span>
+                                            <span class="apx-tag" data-i18n="vote_st_pending">Memproses</span>
                                         @endif
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center py-4 text-muted">
+                                    <td colspan="4" class="text-center py-4 text-muted" data-i18n="vote_empty_personal">
                                         Belum ada riwayat suara untuk username ini. Isi username di atas lalu vote di salah satu platform.
                                     </td>
                                 </tr>
@@ -214,18 +311,18 @@
         <div class="col-lg-6">
             <section class="apx-panel h-100 overflow-hidden" aria-labelledby="vote-recent-heading">
                 <div class="apx-panel-head">
-                    <h2 id="vote-recent-heading">Suara Warga Terbaru</h2>
-                    <span class="apx-tag apx-tag--gold apx-mono">{{ number_format($serverTotalVotes) }} Total &middot; {{ number_format($serverVotesToday) }} Hari Ini</span>
+                    <h2 id="vote-recent-heading" data-i18n="vote_recent_title">Suara Warga Terbaru</h2>
+                    <span class="apx-tag apx-tag--gold apx-mono">{{ number_format($serverTotalVotes) }} Total &middot; {{ number_format($serverVotesToday) }} <span data-i18n="vote_stat_today">Hari Ini</span></span>
                 </div>
                 <div class="apx-table-wrap" tabindex="0" role="region" aria-labelledby="vote-recent-heading">
-                    <table class="apx-table">
+                    <table class="apx-table apx-table--vote">
                         <caption class="visually-hidden">Daftar suara warga server terbaru</caption>
                         <thead>
                             <tr>
-                                <th scope="col">Warga</th>
-                                <th scope="col">Platform</th>
-                                <th scope="col">Waktu</th>
-                                <th scope="col" class="apx-col-num">Imbalan</th>
+                                <th scope="col" data-i18n="vote_th_citizen">Warga</th>
+                                <th scope="col" class="apx-col-hide-sm" data-i18n="vote_th_platform">Platform</th>
+                                <th scope="col" class="apx-col-hide-sm" data-i18n="vote_th_time">Waktu</th>
+                                <th scope="col" class="apx-col-num" data-i18n="vote_th_reward">Imbalan</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -233,17 +330,27 @@
                                 <tr>
                                     <td>
                                         <span class="apx-player-cell">
-                                            <img src="https://mc-heads.net/avatar/{{ $v->player_username }}/24" width="24" height="24" style="width:24px;height:24px;" class="apx-mc-head" alt="" loading="lazy">
-                                            <span>{{ $v->player_username }}</span>
+                                            <img src="https://mc-heads.net/avatar/{{ $v->player_username }}/24"
+                                                 data-apx-avatar
+                                                 data-fallback="{{ $fallbackAvatar }}"
+                                                 width="24"
+                                                 height="24"
+                                                 class="apx-mc-head apx-mc-head--sm"
+                                                 alt=""
+                                                 loading="lazy">
+                                            <span class="apx-player-meta">
+                                                <span class="apx-player-name">{{ $v->player_username }}</span>
+                                                <span class="apx-lb-mobile-pill small text-muted">{{ $v->site ? $v->site->name : $v->site_slug }} &middot; {{ $v->voted_at->copy()->locale('id')->diffForHumans() }}</span>
+                                            </span>
                                         </span>
                                     </td>
-                                    <td>{{ $v->site ? $v->site->name : $v->site_slug }}</td>
-                                    <td class="text-muted">{{ $v->voted_at->diffForHumans() }}</td>
-                                    <td class="apx-col-num"><span class="apx-tag apx-tag--online">3 Keys + Rp 1k</span></td>
+                                    <td class="apx-col-hide-sm">{{ $v->site ? $v->site->name : $v->site_slug }}</td>
+                                    <td class="text-muted apx-col-hide-sm apx-nowrap">{{ $v->voted_at->copy()->locale('id')->diffForHumans() }}</td>
+                                    <td class="apx-col-num"><span class="apx-tag apx-tag--online apx-nowrap">3 Keys + Rp 1k</span></td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center py-4 text-muted">Belum ada catatan suara hari ini.</td>
+                                    <td colspan="4" class="text-center py-4 text-muted" data-i18n="vote_empty_recent">Belum ada catatan suara hari ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -253,106 +360,33 @@
         </div>
     </div>
 
-    <!-- Native <details> Troubleshoot Disclosure -->
+    <!-- Native <details> Troubleshoot Disclosure with Multi-Site Selector -->
     <details class="apx-details">
         <summary>
             <i class="bi bi-question-circle text-gold" aria-hidden="true"></i>
-            <span>Hadiah belum masuk atau tertunda dari situs voting? Cek status suara manual</span>
+            <span data-i18n="vote_troubleshoot_summary">Hadiah belum masuk atau tertunda dari situs voting? Cek status suara manual</span>
             <i class="bi bi-chevron-down" aria-hidden="true"></i>
         </summary>
         <div class="apx-details-body">
-            <p class="mb-3">
-                Situs voting eksternal kadang butuh 1 sampai 3 menit untuk mengirim konfirmasi ke server. Klik tombol di bawah untuk memicu pemeriksaan langsung:
+            <p class="mb-3" data-i18n="vote_troubleshoot_desc">
+                Situs voting eksternal kadang butuh 1 sampai 3 menit untuk mengirim konfirmasi ke server. Pilih situs tempat kamu vote lalu klik tombol pemeriksaan langsung:
             </p>
-            <div class="d-flex flex-wrap align-items-center gap-3">
-                <button type="button" class="apx-btn apx-btn-outline" id="btnCheckStatus" onclick="checkVoteStatus()">
-                    <i class="bi bi-search" aria-hidden="true"></i> Cek Status Suara Sekarang
+            <div class="apx-vote-check-row">
+                <label for="voteCheckSite" class="visually-hidden" data-i18n="vote_select_site_label">Pilih platform voting</label>
+                <select id="voteCheckSite" class="apx-input apx-select apx-vote-site-select">
+                    @forelse($sites as $s)
+                        <option value="{{ $s->slug }}">{{ $s->name }}</option>
+                    @empty
+                        <option value="minecraft-mp">Minecraft-MP</option>
+                    @endforelse
+                </select>
+                <button type="button" class="apx-btn apx-btn-secondary" id="btnCheckStatus" data-apx-vote-check>
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span data-i18n="vote_btn_check">Cek Status Suara Sekarang</span>
                 </button>
-                <output id="statusCheckFeedback" class="small fw-semibold" role="status"></output>
+                <output id="statusCheckFeedback" class="apx-vote-feedback" role="status"></output>
             </div>
         </div>
     </details>
-
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const savedUser = localStorage.getItem('apx_voter_username');
-    const input = document.getElementById('voterUsername');
-    if (input && !input.value && savedUser) {
-        input.value = savedUser;
-        updateVoterAvatar(savedUser);
-    }
-});
-
-function updateVoterIdentity() {
-    const input = document.getElementById('voterUsername');
-    const username = input.value.trim();
-    if (!username) {
-        input.focus();
-        return;
-    }
-    localStorage.setItem('apx_voter_username', username);
-    updateVoterAvatar(username);
-    const badge = document.getElementById('historyUsernameBadge');
-    if (badge) badge.textContent = username;
-    window.location.href = `{{ url('/vote') }}?username=${encodeURIComponent(username)}`;
-}
-
-function updateVoterAvatar(username) {
-    const avatar = document.getElementById('voterAvatar');
-    if (avatar && username) {
-        avatar.src = `https://mc-heads.net/avatar/${encodeURIComponent(username)}/56`;
-    }
-}
-
-function trackVoteClick(siteSlug) {
-    console.info(`[Vote] Opened voting portal: ${siteSlug}`);
-}
-
-async function checkVoteStatus() {
-    const input = document.getElementById('voterUsername');
-    const username = input.value.trim();
-    const feedback = document.getElementById('statusCheckFeedback');
-    if (!username) {
-        if (feedback) feedback.textContent = 'Isi username Minecraft kamu terlebih dahulu di bagian atas.';
-        input.focus();
-        return;
-    }
-
-    const btn = document.getElementById('btnCheckStatus');
-    const originalHtml = btn.innerHTML;
-    btn.disabled = true;
-    btn.textContent = 'Memeriksa...';
-    if (feedback) feedback.textContent = 'Menghubungi platform voting...';
-
-    try {
-        const response = await fetch('{{ url("/vote/check-status") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({ username: username, site_slug: 'minecraft-mp' })
-        });
-
-        const data = await response.json();
-        if (response.ok) {
-            feedback.style.color = 'var(--apx-online)';
-            feedback.textContent = data.message || 'Suara terverifikasi.';
-            if (data.status === 'REWARDED') {
-                setTimeout(() => { window.location.reload(); }, 2000);
-            }
-        } else {
-            feedback.style.color = 'var(--apx-warn)';
-            feedback.textContent = data.message || 'Status suara belum tersedia.';
-        }
-    } catch (err) {
-        feedback.style.color = 'var(--apx-danger)';
-        feedback.textContent = 'Gagal menghubungi server. Silakan coba beberapa saat lagi.';
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-    }
-}
-</script>
+</div>
 @endsection

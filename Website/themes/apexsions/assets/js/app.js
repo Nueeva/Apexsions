@@ -832,7 +832,9 @@ const APX_I18N = {
 
         // Auth
         auth_login_title: 'Masuk',
-        auth_login_email_label: 'Alamat Email',
+        auth_login_heading: 'Masuk ke Portal Apexsions',
+        auth_login_sub: 'Gunakan email atau username terdaftar untuk membuka profil dan layanan realm.',
+        auth_login_email_label: 'Email atau Username',
         auth_login_email_ph: 'nama@email.com atau username',
         auth_login_pass_label: 'Kata Sandi',
         auth_login_pass_ph: 'Masukkan kata sandi akun',
@@ -842,11 +844,15 @@ const APX_I18N = {
         auth_login_no_account: 'Belum memiliki akun?',
         auth_login_register_link: 'Daftar sekarang',
         auth_reg_title: 'Daftar',
+        auth_reg_heading: 'Buat Akun Warga Apexsions',
+        auth_reg_sub: 'Gunakan nickname Minecraft kamu agar penautan /link berjalan lebih cepat.',
         auth_reg_name_label: 'Nama / IGN',
-        auth_reg_ign_ph: 'Nickname in-game Minecraft Anda',
+        auth_reg_name_hint: 'Samakan dengan nickname Minecraft Java atau Bedrock kamu.',
+        auth_reg_ign_ph: 'Nickname in-game Minecraft kamu',
         auth_reg_email_label: 'Alamat Email',
-        auth_reg_email_ph: 'Alamat email aktif',
+        auth_reg_email_ph: 'nama@email.com',
         auth_reg_pass_label: 'Kata Sandi',
+        auth_reg_pass_hint: 'Minimal 8 karakter. Disarankan memakai kombinasi huruf dan angka.',
         auth_reg_pass_ph: 'Minimal 8 karakter',
         auth_reg_confirm_label: 'Konfirmasi Kata Sandi',
         auth_reg_confirm_ph: 'Ulangi kata sandi',
@@ -854,6 +860,83 @@ const APX_I18N = {
         auth_reg_has_account: 'Sudah memiliki akun?',
         auth_reg_login_link: 'Masuk sekarang',
         auth_logout: 'Keluar',
+        auth_step_1: 'Data Akun',
+        auth_step_2: 'Tautkan /link',
+        auth_step_3: 'Mulai Main',
+        auth_err_email_req: 'Masukkan email atau username akun kamu.',
+        auth_err_pass_req: 'Kata sandi wajib diisi.',
+        auth_err_name_req: 'Isi nama akun minimal 3 karakter.',
+        auth_err_email_fmt: 'Masukkan alamat email yang valid, contoh: kamu@email.com.',
+        auth_err_pass_min: 'Kata sandi harus terdiri dari minimal 8 karakter.',
+        auth_err_pass_match: 'Konfirmasi kata sandi harus sama persis.',
+        auth_showcase_login_title: 'Satu Akun untuk Web & Realm In-Game',
+        auth_showcase_login_desc: 'Tautkan karakter Java atau Bedrock kamu lewat WebBridge resmi dan pantau seluruh progres kerajaan langsung dari browser.',
+        auth_perk_1_title: 'Profil 3D & Sinkronisasi Kasta',
+        auth_perk_1_desc: 'Tampilkan skin 3D, level, saldo Rupiah, dan status kerajaan secara real-time.',
+        auth_perk_2_title: 'Hadiah Harian & Auto-Reward Vote',
+        auth_perk_2_desc: 'Klaim +Rp 5.000 & +25 EXP tiap 24 jam plus kunci peti dari halaman vote.',
+        auth_perk_3_title: 'Kontrol Keamanan AuthMe',
+        auth_perk_3_desc: 'Ganti kata sandi lobi in-game kapan saja langsung dari dashboard keamanan web.',
+        auth_showcase_reg_title: 'Mulai Perjalanan di Tiga Kerajaan',
+        auth_showcase_reg_desc: 'Setelah mendaftar, buka halaman /link untuk menyambungkan karakter Minecraft kamu dalam waktu kurang dari satu menit.',
+        auth_reg_perk_1_title: 'Dukungan Java & Bedrock',
+        auth_reg_perk_1_desc: 'Satu akun web bisa menautkan 1 karakter Java dan 1 karakter Bedrock sekaligus.',
+        auth_reg_perk_2_title: 'Papan Peringkat & Profil Publik',
+        auth_reg_perk_2_desc: 'Tampilkan gelar, kasta, dan peringkat realm kamu di halaman profil UUID resmi.',
+        auth_reg_perk_3_title: 'Auto-Reward Vote & Toko Resmi',
+        auth_reg_perk_3_desc: 'Semua hadiah vote dan paket toko terkirim otomatis bahkan saat kamu offline.',
+
+        // Vote Portal UI
+        vote_desc_short: 'Setiap suara sah di situs voting resmi otomatis menghadiahkan 3x Vote Crate Keys dan Rp 1.000 langsung ke inventaris kamu, baik saat online maupun offline.',
+        vote_auto_active: 'Auto-Reward Aktif',
+        vote_recipient: 'Username Minecraft Penerima Hadiah',
+        vote_linked_badge: 'Akun Tertaut Resmi',
+        vote_username_ph: 'Masukkan username Minecraft kamu...',
+        vote_btn_update: 'Perbarui',
+        vote_btn_copy_user: 'Salin',
+        vote_username_hint: 'Klik Salin lalu tempel persis sama saat voting di situs luar agar hadiah otomatis masuk.',
+        vote_reward_per_vote: 'Hadiah per Suara',
+        vote_reward_rupiah: 'Rp 1.000 Saldo Realm',
+        vote_daily_progress: 'Progres Vote Harian',
+        vote_portals_done: 'Portal Selesai',
+        vote_stat_total: 'Total Suara Kamu',
+        vote_stat_month: 'Bulan Ini',
+        vote_stat_week: 'Minggu Ini',
+        vote_stat_today: 'Hari Ini',
+        vote_stat_streak: 'Streak Harian',
+        vote_unit_days: 'Hari',
+        vote_site_mp_sub: 'Daftar Server Minecraft Global',
+        vote_site_mp_desc: 'Berikan suara untuk Apexsions setiap 24 jam. Hadiah langsung dikirim ke in-game begitu suara masuk.',
+        vote_site_topg_sub: 'Peringkat Komunitas Global',
+        vote_site_topg_desc: 'Siklus reset lebih cepat setiap 12 jam sehingga kamu bisa mengumpulkan kunci peti dua kali sehari.',
+        vote_site_pmc_sub: 'Komunitas Builder & Survival',
+        vote_site_pmc_desc: 'Bantu menaikkan peringkat Apexsions di direktori komunitas Minecraft global.',
+        vote_site_default_sub: 'Platform Voting Resmi',
+        vote_site_default_desc: 'Berikan suara untuk server Apexsions dan terima hadiah otomatis ke akun Minecraft kamu.',
+        vote_status_ready: 'Siap Vote',
+        vote_status_cooldown: 'Cooldown',
+        vote_auto_suffix: 'otomatis',
+        vote_cta_prefix: 'Beri Suara di',
+        vote_cta_open: 'Buka',
+        vote_empty_sites_title: 'Belum ada situs voting aktif saat ini.',
+        vote_empty_sites_desc: 'Daftar platform sedang disinkronkan oleh pengelola server. Silakan cek kembali beberapa saat lagi.',
+        vote_personal_title: 'Riwayat Suara Kamu',
+        vote_recent_title: 'Suara Warga Terbaru',
+        vote_th_platform: 'Platform',
+        vote_th_time: 'Waktu',
+        vote_th_reward: 'Imbalan',
+        vote_th_status: 'Status',
+        vote_th_citizen: 'Warga',
+        vote_st_rewarded: 'Diterima',
+        vote_st_failed: 'Gagal',
+        vote_st_partial: 'Sebagian',
+        vote_st_pending: 'Memproses',
+        vote_empty_personal: 'Belum ada riwayat suara untuk username ini. Isi username di atas lalu vote di salah satu platform.',
+        vote_empty_recent: 'Belum ada catatan suara hari ini.',
+        vote_troubleshoot_summary: 'Hadiah belum masuk atau tertunda dari situs voting? Cek status suara manual',
+        vote_troubleshoot_desc: 'Situs voting eksternal kadang butuh 1 sampai 3 menit untuk mengirim konfirmasi ke server. Pilih situs tempat kamu vote lalu klik tombol pemeriksaan langsung:',
+        vote_select_site_label: 'Pilih platform voting',
+        vote_btn_check: 'Cek Status Suara Sekarang',
 
         // Vote Rewards
         vote_r_crate_key: '1x Kunci Peti Pusaka (Vote Key)',
@@ -886,6 +969,12 @@ const APX_I18N = {
         leaderboard_th_wealth: 'Kekayaan',
         leaderboard_empty_players: 'Belum ada data pemain terverifikasi.',
         leaderboard_empty_economy: 'Belum ada data kekayaan pemain.',
+        lb_leading_badge: 'Memimpin',
+        lb_dominance_share: 'Porsi Dominasi Level',
+        lb_search_label: 'Cari nama pemain di Top 10',
+        lb_search_ph: 'Cari nama pemain di Top 10...',
+        lb_filter_all: 'Semua',
+        lb_no_filter_match: 'Tidak ada pemain Top 10 yang cocok dengan filter ini.',
         // Public Profile & Kingdoms
         profile_pub_back: 'Kembali ke Papan Peringkat',
         profile_pub_kingdom_prefix: 'Kerajaan',
@@ -1818,7 +1907,9 @@ const APX_I18N = {
 
         // Auth
         auth_login_title: 'Login',
-        auth_login_email_label: 'Email Address',
+        auth_login_heading: 'Sign In to Apexsions Portal',
+        auth_login_sub: 'Use your registered email or username to access your 3D profile and realm services.',
+        auth_login_email_label: 'Email or Username',
         auth_login_email_ph: 'name@email.com or username',
         auth_login_pass_label: 'Password',
         auth_login_pass_ph: 'Enter account password',
@@ -1828,11 +1919,15 @@ const APX_I18N = {
         auth_login_no_account: 'Don\'t have an account?',
         auth_login_register_link: 'Register now',
         auth_reg_title: 'Register',
+        auth_reg_heading: 'Create an Apexsions Account',
+        auth_reg_sub: 'Use your Minecraft nickname so /link verification completes smoothly.',
         auth_reg_name_label: 'Name / IGN',
+        auth_reg_name_hint: 'Match your Java or Bedrock Minecraft nickname.',
         auth_reg_ign_ph: 'Your in-game Minecraft nickname',
         auth_reg_email_label: 'Email Address',
-        auth_reg_email_ph: 'Active email address',
+        auth_reg_email_ph: 'name@email.com',
         auth_reg_pass_label: 'Password',
+        auth_reg_pass_hint: 'Minimum 8 characters. Use a mix of letters and numbers.',
         auth_reg_pass_ph: 'Min. 8 characters',
         auth_reg_confirm_label: 'Confirm Password',
         auth_reg_confirm_ph: 'Re-enter password',
@@ -1840,6 +1935,83 @@ const APX_I18N = {
         auth_reg_has_account: 'Already have an account?',
         auth_reg_login_link: 'Sign in now',
         auth_logout: 'Logout',
+        auth_step_1: 'Account Info',
+        auth_step_2: 'Link /link',
+        auth_step_3: 'Start Playing',
+        auth_err_email_req: 'Enter your account email or username.',
+        auth_err_pass_req: 'Password is required.',
+        auth_err_name_req: 'Enter an account name of at least 3 characters.',
+        auth_err_email_fmt: 'Enter a valid email address, e.g. you@example.com.',
+        auth_err_pass_min: 'Password must be at least 8 characters long.',
+        auth_err_pass_match: 'Password confirmation must match exactly.',
+        auth_showcase_login_title: 'One Account for Web & In-Game Realm',
+        auth_showcase_login_desc: 'Link your Java or Bedrock character via the official WebBridge and track kingdom progress straight from your browser.',
+        auth_perk_1_title: '3D Profile & Automatic Caste Sync',
+        auth_perk_1_desc: 'Display your 3D skin, level, Rupiah treasury, and kingdom standing in real time.',
+        auth_perk_2_title: 'Daily Bonus & Auto-Reward Votes',
+        auth_perk_2_desc: 'Claim +Rp 5,000 & +25 EXP every 24h plus crate keys from the voting portal.',
+        auth_perk_3_title: 'AuthMe Security Controls',
+        auth_perk_3_desc: 'Reset your in-game lobby password anytime straight from your web security dashboard.',
+        auth_showcase_reg_title: 'Begin Your Journey Across Three Kingdoms',
+        auth_showcase_reg_desc: 'Right after sign-up, open /link to connect your Minecraft character in under a minute.',
+        auth_reg_perk_1_title: 'Java & Bedrock Support',
+        auth_reg_perk_1_desc: 'Each web account can link 1 Java character and 1 Bedrock character at once.',
+        auth_reg_perk_2_title: 'Leaderboards & Public Profile',
+        auth_reg_perk_2_desc: 'Showcase your title, caste, and realm rank on your official UUID profile page.',
+        auth_reg_perk_3_title: 'Auto-Reward Vote & Official Store',
+        auth_reg_perk_3_desc: 'All vote perks and store packages deliver automatically even while offline.',
+
+        // Vote Portal UI
+        vote_desc_short: 'Every verified vote on official listing sites automatically grants 3x Vote Crate Keys and Rp 1,000 straight to your inventory, online or offline.',
+        vote_auto_active: 'Auto-Reward Active',
+        vote_recipient: 'Reward Recipient Minecraft Username',
+        vote_linked_badge: 'Officially Linked',
+        vote_username_ph: 'Enter your Minecraft username...',
+        vote_btn_update: 'Update',
+        vote_btn_copy_user: 'Copy',
+        vote_username_hint: 'Click Copy and paste the exact username on external voting sites so rewards deliver automatically.',
+        vote_reward_per_vote: 'Reward per Vote',
+        vote_reward_rupiah: 'Rp 1,000 Realm Balance',
+        vote_daily_progress: 'Daily Vote Progress',
+        vote_portals_done: 'Portals Done',
+        vote_stat_total: 'Total Votes',
+        vote_stat_month: 'This Month',
+        vote_stat_week: 'This Week',
+        vote_stat_today: 'Today',
+        vote_stat_streak: 'Daily Streak',
+        vote_unit_days: 'Days',
+        vote_site_mp_sub: 'Global Minecraft Server Directory',
+        vote_site_mp_desc: 'Vote for Apexsions every 24 hours. Rewards are delivered in-game as soon as your ballot registers.',
+        vote_site_topg_sub: 'Global Community Rankings',
+        vote_site_topg_desc: 'Faster 12-hour reset cycle so you can collect crate keys twice a day.',
+        vote_site_pmc_sub: 'Builder & Survival Community',
+        vote_site_pmc_desc: 'Help elevate Apexsions across the global Minecraft community directory.',
+        vote_site_default_sub: 'Official Voting Platform',
+        vote_site_default_desc: 'Cast your vote for Apexsions and receive automatic in-game rewards.',
+        vote_status_ready: 'Ready to Vote',
+        vote_status_cooldown: 'Cooldown',
+        vote_auto_suffix: 'automatic',
+        vote_cta_prefix: 'Vote on',
+        vote_cta_open: 'Open',
+        vote_empty_sites_title: 'No active voting sites right now.',
+        vote_empty_sites_desc: 'Platform listings are being synchronized by realm staff. Please check back shortly.',
+        vote_personal_title: 'Your Vote History',
+        vote_recent_title: 'Recent Citizen Votes',
+        vote_th_platform: 'Platform',
+        vote_th_time: 'Time',
+        vote_th_reward: 'Reward',
+        vote_th_status: 'Status',
+        vote_th_citizen: 'Citizen',
+        vote_st_rewarded: 'Delivered',
+        vote_st_failed: 'Failed',
+        vote_st_partial: 'Partial',
+        vote_st_pending: 'Processing',
+        vote_empty_personal: 'No vote history for this username yet. Enter your username above and vote on any portal.',
+        vote_empty_recent: 'No votes recorded today yet.',
+        vote_troubleshoot_summary: 'Reward delayed or missing from a voting site? Check vote status manually',
+        vote_troubleshoot_desc: 'External voting sites occasionally take 1 to 3 minutes to notify our server. Pick the site you voted on and run a direct check:',
+        vote_select_site_label: 'Choose voting platform',
+        vote_btn_check: 'Check Vote Status Now',
 
         // Vote Rewards
         vote_r_crate_key: '1x Relic Crate Key (Vote Key)',
@@ -1872,6 +2044,12 @@ const APX_I18N = {
         leaderboard_th_wealth: 'Wealth',
         leaderboard_empty_players: 'No verified player data recorded yet.',
         leaderboard_empty_economy: 'No player wealth data recorded yet.',
+        lb_leading_badge: 'Leading',
+        lb_dominance_share: 'Level Dominance Share',
+        lb_search_label: 'Search player in Top 10',
+        lb_search_ph: 'Search player in Top 10...',
+        lb_filter_all: 'All',
+        lb_no_filter_match: 'No Top 10 players match this filter.',
         // Public Profile & Kingdoms
         profile_pub_back: 'Back to Leaderboards',
         profile_pub_kingdom_prefix: 'Kingdom',
@@ -3455,24 +3633,303 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Sync aria-invalid after blur/submit (avoid premature red errors while typing)
+        // Sync aria-invalid & dynamic aria-describedby after interaction (Modern Web Guidance)
+        const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
+        const linkErrorId = (el, shown) => {
+            const errorId = el.getAttribute('data-error');
+            if (!errorId) return;
+            const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== errorId);
+            if (shown) ids.push(errorId);
+            if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+            else el.removeAttribute('aria-describedby');
+        };
+
         document.querySelectorAll('[data-apx-validate-form]').forEach(form => {
-            const syncField = (el) => {
-                if (!el.matches || !el.matches('input, select, textarea')) return;
-                const invalid = el.matches(':user-invalid') || el.classList.contains('is-invalid');
-                el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+            const syncMatch = (el) => {
+                const matchId = el.getAttribute('data-apx-match-target');
+                if (!matchId) return;
+                const primary = document.getElementById(matchId);
+                if (!primary) return;
+                const isEn = document.documentElement.lang === 'en';
+                if (el.value && el.value !== primary.value) {
+                    el.setCustomValidity(isEn ? 'Passwords do not match.' : 'Konfirmasi kata sandi tidak cocok.');
+                } else {
+                    el.setCustomValidity('');
+                }
             };
-            form.addEventListener('blur', (e) => syncField(e.target), true);
+
+            const syncField = (el, interacted = false) => {
+                if (!el || !el.matches || !el.matches('input, select, textarea')) return;
+                syncMatch(el);
+                let invalid = false;
+                if (supportsUserInvalid) {
+                    invalid = el.matches(':user-invalid') || el.classList.contains('is-invalid');
+                } else if (interacted) {
+                    invalid = !el.validity.valid || el.classList.contains('is-invalid');
+                    el.classList.toggle('user-invalid-fallback', invalid);
+                } else {
+                    invalid = el.classList.contains('user-invalid-fallback') || el.classList.contains('is-invalid');
+                }
+                el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+                linkErrorId(el, invalid);
+            };
+
+            form.querySelectorAll('input[data-apx-match-target]').forEach(confirmEl => {
+                const primary = document.getElementById(confirmEl.getAttribute('data-apx-match-target'));
+                if (primary) {
+                    primary.addEventListener('input', () => {
+                        if (confirmEl.value) syncField(confirmEl, true);
+                    });
+                }
+            });
+
+            form.addEventListener('blur', (e) => syncField(e.target, true), true);
             form.addEventListener('input', (e) => {
-                if (e.target.classList) e.target.classList.remove('is-invalid');
-                syncField(e.target);
+                if (e.target && e.target.classList) e.target.classList.remove('is-invalid');
+                syncField(e.target, false);
             });
             form.addEventListener('invalid', (e) => {
+                if (e.target && e.target.classList && !supportsUserInvalid) {
+                    e.target.classList.add('user-invalid-fallback');
+                }
                 e.target.setAttribute('aria-invalid', 'true');
+                linkErrorId(e.target, true);
             }, true);
+        });
+
+        // Double-submit guard with bfcache restoration
+        document.querySelectorAll('form[data-apx-submit-lock]').forEach(form => {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (!submitBtn) return;
+            const origHtml = submitBtn.innerHTML;
+            form.addEventListener('submit', () => {
+                form.querySelectorAll('input[data-apx-match-target]').forEach(el => {
+                    const primary = document.getElementById(el.getAttribute('data-apx-match-target'));
+                    if (primary && el.value !== primary.value) {
+                        el.setCustomValidity('Password mismatch');
+                    } else {
+                        el.setCustomValidity('');
+                    }
+                });
+                if (!form.checkValidity()) return;
+                const isEn = document.documentElement.lang === 'en';
+                const loadingLabel = isEn ? 'Processing...' : (form.getAttribute('data-loading-text') || 'Memproses...');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>${loadingLabel}</span>`;
+            });
+            window.addEventListener('pageshow', () => {
+                if (submitBtn.disabled) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origHtml;
+                }
+            });
         });
     };
     initProfileForms();
+
+    // 4h-2. Global MC Avatar Error Fallback (Zero inline onerror)
+    document.addEventListener('error', (e) => {
+        const img = e.target;
+        if (!img || img.tagName !== 'IMG' || !img.hasAttribute('data-apx-avatar')) return;
+        if (img.dataset.fallbackApplied === '1') return;
+        const fb = img.getAttribute('data-fallback');
+        if (fb) {
+            img.dataset.fallbackApplied = '1';
+            img.src = fb;
+        }
+    }, true);
+
+    // 4h-3. Leaderboard Instant Player & Kingdom Filter
+    const initLeaderboardFilter = () => {
+        const toolbar = document.querySelector('[data-apx-lb-filter]');
+        const tablesRoot = document.querySelector('[data-apx-lb-tables]');
+        if (!toolbar || !tablesRoot) return;
+
+        const searchInput = toolbar.querySelector('[data-apx-lb-search]');
+        const chips = Array.from(toolbar.querySelectorAll('[data-apx-lb-kingdom]'));
+        const statusEl = document.getElementById('lbFilterStatus');
+        const tbodies = Array.from(tablesRoot.querySelectorAll('tbody'));
+        let activeKingdom = 'ALL';
+
+        const applyFilter = () => {
+            const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            let totalMatched = 0;
+
+            tbodies.forEach(tbody => {
+                const rows = Array.from(tbody.querySelectorAll('tr[data-apx-lb-row]'));
+                if (!rows.length) return;
+                let visibleCount = 0;
+                rows.forEach(row => {
+                    const name = row.getAttribute('data-player') || '';
+                    const kingdom = row.getAttribute('data-kingdom') || 'NONE';
+                    const okName = !q || name.includes(q);
+                    const okKingdom = activeKingdom === 'ALL' || kingdom === activeKingdom;
+                    const show = okName && okKingdom;
+                    row.hidden = !show;
+                    if (show) visibleCount++;
+                });
+                totalMatched += visibleCount;
+                const noMatch = tbody.querySelector('.apx-lb-no-match');
+                if (noMatch) noMatch.hidden = visibleCount > 0;
+            });
+
+            if (statusEl) {
+                if (!q && activeKingdom === 'ALL') {
+                    statusEl.textContent = '';
+                } else {
+                    const isEn = document.documentElement.lang === 'en';
+                    statusEl.textContent = isEn
+                        ? `${totalMatched} entries matched`
+                        : `${totalMatched} baris cocok`;
+                }
+            }
+        };
+
+        if (searchInput) searchInput.addEventListener('input', applyFilter);
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                activeKingdom = chip.getAttribute('data-apx-lb-kingdom') || 'ALL';
+                chips.forEach(c => {
+                    const active = c === chip;
+                    c.classList.toggle('is-active', active);
+                    c.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                applyFilter();
+            });
+        });
+    };
+    initLeaderboardFilter();
+
+    // 4h-4. Vote Portal Controller (Zero inline onclick / script)
+    const initVotePortal = () => {
+        const root = document.querySelector('[data-apx-vote-portal]');
+        if (!root) return;
+
+        const voteUrl = root.getAttribute('data-vote-url') || '/vote';
+        const checkUrl = root.getAttribute('data-check-url') || '/vote/check-status';
+        const csrfToken = root.getAttribute('data-csrf') || '';
+        const input = document.getElementById('voterUsername');
+        const avatar = document.getElementById('voterAvatar');
+        const form = root.querySelector('[data-apx-vote-form]');
+        const copyBtn = root.querySelector('[data-apx-vote-copy]');
+        const checkBtn = root.querySelector('[data-apx-vote-check]');
+        const siteSelect = document.getElementById('voteCheckSite');
+        const feedback = document.getElementById('statusCheckFeedback');
+
+        const setAvatar = (username) => {
+            if (!avatar || !username) return;
+            delete avatar.dataset.fallbackApplied;
+            avatar.src = `https://mc-heads.net/avatar/${encodeURIComponent(username)}/56`;
+        };
+
+        const savedUser = localStorage.getItem('apx_voter_username');
+        if (input && !input.value && savedUser) {
+            input.value = savedUser;
+            setAvatar(savedUser);
+        }
+
+        if (form && input) {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = input.value.trim();
+                if (!username) {
+                    input.focus();
+                    return;
+                }
+                localStorage.setItem('apx_voter_username', username);
+                setAvatar(username);
+                const badge = document.getElementById('historyUsernameBadge');
+                if (badge) badge.textContent = username;
+                window.location.href = `${voteUrl}?username=${encodeURIComponent(username)}`;
+            });
+        }
+
+        if (copyBtn && input) {
+            copyBtn.addEventListener('click', async () => {
+                const username = input.value.trim();
+                const isEn = document.documentElement.lang === 'en';
+                if (!username) {
+                    input.focus();
+                    if (window.apxShowToast) {
+                        window.apxShowToast(isEn ? 'Enter your Minecraft username first.' : 'Isi username Minecraft kamu dulu.');
+                    }
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(username);
+                } catch (_) {
+                    input.select();
+                    document.execCommand('copy');
+                }
+                if (window.apxSpawnCopySparks) window.apxSpawnCopySparks(copyBtn);
+                if (window.apxShowToast) {
+                    window.apxShowToast(isEn ? `Username copied: ${username}` : `Username disalin: ${username}`);
+                }
+            });
+        }
+
+        if (checkBtn && input) {
+            checkBtn.addEventListener('click', async () => {
+                const username = input.value.trim();
+                const isEn = document.documentElement.lang === 'en';
+                if (!username) {
+                    if (feedback) {
+                        feedback.setAttribute('data-tone', 'warn');
+                        feedback.textContent = isEn
+                            ? 'Enter your Minecraft username above first.'
+                            : 'Isi username Minecraft kamu terlebih dahulu di bagian atas.';
+                    }
+                    input.focus();
+                    return;
+                }
+
+                const selectedSite = siteSelect ? siteSelect.value : 'minecraft-mp';
+                const origHtml = checkBtn.innerHTML;
+                checkBtn.disabled = true;
+                checkBtn.textContent = isEn ? 'Checking...' : 'Memeriksa...';
+                if (feedback) {
+                    feedback.removeAttribute('data-tone');
+                    feedback.textContent = isEn ? 'Contacting voting platform...' : 'Menghubungi platform voting...';
+                }
+
+                try {
+                    const response = await fetch(checkUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({ username, site_slug: selectedSite })
+                    });
+                    const data = await response.json();
+                    if (response.ok) {
+                        if (feedback) {
+                            feedback.setAttribute('data-tone', 'online');
+                            feedback.textContent = data.message || (isEn ? 'Vote verified.' : 'Suara terverifikasi.');
+                        }
+                        if (data.status === 'REWARDED') {
+                            setTimeout(() => window.location.reload(), 2000);
+                        }
+                    } else if (feedback) {
+                        feedback.setAttribute('data-tone', 'warn');
+                        feedback.textContent = data.message || (isEn ? 'Vote status not available yet.' : 'Status suara belum tersedia.');
+                    }
+                } catch (_) {
+                    if (feedback) {
+                        feedback.setAttribute('data-tone', 'danger');
+                        feedback.textContent = isEn
+                            ? 'Failed to reach server. Please try again shortly.'
+                            : 'Gagal menghubungi server. Silakan coba beberapa saat lagi.';
+                    }
+                } finally {
+                    checkBtn.disabled = false;
+                    checkBtn.innerHTML = origHtml;
+                }
+            });
+        }
+    };
+    initVotePortal();
 
     // 4i. Live Countdowns (Daily Reward HH:MM:SS + Link PIN MM:SS)
     const initProfileCountdowns = () => {
