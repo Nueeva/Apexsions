@@ -59,13 +59,13 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
 ### Minecraft Game Server (Raznar)
 - **Language & API:** Java `21 LTS`; Maven compile target `io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT` (suite target `Paper 26.2`); live runtime on Raznar: **`Paper 26.3`** on `java_25_graalvm`.
 - **Hosting Panel:** Raznar Pterodactyl (`https://console-ptero.raznar.id`, Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`, `8000 MB` RAM container).
-- **Connection (Default Ports):** Java `apexsions.com` / `play.apexsions.com` (default `25565/TCP` via DNS SRV -> Raznar `25089` + Nevacloud `160.19.166.100:25565` stream fallback) · Bedrock `play.apexsions.com` / `bedrock.apexsions.com` (default `19132` — NetherNet HTTPS TLS signaling on `160.19.166.100:19132/TCP` -> Raznar `19221` + direct WebRTC UDP `51.79.163.165:25089`, plus RakNet `160.19.166.100:19132/UDP` -> Raznar `19221`).
+- **Connection (Default Ports — Single Root Domain):** Both Java & Bedrock join directly via **`apexsions.com`** (aliases `play.apexsions.com` / `bedrock.apexsions.com`) — Java default `25565/TCP` (DNS SRV -> Raznar `25089` + Nevacloud `160.19.166.100:25565` stream fallback) · Bedrock default `19132` (`Geyser v2.12.2+`, `transport: nethernet`, `mode: hybrid`, `webrtc-port: 0` on Raznar `19221`; Let's Encrypt HTTPS TLS signaling on `160.19.166.100:19132/TCP -> 51.79.163.165:19221` + WebRTC UDP advertised on `160.19.166.100:19132` stream relay & direct `51.79.163.165:19221`).
 - **BlueMap 3D:** `https://maps.apexsions.com/` (direct node `:10039`).
 - **Official Discord:** `https://discord.gg/4HzntXKYXg`.
 
 ### Web Platform (Azuriom CMS on Nevacloud Jakarta 02 VPS)
 - **Stack:** Azuriom CMS (Laravel 12, PHP `8.3-FPM`, Nginx, **MariaDB 10.11** production DB, `2 GiB` swap).
-- **Origin Node:** Nevacloud Jakarta 02 Public VPS `160.19.166.100` (IPv6 `2001:df7:5300:8::335`, Cloudflare Proxied `A` -> `https://web.apexsions.com`, `https://apexsions.com`, `https://maps.apexsions.com`).
+- **Origin Node:** Nevacloud Jakarta 02 Public VPS `160.19.166.100` (IPv6 `2001:df7:5300:8::335`; `web.apexsions.com`, `www.apexsions.com`, `maps.apexsions.com` Cloudflare Proxied `A`; root `apexsions.com` DNS-only `A 160.19.166.100` with Let's Encrypt TLS on `:443` redirecting 301 -> `https://web.apexsions.com` and `:19132` serving Bedrock signaling).
 - **Paths on VPS:** `/var/www/azuriom` (`themes/apexsions`, `public/assets/themes/apexsions`, `plugins/apexsions-bridge`).
 - **WebBridge Endpoint:** `https://web.apexsions.com/api/apexsions-bridge/*` (secret key managed strictly in live `config.yml` & VPS `.env` — **NEVER** commit plaintext keys to this public repo).
 

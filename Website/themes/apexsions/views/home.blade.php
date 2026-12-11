@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Apexsions | Server Minecraft Survival & Kerajaan Indonesia')
-@section('description', 'Bermain Minecraft Survival Java & Bedrock 26.3 di tiga kerajaan Apexsions (Zenithar, Solterra, Sylvamoor) dengan 11 kasta sosial dan ekonomi Rupiah. Gabung di apexsions.com (Bedrock: play.apexsions.com, Port 19132).')
+@section('description', 'Bermain Minecraft Survival Java & Bedrock 26.3 di tiga kerajaan Apexsions (Zenithar, Solterra, Sylvamoor) dengan 11 kasta sosial dan ekonomi Rupiah. Gabung langsung di apexsions.com (Java 25565 / Bedrock 19132).')
 
 @push('scripts')
     <script src="{{ theme_asset('js/vendor/skinview3d.bundle.js') }}" defer></script>
@@ -561,9 +561,9 @@
                 </button>
 
                 <div class="apx-banner-bedrock-row">
-                    <span>Bedrock: IP <strong>play.apexsions.com</strong> &middot; Port <code>19132</code> (Default)</span>
+                    <span>Bedrock: IP <strong>apexsions.com</strong> &middot; Port <code>19132</code> (Default)</span>
                     <button type="button" class="apx-banner-bedrock-btn"
-                            data-apx-copy="IP: play.apexsions.com | Port: 19132" data-apx-copy-feedback="join-copy-feedback">
+                            data-apx-copy="IP: apexsions.com | Port: 19132" data-apx-copy-feedback="join-copy-feedback">
                         <i class="bi bi-copy" aria-hidden="true"></i>
                         <span data-i18n="home_copy_bedrock" data-apx-copy-label="true">Salin Bedrock</span>
                     </button>
