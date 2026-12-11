@@ -66,7 +66,7 @@ const APX_I18N = {
         home_rank_lead_a: 'Tatanan Kasta.',
         home_rank_lead_b: 'Dari Wanderer hingga Puncak.',
         home_hero_discord: 'Gabung Discord',
-        home_hero_compat: 'Java & Bedrock 26.3 · Port 25089',
+        home_hero_compat: 'Java & Bedrock 26.3 · Default Port',
         home_pillar1_title: 'Ekonomi Rupiah & Diamond',
         home_pillar1_desc: 'Pasar dinamis berbasis pasokan, lelang 24 jam (/ah), dan barter escrow bebas duplikasi.',
         home_pillar2_title: '182 Custom Enchants',
@@ -252,9 +252,9 @@ const APX_I18N = {
         step1_meta: 'Java & Bedrock Crossplay',
         step2_phase: 'LANGKAH 2',
         step2_title: 'Alamat Server & Port',
-        step2_desc: 'Buka menu Multiplayer dan masukkan alamat server <code>apexsions.com</code> (atau <code>play.apexsions.com:25089</code>). Untuk pemain Bedrock, masukkan IP <code>play.apexsions.com</code> dengan Port <code>25089</code>.',
+        step2_desc: 'Buka menu Multiplayer dan masukkan alamat server <code>apexsions.com</code> (atau <code>play.apexsions.com</code>). Untuk pemain Bedrock, masukkan IP <code>play.apexsions.com</code> dengan Port default <code>19132</code>.',
         step2_copy_java: 'Salin Java • apexsions.com',
-        step2_copy_bedrock: 'Salin Bedrock • play.apexsions.com:25089',
+        step2_copy_bedrock: 'Salin Bedrock • play.apexsions.com (19132)',
         step3_phase: 'LANGKAH 3',
         step3_title: 'Tautkan Akun (/link)',
         step3_desc: 'Setelah berada di lobi server, ketik perintah <code>/link</code> untuk menerima kode verifikasi guna menautkan akun dengan portal web.',
@@ -1053,7 +1053,7 @@ const APX_I18N = {
         home_rank_lead_a: 'Caste Order.',
         home_rank_lead_b: 'From Wanderer to Apex.',
         home_hero_discord: 'Join Discord',
-        home_hero_compat: 'Java & Bedrock 26.3 · Port 25089',
+        home_hero_compat: 'Java & Bedrock 26.3 · Default Port',
         home_pillar1_title: 'Rupiah & Diamond Economy',
         home_pillar1_desc: 'Supply-driven market pricing, 24h auction house (/ah), and dupe-proof escrow barter.',
         home_pillar2_title: '182 Custom Enchants',
@@ -1241,9 +1241,9 @@ const APX_I18N = {
         step1_meta: 'Java & Bedrock Crossplay',
         step2_phase: 'STEP 2',
         step2_title: 'Server Address & Port',
-        step2_desc: 'Navigate to Multiplayer and connect to <code>apexsions.com</code> (or <code>play.apexsions.com:25089</code>). For Bedrock players, use IP <code>play.apexsions.com</code> with Port <code>25089</code>.',
+        step2_desc: 'Navigate to Multiplayer and connect to <code>apexsions.com</code> (or <code>play.apexsions.com</code>). For Bedrock players, use IP <code>play.apexsions.com</code> with default Port <code>19132</code>.',
         step2_copy_java: 'Copy Java • apexsions.com',
-        step2_copy_bedrock: 'Copy Bedrock • play.apexsions.com:25089',
+        step2_copy_bedrock: 'Copy Bedrock • play.apexsions.com (19132)',
         step3_phase: 'STEP 3',
         step3_title: 'Link Account (/link)',
         step3_desc: 'Once inside the server lobby, type <code>/link</code> to receive your verification code to link your account to the web portal.',
@@ -3706,8 +3706,8 @@ const WIKI_DATA = {
 <div class="table-responsive mb-4"><table class="table fandom-stat-table">
 <thead><tr><th>Platform</th><th>Host / IP Address</th><th>Port</th><th>Minecraft Version</th></tr></thead>
 <tbody>
-<tr><td><strong>Java Edition</strong> (PC / Mac / Linux)</td><td><code>apexsions.com</code></td><td><code>25089</code> (Auto SRV)</td><td><strong>26.3</strong> (Paper API)</td></tr>
-<tr><td><strong>Bedrock Edition</strong> (Mobile / Win10 / Console)</td><td><code>play.apexsions.com</code></td><td><strong><code>25089</code></strong></td><td>Latest Bedrock Version</td></tr>
+<tr><td><strong>Java Edition</strong> (PC / Mac / Linux)</td><td><code>apexsions.com</code></td><td><code>25565</code> (Default)</td><td><strong>26.3</strong> (Paper API)</td></tr>
+<tr><td><strong>Bedrock Edition</strong> (Mobile / Win10 / Console)</td><td><code>play.apexsions.com</code></td><td><strong><code>19132</code></strong> (Default)</td><td>Latest Bedrock Version</td></tr>
 </tbody>
 </table></div>
 <hr>
@@ -3718,8 +3718,8 @@ const WIKI_DATA = {
 <li><strong>Enter Credentials:</strong>
 <ul>
 <li><strong>Server Name:</strong> Apexsions</li>
-<li><strong>Server Address (Java):</strong> <code>apexsions.com</code> <em>(or <code>play.apexsions.com:25089</code>)</em></li>
-<li><em>(For Bedrock, use IP <code>play.apexsions.com</code> and set Port to <code>25089</code>)</em></li>
+<li><strong>Server Address (Java):</strong> <code>apexsions.com</code> <em>(or <code>play.apexsions.com</code>, default port <code>25565</code>)</em></li>
+<li><em>(For Bedrock, use IP <code>play.apexsions.com</code> with default Port <code>19132</code>)</em></li>
 </ul></li>
 <li><strong>Join Realm:</strong> Click <strong>Join Server</strong>. You will be welcomed at the central civilization plaza.</li>
 <li><strong>Claim Equipment:</strong> Use <code>/kit starter</code> to immediately embark on your journey.</li>

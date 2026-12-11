@@ -121,12 +121,7 @@
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>3.6.0</version>
                 <configuration>
-                    <relocations>
-                        <relocation>
-                            <pattern>org.sqlite</pattern>
-                            <shadedPattern>com.apexsions.economy.libs.sqlite</shadedPattern>
-                        </relocation>
-                    </relocations>
+                    <!-- Do NOT relocate org.sqlite: sqlite-jdbc JNI native bindings require exact org.sqlite.* class names -->
                 </configuration>
                 <executions>
                     <execution>

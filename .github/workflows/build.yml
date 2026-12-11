@@ -39,11 +39,13 @@ on:
     branches: [main]
     paths:
       - 'Minecraft/**'
+      - '!Minecraft/**/*.md'
       - '.github/workflows/build.yml'
   pull_request:
     branches: [main]
     paths:
       - 'Minecraft/**'
+      - '!Minecraft/**/*.md'
       - '.github/workflows/build.yml'
 
 concurrency:
@@ -95,6 +97,7 @@ jobs:
               BUILD_ALL="true"
             else
               SELECTED=$(echo "$CHANGED_FILES" \
+                | grep -vE '\.md$' \
                 | sed -n 's|^Minecraft/plugins/\([^/]*\)/.*|\1|p' \
                 | sort -u \
                 | tr '\n' ' ' \

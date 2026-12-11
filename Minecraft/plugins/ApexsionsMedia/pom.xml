@@ -119,10 +119,7 @@
                             <pattern>com.zaxxer.hikari</pattern>
                             <shadedPattern>com.apexsions.media.libs.hikari</shadedPattern>
                         </relocation>
-                        <relocation>
-                            <pattern>org.sqlite</pattern>
-                            <shadedPattern>com.apexsions.media.libs.sqlite</shadedPattern>
-                        </relocation>
+                        <!-- Do NOT relocate org.sqlite: sqlite-jdbc JNI native bindings require exact org.sqlite.* class names -->
                         <relocation>
                             <pattern>org.postgresql</pattern>
                             <shadedPattern>com.apexsions.media.libs.postgres</shadedPattern>
