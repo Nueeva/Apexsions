@@ -2,7 +2,7 @@
 
 Dokumentasi arsitektur terpadu yang merangkum interaksi antar-plugin, kontrak Service Provider Interface (SPI), alur event data, arsitektur database HikariCP, dan matriks integrasi ekosistem **Apexsions**.
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

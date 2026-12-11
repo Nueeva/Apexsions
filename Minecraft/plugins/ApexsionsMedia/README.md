@@ -2,7 +2,7 @@
 
 Plugin render banner, logo, dan visual media interaktif multi-tile in-game berkinerja tinggi dengan line-of-sight raytrace hover glow, actionbar tooltips, replikasi template fleksibel, dan aksi tautan web terkonfirmasi untuk server **Apexsions**.
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---
