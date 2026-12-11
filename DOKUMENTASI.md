@@ -25,7 +25,7 @@ Dokumen ini adalah **Single Source of Truth** untuk seluruh pengembang dan AI Co
 ## 🌐 2. Infrastruktur & Kredensial Server Produksi
 
 ### A. Web Server VPS (Azuriom CMS & Web Platform)
-- **Akses Origin:** Private Tailscale Node melalui Cloudflare Tunnel `apexsions-web-sg` *(IP publik lama sudah dinonaktifkan)*
+- **Akses Origin:** Nevacloud Jakarta 02 Public VPS `160.19.166.100` (IPv6 `2001:df7:5300:8::335`) di belakang Cloudflare Proxy (`Proxied A`). *(Node Tailscale lama `100.75.254.12` / tunnel `apexsions-web-sg` sudah tidak melayani web Apexsions)*
 - **Domain Resmi:** `https://web.apexsions.com` & `https://apexsions.com`
 - **Web Root:** `/var/www/azuriom`
 - **Custom Theme Path:** `/var/www/azuriom/themes/apexsions`
@@ -65,7 +65,7 @@ systemctl reload nginx
 - **Konfigurasi Lokal Minecraft:** `Minecraft/plugins/ApexsionsCore/src/main/resources/config.yml` (`web-bridge`)
 
 ### D. BlueMap 3D Interactive Server Map & Komunitas Discord
-- **URL Publik HTTPS (Cloudflare Tunnel `apexsions-web-sg`):** `https://maps.apexsions.com/` *(terverifikasi `200 OK`)*
+- **URL Publik HTTPS (Cloudflare Proxy → Nevacloud `160.19.166.100`):** `https://maps.apexsions.com/` *(terverifikasi `200 OK`, header `X-Apexsions-Node: jkt-nevacloud`)*
 - **URL Direct Node Raznar:** `http://play.apexsions.com:10039/` (`http://51.79.163.165:10039/`, aktif pada `plugins/BlueMap/webserver.conf`)
 - **URL Internal Website:** `https://web.apexsions.com/server-map` (Route `apexsions-bridge.server-map`)
 - **Discord Komunitas Resmi:** `https://discord.gg/4HzntXKYXg`
@@ -231,7 +231,7 @@ python scripts/cloud_deploy.py trigger ApexsionsCore
 # 3. Tarik langsung dari GitHub Release ke Raznar (0 byte kuota laptop):
 python scripts/cloud_deploy.py pull ApexsionsCore
 
-# 4. Sinkronisasi Website langsung dari GitHub ke VPS (jalankan di VPS 100.75.254.12):
+# 4. Sinkronisasi Website langsung dari GitHub ke VPS (jalankan di Nevacloud VPS 160.19.166.100):
 bash scripts/vps_sync_web.sh
 ```
 *Fallback lokal (hanya bila offline/debug cepat):* `powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Offline`. Hindari full build lokal (`-All`).
@@ -490,7 +490,7 @@ Disuntikkan secara statis di `<head>` master layout `themes/apexsions/views/layo
    - Memastikan algoritma pencarian Google tidak mencampuradukkan indeks atau menyajikan snippet yang keliru terhadap entitas bisnis lain.
 
 ### C. Proteksi Domain Liar & Mitigasi Backlink Parasitik (*Rogue Domain Neutralization*)
-Server VPS web (`apexsions-web-sg`) dikonfigurasi dengan blok `default_server` pada Nginx untuk menangkal domain eksternal yang mengarahkan IP address atau DNS record tanpa izin (misalnya domain spam `professionelle-dachsanierung.com`):
+Server VPS web (`jkt-nevacloud` / `160.19.166.100`) dikonfigurasi dengan blok Nginx terisolasi untuk melayani domain resmi Apexsions:
 ```nginx
 server {
     listen 80 default_server;
@@ -925,7 +925,7 @@ Sistem ini didesain khusus untuk menyelesaikan tantangan operasional staf dan pe
 - **Smart Changed-Only Build:** Pada setiap `push` ke `main`, PR, atau `workflow_dispatch`, runner Ubuntu 4-core (JDK 21 Temurin + Maven cache) otomatis mendeteksi dan hanya mengompilasi modul plugin yang berubah (`-pl ... -am`) beserta unit test JUnit 5.
 - **Rolling GitHub Release (`plugins-latest`):** Hasil build JAR + `SHA256SUMS.txt` otomatis dipublikasikan ke release `plugins-latest` sehingga Raznar Wings (`python scripts/cloud_deploy.py pull <Plugin>`) atau server mana pun bisa mengunduh langsung dari CDN GitHub tanpa membebani kuota laptop.
 - **Direct Staging ke Raznar:** GitHub Actions mengunggah JAR hasil build langsung ke `/plugins/update/` di Raznar (`3de1ccf2`) menggunakan GitHub Actions Secrets terenkripsi (`RAZNAR_PANEL_URL`, `RAZNAR_API_KEY`, `RAZNAR_SERVER_ID`) — aktif otomatis pada restart bersih berikutnya tanpa memutus pemain aktif.
-- **Direct Pull Website ke VPS (`100.75.254.12`):** Jalankan `bash scripts/vps_sync_web.sh` di VPS untuk menarik `Website/` langsung dari GitHub via `git sparse-checkout`, menyinkronkan tema/bridge, membersihkan cache Azuriom, dan me-reload PHP-FPM/Nginx.
+- **Direct Pull Website ke VPS (`160.19.166.100`):** Jalankan `bash scripts/vps_sync_web.sh` di VPS Nevacloud untuk menarik `Website/` langsung dari GitHub via `git sparse-checkout`, menyinkronkan tema/bridge, membersihkan cache Azuriom, dan me-reload PHP-FPM/Nginx.
 
 ---
 

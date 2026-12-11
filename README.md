@@ -655,8 +655,8 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
 ### C. Kredensial & Server Produksi (Production VPS & Game Server Raznar):
 - **Game Server Hosting (Raznar):** Panel `https://console-ptero.raznar.id` (Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`, Runtime live **Paper 26.3** / `java_25_graalvm`)
 - **Alamat Koneksi Game:** Java `apexsions.com` (SRV → `25089`) atau `play.apexsions.com:25089` · Bedrock `play.apexsions.com` port **`25089`** · SFTP `game-gnl-sgp13.raznar-server.uk:2022`
-- **Origin VPS Web**: Node privat via Cloudflare Tunnel `apexsions-web-sg` (PHP 8.3-FPM + Nginx + MySQL)
-- **Domain Web Live**: `https://web.apexsions.com` & `https://apexsions.com` (via Cloudflare Tunnel `apexsions-web-sg`)
+- **Origin VPS Web**: Nevacloud Jakarta 02 Public VPS `160.19.166.100` (PHP 8.3-FPM + Nginx + MariaDB 10.11 + Swap 2 GiB)
+- **Domain Web Live**: `https://web.apexsions.com` & `https://apexsions.com` (Cloudflare Proxied `A` → `160.19.166.100`)
 - **Discord Komunitas Resmi**: `https://discord.gg/4HzntXKYXg`
 - **Web Root Directory**: `/var/www/azuriom`
 - **Jalur Tema Kustom**: `/var/www/azuriom/themes/apexsions`
@@ -697,7 +697,7 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
    - Eksekusi in-game via `ApexsionsEconomy`: `ecoadmin give {player} {amount} diamond`.
    - Artwork visual kristal Diamond 3D berkualitas tinggi dengan efek radial cyan glow.
 3. **Integrasi Peta Real-Time Server (BlueMap — Server Map)**:
-   - URL Publik HTTPS: `https://maps.apexsions.com/` (Cloudflare Tunnel `apexsions-web-sg`; direct node Raznar: `http://play.apexsions.com:10039/`).
+   - URL Publik HTTPS: `https://maps.apexsions.com/` (Cloudflare Proxy → Nevacloud `160.19.166.100`; direct node Raznar: `http://play.apexsions.com:10039/`).
    - Tautan menu navigasi Desktop & Mobile Drawer: `🗺 Server Map` (`bi-map`).
    - Section beranda: **Explore Apexsions World** dengan indikator status real-time (`🟢 Map Online` ber-cache 60 detik).
    - Halaman landing terdedikasi: `/server-map` dengan panduan sektor 3 kerajaan, preview interaktif, dan tombol aksi pembuka tab baru dengan atribut keamanan `target="_blank" rel="noopener noreferrer"`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Apexsions VPS Direct Pull Sync (GitHub -> /var/www/azuriom)
-# Jalankan langsung di VPS (100.75.254.12) agar website ditarik dari GitHub
+# Jalankan langsung di VPS Nevacloud (160.19.166.100) agar website ditarik dari GitHub
 # tanpa memakai kuota upload laptop developer.
 # ==============================================================================
 set -euo pipefail

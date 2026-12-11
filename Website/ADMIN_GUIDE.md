@@ -170,7 +170,7 @@ Sistem autentikasi dan keamanan pengguna dibangun di atas prinsip ketat:
 
 ## 6. Deployment Requirements
 
-- **Domain Web Platform:** `https://web.apexsions.com` (via Cloudflare Tunnel `apexsions-web-sg`)
+- **Domain Web Platform:** `https://web.apexsions.com` (Nevacloud Jakarta 02 Public VPS `160.19.166.100` via Cloudflare Proxy)
 - **Domain Server Game:** Java `apexsions.com` (SRV → `25089`) / Bedrock `play.apexsions.com:25089` · Panel Raznar `https://console-ptero.raznar.id` (`3de1ccf2`) · BlueMap `https://maps.apexsions.com/` (node `:10039`) · Discord `https://discord.gg/4HzntXKYXg`
 - **PHP Version:** PHP 8.2 atau 8.3 LTS (dengan ekstensi `pdo_sqlite`, `pdo_mysql`, `curl`, `mbstring`, `xml`, `bcmath`).
 - **Web Server:** Nginx dengan PHP-FPM (`php8.2-fpm`).
