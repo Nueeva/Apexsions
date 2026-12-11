@@ -71,15 +71,12 @@ public class WarManager {
         // Broadcast to all players
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.0f, 0.8f);
-            p.sendMessage(miniMessage.deserialize("<dark_red><bold>====================================================</bold></dark_red>"));
-            p.sendMessage(miniMessage.deserialize("<red>⚔ <bold>PERANG KERAJAAN DIMULAI!</bold> ⚔</red>"));
-            p.sendMessage(miniMessage.deserialize("<gray>Deklarasi perang antara <yellow>" + k1.getDisplayName() + "</yellow> dan <yellow>" + k2.getDisplayName() + "</yellow>!</gray>"));
-            p.sendMessage(miniMessage.deserialize("<gold>Durasi Perang: <white>" + durationMinutes + " Menit</white></gold>"));
-            p.sendMessage(miniMessage.deserialize("<red>Seluruh fitur teleportasi di wilayah perang dinonaktifkan!</red>"));
-            p.sendMessage(miniMessage.deserialize("<dark_red><bold>====================================================</bold></dark_red>"));
+            p.sendMessage(miniMessage.deserialize("<#f5c542>Perang</#f5c542> <dark_gray>·</dark_gray> <red><bold>Perang Kerajaan Dimulai</bold></red>"));
+            p.sendMessage(miniMessage.deserialize("<gray>Deklarasi perang antara <yellow>" + k1.getDisplayName() + "</yellow> dan <yellow>" + k2.getDisplayName() + "</yellow> (<white>" + durationMinutes + " Menit</white>).</gray>"));
+            p.sendMessage(miniMessage.deserialize("<red>Seluruh fitur teleportasi di wilayah perang dinonaktifkan sementara.</red>"));
 
             Title title = Title.title(
-                    miniMessage.deserialize("<dark_red><bold>⚔ WAR DECLARED! ⚔</bold></dark_red>"),
+                    miniMessage.deserialize("<red><bold>Perang Dimulai</bold></red>"),
                     miniMessage.deserialize("<yellow>" + k1.getKey() + "</yellow> <red>VS</red> <aqua>" + k2.getKey() + "</aqua>"),
                     Title.Times.times(Duration.ofMillis(500), Duration.ofMillis(3000), Duration.ofMillis(1000))
             );
@@ -111,7 +108,7 @@ public class WarManager {
 
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
-            p.sendMessage(miniMessage.deserialize("<green>☮ <bold>PERANG TELAH BERAKHIR!</bold> Gencatan senjata antara <yellow>" + k1Name + "</yellow> dan <yellow>" + k2Name + "</yellow> telah berlaku.</green>"));
+            p.sendMessage(miniMessage.deserialize("<#f5c542>Perang</#f5c542> <dark_gray>·</dark_gray> <green><bold>Perang Berakhir</bold></green> <dark_gray>·</dark_gray> <gray>Gencatan senjata antara <yellow>" + k1Name + "</yellow> dan <yellow>" + k2Name + "</yellow> kini berlaku.</gray>"));
         }
     }
 

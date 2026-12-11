@@ -44,8 +44,8 @@ public class ArmorSetBonusTierGUI implements InventoryHolder {
         this.tierStats = tierStats;
         this.hubGUI = hubGUI;
         String title = tierPieces == 2
-                ? "<blue><bold>🛡 BONUS 2-PIECE (HALF SET) 🛡</bold></blue>"
-                : "<gold><bold>👑 BONUS 4-PIECE (FULL SET) 👑</bold></gold>";
+                ? "<aqua><bold>Bonus 2-Piece (Half Set)</bold></aqua>"
+                : "<#f5c542><bold>Bonus 4-Piece (Full Set)</bold></#f5c542>";
         this.inventory = Bukkit.createInventory(this, 54, mm.deserialize(title));
         buildGUI();
     }
@@ -67,13 +67,13 @@ public class ArmorSetBonusTierGUI implements InventoryHolder {
         Material headerMat = tierPieces == 2 ? Material.CHAINMAIL_CHESTPLATE : Material.NETHERITE_CHESTPLATE;
         String tierName = tierPieces == 2 ? "2 Pieces (Half Set)" : "4 Pieces (Full Set)";
         inventory.setItem(4, createItem(headerMat,
-                "<gold><bold>⚙ KONFIGURASI BONUS TIER: " + tierName + "</bold></gold>",
+                "<#f5c542><bold>Pengaturan Bonus Tier: " + tierName + "</bold></#f5c542>",
                 List.of(
-                        mm.deserialize("<gray>Syarat Aktif: Memakai minimal <gold>" + tierPieces + " bagian armor</gold> set ini.</gray>"),
-                        mm.deserialize("<gray>Stat aktif saat ini: <yellow>" + tierStats.size() + " Stat Efek</yellow></gray>"),
+                        mm.deserialize("<gray>Syarat Aktif: Memakai minimal <#f5c542>" + tierPieces + " bagian armor</#f5c542> set ini.</gray>"),
+                        mm.deserialize("<gray>Stat aktif saat ini: <white>" + tierStats.size() + " Stat</white></gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik Kiri stat untuk membuka GUI pengaturan nilainya.</yellow>"),
-                        mm.deserialize("<red>▶ Klik Kanan stat untuk menonaktifkannya langsung.</red>")
+                        mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Atur nilai stat</white>"),
+                        mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Nonaktifkan stat</white>")
                 ), true));
 
         // 5 Defensive Stat Buttons (Slots 11..15)
@@ -85,16 +85,16 @@ public class ArmorSetBonusTierGUI implements InventoryHolder {
 
         // Slot 40: Clear All in this tier
         inventory.setItem(40, createItem(Material.LAVA_BUCKET,
-                "<red><bold>✖ HAPUS SELURUH STAT PADA TIER INI</bold></red>",
+                "<red><bold>Hapus Semua Stat Tier Ini</bold></red>",
                 List.of(
-                        mm.deserialize("<gray>Kosongkan semua efek bonus untuk tier " + tierPieces + "-Pieces ini.</gray>"),
+                        mm.deserialize("<gray>Kosongkan semua efek bonus untuk tier " + tierPieces + "-Piece ini.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<red>▶ Klik untuk mengosongkan tier ini!</red>")
+                        mm.deserialize("<red>Klik untuk mengosongkan tier ini.</red>")
                 ), false));
 
         // Slot 45: Back to Hub
         inventory.setItem(45, createItem(Material.ARROW,
-                "<gray><bold>⬅ SIMPAN & KEMBALI KE MENU UTAMA</bold></gray>",
+                "<gray><bold>Simpan & Kembali</bold></gray>",
                 List.of(
                         mm.deserialize("<gray>Kembali ke menu pemilihan set bonus.</gray>")
                 ), false));
@@ -113,12 +113,12 @@ public class ArmorSetBonusTierGUI implements InventoryHolder {
             lore.add(mm.deserialize("<dark_gray>● Status: Non-aktif</dark_gray>"));
         }
         lore.add(Component.empty());
-        lore.add(mm.deserialize("<green>▶ Klik Kiri: Buka GUI atur nilai/persentase</green>"));
+        lore.add(mm.deserialize("<green>Klik Kiri</green> <dark_gray>·</dark_gray> <white>Atur nilai / persentase</white>"));
         if (isActive) {
-            lore.add(mm.deserialize("<red>▶ Klik Kanan: Hapus stat ini</red>"));
+            lore.add(mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Hapus stat ini</white>"));
         }
 
-        String title = (isActive ? "<green><bold>[✓] " : "<gray>") + type.getDisplayName() + (isActive ? "</bold></green>" : "</gray>");
+        String title = (isActive ? "<green><bold>[Aktif] " : "<gray>") + type.getDisplayName() + (isActive ? "</bold></green>" : "</gray>");
         inventory.setItem(slot, createItem(icon, title, lore, isActive));
     }
 

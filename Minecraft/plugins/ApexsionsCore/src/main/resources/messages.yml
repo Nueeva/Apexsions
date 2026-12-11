@@ -3,13 +3,13 @@
 # Format: Kyori Adventure MiniMessage (Bahasa Indonesia bersih, tanpa border spam)
 # ==============================================================================
 
-prefix: "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> "
+prefix: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> "
 
 kingdom:
   welcome-first-join:
-    - "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Selamat datang, <white>%player%</white>. Pilih kerajaanmu (<#f5c542>Zenithar</#f5c542>, <#ef5350>Solterra</#ef5350>, atau <#2ecc71>Sylvamoor</#2ecc71>): </gray><gold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Buka menu pemilihan kerajaan</yellow>'>[Pilih Kerajaan]</click></gold>"
+    - "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <gray>Selamat datang, <white>%player%</white>. Pilih kerajaanmu (<#f5c542>Zenithar</#f5c542>, <#ef5350>Solterra</#ef5350>, atau <#2ecc71>Sylvamoor</#2ecc71>): </gray><gold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Buka menu pemilihan kerajaan</yellow>'>[Pilih Kerajaan]</click></gold>"
   allegiance-pledged:
-    - "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <green>Selamat! Kamu resmi bergabung dengan <yellow>%kingdom%</yellow>. Memindahkan ke ibukota...</green>"
+    - "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Selamat! Kamu resmi bergabung dengan <yellow>%kingdom%</yellow>. Memindahkan ke ibukota...</green>"
   already-pledged: "<red>Kamu sudah memilih kerajaan. Afiliasi kerajaan tidak dapat diganti sembarangan.</red>"
   not-pledged: "<yellow>Kamu belum memilih kerajaan. Ketik <gold>/kingdom choose</gold>.</yellow>"
   teleporting: "<green>Memindahkan ke ibukota <yellow>%kingdom%</yellow>...</green>"
@@ -32,5 +32,5 @@ errors:
   profile-loading: "<red>Data profilmu masih dimuat, coba sesaat lagi.</red>"
 
 sleep:
-  broadcast-sleeping: "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <white>%player%</white> <gray>sedang tidur. Malam akan segera dilewati...</gray>"
-  broadcast-morning: "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <yellow>Pagi telah tiba.</yellow>"
+  broadcast-sleeping: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>sedang tidur. Malam akan segera dilewati...</gray>"
+  broadcast-morning: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <yellow>Pagi telah tiba.</yellow>"

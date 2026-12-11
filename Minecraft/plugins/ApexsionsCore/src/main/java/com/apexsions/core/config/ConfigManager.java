@@ -249,7 +249,7 @@ public class ConfigManager {
     public int getJumpCooldownSeconds() { return xpConfig != null ? xpConfig.getInt("anti-abuse.movement-jump-cooldown-seconds", 2) : 2; }
 
     public String getGuiRegionChooseTitle() {
-        return guiConfig != null ? guiConfig.getString("kingdom-select.title", "<dark_gray><bold>⚔ Choose Your Kingdom ⚔</bold></dark_gray>") : "<dark_gray><bold>⚔ Choose Your Kingdom ⚔</bold></dark_gray>";
+        return guiConfig != null ? guiConfig.getString("kingdom-select.title", "<dark_gray><bold>Pilih Kerajaan Apexsions</bold></dark_gray>") : "<dark_gray><bold>Pilih Kerajaan Apexsions</bold></dark_gray>";
     }
 
     public int getGuiRegionChooseSize() {
@@ -382,14 +382,14 @@ public class ConfigManager {
         if (messagesConfig != null && messagesConfig.contains("sleep.broadcast-sleeping")) {
             return messagesConfig.getString("sleep.broadcast-sleeping");
         }
-        return "<gold><bold>Apexsions</bold> <dark_gray>»</dark_gray> <yellow>%player%</yellow> <gray>sedang tidur di kasur. Malam akan segera dilewati...</gray>";
+        return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <yellow>%player%</yellow> <gray>sedang tidur. Malam akan segera berlalu...</gray>";
     }
 
     public String getSleepMorningMessage() {
         if (messagesConfig != null && messagesConfig.contains("sleep.broadcast-morning")) {
             return messagesConfig.getString("sleep.broadcast-morning");
         }
-        return "<gold><bold>Apexsions</bold> <dark_gray>»</dark_gray> <yellow>Matahari telah terbit! Selamat berpetualang kembali di peradaban.</yellow>";
+        return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <yellow>Matahari telah terbit. Selamat berpetualang kembali.</yellow>";
     }
 
 

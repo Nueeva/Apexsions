@@ -1,0 +1,99 @@
+package com.apexsions.core.api;
+
+import com.apexsions.core.resourcepack.ResourcePackTracker;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class ResourcePackAndChatPrestigeTest {
+
+    @Test
+    @DisplayName("ResourcePackTracker enables glyphs only for Java players with SUCCESSFULLY_LOADED pack and never for Bedrock")
+    void tracksJavaPackStatusAndExemptsBedrock() {
+        ResourcePackTracker tracker = new ResourcePackTracker();
+
+        UUID javaUuid = UUID.randomUUID();
+        Player javaPlayer = mock(Player.class);
+        when(javaPlayer.getUniqueId()).thenReturn(javaUuid);
+
+        assertFalse(tracker.hasLoadedPack(javaUuid), "Unconfirmed Java player must default to fallback");
+
+        PlayerResourcePackStatusEvent loaded = mock(PlayerResourcePackStatusEvent.class);
+        when(loaded.getPlayer()).thenReturn(javaPlayer);
+        when(loaded.getStatus()).thenReturn(PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED);
+        tracker.onResourcePackStatus(loaded);
+        assertTrue(tracker.hasLoadedPack(javaUuid), "Loaded Java player must receive pixel-art glyphs");
+
+        PlayerResourcePackStatusEvent declined = mock(PlayerResourcePackStatusEvent.class);
+        when(declined.getPlayer()).thenReturn(javaPlayer);
+        when(declined.getStatus()).thenReturn(PlayerResourcePackStatusEvent.Status.DECLINED);
+        tracker.onResourcePackStatus(declined);
+        assertFalse(tracker.hasLoadedPack(javaUuid), "Declined player must fall back to MiniMessage pill");
+
+        tracker.onResourcePackStatus(loaded);
+        assertTrue(tracker.hasLoadedPack(javaUuid));
+        PlayerQuitEvent quit = mock(PlayerQuitEvent.class);
+        when(quit.getPlayer()).thenReturn(javaPlayer);
+        tracker.onPlayerQuit(quit);
+        assertFalse(tracker.hasLoadedPack(javaUuid), "Quit must clear cached pack state");
+
+        // Bedrock / Floodgate UUID (MSB == 0) must NEVER receive Java PUA bitmap glyphs
+        UUID bedrockUuid = new UUID(0L, 0x0009000012345678L);
+        Player bedrockPlayer = mock(Player.class);
+        when(bedrockPlayer.getUniqueId()).thenReturn(bedrockUuid);
+        PlayerResourcePackStatusEvent bedrockLoaded = mock(PlayerResourcePackStatusEvent.class);
+        when(bedrockLoaded.getPlayer()).thenReturn(bedrockPlayer);
+        when(bedrockLoaded.getStatus()).thenReturn(PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED);
+        tracker.onResourcePackStatus(bedrockLoaded);
+        assertFalse(tracker.hasLoadedPack(bedrockUuid), "Bedrock player must use MiniMessage fallback instead of Java PUA glyphs");
+    }
+
+    @Test
+    @DisplayName("All 11 ranks map to unique PUA glyphs and tiered MiniMessage prestige styling")
+    void rankGlyphsUniqueAndTieredPrestige() {
+        List<String> ranks = List.of(
+                "ancestor", "architect", "overseer", "warden", "herald",
+                "sions", "emperor", "sovereign", "archon", "ascendant", "wanderer"
+        );
+        Set<String> seenGlyphs = new HashSet<>();
+        for (String rank : ranks) {
+            String glyph = IdentityFormatter.getRankGlyph(rank);
+            assertEquals(1, glyph.length(), "Each rank glyph must be a single BMP PUA char: " + rank);
+            assertTrue(seenGlyphs.add(glyph), "Duplicate PUA glyph detected for rank: " + rank);
+            assertEquals("<white>" + glyph + "</white>", IdentityFormatter.formatRankBadgeForViewer(rank, true));
+            assertFalse(IdentityFormatter.formatRankBadgeForViewer(rank, false).contains(glyph),
+                    "Fallback pill must never contain raw PUA glyph");
+        }
+
+        // Prestige hierarchy check: Sovereign+ & Staff stand out over Ascendant/Archon and Wanderer
+        assertEquals("#ffffff", IdentityFormatter.getChatMessageColorHex("ancestor"));
+        assertEquals("#ffffff", IdentityFormatter.getChatMessageColorHex("sions"));
+        assertEquals("#ffffff", IdentityFormatter.getChatMessageColorHex("sovereign"));
+        assertEquals("#f1f5f9", IdentityFormatter.getChatMessageColorHex("archon"));
+        assertEquals("#f1f5f9", IdentityFormatter.getChatMessageColorHex("ascendant"));
+        assertEquals("#cbd5e1", IdentityFormatter.getChatMessageColorHex("wanderer"));
+
+        assertTrue(IdentityFormatter.formatRankPillFallbackMiniMessage("sions").contains("<bold>SIONS</bold>"));
+        assertEquals("<#64748b>[Wanderer]</#64748b>", IdentityFormatter.formatRankPillFallbackMiniMessage("wanderer"));
+
+        // Staff chat identity avoids repeating rank name next to [ARCHITECT] badge
+        assertEquals(
+                "<#38bdf8>Conclave of Aetherion</#38bdf8>",
+                IdentityFormatter.formatChatIdentityMiniMessage("Novice", "AETHERION", "Aetherion", "architect", false)
+        );
+        assertEquals(
+                "<#f5c542>Warrior of Zenithar</#f5c542>",
+                IdentityFormatter.formatChatIdentityMiniMessage("Warrior", "ZENITHAR", "Zenithar", "sions", false)
+        );
+    }
+}

@@ -5,6 +5,7 @@ import com.apexsions.core.api.Permissions;
 import com.apexsions.core.player.PlayerData;
 import com.apexsions.core.region.Region;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -31,7 +32,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only players can use kingdom commands.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Perintah ini hanya bisa dijalankan oleh pemain.</red>"));
             return true;
         }
 
@@ -203,14 +204,14 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
         String previousKing = plugin.getConfigManager().getKingdomKing(kingdomInput);
         plugin.getConfigManager().setKingdomKing(kingdomInput, "Belum Ditunjuk");
 
-        sender.sendMessage(miniMessage.deserialize("<green>✓ Berhasil mencabut status Raja dari kerajaan <gold>" + regionOpt.get().getDisplayName() + "</gold>!</green>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green>Status Raja kerajaan <gold>" + regionOpt.get().getDisplayName() + "</gold> berhasil dicabut.</green>"));
         if (!previousKing.isEmpty() && !previousKing.equalsIgnoreCase("Belum Ditunjuk") && !previousKing.equalsIgnoreCase("Belum Ada Raja")) {
             Player prevPlayer = org.bukkit.Bukkit.getPlayer(previousKing);
             if (prevPlayer != null && prevPlayer.isOnline()) {
                 plugin.getTitleManager().unequipTitle(prevPlayer);
                 prevPlayer.displayName(net.kyori.adventure.text.Component.text(prevPlayer.getName()));
                 prevPlayer.customName(net.kyori.adventure.text.Component.text(prevPlayer.getName()));
-                prevPlayer.sendMessage(miniMessage.deserialize("<yellow>⚠️ Gelar Raja kerajaanmu telah dicabut oleh administrator.</yellow>"));
+                prevPlayer.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <yellow>Gelar Raja kerajaanmu telah dicabut oleh admin.</yellow>"));
             }
         }
 
@@ -274,18 +275,19 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
             });
 
             targetPlayer.showTitle(net.kyori.adventure.title.Title.title(
-                    miniMessage.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 PENOBATAN RAJA 👑</bold></gradient>"),
-                    miniMessage.deserialize("<yellow>Kamu resmi menjadi Raja Tertinggi </yellow>" + regionOpt.get().getDisplayName()),
+                    miniMessage.deserialize("<#f5c542><bold>Penobatan Raja</bold></#f5c542>"),
+                    miniMessage.deserialize("<gray>Kamu resmi memimpin </gray>" + regionOpt.get().getDisplayName()),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300), java.time.Duration.ofMillis(3000), java.time.Duration.ofMillis(800))
             ));
         }
 
-        sender.sendMessage(miniMessage.deserialize("<green>✓ Berhasil mengangkat <yellow><bold>" + targetName + "</bold></yellow> sebagai Raja resmi <gold>" + regionOpt.get().getDisplayName() + "</gold>!</green>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green><white><target></white> resmi diangkat sebagai Raja <gold>" + regionOpt.get().getDisplayName() + "</gold>.</green>",
+                Placeholder.unparsed("target", targetName)));
 
         // Clean Modern Proclamation
         org.bukkit.Bukkit.broadcast(miniMessage.deserialize(
-                "<gradient:#f1c40f:#e67e22><bold>👑 PENOBATAN RAJA</bold></gradient> <dark_gray>➔</dark_gray> <white><bold>"
-                + targetName + "</bold></white> <gray>resmi dinobatkan sebagai Raja Tertinggi </gray>" + regionOpt.get().getDisplayName() + "<gray>!</gray>"
+                "<#f5c542>Penobatan Raja</#f5c542> <dark_gray>·</dark_gray> <white><bold><target></bold></white> <gray>resmi memimpin </gray>" + regionOpt.get().getDisplayName() + "<gray>.</gray>",
+                Placeholder.unparsed("target", targetName)
         ));
 
         for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
@@ -295,7 +297,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
     private void handleKingdomMenu(Player player) {
         if (!player.hasPermission(Permissions.COMMAND_REGION)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to use kingdom commands.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk perintah kerajaan.</red>"));
             return;
         }
 
@@ -312,7 +314,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
         Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
         if (dataOpt.isEmpty() || !dataOpt.get().hasRegion()) {
-            player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <yellow>Anda belum memilih kerajaan! Membuka menu pemilihan kerajaan...</yellow>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Kamu belum memilih kerajaan. Membuka menu pemilihan...</gray>"));
             plugin.getRegionSelectionGUI().open(player);
             return;
         }
@@ -322,7 +324,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
     private void handleKingdomTeleport(Player player, String[] args) {
         if (!player.hasPermission(Permissions.COMMAND_REGION)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to teleport to your kingdom.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk teleport ke kerajaan.</red>"));
             return;
         }
 
@@ -334,10 +336,10 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
                     org.bukkit.Location lobby = plugin.getConfigManager().getLobbyLocation();
                     if (lobby != null) {
                         player.teleportAsync(lobby);
-                        player.sendMessage(miniMessage.deserialize("<green>✓ Teleportasi kosmik berhasil ke <aqua>The Aether Citadel / Spawn Lobby</aqua>!</green>"));
+                        player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Dipindahkan ke <white>Lobby</white>.</green>"));
                         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.2f);
                     } else {
-                        player.sendMessage(miniMessage.deserialize("<red>✕ Titik spawn lobby belum diatur! Gunakan /ac setlobby.</red>"));
+                        player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Titik spawn Lobby belum diatur. Gunakan <white>/ac setlobby</white>.</red>"));
                     }
                     return;
                 }
@@ -346,7 +348,8 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
                     plugin.getRegionTeleportService().teleport(player, rOpt.get());
                     return;
                 } else {
-                    player.sendMessage(miniMessage.deserialize("<red>Kerajaan <yellow>" + args[1] + "</yellow> tidak ditemukan! Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR, SIONS, LOBBY</red>"));
+                    player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan <white><target></white> tidak ditemukan. Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR, SIONS, LOBBY.</red>",
+                            Placeholder.unparsed("target", args[1])));
                     return;
                 }
             }
@@ -370,7 +373,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
         Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
         if (dataOpt.isEmpty() || !dataOpt.get().hasRegion()) {
-            player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <yellow>Anda belum memilih kerajaan! Membuka menu pemilihan kerajaan...</yellow>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Kamu belum memilih kerajaan. Membuka menu pemilihan...</gray>"));
             plugin.getRegionSelectionGUI().open(player);
             return;
         }
@@ -378,7 +381,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
         UUID regionId = dataOpt.get().getRegionId();
         Optional<Region> regionOpt = plugin.getRegionManager().getRegion(regionId);
         if (regionOpt.isEmpty()) {
-            player.sendMessage(miniMessage.deserialize("<gradient:#e74c3c:#c0392b><bold>APEXSIONS</bold></gradient> <dark_gray>»</dark_gray> <red>Kerajaan yang ditugaskan kepada Anda tidak ditemukan.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan yang terdaftar untukmu tidak ditemukan.</red>"));
             return;
         }
 
@@ -387,14 +390,13 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
     private void handleKingdomChoose(Player player) {
         if (!player.hasPermission(Permissions.COMMAND_REGION)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to choose a kingdom.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk memilih kerajaan.</red>"));
             return;
         }
 
         if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
             player.sendMessage(miniMessage.deserialize(
-                    "<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient>\n" +
-                    "<aqua>Sebagai entitas transenden dari dimensi <bold>Aetherion</bold>, Anda mengawasi keseimbangan kosmik alam semesta dan tidak dapat terikat sumpah setia kepada kerajaan bangsa fana (Zenithar, Solterra, Sylvamoor)!</aqua>"
+                    "<aqua>Aetherion Conclave</aqua> <dark_gray>·</dark_gray> <gray>Staf pengawas <aqua>Aetherion</aqua> tidak terikat ke kerajaan pemain (Zenithar, Solterra, Sylvamoor).</gray>"
             ));
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
             return;
@@ -405,7 +407,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
     private void handleKingdomInfo(Player player) {
         if (!player.hasPermission(Permissions.COMMAND_LEVEL)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to view your kingdom profile.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk melihat profil kerajaan.</red>"));
             return;
         }
 
@@ -414,7 +416,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
     private void handleKingdomRewards(Player player) {
         if (!player.hasPermission(Permissions.COMMAND_LEVEL)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to view level rewards.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk melihat hadiah level.</red>"));
             return;
         }
 
@@ -423,7 +425,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
 
     private void handleKingdomXpGuide(Player player) {
         if (!player.hasPermission(Permissions.COMMAND_LEVEL)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to view XP guide.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk melihat panduan XP.</red>"));
             return;
         }
 

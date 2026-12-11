@@ -32,7 +32,7 @@ public class AdminTierPricingGUI implements InventoryHolder {
     public AdminTierPricingGUI(ApexsionsCustomEnchantsPlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 45, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ ADMIN TIER PRICING & ODDS ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 45, mm.deserialize("<#f5c542><bold>Pengaturan Harga & Peluang Tier</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -53,13 +53,13 @@ public class AdminTierPricingGUI implements InventoryHolder {
         }
 
         // Header slot 4
-        inventory.setItem(4, createItem(Material.GOLD_BLOCK, "<gradient:#f1c40f:#e67e22><bold>⚙ PENGATURAN HARGA & MATA UANG TIER ⚙</bold></gradient>", List.of(
+        inventory.setItem(4, createItem(Material.GOLD_BLOCK, "<#f5c542><bold>Harga & Mata Uang Tier</bold></#f5c542>", List.of(
                 "<gray>Atur jenis mata uang dan nominal gacha per tier.</gray>",
                 "",
-                "<yellow>• Klik Kiri:</yellow> <white>Ganti Mata Uang (Rupiah ↔ Diamond 💎)</white>",
-                "<yellow>• Klik Kanan:</yellow> <white>Toggle Enabled / Coming Soon</white>",
-                "<yellow>• Shift+Klik Kiri:</yellow> <green>Tambah Harga (+)</green>",
-                "<yellow>• Shift+Klik Kanan:</yellow> <red>Kurangi Harga (-)</red>"
+                "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Ganti mata uang (Rupiah / Diamond)</white>",
+                "<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Ubah status Aktif / Coming Soon</white>",
+                "<#f5c542>Shift + Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <green>Tambah harga</green>",
+                "<#f5c542>Shift + Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <red>Kurangi harga</red>"
         )));
 
         // Tiers in Row 2 (Slots 10, 11, 12, 13, 14, 15, 16)
@@ -74,14 +74,14 @@ public class AdminTierPricingGUI implements InventoryHolder {
             slotGroupMap.put(slot, grp);
 
             List<String> lore = new ArrayList<>();
-            lore.add("<gray>Mata Uang:</gray> <yellow><bold>" + (grp.getCurrency().equalsIgnoreCase("diamond") ? "DIAMOND 💎" : grp.getCurrency().toUpperCase()) + "</bold></yellow>");
-            lore.add("<gray>Harga Gacha:</gray> <gold><bold>" + grp.getFormattedCost() + "</bold></gold>");
-            lore.add("<gray>Status:</gray> " + (grp.isComingSoon() ? "<red>Coming Soon</red>" : (grp.isEnabled() ? "<green>Aktif</green>" : "<red>Non-Aktif</red>")));
+            lore.add("<gray>Mata Uang:</gray> <#f5c542><bold>" + (grp.getCurrency().equalsIgnoreCase("diamond") ? "Diamond" : grp.getCurrency().toUpperCase()) + "</bold></#f5c542>");
+            lore.add("<gray>Harga Gacha:</gray> <#f5c542><bold>" + grp.getFormattedCost() + "</bold></#f5c542>");
+            lore.add("<gray>Status:</gray> " + (grp.isComingSoon() ? "<red>Coming Soon</red>" : (grp.isEnabled() ? "<green>Aktif</green>" : "<red>Nonaktif</red>")));
             lore.add("");
-            lore.add("<yellow>▶ [Klik Kiri] Ganti Mata Uang</yellow>");
-            lore.add("<aqua>▶ [Klik Kanan] Toggle Status</aqua>");
-            lore.add("<green>▶ [Shift+Kiri] Tambah Harga</green>");
-            lore.add("<red>▶ [Shift+Kanan] Kurangi Harga</red>");
+            lore.add("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Ganti mata uang</white>");
+            lore.add("<aqua>Klik Kanan</aqua> <dark_gray>·</dark_gray> <white>Ubah status</white>");
+            lore.add("<green>Shift + Kiri</green> <dark_gray>·</dark_gray> <white>Tambah harga</white>");
+            lore.add("<red>Shift + Kanan</red> <dark_gray>·</dark_gray> <white>Kurangi harga</white>");
 
             inventory.setItem(slot, createItem(grp.getIcon(), grp.getDisplayName(), lore));
         }
@@ -89,24 +89,24 @@ public class AdminTierPricingGUI implements InventoryHolder {
         // Specific Shop Settings Row 3 (Slots 21, 23)
         // Slot 21: Multiplier
         double mul = plugin.getSpecificBookMultiplier();
-        inventory.setItem(21, createItem(Material.REPEATER, "<gradient:#3498db:#9b59b6><bold>MULTIPLIER TOKO SPESIFIK</bold></gradient>", List.of(
+        inventory.setItem(21, createItem(Material.REPEATER, "<aqua><bold>Pengali Harga Toko Spesifik</bold></aqua>", List.of(
                 "<gray>Faktor pengali harga beli buku spesifik:</gray>",
-                "<gold><bold>" + (int) mul + "x Lipat Harga Gacha</bold></gold>",
+                "<#f5c542><bold>" + (int) mul + "x Harga Gacha</bold></#f5c542>",
                 "",
-                "<yellow>▶ Klik untuk ganti multiplier (2x, 3x, 4x, 5x)!</yellow>"
+                "<#f5c542>Klik untuk mengubah pengali (2x, 3x, 4x, 5x).</#f5c542>"
         )));
 
         // Slot 23: Success Chance
         int succ = (int) plugin.getSpecificBookSuccessChance();
-        inventory.setItem(23, createItem(Material.EXPERIENCE_BOTTLE, "<gradient:#2ecc71:#27ae60><bold>PELUANG SUKSES BUKU SPESIFIK</bold></gradient>", List.of(
+        inventory.setItem(23, createItem(Material.EXPERIENCE_BOTTLE, "<green><bold>Peluang Sukses Buku Spesifik</bold></green>", List.of(
                 "<gray>Persentase keberhasilan buku spesifik:</gray>",
-                "<green><bold>" + succ + "% Success Rate</bold></green>",
+                "<green><bold>" + succ + "%</bold></green>",
                 "",
-                "<yellow>▶ Klik untuk ganti persentase (40%, 50%, 60%, 75%)!</yellow>"
+                "<#f5c542>Klik untuk mengubah persentase (40%, 50%, 60%, 75%).</#f5c542>"
         )));
 
         // Slot 40: Kembali ke Hub /ace
-        inventory.setItem(40, createItem(Material.ARROW, "<red><bold>◀ KEMBALI KE ADMIN HUB</bold></red>", List.of("<gray>Buka menu /ace utama.</gray>")));
+        inventory.setItem(40, createItem(Material.ARROW, "<#f5c542><bold>Kembali ke Admin Hub</bold></#f5c542>", List.of("<gray>Kembali ke menu /ace utama.</gray>")));
     }
 
     private ItemStack createItem(Material mat, String name, List<String> loreLines) {

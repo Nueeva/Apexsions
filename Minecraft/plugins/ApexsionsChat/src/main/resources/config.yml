@@ -65,8 +65,8 @@ join-quit-messages:
   # Tunda pesan join sampai pemain berhasil login (via AuthMe / FastLoginPlus / FloodPass)
   delay-until-login: true
   # Placeholders: {identity}, {rank}, {player}, {kingdom}
-  join-format: "<green>+</green> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>bergabung ke server</gray>"
-  quit-format: "<red>-</red> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>meninggalkan server</gray>"
+  join-format: "<green>+</green> {rank} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>bergabung ke server</gray>"
+  quit-format: "<red>-</red> {rank} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>meninggalkan server</gray>"
 
 # Death Broadcast System
 # Placeholders:

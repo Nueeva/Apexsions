@@ -73,7 +73,7 @@ public class AdminShopItemEditorMenu extends Gui {
         if ("RUPIAH".equalsIgnoreCase(currencyType)) {
             priceDisplay = "Rp. " + String.format("%,.0f", price).replace(',', '.');
         } else {
-            priceDisplay = String.format("%,.0f", price).replace(',', '.') + " 🪙";
+            priceDisplay = String.format("%,.0f", price).replace(',', '.') + " Battle Coins";
         }
 
         // 1. Overview Banner (Slot 4)
@@ -84,7 +84,7 @@ public class AdminShopItemEditorMenu extends Gui {
                         "&7Kategori: &f" + category.name(),
                         "&7Rarity: " + rarity.getColor() + rarity.getDisplayName(),
                         "&7Jumlah: &a" + amount + "x &7(" + (isStackable ? "&aStackable" : "&cNon-stackable") + "&7)",
-                        "&7Mata Uang: &e" + ("RUPIAH".equalsIgnoreCase(currencyType) ? "Rupiah (Rp.)" : "Battle Coins (🪙)"),
+                        "&7Mata Uang: &e" + ("RUPIAH".equalsIgnoreCase(currencyType) ? "Rupiah (Rp.)" : "Battle Coins"),
                         "&7Harga: &e" + priceDisplay,
                         "&7Batas Beli: &f" + (purchaseLimit > 0 ? purchaseLimit + "x" : "Tidak Terbatas"),
                         " ",
@@ -95,7 +95,7 @@ public class AdminShopItemEditorMenu extends Gui {
         // 2. Stackable & Amount Setting (Slot 19)
         if (isStackable) {
             setButton(19, new GuiButton(new ItemBuilder(Material.ANVIL)
-                    .name("&e&l[🔢] UBAH JUMLAH ITEM (Saat ini: x" + amount + ")")
+                    .name("&e&lUbah Jumlah Item (x" + amount + ")")
                     .lore(List.of(
                             "&7Item ini &adapat di-stack&7.",
                             "&7Maksimum stack: &f" + previewStack.getMaxStackSize(),
@@ -117,7 +117,7 @@ public class AdminShopItemEditorMenu extends Gui {
             }));
         } else {
             setButton(19, new GuiButton(new ItemBuilder(Material.BARRIER)
-                    .name("&c&l[🔒] JUMLAH TERKUNCI (x1)")
+                    .name("&c&lJumlah Terkunci (x1)")
                     .lore(List.of(
                             "&7Item ini &ctidak dapat di-stack&7",
                             "&7(seperti senjata, armor, alat, totem, dll).",
@@ -128,7 +128,7 @@ public class AdminShopItemEditorMenu extends Gui {
 
         // 3. Rarity Selector (100% GUI Button - Slot 21)
         setButton(21, new GuiButton(new ItemBuilder(Material.AMETHYST_SHARD)
-                .name("&d&l[✨] PILIH RARITY: " + rarity.getColor() + rarity.getDisplayName())
+                .name("&d&lPilih Rarity: " + rarity.getColor() + rarity.getDisplayName())
                 .lore(List.of(
                         "&7Tingkat kelangkaan item di shop:",
                         "&8- &fCOMMON",
@@ -138,7 +138,7 @@ public class AdminShopItemEditorMenu extends Gui {
                         "&8- &6LEGENDARY",
                         "&8- &dMYTHIC",
                         " ",
-                        "&dKlik untuk beralih ke Rarity berikutnya >"
+                        "&dKlik untuk beralih ke Rarity berikutnya"
                 ))
                 .build(), event -> {
             ItemRarity[] rarities = ItemRarity.values();
@@ -150,13 +150,13 @@ public class AdminShopItemEditorMenu extends Gui {
         // 4. Currency Selector (100% GUI Button - Slot 23)
         Material currIcon = "RUPIAH".equalsIgnoreCase(currencyType) ? Material.EMERALD : Material.SUNFLOWER;
         setButton(23, new GuiButton(new ItemBuilder(currIcon)
-                .name("&a&l[🪙] PILIH MATA UANG: &e" + ("RUPIAH".equalsIgnoreCase(currencyType) ? "RUPIAH (Rp.)" : "BATTLE COINS (🪙)"))
+                .name("&a&lPilih Mata Uang: &e" + ("RUPIAH".equalsIgnoreCase(currencyType) ? "Rupiah (Rp.)" : "Battle Coins"))
                 .lore(List.of(
                         "&7Pilihan mata uang pembelian:",
-                        "&8- &aRUPIAH (Rp.)",
-                        "&8- &eBATTLE COINS (🪙)",
+                        "&8- &aRupiah (Rp.)",
+                        "&8- &eBattle Coins",
                         " ",
-                        "&aKlik untuk beralih antara Rupiah dan Battle Coins >"
+                        "&aKlik untuk beralih antara Rupiah dan Battle Coins"
                 ))
                 .build(), event -> {
             String[] currencies = { "RUPIAH", "BATTLE_COINS" };
@@ -173,11 +173,11 @@ public class AdminShopItemEditorMenu extends Gui {
 
         // 5. Price Setting (Slot 25)
         setButton(25, new GuiButton(new ItemBuilder(Material.GOLD_INGOT)
-                .name("&e&l[💰] ATUR HARGA: &f" + priceDisplay)
+                .name("&e&lAtur Harga: &f" + priceDisplay)
                 .lore(List.of(
                         "&7Harga pembelian item di katalog shop.",
                         " ",
-                        "&eKlik untuk memasukkan harga via GUI >"
+                        "&eKlik untuk memasukkan harga"
                 ))
                 .build(), event -> {
             plugin.getChatInputManager().startDoubleInput(player, "Masukkan nominal harga baru:", newPrice -> {
@@ -188,7 +188,7 @@ public class AdminShopItemEditorMenu extends Gui {
 
         // 6. Purchase Limit (Slot 29)
         setButton(29, new GuiButton(new ItemBuilder(Material.REDSTONE)
-                .name("&c&l[🔒] BATAS BELI: &f" + (purchaseLimit > 0 ? purchaseLimit + "x" : "Tidak Terbatas"))
+                .name("&c&lBatas Beli: &f" + (purchaseLimit > 0 ? purchaseLimit + "x" : "Tidak Terbatas"))
                 .lore(List.of(
                         "&7Batas pembelian per pemain (0 = tidak terbatas).",
                         " ",

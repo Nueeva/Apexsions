@@ -417,8 +417,8 @@ public class NativeDialogAdapter {
 
             Object backAction = createDialogAction(dialogActionClass, backCallback, clickOptions);
 
-            Component okComp = mm.deserialize("<green>✔</green> <white><b>OK</b></white>");
-            Component backComp = mm.deserialize("<yellow>⬅</yellow> <white><b>BACK</b></white>");
+            Component okComp = mm.deserialize("<green><bold>OK</bold></green>");
+            Component backComp = mm.deserialize("<gray><bold>Kembali</bold></gray>");
 
             Object okButton = createActionButton(actionButtonClass, dialogActionClass, okComp, okAction);
             Object backButton = createActionButton(actionButtonClass, dialogActionClass, backComp, backAction);
@@ -812,7 +812,7 @@ public class NativeDialogAdapter {
             Component promptComp = (prompt != null && !prompt.isBlank())
                     ? (prompt.contains("<") || prompt.contains("&") ? mm.deserialize(prompt) : Component.text(prompt))
                     : mm.deserialize("<yellow>Masukkan teks:</yellow>");
-            Component okComp = mm.deserialize("<green>✔</green> <white><b>OK</b></white>");
+            Component okComp = mm.deserialize("<green><bold>OK</bold></green>");
 
             Object bungeeTitle = getBungeeComponent(textComponentClass, titleComp);
             Object bungeePrompt = getBungeeComponent(textComponentClass, promptComp);
@@ -1046,30 +1046,30 @@ public class NativeDialogAdapter {
             Runnable onBack
     ) {
         List<DialogButtonData> buttons = new ArrayList<>();
-        buttons.add(new DialogButtonData("<purple><bold>🔮 KELOLA CUSTOM ENCHANTS</bold></purple>", "Buka katalog 182 Custom Enchantments", onCustomEnchants));
-        buttons.add(new DialogButtonData("<yellow><bold>📜 KELOLA VANILLA ENCHANTS</bold></yellow>", "Buka katalog sihir Vanilla Minecraft", onVanillaEnchants));
-        buttons.add(new DialogButtonData("<gold><bold>🏷 UBAH NAMA ITEM</bold></gold>", "Ubah nama item via GUI Dialog", onRenameItem));
+        buttons.add(new DialogButtonData("<light_purple><bold>Kelola Custom Enchants</bold></light_purple>", "Buka katalog 182 Custom Enchantments", onCustomEnchants));
+        buttons.add(new DialogButtonData("<#f5c542><bold>Kelola Vanilla Enchants</bold></#f5c542>", "Buka katalog sihir Vanilla Minecraft", onVanillaEnchants));
+        buttons.add(new DialogButtonData("<#f5c542><bold>Ubah Nama Item</bold></#f5c542>", "Ubah nama item via dialog", onRenameItem));
 
         if (isArmor) {
-            buttons.add(new DialogButtonData("<blue><bold>🛡 ATUR ARMOR SET BONUS</bold></blue>", "Atur bonus 2-piece dan 4-piece visual", onSetBonus));
+            buttons.add(new DialogButtonData("<aqua><bold>Atur Armor Set Bonus</bold></aqua>", "Atur bonus 2-piece dan 4-piece", onSetBonus));
         } else if (isTool) {
-            buttons.add(new DialogButtonData("<aqua><bold>⚔ ATUR TOOL SET BONUS</bold></aqua>", "Atur bonus atribut & sinergi tool", onSetBonus));
+            buttons.add(new DialogButtonData("<aqua><bold>Atur Tool Set Bonus</bold></aqua>", "Atur bonus atribut dan sinergi tool", onSetBonus));
         }
 
         int totalActive = activeCE + activeVanilla;
         if (totalActive > 0) {
-            buttons.add(new DialogButtonData("<red><bold>✂ HAPUS ENCHANT TERTENTU</bold></red>", "Lepas sihir satu per satu (" + totalActive + " aktif)", onRemoveEnchants));
+            buttons.add(new DialogButtonData("<red><bold>Hapus Enchant Tertentu</bold></red>", "Lepas sihir satu per satu (" + totalActive + " aktif)", onRemoveEnchants));
         }
 
-        buttons.add(new DialogButtonData("<red><bold>🗑 RESET SEMUA ENCHANT</bold></red>", "Hapus seluruh sihir dari item", onResetEnchants));
+        buttons.add(new DialogButtonData("<red><bold>Reset Semua Enchant</bold></red>", "Hapus seluruh sihir dari item", onResetEnchants));
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE ITEM CREATOR</bold></gray>", "Simpan dan kembali ke creator", onBack);
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Item Creator</bold></gray>", "Simpan dan kembali ke creator", onBack);
 
         return showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#e74c3c:#f39c12><bold>🛠 EDIT ITEM & ENCHANTS 🛠</bold></gradient>",
+                "<#f5c542><bold>Edit Item & Enchants</bold></#f5c542>",
                 description,
                 buttons,
                 exitBtn,

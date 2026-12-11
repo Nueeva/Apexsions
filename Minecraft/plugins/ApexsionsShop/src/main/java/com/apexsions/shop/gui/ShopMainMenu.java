@@ -40,7 +40,7 @@ public class ShopMainMenu extends ShopGui {
         double taxPercent = plugin.getTaxService() != null ? plugin.getTaxService().getTaxPercent(player, kingdomOverride) : 0.0;
         String weatherDesc = (plugin.getWeatherPriceService() != null && player.getWorld() != null)
                 ? plugin.getWeatherPriceService().getWeatherDescription(player.getWorld())
-                : "<yellow>☀ Normal</yellow>";
+                : "<yellow>Normal</yellow>";
         String formattedBalance = plugin.getEconomyHook() != null ? plugin.getEconomyHook().format(balance) : "Rp. 0";
         String eventName = plugin.getMarketEventService() != null
                 ? "<gradient:" + plugin.getMarketEventService().getActiveEvent().getPrimaryColor() + ":" + plugin.getMarketEventService().getActiveEvent().getSecondaryColor() + "><bold>" + plugin.getMarketEventService().getActiveEvent().getDisplayName() + "</bold></gradient>"
@@ -87,12 +87,12 @@ public class ShopMainMenu extends ShopGui {
 
         // 3. Market Trends Button (Slot 38)
         setButton(38, new ShopGuiButton(new ShopItemBuilder(Material.SPYGLASS)
-                .name("<gradient:#f1c40f:#e67e22><bold>📈 TREN PASAR & CUACA</bold></gradient>")
+                .name("<#f5c542><bold>Tren Pasar & Cuaca</bold></#f5c542>")
                 .lore(List.of(
                         "<gray>Lihat komoditas langka, pasokan melimpah,</gray>",
-                        "<gray>serta pengaruh cuaca dan event peristiwa pasar.</gray>",
+                        "<gray>serta pengaruh cuaca dan peristiwa pasar.</gray>",
                         " ",
-                        "<yellow>Sentuh / Klik untuk Buka Tren Pasar ▶</yellow>"
+                        "<yellow>Klik untuk buka Tren Pasar</yellow>"
                 ))
                 .build(), event -> {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.2f);
@@ -101,12 +101,12 @@ public class ShopMainMenu extends ShopGui {
 
         // 4. Royal Trade Contracts Button (Slot 40 - Center Anchor)
         setButton(40, new ShopGuiButton(new ShopItemBuilder(Material.WRITABLE_BOOK)
-                .name("<gradient:#f1c40f:#e67e22><bold>📜 KONTRAK EKSPOR KERAJAAN</bold></gradient>")
+                .name("<#f5c542><bold>Kontrak Ekspor Kerajaan</bold></#f5c542>")
                 .lore(List.of(
                         "<gray>Setor komoditas yang diminta penguasa kerajaan</gray>",
                         "<gray>untuk meraih imbalan Rupiah ekstra & XP Kerajaan.</gray>",
                         " ",
-                        "<yellow>Sentuh / Klik untuk Buka Dewan Kontrak ▶</yellow>"
+                        "<yellow>Klik untuk buka Dewan Kontrak</yellow>"
                 ))
                 .glow()
                 .build(), event -> {
@@ -116,12 +116,12 @@ public class ShopMainMenu extends ShopGui {
 
         // 5. Quick Sell GUI Button (Slot 42 - Bottom Row Accent)
         setButton(42, new ShopGuiButton(new ShopItemBuilder(Material.HOPPER)
-                .name("<green><bold>⚡ JUAL CEPAT (SELL GUI)</bold></green>")
+                .name("<green><bold>Jual Cepat (Sell GUI)</bold></green>")
                 .lore(List.of(
                         "<gray>Jual banyak item sekaligus secara instan.</gray>",
                         "<gray>Cukup masukkan item ke dalam kotak penjualan.</gray>",
                         " ",
-                        "<yellow>Sentuh / Klik untuk Buka Sell GUI ▶</yellow>"
+                        "<yellow>Klik untuk buka Sell GUI</yellow>"
                 ))
                 .build(), event -> {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.2f);

@@ -107,8 +107,8 @@ public class VanishManager {
 
             // Notify staff
             Component staffNotif = mm.deserialize(
-                    "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Vanish</bold></gradient>]</dark_gray> <yellow>"
-                            + player.getName() + "</yellow> <gray>sekarang <red><bold>VANISHED</bold></red> (Tak terlihat oleh pemain biasa).</gray>"
+                    "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <white>"
+                            + mm.escapeTags(player.getName()) + "</white> <gray>sekarang <red>vanish</red>.</gray>"
             );
             for (Player staff : Bukkit.getOnlinePlayers()) {
                 if (staff.hasPermission(Permissions.VANISH_SEE) && !staff.getUniqueId().equals(uuid)) {
@@ -118,12 +118,8 @@ public class VanishManager {
 
             // Player confirmation
             player.sendMessage(mm.deserialize(
-                    "<gradient:#f1c40f:#e67e22><bold>👻 MODE VANISH DIAKTIFKAN</bold></gradient>\n" +
-                            "<gray>• Status: <red><bold>Tak terlihat</bold></red> oleh pemain biasa.\n" +
-                            "• Karaktermu tetap terlihat normal di layarmu sendiri.\n" +
-                            "• Hitbox & tabrakan fisik: <yellow>Dinonaktifkan</yellow>.\n" +
-                            "• Nama di daftar TAB: <red>Disembunyikan</red>.\n" +
-                            (silent ? "• Mode: <italic><yellow>Senyap (-s, tanpa fake quit broadcast)</yellow></italic>" : "• Pesan fake leave telah disiarkan ke server.") + "</gray>"
+                    "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <green>Mode vanish aktif.</green> <gray>Kamu tidak terlihat oleh pemain biasa, hitbox & nama TAB disembunyikan"
+                            + (silent ? " (senyap)." : " (fake leave disiarkan).") + "</gray>"
             ));
             player.playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.8f, 1.4f);
 
@@ -148,8 +144,8 @@ public class VanishManager {
 
             // Notify staff
             Component staffNotif = mm.deserialize(
-                    "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Vanish</bold></gradient>]</dark_gray> <yellow>"
-                            + player.getName() + "</yellow> <gray>sekarang <green><bold>TERLIHAT KEMBALI</bold></green> (Unvanished).</gray>"
+                    "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <white>"
+                            + mm.escapeTags(player.getName()) + "</white> <gray>sekarang <green>terlihat kembali</green>.</gray>"
             );
             for (Player staff : Bukkit.getOnlinePlayers()) {
                 if (staff.hasPermission(Permissions.VANISH_SEE) && !staff.getUniqueId().equals(uuid)) {
@@ -159,11 +155,8 @@ public class VanishManager {
 
             // Player confirmation
             player.sendMessage(mm.deserialize(
-                    "<gradient:#f1c40f:#e67e22><bold>👁️ MODE VANISH DINONAKTIFKAN</bold></gradient>\n" +
-                            "<gray>• Status: <green><bold>Terlihat</bold></green> oleh seluruh pemain.\n" +
-                            "• Hitbox & tabrakan fisik: <green>Diaktifkan kembali</green>.\n" +
-                            "• Nama di daftar TAB: <green>Ditampilkan kembali</green>.\n" +
-                            (silent ? "• Mode: <italic><yellow>Senyap (-s, tanpa fake join broadcast)</yellow></italic>" : "• Pesan fake join telah disiarkan ke server.") + "</gray>"
+                    "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <yellow>Mode vanish nonaktif.</yellow> <gray>Kamu kembali terlihat di dunia & TAB"
+                            + (silent ? " (senyap)." : " (fake join disiarkan).") + "</gray>"
             ));
             player.playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_PREPARE_BLINDNESS, 0.8f, 1.4f);
         }
@@ -233,8 +226,7 @@ public class VanishManager {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (joiner.isOnline()) {
                     joiner.sendMessage(mm.deserialize(
-                            "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Apexsions</bold></gradient>]</dark_gray> " +
-                                    "<yellow>Kamu login dalam status <red><bold>VANISH</bold></red>. Tidak ada pesan join yang disiarkan ke pemain lain.</yellow>"
+                            "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <gray>Kamu masuk dalam mode <red>vanish</red>. Pesan join tidak disiarkan.</gray>"
                     ));
                     joiner.playSound(joiner.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.7f, 1.2f);
                 }
@@ -276,8 +268,7 @@ public class VanishManager {
         this.reminderTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (vanishedPlayers.isEmpty()) return;
             Component bar = mm.deserialize(
-                    "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Apexsions</bold></gradient>]</dark_gray> " +
-                            "<red><bold>👻 ANDA SEDANG VANISH</bold></red> <gray>(Tak terlihat oleh pemain biasa)</gray>"
+                    "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <red>Mode Vanish Aktif</red> <gray>(Tak terlihat oleh pemain biasa)</gray>"
             );
             for (UUID uuid : vanishedPlayers) {
                 Player p = Bukkit.getPlayer(uuid);

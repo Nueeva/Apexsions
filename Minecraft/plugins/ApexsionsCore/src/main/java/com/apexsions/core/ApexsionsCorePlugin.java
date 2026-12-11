@@ -168,6 +168,9 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     // Two-line overhead player nameplate (TextDisplay)
     private com.apexsions.core.nameplate.NameplateManager nameplateManager;
 
+    // Resource pack load status tracker (per-viewer PUA glyph vs MiniMessage fallback)
+    private com.apexsions.core.resourcepack.ResourcePackTracker resourcePackTracker;
+
     // Dropped Item Stacking & Hologram Engine
     private com.apexsions.core.stack.ItemStackManager itemStackManager;
 
@@ -323,6 +326,10 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             this.mobStackManager = new com.apexsions.core.stack.MobStackManager(this);
             this.mobStackManager.start();
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.stack.MobStackListener(mobStackManager), this);
+
+            // Resource pack status tracker (Java pixel-art glyphs vs Bedrock/fallback pills)
+            this.resourcePackTracker = new com.apexsions.core.resourcepack.ResourcePackTracker();
+            Bukkit.getPluginManager().registerEvents(this.resourcePackTracker, this);
 
             // Two-line overhead player nameplate (floating TextDisplay; never a passenger)
             this.nameplateManager = new com.apexsions.core.nameplate.NameplateManager(this);
@@ -988,6 +995,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.integration.web.WebBridgeService getWebBridgeService() { return webBridgeService; }
     public com.apexsions.core.sions.SionsTemporalService getSionsTemporalService() { return sionsTemporalService; }
     public com.apexsions.core.vanish.VanishManager getVanishManager() { return vanishManager; }
+    public com.apexsions.core.resourcepack.ResourcePackTracker getResourcePackTracker() { return resourcePackTracker; }
     public com.apexsions.core.level.stat.PlayerAttributeService getPlayerAttributeService() { return playerAttributeService; }
     public com.apexsions.core.security.MovementSecurityListener getMovementSecurityListener() { return movementSecurityListener; }
     public com.apexsions.core.security.AuthSecurityGateKeeper getAuthSecurityGateKeeper() { return authSecurityGateKeeper; }

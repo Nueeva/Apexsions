@@ -35,7 +35,7 @@ regions:
       - "<red>Biaya Tempa Anvil Sedikit Lebih Mahal (+1 Level EXP)</red>"
     titles:
       starting: "<#f7d794>Acolyte of Zenith</#f7d794>"
-      supreme: "<gradient:#ffeaa7:#ffd700><bold>✦ EMPEROR OF ZENITHAR ✦</bold></gradient>"
+      supreme: "<gradient:#ffeaa7:#ffd700><bold>Emperor of Zenithar</bold></gradient>"
     description:
       - "<gold><b>Zenithar (Arah Timur)</b></gold>"
       - "<dark_gray>Pusat Perbankan, Dinasti Kerajaan & Kavaleri Kehormatan</dark_gray>"
@@ -53,12 +53,12 @@ regions:
       - "<gray> • <red>+12% Cepat Lapar & -10% Kecepatan Menambang</red>"
       - "<gray> • <red>Biaya Tempa Anvil +1 Level EXP</red>"
       - ""
-      - "<yellow><bold>Kingdom Traits:</bold></yellow>"
-      - "<gray> • Starting Title: <gold>Acolyte of Zenith</gold>"
-      - "<gray> • Supreme Title: <gold>Emperor of Zenithar</gold>"
-      - "<gray> • Capital Realm: <yellow>world (-3028, 64, -5597)</yellow>"
+      - "<yellow><bold>Ciri Kerajaan:</bold></yellow>"
+      - "<gray> · Gelar Awal: <gold>Acolyte of Zenith</gold>"
+      - "<gray> · Gelar Tertinggi: <gold>Emperor of Zenithar</gold>"
+      - "<gray> · Ibukota: <yellow>world (-3028, 64, -5597)</yellow>"
       - ""
-      - "<yellow>⚡ Klik untuk melihat informasi detail Zenithar!</yellow>"
+      - "<yellow>Klik untuk melihat detail Zenithar</yellow>"
 
   SOLTERRA:
     display-name: "<gradient:#ff4d4d:#c0392b><bold>Solterra</bold></gradient>"
@@ -90,7 +90,7 @@ regions:
       - "<red>Tanaman & Lahan Pertanian Lebih Cepat Kering</red>"
     titles:
       starting: "<#fab1a0>Dune Wanderer</#fab1a0>"
-      supreme: "<gradient:#f12711:#f5af19><bold>✦ LORD OF SOLTERRA ✦</bold></gradient>"
+      supreme: "<gradient:#f12711:#f5af19><bold>Lord of Solterra</bold></gradient>"
     description:
       - "<red><b>Solterra (Arah Selatan)</b></red>"
       - "<dark_gray>Magician Agung & Prajurit Garis Depan Sions</dark_gray>"
@@ -107,12 +107,12 @@ regions:
       - "<gray> • <red>+8% Damage Masuk</red> & <red>+7% Cepat Lapar</red>"
       - "<gray> • <red>Tanaman Lebih Cepat Kering</red>"
       - ""
-      - "<red><bold>Kingdom Traits:</bold></red>"
-      - "<gray> • Starting Title: <red>Dune Wanderer</red>"
-      - "<gray> • Supreme Title: <red>Lord of Solterra</red>"
-      - "<gray> • Capital Realm: <red>world (-5843, 65, 889)</red>"
+      - "<red><bold>Ciri Kerajaan:</bold></red>"
+      - "<gray> · Gelar Awal: <red>Dune Wanderer</red>"
+      - "<gray> · Gelar Tertinggi: <red>Lord of Solterra</red>"
+      - "<gray> · Ibukota: <red>world (-5843, 65, 889)</red>"
       - ""
-      - "<red>⚡ Klik untuk melihat informasi detail Solterra!</red>"
+      - "<red>Klik untuk melihat detail Solterra</red>"
 
   SYLVAMOOR:
     display-name: "<gradient:#87ceeb:#3498db><bold>Sylvamoor</bold></gradient>"
@@ -146,7 +146,7 @@ regions:
       - "<red>-5% Serangan ke Monster (PvE Damage Dealt)</red>"
     titles:
       starting: "<#a8e6cf>Sylvan Citizen</#a8e6cf>"
-      supreme: "<gradient:#00f2fe:#4facfe><bold>✦ AVATAR OF SYLVAMOOR ✦</bold></gradient>"
+      supreme: "<gradient:#00f2fe:#4facfe><bold>Avatar of Sylvamoor</bold></gradient>"
     description:
       - "<aqua><b>Sylvamoor (Arah Barat)</b></aqua>"
       - "<dark_gray>Pekerja, Petani & Pasukan Pelindung Rimba</dark_gray>"
@@ -165,9 +165,9 @@ regions:
       - "<gray> • <red>+15% Damage Terbakar Api</red>"
       - "<gray> • <red>-10% Mining Speed & -10% PvP Damage</red>"
       - ""
-      - "<aqua><bold>Kingdom Traits:</bold></aqua>"
-      - "<gray> • Starting Title: <aqua>Sylvan Citizen</aqua>"
-      - "<gray> • Supreme Title: <aqua>Avatar of Sylvamoor</aqua>"
-      - "<gray> • Capital Realm: <aqua>world (-9666, 64, -4812)</aqua>"
+      - "<aqua><bold>Ciri Kerajaan:</bold></aqua>"
+      - "<gray> · Gelar Awal: <aqua>Sylvan Citizen</aqua>"
+      - "<gray> · Gelar Tertinggi: <aqua>Avatar of Sylvamoor</aqua>"
+      - "<gray> · Ibukota: <aqua>world (-9666, 64, -4812)</aqua>"
       - ""
-      - "<aqua>⚡ Klik untuk melihat informasi detail Sylvamoor!</aqua>"
+      - "<aqua>Klik untuk melihat detail Sylvamoor</aqua>"

@@ -69,7 +69,7 @@ public class WeeklyQuestMenu extends Gui {
         lore.add("&7Progress: &e" + Math.min(progress, target) + " &8/ &f" + target);
         lore.add("&7Reward XP: &a+" + quest.getRewardXp() + " XP");
         if (quest.getRewardCoins() > 0) {
-            lore.add("&7Reward Coins: &e+" + quest.getRewardCoins() + " 🪙");
+            lore.add("&7Reward Coins: &e+" + quest.getRewardCoins() + " BC");
         }
         lore.add(" ");
 
@@ -77,16 +77,16 @@ public class WeeklyQuestMenu extends Gui {
         String statusStr;
         if (status == QuestStatus.COMPLETED) {
             icon = Material.WRITTEN_BOOK;
-            statusStr = "&a✔ SELESAI";
+            statusStr = "&aSelesai";
         } else if (status == QuestStatus.ACTIVE) {
             icon = Material.BOOK;
-            statusStr = "&e&lDALAM PROSES";
+            statusStr = "&e&lDalam Proses";
         } else if (status == QuestStatus.EXPIRED) {
             icon = Material.BARRIER;
-            statusStr = "&c🔒 EXPIRED";
+            statusStr = "&cBerakhir";
         } else {
             icon = Material.TRIPWIRE_HOOK;
-            statusStr = "&7🔒 UPCOMING";
+            statusStr = "&7Akan Datang";
         }
         lore.add("Status: " + statusStr);
 

@@ -14,9 +14,9 @@ import java.util.List;
  * Strictly guarantees the standardized lore ordering:
  * 1. {list enchant} (Vanilla & Custom Enchants / Base Description)
  *    [1 Empty Line Spacing]
- * 2. {syarat level} (🎖 SYARAT PENGGUNAAN: Level X+)
+ * 2. {syarat level} (SYARAT PENGGUNAAN: Level X+)
  *    [1 Empty Line Spacing]
- * 3. {keterangan bonus armor/tools set} (★ SET BONUS ... ★)
+ * 3. {keterangan bonus armor/tools set} (SET BONUS: ...)
  */
 public final class ItemLoreOrganizer {
 

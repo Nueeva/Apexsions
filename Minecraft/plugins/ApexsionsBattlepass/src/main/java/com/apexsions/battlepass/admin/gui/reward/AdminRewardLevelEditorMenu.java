@@ -47,27 +47,27 @@ public class AdminRewardLevelEditorMenu extends Gui {
 
         // 1. Top Header (Row 0)
         setButton(0, new GuiButton(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
-                .name("&e&l[📜] LEVEL " + level + " &8(&a" + reqXp + " XP&8)")
+                .name("&e&lLevel " + level + " &8(&a" + reqXp + " XP&8)")
                 .lore(List.of(
                         "&7Tier Pass: &f" + passId.toUpperCase(),
-                        "&7Required XP: &e" + reqXp + " XP"
+                        "&7XP Diperlukan: &e" + reqXp + " XP"
                 ))
                 .build()));
 
         setButton(4, new GuiButton(new ItemBuilder(Material.HOPPER)
-                .name("&a&l[💡] KELOLA HADIAH LEVEL INI")
+                .name("&a&lKelola Hadiah Level Ini")
                 .lore(List.of(
                         "&7Area tengah untuk mengatur item hadiah level:",
-                        "&7● &fDrag & Drop / Shift-Klik &7item untuk menambahkan.",
-                        "&7● &eKlik Kiri &7pada item untuk ubah jumlah / detail.",
-                        "&7● &cKlik Kanan &7pada item untuk langsung menghapusnya."
+                        "&7· &fDrag & Drop / Shift-Klik &7item untuk menambahkan.",
+                        "&7· &eKlik Kiri &7pada item untuk ubah jumlah / detail.",
+                        "&7· &cKlik Kanan &7pada item untuk langsung menghapusnya."
                 ))
                 .build()));
 
         // Slot 6: Preview Mode Selector & Direct Test Button
         boolean isSpecial = plugin.getRewardManager().isSpecialPreview(level, passId);
         Material prevMat = isSpecial ? Material.NETHER_STAR : Material.CHEST;
-        String prevTitle = isSpecial ? "&6&l[👑] TIPE PREVIEW: ISTIMEWA" : "&b&l[📦] TIPE PREVIEW: BIASA";
+        String prevTitle = isSpecial ? "&6&lTipe Pratinjau: Istimewa" : "&b&lTipe Pratinjau: Biasa";
         List<String> prevLore = new ArrayList<>();
         prevLore.add("&7Status tampilan preview untuk Level " + level + " (" + passId.toUpperCase() + "):");
         prevLore.add(isSpecial ? "&6● ISTIMEWA &7(Showcase mewah, pedestal & visual 3D)" : "&8○ ISTIMEWA &7(Showcase mewah, pedestal & visual 3D)");
@@ -130,11 +130,11 @@ public class AdminRewardLevelEditorMenu extends Gui {
                     footer.add("§7Jumlah: §aRp. " + String.format("%,d", (long) ri.getAmount()).replace(',', '.'));
                     footer.add("§7Mata Uang: §eRUPIAH (Rp.)");
                 } else if ("diamond".equalsIgnoreCase(cId)) {
-                    footer.add("§7Jumlah: §a" + ri.getAmount() + " 💎");
-                    footer.add("§7Mata Uang: §eDIAMOND (💎)");
+                    footer.add("§7Jumlah: §a" + ri.getAmount() + " Diamond");
+                    footer.add("§7Mata Uang: §eDiamond");
                 } else {
-                    footer.add("§7Jumlah: §a" + ri.getAmount() + " 🪙");
-                    footer.add("§7Mata Uang: §eBATTLE COINS (🪙)");
+                    footer.add("§7Jumlah: §a" + ri.getAmount() + " Battle Coins");
+                    footer.add("§7Mata Uang: §eBattle Coins");
                 }
             } else if (isItem) {
                 footer.add("§7Jumlah: §a" + ri.getAmount() + "x");
@@ -191,12 +191,12 @@ public class AdminRewardLevelEditorMenu extends Gui {
 
         // Tambah Currency (100% GUI Picker with default 100 amount)
         setButton(47, new GuiButton(new ItemBuilder(Material.EMERALD)
-                .name("&e&l[💎] TAMBAH CURRENCY REWARD")
+                .name("&e&lTambah Hadiah Mata Uang")
                 .lore(List.of(
                         "&7Pilih mata uang melalui GUI (Battle Coins, Rupiah, Diamond).",
-                        "&7Otomatis ditambahkan dengan nominal default &e100&7.",
+                        "&7Otomatis ditambahkan dengan nominal awal &e100&7.",
                         " ",
-                        "&eKlik untuk memilih currency via GUI >"
+                        "&eKlik untuk memilih mata uang"
                 ))
                 .build(), event -> {
             new AdminCurrencyRewardPickerMenu(plugin, player, passId, level, this).open();
@@ -204,12 +204,12 @@ public class AdminRewardLevelEditorMenu extends Gui {
 
         // Tambah Command
         setButton(49, new GuiButton(new ItemBuilder(Material.COMMAND_BLOCK)
-                .name("&b&l[⚡] TAMBAH COMMAND REWARD")
+                .name("&b&lTambah Hadiah Perintah")
                 .lore(List.of(
-                        "&7Eksekusi perintah konsol saat reward diklaim.",
+                        "&7Eksekusi perintah konsol saat hadiah diklaim.",
                         "&7Gunakan placeholder &e%player%&7.",
                         " ",
-                        "&bKlik untuk memasukkan command >"
+                        "&bKlik untuk memasukkan perintah"
                 ))
                 .build(), event -> {
             plugin.getChatInputManager().startInput(player, "Masukkan command (contoh: give %player% diamond 5):", cmd -> {
@@ -222,7 +222,7 @@ public class AdminRewardLevelEditorMenu extends Gui {
 
         // Atur Required XP
         setButton(51, new GuiButton(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
-                .name("&6&l[📜] ATUR REQUIRED XP (Saat ini: " + reqXp + " XP)")
+                .name("&6&lAtur XP Diperlukan (" + reqXp + " XP)")
                 .lore(List.of(
                         "&7Ubah XP yang dibutuhkan untuk mencapai level ini.",
                         " ",

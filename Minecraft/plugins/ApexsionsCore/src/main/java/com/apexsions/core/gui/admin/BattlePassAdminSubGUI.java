@@ -30,7 +30,7 @@ public class BattlePassAdminSubGUI implements InventoryHolder {
     public BattlePassAdminSubGUI(ApexsionsCorePlugin plugin, Player admin) {
         this.plugin = plugin;
         this.admin = admin;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#9b59b6:#3498db><bold>📜 BATTLEPASS CONTROL CENTER 📜</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<light_purple><bold>Kontrol BattlePass</bold></light_purple>"));
         buildGUI();
     }
 
@@ -43,7 +43,7 @@ public class BattlePassAdminSubGUI implements InventoryHolder {
         inventory.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>✦</light_purple>");
+        ItemStack decorPane = createGlass(Material.PURPLE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Fill border
         for (int i = 0; i < 54; i++) {
@@ -60,39 +60,39 @@ public class BattlePassAdminSubGUI implements InventoryHolder {
         ItemStack header = new ItemStack(Material.ENCHANTED_BOOK);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#9b59b6:#f1c40f><bold>👑 STATUS MUSIM BATTLEPASS 👑</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Status Musim BattlePass</bold></#f5c542>"));
             hMeta.lore(List.of(
                     mm.deserialize("<gray>Plugin:</gray> <light_purple>ApexsionsBattlepass v1.0.0</light_purple>"),
-                    mm.deserialize("<gray>Status Sistem:</gray> <green>● Berjalan Normal</green>"),
-                    mm.deserialize("<gray>Tipe Akses:</gray> <yellow>Full Pass & Quest Automation</yellow>"),
+                    mm.deserialize("<gray>Status Sistem:</gray> <green>Berjalan Normal</green>"),
+                    mm.deserialize("<gray>Tipe Akses:</gray> <white>Pass dan Otomasi Quest</white>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>Pilih opsi di bawah untuk mengelola battlepass.</yellow>")
+                    mm.deserialize("<gray>Pilih opsi di bawah untuk mengelola BattlePass.</gray>")
             ));
             header.setItemMeta(hMeta);
         }
         inventory.setItem(4, header);
 
         // Actions (Slots 20, 21, 22, 23, 24, 31)
-        inventory.setItem(20, createActionItem(Material.GOLD_BLOCK, "<gold><bold>🏆 BERIKAN SIO / EXSIO PASS</bold></gold>",
-                List.of("<gray>Beri Sio / Exsio BattlePass ke pemain aktif.</gray>", "<yellow>▶ Klik untuk buka GUI Pemilih Pemain</yellow>")));
+        inventory.setItem(20, createActionItem(Material.GOLD_BLOCK, "<#f5c542><bold>Berikan Sio / Exsio Pass</bold></#f5c542>",
+                List.of("<gray>Beri Sio atau Exsio Pass ke pemain aktif.</gray>", "<#f5c542>Klik untuk memilih pemain.</#f5c542>")));
 
-        inventory.setItem(21, createActionItem(Material.EXPERIENCE_BOTTLE, "<yellow><bold>⭐ SET TIER BATTLEPASS PEMAIN</bold></yellow>",
-                List.of("<gray>Atur pencapaian Tier BattlePass pemain.</gray>", "<yellow>▶ Klik untuk buka GUI Pengatur Tier</yellow>")));
+        inventory.setItem(21, createActionItem(Material.EXPERIENCE_BOTTLE, "<#f5c542><bold>Atur Tier BattlePass Pemain</bold></#f5c542>",
+                List.of("<gray>Atur pencapaian tier BattlePass pemain.</gray>", "<#f5c542>Klik untuk mengatur tier.</#f5c542>")));
 
-        inventory.setItem(22, createActionItem(Material.CLOCK, "<aqua><bold>🔄 RESET REFRESH TOKO (ALL)</bold></aqua>",
-                List.of("<gray>Reset counter refresh toko seluruh pemain hari ini.</gray>", "<yellow>▶ Klik untuk reset counter refresh</yellow>")));
+        inventory.setItem(22, createActionItem(Material.CLOCK, "<aqua><bold>Reset Refresh Toko (Semua)</bold></aqua>",
+                List.of("<gray>Reset hitungan refresh toko seluruh pemain hari ini.</gray>", "<#f5c542>Klik untuk mereset.</#f5c542>")));
 
-        inventory.setItem(23, createActionItem(Material.CHEST, "<green><bold>🎁 PREVIEW DAFTAR REWARDS BP</bold></green>",
-                List.of("<gray>Buka katalog reward level BattlePass.</gray>", "<yellow>▶ Klik untuk buka menu reward</yellow>")));
+        inventory.setItem(23, createActionItem(Material.CHEST, "<green><bold>Pratinjau Daftar Hadiah BP</bold></green>",
+                List.of("<gray>Buka katalog hadiah level BattlePass.</gray>", "<#f5c542>Klik untuk membuka menu hadiah.</#f5c542>")));
 
-        inventory.setItem(24, createActionItem(Material.ENCHANTED_BOOK, "<light_purple><bold>📜 BUKA FULL PANEL BATTLEPASS (/ABP)</bold></light_purple>",
-                List.of("<gray>Buka panel kontrol penuh BattlePass bawaan.</gray>", "<yellow>▶ Klik untuk membuka /abp</yellow>")));
+        inventory.setItem(24, createActionItem(Material.ENCHANTED_BOOK, "<light_purple><bold>Buka Panel Penuh (/abp)</bold></light_purple>",
+                List.of("<gray>Buka panel kontrol lengkap BattlePass bawaan.</gray>", "<#f5c542>Klik untuk membuka /abp.</#f5c542>")));
 
-        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>⚡ RELOAD APEXSIONS BATTLEPASS</bold></red>",
-                List.of("<gray>Muat ulang seluruh file konfigurasi & quest BP.</gray>", "<yellow>▶ Klik untuk reload</yellow>")));
+        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>Muat Ulang ApexsionsBattlepass</bold></red>",
+                List.of("<gray>Muat ulang seluruh berkas konfigurasi dan quest BP.</gray>", "<#f5c542>Klik untuk memuat ulang.</#f5c542>")));
 
         // Bottom Slot 49: Back to Master Hub
-        ItemStack backHub = createActionItem(Material.OAK_DOOR, "<red><bold>◀ KEMBALI KE MASTER ADMIN HUB</bold></red>",
+        ItemStack backHub = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
                 List.of("<gray>Kembali ke menu utama panel administrasi.</gray>"));
         inventory.setItem(49, backHub);
     }
@@ -115,7 +115,7 @@ public class BattlePassAdminSubGUI implements InventoryHolder {
 
         if (slot == 22) { // Reset Refresh All
             admin.performCommand("abp resetrefresh all");
-            admin.sendMessage(mm.deserialize("<green>✓ Seluruh counter refresh harian toko BP berhasil di-reset!</green>"));
+            admin.sendMessage(mm.deserialize("<#f5c542>BattlePass</#f5c542> <dark_gray>·</dark_gray> <green>Seluruh hitungan refresh harian toko BP berhasil direset.</green>"));
             admin.playSound(admin.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
             return;
         }
@@ -136,7 +136,7 @@ public class BattlePassAdminSubGUI implements InventoryHolder {
 
         if (slot == 31) { // Reload
             admin.performCommand("abp reload");
-            admin.sendMessage(mm.deserialize("<green>✓ ApexsionsBattlepass berhasil dimuat ulang!</green>"));
+            admin.sendMessage(mm.deserialize("<#f5c542>BattlePass</#f5c542> <dark_gray>·</dark_gray> <green>ApexsionsBattlepass berhasil dimuat ulang.</green>"));
             admin.playSound(admin.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.5f);
             return;
         }

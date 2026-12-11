@@ -197,7 +197,7 @@ public class ShopManager {
         // Check Balance & Deduct
         if (currType.equals("BATTLE_COINS") || currType.equals("BATTLECOINS")) {
             if (data.getCurrency() < (int) item.getPrice()) {
-                player.sendMessage(plugin.getMessage("shop-insufficient-coins").replace("%currency%", "🪙"));
+                player.sendMessage(plugin.getMessage("shop-insufficient-coins").replace("%currency%", "BC"));
                 return false;
             }
             plugin.getCurrencyService().removeCurrency(player.getUniqueId(), (int) item.getPrice());
@@ -213,7 +213,7 @@ public class ShopManager {
             } catch (Throwable t) {
                 // Fallback to battle coins if economy plugin is absent
                 if (data.getCurrency() < (int) item.getPrice()) {
-                    player.sendMessage(plugin.getMessage("shop-insufficient-coins").replace("%currency%", "🪙"));
+                    player.sendMessage(plugin.getMessage("shop-insufficient-coins").replace("%currency%", "BC"));
                     return false;
                 }
                 plugin.getCurrencyService().removeCurrency(player.getUniqueId(), (int) item.getPrice());
@@ -239,7 +239,7 @@ public class ShopManager {
         if ("rupiah".equalsIgnoreCase(item.getCurrencyType())) {
             currDisplay = "Rp. " + String.format("%,.0f", item.getPrice()).replace(',', '.');
         } else {
-            currDisplay = (int) item.getPrice() + " 🪙";
+            currDisplay = (int) item.getPrice() + " BC";
         }
         player.sendMessage(plugin.getMessage("shop-item-bought")
                 .replace("%item%", item.getDisplayName())

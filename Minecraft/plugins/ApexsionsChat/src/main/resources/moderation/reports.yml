@@ -16,5 +16,5 @@ reports:
     - "Harassment / Griefing"
 
   gui:
-    title: "<dark_gray>🛡️ Staff Report Inbox</dark_gray>"
+    title: "<dark_gray>Kotak Laporan Staf</dark_gray>"
     size: 45

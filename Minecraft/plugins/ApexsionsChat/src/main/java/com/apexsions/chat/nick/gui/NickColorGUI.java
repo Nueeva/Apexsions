@@ -45,7 +45,7 @@ public class NickColorGUI implements Listener {
         NickColorStyle currentStyle = NickColorStyle.fromId(currentStyleId);
 
         NickColorHolder holder = new NickColorHolder();
-        String titleStr = "<dark_gray><bold>🎨 KUSTOMISASI WARNA NICKNAME</bold></dark_gray>";
+        String titleStr = "<dark_gray><bold>Warna Nickname</bold></dark_gray>";
         Inventory inv = Bukkit.createInventory(holder, 36, miniMessage.deserialize(titleStr));
         holder.setInventory(inv);
         slotStyleMap.clear();
@@ -76,11 +76,11 @@ public class NickColorGUI implements Listener {
         previewLore.add(miniMessage.deserialize("<gray>Sisa Token Ganti Nama: <gold><bold>" + data.getTokens() + " Token</bold></gold></gray>"));
         previewLore.add(miniMessage.deserialize(""));
         if (data.hasNickname()) {
-            previewLore.add(miniMessage.deserialize("<green>Pilih palet warna/gradien di bawah untuk berganti gaya!</green>"));
+            previewLore.add(miniMessage.deserialize("<green>Pilih palet warna atau gradien di bawah untuk mengganti gaya.</green>"));
         } else {
-            previewLore.add(miniMessage.deserialize("<yellow>⚠️ Kamu belum mengubah nama teks. Gunakan <aqua>/nick <nama></aqua> dahulu.</yellow>"));
+            previewLore.add(miniMessage.deserialize("<yellow>Kamu belum mengatur nickname. Gunakan <aqua>/nick <nama></aqua> terlebih dahulu.</yellow>"));
         }
-        inv.setItem(4, createItem(Material.NAME_TAG, "<gradient:#f1c40f:#e67e22><bold>👑 PRATINJAU NICKNAME KAMU</bold></gradient>", previewLore));
+        inv.setItem(4, createItem(Material.NAME_TAG, "<#f5c542><bold>Pratinjau Nickname</bold></#f5c542>", previewLore));
 
         // 3. Row 1: Solid Colors (Slots 10-16)
         List<NickColorStyle> solids = NickColorStyle.getSolidStyles();
@@ -118,7 +118,7 @@ public class NickColorGUI implements Listener {
         inv.setItem(30, createItem(Material.WHITE_DYE, "<white><bold>Warna Putih Default</bold></white>", resetLore));
 
         // 6. Slot 32: Close Button
-        inv.setItem(32, createItem(Material.BARRIER, "<red><bold>✖ Tutup</bold></red>", Collections.singletonList(miniMessage.deserialize("<gray>Tutup menu warna</gray>"))));
+        inv.setItem(32, createItem(Material.BARRIER, "<red>Tutup</red>", Collections.singletonList(miniMessage.deserialize("<gray>Tutup menu warna</gray>"))));
 
         player.openInventory(inv);
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
@@ -129,8 +129,7 @@ public class NickColorGUI implements Listener {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            String titlePrefix = hasPerm ? "✦ " : "🔒 ";
-            meta.displayName(miniMessage.deserialize(titlePrefix + style.getDisplayName()));
+            meta.displayName(miniMessage.deserialize(style.getDisplayName()));
 
             List<Component> lore = new ArrayList<>();
             lore.add(miniMessage.deserialize("<gray>Pratinjau: </gray>"));
@@ -138,13 +137,13 @@ public class NickColorGUI implements Listener {
             lore.add(miniMessage.deserialize(""));
 
             if (isSelected) {
-                lore.add(miniMessage.deserialize("<green><bold>✔ SEDANG DIGUNAKAN</bold></green>"));
+                lore.add(miniMessage.deserialize("<green><bold>Sedang Digunakan</bold></green>"));
                 meta.addEnchant(Enchantment.UNBREAKING, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             } else if (hasPerm) {
-                lore.add(miniMessage.deserialize("<yellow>» Klik untuk gunakan warna ini</yellow>"));
+                lore.add(miniMessage.deserialize("<yellow>Klik untuk memakai warna ini</yellow>"));
             } else {
-                lore.add(miniMessage.deserialize("<red><bold>🔒 TERKUNCI</bold></red>"));
+                lore.add(miniMessage.deserialize("<red><bold>Terkunci</bold></red>"));
                 lore.add(miniMessage.deserialize("<gray>Khusus donator: <gold>" + style.getRequiredRank() + "</gold></gray>"));
             }
 
@@ -185,8 +184,7 @@ public class NickColorGUI implements Listener {
             if (!style.hasPermission(player)) {
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
                 player.sendMessage(miniMessage.deserialize(
-                        "<red>🔒 Warna <yellow>" + style.getDisplayName() + "</yellow> terkunci!</red>\n" +
-                        "<gray>Gaya ini hanya dapat digunakan oleh rank <gold><bold>" + style.getRequiredRank() + "</bold></gold>.</gray>"
+                        "<#f5c542>Nickname</#f5c542> <dark_gray>·</dark_gray> <red>Warna <yellow>" + style.getDisplayName() + "</yellow> terkunci (khusus rank <gold>" + style.getRequiredRank() + "</gold>).</red>"
                 ));
                 return;
             }

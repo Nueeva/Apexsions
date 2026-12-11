@@ -236,11 +236,11 @@ public class BountyManager {
         active.remove(victim.getUniqueId());
         syncSnapshotToWeb();
 
-        killer.sendMessage(mm.deserialize("<gradient:#2ecc71:#27ae60><bold>BOUNTY DIKLAIM!</bold></gradient> <gray>Anda mendapat <gold>"
-                + format(net) + "</gold> dari bounty <yellow>" + tb.getTargetName() + "</yellow>.</gray>"));
+        killer.sendMessage(mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <green>Kamu menerima <gold>"
+                + format(net) + "</gold> dari bounty <white>" + tb.getTargetName() + "</white>.</green>"));
         if (broadcastClaim()) {
-            Component msg = mm.deserialize("<gradient:#e74c3c:#f1c40f><bold>☠ BOUNTY DIKLAIM!</bold></gradient> <yellow>" + killer.getName()
-                    + "</yellow> <gray>memburu</gray> <red>" + tb.getTargetName() + "</red> <gray>dan mengantongi</gray> <gold>" + format(net) + "</gold>!</gray>");
+            Component msg = mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <white>" + killer.getName()
+                    + "</white> <gray>menjatuhkan</gray> <red>" + tb.getTargetName() + "</red> <gray>dan mengklaim</gray> <gold>" + format(net) + "</gold><gray>.</gray>");
             Bukkit.broadcast(msg);
         }
         if (plugin.getWebBridgeService() != null) {
@@ -399,20 +399,18 @@ public class BountyManager {
     public void sendHunterLeaderboard(@NotNull Player player) {
         repository.loadHunterLeaderboard(getListLimit()).thenAccept(list ->
                 Bukkit.getScheduler().runTask(plugin, () -> {
-                    player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════════</dark_gray>"));
-                    player.sendMessage(mm.deserialize("<gradient:#e74c3c:#c0392b><bold>⚔ PEMBURU BOUNTY TERHEBAT</bold></gradient>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <white>Pemburu Bounty Teratas</white>"));
                     if (list.isEmpty()) {
                         player.sendMessage(mm.deserialize("<gray>Belum ada bounty yang diklaim.</gray>"));
                     } else {
                         int rank = 1;
                         for (BountyRepository.HunterStat stat : list) {
                             player.sendMessage(mm.deserialize("<yellow>#" + rank + "</yellow> <white>" + stat.name()
-                                    + "</white> <dark_gray>|</dark_gray> <gold>" + format(stat.totalClaimed())
+                                    + "</white> <dark_gray>·</dark_gray> <gold>" + format(stat.totalClaimed())
                                     + "</gold> <gray>(" + stat.kills() + " kill)</gray>"));
                             rank++;
                         }
                     }
-                    player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════════</dark_gray>"));
                 }));
     }
 }

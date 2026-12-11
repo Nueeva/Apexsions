@@ -43,7 +43,7 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!sender.hasPermission(Permissions.ADMIN)) {
-            sender.sendMessage(miniMessage.deserialize("<red>✖ Anda tidak memiliki izin untuk menggunakan perintah ini.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk perintah ini.</red>"));
             return true;
         }
 
@@ -54,7 +54,7 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
 
         SionsTemporalService s = getTemporalService();
         if (s == null) {
-            sender.sendMessage(miniMessage.deserialize("<red>✖ Sistem Rekonstruksi Temporal Terra Interdicta (Sions) saat ini tidak aktif.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Sistem rekonstruksi temporal Sions sedang tidak aktif.</red>"));
             return true;
         }
 
@@ -66,23 +66,23 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
                 long remMin = remainingSec / 60;
                 long remSec = remainingSec % 60;
 
-                sender.sendMessage(miniMessage.deserialize("<gradient:#8e44ad:#9b59b6><bold>✦ TERRA INTERDICTA (SIONS) — STATUS REKONSTRUKSI TEMPORAL</bold></gradient>"));
-                sender.sendMessage(miniMessage.deserialize("<gray>Sistem Temporal: <green>" + (s.isEnabled() ? "AKTIF" : "NONAKTIF") + "</green></gray>"));
-                sender.sendMessage(miniMessage.deserialize("<gray>Interval Reset: <gold>" + s.getIntervalMinutes() + " Menit (per jam)</gold></gray>"));
-                sender.sendMessage(miniMessage.deserialize("<gray>Block Terubah Aktif: <yellow><bold>" + count + "</bold></yellow> block</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <white>Status Rekonstruksi Temporal</white>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Sistem Temporal: <green>" + (s.isEnabled() ? "Aktif" : "Nonaktif") + "</green></gray>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Interval Reset: <gold>" + s.getIntervalMinutes() + " Menit</gold></gray>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Blok Terubah: <yellow>" + count + "</yellow> blok</gray>"));
 
                 if (s.hasBaseline()) {
-                    sender.sendMessage(miniMessage.deserialize("<gray>Baseline Snapshot: <green>TERSIMPAN (<gold>" + s.getBaselineBlockCount() + "</gold> block)</green></gray>"));
+                    sender.sendMessage(miniMessage.deserialize("<gray>Baseline Snapshot: <green>Tersimpan (<gold>" + s.getBaselineBlockCount() + "</gold> blok)</green></gray>"));
                 } else {
-                    sender.sendMessage(miniMessage.deserialize("<gray>Baseline Snapshot: <red>BELUM DISNAPSHOT</red> <dark_gray>(Gunakan /sions set untuk mengunci kondisi awal)</dark_gray></gray>"));
+                    sender.sendMessage(miniMessage.deserialize("<gray>Baseline Snapshot: <red>Belum ada</red> <dark_gray>(Gunakan /sions set)</dark_gray></gray>"));
                 }
 
-                sender.sendMessage(miniMessage.deserialize("<gray>Peti Kuno Terkunci: <green>" + (s.isContainerLockEnabled() ? "AKTIF (Butuh Sions Key)" : "NONAKTIF") + "</green></gray>"));
-                sender.sendMessage(miniMessage.deserialize("<gray>Sisa Waktu Menuju Reset: <aqua>" + remMin + "m " + remSec + "s</aqua></gray>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Peti Terkunci: <green>" + (s.isContainerLockEnabled() ? "Aktif (Butuh Sions Key)" : "Nonaktif") + "</green></gray>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Sisa Waktu Reset: <aqua>" + remMin + "m " + remSec + "d</aqua></gray>"));
 
                 if (sender instanceof Player p) {
                     boolean isBypass = s.isBypassing(p);
-                    sender.sendMessage(miniMessage.deserialize("<gray>Status Bypass Anda: " + (isBypass ? "<green>AKTIF (Permanent Build)</green>" : "<yellow>NONAKTIF (Tracked)</yellow>") + "</gray>"));
+                    sender.sendMessage(miniMessage.deserialize("<gray>Mode Bypass: " + (isBypass ? "<green>Aktif (Edit Permanen)</green>" : "<yellow>Nonaktif (Tercatat)</yellow>") + "</gray>"));
                 }
             }
             case "set", "snapshot" -> {
@@ -111,23 +111,23 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
                 final int fMinY = minY;
                 final int fMaxY = maxY;
 
-                sender.sendMessage(miniMessage.deserialize("<yellow>Memulai pemindaian dan pembuatan baseline Terra Interdicta (Sions) (Y: <gold>" + fMinY + "</gold> s/d <gold>" + fMaxY + "</gold>)... Harap tunggu sebentar.</yellow>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <gray>Memindai baseline Sions (Y: <gold>" + fMinY + "</gold> s/d <gold>" + fMaxY + "</gold>)...</gray>"));
 
                 s.saveBaseline(fMinY, fMaxY, savedCount -> {
-                    sender.sendMessage(miniMessage.deserialize("<green>✔ Berhasil mengunci dan menyimpan <gold>" + savedCount + "</gold> block sebagai baseline permanen Terra Interdicta (Sions)!</green>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menyimpan <gold>" + savedCount + "</gold> blok sebagai baseline permanen Sions.</green>"));
                     if (sender instanceof Player p) {
                         p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.2f);
                     }
                 });
             }
             case "restore" -> {
-                sender.sendMessage(miniMessage.deserialize("<yellow>Menjalankan rekonstruksi manual untuk Terra Interdicta (Sions)...</yellow>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <gray>Menjalankan rekonstruksi manual Sions...</gray>"));
                 int restored = s.restoreAll(true);
-                sender.sendMessage(miniMessage.deserialize("<green>✔ Berhasil merekonstruksi <gold>" + restored + "</gold> block kembali ke wujud aslinya!</green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memulihkan <gold>" + restored + "</gold> blok ke wujud awal.</green>"));
             }
             case "setkey" -> {
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya dapat digunakan oleh pemain in-game.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Perintah ini hanya bisa dijalankan oleh pemain.</red>"));
                     return true;
                 }
                 SionsKeyTier tier = SionsKeyTier.COMMON;
@@ -136,10 +136,10 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
                 }
                 boolean success = s.setKeyItemFromHand(player, tier);
                 if (success) {
-                    player.sendMessage(miniMessage.deserialize("<green>✔ Item di tangan utama berhasil ditetapkan sebagai template kunci resmi tier <gold>" + tier.getDisplayName() + "</gold>!</green>"));
+                    player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Item di tangan utama ditetapkan sebagai kunci tier <gold>" + tier.getDisplayName() + "</gold>.</green>"));
                     player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 1.5f);
                 } else {
-                    player.sendMessage(miniMessage.deserialize("<red>Silakan pegang item yang ingin dijadikan kunci di tangan utama Anda.</red>"));
+                    player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Pegang item yang ingin dijadikan kunci di tangan utamamu.</red>"));
                 }
             }
             case "givekey" -> {
@@ -182,30 +182,30 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
 
                 ItemStack keyItem = s.createKeyItem(tier, amount);
                 target.getInventory().addItem(keyItem);
-                target.sendMessage(miniMessage.deserialize("<green>✔ Anda telah menerima <gold>" + amount + "x</gold> " + tier.getDefaultFormattedName() + "<green>!</green>"));
+                target.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Kamu menerima <gold>" + amount + "x</gold> " + tier.getDefaultFormattedName() + "<green>.</green>"));
                 target.playSound(target.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
 
                 if (!target.equals(sender)) {
-                    sender.sendMessage(miniMessage.deserialize("<green>✔ Berhasil memberikan <gold>" + amount + "x</gold> " + tier.getDefaultFormattedName() + " <green>kepada <aqua>" + target.getName() + "</aqua>.</green>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Memberikan <gold>" + amount + "x</gold> " + tier.getDefaultFormattedName() + " <green>kepada <aqua>" + target.getName() + "</aqua>.</green>"));
                 }
             }
             case "bypass" -> {
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya dapat digunakan oleh pemain in-game.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Perintah ini hanya bisa dijalankan oleh pemain.</red>"));
                     return true;
                 }
                 boolean nowBypassing = s.toggleBypass(player);
                 if (nowBypassing) {
-                    player.sendMessage(miniMessage.deserialize("<green>✔ Mode bypass <bold>AKTIF</bold>! Perubahan block Anda di Terra Interdicta (Sions) bersifat PERMANEN dan tidak akan di-rollback.</green>"));
+                    player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Mode bypass aktif. Perubahan blok di Sions bersifat permanen.</green>"));
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 2.0f);
                 } else {
-                    player.sendMessage(miniMessage.deserialize("<yellow>Mode bypass <bold>NONAKTIF</bold>. Perubahan block Anda sekarang akan dicatat dan di-restore setiap jam.</yellow>"));
+                    player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <yellow>Mode bypass nonaktif. Perubahan blok akan direset setiap siklus.</yellow>"));
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
                 }
             }
             case "tp" -> {
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya dapat digunakan oleh pemain in-game.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Perintah ini hanya bisa dijalankan oleh pemain.</red>"));
                     return true;
                 }
                 Optional<Region> sionsOpt = plugin.getRegionManager().getRegion("SIONS");
@@ -213,12 +213,12 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
                     Optional<Location> spawnOpt = sionsOpt.get().getBukkitSpawnLocation();
                     if (spawnOpt.isPresent()) {
                         player.teleport(spawnOpt.get());
-                        player.sendMessage(miniMessage.deserialize("<dark_purple>✦</dark_purple> <light_purple>Diteleportasi ke jantung reruntuhan kuno Terra Interdicta (Sions).</light_purple>"));
+                        player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <light_purple>Dipindahkan ke wilayah Sions.</light_purple>"));
                         player.playSound(player.getLocation(), Sound.ITEM_CHORUS_FRUIT_TELEPORT, 1.0f, 1.0f);
                         return true;
                     }
                 }
-                sender.sendMessage(miniMessage.deserialize("<red>Lokasi spawn Terra Interdicta (Sions) belum tersedia.</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Lokasi spawn Sions belum tersedia.</red>"));
             }
             default -> sendHelp(sender);
         }
@@ -227,14 +227,14 @@ public class SionsCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage(miniMessage.deserialize("<gradient:#8e44ad:#9b59b6><bold>✦ BANTUAN PERINTAH /sions (ADMIN)</bold></gradient>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/sions set [minY] [maxY]</gold> <gray>➔ Kunci kondisi dunia saat ini sebagai baseline permanen</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/sions status</gold> <gray>➔ Cek jumlah block terubah, baseline, dan timer reset</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/sions restore</gold> <gray>➔ Trigger rekonstruksi manual seketika</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/sions setkey [common|elite|boss]</gold> <gray>➔ Jadikan item di tangan sebagai template kunci tier tersebut</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/sions givekey [player] [common|elite|boss] [qty]</gold> <gray>➔ Berikan kunci Sions sesuai tier</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/sions bypass</gold> <gray>➔ Toggle mode edit permanen bagi arsitek/admin</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/sions tp</gold> <gray>➔ Teleport ke koordinat pusat Terra Interdicta (Sions)</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <white>Bantuan Perintah Admin</white>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/sions set [minY] [maxY]</gold> <gray>- Simpan kondisi blok sebagai baseline</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/sions status</gold> <gray>- Cek jumlah blok terubah, baseline, dan timer reset</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/sions restore</gold> <gray>- Jalankan rekonstruksi manual</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/sions setkey [common|elite|boss]</gold> <gray>- Tetapkan item di tangan sebagai template kunci</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/sions givekey [pemain] [common|elite|boss] [qty]</gold> <gray>- Berikan kunci Sions</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/sions bypass</gold> <gray>- Aktifkan atau matikan mode edit permanen</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/sions tp</gold> <gray>- Teleport ke pusat Sions</gray>"));
     }
 
     @Override

@@ -108,9 +108,9 @@ public class KitsCommand implements CommandExecutor, TabCompleter {
             if (!plugin.getKitManager().claimKit(player, kit)) {
                 long cd = plugin.getKitManager().getRemainingCooldownSeconds(player, kit);
                 if (cd > 0) {
-                    player.sendMessage(mm.deserialize("<red>⏳ Kit ini sedang cooldown! Tunggu: <yellow>" + plugin.getKitManager().formatRemainingCooldown(cd) + "</yellow></red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <red>Kit ini sedang cooldown. Tunggu <white>" + plugin.getKitManager().formatRemainingCooldown(cd) + "</white>.</red>"));
                 } else {
-                    player.sendMessage(mm.deserialize("<red>✖ Kamu belum memenuhi syarat rank untuk mengklaim kit ini (" + kit.getRequiredRank().toUpperCase() + ")!</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <red>Rank kamu belum memenuhi syarat kit ini (<white>" + kit.getRequiredRank().toUpperCase() + "</white>).</red>"));
                 }
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
             }
@@ -154,55 +154,54 @@ public class KitsCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (plugin.getKitManager().deleteKit(args[1])) {
-                    sender.sendMessage(mm.deserialize("<green>✓ Kit '" + args[1] + "' berhasil dihapus!</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Kit <white>" + mm.escapeTags(args[1]) + "</white> berhasil dihapus.</green>"));
                 } else {
-                    sender.sendMessage(mm.deserialize("<red>Kit '" + args[1] + "' tidak ditemukan!</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <red>Kit <white>" + mm.escapeTags(args[1]) + "</white> tidak ditemukan.</red>"));
                 }
             }
             case "give" -> {
                 if (args.length < 3) {
-                    sender.sendMessage(mm.deserialize("<red>Format: /kits give <player> <kitId></red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <gray>Format: <white>/kits give <pemain> <kitId></white></gray>"));
                     return true;
                 }
                 Player target = Bukkit.getPlayer(args[1]);
                 if (target == null) {
-                    sender.sendMessage(mm.deserialize("<red>Pemain '" + args[1] + "' tidak sedang online!</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[1]) + "</white> tidak sedang online.</red>"));
                     return true;
                 }
                 Kit kit = plugin.getKitManager().getKit(args[2]);
                 if (kit == null) {
-                    sender.sendMessage(mm.deserialize("<red>Kit '" + args[2] + "' tidak ditemukan!</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <red>Kit <white>" + mm.escapeTags(args[2]) + "</white> tidak ditemukan.</red>"));
                     return true;
                 }
                 // Force claim ignoring cooldown and rank
                 plugin.getKitManager().giveKitDirect(target, kit);
 
-                target.sendMessage(mm.deserialize("<green><bold>✓</bold> Kamu menerima kit <gold>" + kit.getDisplayName() + "</gold> dari admin!</green>"));
-                sender.sendMessage(mm.deserialize("<green>✓ Berhasil memberikan kit '" + kit.getId() + "' ke " + target.getName() + "!</green>"));
+                target.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Kamu menerima kit <gold>" + kit.getDisplayName() + "</gold> dari admin.</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Memberikan kit <white>" + mm.escapeTags(kit.getId()) + "</white> ke <white>" + mm.escapeTags(target.getName()) + "</white>.</green>"));
             }
             case "resetcooldown" -> {
                 if (args.length < 3) {
-                    sender.sendMessage(mm.deserialize("<red>Format: /kits resetcooldown <player> <kitId></red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <gray>Format: <white>/kits resetcooldown <pemain> <kitId></white></gray>"));
                     return true;
                 }
                 Player target = Bukkit.getPlayer(args[1]);
                 if (target == null) {
-                    sender.sendMessage(mm.deserialize("<red>Pemain '" + args[1] + "' tidak sedang online!</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[1]) + "</white> tidak sedang online.</red>"));
                     return true;
                 }
                 plugin.getKitManager().resetCooldown(target.getUniqueId(), args[2]);
-                sender.sendMessage(mm.deserialize("<green>✓ Cooldown kit '" + args[2] + "' untuk pemain " + target.getName() + " berhasil di-reset!</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Cooldown kit <white>" + mm.escapeTags(args[2]) + "</white> untuk <white>" + mm.escapeTags(target.getName()) + "</white> direset.</green>"));
             }
             case "list" -> {
-                sender.sendMessage(mm.deserialize("<gold><bold>════════════ DAFTAR KITS ════════════</bold></gold>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <white>Daftar Kit</white>"));
                 for (Kit k : plugin.getKitManager().getAllKits()) {
-                    sender.sendMessage(mm.deserialize("<dark_gray>•</dark_gray> <yellow>" + k.getId() + "</yellow> <gray>(Rank: <gold>" + k.getRequiredRank().toUpperCase() + "</gold>, Cooldown: " + (k.getCooldownSeconds() / 3600) + "h)</gray>"));
+                    sender.sendMessage(mm.deserialize("<dark_gray>·</dark_gray> <yellow>" + k.getId() + "</yellow> <gray>(Rank: <gold>" + k.getRequiredRank().toUpperCase() + "</gold>, Cooldown: " + (k.getCooldownSeconds() / 3600) + "j)</gray>"));
                 }
-                sender.sendMessage(mm.deserialize("<gold><bold>═════════════════════════════════════</bold></gold>"));
             }
             case "reload" -> {
                 plugin.getKitManager().loadKits();
-                sender.sendMessage(mm.deserialize("<green>✓ Seluruh konfigurasi kits berhasil dimuat ulang dari kits.yml!</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Konfigurasi kits.yml berhasil dimuat ulang.</green>"));
             }
             default -> {
                 sender.sendMessage(mm.deserialize("<yellow>Command Kits: /kits [admin/preview/claim/create/edit/delete/give/resetcooldown/list/reload]</yellow>"));

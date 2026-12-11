@@ -91,9 +91,9 @@ public class WarpCommand implements CommandExecutor, TabCompleter {
             plugin.getWarpManager().setWarp(id, name, category, icon, player.getLocation(), null, delay, "Warp " + name)
                     .thenAccept(success -> {
                         if (success) {
-                            player.sendMessage(mm.deserialize("<green>✔ Berhasil membuat warp <yellow>" + name + "</yellow> (Kategori: " + category + ") di lokasi kamu!</green>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Warp <white>" + mm.escapeTags(name) + "</white> (Kategori: " + mm.escapeTags(category) + ") berhasil disimpan.</green>"));
                         } else {
-                            player.sendMessage(mm.deserialize("<red>✖ Gagal menyimpan warp.</red>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Gagal menyimpan warp.</red>"));
                         }
                     });
             return true;
@@ -110,9 +110,9 @@ public class WarpCommand implements CommandExecutor, TabCompleter {
             }
             String id = args[1].toLowerCase();
             if (plugin.getWarpManager().deleteWarp(id)) {
-                player.sendMessage(mm.deserialize("<green>✔ Warp <yellow>" + id + "</yellow> berhasil dihapus.</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Warp <white>" + mm.escapeTags(id) + "</white> berhasil dihapus.</green>"));
             } else {
-                player.sendMessage(mm.deserialize("<red>✖ Warp <yellow>" + id + "</yellow> tidak ditemukan.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Warp <white>" + mm.escapeTags(id) + "</white> tidak ditemukan.</red>"));
             }
             return true;
         }
@@ -127,7 +127,7 @@ public class WarpCommand implements CommandExecutor, TabCompleter {
         if (warp != null) {
             plugin.getWarpManager().teleportPlayer(player, warp);
         } else {
-            player.sendMessage(mm.deserialize("<red>Warp '<yellow>" + sub + "</yellow>' tidak ditemukan. Ketik <yellow>/warp</yellow> untuk melihat daftar warp.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Warp <white>" + mm.escapeTags(sub) + "</white> tidak ditemukan. Ketik <white>/warp</white> untuk daftar warp.</red>"));
         }
 
         return true;

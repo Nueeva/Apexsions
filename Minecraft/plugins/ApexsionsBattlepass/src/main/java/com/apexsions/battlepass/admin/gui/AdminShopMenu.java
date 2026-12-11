@@ -47,12 +47,12 @@ public class AdminShopMenu extends Gui {
 
         // 2. Base Refresh Cost Adjuster (Slot 20)
         setButton(20, new GuiButton(new ItemBuilder(Material.GOLD_INGOT)
-                .name("&e&lBASE REFRESH COST: &f" + refreshService.getBaseCost() + " 🪙")
+                .name("&e&lBASE REFRESH COST: &f" + refreshService.getBaseCost() + " BC")
                 .lore(List.of(
                         "&7Biaya dasar untuk setiap kali refresh shop.",
                         " ",
-                        "&a[Klik Kiri] &7+10 🪙",
-                        "&c[Klik Kanan] &7-10 🪙"
+                        "&a[Klik Kiri] &7+10 BC",
+                        "&c[Klik Kanan] &7-10 BC"
                 ))
                 .build(), event -> {
             if (event.getClick() == ClickType.RIGHT) {
@@ -65,12 +65,12 @@ public class AdminShopMenu extends Gui {
 
         // 3. Minimum Refresh Cost Adjuster (Slot 21)
         setButton(21, new GuiButton(new ItemBuilder(Material.COPPER_INGOT)
-                .name("&6&lMINIMUM REFRESH COST: &f" + refreshService.getMinCost() + " 🪙")
+                .name("&6&lMINIMUM REFRESH COST: &f" + refreshService.getMinCost() + " BC")
                 .lore(List.of(
                         "&7Batas bawah harga refresh shop.",
                         " ",
-                        "&a[Klik Kiri] &7+5 🪙",
-                        "&c[Klik Kanan] &7-5 🪙"
+                        "&a[Klik Kiri] &7+5 BC",
+                        "&c[Klik Kanan] &7-5 BC"
                 ))
                 .build(), event -> {
             if (event.getClick() == ClickType.RIGHT) {
@@ -83,12 +83,12 @@ public class AdminShopMenu extends Gui {
 
         // 4. Maximum Refresh Cost Adjuster (Slot 22)
         setButton(22, new GuiButton(new ItemBuilder(Material.NETHERITE_INGOT)
-                .name("&c&lMAXIMUM REFRESH COST: &f" + refreshService.getMaxCost() + " 🪙")
+                .name("&c&lMAXIMUM REFRESH COST: &f" + refreshService.getMaxCost() + " BC")
                 .lore(List.of(
                         "&7Batas atas harga refresh shop.",
                         " ",
-                        "&a[Klik Kiri] &7+50 🪙",
-                        "&c[Klik Kanan] &7-50 🪙"
+                        "&a[Klik Kiri] &7+50 BC",
+                        "&c[Klik Kanan] &7-50 BC"
                 ))
                 .build(), event -> {
             if (event.getClick() == ClickType.RIGHT) {
@@ -169,13 +169,13 @@ public class AdminShopMenu extends Gui {
                 .build(), event -> {
             plugin.getShopManager().loadShop();
             refreshService.loadConfiguration();
-            player.sendMessage("§a[Apexsions BP] Berhasil memuat ulang seluruh katalog shop!");
+            player.sendMessage("§6Battlepass §8· §aBerhasil memuat ulang seluruh katalog shop.");
             open();
         }));
 
         // 0. Edit Shop Items & Chances Mode (Slot 8)
         setButton(8, new GuiButton(new ItemBuilder(Material.ANVIL)
-                .name("&a&l[✏] MODE EDIT SHOP & CHANCES")
+                .name("&a&lMode Edit Shop & Peluang")
                 .lore(List.of(
                         "&7Kelola katalog item (tambah/edit/hapus)",
                         "&7dan atur persentase peluang Rarity Chances.",

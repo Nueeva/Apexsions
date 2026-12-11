@@ -48,8 +48,8 @@ public class MilestoneRewardPreviewGUI implements Listener {
 
         MilestoneRewardPreviewHolder holder = new MilestoneRewardPreviewHolder(milestoneLevel, fromPage);
         String titleStr = milestoneLevel == 100
-                ? "<gradient:#ffeaa7:#fdcb6e:#d63031><bold>👑 PREVIEW TAHTA LEVEL 100 👑</bold></gradient>"
-                : "<gradient:#ffd32a:#ffa801><bold>✦ PREVIEW MILESTONE LV." + milestoneLevel + " ✦</bold></gradient>";
+                ? "<#f5c542><bold>Pratinjau Level 100</bold></#f5c542>"
+                : "<#f5c542><bold>Pratinjau Milestone Lv." + milestoneLevel + "</bold></#f5c542>";
         Inventory inv = Bukkit.createInventory(holder, 36, miniMessage.deserialize(titleStr));
         holder.setInventory(inv);
 
@@ -60,27 +60,27 @@ public class MilestoneRewardPreviewGUI implements Listener {
         }
 
         // Decorative borders
-        ItemStack accent = createItem(Material.YELLOW_STAINED_GLASS_PANE, "<gold>★</gold>");
+        ItemStack accent = createItem(Material.YELLOW_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
         inv.setItem(3, accent);
         inv.setItem(5, accent);
 
         // 2. Overview Card at Slot 4
         Material headerMat = milestoneLevel == 100 ? Material.NETHER_STAR : Material.ENDER_CHEST;
         String headerTitle = milestoneLevel == 100
-                ? "<gradient:#ffeaa7:#fdcb6e:#e17055:#d63031><bold>👑 HADIAH PUNCAK: LEVEL 100 👑</bold></gradient>"
-                : "<gold><bold>★ PAKET HADIAH MILESTONE: LEVEL " + milestoneLevel + " ★</bold></gold>";
+                ? "<#f5c542><bold>Hadiah Puncak: Level 100</bold></#f5c542>"
+                : "<#f5c542><bold>Paket Milestone: Level " + milestoneLevel + "</bold></#f5c542>";
 
         List<String> headerLore = new ArrayList<>();
-        headerLore.add("<gray>Tinjauan paket hadiah istimewa kerajaan.</gray>");
-        headerLore.add("<gray>Dibutuhkan: <yellow>Level " + milestoneLevel + "</yellow></gray>");
-        headerLore.add("<gray>Level Kamu: <gold>" + playerLevel + "</gold></gray>");
+        headerLore.add("<gray>Pratinjau paket hadiah milestone.</gray>");
+        headerLore.add("<gray>Dibutuhkan: <white>Level " + milestoneLevel + "</white></gray>");
+        headerLore.add("<gray>Level Kamu: <#f5c542>" + playerLevel + "</#f5c542></gray>");
         headerLore.add(" ");
         if (isClaimed) {
-            headerLore.add("<gray>Status: <green>✔ Sudah Diambil</green></gray>");
+            headerLore.add("<gray>Status: <green>Sudah Diambil</green></gray>");
         } else if (isUnlocked) {
-            headerLore.add("<gray>Status: <green>★ Siap Diklaim!</green></gray>");
+            headerLore.add("<gray>Status: <green>Siap Diklaim</green></gray>");
         } else {
-            headerLore.add("<gray>Status: <red>🔒 Belum Terbuka</red></gray>");
+            headerLore.add("<gray>Status: <red>Terkunci</red></gray>");
         }
 
         inv.setItem(4, createItem(headerMat, headerTitle, headerLore.toArray(new String[0])));
@@ -98,8 +98,8 @@ public class MilestoneRewardPreviewGUI implements Listener {
                 ItemMeta meta = display.getItemMeta();
                 if (meta != null) {
                     List<Component> currentLore = meta.hasLore() && meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-                    currentLore.add(miniMessage.deserialize("<dark_gray>--------------------</dark_gray>"));
-                    currentLore.add(miniMessage.deserialize("<yellow>📦 Paket Milestone Level " + milestoneLevel + "</yellow>"));
+                    currentLore.add(Component.empty());
+                    currentLore.add(miniMessage.deserialize("<#f5c542>Paket Milestone Level " + milestoneLevel + "</#f5c542>"));
                     meta.lore(currentLore);
                     display.setItemMeta(meta);
                 }
@@ -117,24 +117,22 @@ public class MilestoneRewardPreviewGUI implements Listener {
                     String[] parts = cmd.split("\\s+");
                     String amt = parts.length >= 4 ? parts[3] : "1000";
                     ItemStack coinItem = createGlowingItem(Material.GOLD_INGOT,
-                            "<gradient:#ffd32a:#ffa801><bold>💰 Saldo Koin: " + amt + "</bold></gradient>",
-                            "<gray>Mata uang resmi kerajaan Apexsions.</gray>",
+                            "<#f5c542><bold>Saldo Koin: " + amt + "</bold></#f5c542>",
+                            "<gray>Mata uang resmi Apexsions.</gray>",
                             "<gray>Jumlah: <green>+" + amt + " Koin</green></gray>",
                             " ",
-                            "<dark_gray>--------------------</dark_gray>",
-                            "<yellow>📦 Paket Milestone Level " + milestoneLevel + "</yellow>");
+                            "<#f5c542>Paket Milestone Level " + milestoneLevel + "</#f5c542>");
                     inv.setItem(PREVIEW_SLOTS[slotIdx++], coinItem);
                 } else if (lower.startsWith("crate key give")) {
                     String[] parts = cmd.split("\\s+");
                     String keyName = parts.length >= 4 ? parts[3] : "Special";
                     String amt = parts.length >= 5 ? parts[4] : "1";
                     ItemStack crateItem = createGlowingItem(Material.TRIPWIRE_HOOK,
-                            "<gradient:#dfe6e9:#b2bec3><bold>🗝 " + amt + "x Kunci Crate: " + keyName.toUpperCase() + "</bold></gradient>",
-                            "<gray>Gunakan pada Crate di Spawn/Realms.</gray>",
-                            "<gray>Jumlah: <yellow>" + amt + " Kunci</yellow></gray>",
+                            "<white><bold>" + amt + "x Kunci Crate: " + keyName.toUpperCase() + "</bold></white>",
+                            "<gray>Gunakan pada Crate di Lobby atau wilayah kerajaan.</gray>",
+                            "<gray>Jumlah: <#f5c542>" + amt + " Kunci</#f5c542></gray>",
                             " ",
-                            "<dark_gray>--------------------</dark_gray>",
-                            "<yellow>📦 Paket Milestone Level " + milestoneLevel + "</yellow>");
+                            "<#f5c542>Paket Milestone Level " + milestoneLevel + "</#f5c542>");
                     inv.setItem(PREVIEW_SLOTS[slotIdx++], crateItem);
                 }
             }
@@ -143,7 +141,7 @@ public class MilestoneRewardPreviewGUI implements Listener {
         // 3c. If preview slots still empty, show lore items or summary
         if (slotIdx == 0 && reward.getLore() != null && !reward.getLore().isEmpty()) {
             ItemStack summary = createGlowingItem(Material.BOOK,
-                    "<gold><bold>📜 Paket Hak Istimewa</bold></gold>",
+                    "<#f5c542><bold>Paket Hak Istimewa</bold></#f5c542>",
                     reward.getLore().toArray(new String[0]));
             inv.setItem(PREVIEW_SLOTS[slotIdx++], summary);
         }
@@ -151,32 +149,32 @@ public class MilestoneRewardPreviewGUI implements Listener {
         // 4. Navigation Controls (Row 3: Slots 27..35)
         // Slot 27: Back Button
         inv.setItem(27, createItem(Material.ARROW,
-                "<yellow>« Kembali ke Hadiah Level</yellow>",
+                "<#f5c542>Kembali ke Hadiah Level</#f5c542>",
                 "<gray>Kembali ke daftar level (Hal. " + fromPage + ").</gray>"));
 
         // Slot 31: Action / Status Button
         if (isUnlocked && !isClaimed) {
             ItemStack claimBtn = createGlowingItem(Material.HOPPER,
-                    "<green><bold>» KLAIM HADIAH SEKARANG «</bold></green>",
-                    "<gray>Level Anda telah mencukupi!</gray>",
-                    "<yellow>Klik untuk langsung mengambil paket hadiah ini.</yellow>");
+                    "<green><bold>Klaim Hadiah Sekarang</bold></green>",
+                    "<gray>Level kamu sudah mencukupi.</gray>",
+                    "<#f5c542>Klik untuk mengambil paket hadiah ini.</#f5c542>");
             inv.setItem(31, claimBtn);
         } else if (isClaimed) {
             ItemStack claimedBtn = createItem(Material.CHEST_MINECART,
-                    "<gray>✔ Hadiah Sudah Diambil</gray>",
-                    "<gray>Paket hadiah milestone ini sudah masuk ke inventori Anda.</gray>");
+                    "<gray>Hadiah Sudah Diambil</gray>",
+                    "<gray>Paket hadiah milestone ini sudah masuk ke inventori kamu.</gray>");
             inv.setItem(31, claimedBtn);
         } else {
             ItemStack lockedBtn = createItem(Material.IRON_BARS,
-                    "<red><bold>🔒 Hadiah Masih Terkunci</bold></red>",
-                    "<gray>Dibutuhkan: <yellow>Level " + milestoneLevel + "</yellow></gray>",
-                    "<gray>Tingkatkan level kerajaan Anda untuk mengambil hadiah ini!</gray>");
+                    "<red><bold>Hadiah Masih Terkunci</bold></red>",
+                    "<gray>Dibutuhkan: <white>Level " + milestoneLevel + "</white></gray>",
+                    "<gray>Tingkatkan levelmu untuk membuka hadiah ini.</gray>");
             inv.setItem(31, lockedBtn);
         }
 
         // Slot 35: Close Button
         inv.setItem(35, createItem(Material.BARRIER,
-                "<red><bold>✖ Tutup</bold></red>",
+                "<red><bold>Tutup</bold></red>",
                 "<gray>Tutup menu.</gray>"));
 
         player.openInventory(inv);

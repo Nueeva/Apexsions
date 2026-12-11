@@ -32,7 +32,7 @@ public class CoreAdminSubGUI implements InventoryHolder {
     public CoreAdminSubGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 APEXSIONS CORE MANAGEMENT 👑</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Manajemen ApexsionsCore</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -45,7 +45,7 @@ public class CoreAdminSubGUI implements InventoryHolder {
         inventory.clear();
 
         ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decor = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<gold>✦</gold>");
+        ItemStack decor = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -61,95 +61,95 @@ public class CoreAdminSubGUI implements InventoryHolder {
         ItemStack header = new ItemStack(Material.NETHER_STAR);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 KONTROL SENTRAL APEXSIONS CORE 👑</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Kontrol Sentral ApexsionsCore</bold></#f5c542>"));
             hMeta.lore(List.of(
-                    mm.deserialize("<gray>Plugin:</gray> <gold>ApexsionsCore v1.0.0</gold>"),
-                    mm.deserialize("<gray>Status:</gray> <green>● Running (Paper 26.2)</green>"),
-                    mm.deserialize("<gray>Total Kerajaan:</gray> <yellow>" + plugin.getRegionManager().getRegions().size() + " Kerajaan</yellow>"),
+                    mm.deserialize("<gray>Plugin:</gray> <#f5c542>ApexsionsCore v1.0.0</#f5c542>"),
+                    mm.deserialize("<gray>Status:</gray> <green>Aktif (Paper 26.2)</green>"),
+                    mm.deserialize("<gray>Total Kerajaan:</gray> <white>" + plugin.getRegionManager().getRegions().size() + " Kerajaan</white>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>Pilih opsi di bawah untuk kontrol kerajaan & navigasi.</yellow>")
+                    mm.deserialize("<gray>Pilih opsi di bawah untuk kontrol kerajaan dan navigasi.</gray>")
             ));
             header.setItemMeta(hMeta);
         }
         inventory.setItem(4, header);
 
         // Slot 19: Kits Management GUI
-        inventory.setItem(19, createActionItem(Material.CHEST_MINECART, "<gradient:#f1c40f:#e67e22><bold>📦 KELOLA KITS KERJAAN 📦</bold></gradient>",
-                List.of("<gray>Kelola kit kerajaan, preview, & validasi armor set:</gray>",
-                        "<dark_gray>•</dark_gray> <yellow>Buka Admin Kits Dashboard (/kitadmin)</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Builder Kit Baru (Maks 1 Full Set Armor)</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Atur Armor Set Bonus Persentase Stat</yellow>",
+        inventory.setItem(19, createActionItem(Material.CHEST_MINECART, "<#f5c542><bold>Kelola Kit Kerajaan</bold></#f5c542>",
+                List.of("<gray>Kelola kit kerajaan, pratinjau, dan armor set:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Buka Admin Kits Dashboard (/kitadmin)</white>",
+                        "<dark_gray>·</dark_gray> <white>Buat Kit Baru (Maks 1 Full Set Armor)</white>",
+                        "<dark_gray>·</dark_gray> <white>Atur Bonus Persentase Stat Armor Set</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Admin Kits GUI!</yellow>")));
+                        "<#f5c542>Klik untuk membuka Admin Kits.</#f5c542>")));
 
         // Slot 20: Warp Management GUI
-        inventory.setItem(20, createActionItem(Material.ENDER_PEARL, "<gradient:#3498db:#2ecc71><bold>✦ WARP MANAGER ✦</bold></gradient>",
-                List.of("<gray>Kelola seluruh titik warp server.</gray>", "<yellow>▶ Klik untuk membuka Warp Admin GUI</yellow>")));
+        inventory.setItem(20, createActionItem(Material.ENDER_PEARL, "<aqua><bold>Manajer Warp</bold></aqua>",
+                List.of("<gray>Kelola seluruh titik warp server.</gray>", "<#f5c542>Klik untuk membuka Warp Admin.</#f5c542>")));
 
         // Slot 21: Set King Zenithar
         String kingZ = plugin.getConfigManager().getKingdomKing("ZENITHAR");
-        inventory.setItem(21, createActionItem(Material.GOLD_BLOCK, "<gold><bold>👑 RAJA ZENITHAR</bold></gold>",
-                List.of("<gray>Raja Saat Ini: <yellow>" + (kingZ.isEmpty() ? "Belum Ditunjuk" : kingZ) + "</yellow></gray>", "<yellow>▶ Klik untuk setel Raja Zenithar via GUI</yellow>")));
+        inventory.setItem(21, createActionItem(Material.GOLD_BLOCK, "<#f5c542><bold>Raja Zenithar</bold></#f5c542>",
+                List.of("<gray>Raja Saat Ini: <white>" + (kingZ.isEmpty() ? "Belum Ditunjuk" : kingZ) + "</white></gray>", "<#f5c542>Klik untuk menunjuk Raja Zenithar.</#f5c542>")));
 
         // Slot 22: Kingdom War Controls
         boolean isWar = plugin.getWarManager().isWarActive();
-        inventory.setItem(22, createActionItem(isWar ? Material.NETHERITE_SWORD : Material.IRON_SWORD, "<gradient:#e74c3c:#c0392b><bold>⚔ KINGDOM WAR CONTROLS ⚔</bold></gradient>",
-                List.of("<gray>Status War: " + (isWar ? "<red><bold>SEDANG AKTIF</bold></red>" : "<green>Damai</green>") + "</gray>",
-                        isWar ? "<red>▶ Klik untuk Hentikan Perang</red>" : "<yellow>▶ Klik untuk Deklarasi Perang (30m)</yellow>")));
+        inventory.setItem(22, createActionItem(isWar ? Material.NETHERITE_SWORD : Material.IRON_SWORD, "<red><bold>Kontrol Perang Kerajaan</bold></red>",
+                List.of("<gray>Status Perang: " + (isWar ? "<red><bold>Aktif</bold></red>" : "<green>Damai</green>") + "</gray>",
+                        isWar ? "<red>Klik untuk menghentikan perang.</red>" : "<#f5c542>Klik untuk memulai perang (30 menit).</#f5c542>")));
 
         // Slot 23: Set King Solterra
         String kingS = plugin.getConfigManager().getKingdomKing("SOLTERRA");
-        inventory.setItem(23, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>👑 RAJA SOLTERRA</bold></red>",
-                List.of("<gray>Raja Saat Ini: <yellow>" + (kingS.isEmpty() ? "Belum Ditunjuk" : kingS) + "</yellow></gray>", "<yellow>▶ Klik untuk setel Raja Solterra via GUI</yellow>")));
+        inventory.setItem(23, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>Raja Solterra</bold></red>",
+                List.of("<gray>Raja Saat Ini: <white>" + (kingS.isEmpty() ? "Belum Ditunjuk" : kingS) + "</white></gray>", "<#f5c542>Klik untuk menunjuk Raja Solterra.</#f5c542>")));
 
         // Slot 24: Set King Sylvamoor
         String kingSyl = plugin.getConfigManager().getKingdomKing("SYLVAMOOR");
-        inventory.setItem(24, createActionItem(Material.EMERALD_BLOCK, "<green><bold>👑 RAJA SYLVAMOOR</bold></green>",
-                List.of("<gray>Raja Saat Ini: <yellow>" + (kingSyl.isEmpty() ? "Belum Ditunjuk" : kingSyl) + "</yellow></gray>", "<yellow>▶ Klik untuk setel Raja Sylvamoor via GUI</yellow>")));
+        inventory.setItem(24, createActionItem(Material.EMERALD_BLOCK, "<green><bold>Raja Sylvamoor</bold></green>",
+                List.of("<gray>Raja Saat Ini: <white>" + (kingSyl.isEmpty() ? "Belum Ditunjuk" : kingSyl) + "</white></gray>", "<#f5c542>Klik untuk menunjuk Raja Sylvamoor.</#f5c542>")));
 
         // Slot 25: Custom Enchant Tool & ACE Panel
-        inventory.setItem(25, createActionItem(Material.ENCHANTED_BOOK, "<gradient:#9b59b6:#8e44ad><bold>✨ APEXSIONS CUSTOM ENCHANTS ✨</bold></gradient>",
-                List.of("<gray>Akses admin sihir & tool enchant limit:</gray>",
-                        "<dark_gray>•</dark_gray> <yellow>Buka Admin Hub /ace</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Enchant Tool limit (" + plugin.getConfigManager().getEnchantMultiplier() + "x vanilla limit)</yellow>",
+        inventory.setItem(25, createActionItem(Material.ENCHANTED_BOOK, "<light_purple><bold>Apexsions Custom Enchants</bold></light_purple>",
+                List.of("<gray>Akses admin sihir dan batas enchant:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Buka Admin Hub /ace</white>",
+                        "<dark_gray>·</dark_gray> <white>Batas Enchant (" + plugin.getConfigManager().getEnchantMultiplier() + "x batas vanilla)</white>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Buka Panel /ace</yellow>",
-                        "<aqua>▶ [Klik Kanan] Panduan /enchant</aqua>")));
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Buka Panel /ace</white>",
+                        "<aqua>Klik Kanan</aqua> <dark_gray>·</dark_gray> <white>Panduan /enchant</white>")));
 
         // Slot 28: Level Rewards Editor
-        inventory.setItem(28, createActionItem(Material.CHEST, "<gradient:#f1c40f:#e67e22><bold>🎁 KELOLA HADIAH LEVEL 🎁</bold></gradient>",
-                List.of("<gray>Kelola hadiah Level 1-100 via Drag & Drop item.</gray>", "<yellow>▶ Klik untuk buka Level Reward Editor</yellow>")));
+        inventory.setItem(28, createActionItem(Material.CHEST, "<#f5c542><bold>Kelola Hadiah Level</bold></#f5c542>",
+                List.of("<gray>Kelola hadiah Level 1-100 via Drag & Drop item.</gray>", "<#f5c542>Klik untuk membuka Editor Hadiah Level.</#f5c542>")));
 
         // Row 4: Spawn & System Configs (Slots 29..34)
-        inventory.setItem(29, createActionItem(Material.BEACON, "<light_purple><bold>🏛 ATUR SPAWN LOBBY</bold></light_purple>",
-                List.of("<gray>Tetapkan titik spawn lobby server pada posisimu.</gray>", "<yellow>▶ Klik untuk setel spawn</yellow>")));
+        inventory.setItem(29, createActionItem(Material.BEACON, "<light_purple><bold>Atur Spawn Lobby</bold></light_purple>",
+                List.of("<gray>Tetapkan titik spawn lobby pada posisimu.</gray>", "<#f5c542>Klik untuk menyimpan lokasi.</#f5c542>")));
 
-        inventory.setItem(30, createActionItem(Material.GOLD_INGOT, "<gold><bold>📍 IBUKOTA ZENITHAR</bold></gold>",
-                List.of("<gray>Ibukota kerajaan emas dan kavaleri cakrawala.</gray>",
+        inventory.setItem(30, createActionItem(Material.GOLD_INGOT, "<#f5c542><bold>Ibu Kota Zenithar</bold></#f5c542>",
+                List.of("<gray>Ibu kota kerajaan Zenithar.</gray>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Teleportasi ke Ibukota</yellow>",
-                        "<red>▶ [Shift + Klik Kanan] Setel Ulang Spawn Disini</red>")));
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Teleport ke Ibu Kota</white>",
+                        "<red>Shift + Klik Kanan</red> <dark_gray>·</dark_gray> <white>Atur spawn di sini</white>")));
 
-        inventory.setItem(31, createActionItem(Material.FIRE_CHARGE, "<red><bold>📍 IBUKOTA SOLTERRA</bold></red>",
-                List.of("<gray>Ibukota benteng magma dan pejuang api.</gray>",
+        inventory.setItem(31, createActionItem(Material.FIRE_CHARGE, "<red><bold>Ibu Kota Solterra</bold></red>",
+                List.of("<gray>Ibu kota kerajaan Solterra.</gray>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Teleportasi ke Ibukota</yellow>",
-                        "<red>▶ [Shift + Klik Kanan] Setel Ulang Spawn Disini</red>")));
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Teleport ke Ibu Kota</white>",
+                        "<red>Shift + Klik Kanan</red> <dark_gray>·</dark_gray> <white>Atur spawn di sini</white>")));
 
-        inventory.setItem(32, createActionItem(Material.LILY_PAD, "<green><bold>📍 IBUKOTA SYLVAMOOR</bold></green>",
-                List.of("<gray>Ibukota peradaban kanopi dan rimba kuno.</gray>",
+        inventory.setItem(32, createActionItem(Material.LILY_PAD, "<green><bold>Ibu Kota Sylvamoor</bold></green>",
+                List.of("<gray>Ibu kota kerajaan Sylvamoor.</gray>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Teleportasi ke Ibukota</yellow>",
-                        "<red>▶ [Shift + Klik Kanan] Setel Ulang Spawn Disini</red>")));
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Teleport ke Ibu Kota</white>",
+                        "<red>Shift + Klik Kanan</red> <dark_gray>·</dark_gray> <white>Atur spawn di sini</white>")));
 
-        inventory.setItem(33, createActionItem(Material.COMPASS, "<aqua><bold>🧭 UJI COBA KINGDOM RTP</bold></aqua>",
-                List.of("<gray>Teleportasi acak di wilayah kerajaan pemain.</gray>", "<yellow>▶ Klik untuk uji coba RTP</yellow>")));
+        inventory.setItem(33, createActionItem(Material.COMPASS, "<aqua><bold>Uji Coba Kingdom RTP</bold></aqua>",
+                List.of("<gray>Teleport acak di wilayah kerajaan pemain.</gray>", "<#f5c542>Klik untuk uji coba RTP.</#f5c542>")));
 
-        inventory.setItem(34, createActionItem(Material.REDSTONE, "<red><bold>⚡ RELOAD APEXSIONS CORE</bold></red>",
-                List.of("<gray>Muat ulang seluruh file konfigurasi Core.</gray>", "<yellow>▶ Klik untuk reload</yellow>")));
+        inventory.setItem(34, createActionItem(Material.REDSTONE, "<red><bold>Muat Ulang ApexsionsCore</bold></red>",
+                List.of("<gray>Muat ulang seluruh berkas konfigurasi Core.</gray>", "<#f5c542>Klik untuk memuat ulang.</#f5c542>")));
 
         // Slot 49: Back to Master Hub
-        ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<red><bold>◀ KEMBALI KE MASTER ADMIN HUB</bold></red>",
+        ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
                 List.of("<gray>Kembali ke menu utama panel administrasi.</gray>"));
         inventory.setItem(49, backBtn);
     }
@@ -192,14 +192,14 @@ public class CoreAdminSubGUI implements InventoryHolder {
         if (slot == 22) { // Kingdom War
             if (plugin.getWarManager().isWarActive()) {
                 plugin.getWarManager().stopWar();
-                player.sendMessage(mm.deserialize("<green>✓ Perang kerajaan berhasil dihentikan oleh admin!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green>Perang kerajaan dihentikan oleh admin.</green>"));
             } else {
                 List<Region> list = new ArrayList<>(plugin.getRegionManager().getRegions());
                 if (list.size() >= 2) {
                     plugin.getWarManager().startWar(list.get(0), list.get(1), 30);
-                    player.sendMessage(mm.deserialize("<red>⚔ Perang kerajaan dideklarasikan selama 30 menit!</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Perang kerajaan dideklarasikan selama 30 menit.</red>"));
                 } else {
-                    player.sendMessage(mm.deserialize("<red>Dibutuhkan minimal 2 kerajaan untuk memulai perang!</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Dibutuhkan minimal 2 kerajaan untuk memulai perang.</red>"));
                 }
             }
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.7f, 1.0f);
@@ -235,14 +235,12 @@ public class CoreAdminSubGUI implements InventoryHolder {
             if (event.isRightClick()) {
                 player.closeInventory();
                 player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.8f, 1.2f);
-                player.sendMessage(mm.deserialize("<gold><bold>════════════════════════════════════════</bold></gold>"));
-                player.sendMessage(mm.deserialize("<gradient:#9b59b6:#8e44ad><bold>✨ APEXSIONS CUSTOM ENCHANT GUIDE ✨</bold></gradient>"));
-                player.sendMessage(mm.deserialize("<gray>Pegang item di tangan utama, lalu jalankan command:</gray>"));
-                player.sendMessage(mm.deserialize("<yellow>/enchant <enchantment> <level></yellow> <gray>(cth: <gold>/enchant sharpness 20</gold>)</gray>"));
-                player.sendMessage(mm.deserialize("<yellow>/enchant <player> <enchantment> <level></yellow> <gray>(cth: <gold>/enchant " + player.getName() + " protection 12</gold>)</gray>"));
-                player.sendMessage(mm.deserialize("<yellow>/enchant remove <enchantment></yellow> <gray>atau level 0 untuk menghapus enchant.</gray>"));
-                player.sendMessage(mm.deserialize("<gray>Batas level: <gold>" + plugin.getConfigManager().getEnchantMultiplier() + "x vanilla limit</gold> (Protection: 12, Mending: 4, Sharpness: 20).</gray>"));
-                player.sendMessage(mm.deserialize("<gold><bold>════════════════════════════════════════</bold></gold>"));
+                player.sendMessage(mm.deserialize("<#f5c542><bold>Panduan Custom Enchant</bold></#f5c542>"));
+                player.sendMessage(mm.deserialize("<gray>Pegang item di tangan utama, lalu jalankan perintah:</gray>"));
+                player.sendMessage(mm.deserialize("<#f5c542>/enchant <enchantment> <level></#f5c542> <dark_gray>·</dark_gray> <gray>contoh: /enchant sharpness 20</gray>"));
+                player.sendMessage(mm.deserialize("<#f5c542>/enchant <player> <enchantment> <level></#f5c542> <dark_gray>·</dark_gray> <gray>contoh: /enchant " + player.getName() + " protection 12</gray>"));
+                player.sendMessage(mm.deserialize("<#f5c542>/enchant remove <enchantment></#f5c542> <dark_gray>·</dark_gray> <gray>atau level 0 untuk menghapus enchant</gray>"));
+                player.sendMessage(mm.deserialize("<gray>Batas level: <#f5c542>" + plugin.getConfigManager().getEnchantMultiplier() + "x batas vanilla</#f5c542> (Protection: 12, Mending: 4, Sharpness: 20).</gray>"));
             } else {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
                 player.closeInventory();
@@ -300,7 +298,7 @@ public class CoreAdminSubGUI implements InventoryHolder {
 
         if (slot == 34) { // Reload Core
             plugin.getConfigManager().reload();
-            player.sendMessage(mm.deserialize("<green>✓ ApexsionsCore berhasil dimuat ulang!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>ApexsionsCore berhasil dimuat ulang.</green>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.5f);
             buildGUI();
         }

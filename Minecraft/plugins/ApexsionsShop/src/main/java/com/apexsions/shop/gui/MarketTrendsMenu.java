@@ -51,7 +51,7 @@ public class MarketTrendsMenu extends ShopGui {
 
         String weatherDesc = plugin.getWeatherPriceService() != null
                 ? plugin.getWeatherPriceService().getWeatherDescription(player.getWorld())
-                : "<yellow>☀ Normal</yellow>";
+                : "<yellow>Normal</yellow>";
         String kingdomName = plugin.getKingdomMarketService() != null
                 ? plugin.getKingdomMarketService().getKingdomNameFormatted(effectiveKingdom)
                 : "<gray>Tanpa Kerajaan</gray>";
@@ -60,18 +60,16 @@ public class MarketTrendsMenu extends ShopGui {
                 : 0.0;
 
         setButton(4, new ShopGuiButton(new ShopItemBuilder(activeEvent.getIcon())
-                .name("<gradient:" + activeEvent.getPrimaryColor() + ":" + activeEvent.getSecondaryColor() + "><bold>❖ " + activeEvent.getDisplayName() + "</bold></gradient>")
+                .name("<gradient:" + activeEvent.getPrimaryColor() + ":" + activeEvent.getSecondaryColor() + "><bold>" + activeEvent.getDisplayName() + "</bold></gradient>")
                 .lore(List.of(
                         "<gray>" + activeEvent.getDescription() + "</gray>",
                         " ",
-                        "<dark_gray>────────────────────────</dark_gray>",
                         "<gray>Sisa Waktu Peristiwa:</gray> <yellow><bold>" + timeLeft + "</bold></yellow>",
-                        "<gray>Pasar Kerajaan Terpantau:</gray> " + kingdomName,
+                        "<gray>Pasar Kerajaan:</gray> " + kingdomName,
                         "<gray>Kondisi Cuaca:</gray> <aqua>" + weatherDesc + "</aqua>",
                         "<gray>Tarif Pajak Wilayah:</gray> <red>" + String.format("%.1f", tax) + "%</red>",
-                        "<dark_gray>────────────────────────</dark_gray>",
                         " ",
-                        "<yellow>Manfaatkan disparitas harga antar-wilayah untuk keuntungan dagang!</yellow>"
+                        "<yellow>Manfaatkan selisih harga antar-kerajaan untuk untung dagang.</yellow>"
                 ))
                 .glow()
                 .build()));
@@ -100,44 +98,43 @@ public class MarketTrendsMenu extends ShopGui {
                 int currentSlot = trendSlots[slotIdx++];
 
                 List<String> lore = new ArrayList<>();
-                lore.add("<dark_gray>────────────────────────</dark_gray>");
 
                 if (pctDelta > 0.5) {
-                    lore.add("<green><bold>▲ +" + String.format("%.1f", pctDelta) + "% (Harga Jual Melonjak)</bold></green>");
+                    lore.add("<green><bold>+" + String.format("%.1f", pctDelta) + "% (Harga Jual Naik)</bold></green>");
                 } else if (pctDelta < -0.5) {
-                    lore.add("<red><bold>▼ " + String.format("%.1f", pctDelta) + "% (Pasokan Jenuh / Turun)</bold></red>");
+                    lore.add("<red><bold>" + String.format("%.1f", pctDelta) + "% (Pasokan Jenuh / Turun)</bold></red>");
                 } else {
-                    lore.add("<yellow><bold>▬ 0.0% (Harga Stabil)</bold></yellow>");
-                }
-
-                lore.add("<dark_gray>────────────────────────</dark_gray>");
-                lore.add("<gray>Harga Beli:</gray> <gold>" + plugin.getEconomyHook().format(buyRes.finalTotalPrice()) + "</gold>");
-                lore.add("<gray>Harga Jual Bersih:</gray> <green><bold>" + plugin.getEconomyHook().format(sellRes.finalTotalPrice()) + "</bold></green>");
-                lore.add("<dark_gray>────────────────────────</dark_gray>");
-
-                if (sellRes.eventMultiplier() > 1.0) {
-                    int eventBonus = (int) Math.round((sellRes.eventMultiplier() - 1.0) * 100);
-                    lore.add("<gold>❖ Event Peristiwa Realm: <green>+" + eventBonus + "%</green></gold>");
-                }
-
-                if (buyRes.supplyMultiplier() < 0.95) {
-                    lore.add("<green>🟢 Pasokan Melimpah (Diskon Beli)</green>");
-                } else if (buyRes.supplyMultiplier() > 1.05) {
-                    lore.add("<red>🔴 Komoditas Langka (Permintaan Tinggi)</red>");
-                }
-
-                if (buyRes.kingdomMultiplier() > 1.05) {
-                    lore.add("<yellow>⭐ Komoditas Impor Bernilai Tinggi</yellow>");
-                } else if (buyRes.kingdomMultiplier() < 0.95) {
-                    lore.add("<aqua>⛏ Komoditas Unggulan Lokal</aqua>");
-                }
-
-                if (buyRes.weatherMultiplier() != 1.0) {
-                    lore.add("<aqua>⚡ Pengaruh Cuaca Dunia</aqua>");
+                    lore.add("<yellow><bold>0.0% (Harga Stabil)</bold></yellow>");
                 }
 
                 lore.add(" ");
-                lore.add("<yellow>Sentuh / Klik untuk transaksi langsung ▶</yellow>");
+                lore.add("<gray>Harga Beli:</gray> <gold>" + plugin.getEconomyHook().format(buyRes.finalTotalPrice()) + "</gold>");
+                lore.add("<gray>Harga Jual Bersih:</gray> <green><bold>" + plugin.getEconomyHook().format(sellRes.finalTotalPrice()) + "</bold></green>");
+                lore.add(" ");
+
+                if (sellRes.eventMultiplier() > 1.0) {
+                    int eventBonus = (int) Math.round((sellRes.eventMultiplier() - 1.0) * 100);
+                    lore.add("<gold>Event Pasar: <green>+" + eventBonus + "%</green></gold>");
+                }
+
+                if (buyRes.supplyMultiplier() < 0.95) {
+                    lore.add("<green>Pasokan Melimpah (Diskon Beli)</green>");
+                } else if (buyRes.supplyMultiplier() > 1.05) {
+                    lore.add("<red>Komoditas Langka (Permintaan Tinggi)</red>");
+                }
+
+                if (buyRes.kingdomMultiplier() > 1.05) {
+                    lore.add("<yellow>Komoditas Impor Bernilai Tinggi</yellow>");
+                } else if (buyRes.kingdomMultiplier() < 0.95) {
+                    lore.add("<aqua>Komoditas Unggulan Lokal</aqua>");
+                }
+
+                if (buyRes.weatherMultiplier() != 1.0) {
+                    lore.add("<aqua>Pengaruh Cuaca Dunia</aqua>");
+                }
+
+                lore.add(" ");
+                lore.add("<yellow>Klik untuk transaksi langsung</yellow>");
 
                 setButton(currentSlot, new ShopGuiButton(new ShopItemBuilder(item.getMaterial())
                         .name(item.getDisplayName())
@@ -157,14 +154,14 @@ public class MarketTrendsMenu extends ShopGui {
             default -> "SOLTERRA";
         };
         setButton(39, new ShopGuiButton(new ShopItemBuilder(Material.SPYGLASS)
-                .name("<gradient:#00c6ff:#0072ff><bold>🔭 INTEL PASAR: " + effectiveKingdom.toUpperCase() + "</bold></gradient>")
+                .name("<aqua><bold>Intel Pasar: " + effectiveKingdom.toUpperCase() + "</bold></aqua>")
                 .lore(List.of(
                         "<gray>Memantau fluktuasi komoditas di: " + kingdomName + "</gray>",
-                        "<dark_gray>────────────────────────</dark_gray>",
-                        "<gray>Bandingkan harga antar-kerajaan untuk mencari</gray>",
-                        "<gray>jalur dagang arbitrase (beli murah, jual mahal)!</gray>",
                         " ",
-                        "<yellow>Sentuh / Klik untuk pantau pasar <bold>" + nextKingdom + "</bold> ▶</yellow>"
+                        "<gray>Bandingkan harga antar-kerajaan untuk mencari</gray>",
+                        "<gray>peluang dagang arbitrase (beli murah, jual mahal).</gray>",
+                        " ",
+                        "<yellow>Klik untuk pantau pasar <bold>" + nextKingdom + "</bold></yellow>"
                 ))
                 .build(), event -> {
             player.playSound(player.getLocation(), Sound.ITEM_SPYGLASS_USE, 0.8f, 1.2f);
@@ -173,12 +170,12 @@ public class MarketTrendsMenu extends ShopGui {
 
         // 4. Slot 41: Navigation to Royal Trade Contracts
         setButton(41, new ShopGuiButton(new ShopItemBuilder(Material.WRITABLE_BOOK)
-                .name("<gradient:#f1c40f:#e67e22><bold>📜 KONTRAK EKSPOR KERAJAAN</bold></gradient>")
+                .name("<#f5c542><bold>Kontrak Ekspor Kerajaan</bold></#f5c542>")
                 .lore(List.of(
                         "<gray>Setor komoditas yang dibutuhkan kerajaan</gray>",
                         "<gray>untuk meraih imbalan Rupiah ekstra & XP Kerajaan.</gray>",
                         " ",
-                        "<yellow>Sentuh / Klik untuk Buka Kontrak ▶</yellow>"
+                        "<yellow>Klik untuk buka kontrak</yellow>"
                 ))
                 .glow()
                 .build(), event -> {

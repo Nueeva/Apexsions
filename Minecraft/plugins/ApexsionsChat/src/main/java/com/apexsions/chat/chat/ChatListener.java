@@ -66,13 +66,14 @@ public class ChatListener implements Listener {
         }
 
         String finalMessage = modResult.getMessage() != null ? modResult.getMessage() : rawMessage;
-        Component formattedComponent = plugin.getChatFormatter().format(player, channel, finalMessage);
+        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false);
+        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, true);
 
         // Cancel AsyncChatEvent on private channels (staff, kingdom) so third-party bridges
         // like DiscordSRV never leak private messages to public Discord channels.
         if (!"global".equalsIgnoreCase(channel.getId())) {
             event.setCancelled(true);
-            deliverToChannelRecipients(player, channel, formattedComponent);
+            deliverToChannelRecipients(player, channel, packComponent, fallbackComponent);
             return;
         }
 
@@ -83,7 +84,12 @@ public class ChatListener implements Listener {
             return false;
         });
 
-        event.renderer((source, sourceDisplayName, message, viewer) -> formattedComponent);
+        event.renderer((source, sourceDisplayName, message, viewer) -> {
+            if (viewer instanceof Player viewerPlayer && hasCustomPack(viewerPlayer)) {
+                return packComponent;
+            }
+            return fallbackComponent;
+        });
     }
 
     /**
@@ -124,18 +130,25 @@ public class ChatListener implements Listener {
             heldItem = mainHand != null ? mainHand.clone() : null;
         }
 
-        Component formattedComponent = plugin.getChatFormatter().format(player, channel, finalMessage, heldItem);
-        deliverToChannelRecipients(player, channel, formattedComponent);
+        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false);
+        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, true);
+        deliverToChannelRecipients(player, channel, packComponent, fallbackComponent);
         return true;
     }
 
-    private void deliverToChannelRecipients(Player sender, ChatChannel channel, Component formattedComponent) {
+    private void deliverToChannelRecipients(Player sender, ChatChannel channel, Component packComponent, Component fallbackComponent) {
         for (Player recipient : Bukkit.getOnlinePlayers()) {
             if (channel.canReceive(recipient, sender)) {
-                recipient.sendMessage(formattedComponent);
+                recipient.sendMessage(hasCustomPack(recipient) ? packComponent : fallbackComponent);
             }
         }
-        Bukkit.getConsoleSender().sendMessage(formattedComponent);
+        Bukkit.getConsoleSender().sendMessage(fallbackComponent);
+    }
+
+    private boolean hasCustomPack(Player viewer) {
+        return viewer != null
+                && plugin.getApexsionsCoreHook() != null
+                && plugin.getApexsionsCoreHook().hasCustomResourcePack(viewer.getUniqueId());
     }
 
     private boolean isVanishBlocked(Player player, ChatChannel channel) {
@@ -207,7 +220,7 @@ public class ChatListener implements Listener {
             Component joinComp = buildJoinQuitComponent(
                     player,
                     "join-quit-messages.join-format",
-                    "<green>+</green> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>bergabung ke server</gray>"
+                    "<green>+</green> {rank} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>bergabung ke server</gray>"
             );
             if (event != null) {
                 event.joinMessage(joinComp);
@@ -226,20 +239,28 @@ public class ChatListener implements Listener {
         String rankKey = coreAvailable
                 ? plugin.getApexsionsCoreHook().getPlayerRankKey(uuid)
                 : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer");
-        String rank = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
+        String rank = IdentityFormatter.formatRankPillFallbackMiniMessage(rankKey);
         String kingdom = "Belum Memilih";
         String identity;
 
         if (coreAvailable) {
-            identity = plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(uuid);
             var prof = plugin.getApexsionsCoreHook().getPlayerChatProfile(uuid);
+            String kKey = prof != null ? prof.kingdomKey() : "NONE";
+            String rawTitle = prof != null && prof.activeTitle() != null ? prof.activeTitle() : (prof != null ? prof.levelTitle() : "Wanderer");
+            identity = IdentityFormatter.formatChatIdentityMiniMessage(
+                    rawTitle,
+                    kKey,
+                    prof != null ? prof.kingdomDisplayName() : null,
+                    rankKey,
+                    prof != null && prof.isMonarch()
+            );
             if (prof != null && prof.kingdomDisplayName() != null) {
                 kingdom = prof.kingdomDisplayName();
             }
         } else {
             boolean staff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
             String kKey = staff ? "AETHERION" : "NONE";
-            identity = IdentityFormatter.formatTitleOfKingdomMiniMessage("Wanderer", kKey, null, rankKey, false);
+            identity = IdentityFormatter.formatChatIdentityMiniMessage("Wanderer", kKey, null, rankKey, false);
             if (staff) {
                 kingdom = "<#38bdf8>Aetherion</#38bdf8>";
             }
@@ -311,7 +332,7 @@ public class ChatListener implements Listener {
             Component quitComp = buildJoinQuitComponent(
                     player,
                     "join-quit-messages.quit-format",
-                    "<red>-</red> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>meninggalkan server</gray>"
+                    "<red>-</red> {rank} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>meninggalkan server</gray>"
             );
             event.quitMessage(quitComp);
         }

@@ -89,14 +89,8 @@ public class VoteListener implements Listener {
                 Player player = Bukkit.getPlayerExact(targetUser);
                 if (player != null && player.isOnline()) {
                     Component alert = mm.deserialize(
-                            "<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>\n" +
-                            "<yellow><bold>           APEXSIONS VOTE REWARD</bold></yellow>\n" +
-                            "<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>\n" +
-                            "<white>Terima kasih telah mendukung kedaulatan Apexsions!</white>\n\n" +
-                            "<gold><bold>+ 3x Vote Crate Keys</bold></gold>\n" +
-                            "<green><bold>+ Rp 1.000 Saldo Peradaban</bold></green>\n\n" +
-                            "<gray>Gunakan </gray><aqua><bold>/vote</bold></aqua><gray> untuk mendukung server kembali.</gray>\n" +
-                            "<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>"
+                            "<#f5c542>Vote</#f5c542> <dark_gray>·</dark_gray> <green>Terima kasih telah mendukung Apexsions!</green> " +
+                            "<gray>Hadiah diterima:</gray> <gold>3x Vote Key</gold> <dark_gray>+</dark_gray> <green>Rp 1.000</green>."
                     );
                     player.sendMessage(alert);
                     player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);

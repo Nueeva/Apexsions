@@ -48,7 +48,7 @@ public class CustomEnchantPickerGUI implements InventoryHolder {
         this.item = item;
         this.returnGUI = returnGUI;
         this.onUpdate = onUpdate;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>✦ PILIH CUSTOM ENCHANT ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<light_purple><bold>Pilih Custom Enchant</bold></light_purple>"));
         buildGUI();
     }
 
@@ -115,7 +115,7 @@ public class CustomEnchantPickerGUI implements InventoryHolder {
                         .build();
                 meta.setEffect(effect);
 
-                String title = "<color:" + grp.getColor() + "><bold>✦ " + enchant.getDisplayName() + "</bold></color>";
+                String title = "<color:" + grp.getColor() + "><bold>" + enchant.getDisplayName() + "</bold></color>";
                 meta.displayName(mm.deserialize(title));
 
                 List<Component> lore = new ArrayList<>();
@@ -126,12 +126,12 @@ public class CustomEnchantPickerGUI implements InventoryHolder {
                 lore.add(mm.deserialize("<yellow>" + enchant.getDescription() + "</yellow>"));
                 lore.add(Component.empty());
                 if (isAttached) {
-                    lore.add(mm.deserialize("<green><bold>● Terpasang: Level " + CustomEnchant.toRoman(currentLvl) + "</bold></green>"));
-                    lore.add(mm.deserialize("<yellow>▶ Klik Kiri: Ubah Tingkat / Level</yellow>"));
-                    lore.add(mm.deserialize("<red>▶ Klik Kanan: Langsung Hapus Sihir Ini</red>"));
+                    lore.add(mm.deserialize("<green><bold>Terpasang: Level " + CustomEnchant.toRoman(currentLvl) + "</bold></green>"));
+                    lore.add(mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Ubah tingkat / level</white>"));
+                    lore.add(mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Hapus sihir ini</white>"));
                 } else {
-                    lore.add(mm.deserialize("<dark_gray>● Belum terpasang pada item.</dark_gray>"));
-                    lore.add(mm.deserialize("<yellow>▶ Klik untuk memilih tingkat sihir via GUI!</yellow>"));
+                    lore.add(mm.deserialize("<dark_gray>Belum terpasang pada item.</dark_gray>"));
+                    lore.add(mm.deserialize("<#f5c542>Klik untuk memilih tingkat sihir.</#f5c542>"));
                 }
 
                 meta.lore(lore);
@@ -151,23 +151,23 @@ public class CustomEnchantPickerGUI implements InventoryHolder {
         }
 
         // Slot 45: Back
-        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ KEMBALI</bold></gradient>", List.of(
+        inventory.setItem(45, createItem(Material.ARROW, "<gray><bold>Kembali</bold></gray>", List.of(
                 mm.deserialize("<gray>Kembali ke menu edit item.</gray>")
         )));
 
         // Slot 48: Prev Page
         if (page > 1) {
-            inventory.setItem(48, createItem(Material.SPECTRAL_ARROW, "<yellow><bold>⬅ Halaman Sebelumnya (" + (page - 1) + ")</bold></yellow>", null));
+            inventory.setItem(48, createItem(Material.SPECTRAL_ARROW, "<#f5c542><bold>Halaman Sebelumnya (" + (page - 1) + ")</bold></#f5c542>", null));
         }
 
         // Slot 49: Page Indicator
-        inventory.setItem(49, createItem(Material.COMPASS, "<gold><bold>Halaman " + page + " / " + totalPages + "</bold></gold>", List.of(
-                mm.deserialize("<gray>Total Sihir: <yellow>" + list.size() + "</yellow></gray>")
+        inventory.setItem(49, createItem(Material.COMPASS, "<#f5c542><bold>Halaman " + page + " / " + totalPages + "</bold></#f5c542>", List.of(
+                mm.deserialize("<gray>Total Sihir: <white>" + list.size() + "</white></gray>")
         )));
 
         // Slot 50: Next Page
         if (page < totalPages) {
-            inventory.setItem(50, createItem(Material.SPECTRAL_ARROW, "<yellow><bold>Halaman Berikutnya (" + (page + 1) + ") ➡</bold></yellow>", null));
+            inventory.setItem(50, createItem(Material.SPECTRAL_ARROW, "<#f5c542><bold>Halaman Berikutnya (" + (page + 1) + ")</bold></#f5c542>", null));
         }
     }
 

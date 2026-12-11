@@ -53,7 +53,7 @@ public class AdminQuestListMenu extends Gui {
 
         // 2. Add New Quest Button (Slot 8)
         setButton(8, new GuiButton(new ItemBuilder(Material.EMERALD_BLOCK)
-                .name("&a&l[➕] BUAT QUEST BARU")
+                .name("&a&lBuat Quest Baru")
                 .lore(List.of(
                         "&7Tambahkan quest baru ke dalam",
                         "&7kategori &e" + category.name() + (periodIndex > 0 ? " #" + periodIndex : "") + "&7.",
@@ -79,7 +79,7 @@ public class AdminQuestListMenu extends Gui {
             if (q.getTargetItem() != null) lore.add("&7Target Item: &f" + q.getTargetItem().name());
             lore.add("&7Jumlah Target: &a" + q.getTargetAmount());
             lore.add("&7Reward XP: &b+" + q.getRewardXp() + " XP");
-            lore.add("&7Reward Coins: &6+" + q.getRewardCoins() + " 🪙");
+            lore.add("&7Reward Coins: &6+" + q.getRewardCoins() + " BC");
             lore.add(" ");
             lore.add("&eKlik untuk mengedit quest ini >");
 

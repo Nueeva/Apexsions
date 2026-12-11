@@ -131,7 +131,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 6
-          name: '&b6 Diamond 💎'
+          name: '&b6 Diamond'
         - type: ITEM
           material: GOLDEN_APPLE
           amount: 2
@@ -200,7 +200,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 3
-          name: '&b3 Diamond 💎'
+          name: '&b3 Diamond'
         - type: ITEM
           material: COOKED_SALMON
           amount: 16
@@ -221,7 +221,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 1
-          name: '&b1 Diamond 💎'
+          name: '&b1 Diamond'
         - type: ITEM
           material: WHEAT
           amount: 14
@@ -368,7 +368,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 8
-          name: '&b8 Diamond 💎'
+          name: '&b8 Diamond'
         - type: ITEM
           material: OBSIDIAN
           amount: 12
@@ -512,7 +512,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 5
-          name: '&b5 Diamond 💎'
+          name: '&b5 Diamond'
         - type: ITEM
           material: GOLD_INGOT
           amount: 12
@@ -598,7 +598,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 12
-          name: '&b12 Diamond 💎'
+          name: '&b12 Diamond'
         - type: ITEM
           material: SPYGLASS
           amount: 1
@@ -630,7 +630,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 2
-          name: '&b2 Diamond 💎'
+          name: '&b2 Diamond'
         - type: ITEM
           material: WHEAT
           amount: 14
@@ -873,7 +873,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 15
-          name: '&b15 Diamond 💎'
+          name: '&b15 Diamond'
         - type: ITEM
           material: CHAINMAIL_HELMET
           amount: 1
@@ -894,7 +894,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 7
-          name: '&b7 Diamond 💎'
+          name: '&b7 Diamond'
         - type: ITEM
           material: COPPER_BLOCK
           amount: 2
@@ -1146,7 +1146,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 3
-          name: '&b3 Diamond 💎'
+          name: '&b3 Diamond'
         - type: ITEM
           material: TORCH
           amount: 16
@@ -1182,7 +1182,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 18
-          name: '&b18 Diamond 💎'
+          name: '&b18 Diamond'
         - type: ITEM
           material: CHAINMAIL_HELMET
           amount: 1
@@ -1251,7 +1251,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 9
-          name: '&b9 Diamond 💎'
+          name: '&b9 Diamond'
         - type: ITEM
           material: SHEARS
           amount: 1
@@ -1279,7 +1279,7 @@ levels:
       premium:
         - type: MONEY
           amount: 135000
-          name: '&a$135,000 Server Money'
+          name: '&aRp 135.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 1
@@ -1523,7 +1523,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 20
-          name: '&b20 Diamond 💎'
+          name: '&b20 Diamond'
         - type: ITEM
           material: OBSIDIAN
           amount: 14
@@ -1664,7 +1664,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 11
-          name: '&b11 Diamond 💎'
+          name: '&b11 Diamond'
         - type: ITEM
           material: IRON_BLOCK
           amount: 2
@@ -1733,7 +1733,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 4
-          name: '&b4 Diamond 💎'
+          name: '&b4 Diamond'
         - type: ITEM
           material: COOKED_PORKCHOP
           amount: 16
@@ -1751,7 +1751,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 24
-          name: '&b24 Diamond 💎'
+          name: '&b24 Diamond'
         - type: ITEM
           material: ENDER_PEARL
           amount: 16
@@ -1940,7 +1940,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 13
-          name: '&b13 Diamond 💎'
+          name: '&b13 Diamond'
         - type: ITEM
           material: DIAMOND
           amount: 4
@@ -2026,7 +2026,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 27
-          name: '&b27 Diamond 💎'
+          name: '&b27 Diamond'
         - type: ITEM
           material: EXPERIENCE_BOTTLE
           amount: 28
@@ -2190,7 +2190,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 5
-          name: '&b5 Diamond 💎'
+          name: '&b5 Diamond'
         - type: ITEM
           material: GOLDEN_CARROT
           amount: 16
@@ -2198,7 +2198,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 15
-          name: '&b15 Diamond 💎'
+          name: '&b15 Diamond'
         - type: ITEM
           material: SADDLE
           amount: 1
@@ -2326,7 +2326,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 30
-          name: '&b30 Diamond 💎'
+          name: '&b30 Diamond'
         - type: ITEM
           material: EXPERIENCE_BOTTLE
           amount: 28
@@ -2527,7 +2527,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 17
-          name: '&b17 Diamond 💎'
+          name: '&b17 Diamond'
         - type: ITEM
           material: DIAMOND
           amount: 2
@@ -2552,7 +2552,7 @@ levels:
       premium:
         - type: MONEY
           amount: 260000
-          name: '&a$260,000 Server Money'
+          name: '&aRp 260.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 2
@@ -2799,7 +2799,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 33
-          name: '&b33 Diamond 💎'
+          name: '&b33 Diamond'
         - type: ITEM
           material: SHULKER_BOX
           amount: 1
@@ -2901,7 +2901,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 18
-          name: '&b18 Diamond 💎'
+          name: '&b18 Diamond'
         - type: ITEM
           material: SHULKER_SHELL
           amount: 1
@@ -2925,7 +2925,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 6
-          name: '&b6 Diamond 💎'
+          name: '&b6 Diamond'
         - type: ITEM
           material: GOLDEN_APPLE
           amount: 2
@@ -3108,7 +3108,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 36
-          name: '&b36 Diamond 💎'
+          name: '&b36 Diamond'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 1
@@ -3174,7 +3174,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 20
-          name: '&b20 Diamond 💎'
+          name: '&b20 Diamond'
         - type: ITEM
           material: EXPERIENCE_BOTTLE
           amount: 48
@@ -3410,7 +3410,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 40
-          name: '&b40 Diamond 💎'
+          name: '&b40 Diamond'
         - type: ITEM
           material: NETHERITE_SCRAP
           amount: 1
@@ -3424,7 +3424,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 7
-          name: '&b7 Diamond 💎'
+          name: '&b7 Diamond'
         - type: ITEM
           material: PRISMARINE_SHARD
           amount: 16
@@ -3615,7 +3615,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 22
-          name: '&b22 Diamond 💎'
+          name: '&b22 Diamond'
         - type: ITEM
           material: SHULKER_SHELL
           amount: 1
@@ -3677,7 +3677,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 42
-          name: '&b42 Diamond 💎'
+          name: '&b42 Diamond'
         - type: ITEM
           material: EXPERIENCE_BOTTLE
           amount: 44
@@ -3851,7 +3851,7 @@ levels:
       premium:
         - type: MONEY
           amount: 385000
-          name: '&a$385,000 Server Money'
+          name: '&aRp 385.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 3
@@ -4101,7 +4101,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 45
-          name: '&b45 Diamond 💎'
+          name: '&b45 Diamond'
         - type: ITEM
           material: EXPERIENCE_BOTTLE
           amount: 44
@@ -4149,7 +4149,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 25
-          name: '&b25 Diamond 💎'
+          name: '&b25 Diamond'
         - type: ITEM
           material: EMERALD_BLOCK
           amount: 4
@@ -4218,7 +4218,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 7
-          name: '&b7 Diamond 💎'
+          name: '&b7 Diamond'
         - type: ITEM
           material: ECHO_SHARD
           amount: 2
@@ -4359,7 +4359,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 47
-          name: '&b47 Diamond 💎'
+          name: '&b47 Diamond'
         - type: ITEM
           material: TOTEM_OF_UNDYING
           amount: 2
@@ -4605,7 +4605,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 25
-          name: '&b25 Diamond 💎'
+          name: '&b25 Diamond'
         - type: ITEM
           material: NETHERITE_SCRAP
           amount: 1
@@ -4616,7 +4616,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 50
-          name: '&b50 Diamond 💎'
+          name: '&b50 Diamond'
         - type: ITEM
           material: SHULKER_BOX
           amount: 1
@@ -4720,7 +4720,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 7
-          name: '&b7 Diamond 💎'
+          name: '&b7 Diamond'
         - type: ITEM
           material: EMERALD_BLOCK
           amount: 3
@@ -4861,7 +4861,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 45
-          name: '&b45 Diamond 💎'
+          name: '&b45 Diamond'
         - type: ITEM
           material: MACE
           amount: 1
@@ -4987,7 +4987,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 10
-          name: '&b10 Diamond 💎'
+          name: '&b10 Diamond'
         - type: ITEM
           material: SHULKER_BOX
           amount: 1
@@ -5104,7 +5104,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 8
-          name: '&b8 Diamond 💎'
+          name: '&b8 Diamond'
         - type: ITEM
           material: ENCHANTED_GOLDEN_APPLE
           amount: 1
@@ -5122,7 +5122,7 @@ levels:
         - type: CURRENCY
           currency-id: diamond
           amount: 2
-          name: '&b2 Diamond 💎'
+          name: '&b2 Diamond'
         - type: ITEM
           material: OMINOUS_TRIAL_KEY
           amount: 1
@@ -5143,7 +5143,7 @@ levels:
       premium:
         - type: MONEY
           amount: 510000
-          name: '&a$510,000 Server Money'
+          name: '&aRp 510.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 4
@@ -5170,4 +5170,4 @@ levels:
           name: '&e&l1,000 Battle Coins'
         - type: MONEY
           amount: 1000000
-          name: '&6&l$1,000,000 Grand Prize Money'
+          name: '&6&lRp 1.000.000 Hadiah Utama'

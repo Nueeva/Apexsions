@@ -36,7 +36,7 @@ public class DailyQuestMenu extends Gui {
                 .name("&e&lWAKTU RESET HARIAN")
                 .lore(List.of(
                         "&7Reset otomatis setiap jam 00:00 (" + plugin.getConfig().getString("timezone", "Asia/Jakarta") + ")",
-                        "&7Sisa waktu: &aResets in: " + resetTime
+                        "&7Sisa waktu: &a" + resetTime
                 ))
                 .build()));
 
@@ -64,7 +64,7 @@ public class DailyQuestMenu extends Gui {
         lore.add("&7Progress: &e" + Math.min(progress, target) + " &8/ &f" + target);
         lore.add("&7Reward XP: &a+" + quest.getRewardXp() + " XP");
         if (quest.getRewardCoins() > 0) {
-            lore.add("&7Reward Coins: &e+" + quest.getRewardCoins() + " 🪙");
+            lore.add("&7Reward Coins: &e+" + quest.getRewardCoins() + " BC");
         }
         lore.add(" ");
 
@@ -72,13 +72,13 @@ public class DailyQuestMenu extends Gui {
         String statusStr;
         if (status == QuestStatus.COMPLETED) {
             icon = Material.WRITTEN_BOOK;
-            statusStr = "&a✔ SELESAI";
+            statusStr = "&aSelesai";
         } else if (status == QuestStatus.ACTIVE) {
             icon = Material.BOOK;
-            statusStr = "&e&lDALAM PROSES";
+            statusStr = "&e&lDalam Proses";
         } else {
             icon = Material.BARRIER;
-            statusStr = "&c🔒 DIKUNCI";
+            statusStr = "&cTerkunci";
         }
         lore.add("Status: " + statusStr);
 

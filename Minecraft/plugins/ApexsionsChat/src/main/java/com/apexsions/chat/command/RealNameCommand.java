@@ -46,13 +46,13 @@ public class RealNameCommand implements CommandExecutor, TabCompleter {
                     boolean isOnline = target != null && target.isOnline() && (canSeeVanish || (!(sender instanceof Player sp) || (sp.canSee(target) && !target.hasMetadata("vanished") && !target.hasMetadata("vanish"))));
 
                     sender.sendMessage(miniMessage.deserialize(
-                            "<gradient:#ffeaa7:#55efc4><bold>✦ IDENTITAS PEMAIN REALNAME ✦</bold></gradient>\n" +
-                            "<gray>Nickname:</gray> <yellow><bold>" + query + "</bold></yellow>\n" +
-                            "<gray>Akun Asli Minecraft:</gray> <white><bold>" + realName + "</bold></white>\n" +
-                            "<gray>Status:</gray> " + (isOnline ? "<green>● Sedang Online</green>" : "<dark_gray>○ Sedang Offline</dark_gray>")
+                            "<#f5c542>Realname</#f5c542> <dark_gray>·</dark_gray> <white>Identitas Pemain</white>\n" +
+                            "<gray>Nickname:</gray> <yellow>" + miniMessage.escapeTags(query) + "</yellow>\n" +
+                            "<gray>Akun Asli:</gray> <white><bold>" + miniMessage.escapeTags(realName) + "</bold></white>\n" +
+                            "<gray>Status:</gray> " + (isOnline ? "<green>Online</green>" : "<gray>Offline</gray>")
                     ));
                 } else {
-                    sender.sendMessage(miniMessage.deserialize("<red>Tidak ditemukan pemain dengan nama panggilan <yellow>" + query + "</yellow>!</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Realname</#f5c542> <dark_gray>·</dark_gray> <red>Tidak ditemukan pemain dengan nickname <white>" + miniMessage.escapeTags(query) + "</white>.</red>"));
                 }
             });
         });

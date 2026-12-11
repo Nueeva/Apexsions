@@ -75,7 +75,7 @@ public class CurrencyManager implements CurrencyService {
 
     @Override
     public String getCurrencySymbol() {
-        return plugin.getConfig().getString("currency.symbol", "🪙");
+        return plugin.getConfig().getString("currency.symbol", "BC");
     }
 
     @Override

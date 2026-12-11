@@ -94,6 +94,154 @@ public final class IdentityFormatter {
         return "<" + hex + ">" + name + "</" + hex + ">";
     }
 
+    public static int getRankWeight(@Nullable String rankKey) {
+        if (rankKey == null || rankKey.isBlank()) return 10;
+        return switch (rankKey.toLowerCase(Locale.ROOT).trim()) {
+            case "ancestor", "owner" -> 100;
+            case "architect", "overseer" -> 95;
+            case "warden", "admin", "headadmin" -> 90;
+            case "herald", "mod", "moderator" -> 80;
+            case "sions" -> 70;
+            case "emperor" -> 60;
+            case "sovereign" -> 50;
+            case "archon" -> 40;
+            case "ascendant" -> 30;
+            default -> 10;
+        };
+    }
+
+    /**
+     * Private Use Area (PUA) bitmap glyph matching Apexsions-RP assets/minecraft/font/default.json.
+     */
+    public static @NotNull String getRankGlyph(@Nullable String rankKey) {
+        if (rankKey == null || rankKey.isBlank()) return "\uE10B";
+        return switch (rankKey.toLowerCase(Locale.ROOT).trim()) {
+            case "ancestor", "owner" -> "\uE101";
+            case "architect" -> "\uE102";
+            case "overseer" -> "\uE103";
+            case "warden", "admin", "headadmin" -> "\uE104";
+            case "herald", "mod", "moderator" -> "\uE105";
+            case "sions" -> "\uE106";
+            case "emperor" -> "\uE107";
+            case "sovereign" -> "\uE108";
+            case "archon" -> "\uE109";
+            case "ascendant" -> "\uE10A";
+            default -> "\uE10B";
+        };
+    }
+
+    public static @NotNull String getKingdomGlyph(@Nullable String kingdomKey) {
+        if (kingdomKey == null || kingdomKey.isBlank()) return "";
+        return switch (kingdomKey.toUpperCase(Locale.ROOT).trim()) {
+            case "ZENITHAR" -> "\uE111";
+            case "SOLTERRA" -> "\uE112";
+            case "SYLVAMOOR" -> "\uE113";
+            case "AETHERION" -> "\uE114";
+            default -> "";
+        };
+    }
+
+    public static @NotNull String getChannelGlyph(@Nullable String channelId) {
+        if (channelId == null) return "\uE121";
+        return switch (channelId.toLowerCase(Locale.ROOT).trim()) {
+            case "kingdom" -> "\uE122";
+            case "staff" -> "\uE123";
+            default -> "\uE121";
+        };
+    }
+
+    /**
+     * Renders the pixel-art rank badge glyph wrapped in pure white so Minecraft preserves true PNG colors.
+     */
+    public static @NotNull String formatRankBadgeGlyphMiniMessage(@Nullable String rankKey) {
+        return "<white>" + getRankGlyph(rankKey) + "</white>";
+    }
+
+    /**
+     * Styled MiniMessage pill fallback for Bedrock clients, console, DiscordSRV, and players without the pack.
+     * Clearly differentiates Staff & high Donators from Wanderer without emoji/small-caps clutter.
+     */
+    public static @NotNull String formatRankPillFallbackMiniMessage(@Nullable String rankKey) {
+        String hex = getRankHex(rankKey);
+        String name = getRankPlainName(rankKey);
+        int weight = getRankWeight(rankKey);
+        if (weight >= 50) {
+            return "<dark_gray>[</dark_gray><" + hex + "><bold>" + name.toUpperCase(Locale.ROOT) + "</bold></" + hex + "><dark_gray>]</dark_gray>";
+        }
+        if (weight >= 30) {
+            return "<dark_gray>[</dark_gray><" + hex + ">" + name + "</" + hex + "><dark_gray>]</dark_gray>";
+        }
+        return "<#64748b>[" + name + "]</#64748b>";
+    }
+
+    /**
+     * Per-viewer rank badge: pixel-art bitmap glyph if the viewer loaded Apexsions-RP,
+     * otherwise crisp styled MiniMessage pill fallback (0% broken tofu boxes).
+     */
+    public static @NotNull String formatRankBadgeForViewer(@Nullable String rankKey, boolean viewerHasPack) {
+        return viewerHasPack ? formatRankBadgeGlyphMiniMessage(rankKey) : formatRankPillFallbackMiniMessage(rankKey);
+    }
+
+    public static @NotNull String formatChannelPrefixForViewer(@Nullable String channelId, @NotNull String fallbackPrefix, boolean viewerHasPack) {
+        if (viewerHasPack) {
+            return "<white>" + getChannelGlyph(channelId) + "</white>";
+        }
+        return fallbackPrefix;
+    }
+
+    /**
+     * Builds the MiniMessage "{Title} of {Kingdom}" segment for chat lines that already display a Rank Badge.
+     * Uses "Conclave of Aetherion" for Aetherion staff so rank names never repeat twice in chat.
+     */
+    public static @NotNull String formatChatIdentityMiniMessage(
+            @Nullable String activeOrLevelTitle,
+            @Nullable String kingdomKey,
+            @Nullable String kingdomDisplayFallback,
+            @Nullable String rankKey,
+            boolean isMonarch
+    ) {
+        String kKey = kingdomKey != null ? kingdomKey.toUpperCase(Locale.ROOT).trim() : "NONE";
+        String hex = getKingdomHex(kKey);
+        if ("AETHERION".equals(kKey)) {
+            return "<" + hex + ">Conclave of Aetherion</" + hex + ">";
+        }
+        String plain = formatTitleOfKingdomPlain(activeOrLevelTitle, kKey, kingdomDisplayFallback, rankKey, isMonarch);
+        return "<" + hex + ">" + plain + "</" + hex + ">";
+    }
+
+    /**
+     * Returns opening/closing MiniMessage wrapper tags giving higher ranks distinctive visual prominence in chat.
+     */
+    public static @NotNull String[] getChatPlayerNameTags(@Nullable String rankKey) {
+        if (rankKey == null || rankKey.isBlank()) {
+            return new String[]{"<#e2e8f0>", "</#e2e8f0>"};
+        }
+        return switch (rankKey.toLowerCase(Locale.ROOT).trim()) {
+            case "ancestor", "owner" -> new String[]{"<gradient:#f5c542:#ef4444><bold>", "</bold></gradient>"};
+            case "architect" -> new String[]{"<gradient:#c084fc:#818cf8><bold>", "</bold></gradient>"};
+            case "overseer" -> new String[]{"<gradient:#fbbf24:#f59e0b><bold>", "</bold></gradient>"};
+            case "warden", "admin", "headadmin" -> new String[]{"<#60a5fa><bold>", "</bold></#60a5fa>"};
+            case "herald", "mod", "moderator" -> new String[]{"<#fb7185><bold>", "</bold></#fb7185>"};
+            case "sions" -> new String[]{"<gradient:#22d3ee:#f5c542><bold>", "</bold></gradient>"};
+            case "emperor" -> new String[]{"<gradient:#ef4444:#f59e0b><bold>", "</bold></gradient>"};
+            case "sovereign" -> new String[]{"<#fbbf24><bold>", "</bold></#fbbf24>"};
+            case "archon" -> new String[]{"<#7dd3fc>", "</#7dd3fc>"};
+            case "ascendant" -> new String[]{"<#6ee7b7>", "</#6ee7b7>"};
+            default -> new String[]{"<#cbd5e1>", "</#cbd5e1>"};
+        };
+    }
+
+    /**
+     * Returns tiered chat message color hex: pure crisp white for Staff & Sovereign+,
+     * bright off-white for Ascendant/Archon, and soft slate for Wanderer so ranked players clearly stand out.
+     */
+    public static @NotNull String getChatMessageColorHex(@Nullable String rankKey) {
+        int weight = getRankWeight(rankKey);
+        if (weight >= 50) return "#ffffff";
+        if (weight >= 30) return "#f1f5f9";
+        return "#cbd5e1";
+    }
+
     /**
      * Strips MiniMessage tags, legacy color codes, and decorative symbols into clean plain text.
      */

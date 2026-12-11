@@ -11,7 +11,7 @@ packages:
     price-rupiah: 1500
     price-diamond: 3
     material: "STRING"
-    custom-model-data: 0
+    custom-model-data: 2001
     description:
       - "<gray>Berisi 50 kuota umpan virtual untuk sesi AFK singkat.</gray>"
 
@@ -21,7 +21,7 @@ packages:
     price-rupiah: 5000
     price-diamond: 10
     material: "GLOW_BERRIES"
-    custom-model-data: 0
+    custom-model-data: 2002
     description:
       - "<gray>Berisi 200 kuota umpan virtual untuk memancing rutin.</gray>"
 
@@ -31,7 +31,7 @@ packages:
     price-rupiah: 11000
     price-diamond: 22
     material: "PRISMARINE_SHARD"
-    custom-model-data: 0
+    custom-model-data: 2003
     description:
       - "<gray>Berisi 500 kuota umpan virtual dengan harga lebih hemat.</gray>"
 
@@ -41,6 +41,6 @@ packages:
     price-rupiah: 20000
     price-diamond: 40
     material: "HEART_OF_THE_SEA"
-    custom-model-data: 0
+    custom-model-data: 2004
     description:
       - "<gray>Berisi 1.000 kuota umpan virtual untuk sesi AFK panjang.</gray>"

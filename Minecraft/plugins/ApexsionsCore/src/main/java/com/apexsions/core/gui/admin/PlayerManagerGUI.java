@@ -36,7 +36,7 @@ public class PlayerManagerGUI implements InventoryHolder {
     public PlayerManagerGUI(ApexsionsCorePlugin plugin, Player admin) {
         this.plugin = plugin;
         this.admin = admin;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#3498db:#9b59b6><bold>👤 APEXSIONS PLAYER MANAGER</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<aqua><bold>Manajer Pemain</bold></aqua>"));
         buildGUI();
     }
 
@@ -49,7 +49,7 @@ public class PlayerManagerGUI implements InventoryHolder {
         slotPlayerMap.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<aqua>✦</aqua>");
+        ItemStack decorPane = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Border
         for (int i = 0; i < 54; i++) {
@@ -66,11 +66,11 @@ public class PlayerManagerGUI implements InventoryHolder {
         ItemStack filterItem = new ItemStack(Material.HOPPER);
         ItemMeta fMeta = filterItem.getItemMeta();
         if (fMeta != null) {
-            fMeta.displayName(mm.deserialize("<gold><bold>🔍 FILTER KERAJAAN</bold></gold>"));
+            fMeta.displayName(mm.deserialize("<#f5c542><bold>Filter Kerajaan</bold></#f5c542>"));
             fMeta.lore(List.of(
-                    mm.deserialize("<gray>Filter Aktif: <yellow><bold>" + kingdomFilter + "</bold></yellow></gray>"),
+                    mm.deserialize("<gray>Filter Aktif: <white><bold>" + kingdomFilter + "</bold></white></gray>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>▶ Klik untuk mengganti filter kerajaan</yellow>")
+                    mm.deserialize("<#f5c542>Klik untuk mengganti filter kerajaan.</#f5c542>")
             ));
             filterItem.setItemMeta(fMeta);
         }
@@ -81,11 +81,11 @@ public class PlayerManagerGUI implements InventoryHolder {
         ItemStack vItem = new ItemStack(Material.ENDER_EYE);
         ItemMeta vMeta = vItem.getItemMeta();
         if (vMeta != null) {
-            vMeta.displayName(mm.deserialize(myVanish ? "<red><bold>👻 VANISH: AKTIF</bold></red>" : "<green><bold>👁️ VANISH: NONAKTIF</bold></green>"));
+            vMeta.displayName(mm.deserialize(myVanish ? "<red><bold>Vanish: Aktif</bold></red>" : "<green><bold>Vanish: Nonaktif</bold></green>"));
             vMeta.lore(List.of(
                     mm.deserialize("<gray>Status Anda: " + (myVanish ? "<red><bold>Tak Terlihat</bold></red>" : "<green><bold>Terlihat</bold></green>") + "</gray>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>▶ Klik untuk toggle Vanish diri Anda</yellow>")
+                    mm.deserialize("<#f5c542>Klik untuk ubah mode Vanish.</#f5c542>")
             ));
             vItem.setItemMeta(vMeta);
         }
@@ -96,11 +96,11 @@ public class PlayerManagerGUI implements InventoryHolder {
         ItemStack statusItem = new ItemStack(Material.PLAYER_HEAD);
         ItemMeta sMeta = statusItem.getItemMeta();
         if (sMeta != null) {
-            sMeta.displayName(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>👑 STATUS PEMAIN AKTIF 👑</bold></gradient>"));
+            sMeta.displayName(mm.deserialize("<#f5c542><bold>Status Pemain Aktif</bold></#f5c542>"));
             sMeta.lore(List.of(
                     mm.deserialize("<gray>Total Online:</gray> <green><bold>" + totalOnline + " Pemain</bold></green>"),
-                    mm.deserialize("<gray>Pencarian:</gray> <yellow>" + (searchFilter.isEmpty() ? "Semua" : searchFilter) + "</yellow>"),
-                    mm.deserialize("<gray>Halaman:</gray> <gold>" + (page + 1) + "</gold>")
+                    mm.deserialize("<gray>Pencarian:</gray> <white>" + (searchFilter.isEmpty() ? "Semua" : searchFilter) + "</white>"),
+                    mm.deserialize("<gray>Halaman:</gray> <#f5c542>" + (page + 1) + "</#f5c542>")
             ));
             statusItem.setItemMeta(sMeta);
         }
@@ -110,11 +110,11 @@ public class PlayerManagerGUI implements InventoryHolder {
         ItemStack searchItem = new ItemStack(Material.COMPASS);
         ItemMeta searchMeta = searchItem.getItemMeta();
         if (searchMeta != null) {
-            searchMeta.displayName(mm.deserialize("<aqua><bold>🔎 CARI NAMA PEMAIN</bold></aqua>"));
+            searchMeta.displayName(mm.deserialize("<aqua><bold>Cari Nama Pemain</bold></aqua>"));
             searchMeta.lore(List.of(
                     mm.deserialize("<gray>Cari pemain berdasarkan username spesifik.</gray>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>▶ Klik untuk input teks pencarian via GUI</yellow>")
+                    mm.deserialize("<#f5c542>Klik untuk input teks pencarian.</#f5c542>")
             ));
             searchItem.setItemMeta(searchMeta);
         }
@@ -163,17 +163,17 @@ public class PlayerManagerGUI implements InventoryHolder {
             if (sm != null) {
                 sm.setOwningPlayer(target);
                 boolean isTargetV = plugin.getVanishManager() != null && plugin.getVanishManager().isVanished(target);
-                sm.displayName(mm.deserialize("<gold><bold>" + target.getName() + "</bold></gold>" + (isTargetV ? " <red><bold>[👻 VANISHED]</bold></red>" : "")));
+                sm.displayName(mm.deserialize("<#f5c542><bold>" + target.getName() + "</bold></#f5c542>" + (isTargetV ? " <red><bold>[Vanished]</bold></red>" : "")));
                 List<Component> sLore = new ArrayList<>();
                 if (isTargetV) {
-                    sLore.add(mm.deserialize("<red><bold>● STATUS: VANISHED (Tak terlihat oleh umum)</bold></red>"));
+                    sLore.add(mm.deserialize("<red><bold>Status: Vanished (Tak terlihat umum)</bold></red>"));
                 }
-                sLore.add(mm.deserialize("<gray>Kerajaan: <yellow>" + kName + "</yellow></gray>"));
-                sLore.add(mm.deserialize("<gray>Level: <gold>Lv. " + level + "</gold> <dark_gray>(" + xp + " XP)</dark_gray></gray>"));
+                sLore.add(mm.deserialize("<gray>Kerajaan: <white>" + kName + "</white></gray>"));
+                sLore.add(mm.deserialize("<gray>Level: <#f5c542>Lv. " + level + "</#f5c542> <dark_gray>(" + xp + " XP)</dark_gray></gray>"));
                 sLore.add(mm.deserialize("<gray>Ping: <green>" + target.getPing() + "ms</green></gray>"));
                 sLore.add(mm.deserialize("<gray>Darah: <red>" + (int) target.getHealth() + "/" + (int) target.getMaxHealth() + " HP</red></gray>"));
                 sLore.add(Component.empty());
-                sLore.add(mm.deserialize("<yellow>▶ Klik untuk Membuka Player Inspector (Full Access)!</yellow>"));
+                sLore.add(mm.deserialize("<#f5c542>Klik untuk membuka Inspeksi Pemain.</#f5c542>"));
                 sm.lore(sLore);
                 skull.setItemMeta(sm);
             }
@@ -185,7 +185,7 @@ public class PlayerManagerGUI implements InventoryHolder {
             ItemStack prev = new ItemStack(Material.ARROW);
             ItemMeta pMeta = prev.getItemMeta();
             if (pMeta != null) {
-                pMeta.displayName(mm.deserialize("<yellow><bold>◀ Halaman Sebelumnya (" + page + ")</bold></yellow>"));
+                pMeta.displayName(mm.deserialize("<#f5c542><bold>Halaman Sebelumnya (" + page + ")</bold></#f5c542>"));
                 prev.setItemMeta(pMeta);
             }
             inventory.setItem(45, prev);
@@ -195,7 +195,7 @@ public class PlayerManagerGUI implements InventoryHolder {
             ItemStack next = new ItemStack(Material.ARROW);
             ItemMeta nMeta = next.getItemMeta();
             if (nMeta != null) {
-                nMeta.displayName(mm.deserialize("<yellow><bold>Halaman Berikutnya (" + (page + 2) + ") ▶</bold></yellow>"));
+                nMeta.displayName(mm.deserialize("<#f5c542><bold>Halaman Berikutnya (" + (page + 2) + ")</bold></#f5c542>"));
                 next.setItemMeta(nMeta);
             }
             inventory.setItem(53, next);
@@ -205,7 +205,7 @@ public class PlayerManagerGUI implements InventoryHolder {
         ItemStack back = new ItemStack(Material.OAK_DOOR);
         ItemMeta bMeta = back.getItemMeta();
         if (bMeta != null) {
-            bMeta.displayName(mm.deserialize("<red><bold>◀ KEMBALI KE MASTER ADMIN HUB</bold></red>"));
+            bMeta.displayName(mm.deserialize("<gray><bold>Kembali ke Admin Hub</bold></gray>"));
             back.setItemMeta(bMeta);
         }
         inventory.setItem(49, back);

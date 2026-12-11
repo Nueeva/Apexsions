@@ -40,7 +40,7 @@ public class KingdomInfoGUI implements Listener {
     public void open(Player player, String kingdomKey) {
         Optional<Region> regionOpt = plugin.getRegionManager().getRegion(kingdomKey);
         if (regionOpt.isEmpty()) {
-            player.sendMessage(mm.deserialize("<red>Kerajaan tidak ditemukan!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan tidak ditemukan.</red>"));
             return;
         }
 
@@ -49,7 +49,7 @@ public class KingdomInfoGUI implements Listener {
 
         KingdomInfoHolder holder = new KingdomInfoHolder(kingdomKey);
         String kDisplayName = regSec != null ? regSec.getString("display-name", region.getDisplayName()) : region.getDisplayName();
-        Component title = mm.deserialize("<dark_gray><bold>👑 INFO KERAJAAN: </bold></dark_gray>" + kDisplayName);
+        Component title = mm.deserialize("<dark_gray><bold>Info Kerajaan: </bold></dark_gray>" + kDisplayName);
 
         Inventory inv = Bukkit.createInventory(holder, 54, title);
         holder.setInventory(inv);
@@ -111,7 +111,7 @@ public class KingdomInfoGUI implements Listener {
         ItemStack capitalItem = new ItemStack(Material.COMPASS);
         ItemMeta capitalMeta = capitalItem.getItemMeta();
         if (capitalMeta != null) {
-            capitalMeta.displayName(mm.deserialize("<gold><bold>🏛 Ibukota & Bioma Wilayah</bold></gold>"));
+            capitalMeta.displayName(mm.deserialize("<gold><bold>Ibukota & Bioma Wilayah</bold></gold>"));
             List<Component> lore = new ArrayList<>();
             lore.add(Component.empty());
             String capName = regSec != null ? regSec.getString("capital.name", "Citadel") : "Citadel";
@@ -132,7 +132,7 @@ public class KingdomInfoGUI implements Listener {
         ItemStack citizensItem = new ItemStack(Material.PLAYER_HEAD);
         ItemMeta citizensMeta = citizensItem.getItemMeta();
         if (citizensMeta != null) {
-            citizensMeta.displayName(mm.deserialize("<aqua><bold>👥 Populasi & Warga Terdaftar</bold></aqua>"));
+            citizensMeta.displayName(mm.deserialize("<aqua><bold>Populasi & Warga Terdaftar</bold></aqua>"));
             citizensMeta.lore(List.of(
                     Component.empty(),
                     mm.deserialize("<gray>Memuat data sensus kerajaan...</gray>")
@@ -169,7 +169,7 @@ public class KingdomInfoGUI implements Listener {
         ItemStack kingItem = new ItemStack(Material.GOLDEN_HELMET);
         ItemMeta kingMeta = kingItem.getItemMeta();
         if (kingMeta != null) {
-            kingMeta.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 Pemimpin Tertinggi (Raja)</bold></gradient>"));
+            kingMeta.displayName(mm.deserialize("<#f5c542><bold>Pemimpin Tertinggi (Raja)</bold></#f5c542>"));
             String kingName = regSec != null ? regSec.getString("king.name", "Belum Ada Raja") : "Belum Ada Raja";
             String kingTitle = regSec != null ? regSec.getString("king.title", "Monarch") : "Monarch";
 
@@ -191,7 +191,7 @@ public class KingdomInfoGUI implements Listener {
         ItemMeta taxMeta = taxItem.getItemMeta();
         double taxRate = regSec != null ? regSec.getDouble("tax-percent", 10.0) : 10.0;
         if (taxMeta != null) {
-            taxMeta.displayName(mm.deserialize("<green><bold>💰 Kas Kerajaan & Tarif Pajak</bold></green>"));
+            taxMeta.displayName(mm.deserialize("<green><bold>Kas Kerajaan & Tarif Pajak</bold></green>"));
             taxMeta.lore(List.of(
                     Component.empty(),
                     mm.deserialize("<gray>Pajak Transaksi Pasar: <gold><bold>" + String.format("%.1f", taxRate) + "%</bold></gold></gray>"),
@@ -237,7 +237,7 @@ public class KingdomInfoGUI implements Listener {
         ItemStack buffItem = new ItemStack(Material.BEACON);
         ItemMeta buffMeta = buffItem.getItemMeta();
         if (buffMeta != null) {
-            buffMeta.displayName(mm.deserialize("<green><bold>✦ Spesialisasi & Keunggulan (Buff)</bold></green>"));
+            buffMeta.displayName(mm.deserialize("<green><bold>Spesialisasi & Keunggulan (Buff)</bold></green>"));
             List<Component> buffLore = new ArrayList<>();
             buffLore.add(Component.empty());
             if (regSec != null) {
@@ -257,7 +257,7 @@ public class KingdomInfoGUI implements Listener {
         ItemStack nerfItem = new ItemStack(Material.WITHER_ROSE);
         ItemMeta nerfMeta = nerfItem.getItemMeta();
         if (nerfMeta != null) {
-            nerfMeta.displayName(mm.deserialize("<red><bold>✖ Kelemahan Kerajaan (Nerf)</bold></red>"));
+            nerfMeta.displayName(mm.deserialize("<red><bold>Kelemahan Kerajaan (Nerf)</bold></red>"));
             List<Component> nerfLore = new ArrayList<>();
             nerfLore.add(Component.empty());
             if (regSec != null) {
@@ -277,7 +277,7 @@ public class KingdomInfoGUI implements Listener {
         ItemStack titlesItem = new ItemStack(Material.NETHER_STAR);
         ItemMeta titlesMeta = titlesItem.getItemMeta();
         if (titlesMeta != null) {
-            titlesMeta.displayName(mm.deserialize("<light_purple><bold>📜 Gelar Kebangsawanan (Level 1–100)</bold></light_purple>"));
+            titlesMeta.displayName(mm.deserialize("<light_purple><bold>Gelar Kebangsawanan (Level 1–100)</bold></light_purple>"));
             String startTitle = regSec != null ? regSec.getString("titles.starting", "Acolyte") : "Acolyte";
             String supremeTitle = regSec != null ? regSec.getString("titles.supreme", "Emperor") : "Emperor";
 
@@ -297,7 +297,7 @@ public class KingdomInfoGUI implements Listener {
         ItemStack backBtn = new ItemStack(Material.ARROW);
         ItemMeta backMeta = backBtn.getItemMeta();
         if (backMeta != null) {
-            backMeta.displayName(mm.deserialize("<yellow><bold>« Kembali ke Pilihan Kerajaan</bold></yellow>"));
+            backMeta.displayName(mm.deserialize("<yellow><bold>Kembali ke Pilihan Kerajaan</bold></yellow>"));
             backBtn.setItemMeta(backMeta);
         }
         inv.setItem(40, backBtn);
@@ -312,15 +312,15 @@ public class KingdomInfoGUI implements Listener {
             actionBtn = new ItemStack(Material.BEACON);
             ItemMeta m = actionBtn.getItemMeta();
             if (m != null) {
-                m.displayName(mm.deserialize("<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient>"));
+                m.displayName(mm.deserialize("<aqua><bold>Aetherion Conclave</bold></aqua>"));
                 m.lore(List.of(
                         Component.empty(),
-                        mm.deserialize("<gray>Dimensi Asal: <aqua>The Aether Citadel (Aetherion)</aqua></gray>"),
-                        mm.deserialize("<gray>Otoritas: <gold>Dewan Pengawas Kosmik Transenden</gold></gray>"),
+                        mm.deserialize("<gray>Wilayah Asal: <aqua>Aetherion</aqua></gray>"),
+                        mm.deserialize("<gray>Otoritas: <gold>Dewan Pengawas Staf</gold></gray>"),
                         Component.empty(),
-                        mm.deserialize("<dark_gray>Sebagai entitas transenden dimensi atas, Anda</dark_gray>"),
-                        mm.deserialize("<dark_gray>mengamati dan menjaga keseimbangan alam semesta.</dark_gray>"),
-                        mm.deserialize("<dark_gray>Anda tidak dapat terikat sumpah setia kerajaan fana.</dark_gray>")
+                        mm.deserialize("<dark_gray>Sebagai anggota Aetherion Conclave, kamu</dark_gray>"),
+                        mm.deserialize("<dark_gray>mengawasi keseimbangan server dan tidak</dark_gray>"),
+                        mm.deserialize("<dark_gray>terikat sumpah setia kerajaan pemain.</dark_gray>")
                 ));
                 m.addEnchant(Enchantment.UNBREAKING, 1, true);
                 m.addItemFlags(ItemFlag.HIDE_ENCHANTS);
@@ -330,7 +330,7 @@ public class KingdomInfoGUI implements Listener {
             actionBtn = new ItemStack(Material.EMERALD_BLOCK);
             ItemMeta m = actionBtn.getItemMeta();
             if (m != null) {
-                m.displayName(mm.deserialize("<green><bold>✔ ANDA ADALAH WARGA RESMI</bold></green>"));
+                m.displayName(mm.deserialize("<green><bold>Warga Resmi</bold></green>"));
                 m.lore(List.of(
                         Component.empty(),
                         mm.deserialize("<gray>Anda telah bersumpah setia kepada kerajaan ini.</gray>")
@@ -341,7 +341,7 @@ public class KingdomInfoGUI implements Listener {
             actionBtn = new ItemStack(Material.BARRIER);
             ItemMeta m = actionBtn.getItemMeta();
             if (m != null) {
-                m.displayName(mm.deserialize("<red><bold>🔒 TERKUNCI</bold></red>"));
+                m.displayName(mm.deserialize("<red><bold>Terkunci</bold></red>"));
                 m.lore(List.of(
                         Component.empty(),
                         mm.deserialize("<gray>Anda sudah terikat pada kerajaan lain!</gray>")
@@ -352,7 +352,7 @@ public class KingdomInfoGUI implements Listener {
             actionBtn = new ItemStack(Material.NETHERITE_SWORD);
             ItemMeta m = actionBtn.getItemMeta();
             if (m != null) {
-                m.displayName(mm.deserialize("<gradient:#2ecc71:#27ae60><bold>⚡ BERSUMPAH SETIA KE " + region.getDisplayName().toUpperCase() + " ⚡</bold></gradient>"));
+                m.displayName(mm.deserialize("<green><bold>Bersumpah Setia ke " + region.getDisplayName() + "</bold></green>"));
                 m.lore(List.of(
                         Component.empty(),
                         mm.deserialize("<yellow>Klik untuk konfirmasi sumpah setia ke kerajaan ini.</yellow>"),
@@ -406,22 +406,21 @@ public class KingdomInfoGUI implements Listener {
             if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
                 player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
                 player.sendMessage(mm.deserialize(
-                        "<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient>\n" +
-                        "<aqua>Sebagai entitas transenden dari dimensi <bold>Aetherion</bold>, Anda mengawasi keseimbangan kosmik alam semesta dan tidak dapat terikat sumpah setia kepada kerajaan bangsa fana!</aqua>"
+                        "<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <aqua>Sebagai anggota <bold>Aetherion Conclave</bold>, kamu tidak dapat terikat sumpah kerajaan pemain.</aqua>"
                 ));
                 return;
             }
 
             Optional<PlayerData> pDataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
             if (pDataOpt.isEmpty()) {
-                player.sendMessage(mm.deserialize("<red>Data profilmu sedang dimuat. Silakan coba lagi.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Data profilmu sedang dimuat. Silakan coba lagi.</red>"));
                 return;
             }
 
             PlayerData data = pDataOpt.get();
             if (data.hasRegion()) {
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                player.sendMessage(mm.deserialize("<red>Kamu sudah bersumpah setia pada suatu kerajaan!</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu sudah bersumpah setia pada suatu kerajaan.</red>"));
                 return;
             }
 

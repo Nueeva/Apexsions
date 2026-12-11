@@ -312,6 +312,27 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
                         plugin.getApi().getPlayerRankKey(data.getUuid())
                 );
 
+            case "rank_pill":
+                return com.apexsions.core.api.IdentityFormatter.formatRankPillFallbackMiniMessage(
+                        plugin.getApi().getPlayerRankKey(data.getUuid())
+                );
+
+            case "rank_glyph": {
+                String rKey = plugin.getApi().getPlayerRankKey(data.getUuid());
+                boolean hasPack = plugin.getApi().hasCustomResourcePack(data.getUuid());
+                return com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, hasPack);
+            }
+
+            case "kingdom_glyph": {
+                String kKey = plugin.getApi().getPlayerRegionKey(data.getUuid());
+                boolean hasPack = plugin.getApi().hasCustomResourcePack(data.getUuid());
+                if (hasPack) {
+                    String g = com.apexsions.core.api.IdentityFormatter.getKingdomGlyph(kKey);
+                    if (!g.isEmpty()) return "<white>" + g + "</white>";
+                }
+                return "";
+            }
+
             case "level_badge":
                 return "<gray>Lv. " + data.getLevel() + "</gray>";
 

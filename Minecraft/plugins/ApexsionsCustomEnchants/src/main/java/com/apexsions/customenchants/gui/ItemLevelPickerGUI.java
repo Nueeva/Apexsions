@@ -45,7 +45,7 @@ public class ItemLevelPickerGUI implements InventoryHolder {
         this.parentGUI = parentGUI;
         this.onUpdate = onUpdate;
         this.selectedLevel = ItemLevelRequirement.getRequiredLevel(item);
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f39c12:#e67e22><bold>🎖 ATUR SYARAT MINIMAL LEVEL 🎖</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Atur Syarat Minimal Level</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -96,78 +96,78 @@ public class ItemLevelPickerGUI implements InventoryHolder {
             lore.add(mm.deserialize("<gray>Tingkat: <aqua>" + presetRanks[i] + "</aqua></gray>"));
             lore.add(Component.empty());
             if (isCurrent) {
-                lore.add(mm.deserialize("<green><bold>✓ PILIHAN AKTIF SAAT INI</bold></green>"));
+                lore.add(mm.deserialize("<green><bold>Pilihan Aktif Saat Ini</bold></green>"));
             } else {
-                lore.add(mm.deserialize("<yellow>▶ Klik untuk tetapkan ke Level " + lvl + "+</yellow>"));
+                lore.add(mm.deserialize("<#f5c542>Klik untuk tetapkan ke Level " + lvl + "+</#f5c542>"));
             }
 
             inventory.setItem(slot, createItem(presetMats[i],
-                    "<gold><bold>🎖 PRESET: LEVEL " + lvl + "+</bold></gold>",
+                    "<#f5c542><bold>Preset: Level " + lvl + "+</bold></#f5c542>",
                     lore, isCurrent));
         }
 
         // 4. Fine-Tuning Controls (Row 4: Slots 29..33)
         // Slot 29: -10 Level
         inventory.setItem(29, createItem(Material.RED_STAINED_GLASS_PANE,
-                "<red><bold>⏪ -10 LEVEL</bold></red>",
+                "<red><bold>-10 Level</bold></red>",
                 List.of(mm.deserialize("<gray>Kurangi syarat sebanyak 10 level.</gray>")), false));
 
         // Slot 30: -1 Level
         inventory.setItem(30, createItem(Material.ORANGE_STAINED_GLASS_PANE,
-                "<red><bold>◀ -1 LEVEL</bold></red>",
+                "<red><bold>-1 Level</bold></red>",
                 List.of(mm.deserialize("<gray>Kurangi syarat sebanyak 1 level.</gray>")), false));
 
         // Slot 31: Center Status Display
         Material statusMat = selectedLevel > 0 ? Material.EXPERIENCE_BOTTLE : Material.GLASS_BOTTLE;
         String statusTitle = selectedLevel > 0
-                ? "<gradient:#f1c40f:#e67e22><bold>🎖 SYARAT: LEVEL " + selectedLevel + "+</bold></gradient>"
-                : "<green><bold>🎖 STATUS: BEBAS DIGUNAKAN</bold></green>";
+                ? "<#f5c542><bold>Syarat: Level " + selectedLevel + "+</bold></#f5c542>"
+                : "<green><bold>Status: Bebas Digunakan</bold></green>";
         List<Component> statusLore = new ArrayList<>();
         if (selectedLevel > 0) {
-            statusLore.add(mm.deserialize("<gray>Pemain wajib mencapai <gold>Level " + selectedLevel + "</gold></gray>"));
-            statusLore.add(mm.deserialize("<gray>di <gold>ApexsionsCore</gold> agar bisa memakai item ini.</gray>"));
+            statusLore.add(mm.deserialize("<gray>Pemain wajib mencapai <#f5c542>Level " + selectedLevel + "</#f5c542></gray>"));
+            statusLore.add(mm.deserialize("<gray>di <#f5c542>Apexsions</#f5c542> agar bisa memakai item ini.</gray>"));
         } else {
             statusLore.add(mm.deserialize("<gray>Item ini tidak memiliki syarat level.</gray>"));
             statusLore.add(mm.deserialize("<gray>Semua pemain dari level 1 dapat memakainya.</gray>"));
         }
         statusLore.add(Component.empty());
-        statusLore.add(mm.deserialize("<yellow>Gunakan tombol di sekitar untuk mengatur level.</yellow>"));
+        statusLore.add(mm.deserialize("<gray>Gunakan tombol di sekitar untuk mengatur level.</gray>"));
         inventory.setItem(31, createItem(statusMat, statusTitle, statusLore, selectedLevel > 0));
 
         // Slot 32: +1 Level
         inventory.setItem(32, createItem(Material.LIME_STAINED_GLASS_PANE,
-                "<green><bold>+1 LEVEL ▶</bold></green>",
+                "<green><bold>+1 Level</bold></green>",
                 List.of(mm.deserialize("<gray>Tambah syarat sebanyak 1 level.</gray>")), false));
 
         // Slot 33: +10 Level
         inventory.setItem(33, createItem(Material.GREEN_STAINED_GLASS_PANE,
-                "<green><bold>+10 LEVEL ⏩</bold></green>",
+                "<green><bold>+10 Level</bold></green>",
                 List.of(mm.deserialize("<gray>Tambah syarat sebanyak 10 level.</gray>")), false));
 
         // 5. Actions (Row 5: Slots 38, 42, 45)
         // Slot 38: Manual Custom Input
         inventory.setItem(38, createItem(Material.NAME_TAG,
-                "<gradient:#3498db:#2980b9><bold>✍ KETIK LEVEL MANUAL (1 - 100)</bold></gradient>",
+                "<aqua><bold>Ketik Level Manual (1 - 100)</bold></aqua>",
                 List.of(
                         mm.deserialize("<gray>Ketik angka level spesifik yang diinginkan</gray>"),
-                        mm.deserialize("<gray>melalui menu input / chat.</gray>"),
+                        mm.deserialize("<gray>melalui menu input atau chat.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk memasukkan angka level</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk memasukkan angka level.</#f5c542>")
                 ), false));
 
         // Slot 42: Remove Level Requirement
         inventory.setItem(42, createItem(Material.BARRIER,
-                "<red><bold>❌ HAPUS SYARAT LEVEL</bold></red>",
+                "<red><bold>Hapus Syarat Level</bold></red>",
                 List.of(
                         mm.deserialize("<gray>Hapus seluruh batasan level dari item ini.</gray>"),
                         mm.deserialize("<gray>Item menjadi bebas dipakai siapapun.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<red>▶ Klik untuk mereset batasan level</red>")
+                        mm.deserialize("<red>Klik untuk mereset batasan level.</red>")
                 ), false));
 
         // Slot 45: Back
         inventory.setItem(45, createItem(Material.ARROW,
-                "<gradient:#3498db:#2980b9><bold>⬅ SIMPAN & KEMBALI</bold></gradient>",
+                "<gray><bold>Simpan & Kembali</bold></gray>",
                 List.of(
                         mm.deserialize("<gray>Simpan pengaturan level dan kembali ke menu item.</gray>")
                 ), false));
@@ -215,7 +215,7 @@ public class ItemLevelPickerGUI implements InventoryHolder {
         if (slot == 42) {
             applyNewLevel(0);
             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8f, 1.2f);
-            player.sendMessage(mm.deserialize("<yellow>✓ Syarat level berhasil dihapus! Item kini bebas dipakai.</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Syarat level dihapus. Item kini bebas digunakan.</green>"));
             return;
         }
 

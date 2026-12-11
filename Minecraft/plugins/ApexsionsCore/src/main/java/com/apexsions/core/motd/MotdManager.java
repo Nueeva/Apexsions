@@ -25,7 +25,7 @@ public class MotdManager implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onServerListPing(PaperServerListPingEvent event) {
         if (plugin.getMaintenanceManager() != null && plugin.getMaintenanceManager().isMaintenanceActive()) {
-            String mLine1 = "      <gradient:#e74c3c:#c0392b><bold>✦ APEXSIONS MAINTENANCE ✦</bold></gradient> <gray>•</gray> <red><bold>[PEMELIHARAAN]</bold></red>";
+            String mLine1 = "      <red><bold>Apexsions</bold></red> <dark_gray>·</dark_gray> <gray>Pemeliharaan Server</gray>";
             String mLine2 = "   <yellow>" + plugin.getMaintenanceManager().getMessage() + "</yellow>";
             event.motd(miniMessage.deserialize(mLine1).append(Component.newline()).append(miniMessage.deserialize(mLine2)));
             return;
@@ -36,11 +36,11 @@ public class MotdManager implements Listener {
             return;
         }
 
-        String line1 = config.getString("line-1", config.getString("motd.line-1", "      <gradient:#f1c40f:#e67e22><bold>✦ APEXSIONS ✦</bold></gradient> <gray>•</gray> <aqua><bold>[26.2]</bold></aqua>"));
+        String line1 = config.getString("line-1", config.getString("motd.line-1", "      <#f5c542><bold>Apexsions</bold></#f5c542> <dark_gray>·</dark_gray> <aqua><bold>[26.2]</bold></aqua>"));
         List<String> line2List = config.contains("lines-2") ? config.getStringList("lines-2") : config.getStringList("motd.lines-2");
         String line2;
         if (line2List == null || line2List.isEmpty()) {
-            line2 = "   <gradient:#00c6ff:#0072ff>⚔ PERANG TIGA KERAJAAN & EKONOMI REALM ⚔</gradient>";
+            line2 = "   <gray>The Peak Civilizations</gray> <dark_gray>·</dark_gray> <white>Tiga Kerajaan & Ekonomi</white>";
         } else {
             line2 = line2List.get(random.nextInt(line2List.size()));
         }

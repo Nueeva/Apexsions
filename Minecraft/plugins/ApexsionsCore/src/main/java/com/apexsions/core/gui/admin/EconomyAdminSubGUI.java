@@ -30,7 +30,7 @@ public class EconomyAdminSubGUI implements InventoryHolder {
     public EconomyAdminSubGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#2ecc71:#27ae60><bold>💰 APEXSIONS ECONOMY MANAGER 💰</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<green><bold>Manajemen Ekonomi</bold></green>"));
         buildGUI();
     }
 
@@ -43,7 +43,7 @@ public class EconomyAdminSubGUI implements InventoryHolder {
         inventory.clear();
 
         ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decor = createGlass(Material.LIME_STAINED_GLASS_PANE, "<green>✦</green>");
+        ItemStack decor = createGlass(Material.LIME_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -59,62 +59,62 @@ public class EconomyAdminSubGUI implements InventoryHolder {
         ItemStack header = new ItemStack(Material.GOLD_BLOCK);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>👑 SISTEM MULTI-CURRENCY APEXSIONS 👑</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<green><bold>Sistem Multi-Currency Apexsions</bold></green>"));
             hMeta.lore(List.of(
                     mm.deserialize("<gray>Plugin:</gray> <green>ApexsionsEconomy v1.0.0</green>"),
-                    mm.deserialize("<gray>Mata Uang:</gray> <yellow>Rupiah (IDR) & Diamond 💎 (Premium)</yellow>"),
+                    mm.deserialize("<gray>Mata Uang:</gray> <#f5c542>Rupiah (Rp) & Diamond</#f5c542>"),
                     mm.deserialize("<gray>Fitur:</gray> <aqua>Bank, Lelang (/ah), Barter (/trade)</aqua>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>Pilih opsi kontrol ekonomi di bawah.</yellow>")
+                    mm.deserialize("<gray>Pilih opsi kontrol ekonomi di bawah.</gray>")
             ));
             header.setItemMeta(hMeta);
         }
         inventory.setItem(4, header);
 
         // Slot 20: Give Rupiah (GUI Input)
-        inventory.setItem(20, createActionItem(Material.EMERALD, "<green><bold>💵 TRANSFER SALDO RUPIAH</bold></green>",
-                List.of("<gray>Kirim saldo Rupiah ke pemain.</gray>", "<yellow>▶ Klik untuk input via GUI</yellow>")));
+        inventory.setItem(20, createActionItem(Material.EMERALD, "<green><bold>Transfer Saldo Rupiah</bold></green>",
+                List.of("<gray>Kirim saldo Rupiah ke pemain.</gray>", "<#f5c542>Klik untuk input.</#f5c542>")));
 
         // Slot 21: Give Diamond (GUI Input)
-        inventory.setItem(21, createActionItem(Material.DIAMOND, "<aqua><bold>💎 TRANSFER SALDO DIAMOND 💎</bold></aqua>",
-                List.of("<gray>Kirim saldo Diamond 💎 ke pemain.</gray>", "<yellow>▶ Klik untuk input via GUI</yellow>")));
+        inventory.setItem(21, createActionItem(Material.DIAMOND, "<aqua><bold>Transfer Saldo Diamond</bold></aqua>",
+                List.of("<gray>Kirim saldo Diamond ke pemain.</gray>", "<#f5c542>Klik untuk input.</#f5c542>")));
 
         // Slot 22: Open Auction House
-        inventory.setItem(22, createActionItem(Material.GOLD_INGOT, "<gold><bold>🏛 BUKA AUCTION HOUSE (/ah)</bold></gold>",
-                List.of("<gray>Inspeksi seluruh lelang pasar global.</gray>", "<yellow>▶ Klik untuk buka pasar lelang</yellow>")));
+        inventory.setItem(22, createActionItem(Material.GOLD_INGOT, "<#f5c542><bold>Buka Auction House (/ah)</bold></#f5c542>",
+                List.of("<gray>Inspeksi seluruh lelang pasar global.</gray>", "<#f5c542>Klik untuk membuka pasar lelang.</#f5c542>")));
 
         // Slot 23: Clear Expired Auctions
-        inventory.setItem(23, createActionItem(Material.HOPPER, "<yellow><bold>🧹 BERSIHKAN LELANG EXPIRED</bold></yellow>",
-                List.of("<gray>Hapus lelang yang sudah kedaluwarsa.</gray>", "<yellow>▶ Klik untuk eksekusi</yellow>")));
+        inventory.setItem(23, createActionItem(Material.HOPPER, "<#f5c542><bold>Bersihkan Lelang Kedaluwarsa</bold></#f5c542>",
+                List.of("<gray>Hapus lelang yang sudah kedaluwarsa.</gray>", "<#f5c542>Klik untuk eksekusi.</#f5c542>")));
 
         // Slot 24: Top Balances (/economy top)
-        inventory.setItem(24, createActionItem(Material.TOTEM_OF_UNDYING, "<gradient:#f1c40f:#e67e22><bold>🏆 TOP SALDO SERVER</bold></gradient>",
-                List.of("<gray>Lihat daftar pemain terkaya di server.</gray>", "<yellow>▶ Klik untuk lihat peringkat</yellow>")));
+        inventory.setItem(24, createActionItem(Material.TOTEM_OF_UNDYING, "<#f5c542><bold>Peringkat Saldo Server</bold></#f5c542>",
+                List.of("<gray>Lihat daftar pemain terkaya di server.</gray>", "<#f5c542>Klik untuk melihat peringkat.</#f5c542>")));
 
         // Slot 25: Kingdom Treasury Inspector
-        inventory.setItem(25, createActionItem(Material.GOLD_BLOCK, "<gradient:#ffd700:#f39c12><bold>🏛 KAS KERAJAAN (TREASURY)</bold></gradient>",
+        inventory.setItem(25, createActionItem(Material.GOLD_BLOCK, "<#f5c542><bold>Kas Kerajaan (Treasury)</bold></#f5c542>",
                 List.of(
                         "<gray>Akumulasi pajak transaksi dari seluruh kerajaan.</gray>",
                         "<gray>Pajak Lelang Aktif:</gray> <green>5% per transaksi</green>",
                         " ",
-                        "<yellow>▶ Klik untuk cek kas kerajaan</yellow>"
+                        "<#f5c542>Klik untuk cek kas kerajaan.</#f5c542>"
                 )));
 
         // Slot 31: Reload Economy
-        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>🔄 RELOAD APEXSIONS ECONOMY</bold></red>",
-                List.of("<gray>Muat ulang konfigurasi, database, & pajak.</gray>", "<yellow>▶ Klik untuk reload</yellow>")));
+        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>Muat Ulang ApexsionsEconomy</bold></red>",
+                List.of("<gray>Muat ulang konfigurasi, database, dan pajak.</gray>", "<#f5c542>Klik untuk memuat ulang.</#f5c542>")));
 
         // Slot 32: Bank Deposito Manager
-        inventory.setItem(32, createActionItem(Material.CHEST, "<gradient:#2ecc71:#f1c40f><bold>🏦 DEPOSITO BERJANGKA BANK</bold></gradient>",
+        inventory.setItem(32, createActionItem(Material.CHEST, "<green><bold>Deposito Berjangka Bank</bold></green>",
                 List.of(
                         "<gray>Kelola dan buka brankas deposito berjangka.</gray>",
                         "<gray>Paket:</gray> <white>1 Hari (1.5%), 3 Hari (5%), 7 Hari (12.5%)</white>",
                         " ",
-                        "<yellow>▶ Klik untuk buka menu deposito</yellow>"
+                        "<#f5c542>Klik untuk membuka menu deposito.</#f5c542>"
                 )));
 
         // Slot 49: Back Button
-        ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<red><bold>◀ KEMBALI KE MASTER ADMIN HUB</bold></red>",
+        ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
                 List.of("<gray>Kembali ke menu utama panel administrasi.</gray>"));
         inventory.setItem(49, backBtn);
     }
@@ -148,7 +148,7 @@ public class EconomyAdminSubGUI implements InventoryHolder {
 
         if (slot == 21) { // Give Diamond
             plugin.getAdminChatInputManager().startSession(player,
-                    "Ketik nama pemain dan jumlah Diamond 💎 (format: <nama> <jumlah>):",
+                    "Ketik nama pemain dan jumlah Diamond (format: <nama> <jumlah>):",
                     input -> {
                         String[] parts = input.trim().split("\\s+");
                         if (parts.length >= 2) {
@@ -171,7 +171,7 @@ public class EconomyAdminSubGUI implements InventoryHolder {
 
         if (slot == 23) { // Clear Expired AH
             player.performCommand("ah admin clear");
-            player.sendMessage(mm.deserialize("<green>✓ Seluruh lelang expired berhasil dibersihkan!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Ekonomi</#f5c542> <dark_gray>·</dark_gray> <green>Seluruh lelang kedaluwarsa berhasil dibersihkan.</green>"));
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
             return;
         }
@@ -184,10 +184,7 @@ public class EconomyAdminSubGUI implements InventoryHolder {
 
         if (slot == 25) { // Kingdom Treasury
             player.closeInventory();
-            player.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
-            player.sendMessage(mm.deserialize("<gradient:#ffd700:#f39c12><bold>🏛 KAS KERAJAAN & STATUS TREASURY 🏛</bold></gradient>"));
-            player.sendMessage(mm.deserialize("<gray>Pajak Lelang (5%) disetorkan otomatis ke kas kerajaan penjual.</gray>"));
-            player.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
+            player.sendMessage(mm.deserialize("<#f5c542><bold>Kas Kerajaan (Treasury)</bold></#f5c542> <dark_gray>·</dark_gray> <gray>Pajak lelang 5% disetorkan otomatis ke kas kerajaan penjual.</gray>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.2f);
             return;
         }

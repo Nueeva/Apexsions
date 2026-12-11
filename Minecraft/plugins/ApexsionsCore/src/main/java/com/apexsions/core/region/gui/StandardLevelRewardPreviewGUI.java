@@ -50,7 +50,7 @@ public class StandardLevelRewardPreviewGUI implements Listener {
         boolean isUnlocked = playerLevel >= level;
 
         StandardRewardPreviewHolder holder = new StandardRewardPreviewHolder(level, fromPage);
-        String titleStr = "<dark_gray>[ <gold><bold>PREVIEW: LEVEL " + level + "</bold></gold> <dark_gray>]</dark_gray>";
+        String titleStr = "<dark_gray><bold>Preview: Level " + level + "</bold></dark_gray>";
         Inventory inv = Bukkit.createInventory(holder, 36, miniMessage.deserialize(titleStr));
         holder.setInventory(inv);
 
@@ -61,18 +61,18 @@ public class StandardLevelRewardPreviewGUI implements Listener {
         }
 
         // 2. Overview Card at Slot 4
-        String headerTitle = "<gold><bold>PREVIEW HADIAH: LEVEL " + level + "</bold></gold>";
+        String headerTitle = "<#f5c542><bold>Preview Hadiah: Level " + level + "</bold></#f5c542>";
         List<String> headerLore = new ArrayList<>();
         headerLore.add("<gray>Tinjauan paket hadiah level kerajaan.</gray>");
         headerLore.add("<gray>Dibutuhkan: <yellow>Level " + level + "</yellow></gray>");
         headerLore.add("<gray>Level Kamu: <gold>" + playerLevel + "</gold></gray>");
         headerLore.add(" ");
         if (isClaimed) {
-            headerLore.add("<gray>Status: <green>✔ Sudah Diambil</green></gray>");
+            headerLore.add("<gray>Status: <green>Sudah Diambil</green></gray>");
         } else if (isUnlocked) {
-            headerLore.add("<gray>Status: <green>★ Siap Diklaim!</green></gray>");
+            headerLore.add("<gray>Status: <green>Siap Diklaim</green></gray>");
         } else {
-            headerLore.add("<gray>Status: <red>🔒 Belum Terbuka</red></gray>");
+            headerLore.add("<gray>Status: <red>Belum Terbuka</red></gray>");
         }
 
         inv.setItem(4, createItem(Material.CHEST, headerTitle, headerLore.toArray(new String[0])));
@@ -90,8 +90,8 @@ public class StandardLevelRewardPreviewGUI implements Listener {
                 ItemMeta meta = display.getItemMeta();
                 if (meta != null) {
                     List<Component> currentLore = meta.hasLore() && meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-                    currentLore.add(miniMessage.deserialize("<dark_gray>--------------------</dark_gray>"));
-                    currentLore.add(miniMessage.deserialize("<yellow>📦 Hadiah Level " + level + "</yellow>"));
+                    currentLore.add(Component.empty());
+                    currentLore.add(miniMessage.deserialize("<yellow>Hadiah Level " + level + "</yellow>"));
                     meta.lore(currentLore);
                     display.setItemMeta(meta);
                 }
@@ -109,24 +109,22 @@ public class StandardLevelRewardPreviewGUI implements Listener {
                     String[] parts = cmd.split("\\s+");
                     String amt = parts.length >= 4 ? parts[3] : "100";
                     ItemStack coinItem = createGlowingItem(Material.GOLD_INGOT,
-                            "<gold><bold>💰 Saldo Koin: " + amt + "</bold></gold>",
+                            "<#f5c542><bold>Saldo Koin: " + amt + "</bold></#f5c542>",
                             "<gray>Mata uang resmi kerajaan Apexsions.</gray>",
                             "<gray>Jumlah: <green>+" + amt + " Koin</green></gray>",
                             " ",
-                            "<dark_gray>--------------------</dark_gray>",
-                            "<yellow>📦 Hadiah Level " + level + "</yellow>");
+                            "<yellow>Hadiah Level " + level + "</yellow>");
                     inv.setItem(PREVIEW_SLOTS[slotIdx++], coinItem);
                 } else if (lower.startsWith("crate key give")) {
                     String[] parts = cmd.split("\\s+");
                     String keyName = parts.length >= 4 ? parts[3] : "Standard";
                     String amt = parts.length >= 5 ? parts[4] : "1";
                     ItemStack crateItem = createGlowingItem(Material.TRIPWIRE_HOOK,
-                            "<light_purple><bold>🗝 " + amt + "x Kunci Crate: " + keyName.toUpperCase() + "</bold></light_purple>",
-                            "<gray>Gunakan pada Crate di Spawn/Realms.</gray>",
+                            "<light_purple><bold>" + amt + "x Kunci Crate: " + keyName.toUpperCase() + "</bold></light_purple>",
+                            "<gray>Gunakan pada Crate di Lobby atau wilayah kerajaan.</gray>",
                             "<gray>Jumlah: <yellow>" + amt + " Kunci</yellow></gray>",
                             " ",
-                            "<dark_gray>--------------------</dark_gray>",
-                            "<yellow>📦 Hadiah Level " + level + "</yellow>");
+                            "<yellow>Hadiah Level " + level + "</yellow>");
                     inv.setItem(PREVIEW_SLOTS[slotIdx++], crateItem);
                 }
             }
@@ -135,7 +133,7 @@ public class StandardLevelRewardPreviewGUI implements Listener {
         // 3c. If preview slots still empty, show lore items or summary
         if (slotIdx == 0 && reward.getLore() != null && !reward.getLore().isEmpty()) {
             ItemStack summary = createGlowingItem(Material.BOOK,
-                    "<gold><bold>📜 Paket Hadiah</bold></gold>",
+                    "<#f5c542><bold>Paket Hadiah</bold></#f5c542>",
                     reward.getLore().toArray(new String[0]));
             inv.setItem(PREVIEW_SLOTS[slotIdx++], summary);
         }
@@ -143,32 +141,32 @@ public class StandardLevelRewardPreviewGUI implements Listener {
         // 4. Navigation Controls (Row 3: Slots 27..35)
         // Slot 27: Back Button
         inv.setItem(27, createItem(Material.ARROW,
-                "<yellow>« Kembali ke Hadiah Level</yellow>",
+                "<yellow>Kembali ke Hadiah Level</yellow>",
                 "<gray>Kembali ke daftar level (Hal. " + fromPage + ").</gray>"));
 
         // Slot 31: Action / Status Button
         if (isUnlocked && !isClaimed) {
             ItemStack claimBtn = createGlowingItem(Material.HOPPER,
-                    "<green><bold>» KLAIM HADIAH SEKARANG «</bold></green>",
-                    "<gray>Level Anda telah mencukupi!</gray>",
+                    "<green><bold>Klaim Hadiah Sekarang</bold></green>",
+                    "<gray>Level kamu sudah mencukupi.</gray>",
                     "<yellow>Klik untuk langsung mengambil paket hadiah ini.</yellow>");
             inv.setItem(31, claimBtn);
         } else if (isClaimed) {
             ItemStack claimedBtn = createItem(Material.CHEST_MINECART,
-                    "<gray>✔ Hadiah Sudah Diambil</gray>",
-                    "<gray>Paket hadiah level ini sudah masuk ke inventori Anda.</gray>");
+                    "<gray>Hadiah Sudah Diambil</gray>",
+                    "<gray>Paket hadiah level ini sudah masuk ke inventori kamu.</gray>");
             inv.setItem(31, claimedBtn);
         } else {
             ItemStack lockedBtn = createItem(Material.IRON_BARS,
-                    "<red><bold>🔒 Hadiah Masih Terkunci</bold></red>",
+                    "<red><bold>Hadiah Masih Terkunci</bold></red>",
                     "<gray>Dibutuhkan: <yellow>Level " + level + "</yellow></gray>",
-                    "<gray>Tingkatkan level kerajaan Anda untuk mengambil hadiah ini!</gray>");
+                    "<gray>Tingkatkan level kerajaanmu untuk mengambil hadiah ini.</gray>");
             inv.setItem(31, lockedBtn);
         }
 
         // Slot 35: Close Button
         inv.setItem(35, createItem(Material.BARRIER,
-                "<red><bold>✖ Tutup</bold></red>",
+                "<red><bold>Tutup</bold></red>",
                 "<gray>Tutup menu.</gray>"));
 
         player.openInventory(inv);

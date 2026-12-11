@@ -33,13 +33,13 @@ public class PoseCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (args.length == 0) {
-            sender.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>🎭 DAFTAR POSE & EMOTE APEXSIONS</bold></gradient>"));
-            sender.sendMessage(mm.deserialize("<gray>• <yellow>/sit</yellow> - Duduk di lantai atau klik kanan tangga/slab</gray>"));
-            sender.sendMessage(mm.deserialize("<gray>• <yellow>/lay</yellow> - Tiduran / rebahan di lantai</gray>"));
-            sender.sendMessage(mm.deserialize("<gray>• <yellow>/crawl</yellow> - Merangkak menembus celah 1 blok</gray>"));
-            sender.sendMessage(mm.deserialize("<gray>• <yellow>/pose bellyflop</yellow> - Tengkurap di tanah</gray>"));
-            sender.sendMessage(mm.deserialize("<gray>• <yellow>/pose spin</yellow> - Berputar di tempat</gray>"));
-            sender.sendMessage(mm.deserialize("<gray>• <yellow>/pose stand</yellow> - Berdiri dan batalkan semua pose</gray>"));
+            sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <white>Daftar Pose & Emote</white>"));
+            sender.sendMessage(mm.deserialize("<gray>· <gold>/sit</gold> - Duduk di lantai atau klik kanan tangga/slab</gray>"));
+            sender.sendMessage(mm.deserialize("<gray>· <gold>/lay</gold> - Tiduran atau rebahan di lantai</gray>"));
+            sender.sendMessage(mm.deserialize("<gray>· <gold>/crawl</gold> - Merangkak menembus celah 1 blok</gray>"));
+            sender.sendMessage(mm.deserialize("<gray>· <gold>/pose bellyflop</gold> - Tengkurap di tanah</gray>"));
+            sender.sendMessage(mm.deserialize("<gray>· <gold>/pose spin</gold> - Berputar di tempat</gray>"));
+            sender.sendMessage(mm.deserialize("<gray>· <gold>/pose stand</gold> - Berdiri dan batalkan pose</gray>"));
             return true;
         }
 
@@ -48,79 +48,79 @@ public class PoseCommand implements CommandExecutor, TabCompleter {
 
         if (args.length >= 2) {
             if (!sender.hasPermission(Permissions.POSE_ADMIN)) {
-                sender.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk mengubah pose pemain lain.</red>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk mengubah pose pemain lain.</red>"));
                 return true;
             }
             targetPlayer = Bukkit.getPlayer(args[1]);
             if (targetPlayer == null || !targetPlayer.isOnline()) {
-                sender.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[1] + "</yellow> tidak ditemukan atau offline.</red>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[1]) + "</white> tidak ditemukan atau sedang offline.</red>"));
                 return true;
             }
         } else if (sender instanceof Player p) {
             targetPlayer = p;
         } else {
-            sender.sendMessage(mm.deserialize("<red>❌ Konsol harus menyertakan nama target pemain: /pose <subcommand> <player></red>"));
+            sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Konsol harus menyertakan target pemain: /pose <subcommand> <pemain></red>"));
             return true;
         }
 
         switch (sub) {
             case "sit" -> {
                 if (sender == targetPlayer && !sender.hasPermission(Permissions.POSE_SIT)) {
-                    sender.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk duduk.</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk duduk.</red>"));
                     return true;
                 }
                 poseManager.sit(targetPlayer, null, false);
                 if (sender != targetPlayer) {
-                    sender.sendMessage(mm.deserialize("<green>✔ Berhasil mendudukkan <yellow>" + targetPlayer.getName() + "</yellow>.</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green>Mendudukkan <white>" + mm.escapeTags(targetPlayer.getName()) + "</white>.</green>"));
                 }
             }
             case "lay", "lie" -> {
                 if (sender == targetPlayer && !sender.hasPermission(Permissions.POSE_LAY)) {
-                    sender.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk tiduran.</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk tiduran.</red>"));
                     return true;
                 }
                 poseManager.lay(targetPlayer);
                 if (sender != targetPlayer) {
-                    sender.sendMessage(mm.deserialize("<green>✔ Berhasil menidurkan <yellow>" + targetPlayer.getName() + "</yellow>.</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green>Menidurkan <white>" + mm.escapeTags(targetPlayer.getName()) + "</white>.</green>"));
                 }
             }
             case "crawl" -> {
                 if (sender == targetPlayer && !sender.hasPermission(Permissions.POSE_CRAWL)) {
-                    sender.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk merangkak.</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk merangkak.</red>"));
                     return true;
                 }
                 poseManager.crawl(targetPlayer);
                 if (sender != targetPlayer) {
-                    sender.sendMessage(mm.deserialize("<green>✔ Berhasil mengubah pose <yellow>" + targetPlayer.getName() + "</yellow> menjadi merangkak.</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green>Mengubah pose <white>" + mm.escapeTags(targetPlayer.getName()) + "</white> menjadi merangkak.</green>"));
                 }
             }
             case "bellyflop", "flop" -> {
                 if (sender == targetPlayer && !sender.hasPermission(Permissions.POSE_BELLYFLOP)) {
-                    sender.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk pose tengkurap.</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk pose tengkurap.</red>"));
                     return true;
                 }
                 poseManager.bellyflop(targetPlayer);
                 if (sender != targetPlayer) {
-                    sender.sendMessage(mm.deserialize("<green>✔ Berhasil mengubah pose <yellow>" + targetPlayer.getName() + "</yellow> menjadi tengkurap.</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green>Mengubah pose <white>" + mm.escapeTags(targetPlayer.getName()) + "</white> menjadi tengkurap.</green>"));
                 }
             }
             case "spin", "rotate" -> {
                 if (sender == targetPlayer && !sender.hasPermission(Permissions.POSE_SPIN)) {
-                    sender.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk pose berputar.</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk pose berputar.</red>"));
                     return true;
                 }
                 poseManager.spin(targetPlayer);
                 if (sender != targetPlayer) {
-                    sender.sendMessage(mm.deserialize("<green>✔ Berhasil membuat <yellow>" + targetPlayer.getName() + "</yellow> berputar.</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green>Membuat <white>" + mm.escapeTags(targetPlayer.getName()) + "</white> berputar.</green>"));
                 }
             }
             case "stand", "clear", "cancel" -> {
                 poseManager.standUp(targetPlayer, true);
                 if (sender != targetPlayer) {
-                    sender.sendMessage(mm.deserialize("<green>✔ Berhasil memberdirikan <yellow>" + targetPlayer.getName() + "</yellow>.</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green>Memberdirikan <white>" + mm.escapeTags(targetPlayer.getName()) + "</white>.</green>"));
                 }
             }
-            default -> sender.sendMessage(mm.deserialize("<red>❌ Subcommand tidak valid. Pilihan: sit, lay, crawl, bellyflop, spin, stand.</red>"));
+            default -> sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Subperintah tidak valid. Pilihan: sit, lay, crawl, bellyflop, spin, stand.</red>"));
         }
 
         return true;

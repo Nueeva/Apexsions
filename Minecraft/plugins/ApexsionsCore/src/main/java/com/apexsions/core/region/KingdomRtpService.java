@@ -51,7 +51,7 @@ public class KingdomRtpService {
      */
     public void executeRtp(Player player) {
         if (!player.hasPermission(Permissions.COMMAND_RTP)) {
-            player.sendMessage(miniMessage.deserialize("<red>Kamu tidak memiliki izin untuk menggunakan perintah /rtp.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk menggunakan <white>/rtp</white>.</red>"));
             return;
         }
 
@@ -59,7 +59,7 @@ public class KingdomRtpService {
         boolean isStaff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
         if (!isStaff && plugin.getCombatTagService() != null && plugin.getCombatTagService().isCombatTagged(player.getUniqueId())) {
             long remaining = plugin.getCombatTagService().getRemainingSeconds(player.getUniqueId());
-            player.sendMessage(miniMessage.deserialize("<red>⚔ Kamu sedang dalam mode tempur (Combat Tag: <yellow>" + remaining + "s</yellow>)! RTP dinonaktifkan.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <red>Kamu sedang dalam mode tempur (Combat Tag: <yellow>" + remaining + "d</yellow>). RTP dinonaktifkan.</red>"));
             return;
         }
 
@@ -82,7 +82,7 @@ public class KingdomRtpService {
             }
 
             // Outside mortal territory -> open Conclave Navigation GUI
-            player.sendMessage(miniMessage.deserialize("<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient> <dark_gray>➔</dark_gray> <aqua>Silakan pilih kerajaan mortal tujuan RTP melalui portal dimensi.</aqua>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <aqua>Pilih kerajaan tujuan RTP melalui portal Conclave.</aqua>"));
             if (plugin.getConclaveNavigationGUI() != null) {
                 plugin.getConclaveNavigationGUI().open(player);
             }
@@ -92,7 +92,7 @@ public class KingdomRtpService {
         // 2. Check player kingdom
         Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
         if (dataOpt.isEmpty() || !dataOpt.get().hasRegion()) {
-            player.sendMessage(miniMessage.deserialize("<yellow>⚔ Kamu belum memilih kerajaan! Pilih kerajaan terlebih dahulu untuk menggunakan RTP.</yellow>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu belum memilih kerajaan. Pilih kerajaan terlebih dahulu untuk menggunakan RTP.</yellow>"));
             plugin.getRegionSelectionGUI().open(player);
             return;
         }
@@ -100,7 +100,7 @@ public class KingdomRtpService {
         UUID regionId = dataOpt.get().getRegionId();
         Optional<Region> regionOpt = plugin.getRegionManager().getRegion(regionId);
         if (regionOpt.isEmpty()) {
-            player.sendMessage(miniMessage.deserialize("<red>Data kerajaan kamu tidak ditemukan.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <red>Data kerajaanmu tidak ditemukan.</red>"));
             return;
         }
 
@@ -111,13 +111,13 @@ public class KingdomRtpService {
         boolean inLobby = isInLobby(player);
 
         if (!inOwnTerritory && !inLobby) {
-            player.sendMessage(miniMessage.deserialize("<red>✖ Kamu hanya dapat menggunakan <yellow>/rtp</yellow> ketika sedang berada di dalam wilayah teritorial kerajaanmu (<gold>" + region.getDisplayName() + "</gold>) atau di Lobby!</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <red>Kamu hanya dapat menggunakan <yellow>/rtp</yellow> di wilayah kerajaanmu (<gold>" + region.getDisplayName() + "</gold>) atau di Lobby.</red>"));
             return;
         }
 
         // 4. Check War State in Territory
         if (plugin.getWarManager() != null && plugin.getWarManager().isWarActiveInTerritory(region)) {
-            player.sendMessage(miniMessage.deserialize("<dark_red>⚔ Wilayah kerajaan sedang dalam keadaan PERANG (WAR)! Seluruh fitur teleportasi dinonaktifkan sementara.</dark_red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <red>Wilayah kerajaan sedang dalam status perang. Seluruh fitur teleportasi dinonaktifkan sementara.</red>"));
             return;
         }
 
@@ -128,13 +128,13 @@ public class KingdomRtpService {
             Long expireTime = cooldowns.get(player.getUniqueId());
             if (expireTime != null && now < expireTime) {
                 long leftSeconds = Math.max(1, (expireTime - now) / 1000);
-                player.sendMessage(miniMessage.deserialize("<red>⏳ Harap tunggu <yellow>" + leftSeconds + " detik</yellow> sebelum menggunakan /rtp kembali.</red>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <red>Harap tunggu <yellow>" + leftSeconds + " detik</yellow> sebelum menggunakan <white>/rtp</white> kembali.</red>"));
                 return;
             }
         }
 
         // 6. Start Search
-        player.sendMessage(miniMessage.deserialize("<gold>🔍 Mencari lokasi acak yang aman di wilayah kerajaan <yellow>" + region.getDisplayName() + "</yellow>...</gold>"));
+        player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <gray>Mencari lokasi acak yang aman di wilayah <yellow>" + region.getDisplayName() + "</yellow>...</gray>"));
         findAndTeleport(player, region, 0, 30, cooldownSeconds);
     }
 
@@ -147,15 +147,15 @@ public class KingdomRtpService {
         Optional<Region> regionOpt = plugin.getRegionManager().getRegion(keyUpper);
 
         if (regionOpt.isEmpty() || !regionOpt.get().isPlayable()) {
-            player.sendMessage(miniMessage.deserialize("<red>✕ Kerajaan <yellow>" + kingdomKey + "</yellow> tidak ditemukan atau bukan wilayah yang dapat di-RTP!</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan <yellow>" + kingdomKey + "</yellow> tidak ditemukan atau bukan wilayah yang dapat di-RTP.</red>"));
             return;
         }
 
         Region region = regionOpt.get();
         if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
-            player.sendMessage(miniMessage.deserialize("<gold>🔍 Mencari lokasi acak yang aman di wilayah kerajaan <yellow>" + region.getDisplayName() + "</yellow>...</gold>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <gray>Mencari lokasi acak yang aman di wilayah <yellow>" + region.getDisplayName() + "</yellow>...</gray>"));
         } else {
-            player.sendMessage(miniMessage.deserialize("<gradient:#00f2fe:#4facfe><bold>✦ CELESTIAL RTP ✦</bold></gradient> <gray>Mencari lokasi acak di teritori <gold>" + region.getDisplayName() + "</gold>...</gray>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <gray>Mencari lokasi acak di wilayah <gold>" + region.getDisplayName() + "</gold>...</gray>"));
         }
         findAndTeleport(player, region, 0, 30, 0L);
     }
@@ -325,7 +325,7 @@ public class KingdomRtpService {
                         finalWorld.spawnParticle(Particle.PORTAL, targetLoc.clone().add(0, 1, 0), 40, 0.5, 0.5, 0.5, 0.1);
 
                         // Send Messages & Titles
-                        player.sendMessage(miniMessage.deserialize("<green>✨ Berhasil teleportasi ke wilayah <yellow>" + region.getDisplayName() + "</yellow> di koordinat <aqua>[" + blockX + ", " + (highestY + 1) + ", " + blockZ + "]</aqua>!</green>"));
+                        player.sendMessage(miniMessage.deserialize("<#f5c542>RTP</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil teleportasi ke wilayah <yellow>" + region.getDisplayName() + "</yellow> di koordinat <aqua>[" + blockX + ", " + (highestY + 1) + ", " + blockZ + "]</aqua>.</green>"));
 
                         Title title = Title.title(
                                 miniMessage.deserialize("<gold><bold>" + region.getDisplayName() + "</bold></gold>"),

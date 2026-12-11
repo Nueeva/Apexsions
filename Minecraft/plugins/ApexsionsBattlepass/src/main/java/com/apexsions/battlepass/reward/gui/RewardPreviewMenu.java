@@ -45,7 +45,7 @@ public class RewardPreviewMenu extends Gui {
                 .lore(List.of(
                         "&7Tier Pass: &f" + passName,
                         "&7Syarat Buka: &eLevel " + level,
-                        "&7Status: &c🔒 Belum Terbuka",
+                        "&7Status: &cBelum Terbuka",
                         " ",
                         "&7Total Hadiah di Level Ini: &e" + rewards.size() + " hadiah",
                         "&aTingkatkan XP dan capai level ini untuk klaim!"
@@ -75,9 +75,9 @@ public class RewardPreviewMenu extends Gui {
                 if ("rupiah".equalsIgnoreCase(ri.getCurrencyId())) {
                     footer.add("§7Nominal: §aRp. " + String.format("%,d", (long) ri.getAmount()).replace(",", "."));
                 } else if ("diamond".equalsIgnoreCase(ri.getCurrencyId())) {
-                    footer.add("§7Nominal: §b" + ri.getAmount() + " 💎");
+                    footer.add("§7Nominal: §b" + ri.getAmount() + " Diamond");
                 } else {
-                    footer.add("§7Nominal: §e" + ri.getAmount() + " 🪙");
+                    footer.add("§7Nominal: §e" + ri.getAmount() + " Battle Coins");
                 }
             } else if (ri.getType() == RewardType.MONEY) {
                 footer.add("§7Nominal: §aRp. " + String.format("%,d", (long) ri.getAmount()).replace(",", "."));
@@ -88,7 +88,7 @@ public class RewardPreviewMenu extends Gui {
                 footer.add("§7Perintah: §b" + String.join(", ", ri.getCommands()));
             }
             footer.add(" ");
-            footer.add("§b✦ Hadiah ini akan kamu dapatkan di Level " + level + "!");
+            footer.add("§bHadiah ini akan kamu dapatkan di Level " + level + ".");
 
             ItemBuilder builder = new ItemBuilder(baseStack);
             if (isItem) {

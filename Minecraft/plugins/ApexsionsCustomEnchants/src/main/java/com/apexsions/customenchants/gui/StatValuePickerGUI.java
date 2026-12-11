@@ -43,7 +43,7 @@ public class StatValuePickerGUI implements InventoryHolder {
         this.currentValue = currentValue;
         this.parentGUI = parentGUI;
         this.onValueSelected = onValueSelected;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gold><bold>⚡ ATUR STAT: " + statType.getDisplayName().toUpperCase() + " ⚡</bold></gold>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Atur Stat: " + statType.getDisplayName() + "</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -100,7 +100,7 @@ public class StatValuePickerGUI implements InventoryHolder {
                 lore.add(mm.deserialize("<gray>Setara dengan <gold>" + (long) (v / 2.0) + " Buah Hati</gold></gray>"));
             }
             lore.add(Component.empty());
-            lore.add(mm.deserialize(isSelected ? "<green>● Sedang terpilih!</green>" : "<yellow>▶ Klik untuk memilih nilai ini.</yellow>"));
+            lore.add(mm.deserialize(isSelected ? "<green>Sedang terpilih.</green>" : "<#f5c542>Klik untuk memilih nilai ini.</#f5c542>"));
 
             inventory.setItem(slot, createItem(Material.EXPERIENCE_BOTTLE,
                     "<gold><bold>" + statType.formatValue(v) + "</bold></gold>" + (isSelected ? " <green>[AKTIF]</green>" : ""),
@@ -109,26 +109,26 @@ public class StatValuePickerGUI implements InventoryHolder {
 
         // Slot 32: Custom Value Input (Set Nilai Sendiri)
         inventory.setItem(32, createItem(Material.NAME_TAG,
-                "<yellow><bold>✏ SET NILAI SENDIRI</bold></yellow>",
+                "<#f5c542><bold>Atur Nilai Manual</bold></#f5c542>",
                 List.of(
-                        mm.deserialize("<gray>Ketik nilai kustom / persentase sendiri</gray>"),
-                        mm.deserialize("<gray>secara bebas via chat / dialog.</gray>"),
+                        mm.deserialize("<gray>Ketik nilai kustom atau persentase sendiri</gray>"),
+                        mm.deserialize("<gray>via chat atau dialog.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk mengetik nilai sendiri!</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk mengetik nilai sendiri.</#f5c542>")
                 ), false));
 
         // Slot 40: Disable / Remove Stat
         inventory.setItem(40, createItem(Material.LAVA_BUCKET,
-                "<red><bold>✖ NONAKTIFKAN STAT INI</bold></red>",
+                "<red><bold>Nonaktifkan Stat Ini</bold></red>",
                 List.of(
-                        mm.deserialize("<gray>Hapus stat <yellow>" + statType.getDisplayName() + "</yellow> dari tier ini.</gray>"),
+                        mm.deserialize("<gray>Hapus stat <#f5c542>" + statType.getDisplayName() + "</#f5c542> dari tier ini.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<red>▶ Klik untuk menonaktifkan stat!</red>")
+                        mm.deserialize("<red>Klik untuk menonaktifkan stat.</red>")
                 ), false));
 
         // Slot 45: Back
         inventory.setItem(45, createItem(Material.ARROW,
-                "<gray><bold>⬅ KEMBALI</bold></gray>",
+                "<gray><bold>Kembali</bold></gray>",
                 List.of(
                         mm.deserialize("<gray>Kembali ke menu pengaturan tier.</gray>")
                 ), false));
@@ -150,7 +150,7 @@ public class StatValuePickerGUI implements InventoryHolder {
                             if (customVal > 0) {
                                 this.currentValue = customVal;
                                 player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.2f);
-                                player.sendMessage(mm.deserialize("<green>✓ Nilai <gold>" + statType.getDisplayName() + "</gold> diatur ke <gold>" + statType.formatValue(customVal) + "</gold>!</green>"));
+                                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nilai <#f5c542>" + statType.getDisplayName() + "</#f5c542> diatur ke <white>" + statType.formatValue(customVal) + "</white>.</green>"));
                                 if (onValueSelected != null) {
                                     onValueSelected.accept(customVal);
                                 }
@@ -207,7 +207,7 @@ public class StatValuePickerGUI implements InventoryHolder {
                 double chosen = options[i];
                 this.currentValue = chosen;
                 player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green>✓ Nilai <gold>" + statType.getDisplayName() + "</gold> diatur ke <gold>" + statType.formatValue(chosen) + "</gold>!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nilai <#f5c542>" + statType.getDisplayName() + "</#f5c542> diatur ke <white>" + statType.formatValue(chosen) + "</white>.</green>"));
                 if (onValueSelected != null) {
                     onValueSelected.accept(chosen);
                 }

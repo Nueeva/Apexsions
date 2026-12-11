@@ -61,7 +61,7 @@ public class LevelRewardsGUI implements Listener {
 
         LevelRewardsHolder holder = new LevelRewardsHolder(page);
         String titleStr = page == 11
-                ? "<gradient:#ffeaa7:#fdcb6e:#e17055:#d63031><bold>👑 TAHTA KERAJAAN: LEVEL 100 👑</bold></gradient>"
+                ? "<#f5c542><bold>Hadiah Puncak: Level 100</bold></#f5c542>"
                 : plugin.getConfigManager().getGuiConfig().getString("level-rewards.title", "<dark_gray><bold>Hadiah Level</bold></dark_gray>");
         Component title = miniMessage.deserialize(titleStr);
         Inventory inv = Bukkit.createInventory(holder, 54, title);
@@ -74,8 +74,8 @@ public class LevelRewardsGUI implements Listener {
         }
 
         // 2. Decorative accents based on page
-        ItemStack goldAccent = createItem(Material.YELLOW_STAINED_GLASS_PANE, "<gold>★</gold>");
-        ItemStack chainAccent = createItem(Material.CHAIN, "<dark_gray>⛓</dark_gray>");
+        ItemStack goldAccent = createItem(Material.YELLOW_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
+        ItemStack chainAccent = createItem(Material.CHAIN, "<dark_gray> </dark_gray>");
 
         if (page >= 2 && page <= 10) {
             // Accent flanking Milestone at Slot 22 (Baris ke-3)
@@ -83,30 +83,28 @@ public class LevelRewardsGUI implements Listener {
             inv.setItem(23, goldAccent);
             inv.setItem(13, chainAccent);
         } else if (page == 11) {
-            // =========================================================================
-            // LUXURY LEVEL 100 IMPERIAL ALTAR FORMATION
-            // =========================================================================
-            ItemStack cyanBorder = createItem(Material.CYAN_STAINED_GLASS_PANE, "<aqua>⚡ TAHTA ABADI ⚡</aqua>");
+            ItemStack cyanBorder = createItem(Material.CYAN_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
             inv.setItem(0, cyanBorder);
             inv.setItem(8, cyanBorder);
             inv.setItem(45, cyanBorder);
             inv.setItem(53, cyanBorder);
 
             // Radiant Halo around Slot 22
-            inv.setItem(13, createItem(Material.BEACON, "<gradient:#f1c40f:#e67e22><bold>✦ CAHAYA KEJAYAAN ✦</bold></gradient>",
-                    "<gray>Simbol puncak supremasi kerajaan tertinggi.</gray>"));
-            inv.setItem(21, createItem(Material.GOLD_BLOCK, "<gold><bold>★ SINGGASANA EMAS ★</bold></gold>",
-                    "<gray>Pilar pelindung tahta Level 100.</gray>"));
-            inv.setItem(23, createItem(Material.GOLD_BLOCK, "<gold><bold>★ SINGGASANA EMAS ★</bold></gold>",
-                    "<gray>Pilar pelindung tahta Level 100.</gray>"));
-            inv.setItem(31, createItem(Material.CRYING_OBSIDIAN, "<gradient:#9b59b6:#8e44ad><bold>⚡ RELIK KEABADIAN ⚡</bold></gradient>",
-                    "<gray>Pondasi kekuatan mistis tanpa batas.</gray>"));
+            inv.setItem(13, createItem(Material.BEACON, "<#f5c542><bold>Cahaya Kejayaan</bold></#f5c542>",
+                    "<gray>Simbol pencapaian tertinggi di Apexsions.</gray>"));
+            inv.setItem(21, createItem(Material.GOLD_BLOCK, "<#f5c542><bold>Pilar Kejayaan</bold></#f5c542>",
+                    "<gray>Penanda pencapaian Level 100.</gray>"));
+            inv.setItem(23, createItem(Material.GOLD_BLOCK, "<#f5c542><bold>Pilar Kejayaan</bold></#f5c542>",
+                    "<gray>Penanda pencapaian Level 100.</gray>"));
+            inv.setItem(31, createItem(Material.CRYING_OBSIDIAN, "<light_purple><bold>Relik Level 100</bold></light_purple>",
+                    "<gray>Penghargaan untuk petualang level maksimal.</gray>"));
 
-            // Star accents on diagonals
-            inv.setItem(12, createItem(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>✦</light_purple>"));
-            inv.setItem(14, createItem(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>✦</light_purple>"));
-            inv.setItem(30, createItem(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>✦</light_purple>"));
-            inv.setItem(32, createItem(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>✦</light_purple>"));
+            // Accents on diagonals
+            ItemStack purpleAccent = createItem(Material.PURPLE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
+            inv.setItem(12, purpleAccent);
+            inv.setItem(14, purpleAccent);
+            inv.setItem(30, purpleAccent);
+            inv.setItem(32, purpleAccent);
         } else {
             // Page 1: Decorative chain on row 3 center
             inv.setItem(22, chainAccent);
@@ -127,17 +125,17 @@ public class LevelRewardsGUI implements Listener {
         if (skullMeta != null) {
             skullMeta.setOwningPlayer(player);
             String crestName = page == 11
-                    ? "<gradient:#ffeaa7:#fdcb6e:#d63031><bold>👑 KAISAR AGUNG: " + player.getName() + " 👑</bold></gradient>"
-                    : "<gold><bold>Status: " + player.getName() + "</bold></gold>";
+                    ? "<#f5c542><bold>Puncak Level 100:</bold></#f5c542> <white>" + player.getName() + "</white>"
+                    : "<#f5c542><bold>Status:</bold></#f5c542> <white>" + player.getName() + "</white>";
             skullMeta.displayName(miniMessage.deserialize(crestName));
 
             List<Component> crestLore = new ArrayList<>();
-            crestLore.add(miniMessage.deserialize("<gray>Level: <gold><bold>" + level + "</bold></gold> <dark_gray>/ 100</dark_gray></gray>"));
-            crestLore.add(miniMessage.deserialize("<gray>Gelar: <yellow>" + levelTitle + "</yellow></gray>"));
-            crestLore.add(miniMessage.deserialize("<gray>EXP: <yellow>" + xp + "</yellow><dark_gray>/</dark_gray><gold>" + (nextXp == Long.MAX_VALUE ? "MAX" : nextXp) + "</gold> <gray>(" + percent + "%)</gray></gray>"));
+            crestLore.add(miniMessage.deserialize("<gray>Level: <#f5c542><bold>" + level + "</bold></#f5c542> <dark_gray>/ 100</dark_gray></gray>"));
+            crestLore.add(miniMessage.deserialize("<gray>Gelar: <white>" + levelTitle + "</white></gray>"));
+            crestLore.add(miniMessage.deserialize("<gray>EXP: <white>" + xp + "</white><dark_gray>/</dark_gray><#f5c542>" + (nextXp == Long.MAX_VALUE ? "MAX" : nextXp) + "</#f5c542> <gray>(" + percent + "%)</gray></gray>"));
             crestLore.add(miniMessage.deserialize("<gray>Progres: </gray>" + progressBar));
             if (unclaimedCount > 0) {
-                crestLore.add(miniMessage.deserialize("<green>⚡ " + unclaimedCount + " Hadiah Siap Diambil</green>"));
+                crestLore.add(miniMessage.deserialize("<green>" + unclaimedCount + " Hadiah Siap Diklaim</green>"));
             } else {
                 crestLore.add(miniMessage.deserialize("<gray>Hadiah: <green>Sudah Diambil</green></gray>"));
             }
@@ -219,7 +217,7 @@ public class LevelRewardsGUI implements Listener {
             inv.setItem(51, createItem(Material.ARROW, "<yellow>Next »</yellow>", "<gray>Ke halaman " + (page + 1) + "</gray>"));
         }
 
-        inv.setItem(53, createItem(Material.BARRIER, "<red><bold>✖ Tutup</bold></red>", "<gray>Tutup menu.</gray>"));
+        inv.setItem(53, createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>", "<gray>Tutup menu.</gray>"));
 
         player.openInventory(inv);
         if (page == 11) {
@@ -243,23 +241,23 @@ public class LevelRewardsGUI implements Listener {
         if (isClaimed) {
             // Pas kebuka: minecart (tanpa glow)
             item = createRewardCard(Material.MINECART,
-                    "<gray>✔ Level " + lvl + " (Selesai)</gray>",
+                    "<gray>Level " + lvl + " (Selesai)</gray>",
                     details,
                     "<gray>Hadiah sudah diambil</gray>", false);
         } else if (isUnlocked) {
             // Bisa diklaim: chest kayu dengan efek glowing
             item = createRewardCard(Material.CHEST,
-                    "<green><bold>✔ Level " + lvl + " (Bisa Diklaim)</bold></green>",
+                    "<green><bold>Level " + lvl + " (Siap Diklaim)</bold></green>",
                     details,
-                    "<green><bold>» KLIK UNTUK KLAIM «</bold></green>", true);
+                    "<green><bold>Klik untuk klaim</bold></green>", true);
         } else {
             // Pas kekunci: chest kayu dengan EFEK GLOWING
             List<String> lockedDetails = new ArrayList<>(details);
-            lockedDetails.add("<yellow>» Klik untuk preview isi hadiah «</yellow>");
+            lockedDetails.add("<#f5c542>Klik untuk lihat isi hadiah</#f5c542>");
             item = createRewardCard(Material.CHEST,
-                    "<red>🔒 Level " + lvl + "</red>",
+                    "<red>Level " + lvl + " (Terkunci)</red>",
                     lockedDetails,
-                    "<red>Terkunci — Capai Level " + lvl + "</red>", true);
+                    "<red>Capai Level " + lvl + " untuk membuka</red>", true);
         }
 
         inv.setItem(slot, item);
@@ -282,8 +280,8 @@ public class LevelRewardsGUI implements Listener {
         if (isClaimed) {
             // Pas kebuka: minecart
             String title = isFinalLevel100
-                    ? "<gray>✔ 👑 Level 100 (Selesai)</gray>"
-                    : "<gray>✔ ★ Milestone Lv." + lvl + " (Selesai)</gray>";
+                    ? "<gray>Level 100 (Selesai)</gray>"
+                    : "<gray>Milestone Lv." + lvl + " (Selesai)</gray>";
 
             item = createRewardCard(Material.MINECART,
                     title,
@@ -292,25 +290,25 @@ public class LevelRewardsGUI implements Listener {
         } else if (isUnlocked) {
             // Bisa diklaim: glowing
             String title = isFinalLevel100
-                    ? "<gradient:#ffeaa7:#fdcb6e:#e17055:#d63031><bold>👑 HADIAH PUNCAK LEVEL 100 ASCENSION 👑</bold></gradient>"
-                    : "<gold><bold>★ MILESTONE LV." + lvl + " ★</bold></gold>";
+                    ? "<#f5c542><bold>Hadiah Puncak Level 100</bold></#f5c542>"
+                    : "<#f5c542><bold>Milestone Lv." + lvl + "</bold></#f5c542>";
 
             item = createRewardCard(icon,
                     title,
                     details,
-                    "<green><bold>» KLIK KLAIM HADIAH ISTIMEWA «</bold></green>", true);
+                    "<green><bold>Klik untuk klaim hadiah istimewa</bold></green>", true);
         } else {
             // Pas kekunci: glowing
             String title = isFinalLevel100
-                    ? "<red>🔒 👑 HADIAH PUNCAK LEVEL 100</red>"
-                    : "<red>🔒 ★ Milestone Lv." + lvl + "</red>";
+                    ? "<red>Hadiah Puncak Level 100 (Terkunci)</red>"
+                    : "<red>Milestone Lv." + lvl + " (Terkunci)</red>";
 
             List<String> lockedDetails = new ArrayList<>(details);
-            lockedDetails.add("<yellow>» Klik untuk preview isi hadiah «</yellow>");
+            lockedDetails.add("<#f5c542>Klik untuk lihat isi hadiah</#f5c542>");
             item = createRewardCard(icon,
                     title,
                     lockedDetails,
-                    "<red>Terkunci — Capai Level " + lvl + "</red>", true);
+                    "<red>Capai Level " + lvl + " untuk membuka</red>", true);
         }
 
         inv.setItem(slot, item);
@@ -343,8 +341,8 @@ public class LevelRewardsGUI implements Listener {
                 if (stripped.equalsIgnoreCase("Rewards:")
                         || stripped.equalsIgnoreCase("Hadiah:")
                         || stripped.equalsIgnoreCase("Isi Paket Hadiah:")
-                        || stripped.equalsIgnoreCase("★ SPECIAL MILESTONE REWARD ★")
-                        || stripped.equalsIgnoreCase("★ ULTIMATE SERVER PINNACLE REWARD ★")
+                        || stripped.toUpperCase().contains("SPECIAL MILESTONE REWARD")
+                        || stripped.toUpperCase().contains("ULTIMATE SERVER PINNACLE REWARD")
                         || stripped.toLowerCase().startsWith("milestone tier unlocked:")
                         || stripped.toLowerCase().startsWith("standard level advancement reward.")) {
                     continue;

@@ -30,7 +30,7 @@ public class MediaAdminSubGUI implements InventoryHolder {
     public MediaAdminSubGUI(ApexsionsCorePlugin plugin, Player admin) {
         this.plugin = plugin;
         this.admin = admin;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e67e22:#f39c12><bold>🖼 MEDIA & BANNER DASHBOARD 🖼</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Dasbor Media & Banner</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -43,7 +43,7 @@ public class MediaAdminSubGUI implements InventoryHolder {
         inventory.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<gold>✦</gold>");
+        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Fill border
         for (int i = 0; i < 54; i++) {
@@ -60,36 +60,36 @@ public class MediaAdminSubGUI implements InventoryHolder {
         ItemStack header = new ItemStack(Material.PAINTING);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#e67e22:#f1c40f><bold>👑 SISTEM BANNER & MEDIA APEXSIONS 👑</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Sistem Banner & Media Apexsions</bold></#f5c542>"));
             hMeta.lore(List.of(
-                    mm.deserialize("<gray>Plugin:</gray> <gold>ApexsionsMedia v1.0.0</gold>"),
-                    mm.deserialize("<gray>Raytrace Engine:</gray> <green>● Real-time Glow Active</green>"),
-                    mm.deserialize("<gray>Fungsi:</gray> <yellow>Holographic Map Banners & URL Links</yellow>"),
+                    mm.deserialize("<gray>Plugin:</gray> <#f5c542>ApexsionsMedia v1.0.0</#f5c542>"),
+                    mm.deserialize("<gray>Raytrace Engine:</gray> <green>Hover Glow Aktif</green>"),
+                    mm.deserialize("<gray>Fungsi:</gray> <white>Map Banner Interaktif & Tautan URL</white>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>Pilih opsi di bawah untuk mengelola media display.</yellow>")
+                    mm.deserialize("<gray>Pilih opsi di bawah untuk mengelola banner media.</gray>")
             ));
             header.setItemMeta(hMeta);
         }
         inventory.setItem(4, header);
 
         // Actions (Slots 20, 21, 22, 23, 31)
-        inventory.setItem(20, createActionItem(Material.ITEM_FRAME, "<gold><bold>🖼 BUAT BANNER INTERAKTIF</bold></gold>",
-                List.of("<gray>Buat display banner baru pada lokasimu saat ini.</gray>", "<yellow>▶ Klik untuk input nama banner via GUI</yellow>")));
+        inventory.setItem(20, createActionItem(Material.ITEM_FRAME, "<#f5c542><bold>Buat Banner Interaktif</bold></#f5c542>",
+                List.of("<gray>Buat banner baru pada lokasimu saat ini.</gray>", "<#f5c542>Klik untuk input nama file.</#f5c542>")));
 
-        inventory.setItem(21, createActionItem(Material.GLOW_ITEM_FRAME, "<aqua><bold>📜 DAFTAR BANNER AKTIF</bold></aqua>",
-                List.of("<gray>Buka panel inspeksi daftar banner aktif yang terpasang.</gray>", "<yellow>▶ Klik untuk buka Media Admin GUI</yellow>")));
+        inventory.setItem(21, createActionItem(Material.GLOW_ITEM_FRAME, "<aqua><bold>Daftar Banner Aktif</bold></aqua>",
+                List.of("<gray>Buka panel daftar banner aktif yang terpasang.</gray>", "<#f5c542>Klik untuk membuka Media Admin.</#f5c542>")));
 
-        inventory.setItem(22, createActionItem(Material.COMPASS, "<light_purple><bold>🔗 ATUR AKSI KLIK URL BANNER</bold></light_purple>",
-                List.of("<gray>Setel tautan web / Discord / Store saat banner diklik.</gray>", "<yellow>▶ Klik untuk atur URL via GUI</yellow>")));
+        inventory.setItem(22, createActionItem(Material.COMPASS, "<light_purple><bold>Atur Tautan URL Banner</bold></light_purple>",
+                List.of("<gray>Atur tautan web / Discord / Store saat banner diklik.</gray>", "<#f5c542>Klik untuk mengatur URL.</#f5c542>")));
 
-        inventory.setItem(23, createActionItem(Material.GLOWSTONE_DUST, "<yellow><bold>✨ TOGGLE RAYTRACE GLOW</bold></yellow>",
-                List.of("<gray>Aktifkan/nonaktifkan efek hover glow saat disorot.</gray>", "<yellow>▶ Klik untuk toggle efek</yellow>")));
+        inventory.setItem(23, createActionItem(Material.GLOWSTONE_DUST, "<#f5c542><bold>Ubah Mode Raytrace Glow</bold></#f5c542>",
+                List.of("<gray>Aktifkan atau nonaktifkan efek hover glow saat disorot.</gray>", "<#f5c542>Klik untuk mengubah status.</#f5c542>")));
 
-        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>⚡ RELOAD APEXSIONS MEDIA</bold></red>",
-                List.of("<gray>Muat ulang gambar, map cache, dan konfigurasi media.</gray>", "<yellow>▶ Klik untuk reload</yellow>")));
+        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>Muat Ulang ApexsionsMedia</bold></red>",
+                List.of("<gray>Muat ulang gambar, cache map, dan konfigurasi media.</gray>", "<#f5c542>Klik untuk memuat ulang.</#f5c542>")));
 
         // Bottom Slot 49: Back to Master Hub
-        ItemStack backHub = createActionItem(Material.OAK_DOOR, "<red><bold>◀ KEMBALI KE MASTER ADMIN HUB</bold></red>",
+        ItemStack backHub = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
                 List.of("<gray>Kembali ke menu utama panel administrasi.</gray>"));
         inventory.setItem(49, backHub);
     }
@@ -103,7 +103,7 @@ public class MediaAdminSubGUI implements InventoryHolder {
                     "Ketik nama file image untuk banner baru (contoh: logo.png):",
                     imageFile -> {
                         admin.performCommand("media create " + imageFile);
-                        admin.sendMessage(mm.deserialize("<green>✓ Perintah Media Create dieksekusi untuk <yellow>" + imageFile + "</yellow>!</green>"));
+                        admin.sendMessage(mm.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <green>Perintah buat banner dijalankan untuk <white>" + imageFile + "</white>.</green>"));
                         open();
                     },
                     this::open
@@ -124,7 +124,7 @@ public class MediaAdminSubGUI implements InventoryHolder {
                         String[] parts = input.split(" ");
                         if (parts.length >= 2) {
                             admin.performCommand("media setlink " + parts[0] + " " + parts[1]);
-                            admin.sendMessage(mm.deserialize("<green>✓ Link URL untuk Banner " + parts[0] + " disetel ke <yellow>" + parts[1] + "</yellow>!</green>"));
+                            admin.sendMessage(mm.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <green>URL banner <white>" + parts[0] + "</white> diatur ke <#f5c542>" + parts[1] + "</#f5c542>.</green>"));
                         } else {
                             admin.sendMessage(mm.deserialize("<red>Format salah! Gunakan: <id> <url></red>"));
                         }
@@ -137,14 +137,14 @@ public class MediaAdminSubGUI implements InventoryHolder {
 
         if (slot == 23) { // Toggle Glow
             admin.performCommand("media toggleglow");
-            admin.sendMessage(mm.deserialize("<green>✓ Status Raytrace Glow berhasil di-toggle!</green>"));
+            admin.sendMessage(mm.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <green>Status Raytrace Glow diubah.</green>"));
             admin.playSound(admin.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
             return;
         }
 
         if (slot == 31) { // Reload
             admin.performCommand("media reload");
-            admin.sendMessage(mm.deserialize("<green>✓ ApexsionsMedia berhasil dimuat ulang!</green>"));
+            admin.sendMessage(mm.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <green>ApexsionsMedia berhasil dimuat ulang.</green>"));
             admin.playSound(admin.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.5f);
             return;
         }

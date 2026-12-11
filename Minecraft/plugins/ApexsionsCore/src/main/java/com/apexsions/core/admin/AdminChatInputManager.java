@@ -53,15 +53,10 @@ public class AdminChatInputManager implements Listener {
         activeSessions.put(admin.getUniqueId(), new InputSession(onInput, onCancel, timeoutTask));
 
         // Visual and auditory feedback
-        admin.sendMessage(Component.empty());
-        admin.sendMessage(mm.deserialize("<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>"));
-        admin.sendMessage(mm.deserialize("<yellow><bold>📝 APEXSIONS ADMIN CHAT INPUT</bold></yellow>"));
-        admin.sendMessage(mm.deserialize("<gray>Petunjuk: </gray><aqua>" + promptMessage + "</aqua>"));
-        admin.sendMessage(mm.deserialize("<gray>Ketik jawabanmu di chat, atau ketik <red><bold>batal</bold></red> untuk membatalkan.</gray>"));
-        admin.sendMessage(mm.deserialize("<click:run_command:'/ac cancelinput'><red><bold>[✖ KLIK UNTUK MEMBATALKAN]</bold></red></click>"));
-        admin.sendMessage(mm.deserialize("<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>"));
+        admin.sendMessage(mm.deserialize("<#f5c542>Input Admin</#f5c542> <dark_gray>·</dark_gray> <aqua>" + promptMessage + "</aqua>"));
+        admin.sendMessage(mm.deserialize("<gray>Ketik jawaban di chat, atau ketik <red>batal</red> untuk membatalkan. </gray><click:run_command:'/ac cancelinput'><red>[Batal]</red></click>"));
 
-        admin.sendActionBar(mm.deserialize("<yellow>Ketik input di chat (ketik 'batal' untuk cancel)</yellow>"));
+        admin.sendActionBar(mm.deserialize("<yellow>Ketik input di chat (ketik 'batal' untuk membatalkan)</yellow>"));
         admin.playSound(admin.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.2f);
     }
 
@@ -72,7 +67,7 @@ public class AdminChatInputManager implements Listener {
             if (notify) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null && player.isOnline()) {
-                    player.sendMessage(mm.deserialize("<yellow>✖ Sesi input dibatalkan.</yellow>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Input Admin</#f5c542> <dark_gray>·</dark_gray> <yellow>Sesi input dibatalkan.</yellow>"));
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
                 }
             }
@@ -96,7 +91,7 @@ public class AdminChatInputManager implements Listener {
 
         if (rawText.equalsIgnoreCase("cancel") || rawText.equalsIgnoreCase("batal")) {
             Bukkit.getScheduler().runTask(plugin, (Runnable) () -> {
-                player.sendMessage(mm.deserialize("<yellow>✖ Input dibatalkan oleh admin.</yellow>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Input Admin</#f5c542> <dark_gray>·</dark_gray> <yellow>Input dibatalkan.</yellow>"));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
                 if (session.onCancel != null) session.onCancel.run();
             });

@@ -52,12 +52,12 @@ public class AdminShopItemListMenu extends Gui {
                 .build()));
 
         setButton(4, new GuiButton(new ItemBuilder(Material.HOPPER)
-                .name("&a&l[💡] DRAG & DROP ITEM KE SINI")
+                .name("&a&lDrag & Drop Item ke Sini")
                 .lore(List.of(
                         "&7Area tengah kosong untuk memasukkan item yang dijual.",
-                        "&7● &fDrag & Drop &7item dari inventory Anda ke slot kosong.",
-                        "&7● Atau &fShift-Klik &7item di inventory Anda.",
-                        "&7● Klik item yang ada untuk atur Rarity, Currency, Harga, dll."
+                        "&8· &fDrag & Drop &7item dari inventori ke slot kosong.",
+                        "&8· &7Atau &fShift-Klik &7item di inventori kamu.",
+                        "&8· &7Klik item yang ada untuk atur Rarity, Currency, Harga, dll."
                 ))
                 .build()));
 
@@ -83,9 +83,9 @@ public class AdminShopItemListMenu extends Gui {
             if ("rupiah".equalsIgnoreCase(item.getCurrencyType())) {
                 priceDisplay = "Rp. " + String.format("%,.0f", item.getPrice()).replace(',', '.');
             } else {
-                priceDisplay = String.format("%,.0f", item.getPrice()).replace(',', '.') + " 🪙";
+                priceDisplay = String.format("%,.0f", item.getPrice()).replace(',', '.') + " BC";
             }
-            lore.add("&7Mata Uang: &a" + ("rupiah".equalsIgnoreCase(item.getCurrencyType()) ? "Rupiah (Rp.)" : "Battle Coins (🪙)"));
+            lore.add("&7Mata Uang: &a" + ("rupiah".equalsIgnoreCase(item.getCurrencyType()) ? "Rupiah (Rp.)" : "Battle Coins (BC)"));
             lore.add("&7Harga: &e" + priceDisplay);
             lore.add("&7Batas Beli: &f" + (item.getPurchaseLimit() > 0 ? item.getPurchaseLimit() + "x" : "Tidak Terbatas"));
             lore.add(" ");
@@ -116,7 +116,7 @@ public class AdminShopItemListMenu extends Gui {
         setButton(45, new BackButton(this, parent));
 
         setButton(49, new GuiButton(new ItemBuilder(Material.EMERALD)
-                .name("&a&l[➕] TAMBAH ITEM BARU")
+                .name("&a&lTambah Item Baru")
                 .lore(List.of(
                         "&7Buka editor untuk membuat item shop baru.",
                         " ",

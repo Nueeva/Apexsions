@@ -30,7 +30,7 @@ public class ReportDetailGUI extends BaseChatGUI {
     public ReportDetailGUI(ApexsionsChatPlugin plugin, Report report) {
         this.plugin = plugin;
         this.report = report;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<dark_gray>🛡️ Manajemen Laporan #" + report.getReportId() + "</dark_gray>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<dark_gray>Manajemen Laporan #" + report.getReportId() + "</dark_gray>"));
         build();
     }
 
@@ -46,36 +46,36 @@ public class ReportDetailGUI extends BaseChatGUI {
         inventory.setItem(4, createSummaryItem());
 
         // Row 2: Status Lifecycle Actions (Slots 10, 12, 14, 16)
-        inventory.setItem(10, createActionButton("<yellow><bold>⏳ SEDANG DITINJAU (IN REVIEW)</bold></yellow>", Material.CLOCK,
+        inventory.setItem(10, createActionButton("<yellow><bold>Sedang Ditinjau</bold></yellow>", Material.CLOCK,
                 "<gray>Ubah status laporan menjadi sedang diinvestigasi.</gray>"));
 
-        inventory.setItem(12, createActionButton("<green><bold>✔ SELESAI (RESOLVE)</bold></green>", Material.EMERALD_BLOCK,
-                "<gray>Tandai laporan telah berhasil diselesaikan/diberi sanksi.</gray>"));
+        inventory.setItem(12, createActionButton("<green><bold>Selesaikan Laporan</bold></green>", Material.EMERALD_BLOCK,
+                "<gray>Tandai laporan telah selesai ditindaklanjuti.</gray>"));
 
-        inventory.setItem(14, createActionButton("<red><bold>✖ TOLAK LAPORAN (DISMISS)</bold></red>", Material.REDSTONE_BLOCK,
+        inventory.setItem(14, createActionButton("<red><bold>Tolak Laporan</bold></red>", Material.REDSTONE_BLOCK,
                 "<gray>Tolak laporan palsu atau tidak cukup bukti.</gray>"));
 
-        inventory.setItem(16, createActionButton("<aqua><bold>🚀 TELEPORT KE TERLAPOR</bold></aqua>", Material.ENDER_PEARL,
-                "<gray>Teleportasikan dirimu ke posisi pemain terlapor atau dunianya.</gray>"));
+        inventory.setItem(16, createActionButton("<aqua><bold>Teleport ke Terlapor</bold></aqua>", Material.ENDER_PEARL,
+                "<gray>Pindah ke lokasi pemain terlapor atau dunianya.</gray>"));
 
         // Row 4: Rapid Moderation Execution (Slots 28, 30, 32, 34)
-        inventory.setItem(28, createActionButton("<yellow><bold>🔇 MUTE 10 MENIT</bold></yellow>", Material.BELL,
+        inventory.setItem(28, createActionButton("<yellow><bold>Mute 10 Menit</bold></yellow>", Material.BELL,
                 "<gray>Bungkam chat pemain terlapor selama 10 menit.</gray>"));
 
-        inventory.setItem(30, createActionButton("<gold><bold>⚠️ PERINGATAN (WARN)</bold></gold>", Material.PAPER,
+        inventory.setItem(30, createActionButton("<gold><bold>Kirim Peringatan</bold></gold>", Material.PAPER,
                 "<gray>Kirim teguran resmi ke pemain terlapor.</gray>"));
 
-        inventory.setItem(32, createActionButton("<red><bold>👢 KICK DARI SERVER</bold></red>", Material.IRON_BOOTS,
-                "<gray>Keluarkan pemain terlapor dari permainan saat ini.</gray>"));
+        inventory.setItem(32, createActionButton("<red><bold>Kick dari Server</bold></red>", Material.IRON_BOOTS,
+                "<gray>Keluarkan pemain terlapor dari server saat ini.</gray>"));
 
-        inventory.setItem(34, createActionButton("<dark_red><bold>🔨 BAN SEMENTARA (1H)</bold></dark_red>", Material.NETHERITE_AXE,
+        inventory.setItem(34, createActionButton("<dark_red><bold>Ban Sementara (1 Jam)</bold></dark_red>", Material.NETHERITE_AXE,
                 "<gray>Larang pemain masuk server selama 1 jam.</gray>"));
 
         // Back button at Slot 49
         ItemStack backBtn = new ItemStack(Material.ARROW);
         ItemMeta meta = backBtn.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<yellow><bold>◀ Kembali ke Daftar Laporan</bold></yellow>"));
+            meta.displayName(mm.deserialize("<yellow>Kembali ke Daftar Laporan</yellow>"));
             backBtn.setItemMeta(meta);
         }
         inventory.setItem(49, backBtn);
@@ -85,7 +85,7 @@ public class ReportDetailGUI extends BaseChatGUI {
         ItemStack item = new ItemStack(Material.BOOK);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<gold><bold>📄 RINCIAN TIKET #" + report.getReportId() + "</bold></gold>"));
+            meta.displayName(mm.deserialize("<gold><bold>Rincian Tiket #" + report.getReportId() + "</bold></gold>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Pelapor:</gray> <white>" + report.getReporterName() + "</white>"));
             lore.add(mm.deserialize("<gray>Terlapor:</gray> <red><bold>" + report.getReportedName() + "</bold></red>"));

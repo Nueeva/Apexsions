@@ -4,14 +4,14 @@
 # ==============================================================================
 
 settings:
-  gui-title: "<dark_gray><bold>🏆 Level Progression Rewards 🏆</bold></dark_gray>"
+  gui-title: "<dark_gray><bold>Hadiah Progresi Level</bold></dark_gray>"
   gui-size: 54
   auto-claim: false
 
 # Default template for levels not explicitly configured
 default-reward:
   icon: "GOLD_NUGGET"
-  display-name: "<yellow>Level %level% Bounty</yellow>"
+  display-name: "<yellow>Hadiah Level %level%</yellow>"
   lore:
     - "<green>• Rp 5.000</green>"
   commands:
@@ -110,7 +110,7 @@ rewards:
 
   11:
     is-milestone: true
-    display-name: "<gradient:#ffe900:#f39c12><bold>👑 LEVEL SPESIAL 11: NOVICE ASCENSION</bold></gradient>"
+    display-name: "<gradient:#ffe900:#f39c12><bold>Level Spesial 11: NOVICE ASCENSION</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<yellow>• 1x Kingdom Novice Crate Key</yellow>"
@@ -120,7 +120,7 @@ rewards:
       - "crate key give %player% novice 1"
       - "give %player% golden_apple 2"
       - "eco give %player% 15000"
-    broadcast: "<gold><bold>Apexsions</bold> » <yellow>%player% has achieved <bold>Level 11 Milestone</bold> in kingdom %kingdom%!</yellow></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <gold><bold>Level 11</bold></gold> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   12:
@@ -155,7 +155,7 @@ rewards:
     display-name: "<yellow>Level 15 Reward</yellow>"
     icon: "BREAD"
     lore:
-      - "<aqua>• 5 Diamond 💎</aqua>"
+      - "<aqua>• 5 Diamond</aqua>"
       - "<white>• 11x Bread</white>"
       - "<white>• 22x Torch</white>"
     commands:
@@ -208,7 +208,7 @@ rewards:
     icon: "BOW"
     lore:
       - "<green>• Rp 15.000</green>"
-      - "<aqua>• 5 Diamond 💎</aqua>"
+      - "<aqua>• 5 Diamond</aqua>"
       - "<white>• 1x Bow</white>"
     commands:
       - "eco give %player% 15000"
@@ -217,19 +217,19 @@ rewards:
 
   21:
     is-milestone: true
-    display-name: "<gradient:#00c6ff:#0072ff><bold>👑 LEVEL SPESIAL 21: GUARDIAN REALM</bold></gradient>"
+    display-name: "<gradient:#00c6ff:#0072ff><bold>Level Spesial 21: GUARDIAN REALM</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<aqua>• 1x Kingdom Guardian Crate Key</aqua>"
       - "<white>• 2x Netherite Scrap</white>"
-      - "<aqua>• 15 Diamond 💎</aqua>"
+      - "<aqua>• 15 Diamond</aqua>"
       - "<green>• Rp 35.000</green>"
     commands:
       - "crate key give %player% guardian 1"
       - "give %player% netherite_scrap 2"
       - "eco give %player% 15 diamond"
       - "eco give %player% 35000"
-    broadcast: "<gold><bold>Apexsions</bold> » <yellow>%player% has attained <bold>Level 21 Guardian Rank</bold> in %kingdom%!</yellow></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <aqua><bold>Level 21 Guardian</bold></aqua> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   22:
@@ -266,7 +266,7 @@ rewards:
     display-name: "<yellow>Level 25 Reward</yellow>"
     icon: "GOLD_INGOT"
     lore:
-      - "<aqua>• 5 Diamond 💎</aqua>"
+      - "<aqua>• 5 Diamond</aqua>"
       - "<white>• 11x Gold Ingot</white>"
       - "<white>• 22x Spectral Arrow</white>"
     commands:
@@ -306,7 +306,7 @@ rewards:
     display-name: "<yellow>Level 29 Reward</yellow>"
     icon: "COOKED_PORKCHOP"
     lore:
-      - "<aqua>• 5 Diamond 💎</aqua>"
+      - "<aqua>• 5 Diamond</aqua>"
       - "<white>• 14x Cooked Porkchop</white>"
       - "<white>• 16x Experience Bottle</white>"
     commands:
@@ -324,19 +324,19 @@ rewards:
 
   31:
     is-milestone: true
-    display-name: "<gradient:#e67e22:#d35400><bold>👑 LEVEL SPESIAL 31: KNIGHT CRUSADER</bold></gradient>"
+    display-name: "<gradient:#e67e22:#d35400><bold>Level Spesial 31: KNIGHT CRUSADER</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<yellow>• 1x Knight Crate Key</yellow>"
       - "<white>• 1x Enchanted Golden Apple</white>"
-      - "<aqua>• 20 Diamond 💎</aqua>"
+      - "<aqua>• 20 Diamond</aqua>"
       - "<green>• Rp 75.000</green>"
     commands:
       - "crate key give %player% knight 1"
       - "give %player% enchanted_golden_apple 1"
       - "eco give %player% 20 diamond"
       - "eco give %player% 75000"
-    broadcast: "<gold><bold>Apexsions</bold> » <yellow>%player% has been dubbed <bold>Level 31 Knight</bold> in %kingdom%!</yellow></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <gold><bold>Level 31 Knight</bold></gold> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   32:
@@ -377,7 +377,7 @@ rewards:
     display-name: "<yellow>Level 35 Reward</yellow>"
     icon: "SWEET_BERRIES"
     lore:
-      - "<aqua>• 6 Diamond 💎</aqua>"
+      - "<aqua>• 6 Diamond</aqua>"
       - "<white>• 22x Sweet Berries</white>"
       - "<white>• 14x Cooked Porkchop</white>"
     commands:
@@ -419,7 +419,7 @@ rewards:
     display-name: "<yellow>Level 39 Reward</yellow>"
     icon: "PUMPKIN_PIE"
     lore:
-      - "<aqua>• 6 Diamond 💎</aqua>"
+      - "<aqua>• 6 Diamond</aqua>"
       - "<white>• 14x Pumpkin Pie</white>"
       - "<white>• 14x Hay Block</white>"
     commands:
@@ -439,19 +439,19 @@ rewards:
 
   41:
     is-milestone: true
-    display-name: "<gradient:#9b59b6:#8e44ad><bold>👑 LEVEL SPESIAL 41: COMMANDER ASCENT</bold></gradient>"
+    display-name: "<gradient:#9b59b6:#8e44ad><bold>Level Spesial 41: COMMANDER ASCENT</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<light_purple>• 1x Commander Crate Key</light_purple>"
       - "<white>• 1x Netherite Ingot</white>"
-      - "<aqua>• 25 Diamond 💎</aqua>"
+      - "<aqua>• 25 Diamond</aqua>"
       - "<green>• Rp 150.000</green>"
     commands:
       - "crate key give %player% commander 1"
       - "give %player% netherite_ingot 1"
       - "eco give %player% 25 diamond"
       - "eco give %player% 150000"
-    broadcast: "<gold><bold>Apexsions</bold> » <yellow>%player% has achieved <bold>Level 41 Commander</bold> in %kingdom%!</yellow></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <light_purple><bold>Level 41 Commander</bold></light_purple> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   42:
@@ -490,7 +490,7 @@ rewards:
     display-name: "<yellow>Level 45 Reward</yellow>"
     icon: "GOLD_BLOCK"
     lore:
-      - "<aqua>• 7 Diamond 💎</aqua>"
+      - "<aqua>• 7 Diamond</aqua>"
       - "<white>• 1x Gold Block</white>"
       - "<white>• 14x Pumpkin Pie</white>"
     commands:
@@ -534,7 +534,7 @@ rewards:
     display-name: "<yellow>Level 49 Reward</yellow>"
     icon: "SPECTRAL_ARROW"
     lore:
-      - "<aqua>• 7 Diamond 💎</aqua>"
+      - "<aqua>• 7 Diamond</aqua>"
       - "<white>• 22x Spectral Arrow</white>"
       - "<white>• 1x Crossbow</white>"
     commands:
@@ -556,19 +556,19 @@ rewards:
 
   51:
     is-milestone: true
-    display-name: "<gradient:#2ecc71:#27ae60><bold>👑 LEVEL SPESIAL 51: MASTER SOVEREIGN</bold></gradient>"
+    display-name: "<gradient:#2ecc71:#27ae60><bold>Level Spesial 51: MASTER SOVEREIGN</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<green>• 1x Master Crate Key</green>"
       - "<white>• 1x Totem of Undying</white>"
-      - "<aqua>• 30 Diamond 💎</aqua>"
+      - "<aqua>• 30 Diamond</aqua>"
       - "<green>• Rp 250.000</green>"
     commands:
       - "crate key give %player% master 1"
       - "give %player% totem_of_undying 1"
       - "eco give %player% 30 diamond"
       - "eco give %player% 250000"
-    broadcast: "<gold><bold>Apexsions</bold> » <green>%player% has attained <bold>Level 51 Master</bold> status in %kingdom%!</green></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <green><bold>Level 51 Master</bold></green> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   52:
@@ -605,7 +605,7 @@ rewards:
     display-name: "<yellow>Level 55 Reward</yellow>"
     icon: "EMERALD"
     lore:
-      - "<aqua>• 7 Diamond 💎</aqua>"
+      - "<aqua>• 7 Diamond</aqua>"
       - "<white>• 16x Emerald</white>"
       - "<white>• 33x Firework Rocket</white>"
     commands:
@@ -645,7 +645,7 @@ rewards:
     display-name: "<yellow>Level 59 Reward</yellow>"
     icon: "DIAMOND"
     lore:
-      - "<aqua>• 7 Diamond 💎</aqua>"
+      - "<aqua>• 7 Diamond</aqua>"
       - "<white>• 2x Diamond</white>"
       - "<white>• 4x Iron Block</white>"
     commands:
@@ -665,19 +665,19 @@ rewards:
 
   61:
     is-milestone: true
-    display-name: "<gradient:#1abc9c:#16a085><bold>👑 LEVEL SPESIAL 61: ARCHON REALM</bold></gradient>"
+    display-name: "<gradient:#1abc9c:#16a085><bold>Level Spesial 61: ARCHON REALM</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<aqua>• 1x Archon Crate Key</aqua>"
       - "<white>• 1x Elytra</white>"
-      - "<aqua>• 35 Diamond 💎</aqua>"
+      - "<aqua>• 35 Diamond</aqua>"
       - "<green>• Rp 400.000</green>"
     commands:
       - "crate key give %player% archon 1"
       - "give %player% elytra 1"
       - "eco give %player% 35 diamond"
       - "eco give %player% 400000"
-    broadcast: "<gold><bold>Apexsions</bold> » <aqua>%player% has ascended to <bold>Level 61 Archon</bold> in %kingdom%!</aqua></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <aqua><bold>Level 61 Archon</bold></aqua> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   62:
@@ -714,7 +714,7 @@ rewards:
     display-name: "<yellow>Level 65 Reward</yellow>"
     icon: "PRISMARINE_SHARD"
     lore:
-      - "<aqua>• 15 Diamond 💎</aqua>"
+      - "<aqua>• 15 Diamond</aqua>"
       - "<white>• 16x Prismarine Shard</white>"
       - "<white>• 2x Diamond</white>"
     commands:
@@ -774,7 +774,7 @@ rewards:
 
   71:
     is-milestone: true
-    display-name: "<gradient:#34495e:#2c3e50><bold>👑 LEVEL SPESIAL 71: HIGH CELESTIAL</bold></gradient>"
+    display-name: "<gradient:#34495e:#2c3e50><bold>Level Spesial 71: HIGH CELESTIAL</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<blue>• 1x Celestial Key</blue>"
@@ -786,7 +786,7 @@ rewards:
       - "give %player% netherite_ingot 2"
       - "give %player% totem_of_undying 1"
       - "eco give %player% 650000"
-    broadcast: "<gold><bold>Apexsions</bold> » <blue>%player% has reached <bold>Level 71 High Celestial</bold> in %kingdom%!</blue></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <blue><bold>Level 71 Celestial</bold></blue> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   72:
@@ -883,7 +883,7 @@ rewards:
 
   81:
     is-milestone: true
-    display-name: "<gradient:#e74c3c:#c0392b><bold>👑 LEVEL SPESIAL 81: OVERLORD SUPREME</bold></gradient>"
+    display-name: "<gradient:#e74c3c:#c0392b><bold>Level Spesial 81: OVERLORD SUPREME</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<red>• 1x Mythic Overlord Key</red>"
@@ -895,7 +895,7 @@ rewards:
       - "give %player% beacon 1"
       - "give %player% netherite_ingot 4"
       - "eco give %player% 1000000"
-    broadcast: "<gold><bold>Apexsions</bold> » <red>%player% has risen as a <bold>Level 81 Overlord</bold> in %kingdom%!</red></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <red><bold>Level 81 Overlord</bold></red> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   82:
@@ -988,7 +988,7 @@ rewards:
 
   91:
     is-milestone: true
-    display-name: "<gradient:#f39c12:#f1c40f><bold>👑 LEVEL SPESIAL 91: SOVEREIGN DIVINE</bold></gradient>"
+    display-name: "<gradient:#f39c12:#f1c40f><bold>Level Spesial 91: SOVEREIGN DIVINE</bold></gradient>"
     icon: "ENDER_CHEST"
     lore:
       - "<gold>• 1x Sovereign Divine Key</gold>"
@@ -1000,7 +1000,7 @@ rewards:
       - "give %player% enchanted_golden_apple 5"
       - "give %player% netherite_block 2"
       - "eco give %player% 1500000"
-    broadcast: "<gold><bold>Apexsions</bold> » <gold>%player% is now a <bold>Level 91 Sovereign of %kingdom%</bold>!</gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>%player%</white> <gray>mencapai <gold><bold>Level 91 Sovereign</bold></gold> di <yellow>%kingdom%</yellow>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 
   92:
@@ -1093,19 +1093,19 @@ rewards:
 
   100:
     is-milestone: true
-    display-name: "<gradient:#ff007f:#7f00ff><bold>⚡ SUPREME APEX LEVEL 100 ASCENSION ⚡</bold></gradient>"
+    display-name: "<gradient:#ff007f:#7f00ff><bold>Level Spesial 100: Supreme Apex</bold></gradient>"
     icon: "NETHER_STAR"
     lore:
       - "<light_purple>• 3x Supreme God Keys</light_purple>"
       - "<white>• 1x Nether Star</white>"
       - "<white>• 4x Netherite Block</white>"
       - "<green>• Rp 2.500.000</green>"
-      - "<light_purple>• Permanent Server-wide Hall of Fame Status</light_purple>"
+      - "<light_purple>• Status Permanen Hall of Fame Server</light_purple>"
     commands:
       - "crate key give %player% god 3"
       - "give %player% nether_star 1"
       - "give %player% netherite_block 4"
       - "eco give %player% 2500000"
-    broadcast: "<gold><bold>══════════════════════════════════════════════════════════</bold>\n<yellow><bold>👑 ASCENSION TO THE THRONE!</bold></yellow>\n<white>%player%</white> <yellow>has reached the ultimate</yellow> <gold><bold>MAX LEVEL 100</bold></gold> <yellow>in</yellow> <aqua><bold>%kingdom%</bold></aqua>!\n<gold><bold>══════════════════════════════════════════════════════════</bold></gold>"
+    broadcast: "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white><bold>%player%</bold></white> <gray>resmi mencapai</gray> <gold><bold>Level Maksimal 100</bold></gold> <gray>di</gray> <aqua><bold>%kingdom%</bold></aqua><gray>.</gray>"
     sound: "UI_TOAST_CHALLENGE_COMPLETE"
 

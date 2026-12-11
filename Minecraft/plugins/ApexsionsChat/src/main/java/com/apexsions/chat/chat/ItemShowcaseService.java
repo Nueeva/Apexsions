@@ -89,17 +89,17 @@ public class ItemShowcaseService {
                 .decorate(TextDecoration.BOLD)
                 .append(Component.text(" (x" + amount + ")", NamedTextColor.YELLOW))
                 .append(Component.newline())
-                .append(Component.text("Type: ", NamedTextColor.GRAY))
+                .append(Component.text("Tipe: ", NamedTextColor.GRAY))
                 .append(Component.text(item.getType().name(), NamedTextColor.WHITE));
 
         if (item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
             if (meta.hasEnchants()) {
-                tooltip = tooltip.append(Component.newline()).append(Component.text("Enchantments:", NamedTextColor.AQUA));
+                tooltip = tooltip.append(Component.newline()).append(Component.text("Enchantment:", NamedTextColor.AQUA));
                 for (var entry : meta.getEnchants().entrySet()) {
                     String enchName = entry.getKey().getKey().getKey().replace("_", " ");
                     tooltip = tooltip.append(Component.newline())
-                            .append(Component.text(" • " + capitalize(enchName) + " " + entry.getValue(), NamedTextColor.DARK_AQUA));
+                            .append(Component.text(" · " + capitalize(enchName) + " " + entry.getValue(), NamedTextColor.DARK_AQUA));
                 }
             }
             if (meta.hasLore() && meta.lore() != null) {
@@ -113,7 +113,7 @@ public class ItemShowcaseService {
         }
 
         tooltip = tooltip.append(Component.newline())
-                .append(Component.text("⚡ Click to inspect in GUI!", NamedTextColor.YELLOW));
+                .append(Component.text("Klik untuk melihat detail item", NamedTextColor.YELLOW));
 
         return tooltip;
     }

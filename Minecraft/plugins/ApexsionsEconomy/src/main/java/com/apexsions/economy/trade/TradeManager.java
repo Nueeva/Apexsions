@@ -131,18 +131,12 @@ public class TradeManager implements Listener {
 
         // Send rich message with interactive buttons to target via Adventure MiniMessage
         net.kyori.adventure.text.minimessage.MiniMessage mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
-        target.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
-        target.sendMessage(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>🤝 PERMINTAAN TRADE & BARTER</bold></gradient>"));
-        target.sendMessage(mm.deserialize("<yellow><bold>" + sender.getName() + "</bold></yellow> <gray>mengajak Anda untuk bertransaksi barang & mata uang!</gray>"));
-        target.sendMessage(net.kyori.adventure.text.Component.empty());
+        target.sendMessage(mm.deserialize("<#f5c542>Trade</#f5c542> <dark_gray>·</dark_gray> <white><bold>" + mm.escapeTags(sender.getName()) + "</bold></white> <gray>mengajakmu bertukar item & saldo (berlaku 60 detik).</gray>"));
         target.sendMessage(mm.deserialize(
-                "  <click:run_command:'/trade accept " + sender.getName() + "'><hover:show_text:'<green>Klik untuk menerima trade dari " + sender.getName() + "!</green>'><gradient:#2ecc71:#27ae60><bold>[✔ TERIMA TRADE]</bold></gradient></click>" +
-                "    " +
-                "<click:run_command:'/trade deny " + sender.getName() + "'><hover:show_text:'<red>Klik untuk menolak trade dari " + sender.getName() + "!</red>'><gradient:#e74c3c:#c0392b><bold>[✖ TOLAK TRADE]</bold></gradient></click>"
+                " <click:run_command:'/trade accept " + sender.getName() + "'><hover:show_text:'<green>Terima trade dari " + mm.escapeTags(sender.getName()) + "</green>'><green><bold>[Terima]</bold></green></hover></click>" +
+                "  " +
+                "<click:run_command:'/trade deny " + sender.getName() + "'><hover:show_text:'<red>Tolak trade dari " + mm.escapeTags(sender.getName()) + "</red>'><red><bold>[Tolak]</bold></red></hover></click>"
         ));
-        target.sendMessage(net.kyori.adventure.text.Component.empty());
-        target.sendMessage(mm.deserialize("<gray>Permintaan otomatis kedaluwarsa dalam <yellow>60 detik</yellow>.</gray>"));
-        target.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
 
         try {
             target.playSound(target.getLocation(), org.bukkit.Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.2f);

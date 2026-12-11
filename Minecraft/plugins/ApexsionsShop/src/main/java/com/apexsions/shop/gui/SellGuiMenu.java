@@ -74,7 +74,7 @@ public class SellGuiMenu extends ShopGui {
 
         // Slot 53: Confirm Sell Button
         setButton(53, new ShopGuiButton(new ShopItemBuilder(Material.EMERALD_BLOCK)
-                .name("<green><bold>✔ KONFIRMASI JUAL SEMUA</bold></green>")
+                .name("<green><bold>Konfirmasi Jual Semua</bold></green>")
                 .lore(List.of(
                         "<gray>Klik untuk menjual seluruh item yang ada di atas.</gray>",
                         "<yellow>Hasil penjualan langsung masuk ke saldo Rupiah!</yellow>"
@@ -128,11 +128,11 @@ public class SellGuiMenu extends ShopGui {
         if (invalidItemCount > 0) {
             lore.add("<red>Item Tidak Terdaftar: " + invalidItemCount + " (akan dikembalikan)</red>");
         }
-        lore.add("<dark_gray>────────────────────────</dark_gray>");
+        lore.add(" ");
         lore.add("<green>Total Diterima: <gold><bold>" + plugin.getEconomyHook().format(totalPayout) + "</bold></gold></green>");
         lore.add("<dark_gray>Potongan Pajak Kerajaan: " + plugin.getEconomyHook().format(totalTax) + "</dark_gray>");
         lore.add(" ");
-        lore.add("<yellow>Sentuh / Klik tombol hijau di kanan untuk konfirmasi ▶</yellow>");
+        lore.add("<yellow>Klik tombol hijau di kanan untuk konfirmasi</yellow>");
 
         setButton(49, new ShopGuiButton(new ShopItemBuilder(Material.SUNFLOWER)
                 .name("<gold><bold>ESTIMASI NILAI JUAL: " + plugin.getEconomyHook().format(totalPayout) + "</bold></gold>")

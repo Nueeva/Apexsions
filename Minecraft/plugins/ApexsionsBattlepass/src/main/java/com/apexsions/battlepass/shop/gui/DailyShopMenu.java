@@ -34,7 +34,7 @@ public class DailyShopMenu extends Gui {
 
         // 1. Category Switcher Tabs (Slots 1, 2, 3)
         setButton(1, new GuiButton(new ItemBuilder(Material.EMERALD_BLOCK)
-                .name("&a&l[✔] DAILY SHOP")
+                .name("&a&lDaily Shop (Aktif)")
                 .lore(List.of("&7Menu belanja harian.", "&a(Kategori Sedang Dibuka)"))
                 .build()));
 
@@ -54,12 +54,12 @@ public class DailyShopMenu extends Gui {
 
         // 2. Rarity Chances Button (Slot 4)
         setButton(4, new GuiButton(new ItemBuilder(Material.SPYGLASS)
-                .name("&6&l[📊] PELUANG RARITY")
+                .name("&6&lPeluang Rarity")
                 .lore(List.of(
                         "&7Lihat rincian persentase peluang",
                         "&7kemunculan masing-masing rarity item.",
                         " ",
-                        "&eKlik untuk membuka rincian peluang >"
+                        "&eKlik untuk membuka rincian peluang"
                 ))
                 .build(), event -> {
             new RarityChancesMenu(plugin, player, ShopCategory.DAILY, this).open();
@@ -67,10 +67,10 @@ public class DailyShopMenu extends Gui {
 
         // 3. Season Countdown Card (Slot 5)
         setButton(5, new GuiButton(new ItemBuilder(Material.CLOCK)
-                .name("&6&lDURASI SEASON")
+                .name("&6&lDurasi Season")
                 .lore(List.of(
-                        "&7Season ends in: &e" + seasonTimeLeft,
-                        "&7Penawaran shop berlaku selama season aktif!"
+                        "&7Season berakhir dalam: &e" + seasonTimeLeft,
+                        "&7Penawaran shop berlaku selama season aktif."
                 ))
                 .build()));
 
@@ -81,24 +81,24 @@ public class DailyShopMenu extends Gui {
         } catch (Throwable ignored) {}
 
         setButton(6, new GuiButton(new ItemBuilder(Material.SUNFLOWER)
-                .name("&e&lSALDO ANDA")
+                .name("&e&lSaldo Kamu")
                 .lore(List.of(
                         "&7Saldo Rupiah: &aRp. " + String.format("%,.0f", rupiahBal).replace(',', '.'),
-                        "&7Battle Coins: &e" + data.getCurrency() + " 🪙"
+                        "&7Battle Coins: &e" + data.getCurrency() + " BC"
                 ))
                 .build()));
 
         // 4. Refresh Shop Button (Slot 8)
         int refreshCost = plugin.getShopRefreshService().calculateRefreshCost(player, ShopCategory.DAILY);
         setButton(8, new GuiButton(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
-                .name("&e&l[🔄] REFRESH DAILY SHOP")
+                .name("&e&lRefresh Daily Shop")
                 .lore(List.of(
-                        "&7Acak ulang item Daily Shop hari ini!",
+                        "&7Acak ulang item Daily Shop hari ini.",
                         " ",
-                        "&7Biaya Refresh: &e" + refreshCost + " 🪙",
+                        "&7Biaya Refresh: &e" + refreshCost + " BC",
                         "&7Refresh Hari Ini: &b" + data.getDailyRefreshCount() + " kali",
                         " ",
-                        "&eKlik untuk membuka konfirmasi refresh >"
+                        "&eKlik untuk membuka konfirmasi refresh"
                 ))
                 .build(), event -> {
             new ShopRefreshConfirmMenu(plugin, player, ShopCategory.DAILY, this).open();
@@ -117,7 +117,7 @@ public class DailyShopMenu extends Gui {
             boolean isRupiah = "rupiah".equalsIgnoreCase(item.getCurrencyType());
             boolean canAfford = isRupiah ? (rupiahBal >= item.getPrice()) : (data.getCurrency() >= (int) item.getPrice());
 
-            String priceStr = isRupiah ? ("Rp. " + String.format("%,.0f", item.getPrice()).replace(',', '.')) : ((int) item.getPrice() + " 🪙");
+            String priceStr = isRupiah ? ("Rp. " + String.format("%,.0f", item.getPrice()).replace(',', '.')) : ((int) item.getPrice() + " BC");
 
             ItemStack base = item.toItemStack();
             ItemStack displayItem = base != null ? base.clone() : new ItemStack(item.getMaterial(), item.getAmount());
@@ -134,8 +134,8 @@ public class DailyShopMenu extends Gui {
             lore.add("&7Rarity: " + item.getRarity().getColor() + item.getRarity().getDisplayName());
             lore.add("&7Tipe: &f" + item.getCategoryTag());
             lore.add("&7Harga: &e" + priceStr);
-            lore.add("&7Metode Bayar: &f" + (isRupiah ? "&aRupiah (Rp.)" : "&eBattle Coins (🪙)"));
-            lore.add("&7Status Saldo: " + (canAfford ? "&a✔ Saldo Cukup" : "&c✖ Saldo Kurang"));
+            lore.add("&7Metode Bayar: &f" + (isRupiah ? "&aRupiah (Rp.)" : "&eBattle Coins (BC)"));
+            lore.add("&7Status Saldo: " + (canAfford ? "&aSaldo Cukup" : "&cSaldo Kurang"));
 
             if (item.getPurchaseLimit() > 0) {
                 lore.add("&7Batas Beli: &f" + boughtCount + " / " + item.getPurchaseLimit());

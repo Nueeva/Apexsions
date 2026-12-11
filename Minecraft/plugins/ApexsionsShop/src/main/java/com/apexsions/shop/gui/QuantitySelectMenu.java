@@ -47,12 +47,12 @@ public class QuantitySelectMenu extends ShopGui {
         // 1. Center Item Preview Card (Slot 4)
         List<String> lore = new ArrayList<>();
         lore.add("<gray>Kategori: <gold>" + shopItem.getCategory().getDisplayName() + "</gold></gray>");
-        lore.add("<dark_gray>────────────────────────</dark_gray>");
+        lore.add(" ");
         lore.add("<green>Harga Beli: <gold>" + plugin.getEconomyHook().format(buy1.finalTotalPrice()) + "</gold> <gray>(64x: " + plugin.getEconomyHook().format(buy64.finalTotalPrice()) + ")</gray></green>");
         lore.add("<red>Harga Jual: <gold>" + plugin.getEconomyHook().format(sell1.finalTotalPrice()) + "</gold> <gray>(64x: " + plugin.getEconomyHook().format(sell64.finalTotalPrice()) + ")</gray></red>");
-        lore.add("<dark_gray>────────────────────────</dark_gray>");
+        lore.add(" ");
         lore.add("<gray>Saldo Kamu: <yellow>" + plugin.getEconomyHook().format(balance) + "</yellow></gray>");
-        lore.add("<gray>Dimiliki di Tas: <yellow>" + playerHas + " butir</yellow></gray>");
+        lore.add("<gray>Dimiliki di Tas: <yellow>" + playerHas + " item</yellow></gray>");
         lore.add("<gray>Pajak Kerajaan: <red>" + String.format("%.1f", buy1.taxPercent()) + "%</red></gray>");
 
         setButton(4, new ShopGuiButton(new ShopItemBuilder(shopItem.getMaterial())
@@ -107,7 +107,7 @@ public class QuantitySelectMenu extends ShopGui {
         } else {
             // Purchase disabled banner (Sell-Only commodity)
             setButton(12, new ShopGuiButton(new ShopItemBuilder(Material.BARRIER)
-                    .name("<red><bold>⛔ PEMBELIAN DITUTUP (SELL ONLY)</bold></red>")
+                    .name("<red><bold>Pembelian Ditutup (Khusus Jual)</bold></red>")
                     .lore(List.of(
                             "<gray>Komoditas langka ini tidak dapat dibeli dari pasar.</gray>",
                             "<gray>Anda hanya dapat menjual item ini dari hasil jarahan.</gray>"

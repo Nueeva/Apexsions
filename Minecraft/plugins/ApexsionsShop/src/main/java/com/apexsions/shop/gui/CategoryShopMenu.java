@@ -83,39 +83,38 @@ public class CategoryShopMenu extends ShopGui {
             int playerHas = InventoryUtil.countItems(player, item.getMaterial());
 
             List<String> lore = new ArrayList<>();
-            lore.add("<dark_gray>────────────────────────</dark_gray>");
             if (item.isBuyEnabled()) {
                 lore.add("<green>Harga Beli: <gold>" + plugin.getEconomyHook().format(buy1.finalTotalPrice()) + "</gold> <gray>(64x: " + plugin.getEconomyHook().format(buy64.finalTotalPrice()) + ")</gray></green>");
             } else {
-                lore.add("<red>Harga Beli: <gray>[PEMBELIAN DITUTUP]</gray></red>");
+                lore.add("<red>Harga Beli: <gray>[Pembelian Ditutup]</gray></red>");
             }
             lore.add("<red>Harga Jual: <gold>" + plugin.getEconomyHook().format(sell1.finalTotalPrice()) + "</gold> <gray>(64x: " + plugin.getEconomyHook().format(sell64.finalTotalPrice()) + ")</gray></red>");
-            lore.add("<dark_gray>────────────────────────</dark_gray>");
-            lore.add("<gray>Di Tas Kamu: <yellow>" + playerHas + " butir</yellow></gray>");
+            lore.add(" ");
+            lore.add("<gray>Di Tas Kamu: <yellow>" + playerHas + " item</yellow></gray>");
 
             // Dynamic factors badges
             if (buy1.supplyMultiplier() < 0.95) {
-                lore.add("<green><bold>🟢 PASOKAN MELIMPAH (-" + String.format("%.0f", (1.0 - buy1.supplyMultiplier()) * 100) + "% Diskon)</bold></green>");
+                lore.add("<green>Pasokan Melimpah (-" + String.format("%.0f", (1.0 - buy1.supplyMultiplier()) * 100) + "% Diskon)</green>");
             } else if (buy1.supplyMultiplier() > 1.05) {
-                lore.add("<red><bold>🔴 LANGKA / PERMINTAAN TINGGI (+" + String.format("%.0f", (buy1.supplyMultiplier() - 1.0) * 100) + "% Nilai)</bold></red>");
+                lore.add("<red>Permintaan Tinggi (+" + String.format("%.0f", (buy1.supplyMultiplier() - 1.0) * 100) + "% Nilai)</red>");
             }
 
             if (buy1.weatherMultiplier() != 1.0) {
-                lore.add("<aqua><bold>⚡ PENGARUH CUACA DUNIA (" + String.format("%.0f", buy1.weatherMultiplier() * 100) + "%)</bold></aqua>");
+                lore.add("<aqua>Pengaruh Cuaca (" + String.format("%.0f", buy1.weatherMultiplier() * 100) + "%)</aqua>");
             }
 
             if (buy1.kingdomMultiplier() < 1.0) {
-                lore.add("<gold><bold>👑 DISKON KERAJAAN LOKAL (" + String.format("%.0f", (1.0 - buy1.kingdomMultiplier()) * 100) + "% Hemat)</bold></gold>");
+                lore.add("<gold>Diskon Kerajaan Lokal (" + String.format("%.0f", (1.0 - buy1.kingdomMultiplier()) * 100) + "% Hemat)</gold>");
             }
 
             if (!item.isBuyEnabled()) {
-                lore.add("<yellow><bold>⚠ HANYA BISA DIJUAL (SELL ONLY)</bold></yellow>");
+                lore.add("<yellow>Hanya Bisa Dijual (Sell Only)</yellow>");
             }
             if (plugin.getConfig().getBoolean("tax.show-tax-in-lore", true)) {
                 lore.add("<dark_gray>Termasuk Pajak Kerajaan (" + String.format("%.1f", buy1.taxPercent()) + "%)</dark_gray>");
             }
             lore.add(" ");
-            lore.add(item.isBuyEnabled() ? "<yellow>Sentuh / Klik untuk Beli / Jual ▶</yellow>" : "<yellow>Sentuh / Klik untuk Jual Item ▶</yellow>");
+            lore.add(item.isBuyEnabled() ? "<yellow>Klik untuk Beli / Jual</yellow>" : "<yellow>Klik untuk Jual Item</yellow>");
 
             ItemStack displayItem = new ShopItemBuilder(item.getMaterial())
                     .name("<gold><bold>" + item.getDisplayName() + "</bold></gold>")

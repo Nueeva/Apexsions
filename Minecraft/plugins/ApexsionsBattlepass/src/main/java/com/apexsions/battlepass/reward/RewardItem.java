@@ -76,19 +76,18 @@ public class RewardItem {
                 String clean = name;
                 // Normalize "Rp " -> "Rp. "
                 clean = clean.replaceAll("(?i)Rp\\s+", "Rp. ");
-                // Normalize "Battle Coins" / "Coins" -> "🪙"
-                clean = clean.replaceAll("(?i)\\s*Battle\\s+Coins", " 🪙");
-                clean = clean.replaceAll("(?i)\\s+Coins", " 🪙");
-                // Normalize "Diamond" -> "💎"
-                clean = clean.replaceAll("(?i)\\s*Diamond\\s*💎?", " 💎");
+                // Normalize currency labels without decorative emoji clutter
+                clean = clean.replaceAll("(?i)\\s*Battle\\s+Coins\\s*🪙?", " Battle Coins");
+                clean = clean.replaceAll("(?i)\\s*Diamond\\s*💎?", " Diamond");
+                clean = clean.replace("🪙", "Battle Coins").replace("💎", "Diamond");
                 return clean;
             }
             if ("rupiah".equalsIgnoreCase(currencyId) || type == RewardType.MONEY) {
                 return "&a&lRp. " + String.format("%,d", (long) amount).replace(',', '.');
             } else if ("diamond".equalsIgnoreCase(currencyId)) {
-                return "&b&l" + amount + " 💎";
+                return "&b&l" + amount + " Diamond";
             } else {
-                return "&e&l" + amount + " 🪙";
+                return "&e&l" + amount + " Battle Coins";
             }
         }
         if (name != null && !name.isBlank()) return name;

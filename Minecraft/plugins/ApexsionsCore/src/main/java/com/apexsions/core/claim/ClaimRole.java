@@ -4,10 +4,10 @@ package com.apexsions.core.claim;
  * Granular permissions and hierarchical roles for citizens within a claimed territory.
  */
 public enum ClaimRole {
-    OWNER(4, "Pemilik Sah", "<gradient:#ffd700:#ffa500>👑 PEMILIK</gradient>"),
-    MANAGER(3, "Pengelola", "<gradient:#00c6ff:#0072ff>🛡️ PENGELOLA</gradient>"),
-    BUILDER(2, "Pembangun", "<gradient:#a8ff78:#78ffd6>🔨 PEMBANGUN</gradient>"),
-    VISITOR(1, "Pengunjung", "<gray>🚶 PENGUNJUNG</gray>");
+    OWNER(4, "Pemilik Sah", "<#f5c542><bold>Pemilik</bold></#f5c542>"),
+    MANAGER(3, "Pengelola", "<aqua><bold>Pengelola</bold></aqua>"),
+    BUILDER(2, "Pembangun", "<green><bold>Pembangun</bold></green>"),
+    VISITOR(1, "Pengunjung", "<gray>Pengunjung</gray>");
 
     private final int level;
     private final String displayName;

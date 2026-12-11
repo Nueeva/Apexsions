@@ -26,18 +26,18 @@ public class LobbyCommand implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>This command can only be executed by players or NPCs dispatching as player.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Perintah ini hanya bisa dijalankan oleh pemain.</red>"));
             return true;
         }
 
         if (!player.hasPermission(Permissions.COMMAND_LOBBY)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to use /lobby.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk menggunakan /lobby.</red>"));
             return true;
         }
 
         Location lobbyLoc = plugin.getConfigManager().getLobbyLocation();
         if (lobbyLoc == null || lobbyLoc.getWorld() == null) {
-            player.sendMessage(miniMessage.deserialize("<red>Lobby spawn location is not set or Multiverse lobby world is not loaded yet.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Lokasi Lobby belum diatur atau dunia Lobby belum dimuat.</red>"));
             return true;
         }
 
@@ -53,16 +53,16 @@ public class LobbyCommand implements CommandExecutor {
             }
         }
 
-        player.sendMessage(miniMessage.deserialize("<gold>Teleportasi menuju Spawn Sanctum (The Threshold of Realities)...</gold>"));
+        player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <gray>Memindahkan ke <white>Lobby</white>...</gray>"));
         player.teleportAsync(lobbyLoc).thenAccept(success -> {
             if (success) {
                 player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.0f);
-                player.sendMessage(miniMessage.deserialize("<green>Selamat datang di Spawn Sanctum (The Threshold)!</green>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Selamat datang di <white>Lobby</white>.</green>"));
             } else {
                 plugin.getLogger().warning("Failed to teleport " + player.getName() + " to lobby ("
                         + lobbyLoc.getWorld().getName() + "): passengers=" + player.getPassengers().size()
                         + ", insideVehicle=" + player.isInsideVehicle());
-                player.sendMessage(miniMessage.deserialize("<red>Gagal melakukan teleportasi ke Spawn Sanctum.</red>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Gagal teleportasi ke Lobby.</red>"));
             }
         });
 

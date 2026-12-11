@@ -83,7 +83,7 @@ public class EnchantEventListener implements Listener {
                 if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
                     player.setFlying(false);
                     player.setAllowFlight(false);
-                    player.sendMessage(mm.deserialize("<red><bold>✖ WINGS OFF</bold> Efek Wings berakhir. Terbang dinonaktifkan.</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Efek Wings berakhir. Mode terbang dinonaktifkan.</red>"));
                 }
             }
 
@@ -195,7 +195,7 @@ public class EnchantEventListener implements Listener {
                     if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
                         player.setFlying(false);
                         player.setAllowFlight(false);
-                        player.sendMessage(mm.deserialize("<red><bold>✖ WINGS OFF</bold> Efek Wings berakhir. Terbang dinonaktifkan.</red>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Efek Wings berakhir. Mode terbang dinonaktifkan.</red>"));
                     }
                 }
             }
@@ -217,7 +217,7 @@ public class EnchantEventListener implements Listener {
             player.setFlying(false);
             player.setAllowFlight(false);
             flightGrantedByWings.remove(player.getUniqueId());
-            player.sendMessage(mm.deserialize("<red><bold>✖ WINGS OFF</bold> Efek Wings berakhir. Terbang dinonaktifkan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Efek Wings berakhir. Mode terbang dinonaktifkan.</red>"));
         }
     }
 
@@ -384,7 +384,7 @@ public class EnchantEventListener implements Listener {
                         pVictim.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
                         pVictim.getInventory().addItem(vHand);
                         pVictim.playSound(pVictim.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 1.0f, 0.8f);
-                        pVictim.sendMessage(mm.deserialize("<red><bold>⚔ DISARMED!</bold> Senjatamu terlempar dari tangan!</red>"));
+                        pVictim.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Disarmed! Senjatamu terlempar dari tangan.</red>"));
                     }
                 }
             });
@@ -395,7 +395,7 @@ public class EnchantEventListener implements Listener {
                         pVictim.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
                         pVictim.getInventory().addItem(vHand);
                         pVictim.playSound(pVictim.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 1.0f, 0.8f);
-                        pVictim.sendMessage(mm.deserialize("<red><bold>⚔ DISARMED!</bold> Senjatamu terlempar dari tangan!</red>"));
+                        pVictim.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Disarmed! Senjatamu terlempar dari tangan.</red>"));
                     }
                 }
             });
@@ -431,7 +431,7 @@ public class EnchantEventListener implements Listener {
             checkAndApply(weapon, "doublestrike", lvl -> {
                 if (ThreadLocalRandom.current().nextInt(100) < 15 * lvl) {
                     event.setDamage(event.getDamage() * 1.6);
-                    attacker.sendMessage(mm.deserialize("<gold><bold>⚔ DOUBLE STRIKE!</bold></gold>"));
+                    attacker.sendMessage(mm.deserialize("<#f5c542><bold>Double Strike!</bold></#f5c542> <gray>Serangan ganda aktif.</gray>"));
                 }
             });
 
@@ -487,7 +487,7 @@ public class EnchantEventListener implements Listener {
                         event.setCancelled(true);
                         finalDefPlayer.getWorld().spawnParticle(Particle.POOF, finalDefPlayer.getLocation().add(0, 1, 0), 5);
                         finalDefPlayer.playSound(finalDefPlayer.getLocation(), Sound.ENTITY_BAT_TAKEOFF, 1.0f, 1.5f);
-                        finalDefPlayer.sendMessage(mm.deserialize("<aqua><bold>💨 DODGE!</bold> Berhasil menghindar dari serangan!</aqua>"));
+                        finalDefPlayer.sendMessage(mm.deserialize("<aqua><bold>Dodge!</bold></aqua> <gray>Berhasil menghindar dari serangan.</gray>"));
                     }
                 });
                 if (event.isCancelled()) return;
@@ -500,7 +500,7 @@ public class EnchantEventListener implements Listener {
                         event.setCancelled(true);
                         attacker.damage(lvl * 1.5, finalDefPlayer);
                         finalDefPlayer.playSound(finalDefPlayer.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1.0f, 1.0f);
-                        finalDefPlayer.sendMessage(mm.deserialize("<aqua><bold>🛡 BLOCKED & COUNTERED!</bold></aqua>"));
+                        finalDefPlayer.sendMessage(mm.deserialize("<aqua><bold>Blocked & Countered!</bold></aqua>"));
                     }
                 });
                 if (event.isCancelled()) return;
@@ -563,7 +563,7 @@ public class EnchantEventListener implements Listener {
                         event.setCancelled(true);
                         attacker.damage(baseDamage, finalDefPlayer);
                         finalDefPlayer.playSound(finalDefPlayer.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1.0f, 1.5f);
-                        finalDefPlayer.sendMessage(mm.deserialize("<gold><bold>⚡ REFLECT!</bold> Kamu memantulkan kembali serangan lawan!</gold>"));
+                        finalDefPlayer.sendMessage(mm.deserialize("<#f5c542><bold>Reflect!</bold></#f5c542> <gray>Kamu memantulkan serangan lawan.</gray>"));
                     }
                 });
                 if (event.isCancelled()) return;
@@ -625,7 +625,7 @@ public class EnchantEventListener implements Listener {
                 player.setHealth(player.getAttribute(Attribute.MAX_HEALTH).getValue());
                 player.playSound(player.getLocation(), Sound.ITEM_TOTEM_USE, 1.0f, 1.0f);
                 player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 50, 0.5, 0.5, 0.5, 0.2);
-                player.sendMessage(mm.deserialize("<gradient:#e67e22:#f1c40f><bold>🔥 PHOENIX REBIRTH!</bold> Sihir Phoenix menyelamatkanmu dari kematian!</gradient>"));
+                player.sendMessage(mm.deserialize("<#f5c542><bold>Phoenix Rebirth!</bold></#f5c542> <white>Sihir Phoenix menyelamatkanmu dari kematian.</white>"));
             }
         }
     }
@@ -783,7 +783,7 @@ public class EnchantEventListener implements Listener {
                 block.getWorld().dropItemNaturally(block.getLocation(), new ItemStack(mineralBlock));
                 block.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, block.getLocation().add(0.5, 0.5, 0.5), 10, 0.3, 0.3, 0.3, 0.1);
                 player.playSound(block.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.8f, 1.4f);
-                player.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>💎 GEMIFY!</bold> Bongkahan bijih berubah menjadi blok mineral murni!</gradient>"));
+                player.sendMessage(mm.deserialize("<#f5c542><bold>Gemify!</bold></#f5c542> <white>Bijih berubah menjadi blok mineral murni.</white>"));
             }
         }
     }
@@ -969,7 +969,7 @@ public class EnchantEventListener implements Listener {
                         hook.remove();
                     }
                     player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 1.0f, 1.2f);
-                    player.sendMessage(mm.deserialize("<gold><bold>🎣 AUTO REEL!</bold> Kail otomatis menarik tangkapan!</gold>"));
+                    player.sendMessage(mm.deserialize("<#f5c542><bold>Auto Reel!</bold></#f5c542> <gray>Kail otomatis menarik tangkapan.</gray>"));
                 }
             });
         }
@@ -981,7 +981,7 @@ public class EnchantEventListener implements Listener {
                     ItemStack duplicate = caughtItem.getItemStack().clone();
                     player.getWorld().dropItemNaturally(caughtItem.getLocation(), duplicate);
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.5f);
-                    player.sendMessage(mm.deserialize("<gold><bold>🎣 BAIT BONUS!</bold> Umpan ajaib melipatgandakan hasil tangkapanmu!</gold>"));
+                    player.sendMessage(mm.deserialize("<#f5c542><bold>Bait Bonus!</bold></#f5c542> <gray>Hasil tangkapanmu berlipat ganda.</gray>"));
                 }
             }
         });
@@ -1151,8 +1151,7 @@ public class EnchantEventListener implements Listener {
                         }
                     }
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.8f);
-                    player.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>✨ ENCHANTING TABLE BONUS BOOK!</bold></gradient> " +
-                            "Kamu juga mendapatkan Buku Sihir <color:" + finalBookEnchant.getGroup().getColor() + "><bold>" + finalBookEnchant.getDisplayName() + " I</bold></color>!"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Bonus Enchanting Table! Kamu mendapat Buku Sihir <color:" + finalBookEnchant.getGroup().getColor() + "><bold>" + finalBookEnchant.getDisplayName() + " I</bold></color>.</green>"));
                 });
                 awardCoreXp(player, finalBookEnchant);
             }
@@ -1212,9 +1211,8 @@ public class EnchantEventListener implements Listener {
 
         String roman = CustomEnchant.toRoman(firstLvl);
         String grpColor = firstEnchant.getGroup().getColor();
-        player.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>✨ ENCHANTING TABLE BONUS!</bold></gradient> " +
-                "Itemmu mendapatkan sihir khusus <color:" + grpColor + "><bold>" + firstEnchant.getDisplayName() + " " + roman + "</bold></color> " +
-                "<gray>(" + firstEnchant.getGroup().getDisplayName() + ")</gray>!"));
+        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Bonus Enchanting Table! Itemmu mendapat <color:" + grpColor + "><bold>" + firstEnchant.getDisplayName() + " " + roman + "</bold></color> " +
+                "<gray>(" + firstEnchant.getGroup().getDisplayName() + ")</gray>.</green>"));
 
         awardCoreXp(player, firstEnchant);
 
@@ -1239,8 +1237,7 @@ public class EnchantEventListener implements Listener {
                         player.updateInventory();
                     });
 
-                    player.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>✨ DOUBLE BONUS!</bold></gradient> " +
-                            "Itemmu juga mendapatkan <color:" + finalSecond.getGroup().getColor() + "><bold>" + finalSecond.getDisplayName() + " " + CustomEnchant.toRoman(finalSecLvl) + "</bold></color>!"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Double Bonus! Itemmu juga mendapat <color:" + finalSecond.getGroup().getColor() + "><bold>" + finalSecond.getDisplayName() + " " + CustomEnchant.toRoman(finalSecLvl) + "</bold></color>.</green>"));
 
                     awardCoreXp(player, finalSecond);
                 }

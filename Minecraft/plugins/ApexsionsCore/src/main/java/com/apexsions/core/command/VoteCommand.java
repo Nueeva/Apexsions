@@ -58,7 +58,7 @@ public class VoteCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendJavaChatMessage(Player player) {
-        Component header = mm.deserialize("<#f5c542>Vote Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Hadiah tiap vote: <yellow>3x Vote Key</yellow> & <green>Rp 1.000</green> (otomatis masuk).</gray>");
+        Component header = mm.deserialize("<#f5c542>Vote</#f5c542> <dark_gray>·</dark_gray> <gray>Hadiah tiap vote: <yellow>3x Vote Key</yellow> & <green>Rp 1.000</green> (otomatis masuk).</gray>");
         Component directVoteButton = mm.deserialize("<click:open_url:'" + DIRECT_VOTE_URL + "'>"
                 + "<hover:show_text:'<green>Buka tautan vote Minecraft-MP</green>'>"
                 + "<green>[Vote Minecraft-MP]</green></hover></click>");
@@ -70,14 +70,14 @@ public class VoteCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendBedrockChatMessage(Player player) {
-        player.sendMessage(mm.deserialize("<#f5c542>Vote Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Hadiah: <yellow>3x Vote Key</yellow> & <green>Rp 1.000</green> (otomatis).</gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Vote</#f5c542> <dark_gray>·</dark_gray> <gray>Hadiah: <yellow>3x Vote Key</yellow> & <green>Rp 1.000</green> (otomatis).</gray>"));
         player.sendMessage(mm.deserialize("<gray>1. Minecraft-MP:</gray> <aqua>" + DIRECT_VOTE_URL + "</aqua>"));
         player.sendMessage(mm.deserialize("<gray>2. Portal Web:</gray> <aqua>" + WEB_PORTAL_URL + "</aqua>"));
         player.sendMessage(mm.deserialize("<gray>Username:</gray> <white>" + mm.escapeTags(player.getName()) + "</white>"));
     }
 
     private void sendUniversalChatMessage(CommandSender sender) {
-        sender.sendMessage(mm.deserialize("<#f5c542>Vote Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Hadiah: <yellow>3x Vote Key</yellow> & <green>Rp 1.000</green></gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>Vote</#f5c542> <dark_gray>·</dark_gray> <gray>Hadiah: <yellow>3x Vote Key</yellow> & <green>Rp 1.000</green></gray>"));
         sender.sendMessage(mm.deserialize("<gray>Vote:</gray> <aqua>" + DIRECT_VOTE_URL + "</aqua> <dark_gray>·</dark_gray> <gray>Web:</gray> <aqua>" + WEB_PORTAL_URL + "</aqua>"));
     }
 

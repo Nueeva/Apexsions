@@ -85,7 +85,7 @@ public class ArmorSetBonusPickerGUI implements InventoryHolder {
             this.set4Stats.putAll(initialSet4Stats);
         }
 
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>🛡 PUSAT ARMOR SET BONUS 🛡</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Pusat Armor Set Bonus</bold></#f5c542>"));
 
         if (this.set2Stats.isEmpty() && this.set4Stats.isEmpty() && item != null) {
             readExistingBonus();
@@ -164,65 +164,65 @@ public class ArmorSetBonusPickerGUI implements InventoryHolder {
         String idDisplay = (effectiveId == null || effectiveId.isBlank()) ? "mengikuti nama set" : effectiveId;
 
         inventory.setItem(4, createItem(Material.NETHER_STAR,
-                "<gold><bold>🛡 PENGATURAN TIER ARMOR SET BONUS 🛡</bold></gold>",
+                "<#f5c542><bold>Pengaturan Tier Armor Set Bonus</bold></#f5c542>",
                 List.of(
                         mm.deserialize("<gray>Nama Set: " + nameDisplay + "</gray>"),
-                        mm.deserialize("<gray>ID Set: <yellow>" + idDisplay + "</yellow> <dark_gray>(Otomatis dari GUI Utama)</dark_gray></gray>"),
+                        mm.deserialize("<gray>ID Set: <white>" + idDisplay + "</white> <dark_gray>(otomatis dari menu utama)</dark_gray></gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>Atur efek bonus untuk 2 Pieces, 4 Pieces, atau keduanya!</yellow>"),
-                        mm.deserialize("<gray>ID bonus otomatis mengikuti nama set yang dibuat di GUI Utama.</gray>")
+                        mm.deserialize("<gray>Atur efek bonus untuk 2 Piece, 4 Piece, atau keduanya.</gray>"),
+                        mm.deserialize("<gray>ID bonus otomatis mengikuti nama set di menu utama.</gray>")
                 ), true));
 
         // Slot 20: 2-Piece Bonus Option
         List<Component> lore2 = new ArrayList<>();
-        lore2.add(mm.deserialize("<gray>Efek aktif saat pemain memakai <gold>minimal 2 potong armor</gold>.</gray>"));
+        lore2.add(mm.deserialize("<gray>Efek aktif saat pemain memakai <#f5c542>minimal 2 potong armor</#f5c542>.</gray>"));
         lore2.add(Component.empty());
         if (set2Stats.isEmpty()) {
-            lore2.add(mm.deserialize("<red>● Belum ada stat yang diatur (Non-aktif).</red>"));
+            lore2.add(mm.deserialize("<red>Belum ada stat yang diatur (Nonaktif).</red>"));
         } else {
-            lore2.add(mm.deserialize("<green>● Stat 2-Piece Aktif (" + set2Stats.size() + " Efek):</green>"));
+            lore2.add(mm.deserialize("<green>Stat 2-Piece Aktif (" + set2Stats.size() + " Efek):</green>"));
             for (Map.Entry<KitStatType, Double> e : set2Stats.entrySet()) {
-                lore2.add(mm.deserialize("<aqua>  - " + e.getKey().getDisplayName() + ": <gold>" + e.getKey().formatValue(e.getValue()) + "</gold></aqua>"));
+                lore2.add(mm.deserialize("<aqua>  · " + e.getKey().getDisplayName() + ": <#f5c542>" + e.getKey().formatValue(e.getValue()) + "</#f5c542></aqua>"));
             }
         }
         lore2.add(Component.empty());
-        lore2.add(mm.deserialize("<yellow>▶ Klik untuk buka GUI Pengaturan Bonus 2-Piece!</yellow>"));
+        lore2.add(mm.deserialize("<#f5c542>Klik untuk mengatur bonus 2-Piece.</#f5c542>"));
 
         inventory.setItem(20, createItem(Material.CHAINMAIL_CHESTPLATE,
-                "<blue><bold>🛡 PENGATURAN BONUS 2-PIECE (HALF SET)</bold></blue>",
+                "<aqua><bold>Bonus 2-Piece (Half Set)</bold></aqua>",
                 lore2, !set2Stats.isEmpty()));
 
         // Slot 24: 4-Piece Bonus Option
         List<Component> lore4 = new ArrayList<>();
-        lore4.add(mm.deserialize("<gray>Efek aktif saat pemain memakai <gold>lengkap 4 potong armor</gold>.</gray>"));
+        lore4.add(mm.deserialize("<gray>Efek aktif saat pemain memakai <#f5c542>lengkap 4 potong armor</#f5c542>.</gray>"));
         lore4.add(Component.empty());
         if (set4Stats.isEmpty()) {
-            lore4.add(mm.deserialize("<red>● Belum ada stat yang diatur (Non-aktif).</red>"));
+            lore4.add(mm.deserialize("<red>Belum ada stat yang diatur (Nonaktif).</red>"));
         } else {
-            lore4.add(mm.deserialize("<green>● Stat 4-Piece Aktif (" + set4Stats.size() + " Efek):</green>"));
+            lore4.add(mm.deserialize("<green>Stat 4-Piece Aktif (" + set4Stats.size() + " Efek):</green>"));
             for (Map.Entry<KitStatType, Double> e : set4Stats.entrySet()) {
-                lore4.add(mm.deserialize("<aqua>  - " + e.getKey().getDisplayName() + ": <gold>" + e.getKey().formatValue(e.getValue()) + "</gold></aqua>"));
+                lore4.add(mm.deserialize("<aqua>  · " + e.getKey().getDisplayName() + ": <#f5c542>" + e.getKey().formatValue(e.getValue()) + "</#f5c542></aqua>"));
             }
         }
         lore4.add(Component.empty());
-        lore4.add(mm.deserialize("<yellow>▶ Klik untuk buka GUI Pengaturan Bonus 4-Piece!</yellow>"));
+        lore4.add(mm.deserialize("<#f5c542>Klik untuk mengatur bonus 4-Piece.</#f5c542>"));
 
         inventory.setItem(24, createItem(Material.NETHERITE_CHESTPLATE,
-                "<gold><bold>👑 PENGATURAN BONUS 4-PIECE (FULL SET)</bold></gold>",
+                "<#f5c542><bold>Bonus 4-Piece (Full Set)</bold></#f5c542>",
                 lore4, !set4Stats.isEmpty()));
 
         // Slot 41: Clear all
         inventory.setItem(41, createItem(Material.LAVA_BUCKET,
-                "<red><bold>✖ HAPUS SELURUH SET BONUS</bold></red>",
+                "<red><bold>Hapus Semua Set Bonus</bold></red>",
                 List.of(
                         mm.deserialize("<gray>Menghapus seluruh efek bonus 2-set dan 4-set dari item ini.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<red>▶ Klik untuk mengosongkan seluruh bonus!</red>")
+                        mm.deserialize("<red>Klik untuk mengosongkan seluruh bonus.</red>")
                 ), false));
 
         // Slot 45: Back
         inventory.setItem(45, createItem(Material.ARROW,
-                "<gray><bold>⬅ KEMBALI TANPA MENYIMPAN</bold></gray>",
+                "<gray><bold>Kembali Tanpa Menyimpan</bold></gray>",
                 List.of(
                         mm.deserialize("<gray>Kembali ke menu sebelumnya.</gray>")
                 ), false));
@@ -231,15 +231,15 @@ public class ArmorSetBonusPickerGUI implements InventoryHolder {
         boolean hasAny = !set2Stats.isEmpty() || !set4Stats.isEmpty();
         List<Component> applyLore = new ArrayList<>();
         String setLabel = (setName == null || setName.isBlank()) ? "Set Armor" : setName;
-        applyLore.add(mm.deserialize("<gray>Set: <gold>" + setLabel + "</gold></gray>"));
+        applyLore.add(mm.deserialize("<gray>Set: <#f5c542>" + setLabel + "</#f5c542></gray>"));
         applyLore.add(Component.empty());
-        applyLore.add(mm.deserialize(set2Stats.isEmpty() ? "<gray>● 2-Piece: Nonaktif</gray>" : "<green>● 2-Piece: " + set2Stats.size() + " Efek Aktif</green>"));
-        applyLore.add(mm.deserialize(set4Stats.isEmpty() ? "<gray>● 4-Piece: Nonaktif</gray>" : "<green>● 4-Piece: " + set4Stats.size() + " Efek Aktif</green>"));
+        applyLore.add(mm.deserialize(set2Stats.isEmpty() ? "<gray>2-Piece: Nonaktif</gray>" : "<green>2-Piece: " + set2Stats.size() + " Efek Aktif</green>"));
+        applyLore.add(mm.deserialize(set4Stats.isEmpty() ? "<gray>4-Piece: Nonaktif</gray>" : "<green>4-Piece: " + set4Stats.size() + " Efek Aktif</green>"));
         applyLore.add(Component.empty());
-        applyLore.add(mm.deserialize("<green><bold>▶ Klik untuk simpan & terapkan ke item!</bold></green>"));
+        applyLore.add(mm.deserialize("<green><bold>Klik untuk simpan & terapkan ke item.</bold></green>"));
 
         inventory.setItem(49, createItem(Material.EMERALD_BLOCK,
-                "<green><bold>✔ TERAPKAN KE ITEM</bold></green>",
+                "<green><bold>Terapkan ke Item</bold></green>",
                 applyLore, hasAny));
     }
 
@@ -304,7 +304,7 @@ public class ArmorSetBonusPickerGUI implements InventoryHolder {
                     applyBonusToItem();
                 }
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green><bold>✓ BERHASIL!</bold> Armor Set Bonus <gold>" + setName + "</gold> berhasil diterapkan!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Armor Set Bonus <#f5c542>" + setName + "</#f5c542> berhasil diterapkan.</green>"));
             }
             safeReturnToParent(true);
             return;
@@ -368,7 +368,7 @@ public class ArmorSetBonusPickerGUI implements InventoryHolder {
         // Update Lore via centralized ItemLoreOrganizer
         List<Component> setLines = new ArrayList<>();
         Component setComp = (!cleanName.isBlank()) ? ColorUtil.parse(cleanName) : mm.deserialize("<yellow>APEXSIONS</yellow>");
-        setLines.add(mm.deserialize("<gold><bold>★ SET BONUS: </bold></gold>").append(setComp).append(mm.deserialize("<gold><bold> ★</bold></gold>")));
+        setLines.add(mm.deserialize("<#f5c542><bold>SET BONUS:</bold></#f5c542> ").append(setComp));
         if (!set2Stats.isEmpty()) {
             setLines.add(mm.deserialize("<gray>Syarat: <yellow>2 Pieces (Half Set)</yellow></gray>"));
             for (Map.Entry<KitStatType, Double> e : set2Stats.entrySet()) {

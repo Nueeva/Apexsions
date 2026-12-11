@@ -32,7 +32,7 @@ public class KitPreviewGUI implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.kit = kit;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f1c40f:#e67e22><bold>📦 PREVIEW KIT: " + kit.getId().toUpperCase() + "</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Preview Kit: " + kit.getId().toUpperCase() + "</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -55,7 +55,7 @@ public class KitPreviewGUI implements InventoryHolder {
         ItemStack info = createItem(kit.getDisplayIcon(), kit.getDisplayName(), List.of(
                 "<gray>Rank Syarat:</gray> <gold>" + kit.getRequiredRank().toUpperCase() + "</gold>",
                 "<gray>Cooldown:</gray> <yellow>" + (kit.getCooldownSeconds() / 3600) + " Jam</yellow>",
-                kit.getSetBonus() != null ? "<gradient:#f1c40f:#e67e22><bold>✦ Set Bonus:</bold> " + kit.getSetBonus().getStatType().formatValue(kit.getSetBonus().getValue()) + " " + kit.getSetBonus().getStatType().getDisplayName() + "</gradient>" : "<gray>Tidak memiliki set bonus</gray>"
+                kit.getSetBonus() != null ? "<#f5c542><bold>Set Bonus:</bold> " + kit.getSetBonus().getStatType().formatValue(kit.getSetBonus().getValue()) + " " + kit.getSetBonus().getStatType().getDisplayName() + "</#f5c542>" : "<gray>Tidak memiliki set bonus</gray>"
         ));
         inventory.setItem(4, info);
 
@@ -66,7 +66,7 @@ public class KitPreviewGUI implements InventoryHolder {
         inventory.setItem(13, kit.getBoots() != null ? plugin.getKitManager().prepareArmorPiece(kit, kit.getBoots(), "Boots") : createPlaceholder("BOOTS", "Tidak ada sepatu"));
 
         // Extra items separator at slot 14-16
-        ItemStack decor = createItem(Material.GRAY_STAINED_GLASS_PANE, "<gray>↓ Item Ekstra ↓</gray>", null);
+        ItemStack decor = createItem(Material.GRAY_STAINED_GLASS_PANE, "<gray>Item Ekstra</gray>", null);
         inventory.setItem(14, decor);
         inventory.setItem(15, decor);
         inventory.setItem(16, decor);
@@ -88,7 +88,7 @@ public class KitPreviewGUI implements InventoryHolder {
 
         // Bottom Controls
         // Slot 48: Kembali ke /kits
-        ItemStack back = createItem(Material.ARROW, "<yellow><bold>◀ KEMBALI KE DAFTAR KITS</bold></yellow>", List.of("<gray>Buka menu /kits utama.</gray>"));
+        ItemStack back = createItem(Material.ARROW, "<yellow><bold>Kembali ke Daftar Kit</bold></yellow>", List.of("<gray>Buka menu /kits utama.</gray>"));
         inventory.setItem(48, back);
 
         // Slot 50: Klaim Kit Sekarang
@@ -96,11 +96,11 @@ public class KitPreviewGUI implements InventoryHolder {
         long cd = plugin.getKitManager().getRemainingCooldownSeconds(player, kit);
         ItemStack claim;
         if (canClaim) {
-            claim = createItem(Material.EMERALD, "<green><bold>✔ KLAIM KIT SEKARANG</bold></green>", List.of("<gray>Klik untuk mengambil kit ini langsung ke tasmu!</gray>"));
+            claim = createItem(Material.EMERALD, "<green><bold>Klaim Kit Sekarang</bold></green>", List.of("<gray>Klik untuk mengambil kit ini langsung ke inventorimu.</gray>"));
         } else if (cd > 0) {
-            claim = createItem(Material.CLOCK, "<red><bold>⏳ SEDANG COOLDOWN</bold></red>", List.of("<gray>Tunggu:</gray> <yellow>" + plugin.getKitManager().formatRemainingCooldown(cd) + "</yellow>"));
+            claim = createItem(Material.CLOCK, "<red><bold>Sedang Cooldown</bold></red>", List.of("<gray>Tunggu:</gray> <yellow>" + plugin.getKitManager().formatRemainingCooldown(cd) + "</yellow>"));
         } else {
-            claim = createItem(Material.BARRIER, "<red><bold>✖ RANK BELUM MENCUKUPI</bold></red>", List.of("<gray>Memerlukan rank:</gray> <gold>" + kit.getRequiredRank().toUpperCase() + "</gold>"));
+            claim = createItem(Material.BARRIER, "<red><bold>Rank Belum Mencukupi</bold></red>", List.of("<gray>Memerlukan rank:</gray> <gold>" + kit.getRequiredRank().toUpperCase() + "</gold>"));
         }
         inventory.setItem(50, claim);
     }

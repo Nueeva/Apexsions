@@ -30,7 +30,7 @@ public class AceAdminHubGUI implements InventoryHolder {
     public AceAdminHubGUI(ApexsionsCustomEnchantsPlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 45, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ APEXSIONS CUSTOM ENCHANTS ADMIN HUB ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 45, mm.deserialize("<#f5c542><bold>Admin Custom Enchants</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -50,82 +50,82 @@ public class AceAdminHubGUI implements InventoryHolder {
         }
 
         // Header slot 4: Overview
-        inventory.setItem(4, createItem(Material.NETHER_STAR, "<gradient:#f1c40f:#e67e22><bold>⚡ APEXSIONS CUSTOM ENCHANTS ⚡</bold></gradient>", List.of(
-                "<gray>Versi:</gray> <gold>v1.0.0 (Paper 26.2)</gold>",
-                "<gray>Total Sihir:</gray> <yellow>" + plugin.getEnchantmentRegistry().getAllEnchantments().size() + " Enchantments</yellow>",
-                "<gray>Total Tier:</gray> <yellow>7 Kasta Groups</yellow>",
+        inventory.setItem(4, createItem(Material.NETHER_STAR, "<#f5c542><bold>Apexsions Custom Enchants</bold></#f5c542>", List.of(
+                "<gray>Versi:</gray> <white>v1.0.0 (Paper 26.2)</white>",
+                "<gray>Total Sihir:</gray> <#f5c542>" + plugin.getEnchantmentRegistry().getAllEnchantments().size() + " Enchantments</#f5c542>",
+                "<gray>Total Tier:</gray> <#f5c542>7 Tier</#f5c542>",
                 "",
-                "<yellow>Pilih menu admin di bawah untuk kontrol penuh sihir.</yellow>"
+                "<gray>Pilih menu admin di bawah untuk mengelola sistem sihir.</gray>"
         )));
 
         // Slot 20: Katalog Enchants (/ace enchants)
-        inventory.setItem(20, createItem(Material.ENCHANTED_BOOK, "<gradient:#9b59b6:#3498db><bold>📚 KATALOG ENCHANTS (/ace enchants)</bold></gradient>", List.of(
-                "<gray>Format persis /ae admin AdvancedEnchantments:</gray>",
-                "<dark_gray>•</dark_gray> <yellow>Katalog 45 slot per halaman & pencarian</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Klik sihir untuk buka submenu buku per level</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Left-Click: Ambil buku ke tas</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Right-Click: Langsung enchant item di tangan</yellow>",
+        inventory.setItem(20, createItem(Material.ENCHANTED_BOOK, "<aqua><bold>Katalog Enchants</bold></aqua> <dark_gray>(/ace enchants)</dark_gray>", List.of(
+                "<gray>Kelola daftar seluruh custom enchantment:</gray>",
+                "<dark_gray>·</dark_gray> <white>Katalog 45 slot per halaman dan pencarian</white>",
+                "<dark_gray>·</dark_gray> <white>Klik sihir untuk membuka submenu buku per level</white>",
+                "<dark_gray>·</dark_gray> <white>Klik Kiri: Ambil buku ke inventaris</white>",
+                "<dark_gray>·</dark_gray> <white>Klik Kanan: Pasang langsung ke item di tangan</white>",
                 "",
-                "<yellow>▶ Klik untuk buka Katalog Enchants!</yellow>"
+                "<#f5c542>Klik untuk membuka Katalog Enchants.</#f5c542>"
         )));
 
         // Slot 21: Admin Item Creator GUI (/ace create)
-        inventory.setItem(21, createItem(Material.ANVIL, "<gradient:#e67e22:#f1c40f><bold>🔨 ADMIN ITEM CREATOR (/ace create)</bold></gradient>", List.of(
-                "<gray>Buat senjata, alat & armor serba GUI:</gray>",
-                "<dark_gray>•</dark_gray> <yellow>Pilih Base Equipment</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Kombinasi Custom Enchants & Vanilla Enchants</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Konfigurasi Armor Set Bonus Kustom</yellow>",
+        inventory.setItem(21, createItem(Material.ANVIL, "<#f5c542><bold>Item Creator</bold></#f5c542> <dark_gray>(/ace create)</dark_gray>", List.of(
+                "<gray>Buat senjata, alat, dan armor lewat GUI:</gray>",
+                "<dark_gray>·</dark_gray> <white>Pilih equipment dasar</white>",
+                "<dark_gray>·</dark_gray> <white>Gabungkan Custom Enchants dan Vanilla Enchants</white>",
+                "<dark_gray>·</dark_gray> <white>Atur Armor Set Bonus kustom</white>",
                 "",
-                "<yellow>▶ Klik untuk buka Item Creator!</yellow>"
+                "<#f5c542>Klik untuk membuka Item Creator.</#f5c542>"
         )));
 
         // Slot 22: Tier Pricing & Currency Settings (/ace pricing)
-        inventory.setItem(22, createItem(Material.GOLD_INGOT, "<gradient:#2ecc71:#27ae60><bold>💰 TIER PRICING & ODDS (/ace pricing)</bold></gradient>", List.of(
-                "<gray>Pengaturan harga & mata uang Enchanter:</gray>",
-                "<dark_gray>•</dark_gray> <green>Ubah jenis pembayaran (Rupiah ↔ Diamond 💎)</green>",
-                "<dark_gray>•</dark_gray> <green>Atur harga gacha acak per tier</green>",
-                "<dark_gray>•</dark_gray> <green>Atur multiplier toko buku spesifik & peluang</green>",
+        inventory.setItem(22, createItem(Material.GOLD_INGOT, "<green><bold>Harga & Peluang Tier</bold></green> <dark_gray>(/ace pricing)</dark_gray>", List.of(
+                "<gray>Pengaturan harga dan mata uang Enchanter:</gray>",
+                "<dark_gray>·</dark_gray> <green>Ubah jenis pembayaran (Rupiah / Diamond)</green>",
+                "<dark_gray>·</dark_gray> <green>Atur harga gacha acak per tier</green>",
+                "<dark_gray>·</dark_gray> <green>Atur pengali harga toko buku spesifik dan peluang</green>",
                 "",
-                "<yellow>▶ Klik untuk buka Pengaturan Harga!</yellow>"
+                "<#f5c542>Klik untuk membuka Pengaturan Harga.</#f5c542>"
         )));
 
         // Slot 23: Enchanter Player View Preview (/ce)
-        inventory.setItem(23, createItem(Material.ENDER_EYE, "<gradient:#3498db:#2ecc71><bold>👁 PREVIEW ENCHANTER PLAYER (/ce)</bold></gradient>", List.of(
-                "<gray>Buka tampilan menu Enchanter sebagaimana</gray>",
-                "<gray>yang dilihat oleh pemain biasa.</gray>",
+        inventory.setItem(23, createItem(Material.ENDER_EYE, "<aqua><bold>Pratinjau Menu Enchanter</bold></aqua> <dark_gray>(/ce)</dark_gray>", List.of(
+                "<gray>Buka tampilan menu Enchanter seperti</gray>",
+                "<gray>yang dilihat pemain.</gray>",
                 "",
-                "<yellow>▶ Klik untuk uji coba menu /ce!</yellow>"
+                "<#f5c542>Klik untuk uji coba menu /ce.</#f5c542>"
         )));
 
         // Slot 24: Beri Paket Magic Items
-        inventory.setItem(24, createItem(Material.CHEST, "<gradient:#e74c3c:#c0392b><bold>🎁 PAKET MAGIC ITEMS</bold></gradient>", List.of(
-                "<gray>Klaim langsung paket utilitas sihir:</gray>",
-                "<dark_gray>•</dark_gray> <white>1x White Scroll (Proteksi Kehancuran)</white>",
-                "<dark_gray>•</dark_gray> <white>1x Black Scroll (Ekstraksi Sihir)</white>",
-                "<dark_gray>•</dark_gray> <white>5x Mystery Dust (Booster Rate)</white>",
+        inventory.setItem(24, createItem(Material.CHEST, "<#f5c542><bold>Paket Magic Items</bold></#f5c542>", List.of(
+                "<gray>Ambil paket utilitas sihir secara langsung:</gray>",
+                "<dark_gray>·</dark_gray> <white>1x White Scroll (Proteksi Kehancuran)</white>",
+                "<dark_gray>·</dark_gray> <white>1x Black Scroll (Ekstraksi Sihir)</white>",
+                "<dark_gray>·</dark_gray> <white>5x Mystery Dust (Penambah Peluang)</white>",
                 "",
-                "<yellow>▶ Klik untuk klaim ke inventory!</yellow>"
+                "<#f5c542>Klik untuk mengambil ke inventaris.</#f5c542>"
         )));
 
         // Slot 30: Presets GUI (/ace presets)
-        inventory.setItem(30, createItem(Material.CHEST_MINECART, "<gradient:#9b59b6:#e74c3c><bold>📦 PRESET SET ARMOR & TOOLS (/ace presets)</bold></gradient>", List.of(
-                "<gray>Kelola seluruh set equipment yang tersimpan:</gray>",
-                "<dark_gray>•</dark_gray> <yellow>Ambil seluruh item set armor & tools</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Hapus preset usang / tidak terpakai</yellow>",
+        inventory.setItem(30, createItem(Material.CHEST_MINECART, "<light_purple><bold>Preset Armor & Tools</bold></light_purple> <dark_gray>(/ace presets)</dark_gray>", List.of(
+                "<gray>Kelola set equipment yang tersimpan:</gray>",
+                "<dark_gray>·</dark_gray> <white>Ambil seluruh item set armor dan tools</white>",
+                "<dark_gray>·</dark_gray> <white>Hapus preset yang sudah tidak dipakai</white>",
                 "",
-                "<yellow>▶ Klik untuk buka GUI Presets!</yellow>"
+                "<#f5c542>Klik untuk membuka menu Preset.</#f5c542>"
         )));
 
         // Slot 31: Reload Configurations
-        inventory.setItem(31, createItem(Material.REDSTONE, "<red><bold>⚡ RELOAD KONFIGURASI ⚡</bold></red>", List.of(
-                "<gray>Muat ulang seluruh file konfigurasi:</gray>",
-                "<dark_gray>•</dark_gray> <white>config.yml, groups.yml, enchantments.yml</white>",
+        inventory.setItem(31, createItem(Material.REDSTONE, "<red><bold>Muat Ulang Konfigurasi</bold></red>", List.of(
+                "<gray>Muat ulang seluruh berkas konfigurasi:</gray>",
+                "<dark_gray>·</dark_gray> <white>config.yml, groups.yml, enchantments.yml</white>",
                 "",
-                "<yellow>▶ Klik untuk reload plugin!</yellow>"
+                "<#f5c542>Klik untuk memuat ulang plugin.</#f5c542>"
         )));
 
         // Slot 40: Close
-        inventory.setItem(40, createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>", List.of("<gray>Keluar dari panel admin.</gray>")));
+        inventory.setItem(40, createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>", List.of("<gray>Keluar dari panel admin.</gray>")));
     }
 
     private ItemStack createItem(Material mat, String name, List<String> loreLines) {
@@ -186,7 +186,7 @@ public class AceAdminHubGUI implements InventoryHolder {
                 player.getInventory().addItem(plugin.getMagicDustManager().createMysteryDust());
             }
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
-            player.sendMessage(mm.deserialize("<green>✓ Berhasil mengklaim paket Magic Items!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Paket Magic Items berhasil ditambahkan ke inventaris.</green>"));
             return;
         }
 
@@ -199,7 +199,7 @@ public class AceAdminHubGUI implements InventoryHolder {
         if (slot == 31) { // Reload
             plugin.reload();
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.5f);
-            player.sendMessage(mm.deserialize("<green>✓ ApexsionsCustomEnchants berhasil dimuat ulang!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Konfigurasi ApexsionsCustomEnchants berhasil dimuat ulang.</green>"));
             buildGUI();
         }
     }

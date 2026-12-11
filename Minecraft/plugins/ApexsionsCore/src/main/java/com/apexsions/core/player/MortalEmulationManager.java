@@ -39,7 +39,7 @@ public class MortalEmulationManager {
         String upper = kingdomKey.toUpperCase(Locale.ROOT);
 
         if (!plugin.getRegionManager().isPlayableKingdom(upper)) {
-            player.sendMessage(mm.deserialize("<red>✕ Kerajaan mortal tidak valid! Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Simulasi</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan tidak valid. Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR.</red>"));
             return false;
         }
 
@@ -47,10 +47,9 @@ public class MortalEmulationManager {
 
         // Apply visual and audio cues
         player.sendMessage(mm.deserialize(
-                "<gradient:#00f2fe:#4facfe><bold>✦ MORTAL INCARNATION MODE ✦</bold></gradient>\n" +
-                "<aqua>Anda kini bermanifestasi dan menyamar sebagai warga <gold><bold>" + upper + "</bold></gold>.\n" +
-                "Buff/debuff, proteksi teritori, dan antarmuka akan membaca Anda sebagai warga " + upper + ".\n" +
-                "Ketik <yellow>/ac emulate off</yellow> untuk kembali ke entitas murni Aetherion.</aqua>"
+                "<#f5c542>Simulasi</#f5c542> <dark_gray>·</dark_gray> <aqua>Mode simulasi warga <gold><bold>" + upper + "</bold></gold> aktif. " +
+                "Buff/debuff, proteksi wilayah, dan menu akan berjalan sebagai warga " + upper + ". " +
+                "Ketik <yellow>/ac emulate off</yellow> untuk kembali ke Aetherion.</aqua>"
         ));
         player.playSound(player.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 0.8f, 1.4f);
 
@@ -76,8 +75,7 @@ public class MortalEmulationManager {
         if (player == null) return;
         if (activeEmulations.remove(player.getUniqueId()) != null) {
             player.sendMessage(mm.deserialize(
-                    "<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient> \n" +
-                    "<aqua>Manifestasi fana diakhiri. Anda telah kembali ke eksistensi murni dimensi atas <bold>Aetherion</bold>.</aqua>"
+                    "<#f5c542>Simulasi</#f5c542> <dark_gray>·</dark_gray> <aqua>Mode simulasi diakhiri. Kamu kembali ke status <bold>Aetherion</bold>.</aqua>"
             ));
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, 1.5f);
 
@@ -91,7 +89,7 @@ public class MortalEmulationManager {
                 plugin.getRankAnimationManager().updatePlayerNameplate(player);
             }
         } else {
-            player.sendMessage(mm.deserialize("<yellow>Anda saat ini tidak sedang dalam mode simulasi warga fana.</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Simulasi</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu sedang tidak dalam mode simulasi warga kerajaan.</yellow>"));
         }
     }
 

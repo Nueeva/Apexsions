@@ -79,17 +79,17 @@ public class TitleManager {
         registerTitle(new TitleItem("warrior", "<yellow>Ksatria Perang</yellow>", "Telah menaklukkan berbagai rintangan tempur.", Permissions.title("warrior"), new LevelCondition(25)));
         registerTitle(new TitleItem("champion", "<gradient:#f1c40f:#e67e22><bold>Pahlawan Realm</bold></gradient>", "Pahlawan teruji di seluruh penjuru kerajaan.", Permissions.title("champion"), new LevelCondition(50)));
         registerTitle(new TitleItem("legend", "<gradient:#ff007f:#7928ca><bold>Legenda Abadi</bold></gradient>", "Nama yang terukir abadi dalam sejarah peradaban.", Permissions.title("legend"), new LevelCondition(75)));
-        registerTitle(new TitleItem("mythic", "<gradient:#ff0000:#ff7300:#fffb00><bold>⚡ DEWA PERANG ⚡</bold></gradient>", "Pencapaian level tertinggi puncak kejayaan.", Permissions.title("mythic"), new LevelCondition(100)));
+        registerTitle(new TitleItem("mythic", "<gradient:#ff0000:#ff7300:#fffb00><bold>Dewa Perang</bold></gradient>", "Pencapaian level tertinggi puncak kejayaan.", Permissions.title("mythic"), new LevelCondition(100)));
 
         registerTitle(new TitleItem("zenith_blade", "<gradient:#ffe900:#f39c12><bold>Pedang Zenithar</bold></gradient>", "Ksatria elit pelindung kota emas Zenithar.", Permissions.title("zenith_blade"), new KingdomCondition("ZENITHAR", 20)));
         registerTitle(new TitleItem("sol_flame", "<gradient:#ff4d4d:#c0392b><bold>Lentera Solterra</bold></gradient>", "Penyala api semangat tempur peradaban Solterra.", Permissions.title("sol_flame"), new KingdomCondition("SOLTERRA", 20)));
         registerTitle(new TitleItem("sylva_warden", "<gradient:#87ceeb:#2ecc71><bold>Penjaga Sylvamoor</bold></gradient>", "Penjaga kedamaian alam dan rimba Sylvamoor.", Permissions.title("sylva_warden"), new KingdomCondition("SYLVAMOOR", 20)));
 
-        registerTitle(new TitleItem("sultan", "<gradient:#2ecc71:#f1c40f><bold>💰 SULTAN KERAJAAN</bold></gradient>", "Gelar eksklusif bagi konglomerat dan donatur terkemuka.", Permissions.title("sultan"), new PermissionCondition(Permissions.title("sultan"), "Rank Donatur / Sultan")));
-        registerTitle(new TitleItem("raja_zenithar", "<gradient:#ffd700:#f39c12><bold>👑 Raja Zenithar</bold></gradient>", "Gelar suci bagi Penguasa Tertinggi Kerajaan Emas Zenithar.", Permissions.title("raja_zenithar"), new MonarchCondition("ZENITHAR")));
-        registerTitle(new TitleItem("raja_solterra", "<gradient:#ff4757:#c0392b><bold>👑 Raja Solterra</bold></gradient>", "Gelar suci bagi Penguasa Tertinggi Kerajaan Api Solterra.", Permissions.title("raja_solterra"), new MonarchCondition("SOLTERRA")));
-        registerTitle(new TitleItem("raja_sylvamoor", "<gradient:#2ed573:#1e90ff><bold>👑 Raja Sylvamoor</bold></gradient>", "Gelar suci bagi Penguasa Tertinggi Kerajaan Rimba Sylvamoor.", Permissions.title("raja_sylvamoor"), new MonarchCondition("SYLVAMOOR")));
-        registerTitle(new TitleItem("monarch", "<gradient:#f1c40f:#e74c3c><bold>👑 SANG MAHARATU/RAJA</bold></gradient>", "Gelar sakral pemegang tahta tertinggi kerajaan.", Permissions.title("monarch"), new MonarchCondition()));
+        registerTitle(new TitleItem("sultan", "<gradient:#2ecc71:#f1c40f><bold>Sultan Kerajaan</bold></gradient>", "Gelar eksklusif bagi konglomerat dan donatur terkemuka.", Permissions.title("sultan"), new PermissionCondition(Permissions.title("sultan"), "Rank Donatur / Sultan")));
+        registerTitle(new TitleItem("raja_zenithar", "<gradient:#ffd700:#f39c12><bold>Raja Zenithar</bold></gradient>", "Gelar bagi Penguasa Tertinggi Kerajaan Emas Zenithar.", Permissions.title("raja_zenithar"), new MonarchCondition("ZENITHAR")));
+        registerTitle(new TitleItem("raja_solterra", "<gradient:#ff4757:#c0392b><bold>Raja Solterra</bold></gradient>", "Gelar bagi Penguasa Tertinggi Kerajaan Api Solterra.", Permissions.title("raja_solterra"), new MonarchCondition("SOLTERRA")));
+        registerTitle(new TitleItem("raja_sylvamoor", "<gradient:#2ed573:#1e90ff><bold>Raja Sylvamoor</bold></gradient>", "Gelar bagi Penguasa Tertinggi Kerajaan Rimba Sylvamoor.", Permissions.title("raja_sylvamoor"), new MonarchCondition("SYLVAMOOR")));
+        registerTitle(new TitleItem("monarch", "<gradient:#f1c40f:#e74c3c><bold>Sang Maharatu/Raja</bold></gradient>", "Gelar pemegang tahta tertinggi kerajaan.", Permissions.title("monarch"), new MonarchCondition()));
     }
 
     public void registerTitle(TitleItem item) {

@@ -29,7 +29,7 @@ public class MediaConfirmGUI implements InventoryHolder {
     public MediaConfirmGUI(MediaBanner banner, Player player) {
         this.banner = banner;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 27, miniMessage.deserialize("<gradient:#3498db:#2980b9><bold>🔗 KONFIRMASI LINK</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 27, miniMessage.deserialize("<dark_gray><bold>Konfirmasi Tautan</bold></dark_gray>"));
         build();
     }
 
@@ -58,7 +58,7 @@ public class MediaConfirmGUI implements InventoryHolder {
         ItemStack openItem = new ItemStack(Material.LIME_CONCRETE);
         ItemMeta oMeta = openItem.getItemMeta();
         if (oMeta != null) {
-            oMeta.displayName(miniMessage.deserialize("<green><bold>🌐 BUKA DI BROWSER</bold></green>"));
+            oMeta.displayName(miniMessage.deserialize("<green><bold>Buka di Browser</bold></green>"));
             List<Component> lore = new ArrayList<>();
             lore.add(miniMessage.deserialize("<gray>Membuka tautan website langsung</gray>"));
             lore.add(miniMessage.deserialize("<gray>di peramban internet Anda.</gray>"));
@@ -73,7 +73,7 @@ public class MediaConfirmGUI implements InventoryHolder {
         ItemStack copyItem = new ItemStack(Material.CYAN_CONCRETE);
         ItemMeta cMeta = copyItem.getItemMeta();
         if (cMeta != null) {
-            cMeta.displayName(miniMessage.deserialize("<aqua><bold>📋 SALIN KE CLIPBOARD</bold></aqua>"));
+            cMeta.displayName(miniMessage.deserialize("<aqua><bold>Salin ke Clipboard</bold></aqua>"));
             List<Component> lore = new ArrayList<>();
             lore.add(miniMessage.deserialize("<gray>Menyalin teks tautan URL</gray>"));
             lore.add(miniMessage.deserialize("<gray>ke papan klip (clipboard) Anda.</gray>"));
@@ -88,7 +88,7 @@ public class MediaConfirmGUI implements InventoryHolder {
         ItemStack closeItem = new ItemStack(Material.RED_CONCRETE);
         ItemMeta xMeta = closeItem.getItemMeta();
         if (xMeta != null) {
-            xMeta.displayName(miniMessage.deserialize("<red><bold>✖ BATAL / TUTUP</bold></red>"));
+            xMeta.displayName(miniMessage.deserialize("<red><bold>Batal / Tutup</bold></red>"));
             List<Component> lore = new ArrayList<>();
             lore.add(miniMessage.deserialize("<gray>Menutup menu ini.</gray>"));
             xMeta.lore(lore);
@@ -117,9 +117,7 @@ public class MediaConfirmGUI implements InventoryHolder {
             String url = banner.getLinkUrl();
             if (url != null && !url.isBlank()) {
                 Component linkComp = miniMessage.deserialize(
-                        "\n<gradient:#2ecc71:#27ae60><bold>🌐 TAUTAN RESMI DIBUKA:</bold></gradient>\n" +
-                                "<gray>Klik tautan di bawah untuk membuka di browser:</gray>\n" +
-                                "<yellow>» </yellow><underlined><aqua>" + url + "</aqua></underlined>\n"
+                        "<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <gray>Klik untuk membuka di browser:</gray> <underlined><aqua>" + url + "</aqua></underlined>"
                 ).clickEvent(ClickEvent.openUrl(url)).hoverEvent(HoverEvent.showText(miniMessage.deserialize("<green>Klik untuk membuka " + url + "</green>")));
                 player.sendMessage(linkComp);
             }
@@ -129,10 +127,8 @@ public class MediaConfirmGUI implements InventoryHolder {
             String url = banner.getLinkUrl();
             if (url != null && !url.isBlank()) {
                 Component copyComp = miniMessage.deserialize(
-                        "\n<gradient:#3498db:#2980b9><bold>📋 SALIN TAUTAN:</bold></gradient>\n" +
-                                "<gray>Klik pesan ini untuk menyalin ke clipboard:</gray>\n" +
-                                "<yellow>» </yellow><underlined><aqua>" + url + "</aqua></underlined>\n"
-                ).clickEvent(ClickEvent.copyToClipboard(url)).hoverEvent(HoverEvent.showText(miniMessage.deserialize("<aqua>Klik untuk menyalin teks URL</aqua>")));
+                        "<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <gray>Klik untuk menyalin ke clipboard:</gray> <underlined><aqua>" + url + "</aqua></underlined>"
+                ).clickEvent(ClickEvent.copyToClipboard(url)).hoverEvent(HoverEvent.showText(miniMessage.deserialize("<aqua>Klik untuk menyalin URL</aqua>")));
                 player.sendMessage(copyComp);
             }
         } else if (slot == 15) { // Batal

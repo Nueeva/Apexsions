@@ -61,10 +61,10 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack locBtn = new ItemStack(Material.COMPASS);
         ItemMeta lm = locBtn.getItemMeta();
         if (lm != null) {
-            lm.displayName(mm.deserialize("<green><bold>⚑ Perbarui Lokasi</bold></green>"));
+            lm.displayName(mm.deserialize("<green><bold>Perbarui Lokasi</bold></green>"));
             lm.lore(List.of(
                     mm.deserialize("<gray>Ubah koordinat warp menjadi lokasi kamu berdiri saat ini.</gray>"),
-                    mm.deserialize("<yellow>▶ Klik Kiri untuk memperbarui lokasi</yellow>")
+                    mm.deserialize("<yellow>Klik Kiri untuk memperbarui lokasi</yellow>")
             ));
             locBtn.setItemMeta(lm);
         }
@@ -76,11 +76,11 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack iconBtn = new ItemStack(handMat);
         ItemMeta im = iconBtn.getItemMeta();
         if (im != null) {
-            im.displayName(mm.deserialize("<aqua><bold>✦ Ubah Ikon / Material</bold></aqua>"));
+            im.displayName(mm.deserialize("<aqua><bold>Ubah Ikon / Material</bold></aqua>"));
             im.lore(List.of(
                     mm.deserialize("<gray>Ikon Saat Ini: <yellow>" + warp.getIcon().name() + "</yellow></gray>"),
                     mm.deserialize("<gray>Item di Tangan: <yellow>" + handMat.name() + "</yellow></gray>"),
-                    mm.deserialize("<yellow>▶ Klik Kiri untuk menerapkan item di tangan sebagai ikon</yellow>")
+                    mm.deserialize("<yellow>Klik Kiri untuk menerapkan item di tangan sebagai ikon</yellow>")
             ));
             iconBtn.setItemMeta(im);
         }
@@ -90,11 +90,11 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack catBtn = new ItemStack(Material.NAME_TAG);
         ItemMeta cm = catBtn.getItemMeta();
         if (cm != null) {
-            cm.displayName(mm.deserialize("<light_purple><bold>🏷 Ubah Kategori</bold></light_purple>"));
+            cm.displayName(mm.deserialize("<light_purple><bold>Ubah Kategori</bold></light_purple>"));
             cm.lore(List.of(
                     mm.deserialize("<gray>Kategori Saat Ini: <aqua>" + warp.getCategory() + "</aqua></gray>"),
                     mm.deserialize("<gray>Pilihan: SERVER, RESOURCE, EVENT, KINGDOM, PVP, GENERAL</gray>"),
-                    mm.deserialize("<yellow>▶ Klik Kiri untuk mengganti kategori berikutnya</yellow>")
+                    mm.deserialize("<yellow>Klik Kiri untuk mengganti kategori berikutnya</yellow>")
             ));
             catBtn.setItemMeta(cm);
         }
@@ -104,10 +104,10 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack delayBtn = new ItemStack(Material.CLOCK);
         ItemMeta dm = delayBtn.getItemMeta();
         if (dm != null) {
-            dm.displayName(mm.deserialize("<yellow><bold>⏱ Ubah Delay Teleportasi</bold></yellow>"));
+            dm.displayName(mm.deserialize("<yellow><bold>Ubah Delay Teleportasi</bold></yellow>"));
             dm.lore(List.of(
-                    mm.deserialize("<gray>Delay Saat Ini: <yellow>" + (warp.getDelaySeconds() == 0 ? "Instan (0s)" : warp.getDelaySeconds() + "s") + "</yellow></gray>"),
-                    mm.deserialize("<yellow>▶ Klik Kiri untuk beralih (0s -> 3s -> 5s -> 10s)</yellow>")
+                    mm.deserialize("<gray>Delay Saat Ini: <yellow>" + (warp.getDelaySeconds() == 0 ? "Instan (0d)" : warp.getDelaySeconds() + "d") + "</yellow></gray>"),
+                    mm.deserialize("<yellow>Klik Kiri untuk beralih (0d / 3d / 5d / 10d)</yellow>")
             ));
             delayBtn.setItemMeta(dm);
         }
@@ -117,10 +117,10 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack hiddenBtn = new ItemStack(warp.isHidden() ? Material.ENDER_EYE : Material.ENDER_PEARL);
         ItemMeta hm = hiddenBtn.getItemMeta();
         if (hm != null) {
-            hm.displayName(mm.deserialize("<blue><bold>👁 Status Tampilan (Public/Hidden)</bold></blue>"));
+            hm.displayName(mm.deserialize("<blue><bold>Status Tampilan (Public/Hidden)</bold></blue>"));
             hm.lore(List.of(
                     mm.deserialize("<gray>Status Saat Ini: " + (warp.isHidden() ? "<red>Hidden (Hanya Admin)</red>" : "<green>Public (Semua Pemain)</green>") + "</gray>"),
-                    mm.deserialize("<yellow>▶ Klik Kiri untuk toggle status</yellow>")
+                    mm.deserialize("<yellow>Klik Kiri untuk ubah status</yellow>")
             ));
             hiddenBtn.setItemMeta(hm);
         }
@@ -130,8 +130,8 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack tpBtn = new ItemStack(Material.ENDER_PEARL);
         ItemMeta tm = tpBtn.getItemMeta();
         if (tm != null) {
-            tm.displayName(mm.deserialize("<aqua><bold>⚡ Teleport ke Warp ini</bold></aqua>"));
-            tm.lore(List.of(mm.deserialize("<yellow>▶ Klik Kiri untuk langsung teleportasi</yellow>")));
+            tm.displayName(mm.deserialize("<aqua><bold>Teleport ke Warp ini</bold></aqua>"));
+            tm.lore(List.of(mm.deserialize("<yellow>Klik Kiri untuk langsung teleportasi</yellow>")));
             tpBtn.setItemMeta(tm);
         }
         inventory.setItem(16, tpBtn);
@@ -140,10 +140,10 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack delBtn = new ItemStack(Material.TNT);
         ItemMeta dlm = delBtn.getItemMeta();
         if (dlm != null) {
-            dlm.displayName(mm.deserialize("<red><bold>✖ Hapus Warp</bold></red>"));
+            dlm.displayName(mm.deserialize("<red><bold>Hapus Warp</bold></red>"));
             dlm.lore(List.of(
                     mm.deserialize("<gray>Menghapus warp ini secara permanen dari server.</gray>"),
-                    mm.deserialize("<red>▶ Klik Kiri untuk menghapus</red>")
+                    mm.deserialize("<red>Klik Kiri untuk menghapus</red>")
             ));
             delBtn.setItemMeta(dlm);
         }
@@ -153,7 +153,7 @@ public class WarpEditorGUI implements InventoryHolder {
         ItemStack backBtn = new ItemStack(Material.ARROW);
         ItemMeta bm = backBtn.getItemMeta();
         if (bm != null) {
-            bm.displayName(mm.deserialize("<yellow><bold>◀ Kembali ke Daftar Admin</bold></yellow>"));
+            bm.displayName(mm.deserialize("<yellow><bold>Kembali ke Daftar Admin</bold></yellow>"));
             backBtn.setItemMeta(bm);
         }
         inventory.setItem(22, backBtn);
@@ -169,7 +169,7 @@ public class WarpEditorGUI implements InventoryHolder {
             warp.updateLocation(player.getLocation());
             plugin.getWarpManager().saveWarp(warp).thenAccept(s -> Bukkit.getScheduler().runTask(plugin, () -> {
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
-                player.sendMessage(mm.deserialize("<green>✔ Lokasi warp <yellow>" + warp.getName() + "</yellow> berhasil diperbarui ke koordinat saat ini!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Lokasi warp <yellow>" + warp.getName() + "</yellow> berhasil diperbarui ke koordinat saat ini.</green>"));
                 render();
             }));
             return;
@@ -182,12 +182,12 @@ public class WarpEditorGUI implements InventoryHolder {
                 warp.setIcon(hand.getType());
                 plugin.getWarpManager().saveWarp(warp).thenAccept(s -> Bukkit.getScheduler().runTask(plugin, () -> {
                     player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.4f);
-                    player.sendMessage(mm.deserialize("<green>✔ Ikon warp diubah menjadi <yellow>" + hand.getType().name() + "</yellow>!</green>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Ikon warp diubah menjadi <yellow>" + hand.getType().name() + "</yellow>.</green>"));
                     render();
                 }));
             } else {
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                player.sendMessage(mm.deserialize("<red>Pegang item yang ingin kamu jadikan ikon di tangan utama!</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Pegang item yang ingin dijadikan ikon di tangan utama.</red>"));
             }
             return;
         }
@@ -248,7 +248,7 @@ public class WarpEditorGUI implements InventoryHolder {
         if (slot == 21) {
             plugin.getWarpManager().deleteWarp(warp.getId());
             player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 1.2f);
-            player.sendMessage(mm.deserialize("<green>✔ Warp <yellow>" + warp.getId() + "</yellow> berhasil dihapus.</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Warp <yellow>" + warp.getId() + "</yellow> berhasil dihapus.</green>"));
             player.openInventory(new WarpAdminGUI(plugin, player).getInventory());
             return;
         }

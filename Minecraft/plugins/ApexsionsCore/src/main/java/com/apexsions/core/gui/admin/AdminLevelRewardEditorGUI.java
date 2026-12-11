@@ -40,7 +40,7 @@ public class AdminLevelRewardEditorGUI implements InventoryHolder {
         this.player = player;
         this.level = level;
         this.returnPage = returnPage;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#c0392b:#e74c3c><bold>⚙ EDITOR HADIAH: LEVEL " + level + " ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Editor Hadiah: Level " + level + "</bold></#f5c542>"));
         build();
     }
 
@@ -68,13 +68,13 @@ public class AdminLevelRewardEditorGUI implements InventoryHolder {
         )));
 
         // Slot 4: Drag & Drop Helper
-        inventory.setItem(4, createItem(Material.HOPPER, "<gradient:#2ecc71:#27ae60><bold>[💡] DRAG & DROP ITEM KE SINI</bold></gradient>", List.of(
-                mm.deserialize("<gray>Seret item dari inventory Anda ke slot kosong di tengah.</gray>"),
-                mm.deserialize("<gray>● <white>Drag & Drop</white> item ke slot kosong untuk menambahkan.</gray>"),
-                mm.deserialize("<gray>● Atau <white>Shift-Klik</white> item di inventory Anda.</gray>"),
-                mm.deserialize("<gray>● <yellow>Cek Stackable:</yellow> Senjata/armor dikunci 1x otomatis.</gray>"),
-                mm.deserialize("<gray>● <yellow>Klik Kiri</yellow> item stackable untuk menambah (+1).</gray>"),
-                mm.deserialize("<gray>● <red>Klik Kanan</red> item yang sudah ada untuk menghapusnya.</gray>")
+        inventory.setItem(4, createItem(Material.HOPPER, "<green><bold>Drag & Drop Item ke Sini</bold></green>", List.of(
+                mm.deserialize("<gray>Seret item dari inventori kamu ke slot kosong di tengah.</gray>"),
+                mm.deserialize("<dark_gray>·</dark_gray> <white>Drag & Drop</white> <gray>item ke slot kosong untuk menambah.</gray>"),
+                mm.deserialize("<dark_gray>·</dark_gray> <white>Shift + Klik</white> <gray>item di inventori kamu.</gray>"),
+                mm.deserialize("<dark_gray>·</dark_gray> <#f5c542>Cek Stackable:</#f5c542> <gray>Alat dan armor dikunci 1x otomatis.</gray>"),
+                mm.deserialize("<dark_gray>·</dark_gray> <#f5c542>Klik Kiri</#f5c542> <gray>item stackable untuk menambah (+1).</gray>"),
+                mm.deserialize("<dark_gray>·</dark_gray> <red>Klik Kanan</red> <gray>item untuk menghapusnya.</gray>")
         )));
 
         // Slot 8: Summary
@@ -115,7 +115,7 @@ public class AdminLevelRewardEditorGUI implements InventoryHolder {
 
         // 3. Navigation Controls (Row 5)
         // Slot 45: Back
-        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ KEMBALI KE DAFTAR LEVEL</bold></gradient>", List.of(
+        inventory.setItem(45, createItem(Material.ARROW, "<gray><bold>Kembali ke Daftar Level</bold></gray>", List.of(
                 mm.deserialize("<gray>Kembali ke daftar level.</gray>")
         )));
 
@@ -135,18 +135,18 @@ public class AdminLevelRewardEditorGUI implements InventoryHolder {
         boolean isMilestone = (level % 10 == 1 && level > 1) || level == 100;
         inventory.setItem(51, createItem(
                 isMilestone ? Material.NETHER_STAR : Material.ENDER_CHEST,
-                "<gradient:#f1c40f:#e67e22><bold>👁 PREVIEW TAMPILAN HADIAH</bold></gradient>",
+                "<#f5c542><bold>Pratinjau Tampilan Hadiah</bold></#f5c542>",
                 List.of(
-                        mm.deserialize("<gray>Tipe: " + (isMilestone ? "<gold>★ Milestone Showcase</gold>" : "<aqua>Standard Minimalis</aqua>") + "</gray>"),
-                        mm.deserialize("<gray>Klik untuk menguji tampilan preview level ini</gray>"),
-                        mm.deserialize("<gray>sebagaimana yang dilihat pemain saat klik di menu level.</gray>"),
+                        mm.deserialize("<gray>Tipe: " + (isMilestone ? "<#f5c542>Milestone</#f5c542>" : "<aqua>Standar</aqua>") + "</gray>"),
+                        mm.deserialize("<gray>Uji tampilan pratinjau level ini seperti</gray>"),
+                        mm.deserialize("<gray>yang dilihat pemain di menu level.</gray>"),
                         mm.deserialize(""),
-                        mm.deserialize("<yellow>▶ Klik untuk buka preview</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk membuka pratinjau.</#f5c542>")
                 )
         ));
 
         // Slot 53: Close
-        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>", List.of(
+        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>", List.of(
                 mm.deserialize("<gray>Tutup menu editor.</gray>")
         )));
     }

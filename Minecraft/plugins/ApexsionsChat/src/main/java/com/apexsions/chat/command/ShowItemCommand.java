@@ -43,7 +43,7 @@ public class ShowItemCommand implements CommandExecutor, TabCompleter {
             if (itemOpt.isPresent()) {
                 new ItemShowcaseGUI(plugin, itemOpt.get()).open(player);
             } else {
-                player.sendMessage(miniMessage.deserialize("<red>✖ Showcase item has expired or no longer exists.</red>"));
+                player.sendMessage(miniMessage.deserialize("<red>Pratinjau item sudah kedaluwarsa atau tidak tersedia lagi.</red>"));
             }
             return true;
         }
@@ -51,23 +51,29 @@ public class ShowItemCommand implements CommandExecutor, TabCompleter {
         // 2. Showcase currently held main hand item
         ItemStack mainHand = player.getInventory().getItemInMainHand();
         if (mainHand.getType() == Material.AIR) {
-            player.sendMessage(miniMessage.deserialize("<red>✖ You must be holding an item in your main hand to showcase it!</red>"));
+            player.sendMessage(miniMessage.deserialize("<red>Pegang item di tangan utama untuk menampilkannya di chat.</red>"));
             return true;
         }
 
         ChatChannel channel = plugin.getChannelManager().getPlayerChannel(player);
         if (!channel.canSpeak(player)) {
-            player.sendMessage(miniMessage.deserialize("<red>✖ You do not have permission to speak in the " + channel.getName() + " channel.</red>"));
+            player.sendMessage(miniMessage.deserialize(
+                    "<red>Kamu tidak memiliki izin mengirim pesan di kanal <channel>.</red>",
+                    net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("channel", channel.getName())
+            ));
             return true;
         }
 
-        // Format showcase message directly through channel pipeline
-        Component formattedShowcase = plugin.getChatFormatter().format(player, channel, "[item]");
+        // Format showcase message directly through channel pipeline (per-viewer pack vs fallback)
+        Component packShowcase = plugin.getChatFormatter().formatForViewer(player, channel, "[item]", mainHand, true);
+        Component fallbackShowcase = plugin.getChatFormatter().formatForViewer(player, channel, "[item]", mainHand, false);
 
         // Broadcast to authorized channel recipients
         for (Player recipient : Bukkit.getOnlinePlayers()) {
             if (channel.canReceive(recipient, player)) {
-                recipient.sendMessage(formattedShowcase);
+                boolean hasPack = plugin.getApexsionsCoreHook() != null
+                        && plugin.getApexsionsCoreHook().hasCustomResourcePack(recipient.getUniqueId());
+                recipient.sendMessage(hasPack ? packShowcase : fallbackShowcase);
             }
         }
 

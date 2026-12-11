@@ -32,7 +32,7 @@ public class WarpGUI implements InventoryHolder {
     public WarpGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#3498db:#2ecc71><bold>✦ NAVIGASI WARP SERVER ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Navigasi Warp Server</bold></#f5c542>"));
         render();
     }
 
@@ -51,12 +51,12 @@ public class WarpGUI implements InventoryHolder {
             ItemMeta meta = catItem.getItemMeta();
             if (meta != null) {
                 String color = isSelected ? "<yellow><bold>" : "<gray>";
-                meta.displayName(mm.deserialize(color + "Kategori: " + cat + (isSelected ? " ✔" : "")));
+                meta.displayName(mm.deserialize(color + "Kategori: " + cat));
                 List<Component> lore = new ArrayList<>();
                 lore.add(mm.deserialize("<dark_gray>Filter warp kategori " + cat + "</dark_gray>"));
                 lore.add(Component.empty());
                 lore.add(isSelected
-                        ? mm.deserialize("<green>● Kategori sedang aktif</green>")
+                        ? mm.deserialize("<green>Kategori sedang aktif</green>")
                         : mm.deserialize("<yellow>Klik untuk memilih kategori ini</yellow>"));
                 meta.lore(lore);
                 if (isSelected) {
@@ -100,7 +100,7 @@ public class WarpGUI implements InventoryHolder {
 
         // Previous Page
         if (page > 0) {
-            inventory.setItem(45, createButton(Material.ARROW, "<yellow>◀ Halaman Sebelumnya</yellow>", "<gray>Ke halaman " + page + "</gray>"));
+            inventory.setItem(45, createButton(Material.ARROW, "<yellow>Halaman Sebelumnya</yellow>", "<gray>Ke halaman " + page + "</gray>"));
         }
 
         // Center Info
@@ -119,7 +119,7 @@ public class WarpGUI implements InventoryHolder {
 
         // Next Page
         if (endIndex < displayedWarps.size()) {
-            inventory.setItem(53, createButton(Material.ARROW, "<yellow>Halaman Berikutnya ▶</yellow>", "<gray>Ke halaman " + (page + 2) + "</gray>"));
+            inventory.setItem(53, createButton(Material.ARROW, "<yellow>Halaman Berikutnya</yellow>", "<gray>Ke halaman " + (page + 2) + "</gray>"));
         }
     }
 
@@ -128,8 +128,9 @@ public class WarpGUI implements InventoryHolder {
         ItemStack item = new ItemStack(warp.getIcon());
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            String titleColor = canAccess ? "<gradient:#f1c40f:#e67e22><bold>" : "<red><bold>";
-            meta.displayName(mm.deserialize(titleColor + warp.getName() + "</gradient></bold>"));
+            meta.displayName(mm.deserialize(canAccess
+                    ? "<#f5c542><bold>" + warp.getName() + "</bold></#f5c542>"
+                    : "<red><bold>" + warp.getName() + "</bold></red>"));
 
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Kategori: <aqua>" + warp.getCategory() + "</aqua></gray>"));
@@ -144,10 +145,10 @@ public class WarpGUI implements InventoryHolder {
 
             lore.add(Component.empty());
             if (canAccess) {
-                lore.add(mm.deserialize("<green>✔ Hak Akses Terbuka</green>"));
-                lore.add(mm.deserialize("<yellow>▶ Klik Kiri untuk Teleportasi!</yellow>"));
+                lore.add(mm.deserialize("<green>Hak Akses Terbuka</green>"));
+                lore.add(mm.deserialize("<yellow>Klik Kiri untuk teleportasi</yellow>"));
             } else {
-                lore.add(mm.deserialize("<red>✖ Terkunci (Perlu Izin Khusus)</red>"));
+                lore.add(mm.deserialize("<red>Terkunci (Perlu Izin Khusus)</red>"));
             }
 
             meta.lore(lore);
@@ -203,7 +204,7 @@ public class WarpGUI implements InventoryHolder {
                     plugin.getWarpManager().teleportPlayer(player, warp);
                 } else {
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>Kamu tidak memiliki izin untuk teleportasi ke warp <yellow>" + warp.getName() + "</yellow>!</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk teleportasi ke warp <yellow>" + warp.getName() + "</yellow>.</red>"));
                 }
             }
         }

@@ -48,32 +48,32 @@ public class MaintenanceCommand implements CommandExecutor, TabCompleter {
             case "on": {
                 String reason = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Pemeliharaan berkala";
                 mm.enableMaintenance(reason, null, true);
-                sender.sendMessage(miniMessage.deserialize("<green>✔ Maintenance Mode berhasil <bold>DIAKTIFKAN</bold>. Alasan: <white>" + reason + "</white></green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Pemeliharaan</#f5c542> <dark_gray>·</dark_gray> <green>Mode pemeliharaan diaktifkan. Alasan: <white>" + miniMessage.escapeTags(reason) + "</white></green>"));
                 break;
             }
             case "disable":
             case "off": {
                 mm.disableMaintenance();
-                sender.sendMessage(miniMessage.deserialize("<green>✔ Maintenance Mode berhasil <bold>DINONAKTIFKAN</bold>. Server terbuka normal.</green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Pemeliharaan</#f5c542> <dark_gray>·</dark_gray> <green>Mode pemeliharaan dinonaktifkan. Server kembali terbuka.</green>"));
                 break;
             }
             case "status": {
                 boolean active = mm.isMaintenanceActive();
-                sender.sendMessage(miniMessage.deserialize("<gold>✦ STATUS PEMELIHARAAN SERVER ✦</gold>"));
-                sender.sendMessage(miniMessage.deserialize("<gray>Status: " + (active ? "<red><bold>AKTIF</bold></red>" : "<green><bold>TIDAK AKTIF</bold></green>") + "</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<gray>Alasan: <white>" + mm.getReason() + "</white></gray>"));
-                sender.sendMessage(miniMessage.deserialize("<gray>Pesan: <white>" + mm.getMessage() + "</white></gray>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Pemeliharaan</#f5c542> <dark_gray>·</dark_gray> <white>Status Server</white>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Status: " + (active ? "<red><bold>Aktif</bold></red>" : "<green><bold>Nonaktif</bold></green>") + "</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Alasan: <white>" + miniMessage.escapeTags(mm.getReason()) + "</white></gray>"));
+                sender.sendMessage(miniMessage.deserialize("<gray>Pesan: <white>" + miniMessage.escapeTags(mm.getMessage()) + "</white></gray>"));
                 sender.sendMessage(miniMessage.deserialize("<gray>Bypass Staf: <white>" + (mm.isAllowStaff() ? "Ya" : "Tidak") + "</white></gray>"));
                 break;
             }
             case "setmessage": {
                 if (args.length < 2) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Gunakan: /maintenance setmessage <pesan...></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Pemeliharaan</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/maintenance setmessage <pesan...></white></gray>"));
                     return true;
                 }
                 String newMsg = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
                 mm.enableMaintenance(mm.getReason(), newMsg, mm.isAllowStaff());
-                sender.sendMessage(miniMessage.deserialize("<green>✔ Pesan kick pemeliharaan diperbarui: <white>" + newMsg + "</white></green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Pemeliharaan</#f5c542> <dark_gray>·</dark_gray> <green>Pesan kick diperbarui: <white>" + miniMessage.escapeTags(newMsg) + "</white></green>"));
                 break;
             }
             default:
@@ -85,12 +85,12 @@ public class MaintenanceCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender, MaintenanceManager mm) {
-        sender.sendMessage(miniMessage.deserialize("<gradient:#f1c40f:#e67e22><bold>✦ PANDUAN MAINTENANCE MODE ✦</bold></gradient>"));
-        sender.sendMessage(miniMessage.deserialize("<gray>Status saat ini: " + (mm.isMaintenanceActive() ? "<red>AKTIF</red>" : "<green>TIDAK AKTIF</green>") + "</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/maintenance enable [alasan]</yellow> <gray>- Mengaktifkan mode pemeliharaan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/maintenance disable</yellow> <gray>- Menonaktifkan mode pemeliharaan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/maintenance status</yellow> <gray>- Melihat rincian status pemeliharaan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/maintenance setmessage <pesan></yellow> <gray>- Mengubah pesan kick tampilan pemain</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Pemeliharaan</#f5c542> <dark_gray>·</dark_gray> <white>Panduan Mode Pemeliharaan</white>"));
+        sender.sendMessage(miniMessage.deserialize("<gray>Status saat ini: " + (mm.isMaintenanceActive() ? "<red>Aktif</red>" : "<green>Nonaktif</green>") + "</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/maintenance enable [alasan]</gold> <gray>- Aktifkan mode pemeliharaan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/maintenance disable</gold> <gray>- Matikan mode pemeliharaan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/maintenance status</gold> <gray>- Lihat rincian status pemeliharaan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/maintenance setmessage <pesan></gold> <gray>- Ubah pesan kick pemeliharaan</gray>"));
     }
 
     @Override

@@ -257,19 +257,17 @@ public class BanManager {
         String typeLabel = record.getBanType() == BanRecord.BanType.IP ? " (IP BAN)" : "";
 
         String raw = """
-                <dark_red><bold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</bold></dark_red>
-                <gold><bold>A P E X S I O N S</bold></gold> <gray>— The Peak Civilizations</gray>
-                <red><bold>AKSES MASUK REALM DITOLAK%s</bold></red>
+                <#f5c542><bold>Apexsions</bold></#f5c542> <dark_gray>·</dark_gray> <gray>The Peak Civilizations</gray>
+                <red><bold>Akses Server Ditolak%s</bold></red>
                 
-                <gray>Pemain Terhukum:</gray> <yellow>%s</yellow>
-                <gray>Otoritas Penegak:</gray> <gold>%s</gold>
-                <gray>Alasan Sanksi:</gray> <white>%s</white>
-                <gray>Durasi Sanksi:</gray> %s
+                <gray>Pemain:</gray> <white>%s</white>
+                <gray>Oleh:</gray> <gold>%s</gold>
+                <gray>Alasan:</gray> <white>%s</white>
+                <gray>Durasi:</gray> %s
                 
-                <gray>Pusat Regulasi & Pengajuan Banding Resmi:</gray>
+                <gray>Regulasi & pengajuan banding resmi:</gray>
                 <gold><underlined>https://web.apexsions.com/rules</underlined></gold>
-                <dark_red><bold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</bold></dark_red>
-                """.formatted(typeLabel, record.getPlayerName(), record.getBannedBy(), record.getReason(), durStr);
+                """.formatted(typeLabel, mm.escapeTags(record.getPlayerName()), mm.escapeTags(record.getBannedBy()), mm.escapeTags(record.getReason()), durStr);
 
         return mm.deserialize(raw.trim());
     }

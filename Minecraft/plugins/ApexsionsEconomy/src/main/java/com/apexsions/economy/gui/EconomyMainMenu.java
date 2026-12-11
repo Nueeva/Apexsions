@@ -42,10 +42,10 @@ public class EconomyMainMenu extends Gui {
         List<String> profileLore = new ArrayList<>();
         profileLore.add("&7Nama: &f" + player.getName());
         profileLore.add("&7Saldo Rupiah: &e" + (rupiah != null ? NumberFormatUtil.format(rupiahBal, rupiah) : ("Rp. " + String.format("%,.0f", rupiahBal).replace(',', '.'))));
-        profileLore.add("&7Saldo Diamond 💎: &e" + (diamond != null ? NumberFormatUtil.format(diamondBal, diamond) : (String.format("%,.0f", diamondBal) + " 💎")));
+        profileLore.add("&7Saldo Diamond: &e" + (diamond != null ? NumberFormatUtil.format(diamondBal, diamond) : (String.format("%,.0f", diamondBal) + " Diamond")));
         profileLore.add("&7Format Lengkap: &f" + (rupiah != null ? NumberFormatUtil.formatFull(rupiahBal, rupiah) : ("Rp. " + String.format("%,.0f", rupiahBal).replace(',', '.'))));
         profileLore.add("&7Peringkat Rupiah: &e" + (rupiahRank > 0 && rupiahRank <= 100 ? "#" + rupiahRank : "Belum Masuk Top 100"));
-        profileLore.add("&7Peringkat Diamond 💎: &e" + (diamondRank > 0 && diamondRank <= 100 ? "#" + diamondRank : "Belum Masuk Top 100"));
+        profileLore.add("&7Peringkat Diamond: &e" + (diamondRank > 0 && diamondRank <= 100 ? "#" + diamondRank : "Belum Masuk Top 100"));
         profileLore.add(" ");
         profileLore.add("&7Gunakan mata uang untuk transaksi, lelang,");
         profileLore.add("&7maupun berbelanja di BattlePass Shop.");
@@ -58,12 +58,12 @@ public class EconomyMainMenu extends Gui {
 
         // 2. Pay Button (Slot 19)
         setButton(19, new GuiButton(new ItemBuilder(Material.GOLD_INGOT)
-                .name("&e&l[💸] KIRIM UANG (PAY)")
+                .name("&e&lKirim Uang (Pay)")
                 .lore(List.of(
-                        "&7Transfer saldo Rupiah atau Diamond 💎",
+                        "&7Transfer saldo Rupiah atau Diamond",
                         "&7secara instan ke sesama pemain.",
                         " ",
-                        "&eKlik untuk membuka menu transfer >"
+                        "&eKlik untuk membuka menu transfer"
                 ))
                 .build(), event -> {
             new PayMenu(plugin, player, this).open();
@@ -71,12 +71,12 @@ public class EconomyMainMenu extends Gui {
 
         // 3. Trade Button (Slot 21)
         setButton(21, new GuiButton(new ItemBuilder(Material.EMERALD)
-                .name("&a&l[🤝] SISTEM TRADE & BARTER")
+                .name("&a&lSistem Trade & Barter")
                 .lore(List.of(
                         "&7Tukar item dan saldo secara aman",
                         "&7dan real-time dengan pemain lain.",
                         " ",
-                        "&aKlik untuk memilih pemain trade >"
+                        "&aKlik untuk memilih pemain trade"
                 ))
                 .build(), event -> {
             new com.apexsions.economy.trade.gui.TradePlayerSelectMenu(plugin, player, this).open();
@@ -84,12 +84,12 @@ public class EconomyMainMenu extends Gui {
 
         // 4. Leaderboard Button (Slot 23)
         setButton(23, new GuiButton(new ItemBuilder(Material.NETHER_STAR)
-                .name("&6&l[🏆] LEADERBOARD KEKAYAAN")
+                .name("&6&lLeaderboard Kekayaan")
                 .lore(List.of(
                         "&7Lihat daftar pemain terkaya di server",
-                        "&7untuk Rupiah dan Diamond 💎.",
+                        "&7untuk Rupiah dan Diamond.",
                         " ",
-                        "&6Klik untuk membuka peringkat >"
+                        "&6Klik untuk membuka peringkat"
                 ))
                 .build(), event -> {
             new EconomyLeaderboardMenu(plugin, player, "rupiah", this).open();
@@ -97,13 +97,13 @@ public class EconomyMainMenu extends Gui {
 
         // 5. Auction House Button (Slot 25)
         setButton(25, new GuiButton(new ItemBuilder(Material.GOLDEN_HORSE_ARMOR)
-                .name("&b&l[🏛] AUCTION HOUSE (LELANG)")
+                .name("&b&lAuction House (Lelang)")
                 .lore(List.of(
                         "&7Pasar lelang aman antar pemain.",
                         "&7Jual dan beli barang langka menggunakan",
-                        "&7Rupiah atau Diamond 💎 dengan sistem escrow.",
+                        "&7Rupiah atau Diamond dengan sistem escrow.",
                         " ",
-                        "&bKlik untuk membuka pasar lelang >"
+                        "&bKlik untuk membuka pasar lelang"
                 ))
                 .build(), event -> {
             new AuctionBrowseMenu(plugin, player, this).open();
@@ -111,12 +111,12 @@ public class EconomyMainMenu extends Gui {
 
         // 6. Bank & Deposito Button (Slot 31)
         setButton(31, new GuiButton(new ItemBuilder(Material.GOLD_BLOCK)
-                .name("&6&l[🏛] BRANKAS & DEPOSITO BERJANGKA")
+                .name("&6&lBrankas & Deposito Berjangka")
                 .lore(List.of(
                         "&7Simpan uang Rupiah Anda di brankas kerajaan",
                         "&7dan peroleh bunga imbal hasil terukur (1.5% - 12.5%).",
                         " ",
-                        "&6Klik untuk membuka menu deposito >"
+                        "&6Klik untuk membuka menu deposito"
                 ))
                 .build(), event -> {
             new BankDepositMenu(plugin, player, this).open();

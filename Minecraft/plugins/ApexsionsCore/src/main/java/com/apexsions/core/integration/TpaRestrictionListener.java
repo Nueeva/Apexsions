@@ -6,6 +6,7 @@ import com.apexsions.core.claim.ClaimRole;
 import com.apexsions.core.region.Region;
 import com.apexsions.core.util.PlayerResolver;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -100,7 +101,9 @@ public class TpaRestrictionListener implements Listener {
                 if (!hasBypass) {
                     long remaining = plugin.getCombatTagService().getRemainingSeconds(sender.getUniqueId());
                     event.setCancelled(true);
-                    sender.sendMessage(miniMessage.deserialize("<red>⚔ Kamu sedang dalam mode tempur (Combat Tag: <yellow>" + remaining + "s</yellow>)! Teleportasi <yellow>/" + cmd + "</yellow> dinonaktifkan.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu sedang dalam mode tempur (Combat Tag: <white><remaining>d</white>). Teleportasi <white>/<cmd></white> dinonaktifkan.</red>",
+                            Placeholder.unparsed("remaining", String.valueOf(remaining)),
+                            Placeholder.unparsed("cmd", cmd)));
                     return;
                 }
             }
@@ -129,7 +132,8 @@ public class TpaRestrictionListener implements Listener {
         if (TPA_MASS_COMMANDS.contains(cmd)) {
             if (!hasTpaBypass(sender)) {
                 event.setCancelled(true);
-                sender.sendMessage(miniMessage.deserialize("<red>✖ Ditolak! Perintah <yellow>/" + cmd + "</yellow> hanya dapat dijalankan oleh Otoritas Server.</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Perintah <white>/<cmd></white> hanya dapat dijalankan oleh staf server.</red>",
+                        Placeholder.unparsed("cmd", cmd)));
             }
             return;
         }
@@ -158,13 +162,14 @@ public class TpaRestrictionListener implements Listener {
             Player target = resolveTargetPlayer(parts);
             if (target == null || !target.isOnline() || (plugin.getVanishManager() != null && plugin.getVanishManager().isVanished(target))) {
                 event.setCancelled(true);
-                sender.sendMessage(miniMessage.deserialize("<red>✖ Teleportasi (TPA) gagal! Pemain <yellow>" + rawTargetQuery + "</yellow> tidak ditemukan atau sedang offline.</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> tidak ditemukan atau sedang offline.</red>",
+                        Placeholder.unparsed("target", rawTargetQuery)));
                 return;
             }
 
             if (target.getUniqueId().equals(sender.getUniqueId())) {
                 event.setCancelled(true);
-                sender.sendMessage(miniMessage.deserialize("<red>✖ Anda tidak dapat mengirim permintaan teleportasi ke diri sendiri!</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak dapat mengirim permintaan teleportasi ke diri sendiri.</red>"));
                 return;
             }
 
@@ -217,7 +222,7 @@ public class TpaRestrictionListener implements Listener {
 
             if (requester == null || !requester.isOnline()) {
                 event.setCancelled(true);
-                sender.sendMessage(miniMessage.deserialize("<red>✖ Tidak ada permintaan teleportasi (TPA) aktif yang valid untuk diterima.</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Tidak ada permintaan teleportasi aktif untuk diterima.</red>"));
                 pendingTpaRequests.remove(sender.getUniqueId());
                 return;
             }
@@ -257,7 +262,8 @@ public class TpaRestrictionListener implements Listener {
                 String playerKingdomKey = plugin.getApi() != null ? plugin.getApi().getPlayerRegionKey(sender.getUniqueId()) : "NONE";
                 if (playerKingdomKey == null || playerKingdomKey.equalsIgnoreCase("NONE")) {
                     event.setCancelled(true);
-                    sender.sendMessage(miniMessage.deserialize("<red>✖ Ditolak! Anda wajib memilih dan bergabung ke dalam kerajaan terlebih dahulu sebelum menggunakan <yellow>/" + cmd + "</yellow>!</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu wajib bergabung ke kerajaan terlebih dahulu sebelum menggunakan <white>/<cmd></white>.</red>",
+                            Placeholder.unparsed("cmd", cmd)));
                     playDeniedSound(sender);
                     return;
                 }
@@ -343,25 +349,25 @@ public class TpaRestrictionListener implements Listener {
 
         String playerKingdomKey = plugin.getApi() != null ? plugin.getApi().getPlayerRegionKey(sender.getUniqueId()) : "NONE";
         if (playerKingdomKey == null || playerKingdomKey.equalsIgnoreCase("NONE")) {
-            return "<red>✖ Ditolak! Anda wajib memilih dan bergabung ke dalam kerajaan terlebih dahulu sebelum dapat memasang <yellow>/sethome</yellow>!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu wajib bergabung ke kerajaan terlebih dahulu sebelum menggunakan <white>/sethome</white>.</red>";
         }
 
         if (plugin.getRegionManager() == null || loc == null) {
-            return "<red>✖ Ditolak! Wilayah kerajaan belum siap.</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Wilayah kerajaan belum siap.</red>";
         }
 
         Optional<Region> curRegionOpt = plugin.getRegionManager().getRegionAt(loc);
         if (curRegionOpt.isEmpty()) {
-            return "<red>✖ Ditolak! Anda tidak dapat memasang <yellow>/sethome</yellow> di area <gold>Wilderness</gold> (di luar wilayah kerajaan)! Gunakan <yellow>/sethome</yellow> hanya di dalam wilayah kerajaan Anda sendiri.</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Tidak dapat memasang <white>/sethome</white> di area <gold>Wilderness</gold>. Gunakan hanya di dalam wilayah kerajaanmu.</red>";
         }
 
         Region curRegion = curRegionOpt.get();
         if (!curRegion.isPlayable()) {
-            return "<dark_red>✖ Ditolak! Anda dilarang keras memasang <yellow>/sethome</yellow> di zona terlarang <gold>" + curRegion.getDisplayName() + "</gold> (<red>Terra Interdicta</red>)!</dark_red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Tidak dapat memasang <white>/sethome</white> di zona terlarang <gold>" + curRegion.getDisplayName() + "</gold> (<gray>Terra Interdicta</gray>).</red>";
         }
 
         if (!curRegion.getKey().equalsIgnoreCase(playerKingdomKey)) {
-            return "<red>✖ Ditolak! Anda tidak dapat memasang <yellow>/sethome</yellow> di dalam teritori kedaulatan kerajaan asing (<gold>" + curRegion.getDisplayName() + "</gold>)!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Tidak dapat memasang <white>/sethome</white> di dalam wilayah kerajaan asing (<gold>" + curRegion.getDisplayName() + "</gold>).</red>";
         }
 
         if (plugin.getClaimManager() != null) {
@@ -369,7 +375,7 @@ public class TpaRestrictionListener implements Listener {
             if (claimOpt.isPresent()) {
                 var claim = claimOpt.get();
                 if (!claim.isOwner(sender.getUniqueId()) && !claim.getRole(sender.getUniqueId()).isAtLeast(ClaimRole.BUILDER)) {
-                    return "<red>✖ Ditolak! Anda tidak dapat memasang <yellow>/sethome</yellow> di dalam wilayah terproteksi milik <gold>" + claim.getOwnerName() + "</gold> tanpa izin Builder!</red>";
+                    return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Tidak dapat memasang <white>/sethome</white> di dalam klaim milik <gold>" + claim.getOwnerName() + "</gold> tanpa izin Builder.</red>";
                 }
             }
         }
@@ -387,7 +393,7 @@ public class TpaRestrictionListener implements Listener {
 
         String playerKingdomKey = plugin.getApi() != null ? plugin.getApi().getPlayerRegionKey(player.getUniqueId()) : "NONE";
         if (playerKingdomKey == null || playerKingdomKey.equalsIgnoreCase("NONE")) {
-            return "<red>✖ Teleportasi dibatalkan! Anda wajib terdaftar dalam sebuah kerajaan.</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi dibatalkan. Kamu wajib terdaftar di sebuah kerajaan.</red>";
         }
 
         if (plugin.getRegionManager() == null || to == null) {
@@ -396,20 +402,20 @@ public class TpaRestrictionListener implements Listener {
 
         Optional<Region> destRegionOpt = plugin.getRegionManager().getRegionAt(to);
         if (destRegionOpt.isEmpty()) {
-            return "<red>✖ Teleportasi (<yellow>" + commandType + "</yellow>) dibatalkan! Lokasi tujuan berada di area <gold>Wilderness</gold> (di luar wilayah kerajaan Anda)!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi (<white>" + commandType + "</white>) dibatalkan. Tujuan berada di area <gold>Wilderness</gold>.</red>";
         }
 
         Region destRegion = destRegionOpt.get();
         if (!destRegion.isPlayable()) {
-            return "<dark_red>✖ Teleportasi (<yellow>" + commandType + "</yellow>) dibatalkan! Lokasi tujuan berada di zona terlarang <gold>" + destRegion.getDisplayName() + "</gold> (<red>Terra Interdicta</red>)!</dark_red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi (<white>" + commandType + "</white>) dibatalkan. Tujuan berada di zona terlarang <gold>" + destRegion.getDisplayName() + "</gold> (<gray>Terra Interdicta</gray>).</red>";
         }
 
         if (!destRegion.getKey().equalsIgnoreCase(playerKingdomKey)) {
-            return "<red>✖ Teleportasi (<yellow>" + commandType + "</yellow>) dibatalkan! Lokasi tujuan berada di dalam teritori kerajaan asing (<gold>" + destRegion.getDisplayName() + "</gold>)!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi (<white>" + commandType + "</white>) dibatalkan. Tujuan berada di wilayah kerajaan asing (<gold>" + destRegion.getDisplayName() + "</gold>).</red>";
         }
 
         if ("TPA".equalsIgnoreCase(commandType) && from != null && !destRegion.containsLocation(from)) {
-            return "<red>✖ Teleportasi (TPA) dibatalkan! Anda berada di luar wilayah teritorial kerajaan <gold>" + destRegion.getDisplayName() + "</gold>!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi TPA dibatalkan. Kamu berada di luar wilayah teritorial <gold>" + destRegion.getDisplayName() + "</gold>.</red>";
         }
 
         if ("HOME".equalsIgnoreCase(commandType) && plugin.getClaimManager() != null) {
@@ -417,7 +423,7 @@ public class TpaRestrictionListener implements Listener {
             if (claimOpt.isPresent()) {
                 var claim = claimOpt.get();
                 if (!claim.isOwner(player.getUniqueId()) && !claim.getRole(player.getUniqueId()).isAtLeast(ClaimRole.BUILDER)) {
-                    return "<red>✖ Teleportasi (<yellow>/home</yellow>) dibatalkan! Lokasi home berada di dalam klaim milik <gold>" + claim.getOwnerName() + "</gold> tanpa izin Builder!</red>";
+                    return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi <white>/home</white> dibatalkan. Lokasi berada di dalam klaim milik <gold>" + claim.getOwnerName() + "</gold> tanpa izin Builder.</red>";
                 }
             }
         }
@@ -435,17 +441,17 @@ public class TpaRestrictionListener implements Listener {
 
         String pKey = plugin.getApi() != null ? plugin.getApi().getPlayerRegionKey(player.getUniqueId()) : "NONE";
         if (pKey == null || pKey.equalsIgnoreCase("NONE")) {
-            return "<red>✖ Teleportasi (TPA) gagal! Anda wajib memilih dan bergabung ke dalam sebuah kerajaan terlebih dahulu.</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA gagal. Kamu wajib bergabung ke sebuah kerajaan terlebih dahulu.</red>";
         }
 
         Optional<Region> regOpt = plugin.getRegionManager().getRegion(pKey);
         if (regOpt.isEmpty() || !regOpt.get().isPlayable()) {
-            return "<red>✖ Teleportasi (TPA) gagal! Kerajaan <gold>" + pKey + "</gold> tidak valid untuk TPA.</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA gagal. Kerajaan <gold>" + pKey + "</gold> tidak valid untuk TPA.</red>";
         }
 
         Region reg = regOpt.get();
         if (!reg.containsLocation(player.getLocation())) {
-            return "<red>✖ Teleportasi (TPA) gagal! Anda sedang berada di luar wilayah teritorial kerajaan <gold>" + reg.getDisplayName() + "</gold>!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA gagal. Kamu berada di luar wilayah teritorial <gold>" + reg.getDisplayName() + "</gold>.</red>";
         }
 
         return null;
@@ -514,10 +520,10 @@ public class TpaRestrictionListener implements Listener {
         // 1. Combat Tag Check on Both Players
         if (plugin.getCombatTagService() != null) {
             if (plugin.getCombatTagService().isCombatTagged(sender.getUniqueId())) {
-                return "<red>✖ Teleportasi ditolak! Anda sedang dalam mode tempur (Combat Tag).</red>";
+                return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi ditolak. Kamu sedang dalam mode tempur (Combat Tag).</red>";
             }
             if (plugin.getCombatTagService().isCombatTagged(target.getUniqueId())) {
-                return "<red>✖ Teleportasi ditolak! Pemain tujuan (<yellow>" + target.getName() + "</yellow>) sedang dalam mode tempur.</red>";
+                return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi ditolak. Pemain <white>" + target.getName() + "</white> sedang dalam mode tempur.</red>";
             }
         }
 
@@ -531,39 +537,39 @@ public class TpaRestrictionListener implements Listener {
 
         // 2. Kingdom Membership Check
         if (p1Key == null || p2Key == null || p1Key.equalsIgnoreCase("NONE") || p2Key.equalsIgnoreCase("NONE")) {
-            return "<red>✖ Teleportasi (TPA) gagal! Kedua pemain wajib terdaftar dalam sebuah kerajaan.</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA gagal. Kedua pemain wajib terdaftar dalam sebuah kerajaan.</red>";
         }
 
         if (!p1Key.equalsIgnoreCase(p2Key)) {
-            return "<red>✖ Teleportasi (TPA) ditolak! Anda hanya dapat melakukan TPA ke sesama anggota kerajaan (<gold>" + p1Key + "</gold>).</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA ditolak. Kamu hanya dapat TPA ke sesama anggota kerajaan (<gold>" + p1Key + "</gold>).</red>";
         }
 
         // 3. Physical Territory Polygon Check
         Optional<Region> regOpt = plugin.getRegionManager().getRegion(p1Key);
         if (regOpt.isEmpty() || !regOpt.get().isPlayable()) {
-            return "<red>✖ Kerajaan <gold>" + p1Key + "</gold> tidak ditemukan atau bukan kerajaan bermain.</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan <gold>" + p1Key + "</gold> tidak ditemukan atau tidak dapat dihuni.</red>";
         }
 
         Region reg = regOpt.get();
 
         // 4. War Status Check in Territory
         if (plugin.getWarManager() != null && plugin.getWarManager().isWarActiveInTerritory(reg)) {
-            return "<dark_red>⚔ Teleportasi (TPA) diblokir! Wilayah kerajaan <yellow>" + reg.getDisplayName() + "</yellow> sedang dalam keadaan PERANG (WAR)!</dark_red>";
+            return "<#f5c542>Perang</#f5c542> <dark_gray>·</dark_gray> <red>TPA diblokir. Wilayah <gold>" + reg.getDisplayName() + "</gold> sedang dalam keadaan perang.</red>";
         }
 
         boolean senderInside = reg.containsLocation(sender.getLocation());
         boolean targetInside = reg.containsLocation(target.getLocation());
 
         if (!senderInside && !targetInside) {
-            return "<red>✖ Teleportasi (TPA) gagal! Kedua pemain sedang berada di luar wilayah teritorial kerajaan <gold>" + reg.getDisplayName() + "</gold>!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA gagal. Kedua pemain berada di luar wilayah teritorial <gold>" + reg.getDisplayName() + "</gold>.</red>";
         }
 
         if (!senderInside) {
-            return "<red>✖ Teleportasi (TPA) gagal! Anda berada di luar wilayah teritorial kerajaan <gold>" + reg.getDisplayName() + "</gold>!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA gagal. Kamu berada di luar wilayah teritorial <gold>" + reg.getDisplayName() + "</gold>.</red>";
         }
 
         if (!targetInside) {
-            return "<red>✖ Teleportasi (TPA) gagal! Pemain target (<yellow>" + target.getName() + "</yellow>) sedang berada di luar wilayah teritorial kerajaan!</red>";
+            return "<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>TPA gagal. Pemain <white>" + target.getName() + "</white> berada di luar wilayah teritorial kerajaan.</red>";
         }
 
         return null; // Valid!

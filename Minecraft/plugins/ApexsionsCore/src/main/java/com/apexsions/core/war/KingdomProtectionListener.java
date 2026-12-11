@@ -60,7 +60,7 @@ public class KingdomProtectionListener implements Listener {
         if (regionAtLoc.isPresent() && regionAtLoc.get().getId().equals(victimKingdom)) {
             // Inside own kingdom territory -> Set damage to 0 (Masih bisa memukul tapi 0 damage)!
             event.setDamage(0.0);
-            attacker.sendActionBar(mm.deserialize("<red><bold>⚔ PERLINDUNGAN WILAYAH: </bold><gray>Damage sesama warga kerajaan di wilayah sendiri adalah 0!</gray></red>"));
+            attacker.sendActionBar(mm.deserialize("<red><bold>Perlindungan Wilayah</bold></red> <dark_gray>·</dark_gray> <gray>Damage sesama warga kerajaan di wilayah sendiri adalah 0.</gray>"));
             attacker.playSound(attacker.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.6f, 1.4f);
         }
         // If outside territory or different kingdoms -> full PvP damage is permitted

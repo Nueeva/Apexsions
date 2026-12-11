@@ -56,7 +56,7 @@ public class PlaceholderAPIHook extends PlaceholderExpansion {
             }
             case "currency_formatted", "coins_formatted" -> {
                 long coins = data != null ? data.getCurrency() : 0;
-                return String.format("%,d 🪙", coins);
+                return String.format("%,d BC", coins);
             }
             case "progress_percent" -> {
                 if (data == null) return "0%";

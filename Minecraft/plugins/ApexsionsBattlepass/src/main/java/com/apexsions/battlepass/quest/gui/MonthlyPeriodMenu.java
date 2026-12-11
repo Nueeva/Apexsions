@@ -14,7 +14,7 @@ import java.util.List;
 public class MonthlyPeriodMenu extends Gui {
 
     public MonthlyPeriodMenu(ApexsionsBattlepass plugin, Player player, Gui parent) {
-        super(plugin, player, "&8[ &d&lMONTHLY QUEST PERIODS &8]", 36, parent);
+        super(plugin, player, "&8[ &d&lPeriode Misi Bulanan &8]", 36, parent);
     }
 
     @Override
@@ -48,23 +48,23 @@ public class MonthlyPeriodMenu extends Gui {
 
             if (status == QuestStatus.ACTIVE) {
                 mat = Material.LIME_DYE;
-                statusTag = "&a[✔ AKTIF]";
+                statusTag = "&a[Aktif]";
                 lore = List.of(
                         "&7Periode bulan saat ini sedang aktif dalam Season.",
                         "&7Sisa Waktu: &e" + timeLeft,
                         " ",
-                        "&e&lKLIK UNTUK MEMBUKA DAFTAR QUEST >"
+                        "&eKlik untuk membuka daftar misi"
                 );
             } else if (status == QuestStatus.EXPIRED) {
                 mat = Material.GRAY_DYE;
-                statusTag = "&c[🔒 EXPIRED]";
+                statusTag = "&c[Berakhir]";
                 lore = List.of(
                         "&7Periode bulan ini telah berlalu.",
-                        "&cQuest pada bulan ini tidak dapat lagi dikerjakan."
+                        "&cMisi pada bulan ini sudah tidak bisa dikerjakan."
                 );
             } else {
                 mat = Material.RED_DYE;
-                statusTag = "&7[🔒 UPCOMING]";
+                statusTag = "&7[Mendatang]";
                 lore = List.of(
                         "&7Periode bulan ini belum dimulai.",
                         "&7Tunggu hingga bulan ini aktif dalam Season."

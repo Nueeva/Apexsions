@@ -57,7 +57,7 @@ public class ToolBonusPickerGUI implements InventoryHolder {
         this.setName = currentSetName != null ? currentSetName : "";
         this.returnGUI = returnGUI;
         this.onUpdate = onUpdate;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#3498db:#e67e22><bold>⚔ PENGATURAN TOOL SET BONUS ⚔</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Pengaturan Tool Set Bonus</bold></#f5c542>"));
 
         readExistingToolBonus();
         buildGUI();
@@ -114,16 +114,16 @@ public class ToolBonusPickerGUI implements InventoryHolder {
         String sId = (setId == null || setId.isBlank()) ? "kosong" : setId;
 
         inventory.setItem(4, createItem(Material.NETHERITE_SWORD,
-                "<gradient:#f1c40f:#e67e22><bold>⚔ KONFIGURASI BONUS TOOL / SENJATA ⚔</bold></gradient>",
+                "<#f5c542><bold>Pengaturan Bonus Tool / Senjata</bold></#f5c542>",
                 List.of(
                         mm.deserialize("<gray>Set Armor Penyesuai: " + sName + "</gray>"),
-                        mm.deserialize("<gray>ID Set: <yellow>" + sId + "</yellow></gray>"),
+                        mm.deserialize("<gray>ID Set: <white>" + sId + "</white></gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>Bonus ini HANYA aktif bila pemain mengenakan set armor di atas!</yellow>"),
-                        mm.deserialize("<gray>Stat aktif saat ini: <gold>" + activeStats.size() + " Efek</gold></gray>"),
+                        mm.deserialize("<gray>Bonus ini hanya aktif bila pemain mengenakan set armor di atas.</gray>"),
+                        mm.deserialize("<gray>Stat aktif saat ini: <#f5c542>" + activeStats.size() + " Efek</#f5c542></gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik Kiri stat untuk mengatur persentase nilainya.</yellow>"),
-                        mm.deserialize("<red>▶ Klik R-Click stat untuk menghapusnya.</red>")
+                        mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Atur nilai stat</white>"),
+                        mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Hapus stat</white>")
                 ), true));
 
         // Available stats tailored to item
@@ -138,37 +138,37 @@ public class ToolBonusPickerGUI implements InventoryHolder {
 
         // Slot 41: Clear All
         inventory.setItem(41, createItem(Material.LAVA_BUCKET,
-                "<red><bold>✖ HAPUS SELURUH BONUS DARI TOOL INI</bold></red>",
+                "<red><bold>Hapus Semua Bonus Tool</bold></red>",
                 List.of(
-                        mm.deserialize("<gray>Hapus seluruh bonus set dari tool/senjata ini.</gray>"),
+                        mm.deserialize("<gray>Hapus seluruh bonus set dari tool atau senjata ini.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<red>▶ Klik untuk mengosongkan bonus tool!</red>")
+                        mm.deserialize("<red>Klik untuk mengosongkan bonus tool.</red>")
                 ), false));
 
         // Slot 45: Back
         inventory.setItem(45, createItem(Material.ARROW,
-                "<gradient:#3498db:#2980b9><bold>⬅ KEMBALI</bold></gradient>",
+                "<gray><bold>Kembali</bold></gray>",
                 List.of(
                         mm.deserialize("<gray>Kembali ke menu sebelumnya.</gray>")
                 ), false));
 
         // Slot 49: Apply
         List<Component> applyLore = new ArrayList<>();
-        applyLore.add(mm.deserialize("<gray>Set Armor Terkait: </gray>").append(!setName.isBlank() ? ColorUtil.parse(setName) : mm.deserialize("<gold>Custom Set</gold>")));
+        applyLore.add(mm.deserialize("<gray>Set Armor Terkait: </gray>").append(!setName.isBlank() ? ColorUtil.parse(setName) : mm.deserialize("<#f5c542>Custom Set</#f5c542>")));
         applyLore.add(Component.empty());
         if (activeStats.isEmpty()) {
-            applyLore.add(mm.deserialize("<red>● Tidak ada bonus tool yang aktif (Dikosongkan).</red>"));
+            applyLore.add(mm.deserialize("<red>Tidak ada bonus tool yang aktif (kosong).</red>"));
         } else {
-            applyLore.add(mm.deserialize("<green>● Efek yang akan diterapkan (" + activeStats.size() + " Efek):</green>"));
+            applyLore.add(mm.deserialize("<green>Efek yang akan diterapkan (" + activeStats.size() + " Efek):</green>"));
             for (Map.Entry<ToolStatType, Double> e : activeStats.entrySet()) {
-                applyLore.add(mm.deserialize("<aqua>  - " + e.getKey().getDisplayName() + ": <gold>" + e.getKey().formatValue(e.getValue()) + "</gold></aqua>"));
+                applyLore.add(mm.deserialize("<aqua>  · " + e.getKey().getDisplayName() + ": <#f5c542>" + e.getKey().formatValue(e.getValue()) + "</#f5c542></aqua>"));
             }
         }
         applyLore.add(Component.empty());
-        applyLore.add(mm.deserialize("<green><bold>▶ Klik untuk simpan & terapkan ke tool!</bold></green>"));
+        applyLore.add(mm.deserialize("<green><bold>Klik untuk simpan & terapkan ke tool.</bold></green>"));
 
         inventory.setItem(49, createItem(Material.EMERALD_BLOCK,
-                "<gradient:#2ecc71:#27ae60><bold>✔ TERAPKAN KE TOOL</bold></gradient>",
+                "<green><bold>Terapkan ke Tool</bold></green>",
                 applyLore, !activeStats.isEmpty()));
     }
 
@@ -214,12 +214,12 @@ public class ToolBonusPickerGUI implements InventoryHolder {
             lore.add(mm.deserialize("<dark_gray>● Status: Non-aktif</dark_gray>"));
         }
         lore.add(Component.empty());
-        lore.add(mm.deserialize("<yellow>▶ Klik Kiri: Buka GUI atur nilai/persentase</yellow>"));
+        lore.add(mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Atur nilai / persentase</white>"));
         if (isActive) {
-            lore.add(mm.deserialize("<red>▶ Klik R-Click: Hapus efek ini</red>"));
+            lore.add(mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Hapus efek ini</white>"));
         }
 
-        String title = (isActive ? "<green><bold>[✓] " : "<gray>") + type.getDisplayName() + (isActive ? "</bold></green>" : "</gray>");
+        String title = (isActive ? "<green><bold>[Aktif] " : "<gray>") + type.getDisplayName() + (isActive ? "</bold></green>" : "</gray>");
         inventory.setItem(slot, createItem(type.getIcon(), title, lore, isActive));
     }
 
@@ -254,7 +254,7 @@ public class ToolBonusPickerGUI implements InventoryHolder {
             } else {
                 applyToolBonusToItem();
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green><bold>✓ BERHASIL!</bold> Bonus Tool Set berhasil diterapkan!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Bonus Tool Set berhasil diterapkan.</green>"));
             }
             safeReturn();
             return;
@@ -330,7 +330,7 @@ public class ToolBonusPickerGUI implements InventoryHolder {
         String headerTitle = AdminItemCreatorGUI.isWeapon(item) ? "WEAPON SET BONUS" : "TOOL SET BONUS";
         Component setComp = (!setName.isBlank()) ? ColorUtil.parse(setName) : mm.deserialize("<gradient:#e74c3c:#f39c12><bold>CUSTOM</bold></gradient>");
         List<Component> setLines = new ArrayList<>();
-        setLines.add(mm.deserialize("<gradient:#e74c3c:#f39c12><bold>★ " + headerTitle + ": </bold></gradient>").append(setComp).append(mm.deserialize("<gradient:#e74c3c:#f39c12><bold> ★</bold></gradient>")));
+        setLines.add(mm.deserialize("<#f5c542><bold>" + headerTitle + ":</bold></#f5c542> ").append(setComp));
         setLines.add(mm.deserialize("<gray>Syarat: Memakai Set Armor </gray>").append(!setName.isBlank() ? ColorUtil.parse(setName) : mm.deserialize("<gold>Terkait</gold>")));
         for (Map.Entry<ToolStatType, Double> e : activeStats.entrySet()) {
             setLines.add(mm.deserialize("<gray>  ● Efek: <aqua>" + e.getKey().getDisplayName() + " " + e.getKey().formatValue(e.getValue()) + "</aqua></gray>"));

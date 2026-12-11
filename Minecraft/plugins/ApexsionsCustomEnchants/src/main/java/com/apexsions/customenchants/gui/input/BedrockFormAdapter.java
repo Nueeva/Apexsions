@@ -143,7 +143,7 @@ public class BedrockFormAdapter {
             Method builderMethod = simpleFormClass.getMethod("builder");
             Object builder = builderMethod.invoke(null);
 
-            builder.getClass().getMethod("title", String.class).invoke(builder, "🛠 EDIT ITEM & ENCHANTS");
+            builder.getClass().getMethod("title", String.class).invoke(builder, "Edit Item & Enchants");
 
             String cleanDesc = description != null
                     ? description.replaceAll("<[^>]*>", "").replaceAll("§[0-9a-fk-orA-FK-OR]", "")
@@ -152,30 +152,30 @@ public class BedrockFormAdapter {
 
             java.util.List<Runnable> actions = new java.util.ArrayList<>();
 
-            builder.getClass().getMethod("button", String.class).invoke(builder, "🔮 Kelola Custom Enchants");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Kelola Custom Enchants");
             actions.add(onCustomEnchants);
 
-            builder.getClass().getMethod("button", String.class).invoke(builder, "📜 Kelola Vanilla Enchants");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Kelola Vanilla Enchants");
             actions.add(onVanillaEnchants);
 
-            builder.getClass().getMethod("button", String.class).invoke(builder, "🏷 Ubah Nama Item");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Ubah Nama Item");
             actions.add(onRenameItem);
 
             if (isArmor || isTool) {
-                String setLabel = isArmor ? "🛡 Pengaturan Armor Set Bonus" : "⚔ Pengaturan Tool Set Bonus";
+                String setLabel = isArmor ? "Pengaturan Armor Set Bonus" : "Pengaturan Tool Set Bonus";
                 builder.getClass().getMethod("button", String.class).invoke(builder, setLabel);
                 actions.add(onSetBonus);
             }
 
             if (totalActive > 0) {
-                builder.getClass().getMethod("button", String.class).invoke(builder, "✂ Hapus Enchant Tertentu (" + totalActive + ")");
+                builder.getClass().getMethod("button", String.class).invoke(builder, "Hapus Enchant Tertentu (" + totalActive + ")");
                 actions.add(onRemoveEnchants);
             }
 
-            builder.getClass().getMethod("button", String.class).invoke(builder, "🗑 Reset Semua Enchant");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Reset Semua Enchant");
             actions.add(onResetEnchants);
 
-            builder.getClass().getMethod("button", String.class).invoke(builder, "⬅ Selesai & Kembali ke Creator");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Selesai & Kembali ke Creator");
             actions.add(onBack);
 
             java.lang.reflect.InvocationHandler validHandler = (proxy, method, args) -> {

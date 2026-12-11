@@ -46,7 +46,7 @@ public class CrateKeyShopAdminGUI implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.shopManager = plugin.getKeyShopManager();
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ ADMIN CRATE KEY SHOP ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Admin Toko Kunci Crate</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -60,7 +60,7 @@ public class CrateKeyShopAdminGUI implements InventoryHolder {
         slotKeyMap.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.RED_STAINED_GLASS_PANE, "<red>✦</red>");
+        ItemStack decorPane = createGlass(Material.RED_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Fill borders
         for (int i = 0; i < 54; i++) {
@@ -98,17 +98,17 @@ public class CrateKeyShopAdminGUI implements InventoryHolder {
 
         // Navigation controls
         if (page > 1) {
-            inventory.setItem(48, createNavButton(Material.ARROW, "<yellow>◀ Halaman " + (page - 1) + "</yellow>"));
+            inventory.setItem(48, createNavButton(Material.ARROW, "<#f5c542>Halaman " + (page - 1) + "</#f5c542>"));
         }
         if (page < totalPages) {
-            inventory.setItem(50, createNavButton(Material.ARROW, "<yellow>Halaman " + (page + 1) + " ▶</yellow>"));
+            inventory.setItem(50, createNavButton(Material.ARROW, "<#f5c542>Halaman " + (page + 1) + "</#f5c542>"));
         }
 
         // Slot 45: Back to player shop
         ItemStack backBtn = new ItemStack(Material.OAK_DOOR);
         ItemMeta bMeta = backBtn.getItemMeta();
         if (bMeta != null) {
-            bMeta.displayName(mm.deserialize("<yellow><bold>◀ KEMBALI KE TOKO PEMAIN</bold></yellow>"));
+            bMeta.displayName(mm.deserialize("<#f5c542><bold>Kembali ke Toko Pemain</bold></#f5c542>"));
             bMeta.lore(List.of(mm.deserialize("<gray>Kembali ke menu pembelian /crateshop</gray>")));
             backBtn.setItemMeta(bMeta);
         }
@@ -118,7 +118,7 @@ public class CrateKeyShopAdminGUI implements InventoryHolder {
         ItemStack closeBtn = new ItemStack(Material.BARRIER);
         ItemMeta closeMeta = closeBtn.getItemMeta();
         if (closeMeta != null) {
-            closeMeta.displayName(mm.deserialize("<red><bold>✖ TUTUP</bold></red>"));
+            closeMeta.displayName(mm.deserialize("<red><bold>Tutup</bold></red>"));
             closeBtn.setItemMeta(closeMeta);
         }
         inventory.setItem(49, closeBtn);
@@ -127,8 +127,8 @@ public class CrateKeyShopAdminGUI implements InventoryHolder {
         ItemStack saveBtn = new ItemStack(Material.EMERALD);
         ItemMeta sMeta = saveBtn.getItemMeta();
         if (sMeta != null) {
-            sMeta.displayName(mm.deserialize("<green><bold>💾 SIMPAN & MUAT ULANG</bold></green>"));
-            sMeta.lore(List.of(mm.deserialize("<gray>Sinkronkan ulang kunci dengan disk.</gray>")));
+            sMeta.displayName(mm.deserialize("<green><bold>Simpan & Muat Ulang</bold></green>"));
+            sMeta.lore(List.of(mm.deserialize("<gray>Sinkronkan ulang data kunci dari disk.</gray>")));
             saveBtn.setItemMeta(sMeta);
         }
         inventory.setItem(53, saveBtn);
@@ -138,7 +138,7 @@ public class CrateKeyShopAdminGUI implements InventoryHolder {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ PENGATURAN ADMIN: CRATE KEY SHOP</bold></gradient>"));
+            meta.displayName(mm.deserialize("<#f5c542><bold>Pengaturan Toko Kunci Crate</bold></#f5c542>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Atur ketersediaan kunci, harga satuan, dan mata uang.</gray>"));
             lore.add(Component.empty());
@@ -167,29 +167,29 @@ public class CrateKeyShopAdminGUI implements InventoryHolder {
 
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>ID Kunci:</gray> <yellow>" + crateKey.getId() + "</yellow>"));
-            lore.add(mm.deserialize("<gray>Tipe Kunci:</gray> <yellow>" + (crateKey.isVirtual() ? "Virtual Key ✦" : "Physical Item 🗝") + "</yellow>"));
+            lore.add(mm.deserialize("<gray>Tipe Kunci:</gray> <white>" + (crateKey.isVirtual() ? "Kunci Virtual" : "Item Fisik") + "</white>"));
             lore.add(Component.empty());
 
             if (entry.isEnabled()) {
-                lore.add(mm.deserialize("<gray>Status Penjualan:</gray> <green><bold>✔ AKTIF (DIJUAL)</bold></green>"));
+                lore.add(mm.deserialize("<gray>Status Penjualan:</gray> <green><bold>Aktif (Dijual)</bold></green>"));
             } else {
-                lore.add(mm.deserialize("<gray>Status Penjualan:</gray> <red><bold>✖ NONAKTIF (DISEMBUNYIKAN)</bold></red>"));
+                lore.add(mm.deserialize("<gray>Status Penjualan:</gray> <red><bold>Nonaktif (Disembunyikan)</bold></red>"));
             }
 
-            lore.add(mm.deserialize("<gray>Harga Satuan:</gray> <gold><bold>" + shopManager.formatPrice(entry.getPrice(), entry.getCurrency()) + "</bold></gold>"));
+            lore.add(mm.deserialize("<gray>Harga Satuan:</gray> <#f5c542><bold>" + shopManager.formatPrice(entry.getPrice(), entry.getCurrency()) + "</bold></#f5c542>"));
             String currBadge;
             if (entry.isDiamond()) {
-                currBadge = "<aqua><bold>DIAMOND 💎</bold></aqua>";
+                currBadge = "<aqua><bold>Diamond</bold></aqua>";
             } else if (entry.isBattleCoins()) {
-                currBadge = "<yellow><bold>BATTLE COINS 🪙</bold></yellow>";
+                currBadge = "<yellow><bold>Battle Coins</bold></yellow>";
             } else {
-                currBadge = "<green><bold>RUPIAH (Rp.)</bold></green>";
+                currBadge = "<green><bold>Rupiah (Rp)</bold></green>";
             }
             lore.add(mm.deserialize("<gray>Mata Uang:</gray> " + currBadge));
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<yellow>▶ Klik Kiri:</yellow> <white>Toggle Status (Jual / Sembunyikan)</white>"));
-            lore.add(mm.deserialize("<yellow>▶ Klik Kanan:</yellow> <gold>Ubah Harga Kunci</gold>"));
-            lore.add(mm.deserialize("<yellow>▶ Shift + Klik:</yellow> <aqua>Ganti Mata Uang (Rp. ⇄ 💎 ⇄ 🪙)</aqua>"));
+            lore.add(mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Ubah status jual / sembunyikan</white>"));
+            lore.add(mm.deserialize("<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Ubah harga kunci</white>"));
+            lore.add(mm.deserialize("<#f5c542>Shift + Klik</#f5c542> <dark_gray>·</dark_gray> <aqua>Ganti mata uang (Rp / Diamond / Battle Coins)</aqua>"));
 
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);

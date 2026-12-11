@@ -84,7 +84,7 @@ public class AdminQuestEditorMenu extends Gui {
 
         // 2. Edit Name & Desc (Slot 19)
         setButton(19, new GuiButton(new ItemBuilder(Material.NAME_TAG)
-                .name("&e&l[✏] UBAH NAMA & DESKRIPSI")
+                .name("&e&lUbah Nama & Deskripsi")
                 .lore(List.of(
                         "&7Nama Saat Ini: &f" + questName,
                         "&7Deskripsi: &7" + questDesc,
@@ -103,7 +103,7 @@ public class AdminQuestEditorMenu extends Gui {
 
         // 3. Select Objective Type (Slot 21 - Opens Dedicated GUI Picker)
         setButton(21, new GuiButton(new ItemBuilder(Material.COMPASS)
-                .name("&6&l[🧭] PILIH TIPE OBJEKTIF: &e" + objectiveType.name())
+                .name("&6&lPilih Tipe Objektif: &e" + objectiveType.name())
                 .lore(List.of(
                         "&7Buka menu pilihan tipe objektif quest",
                         "&7(Mine, Kill, Craft, Fish, Smelt, Breed, dll).",
@@ -123,7 +123,7 @@ public class AdminQuestEditorMenu extends Gui {
 
         // 4. Select Target (Slot 23 - Opens Dynamic Target GUI Picker)
         setButton(23, new GuiButton(new ItemBuilder(Material.TARGET)
-                .name("&b&l[🎯] PILIH TARGET: &f" + getTargetString())
+                .name("&b&lPilih Target: &f" + getTargetString())
                 .lore(List.of(
                         "&7Buka menu daftar target yang sesuai dengan",
                         "&7tipe objektif &e" + objectiveType.name() + "&7.",
@@ -141,7 +141,7 @@ public class AdminQuestEditorMenu extends Gui {
 
         // 5. Change Target Amount (Slot 25)
         setButton(25, new GuiButton(new ItemBuilder(Material.REDSTONE)
-                .name("&c&l[🔢] TARGET AMOUNT: &f" + targetAmount + "x")
+                .name("&c&lJumlah Target: &f" + targetAmount + "x")
                 .lore(List.of(
                         "&7Jumlah target yang harus diselesaikan pemain.",
                         " ",
@@ -156,7 +156,7 @@ public class AdminQuestEditorMenu extends Gui {
 
         // 6. Change Reward XP (Slot 29)
         setButton(29, new GuiButton(new ItemBuilder(Material.EXPERIENCE_BOTTLE)
-                .name("&a&l[📜] REWARD XP: &f+" + rewardXp + " XP")
+                .name("&a&lHadiah XP: &f+" + rewardXp + " XP")
                 .lore(List.of(
                         "&7Hadiah XP BattlePass saat quest selesai.",
                         " ",
@@ -171,7 +171,7 @@ public class AdminQuestEditorMenu extends Gui {
 
         // 7. Change Reward Coins (Slot 31)
         setButton(31, new GuiButton(new ItemBuilder(Material.EMERALD)
-                .name("&6&l[🪙] REWARD COINS: &f+" + rewardCoins + " 🪙")
+                .name("&6&lHadiah Koin: &f+" + rewardCoins + " Battle Coins")
                 .lore(List.of(
                         "&7Hadiah Battle Coins saat quest selesai.",
                         " ",

@@ -185,28 +185,28 @@ public class WarpManager {
 
         // Check permission
         if (!warp.canAccess(player)) {
-            player.sendMessage(mm.deserialize("<red>Kamu tidak memiliki izin untuk teleportasi ke warp <yellow>" + warp.getName() + "</yellow>!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk teleportasi ke warp <yellow>" + warp.getName() + "</yellow>.</red>"));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
 
         // Check Combat Tag
         if (plugin.getCombatTagManager() != null && plugin.getCombatTagManager().isInCombat(player)) {
-            player.sendMessage(mm.deserialize("<red>✖ Teleportasi dibatalkan karena kamu sedang dalam pertempuran (Combat Tag)!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi dibatalkan karena kamu sedang dalam pertempuran (Combat Tag).</red>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f);
             return;
         }
 
         // Check Kingdom War Active
         if (plugin.getKingdomWarManager() != null && plugin.getKingdomWarManager().isWarActiveFor(player)) {
-            player.sendMessage(mm.deserialize("<red>✖ Teleportasi dibatalkan karena kerajaanmu sedang dalam status War Aktif!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi dibatalkan karena kerajaanmu sedang dalam status perang aktif.</red>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f);
             return;
         }
 
         Location target = warp.getLocation();
         if (target == null || target.getWorld() == null) {
-            player.sendMessage(mm.deserialize("<red>Dunia tujuan warp '<yellow>" + warp.getWorldName() + "</yellow>' tidak tersedia.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Dunia tujuan warp '<yellow>" + warp.getWorldName() + "</yellow>' tidak tersedia.</red>"));
             return;
         }
 
@@ -222,7 +222,7 @@ public class WarpManager {
 
         // Start countdown
         Location startLoc = player.getLocation().clone();
-        player.sendMessage(mm.deserialize("<yellow>⏳ Mempersiapkan teleportasi ke <gold>" + warp.getName() + "</gold> dalam <white>" + delay + "</white> detik. <red>Jangan bergerak!</red></yellow>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <yellow>Teleportasi ke <gold>" + warp.getName() + "</gold> dalam <white>" + delay + "</white> detik. <red>Jangan bergerak.</red></yellow>"));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.2f);
 
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
@@ -238,8 +238,8 @@ public class WarpManager {
 
                 // Check movement
                 if (player.getLocation().distanceSquared(startLoc) > 0.15) {
-                    player.sendMessage(mm.deserialize("<red>✖ Teleportasi dibatalkan karena kamu bergerak!</red>"));
-                    player.sendActionBar(mm.deserialize("<red><bold>✖ TELEPORTASI DIBATALKAN</bold></red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi dibatalkan karena kamu bergerak.</red>"));
+                    player.sendActionBar(mm.deserialize("<red><bold>Teleportasi Dibatalkan</bold></red>"));
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
                     cancelPendingTeleport(player.getUniqueId());
                     return;
@@ -257,7 +257,7 @@ public class WarpManager {
 
                 remaining--;
                 if (remaining > 0) {
-                    player.sendActionBar(mm.deserialize("<gradient:#f39c12:#f1c40f><bold>✦ TELEPORTASI KE " + warp.getName().toUpperCase() + " DALAM " + remaining + " DETIK... ✦</bold></gradient>"));
+                    player.sendActionBar(mm.deserialize("<#f5c542><bold>Teleportasi ke " + warp.getName() + " dalam " + remaining + " detik...</bold></#f5c542>"));
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.4f);
                 } else {
                     cancelPendingTeleport(player.getUniqueId());
@@ -308,14 +308,14 @@ public class WarpManager {
         Location safeTarget = getSafeLandingLocation(target);
         player.teleportAsync(safeTarget).thenAccept(success -> {
             if (success) {
-                player.sendActionBar(mm.deserialize("<green><bold>✔ BERHASIL TELEPORTASI KE " + warp.getName().toUpperCase() + "!</bold></green>"));
-                player.sendMessage(mm.deserialize("<green>✔ Berhasil teleportasi ke <yellow>" + warp.getName() + "</yellow>!</green>"));
+                player.sendActionBar(mm.deserialize("<green><bold>Berhasil teleportasi ke " + warp.getName() + "</bold></green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil teleportasi ke <yellow>" + warp.getName() + "</yellow>.</green>"));
                 player.playSound(safeTarget, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.1f);
                 player.playSound(safeTarget, Sound.ITEM_CHORUS_FRUIT_TELEPORT, 0.8f, 1.3f);
                 safeTarget.getWorld().spawnParticle(Particle.PORTAL, safeTarget.clone().add(0, 1, 0), 40, 0.5, 0.8, 0.5, 0.1);
                 safeTarget.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, safeTarget.clone().add(0, 1, 0), 15, 0.4, 0.6, 0.4, 0.2);
             } else {
-                player.sendMessage(mm.deserialize("<red>Gagal melakukan teleportasi ke warp tujuan.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <red>Gagal melakukan teleportasi ke warp tujuan.</red>"));
             }
         });
     }

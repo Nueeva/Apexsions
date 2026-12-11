@@ -49,48 +49,48 @@ public class RewardListMenu extends LinkedMenu<CratesPlugin, RewardListMenu.Data
         .rawName(REWARD_NAME)
         .appendCurrent("Status", GENERIC_INSPECTION)
         .appendCurrent("ID", REWARD_ID)
-        .appendCurrent("Weight", REWARD_WEIGHT + " → " + GREEN.wrap(REWARD_ROLL_CHANCE + "%"))
-        .appendCurrent("Rarity", REWARD_RARITY_NAME + " → " + GREEN.wrap(REWARD_RARITY_ROLL_CHANCE + "%"))
+        .appendCurrent("Bobot", REWARD_WEIGHT + " -> " + GREEN.wrap(REWARD_ROLL_CHANCE + "%"))
+        .appendCurrent("Rarity", REWARD_RARITY_NAME + " -> " + GREEN.wrap(REWARD_RARITY_ROLL_CHANCE + "%"))
         .br()
-        .appendClick("Click to edit")
+        .appendClick("Klik untuk edit")
         .build();
 
     private static final IconLocale LOCALE_CURRENCY_REWARD = LangEntry.iconBuilder("Editor.Button.Rewards.Currency")
         .accentColor(GREEN)
-        .name(SOFT_YELLOW.and(BOLD).wrap("💰 Tambah Reward Currency"))
-        .appendInfo("Tambahkan hadiah saldo ekonomi/pass:")
-        .appendInfo(GREEN.wrap("• Rupiah (Rp.):") + " Item Glowing Emerald")
-        .appendInfo(AQUA.wrap("• Diamond (💎):") + " Item Glowing Diamond")
-        .appendInfo(YELLOW.wrap("• Battle Coins (🪙):") + " Item Glowing Gold Ingot")
+        .name(SOFT_YELLOW.and(BOLD).wrap("Tambah Reward Currency"))
+        .appendInfo("Tambahkan hadiah saldo ekonomi atau pass:")
+        .appendInfo(GREEN.wrap("• Rupiah (Rp):") + " Item Glowing Emerald")
+        .appendInfo(AQUA.wrap("• Diamond:") + " Item Glowing Diamond")
+        .appendInfo(YELLOW.wrap("• Battle Coins:") + " Item Glowing Gold Ingot")
         .br()
-        .appendClick("Klik untuk buka Dialog GUI")
+        .appendClick("Klik untuk buka dialog")
         .build();
 
 
     private static final IconLocale LOCALE_SORTING = LangEntry.iconBuilder("Editor.Button.Rewards.Sorting")
-        .name("Sort Rewards")
-        .appendInfo("Automatically sorts rewards in", "certain order.").br()
-        .appendClick("Click to open")
+        .name("Urutkan Reward")
+        .appendInfo("Mengurutkan reward secara otomatis", "sesuai urutan pilihan.").br()
+        .appendClick("Klik untuk buka")
         .build();
 
     private static final IconLocale LOCALE_MASS_MODE = LangEntry.iconBuilder("Editor.Button.Rewards.MassMode")
-        .name("Mass Creation Mode")
+        .name("Mode Tambah Massal")
         .appendCurrent("Status", GENERIC_STATE)
-        .appendCurrent("Reward Type", GENERIC_TYPE).br()
-        .appendInfo("Allows you to quickly add", "multiple rewards to the crate", "by clicking on items in", "your inventory.").br()
-        .appendClick("Click to toggle mode")
-        .appendClick("Click to toggle type")
+        .appendCurrent("Tipe Reward", GENERIC_TYPE).br()
+        .appendInfo("Memudahkan kamu menambah banyak", "reward sekaligus dengan klik item", "di inventaris kamu.").br()
+        .appendClick("Klik Kiri untuk ganti mode")
+        .appendClick("Klik Kanan untuk ganti tipe")
         .build();
 
     private static final IconLocale LOCALE_ARRANGE_MODE = LangEntry.iconBuilder("Editor.Button.Rewards.ArrangeMode")
-        .name("Arrange Mode")
+        .name("Mode Atur Urutan")
         .appendCurrent("Status", GENERIC_STATE).br()
-        .appendInfo("Allows you to arrange rewards by", "shifting them left or right.")
+        .appendInfo("Atur posisi reward dengan", "menggesernya ke kiri atau kanan.")
         .br()
-        .appendInfo("Use the " + SOFT_YELLOW.wrap("Left-Click") + " to shift left,")
-        .appendInfo("and the " + SOFT_YELLOW.wrap("Right-Click") + " to shift right.")
+        .appendInfo("Gunakan " + SOFT_YELLOW.wrap("Klik Kiri") + " untuk geser kanan,")
+        .appendInfo("dan " + SOFT_YELLOW.wrap("Klik Kanan") + " untuk geser kiri.")
         .br()
-        .appendClick("Click to toggle")
+        .appendClick("Klik untuk aktif/nonaktif")
         .build();
 
     public record Data(@NotNull Crate crate, @NotNull RewardType massModeType, boolean massMode, boolean arrangeMode) {}
@@ -256,7 +256,7 @@ public class RewardListMenu extends LinkedMenu<CratesPlugin, RewardListMenu.Data
         }
 
         if (added) {
-            player.sendMessage(MiniMessage.miniMessage().deserialize("<green>✓ Berhasil menambahkan item ke reward crate!</green>"));
+            player.sendMessage(MiniMessage.miniMessage().deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menambahkan item ke reward crate.</green>"));
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
             this.runNextTick(() -> this.flush(viewer));
         }
@@ -279,7 +279,7 @@ public class RewardListMenu extends LinkedMenu<CratesPlugin, RewardListMenu.Data
                 Reward reward = RewardFactory.wizardCreation(this.plugin, data.crate, toAdd, RewardType.ITEM, adapt);
                 data.crate.addReward(reward);
                 data.crate.markDirty();
-                player.sendMessage(MiniMessage.miniMessage().deserialize("<green>✓ Berhasil menambahkan item ke reward crate!</green>"));
+                player.sendMessage(MiniMessage.miniMessage().deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menambahkan item ke reward crate.</green>"));
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
                 this.runNextTick(() -> this.flush(viewer));
                 return;
@@ -299,7 +299,7 @@ public class RewardListMenu extends LinkedMenu<CratesPlugin, RewardListMenu.Data
                 Reward reward = RewardFactory.wizardCreation(this.plugin, data.crate, toAdd, RewardType.ITEM, adapt);
                 data.crate.addReward(reward);
                 data.crate.markDirty();
-                player.sendMessage(MiniMessage.miniMessage().deserialize("<green>✓ Berhasil menambahkan item ke reward crate!</green>"));
+                player.sendMessage(MiniMessage.miniMessage().deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menambahkan item ke reward crate.</green>"));
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
                 this.runNextTick(() -> this.flush(viewer));
                 return;
