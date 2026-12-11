@@ -408,9 +408,12 @@ Agent HANYA boleh membuat commit setelah seluruh tahapan pengujian dan validasi 
 - Sebutkan batasan lingkungan secara eksplisit (contoh: verifikasi hanya berlaku di SQLite lokal dan belum teruji di MySQL production).
 - Jangan pernah menutupi kegagalan; kegagalan yang dilaporkan secara transparan jauh lebih berharga daripada keberhasilan fiktif.
 
-### Hosting SFTP Deploy Policy
-- Deployment SFTP (`.\deploy.cmd <Plugin>`) hanya dieksekusi jika diminta eksplisit oleh user atau setelah PR/branch disetujui.
-- Dilarang mendepak artifact tanpa validasi 100% bebas error dan persetujuan user.
+### Hosting Deploy & Cloud-First Build Policy
+- **Cloud-First Build & Staging (WAJIB):** Seluruh kompilasi Maven, unit test, shading JAR, dan upload JAR ke Raznar diutamakan berjalan di **GitHub Actions** (`.github/workflows/build.yml`) agar tidak membebani CPU/RAM laptop dan tidak menghabiskan kuota upload lokal.
+- **Direct Pull ke Server & VPS:**
+  - Minecraft server Raznar (`3de1ccf2`): menerima staging otomatis ke `/plugins/update/` dari GitHub Actions (atau tarik langsung via `python scripts/cloud_deploy.py pull <Plugin>` dari release `plugins-latest` menggunakan endpoint `/files/pull` Pterodactyl).
+  - VPS Web (`100.75.254.12`): menarik `Website/` langsung dari GitHub via `scripts/vps_sync_web.sh` (`git sparse-checkout` + `rsync` + `artisan cache clear`).
+- **Live Restart Gate:** Jangan restart server live saat ada pemain online tanpa persetujuan eksplisit user. Dilarang mendepak artifact yang gagal build/test ke produksi.
 
 ---
 
@@ -653,49 +656,43 @@ Pterodactyl Hosting (Raznar): https://console-ptero.raznar.id (Server ID: 3de1cc
 
 Jangan mengubah target platform tanpa explicit project decision.
 
-## Build
+## Build (Cloud-First — Zero Laptop Lag)
 
 ```text
-Apache Maven 3.9.9
-PowerShell build.ps1
+Primary CI/CD : GitHub Actions (.github/workflows/build.yml — Ubuntu 4-core, JDK 21 Temurin, cached Maven)
+Cloud Trigger : python scripts/cloud_deploy.py trigger [changed|all|<Plugin>]
+Direct Pull   : python scripts/cloud_deploy.py pull [<Plugin>|all]   (Raznar Wings pull dari GitHub Release plugins-latest)
+VPS Web Pull  : bash scripts/vps_sync_web.sh                         (Jalankan di VPS 100.75.254.12)
+Local Fallback: Apache Maven 3.9.9 / PowerShell .\Minecraft\build.ps1 <Plugin> (hanya jika offline / debug cepat)
 ```
 
-Primary build:
+Primary workflow (bebas lag laptop & hemat kuota):
 
 ```powershell
-mvn clean package
+# 1. Push perubahan ke branch / main -> GitHub Actions otomatis build + test modul yang berubah
+#    dan staging JAR langsung ke Raznar /plugins/update/ + GitHub Release plugins-latest.
+# 2. Atau trigger manual / tarik langsung dari GitHub Release ke Raznar:
+python scripts/cloud_deploy.py status
+python scripts/cloud_deploy.py trigger ApexsionsCore
+python scripts/cloud_deploy.py pull ApexsionsCore
 ```
 
-Targeted build:
+Local fallback (hanya bila benar-benar dibutuhkan secara lokal):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Core
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Chat
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Economy
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Battlepass
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Shop
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Media
-powershell -ExecutionPolicy Bypass -File .\build.ps1 CustomEnchants
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Crates
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Fishing
+powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Offline
 ```
 
-Full build:
-
-```powershell
-.\build.ps1 -all
-```
-
-Gunakan `-all` hanya jika seluruh plugin memang terdampak perubahan global.
+DILARANG menjalankan full multi-plugin build (`.\Minecraft\build.ps1 -all` atau `mvn clean package` penuh) di laptop developer jika GitHub Actions tersedia.
 
 ## Web Platform Baseline (Azuriom & WebBridge)
 
 ```text
-PHP 8.2 / 8.3 LTS (Laravel / Azuriom)
+PHP 8.2 / 8.3 LTS (Laravel / Azuriom) — VPS aktif: 100.75.254.12 (apexsions-web-sg)
 Theme: themes/apexsions (Dark-gold cinematic civilization, Vanilla CSS & JS)
 Bridge Plugin: plugins/apexsions-bridge
 WebBridge Endpoint: https://web.apexsions.com/api/apexsions-bridge/sync-player
-Bridge Secret Key: apexsions_bridge_key_live_2026
+Bridge Secret Key: (dikelola di live config.yml & VPS .env — DILARANG tulis plaintext di repo publik)
 ```
 
 ### Standar Bilingual Menyeluruh (APX_I18N)
@@ -718,33 +715,10 @@ Bridge Secret Key: apexsions_bridge_key_live_2026
 
 # 12. Build Rule
 
-Jika hanya 1–3 plugin berubah:
-
-```text
-Build only affected plugins.
-```
-
-Jangan menjalankan full multi-plugin build tanpa alasan.
-
-Jika perubahan menyentuh:
-
-```text
-shared API
-parent build configuration
-cross-plugin contract
-shared module
-global dependency
-```
-
-tentukan plugin terdampak terlebih dahulu.
-
-Jika seluruh suite terpengaruh, gunakan:
-
-```powershell
-.\build.ps1 -all
-```
-
-Compilation success bukan bukti bahwa fitur benar-benar bekerja.
+1. **Utamakan Cloud Build (GitHub Actions):** Biarkan `.github/workflows/build.yml` mengompilasi, menjalankan unit test, memublikasikan release `plugins-latest`, dan melakukan staging langsung ke Raznar `/plugins/update/` (deteksi otomatis modul yang berubah via `-pl ... -am`).
+2. **Jangan jalankan full build lokal di laptop:** Laptop developer cukup dipakai untuk edit kode, static check ringan (`php -l`, `git diff`), dan unit test tunggal offline (`mvn test -o -Dtest=...`) bila perlu.
+3. **Jika hanya 1–3 plugin berubah:** Workflow otomatis hanya membangun modul terdampak; gunakan `target: all` di `workflow_dispatch` hanya jika `Minecraft/pom.xml`, shared API, atau kontrak lintas-plugin berubah.
+4. Compilation success bukan bukti bahwa fitur benar-benar bekerja — selalu verifikasi log runtime dan unit test.
 
 ---
 
@@ -819,6 +793,19 @@ Bukkit state mutation
 ```
 
 DILARANG melakukan blocking database/network operation di Main Thread.
+
+## Shutdown (`onDisable`) & Paper Entity Safety (ATURAN WAJIB)
+
+1. **DILARANG menjadwalkan task Bukkit/async di dalam `onDisable()`:**
+   - Memanggil `runTaskAsynchronously(...)`, `runTask(...)`, atau `runTaskLater(...)` saat plugin sudah berstatus disabled akan melempar `IllegalPluginAccessException` dan **memutus seluruh urutan shutdown berikutnya** (cache pemain gagal di-flush, grave gagal tersimpan, dan pool HikariCP gagal ditutup).
+   - Selalu gunakan method sinkron saat shutdown (mis. `saveCooldownsSync()`, `flushAll()`) dan bungkus tiap komponen dengan helper `safeShutdown(...)` (`try/catch Throwable`).
+2. **DILARANG memasang `TextDisplay` / hologram / kosmetik memakai `player.addPassenger(entity)`:**
+   - Pada Paper 1.21+/26.x, `Entity#teleport` dan `Entity#teleportAsync` langsung gagal (`false`) **sebelum `PlayerTeleportEvent` dipanggil** apabila pemain memiliki *passenger* — memblokir `/lobby`, `/mvtp`, `/home`, `/tpa`, dan portal lintas dunia.
+   - Selalu gunakan *floating* `TextDisplay` independen dengan interpolasi `setTeleportDuration(...)` dan task posisi ringan yang melewati pemain diam.
+3. **Guardrail Stabilitas Server Produksi (Raznar):**
+   - Pertahankan `MAX_MEMORY` di rentang `75–80%` (bukan `90%`) agar GraalVM, BlueMap, dan Voxy memiliki ruang memori native yang aman dari cgroup OOM.
+   - Batasi `WorldEdit/config.yml` (`max-blocks-changed.default` & `max-radius`) atau gunakan FAWE untuk operasi paste skematik besar agar *main thread* tidak terkena *Paper Watchdog freeze*.
+   - Pastikan dunia tak terpakai/typo (seperti `minecraft:loby`) diset `auto-load: false` di `Multiverse-Core/worlds.yml`.
 
 ---
 
@@ -1368,22 +1355,22 @@ Runtime Validation
 
 Jangan menyatakan bug selesai hanya karena compilation berhasil.
 
-### Local-First Validation Before Remote Deployment (VPS & Production)
+### Local-First Validation & Cloud-First Build Before Remote Deployment
 
 DILARANG melakukan trial-and-error atau eksperimen perbaikan langsung di server remote / VPS production:
-1. **Web Platform (Azuriom & PHP):** Validasi sintaks (`php -l`), service provider registration, autoloader namespace (`composer.json`), migrasi database, dan route binding secara lokal terlebih dahulu.
-2. **Minecraft Plugins:** Jalankan targeted build (`build.ps1`) dan validasi runtime lokal.
-3. **Clean Deployment:** Sinkronisasi atau upload ke VPS remote hanya diizinkan apabila seluruh checks di environment lokal telah lulus 100%. VPS adalah target *clean deployment*, bukan tempat debugging awal.
+1. **Web Platform (Azuriom & PHP):** Validasi sintaks (`php -l`), service provider registration, autoloader namespace (`composer.json`), migrasi database, dan route binding secara lokal, lalu tarik di VPS lewat `scripts/vps_sync_web.sh`.
+2. **Minecraft Plugins:** Manfaatkan **GitHub Actions (`.github/workflows/build.yml`)** untuk kompilasi Maven + unit test di cloud (zero laptop lag & zero laptop upload quota); gunakan local Maven offline (`mvn test -o -Dtest=...`) hanya bila perlu verifikasi cepat sebelum push.
+3. **Clean Deployment:** Staging JAR ke Raznar `/plugins/update/` atau sinkronisasi VPS hanya dijalankan setelah build & test lulus 100%.
 
 ### Token Conservation & Strict Quota Reduction Policy (ATURAN WAJIB)
 
-Untuk melindungi kuota token context dan memaksimalkan kecepatan serta ketepatan pengerjaan:
+Untuk melindungi kuota token context, kuota internet lokal, dan performa laptop developer:
 1. **DILARANG Headless Browser / Playwright Loop:** Dilarang keras menggunakan `browser_subagent` atau Playwright secara berlebihan/berulang-ulang. Utamakan inspeksi kode lokal, verifikasi CSS/DOM, script HTTP fetch/cURL, validasi sintaks (`php -l`), atau unit test terisolasi yang hemat token. Otomasi browser hanya boleh digunakan jika diminta eksplisit oleh user atau jika benar-benar esensial untuk 1x final verification ringkas tanpa spam screenshot.
-2. **Batasi Jangkauan Baca Berkas (`view_file`):** Jangan pernah membaca ratusan baris berkas secara membabi-buta. Selalu gunakan `StartLine` dan `EndLine` terfokus (20–60 baris relevan).
-3. **Pencarian Terarah & Terfilter (`grep_search`):** Wajib mengarahkan pencarian ke direktori/berkas spesifik atau filter ekstensi agar context tidak dipenuhi puluhan baris hasil yang tidak relevan.
-4. **Pembatasan Output Terminal (`run_command`):** Batasi perintah terminal yang berpotensi menghasilkan output masif menggunakan pipa `head`, limit baris, atau opsi `--stat`/`--short`.
-5. **Komunikasi Ringkas & Padat:** Hindari basa-basi percakapan dan pengulangan ringkasan yang sudah tertulis di artefak atau dokumentasi. Fokus pada esensi: apa yang diubah, hasil uji, dan commit.
-6. **Local-First Testing:** Dilarang trial-and-error di VPS. Seluruh validasi sintaks dan logika wajib lulus secara lokal terlebih dahulu.
+2. **Cloud-First Build & Pull (Anti Laptop Lag & Anti Boros Kuota):** Jangan menjalankan build Maven penuh atau upload manual file JAR 24MB+ dari laptop lokal. Gunakan `.github/workflows/build.yml` + `scripts/cloud_deploy.py` (direct GitHub → Raznar `/plugins/update/` atau Pterodactyl `/files/pull`) dan `scripts/vps_sync_web.sh` (direct GitHub → VPS).
+3. **Batasi Jangkauan Baca Berkas (`view_file`):** Jangan pernah membaca ratusan baris berkas secara membabi-buta. Selalu gunakan `StartLine` dan `EndLine` terfokus (20–60 baris relevan).
+4. **Pencarian Terarah & Terfilter (`grep_search`):** Wajib mengarahkan pencarian ke direktori/berkas spesifik atau filter ekstensi agar context tidak dipenuhi puluhan baris hasil yang tidak relevan.
+5. **Pembatasan Output Terminal (`run_command`):** Batasi perintah terminal yang berpotensi menghasilkan output masif menggunakan pipa `head`, limit baris, atau opsi `--stat`/`--short`.
+6. **Komunikasi Ringkas & Padat:** Hindari basa-basi percakapan dan pengulangan ringkasan yang sudah tertulis di artefak atau dokumentasi. Fokus pada esensi: apa yang diubah, hasil uji, dan commit.
 7. **Atomic Batch Execution:** Rancang perubahan terstruktur dan eksekusi secara berkelompok, bukan satu baris per turn yang memicu putaran model tanpa akhir.
 
 ---
@@ -1762,6 +1749,9 @@ Tujuan:
 ```text
 Zero unnecessary TPS impact
 ```
+
+**Larangan Passenger pada Nametag (`TextDisplay`):**
+Nameplate dua baris (`NameplateManager`) WAJIB dirender sebagai *floating* `TextDisplay` independen dengan interpolasi `setTeleportDuration(...)` dan **DILARANG** ditempel via `player.addPassenger(display)` karena Paper menolak seluruh teleportasi (`/lobby`, `/mvtp`, `/home`, `/tpa`, portal) selama pemain membawa *passenger*.
 
 ---
 

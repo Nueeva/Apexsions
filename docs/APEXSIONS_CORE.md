@@ -362,8 +362,8 @@ Engine utilitas resolusi nama pemain serbaguna (`com.apexsions.core.util.PlayerR
 ## 🏷️ 18. Two-Line `TextDisplay` Player Nameplate, MobStack `/kill` Fix & SQLite Fallback
 
 1. **Two-Line `TextDisplay` Player Nameplate (`com.apexsions.core.nameplate.NameplateManager`)**:
-   - Menampilkan nameplate dua baris di atas kepala pemain menggunakan entitas `TextDisplay` Paper native: baris pertama menampilkan **Level & Kerajaan**, baris kedua menampilkan **Rank & Nama Pemain**.
-   - Dapat dikonfigurasi lewat blok `nameplate.*` di `config.yml`.
+   - Menampilkan nameplate dua baris di atas kepala pemain menggunakan entitas `TextDisplay` Paper native melayang (*floating*, bukan passenger agar tidak memblokir `teleportAsync` / `/lobby` / `/mvtp` di Paper): baris pertama menampilkan **Level & Kerajaan**, baris kedua menampilkan **Rank & Nama Pemain**, mengikuti pemain halus via interpolasi `teleportDuration`.
+   - Dapat dikonfigurasi lewat blok `nameplate.*` (`enabled`, `refresh-ticks`, `follow-ticks`, `y-offset`) di `config.yml`.
 2. **MobStack `/kill` Full-Stack Slay (`com.apexsions.core.stack.MobStackListener`)**:
    - Kematian akibat perintah `/kill` (`DamageCause.KILL` / `SUICIDE`) menumbangkan seluruh tumpukan mob sekaligus dengan loot dan XP yang diskalakan sesuai ukuran stack, bukan sekadar mengurangi 1 dan respawn ulang.
 3. **Stabilitas SQLite Fallback & Batas Kerajaan**:

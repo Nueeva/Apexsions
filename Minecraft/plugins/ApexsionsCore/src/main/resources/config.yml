@@ -193,7 +193,9 @@ nameplate:
   enabled: true
   # Interval refresh teks & visibilitas (tick, 20 tick = 1 detik)
   refresh-ticks: 40
-  # Jarak angkat teks dari titik tumpu penumpang (blok)
+  # Interval sinkronisasi posisi melayang di atas kepala player (tick, default 2 = 100ms)
+  follow-ticks: 2
+  # Jarak angkat teks di atas tinggi kepala player (blok)
   y-offset: 0.35
 item-stacking:
   enabled: true

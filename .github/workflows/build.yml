@@ -1,46 +1,270 @@
-name: Build Plugins
+name: Cloud Build & Deploy Minecraft Plugins
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Plugin(s) to build (changed = auto-detect, all = full suite)'
+        required: true
+        default: 'changed'
+        type: choice
+        options:
+          - changed
+          - all
+          - ApexsionsCore
+          - ApexsionsChat
+          - ApexsionsEconomy
+          - ApexsionsBattlepass
+          - ApexsionsShop
+          - ApexsionsMedia
+          - ApexsionsCustomEnchants
+          - ApexsionsCrates
+          - ApexsionsFishing
+      deploy_to_raznar:
+        description: 'Upload built JAR(s) directly from GitHub to Raznar /plugins/update/'
+        required: false
+        default: true
+        type: boolean
+      publish_release:
+        description: 'Publish JAR(s) to rolling GitHub Release (plugins-latest) for direct server/VPS pull'
+        required: false
+        default: true
+        type: boolean
+      run_tests:
+        description: 'Run Maven unit tests before packaging'
+        required: false
+        default: true
+        type: boolean
   push:
     branches: [main]
     paths:
       - 'Minecraft/**'
       - '.github/workflows/build.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Minecraft/**'
+      - '.github/workflows/build.yml'
+
+concurrency:
+  group: minecraft-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
-      - name: Setup JDK 21
+      - name: Setup JDK 21 (Temurin + Maven Cache)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
-      - name: Build with Maven
-        working-directory: Minecraft
-        run: mvn -B -ntp package
-
-      - name: Collect jars
+      - name: Detect target plugin modules
+        id: detect
+        shell: bash
         run: |
-          mkdir -p dist
-          for j in Minecraft/plugins/*/target/*.jar; do
-            case "$j" in
-              *original-*|*-sources.jar|*-javadoc.jar) ;;
-              *) cp "$j" dist/ ;;
-            esac
-          done
-          ls -la dist/
+          set -euo pipefail
+          ALL_PLUGINS="ApexsionsCore ApexsionsChat ApexsionsEconomy ApexsionsBattlepass ApexsionsShop ApexsionsMedia ApexsionsCustomEnchants ApexsionsCrates ApexsionsFishing"
+          INPUT_TARGET="${{ github.event.inputs.target || 'changed' }}"
 
-      - name: Upload jars
+          if [ "$INPUT_TARGET" = "all" ]; then
+            SELECTED="$ALL_PLUGINS"
+            BUILD_ALL="true"
+          elif [ "$INPUT_TARGET" != "changed" ]; then
+            SELECTED="$INPUT_TARGET"
+            BUILD_ALL="false"
+          else
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              git fetch origin "${{ github.base_ref }}" --depth=1 || true
+              CHANGED_FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" || true)
+            else
+              CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+            fi
+
+            if echo "$CHANGED_FILES" | grep -qE '^Minecraft/pom\.xml$'; then
+              SELECTED="$ALL_PLUGINS"
+              BUILD_ALL="true"
+            else
+              SELECTED=$(echo "$CHANGED_FILES" \
+                | sed -n 's|^Minecraft/plugins/\([^/]*\)/.*|\1|p' \
+                | sort -u \
+                | tr '\n' ' ' \
+                | xargs || true)
+              if [ -z "$SELECTED" ]; then
+                # Workflow file edited or manual 'changed' with no Minecraft diff -> build ApexsionsCore sanity check
+                SELECTED="ApexsionsCore"
+              fi
+              BUILD_ALL="false"
+            fi
+          fi
+
+          PL_ARGS=""
+          for p in $SELECTED; do
+            if [ -d "Minecraft/plugins/$p" ]; then
+              if [ -n "$PL_ARGS" ]; then
+                PL_ARGS="${PL_ARGS},plugins/${p}"
+              else
+                PL_ARGS="plugins/${p}"
+              fi
+            fi
+          done
+
+          echo "selected=$SELECTED" >> "$GITHUB_OUTPUT"
+          echo "pl_args=$PL_ARGS" >> "$GITHUB_OUTPUT"
+          echo "build_all=$BUILD_ALL" >> "$GITHUB_OUTPUT"
+          echo "Detected targets: $SELECTED (pl=$PL_ARGS, all=$BUILD_ALL)"
+
+      - name: Build & Test with Maven (Cloud Runner)
+        working-directory: Minecraft
+        run: |
+          set -euo pipefail
+          TEST_FLAG=""
+          if [ "${{ github.event.inputs.run_tests }}" = "false" ]; then
+            TEST_FLAG="-DskipTests=true"
+          fi
+
+          if [ "${{ steps.detect.outputs.build_all }}" = "true" ]; then
+            mvn -B -ntp -T 1C $TEST_FLAG package
+          else
+            mvn -B -ntp -T 1C -pl "${{ steps.detect.outputs.pl_args }}" -am $TEST_FLAG package
+          fi
+
+      - name: Collect shaded JARs & SHA256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for p in ${{ steps.detect.outputs.selected }}; do
+            for j in Minecraft/plugins/$p/target/${p}-*.jar; do
+              [ -e "$j" ] || continue
+              case "$j" in
+                *original-*|*-shaded.jar|*-sources.jar|*-javadoc.jar) ;;
+                *) cp "$j" "dist/${p}-1.0.0.jar" ;;
+              esac
+            done
+          done
+          ls -lh dist/
+          (cd dist && sha256sum *.jar > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload GitHub Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: apexsions-plugins
-          path: dist/*.jar
+          name: apexsions-plugins-${{ github.run_number }}
+          path: |
+            dist/*.jar
+            dist/SHA256SUMS.txt
           retention-days: 14
           if-no-files-found: error
+
+      - name: Publish to rolling GitHub Release (plugins-latest)
+        if: >-
+          github.event_name != 'pull_request' &&
+          github.ref == 'refs/heads/main' &&
+          github.event.inputs.publish_release != 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view plugins-latest >/dev/null 2>&1; then
+            gh release create plugins-latest \
+              --target main \
+              --title "Apexsions Plugins (Latest Cloud Build)" \
+              --notes "Rolling cloud-built plugin JARs for direct pull by Raznar / VPS. Updated automatically from main." \
+              --latest=false \
+              dist/*.jar dist/SHA256SUMS.txt
+          else
+            gh release upload plugins-latest dist/*.jar dist/SHA256SUMS.txt --clobber
+          fi
+          {
+            echo "### Cloud Build Artifacts (Direct Pull URLs)"
+            for f in dist/*.jar; do
+              name=$(basename "$f")
+              echo "- \`${name}\`: https://github.com/${GITHUB_REPOSITORY}/releases/download/plugins-latest/${name}"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stage JAR(s) directly to Raznar /plugins/update/
+        if: >-
+          github.event_name != 'pull_request' &&
+          github.ref == 'refs/heads/main' &&
+          github.event.inputs.deploy_to_raznar != 'false'
+        env:
+          RAZNAR_PANEL_URL: ${{ secrets.RAZNAR_PANEL_URL }}
+          RAZNAR_API_KEY: ${{ secrets.RAZNAR_API_KEY }}
+          RAZNAR_SERVER_ID: ${{ secrets.RAZNAR_SERVER_ID }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, uuid, glob, urllib.request, urllib.parse, urllib.error
+
+          panel = os.environ.get("RAZNAR_PANEL_URL", "").strip().rstrip("/")
+          key = os.environ.get("RAZNAR_API_KEY", "").strip()
+          sid = os.environ.get("RAZNAR_SERVER_ID", "").strip()
+          if not (panel and key and sid):
+              print("RAZNAR_* GitHub Actions secrets are not configured; skipping direct staging.")
+              raise SystemExit(0)
+          headers = {
+              "Authorization": f"Bearer {key}",
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "User-Agent": "ApexsionsCI/1.0",
+          }
+
+          def api(method, path, payload=None):
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              req = urllib.request.Request(f"{panel}/api/client/servers/{sid}{path}", data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  raw = resp.read().decode("utf-8")
+                  return json.loads(raw) if raw else {}
+
+          # Ensure /plugins/update directory exists
+          try:
+              api("POST", "/files/create-folder", {"root": "/plugins", "name": "update"})
+          except urllib.error.HTTPError:
+              pass
+
+          uploaded = []
+          for jar_path in sorted(glob.glob("dist/*.jar")):
+              filename = os.path.basename(jar_path)
+              file_bytes = open(jar_path, "rb").read()
+              up_url = api("GET", "/files/upload")["attributes"]["url"]
+              boundary = "----ApexsionsCI" + uuid.uuid4().hex
+              body = bytearray()
+              body.extend(f"--{boundary}\r\n".encode())
+              body.extend(f'Content-Disposition: form-data; name="files"; filename="{filename}"\r\n'.encode())
+              body.extend(b"Content-Type: application/octet-stream\r\n\r\n")
+              body.extend(file_bytes)
+              body.extend(f"\r\n--{boundary}--\r\n".encode())
+              target = f"{up_url}&directory={urllib.parse.quote('/plugins/update')}"
+              req = urllib.request.Request(
+                  target,
+                  data=bytes(body),
+                  headers={
+                      "Content-Type": f"multipart/form-data; boundary={boundary}",
+                      "User-Agent": "ApexsionsCI/1.0",
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=180) as r:
+                  assert r.status in (200, 204), f"Unexpected status {r.status}"
+              uploaded.append((filename, len(file_bytes)))
+              print(f"Uploaded {filename} ({len(file_bytes):,} bytes) -> Raznar /plugins/update/")
+
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("\n### Raznar Live Staging (`/plugins/update/`)\n")
+                  for name, size in uploaded:
+                      fh.write(f"- Staged `{name}` ({size:,} bytes) — takes effect on next clean restart.\n")
+          PY

@@ -324,7 +324,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             this.mobStackManager.start();
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.stack.MobStackListener(mobStackManager), this);
 
-            // Two-line overhead player nameplate (TextDisplay passenger)
+            // Two-line overhead player nameplate (floating TextDisplay; never a passenger)
             this.nameplateManager = new com.apexsions.core.nameplate.NameplateManager(this);
             this.nameplateManager.start();
             Bukkit.getPluginManager().registerEvents(nameplateManager, this);
@@ -506,60 +506,68 @@ public class ApexsionsCorePlugin extends JavaPlugin {
 
         // Stop Cosmetics and Rank Animation
         if (rankAnimationManager != null) {
-            rankAnimationManager.stop();
+            safeShutdown("rankAnimationManager", rankAnimationManager::stop);
         }
         if (cosmeticsManager != null) {
-            cosmeticsManager.stop();
+            safeShutdown("cosmeticsManager", cosmeticsManager::stop);
         }
         if (kingdomBuffManager != null) {
-            kingdomBuffManager.stop();
+            safeShutdown("kingdomBuffManager", kingdomBuffManager::stop);
         }
         if (kitManager != null) {
-            kitManager.saveCooldownsAsync();
+            safeShutdown("kitManager", kitManager::saveCooldownsSync);
         }
 
         // Cleanup active seats & reset poses
         if (poseManager != null) {
-            poseManager.cleanupAll();
+            safeShutdown("poseManager", poseManager::cleanupAll);
         }
 
         // Flush all cached player profiles safely to database
         if (playerDataService != null) {
-            playerDataService.flushAll();
+            safeShutdown("playerDataService", playerDataService::flushAll);
         }
 
         // Persist active graves so no stored items are lost across restarts
         if (graveManager != null) {
-            graveManager.shutdown();
+            safeShutdown("graveManager", graveManager::shutdown);
         }
 
         // Stop mob stacking sweep
         if (mobStackManager != null) {
-            mobStackManager.stop();
+            safeShutdown("mobStackManager", mobStackManager::stop);
         }
 
         // Remove overhead nameplates
         if (nameplateManager != null) {
-            nameplateManager.stop();
+            safeShutdown("nameplateManager", nameplateManager::stop);
         }
 
         // Stop item stacking sweep
         if (itemStackManager != null) {
-            itemStackManager.stop();
+            safeShutdown("itemStackManager", itemStackManager::stop);
         }
 
         // Remove transient caravan NPC
         if (caravanManager != null) {
-            caravanManager.stop();
+            safeShutdown("caravanManager", caravanManager::stop);
         }
 
         // Shutdown database connection pool
         if (databaseManager != null) {
-            databaseManager.shutdown();
+            safeShutdown("databaseManager", databaseManager::shutdown);
         }
 
         instance = null;
         getLogger().info("ApexsionsCore has been safely disabled.");
+    }
+
+    private void safeShutdown(String component, Runnable action) {
+        try {
+            action.run();
+        } catch (Throwable t) {
+            getLogger().log(Level.WARNING, "Error while shutting down " + component + ": " + t.getMessage(), t);
+        }
     }
 
     private void registerCommands() {

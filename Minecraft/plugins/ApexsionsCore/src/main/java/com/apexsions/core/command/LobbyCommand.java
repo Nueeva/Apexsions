@@ -41,12 +41,27 @@ public class LobbyCommand implements CommandExecutor {
             return true;
         }
 
+        if (plugin.getNameplateManager() != null) {
+            plugin.getNameplateManager().ejectLegacyNameplatePassengers(player);
+        }
+        if (player.isInsideVehicle()) {
+            if (plugin.getPoseManager() != null) {
+                plugin.getPoseManager().standUp(player, false);
+            }
+            if (player.isInsideVehicle()) {
+                player.leaveVehicle();
+            }
+        }
+
         player.sendMessage(miniMessage.deserialize("<gold>Teleportasi menuju Spawn Sanctum (The Threshold of Realities)...</gold>"));
         player.teleportAsync(lobbyLoc).thenAccept(success -> {
             if (success) {
                 player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.0f);
                 player.sendMessage(miniMessage.deserialize("<green>Selamat datang di Spawn Sanctum (The Threshold)!</green>"));
             } else {
+                plugin.getLogger().warning("Failed to teleport " + player.getName() + " to lobby ("
+                        + lobbyLoc.getWorld().getName() + "): passengers=" + player.getPassengers().size()
+                        + ", insideVehicle=" + player.isInsideVehicle());
                 player.sendMessage(miniMessage.deserialize("<red>Gagal melakukan teleportasi ke Spawn Sanctum.</red>"));
             }
         });
