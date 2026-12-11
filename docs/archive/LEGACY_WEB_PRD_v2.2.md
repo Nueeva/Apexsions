@@ -1,5 +1,5 @@
 > [!WARNING]
-> **ARSIP HISTORIS (TIDAK AKTIF):** Dokumen ini adalah blueprint perencanaan awal (v2.2) yang **sudah digantikan** oleh arsitektur produksi aktif **Apexsions** (Nevacloud Jakarta 02 Public VPS p.19.166.100\ di belakang Cloudflare Proxy, checkout via WhatsApp Order Routing, profil publik UUID \/player/{uuid}\, dan GitHub Actions Cloud Build).
+> **ARSIP HISTORIS (TIDAK AKTIF):** Dokumen ini adalah blueprint perencanaan awal (v2.2) yang **sudah digantikan** oleh arsitektur produksi aktif **Apexsions** (Nevacloud Jakarta 02 Public VPS `160.19.166.100` di belakang Cloudflare Proxy, checkout via WhatsApp Order Routing, profil publik UUID `/player/{uuid}`, dan GitHub Actions Cloud Build).
 > Jangan gunakan dokumen ini sebagai acuan implementasi baru — rujuk [GEMINI.md](../../GEMINI.md) dan [DOKUMENTASI.md](../../DOKUMENTASI.md).
 
 ---
