@@ -882,8 +882,8 @@ Apexsions adalah server peradaban Minecraft modular berarsitektur tinggi yang me
 
 | Platform | Alamat Host / Domain | Port Server | Versi Runtime Minecraft |
 | :--- | :--- | :--- | :--- |
-| **Java Edition** (PC / Mac / Linux) | `apexsions.com` | `25089` (Auto SRV) | **26.3** (Paper API) |
-| **Bedrock Edition** (Android / iOS / Win10 / Console) | `play.apexsions.com` | **`25089`** | Versi Bedrock Terbaru |
+| **Java Edition** (PC / Mac / Linux) | `apexsions.com` | **`25565`** (Default) | **26.3** (Paper API) |
+| **Bedrock Edition** (Android / iOS / Win10 / Console) | `apexsions.com` | **`19132`** (Default) | Versi Bedrock Terbaru |
 
 ---
 
@@ -893,8 +893,8 @@ Apexsions adalah server peradaban Minecraft modular berarsitektur tinggi yang me
 2. **Pilih Menu Multiplayer:** Klik tombol **Add Server** (Tambah Server).
 3. **Masukkan Data Server Resmi:**
    - **Server Name:** Apexsions
-   - **Server Address (Java):** `apexsions.com` *(atau `play.apexsions.com:25089`)*
-   - *(Khusus pengguna Bedrock Edition, masukkan IP `play.apexsions.com` dan kolom Port diisi angka `25089`)*
+   - **Server Address (Java & Bedrock):** `apexsions.com`
+   - **Port:** Biarkan default (**`25565`** untuk Java, **`19132`** untuk Bedrock) tanpa perlu mengganti port.
 4. **Masuk ke Dunia:** Klik **Join Server**. Anda akan disambut di Spawn Nexus peradaban utama.
 5. **Klaim Bekal Awal:** Gunakan perintah `/kit starter` untuk langsung menerima perlengkapan dasar, perkakas perintis, dan buku panduan kerajaan.
 

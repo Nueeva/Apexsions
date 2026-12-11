@@ -2,7 +2,7 @@
 
 Panduan teknis resmi modul **`ApexsionsCustomEnchants`** untuk sistem sihir perlengkapan kustom, 182 custom enchantments lintas 7 tier, Enchanter Gacha dual-currency, Toko Buku Sihir spesifik, item utilitas magis (Scrolls & Dust), serta Interactive Armor Set Builder di **Apexsions — The Peak Civilizations**.
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

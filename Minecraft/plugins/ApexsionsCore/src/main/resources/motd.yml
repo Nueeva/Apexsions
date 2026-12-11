@@ -5,10 +5,10 @@
 # Aktifkan atau nonaktifkan custom MOTD server
 enabled: true
 
-# Baris pertama : Nama Server & Tagline Resmi (Clean & Minimalist)
-line-1: "                  <#f5c542><bold>APEXSIONS</bold></#f5c542> <dark_gray>|</dark_gray> <aqua>26.3</aqua>"
+# Baris pertama : Nama Server & Tagline Resmi (Clean & Centered)
+line-1: "          <#f5c542><bold>APEXSIONS</bold></#f5c542> <dark_gray>·</dark_gray> <white>The Peak Civilizations</white>"
 lines-2:
-  - "                 <gray>The Peak Civilizations</gray>"
+  - "     <gray>Survival Kingdom</gray> <dark_gray>·</dark_gray> <aqua>Java & Bedrock</aqua> <dark_gray>·</dark_gray> <#f5c542>apexsions.com</#f5c542>"
 
 # Pengaturan Jumlah Slot Pemain di Tampilan Server List
 player-count:

@@ -2,7 +2,7 @@
 
 Panduan teknis dan operasional lengkap untuk modul **`ApexsionsShop`** (Sistem Toko 6 Kategori, Pasar Dinamis Cuaca & Pasokan, Price Clamping 85%-120%, Siaran Tren Pasar, Pajak Kerajaan Per-Wilayah, GUI Ramah Bedrock/Touchscreen, dan GUI Jual Cepat 45-Slot `/sell`).
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

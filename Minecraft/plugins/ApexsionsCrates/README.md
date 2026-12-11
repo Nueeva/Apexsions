@@ -3,7 +3,7 @@
 > **Plugin Suite:** Apexsions
 > **Brand:** `Apexsions`
 > **Tagline:** `The Peak Civilizations`
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 > **Target Runtime:** Paper 26.2 (Minecraft 26.2, Java 21 LTS)
 

@@ -2,7 +2,7 @@
 
 Panduan teknis dan operasional lengkap untuk modul **`ApexsionsCustomEnchants`** (182 Custom Enchantments lintas 7 Tier, Enchanter Gacha Dual-Currency, Toko Buku Sihir Spesifik 54-Slot, Item Utilitas Magis, dan Interactive Armor Set Builder).
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

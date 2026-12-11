@@ -65,7 +65,7 @@
                         APEXSIONS REALM TELEMETRY & LIVE MONITOR
                     </h4>
                     <small class="text-muted" style="letter-spacing: 0.5px;">
-                        Pengawasan Performa Server &middot; Runtime Paper 26.3 &middot; IP: <code class="text-warning">apexsions.com</code> (<code class="text-warning">play.apexsions.com:25089</code>)
+                        Pengawasan Performa Server &middot; Runtime Paper 26.3 &middot; IP: <code class="text-warning">apexsions.com</code> (Java <code class="text-warning">25565</code> &middot; Bedrock <code class="text-warning">19132</code>)
                     </small>
                 </div>
             </div>

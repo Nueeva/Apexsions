@@ -2,7 +2,7 @@
 
 Panduan teknis resmi modul **`ApexsionsBattlepass`** untuk pengelolaan Season 200 level, pool questing (Daily, Weekly, Monthly), tingkatan Pass, Toko Rotasi, Exp-Shop, dan Visual Admin GUI Editor.
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---
