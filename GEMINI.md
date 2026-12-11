@@ -59,7 +59,7 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
 ### Minecraft Game Server (Raznar)
 - **Language & API:** Java `21 LTS`; Maven compile target `io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT` (suite target `Paper 26.2`); live runtime on Raznar: **`Paper 26.3`** on `java_25_graalvm`.
 - **Hosting Panel:** Raznar Pterodactyl (`https://console-ptero.raznar.id`, Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`, `8000 MB` RAM container).
-- **Connection:** Java `apexsions.com` (DNS SRV -> `game-gnl-sgp13.raznar.net:25089`) or `play.apexsions.com:25089` · Bedrock `play.apexsions.com:25089` (Geyser-Spigot + Floodgate).
+- **Connection (Default Ports):** Java `apexsions.com` / `play.apexsions.com` (default `25565/TCP` via DNS SRV -> Raznar `25089` + Nevacloud `160.19.166.100:25565` stream fallback) · Bedrock `play.apexsions.com` / `bedrock.apexsions.com` (default `19132` — NetherNet HTTPS TLS signaling on `160.19.166.100:19132/TCP` -> Raznar `19221` + direct WebRTC UDP `51.79.163.165:25089`, plus RakNet `160.19.166.100:19132/UDP` -> Raznar `19221`).
 - **BlueMap 3D:** `https://maps.apexsions.com/` (direct node `:10039`).
 - **Official Discord:** `https://discord.gg/4HzntXKYXg`.
 
@@ -105,6 +105,7 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
    - Keep `MAX_MEMORY` at **`75–80%`** (currently `78` = `-Xmx6240M`) so GraalVM, BlueMap, and Voxy have safe native RAM headroom.
    - Keep `WorldEdit/config.yml` bounded (`max-blocks-changed.default: 250000`, `max-radius: 64`) or use **FastAsyncWorldEdit (FAWE)** for large schematic pastes to avoid Paper Watchdog main-thread freezes.
    - Keep unused/typo worlds (`minecraft:loby`) at `auto-load: false` in `Multiverse-Core/worlds.yml`.
+   - **NEVER shade-relocate `org.sqlite`** in plugin `pom.xml` files (`sqlite-jdbc` JNI native bindings break with `UnsatisfiedLinkError` if `org.sqlite.*` is relocated).
 
 ---
 
