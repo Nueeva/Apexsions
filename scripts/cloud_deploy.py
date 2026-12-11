@@ -83,7 +83,7 @@ def cmd_status():
     res = api.get_resources()["attributes"]
     mem_mb = round(res["resources"]["memory_bytes"] / 1048576, 1)
     cpu = round(res["resources"]["cpu_absolute"], 2)
-    up_h = round(res["uptime"] / 3600000, 2)
+    up_h = round(res["resources"]["uptime"] / 3600000, 2)
     print(f"\n=== Raznar Live ({api.server_id}) ===")
     print(f"  State: {res['current_state']} | RAM: {mem_mb} MB | CPU: {cpu}% | Uptime: {up_h}h")
     try:
