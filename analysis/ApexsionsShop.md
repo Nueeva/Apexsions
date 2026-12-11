@@ -155,7 +155,7 @@ Semua task berulang (`SupplyScannerService`, `MarketBroadcastService`, `MarketEv
 
 | Lokasi | Nilai | Seharusnya |
 |---|---|---|
-| `sync/WebMarketSyncService.java:38` + `resources/config.yml:29` | **API key live `apexsions_bridge_key_live_2026` sebagai default + ter-commit di repo** | **KRITIS/keamanan:** rotasi key segera, pindahkan ke env/secret, jangan commit default live |
+| `sync/WebMarketSyncService.java:38` + `resources/config.yml:29` | **API key live `<REDACTED_LIVE_BRIDGE_KEY>` sebagai default + ter-commit di repo** | **KRITIS/keamanan:** rotasi key segera, pindahkan ke env/secret, jangan commit default live |
 | `contract/TradeContractService.java:64-127` | Seluruh katalog kontrak: reward `4500.0/6000.0/7500.0/...`, XP `250/350/400/...`, jumlah `64/32/48` | Pindah ke `contracts.yml` agar bisa diubah tanpa rebuild |
 | `dynamic/DynamicPriceCalculator.java:158-162` | Rank sell bonus `1.17/1.12/1.08/1.05/1.03` + string permission | Config: `rank-sell-bonus.<rank>: <multiplier>` |
 | `dynamic/DynamicPriceCalculator.java:68-70, 118-121` | Faktor resistensi `0.40` (Solterra ores) | `supply-market.solterra-ores-resistance: 0.40` |

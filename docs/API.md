@@ -3,15 +3,15 @@
 > **Platform:** Azuriom WebBridge (`Website/plugins/apexsions-bridge`)  
 > **API Version:** 1.3.8 (Paper 26.2 / Java 21 LTS ↔ Azuriom Laravel 12)  
 > **Base URL:** `https://web.apexsions.com/api/apexsions-bridge`  
-> **Authentication:** `X-Apexsions-Key: <APEXSIONS_BRIDGE_KEY>` (Default: `apexsions_bridge_key_live_2026`)
+> **Authentication:** `X-Apexsions-Key: <APEXSIONS_BRIDGE_KEY>` *(dikelola di live `config.yml` & VPS `.env`; dilarang commit secret polos)*
 
 ---
 
 ## 1. Authentication & Security Policy
 
 Setiap pemanggilan endpoint bridge dari game server Minecraft wajib menyertakan token keamanan valid:
-- **Header:** `X-Apexsions-Key: apexsions_bridge_key_live_2026`
-- **Alternatif Payload:** `"key": "apexsions_bridge_key_live_2026"`
+- **Header:** `X-Apexsions-Key: <APEXSIONS_BRIDGE_KEY>`
+- **Alternatif Payload:** `"key": "<APEXSIONS_BRIDGE_KEY>"`
 
 Jika kunci tidak disediakan atau salah:
 ```json

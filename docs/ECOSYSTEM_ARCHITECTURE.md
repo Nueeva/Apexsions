@@ -15,26 +15,20 @@ Dokumentasi arsitektur terpadu yang merangkum interaksi antar-plugin, kontrak Se
                              │  (Kingdom & Leveling)  │
                              └───────────┬────────────┘
                                          │
-          ┌──────────────────────────────┼──────────────────────────────┐
-          ▼                              ▼                              ▼
-┌──────────────────┐          ┌───────────────────┐          ┌───────────────────┐
-│  ApexsionsChat   │          │ ApexsionsEconomy  │          │ApexsionsBattlepass│
-│ (Chat & Mod Sec) │          │ (AH, Trade, Pay)  │          │ (Quests & Passes) │
-└──────────────────┘          └─────────┬─────────┘          └───────────────────┘
+          ┌──────────────────────────────┼──────────────────────────────┬──────────────────┐
+          ▼                              ▼                              ▼                  ▼
+┌──────────────────┐          ┌───────────────────┐          ┌───────────────────┐  ┌───────────────────┐
+│  ApexsionsChat   │          │ ApexsionsEconomy  │          │ApexsionsBattlepass│  │  ApexsionsMedia   │
+│ (Chat & Mod Sec) │          │ (AH, Trade, Pay)  │          │ (Quests & Passes) │  │(Interactive Visual│
+└──────────────────┘          └─────────┬─────────┘          └───────────────────┘  └───────────────────┘
                                         │
-            ┌───────────────────────────┼───────────────────────────┐
-            ▼                           ▼                           ▼
-  ┌───────────────────┐       ┌───────────────────┐       ┌───────────────────┐
-  │  ApexsionsShop    │       │  ApexsionsMedia   │       │ApexsionsCustomEnc │
-  │ (Dynamic Markets) │       │(Interactive Visual│       │ (Enchanter Engine)│
-  └───────────────────┘       └───────────────────┘       └───────────────────┘
-                                        │
-                     ┌──────────────────┴──────────────────┐
-                     ▼                                     ▼
-           ┌───────────────────┐                   ┌───────────────────┐
-           │  ApexsionsCrates  │                   │ ApexsionsFishing  │
-           │ (Crates & Keys)   │                   │ (Fishing & Vault) │
-           └───────────────────┘                   └───────────────────┘
+            ┌───────────────────────────┼───────────────────────────┬──────────────────┐
+            ▼                           ▼                           ▼                  ▼
+  ┌───────────────────┐       ┌───────────────────┐       ┌───────────────────┐  ┌───────────────────┐
+  │  ApexsionsShop    │       │ApexsionsCustomEnc │       │  ApexsionsCrates  │  │ ApexsionsFishing  │
+  │ (Dynamic Markets) │       │ (Enchanter Engine)│       │ (Crates & Keys)   │  │ (Fishing & Vault) │
+  └───────────────────┘       └───────────────────┘       └───────────────────┘  └───────────────────┘
+                                                           (depend: nightcore)
 ```
 
 ---

@@ -26,10 +26,10 @@ Plugin render banner, logo, dan visual media interaktif multi-tile in-game berki
 ## 🛠️ Kompilasi & Build
 
 ```powershell
-# Kompilasi khusus ApexsionsMedia:
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Media
+# Utama (Cloud Build GitHub Actions, jalankan dari root):
+python scripts/cloud_deploy.py trigger ApexsionsMedia
+# Fallback lokal offline:
+powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Media -Offline
 ```
 
-Output JAR siap pakai:
-- `build/libs/ApexsionsMedia-1.0.0.jar`
-- `plugins/ApexsionsMedia/ApexsionsMedia-1.0.0.jar`
+Output: GitHub Release `plugins-latest` / `Minecraft/build/libs/ApexsionsMedia-1.0.0.jar`.

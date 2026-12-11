@@ -275,24 +275,21 @@ Dokumentasi resmi yang merangkum arsitektur menyeluruh, interaksi antar-plugin, 
 
 ---
 
-## ⚡ 4. Panduan Kompilasi Multi-Compiler (`build.ps1`)
+## ⚡ 4. Panduan Kompilasi & Cloud Build (GitHub Actions)
 
-Untuk efisiensi dan kecepatan pengembangan, **HANYA** kompilasi plugin yang mengalami perubahan kode:
+Utamakan **Cloud Build di GitHub Actions** (`.github/workflows/build.yml`) agar laptop tidak lag dan tidak menghabiskan kuota upload:
 
 ```powershell
-# 1. Kompilasi Terarah per Modul (Hanya ~15-20 detik):
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Core
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Chat
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Economy
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Battlepass
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Shop
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Media
-powershell -ExecutionPolicy Bypass -File .\build.ps1 CustomEnchants
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Crates
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Fishing
+# Jalankan dari root repositori:
+python scripts/cloud_deploy.py status
+python scripts/cloud_deploy.py trigger ApexsionsCore
+python scripts/cloud_deploy.py pull ApexsionsCore
+```
 
-# 2. Kompilasi Seluruh Suite (Gunakan HANYA jika semua modul berubah):
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -all
+*Fallback lokal (hanya jika offline / debug cepat, jalankan dari root repositori):*
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Offline
 ```
 
 ---
@@ -386,7 +383,7 @@ Ekosistem Apexsions mengintegrasikan server Minecraft (Paper 26.2) dengan portal
 ### A. Sinkronisasi Data Dua Arah (`ApexsionsCore` $\leftrightarrow$ `apexsions-bridge`):
 1. **Endpoint REST API Terproteksi**:
    - `POST https://web.apexsions.com/api/apexsions-bridge/sync-player`
-   - Diproteksi menggunakan secret key live: `apexsions_bridge_key_live_2026`.
+   - Diproteksi menggunakan secret key live (`<APEXSIONS_BRIDGE_KEY>` di live `config.yml` & `.env` VPS).
    - Mengirimkan payload JSON asinkron dari `WebBridgeService` di `ApexsionsCore` saat pemain bergabung (*Join*), keluar (*Quit*), naik level (*LevelUp*), ubah kerajaan, ubah saldo Rupiah/Diamond, atau ubah gelar aktif.
 2. **Entitas Model `MinecraftAccount` di Database Web**:
    - Menyimpan `minecraft_uuid`, `minecraft_username`, `edition` (JAVA / BEDROCK), `level`, `xp`, `rank`, `kingdom`, `balance_rupiah`, `balance_diamond`, `unlocked_titles`, `active_title`, `verified_at`, dan `last_daily_reward_at`.

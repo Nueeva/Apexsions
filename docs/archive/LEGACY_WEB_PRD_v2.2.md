@@ -1,3 +1,9 @@
+> [!WARNING]
+> **ARSIP HISTORIS (TIDAK AKTIF):** Dokumen ini adalah blueprint perencanaan awal (v2.2) yang **sudah digantikan** oleh arsitektur produksi aktif **Apexsions** (Cloudflare Tunnel pexsions-web-sg ke private Tailscale VPS 100.75.254.12, checkout via WhatsApp Order Routing, profil publik UUID /player/{uuid}, dan GitHub Actions Cloud Build).
+> Jangan gunakan dokumen ini sebagai acuan implementasi baru — rujuk [GEMINI.md](../../GEMINI.md) dan [DOKUMENTASI.md](../../DOKUMENTASI.md).
+
+---
+
 # Minecraft Network Web Platform
 ## Product Requirements Document (PRD) + Technical Blueprint
 

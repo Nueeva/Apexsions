@@ -20,13 +20,13 @@ Apexsions/
 ├── Website/               # Aplikasi web portal, store, bridge & theme
 ├── docs/                  # Hub dokumentasi terpusat
 │   ├── placeholders/     # Panduan lengkap PlaceholderAPI per modul plugin
-│   ├── prompts/          # Spesifikasi sistem prompt AI Minecraft Plugin Engineer
-│   └── *.md              # Manual teknis modul & panduan integrasi database
-├── .github/workflows/     # GitHub Actions CI build 9 plugin Minecraft (build.yml)
+│   ├── archive/          # Arsip historis spesifikasi lama
+│   └── *.md              # Manual teknis modul, API & panduan integrasi database
+├── .github/workflows/     # GitHub Actions Cloud Build & Raznar staging (build.yml)
 ├── .agents/               # Custom rules & workflows untuk Google Antigravity & AI Agents
 ├── analysis/              # Laporan analisis teknis per-plugin (9 modul)
-├── graphify-out/          # Persistent Knowledge Graph (14.8k+ nodes, 45.2k+ edges, 685 komunitas)
-├── scripts/               # Desktop Panel Pterodactyl (panel_lite.py) & deploy SFTP (deploy_sftp.py)
+├── graphify-out/          # Persistent Knowledge Graph (AST lokal, gitignored)
+├── scripts/               # Cloud deploy (cloud_deploy.py), VPS pull (vps_sync_web.sh), Panel Desktop (panel_lite.py)
 ├── ANALYSIS_REPORT.md     # Ringkasan audit & laporan analisis monorepo
 ├── CHANGELOG.md           # Riwayat perubahan kronologis & panduan handoff AI/dev
 ├── DOKUMENTASI.md         # Master Technical Documentation & Ecosystem State
@@ -44,18 +44,19 @@ Apexsions/
 
 ## ⚡ Panduan Cepat (Quick-Start from Scratch)
 
-### 1. Build Suite Plugin Minecraft (`Minecraft/`)
-- **Prasyarat:** JDK 21 LTS, Apache Maven 3.9+, PowerShell.
-- **Kompilasi Plugin Tunggal:**
+### 1. Build & Deploy Suite Plugin Minecraft (`Minecraft/` — Cloud-First)
+- **Utama (GitHub Actions — Bebas Lag Laptop & 0 MB Kuota Upload):**
+  Push ke `main` otomatis membangun modul yang berubah, menjalankan unit test, memperbarui Release `plugins-latest`, dan mengunggah JAR langsung ke Raznar `/plugins/update/`.
   ```powershell
-  powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core
-  powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Economy
+  python scripts/cloud_deploy.py status
+  python scripts/cloud_deploy.py trigger ApexsionsCore
+  python scripts/cloud_deploy.py pull ApexsionsCore
   ```
-- **Kompilasi Seluruh Suite (9 Plugin):**
+- **Fallback Lokal (khusus offline / debug cepat):**
   ```powershell
-  powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 -All
+  powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Offline
   ```
-  *Output JAR tersimpan otomatis di `Minecraft/build/libs/` dan `build/libs/`.*
+  *Output JAR lokal tersimpan di `Minecraft/build/libs/` (gitignored).*
 
 ### 2. Menjalankan Portal Web Azuriom (`Website/`)
 - **Prasyarat:** PHP 8.2 / 8.3 LTS (`pdo_sqlite`, `pdo_mysql`, `curl`, `mbstring`, `bcmath`), Composer 2, Node.js 20+.
@@ -471,36 +472,26 @@ Apexsions/
 
 ---
 
-## 🛠️ 4. Kompilasi & Build Otomatis
+## 🛠️ 4. Kompilasi Cloud & Build Otomatis
 
-Kompilasi seluruh suite secara bersamaan atau per-plugin secara kilat menggunakan PowerShell multi-compiler:
+Gunakan **GitHub Actions Cloud Build** (`.github/workflows/build.yml`) sebagai jalur utama:
 
 ```powershell
-# 1. Kompilasi KILAT per plugin (hanya ~15-20 detik):
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Core
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Media
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Chat
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Economy
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Battlepass
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Shop
-powershell -ExecutionPolicy Bypass -File .\build.ps1 CustomEnchants
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Crates
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Fishing
+# 1. Cek status build cloud & server Raznar:
+python scripts/cloud_deploy.py status
 
-# 2. Kompilasi SELURUH 9 plugin suite serentak:
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -All
+# 2. Picu build plugin tertentu di cloud GitHub (otomatis staging ke Raznar /plugins/update/):
+python scripts/cloud_deploy.py trigger ApexsionsCore
+python scripts/cloud_deploy.py trigger changed
+
+# 3. Tarik langsung JAR terbaru dari GitHub Release ke Raznar (0 byte kuota laptop):
+python scripts/cloud_deploy.py pull ApexsionsCore
+
+# 4. Fallback kompilasi lokal offline (hanya jika benar-benar diperlukan):
+powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Offline
 ```
 
-File `.jar` hasil kompilasi siap pasang akan tersedia di:
-- `Minecraft/build/libs/ApexsionsCore-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsChat-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsEconomy-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsBattlepass-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsShop-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsMedia-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsCustomEnchants-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsCrates-1.0.0.jar`
-- `Minecraft/build/libs/ApexsionsFishing-1.0.0.jar`
+Output build cloud tersedia di GitHub Release `plugins-latest` (dan lokal fallback di `Minecraft/build/libs/<Plugin>-1.0.0.jar`).
 
 ---
 
@@ -513,9 +504,13 @@ Untuk panduan teknis mendalam per modul dan ekosistem, silakan baca dokumentasi 
 - 🎫 [**ApexsionsBattlepass Manual**](docs/APEXSIONS_BATTLEPASS.md)
 - 🛒 [**ApexsionsShop Manual**](docs/APEXSIONS_SHOP.md)
 - 🖼️ [**ApexsionsMedia Manual**](docs/APEXSIONS_MEDIA.md)
+- ✨ [**ApexsionsCustomEnchants Manual**](docs/APEXSIONS_CUSTOMENCHANTS.md)
+- 🎁 [**ApexsionsCrates Manual**](docs/APEXSIONS_CRATES.md)
+- 🎣 [**ApexsionsFishing Manual**](docs/APEXSIONS_FISHING.md)
 - 🏛️ [**Ecosystem Architecture Guide**](docs/ECOSYSTEM_ARCHITECTURE.md)
+- 🔌 [**WebBridge & Platform API Reference**](docs/API.md)
 - 🌟 [**PlaceholderAPI Reference Guide**](docs/placeholders/README.md)
-- 🤖 [**System Prompt: Senior Plugin Engineer**](docs/prompts/SYSTEM_PROMPT_MINECRAFT_ENGINEER.md)
+- 📜 [**Engineering Rules (AGENTS.md & GEMINI.md)**](GEMINI.md)
 - 🗄️ [**PostgreSQL Economy Integration Guide**](docs/ECONOMY_INTEGRATION_POSTGRESQL.md)
 - 🗄️ [**PostgreSQL Battlepass Integration Guide**](docs/BATTLEPASS_INTEGRATION_POSTGRESQL.md)
 - 🎮 [**Minecraft Plugin Suite Technical Manual**](Minecraft/DOKUMENTASI.md)

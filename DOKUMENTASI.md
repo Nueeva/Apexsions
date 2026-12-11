@@ -57,7 +57,7 @@ systemctl reload nginx
 
 ### C. WebBridge API, Security Token & Queue Reliability
 - **Endpoint:** `https://web.apexsions.com/api/apexsions-bridge`
-- **Secret Key:** `apexsions_bridge_key_live_2026`
+- **Secret Key:** `<APEXSIONS_BRIDGE_KEY>` *(dikelola terpisah di live `config.yml` & `.env` VPS — dilarang ditulis polos di repo publik)*
 - **Player Sync API:** `POST /api/apexsions-bridge/sync-player` (Authoritative gateway pendaftaran & pembaruan statistik akun Minecraft, dilengkapi cache throttle 60s untuk pembersihan trial dan cooldown 5 menit untuk pengiriman perintah sinkronisasi rank).
 - **Delivery Queue Lease & Concurrency Lock:** Endpoint `/api/apexsions-bridge/deliveries/pending` dibungkus dalam `DB::transaction()` dengan `lockForUpdate()` guna menjamin worker konkuren tidak membaca atau mengeksekusi batch instruksi yang sama.
 - **Dead-Lettering Policy:** Antrean berstatus `PENDING` atau `PROCESSING` yang tertahan lebih dari 7 hari otomatis ditandai `FAILED` agar tidak memblokir antrean aktif (mencegah head-of-line starvation).
@@ -218,33 +218,23 @@ Struktur modul berada di folder `Minecraft/plugins/`:
    - **Auto-Catch Rods & Upgrade Engine (`/fish shop` / `RodShopGUI`):** Joran pancing khusus dengan durabilitas, kecepatan gigitan, dan auto-reel chance.
    - **Top Angler Leaderboard:** Terintegrasi dengan kebijakan pengecualian staf, OP, dan dimensi atas Aetherion.
 
-#### Build Command Plugin
+#### Build & Deploy Plugin (Cloud-First — Zero Laptop Lag)
+Seluruh kompilasi Maven, unit test, dan staging JAR dijalankan di **GitHub Actions** (`.github/workflows/build.yml`) agar laptop tidak lag dan tidak menguras kuota upload lokal:
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Chat
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Economy
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Battlepass
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Shop
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Media
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 CustomEnchants
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Crates
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Fishing
-# Atau full suite:
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 -all
+# 1. Cek status cloud build GitHub & server Raznar:
+python scripts/cloud_deploy.py status
 
-#### SFTP Deployment Hosting (Auto-Upload)
-Konfigurasi file `sftp-config.json` di root repositori (sudah terlindungi `.gitignore`).
-```powershell
-# Build dan langsung upload otomatis ke hosting:
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Deploy
-powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 -all -Deploy
+# 2. Picu cloud build di GitHub (otomatis upload ke Raznar /plugins/update/ & Release plugins-latest):
+python scripts/cloud_deploy.py trigger changed
+python scripts/cloud_deploy.py trigger ApexsionsCore
 
-# Atau upload file JAR yang sudah ada:
-.\deploy.ps1 Core
-.\deploy.ps1 -All
-.\deploy.ps1 -Test
+# 3. Tarik langsung dari GitHub Release ke Raznar (0 byte kuota laptop):
+python scripts/cloud_deploy.py pull ApexsionsCore
+
+# 4. Sinkronisasi Website langsung dari GitHub ke VPS (jalankan di VPS 100.75.254.12):
+bash scripts/vps_sync_web.sh
 ```
-```
+*Fallback lokal (hanya bila offline/debug cepat):* `powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Offline`. Hindari full build lokal (`-All`).
 
 ---
 
@@ -930,15 +920,12 @@ Sistem ini didesain khusus untuk menyelesaikan tantangan operasional staf dan pe
 
 ---
 
-## ⚙️ 22. Infrastruktur CI/CD, DevSecOps & Dual-Push Mirroring
-- **Pusat Repositori Utama (SSOT):** GitHub (`https://github.com/Nueeva/Apexsions`).
-- **DevSecOps & Cloud Pipeline:** GitLab Ultimate (`https://gitlab.com/nueva-group2/apexsions`, Project ID `86719404`).
-- **Arsitektur Dual-Push:** Perintah `git push origin main` secara atomik mendorong pembaruan kode ke GitHub dan GitLab sekaligus.
-- **Fitur Otomasi Cloud (`.gitlab-ci.yml`):**
-  1. **DevSecOps Scanners:** SAST (Semgrep/SpotBugs), Secret Detection, dan Dependency Scanning (Gemnasium) aktif di setiap commit.
-  2. **Cloud Maven Compiler:** Kompilasi 9 plugin resmi via container Java 21 LTS dengan caching dependensi dan penyimpanan artefak JAR 30 hari.
-  3. **Continuous Deployment (SFTP):** Pengunggahan JAR otomatis ke game server Raznar (`game-gnl-sgp13.raznar-server.uk:2022`).
-- **Strategi Siklus Hidup Lisensi:** Panduan operasional masa trial (hingga 12 Oktober 2026) dan transisi fallback tanpa dampak operasional terdokumentasi lengkap pada [`docs/GITLAB_ULTIMATE_INTEGRATION.md`](docs/GITLAB_ULTIMATE_INTEGRATION.md).
+## ⚙️ 22. Infrastruktur CI/CD & Cloud-First Deployment (GitHub Actions)
+- **Pusat Repositori & CI/CD (SSOT):** GitHub (`https://github.com/Nueeva/Apexsions`) dengan workflow [`.github/workflows/build.yml`](.github/workflows/build.yml).
+- **Smart Changed-Only Build:** Pada setiap `push` ke `main`, PR, atau `workflow_dispatch`, runner Ubuntu 4-core (JDK 21 Temurin + Maven cache) otomatis mendeteksi dan hanya mengompilasi modul plugin yang berubah (`-pl ... -am`) beserta unit test JUnit 5.
+- **Rolling GitHub Release (`plugins-latest`):** Hasil build JAR + `SHA256SUMS.txt` otomatis dipublikasikan ke release `plugins-latest` sehingga Raznar Wings (`python scripts/cloud_deploy.py pull <Plugin>`) atau server mana pun bisa mengunduh langsung dari CDN GitHub tanpa membebani kuota laptop.
+- **Direct Staging ke Raznar:** GitHub Actions mengunggah JAR hasil build langsung ke `/plugins/update/` di Raznar (`3de1ccf2`) menggunakan GitHub Actions Secrets terenkripsi (`RAZNAR_PANEL_URL`, `RAZNAR_API_KEY`, `RAZNAR_SERVER_ID`) — aktif otomatis pada restart bersih berikutnya tanpa memutus pemain aktif.
+- **Direct Pull Website ke VPS (`100.75.254.12`):** Jalankan `bash scripts/vps_sync_web.sh` di VPS untuk menarik `Website/` langsung dari GitHub via `git sparse-checkout`, menyinkronkan tema/bridge, membersihkan cache Azuriom, dan me-reload PHP-FPM/Nginx.
 
 ---
 
@@ -961,8 +948,8 @@ Modul `ApexsionsCore` mengintegrasikan sistem tidur lelap terpadu (`com.apexsion
    - Kontrol status aktif (`sleep.enabled`, `sleep.single-player-sleep`, `sleep.broadcast-sleep`, `sleep.broadcast-morning`, `sleep.clear-weather-on-morning`, `sleep.cooldown-seconds`).
    - Format pesan MiniMessage bilingual-ready di `messages.yml` (`sleep.broadcast-sleeping`, `sleep.broadcast-morning`).
 
-### B. Universal Essentials-Style PlayerResolver (Lintas 8 Plugin Suite)
-Untuk mengatasi kendala ketidaknyamanan pemain dalam mengetik nama rekan bermain—terutama pemain Geyser/Floodgate (Bedrock Edition) yang secara otomatis memiliki prefiks titik (`.Kingambit`) atau pemain dengan username panjang—diterapkan engine resolusi nama pemain universal (`PlayerResolver`) di seluruh 8 plugin suite:
+### B. Universal Essentials-Style PlayerResolver (Lintas 9 Plugin Suite)
+Untuk mengatasi kendala ketidaknyamanan pemain dalam mengetik nama rekan bermain—terutama pemain Geyser/Floodgate (Bedrock Edition) yang secara otomatis memiliki prefiks titik (`.Kingambit`) atau pemain dengan username panjang—diterapkan engine resolusi nama pemain universal (`PlayerResolver`) di seluruh 9 plugin suite:
 1. **Pembersihan Prefiks Titik Bedrock (Dot-Stripping Engine)**:
    - Menormalisasi input pengguna dengan membuang awalan `.` secara cerdas jika ada (misal `.Kingambit` -> `Kingambit`).
    - Mendukung pencarian dua arah: pemain Java dapat mengetik `king` untuk merujuk pada `.Kingambit`, dan pemain Bedrock dapat mengetik tanpa harus menyertakan titik.

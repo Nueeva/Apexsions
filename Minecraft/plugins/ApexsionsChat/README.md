@@ -23,6 +23,9 @@ Plugin komunikasi, obrolan interaktif, pamer item, permainan obrolan, dan sistem
 
 ## 🛠️ Kompilasi & Build
 ```powershell
-mvn clean package
+# Utama (Cloud Build GitHub Actions, jalankan dari root):
+python scripts/cloud_deploy.py trigger ApexsionsChat
+# Fallback lokal offline:
+powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Chat -Offline
 ```
-Output: `target/ApexsionsChat-1.0.0.jar`
+Output: GitHub Release `plugins-latest` / `Minecraft/build/libs/ApexsionsChat-1.0.0.jar`

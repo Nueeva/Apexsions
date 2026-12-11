@@ -18,6 +18,9 @@ Plugin BattlePass modern dengan sistem Season, Daily/Weekly/Monthly Quests, ting
 
 ## 🛠️ Kompilasi & Build
 ```powershell
-mvn clean package
+# Utama (Cloud Build GitHub Actions, jalankan dari root):
+python scripts/cloud_deploy.py trigger ApexsionsBattlepass
+# Fallback lokal offline:
+powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Battlepass -Offline
 ```
-Output: `target/ApexsionsBattlepass-1.0.0.jar`
+Output: GitHub Release `plugins-latest` / `Minecraft/build/libs/ApexsionsBattlepass-1.0.0.jar`
