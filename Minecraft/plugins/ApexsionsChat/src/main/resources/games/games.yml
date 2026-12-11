@@ -4,8 +4,8 @@
 
 games:
   enabled: true
-  minimum-interval-seconds: 300 # 5 minutes
-  maximum-interval-seconds: 600 # 10 minutes
+  minimum-interval-seconds: 600 # 10 menit
+  maximum-interval-seconds: 900 # 15 menit
   timeout-seconds: 45
 
   # Word Unscramble Game

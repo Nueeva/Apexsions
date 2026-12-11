@@ -20,6 +20,8 @@ public class AuthMeHook {
 
     private final ApexsionsChatPlugin plugin;
     private Boolean available = null;
+    private Method getInstanceMethod;
+    private Method isAuthenticatedMethod;
 
     public AuthMeHook(ApexsionsChatPlugin plugin) {
         this.plugin = plugin;
@@ -31,9 +33,11 @@ public class AuthMeHook {
     public boolean isAvailable() {
         if (available == null) {
             try {
-                Class.forName("fr.xephi.authme.api.v8.AuthMeApi");
+                Class<?> apiClass = Class.forName("fr.xephi.authme.api.v3.AuthMeApi");
+                this.getInstanceMethod = apiClass.getMethod("getInstance");
+                this.isAuthenticatedMethod = apiClass.getMethod("isAuthenticated", Player.class);
                 available = Bukkit.getPluginManager().isPluginEnabled("AuthMe");
-            } catch (ClassNotFoundException e) {
+            } catch (Throwable e) {
                 available = false;
             }
         }
@@ -50,11 +54,8 @@ public class AuthMeHook {
         }
 
         try {
-            Class<?> apiClass = Class.forName("fr.xephi.authme.api.v8.AuthMeApi");
-            Method getInstance = apiClass.getMethod("getInstance");
-            Object apiInstance = getInstance.invoke(null);
-            Method isAuth = apiClass.getMethod("isAuthenticated", Player.class);
-            return (Boolean) isAuth.invoke(apiInstance, player);
+            Object apiInstance = getInstanceMethod.invoke(null);
+            return (Boolean) isAuthenticatedMethod.invoke(apiInstance, player);
         } catch (Throwable ignored) {
             return true;
         }

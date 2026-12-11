@@ -50,15 +50,27 @@ public class YouTubeService {
         return null;
     }
 
+    public boolean isConfigured() {
+        if (!plugin.getConfig().getBoolean("creator.youtube.enabled", false)) {
+            return false;
+        }
+        String apiKey = plugin.getConfig().getString("creator.youtube.api-key", "").trim();
+        return !apiKey.isEmpty() && !apiKey.equalsIgnoreCase("YOUR_GOOGLE_CLOUD_API_KEY");
+    }
+
     public CompletableFuture<VideoValidationResult> validateVideo(String videoUrlOrId, List<String> requiredHashtags) {
+        if (!plugin.getConfig().getBoolean("creator.youtube.enabled", false)) {
+            return CompletableFuture.completedFuture(VideoValidationResult.failure("Verifikasi YouTube sedang dinonaktifkan oleh admin."));
+        }
+
         String videoId = extractVideoId(videoUrlOrId);
         if (videoId == null) {
-            return CompletableFuture.completedFuture(VideoValidationResult.failure("Format URL YouTube tidak valid! Contoh: https://youtu.be/XXXX atau https://youtube.com/watch?v=XXXX"));
+            return CompletableFuture.completedFuture(VideoValidationResult.failure("Format URL YouTube tidak valid. Contoh: https://youtu.be/XXXX atau https://youtube.com/watch?v=XXXX"));
         }
 
         String apiKey = plugin.getConfig().getString("creator.youtube.api-key", "").trim();
         if (apiKey.isEmpty() || apiKey.equalsIgnoreCase("YOUR_GOOGLE_CLOUD_API_KEY")) {
-            return CompletableFuture.completedFuture(VideoValidationResult.failure("YouTube API Key belum dikonfigurasi oleh administrator di config.yml!"));
+            return CompletableFuture.completedFuture(VideoValidationResult.failure("Verifikasi YouTube belum siap karena API Key belum diatur di config.yml."));
         }
 
         String apiUrl = "https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=" + videoId + "&key=" + apiKey;
@@ -147,10 +159,10 @@ public class YouTubeService {
     }
 
     public CompletableFuture<Boolean> verifyChannelOwnership(String channelIdOrHandle, String verifyCode) {
-        String apiKey = plugin.getConfig().getString("creator.youtube.api-key", "").trim();
-        if (apiKey.isEmpty() || apiKey.equalsIgnoreCase("YOUR_GOOGLE_CLOUD_API_KEY")) {
+        if (!isConfigured()) {
             return CompletableFuture.completedFuture(false);
         }
+        String apiKey = plugin.getConfig().getString("creator.youtube.api-key", "").trim();
 
         String clean = channelIdOrHandle.trim();
         String url;

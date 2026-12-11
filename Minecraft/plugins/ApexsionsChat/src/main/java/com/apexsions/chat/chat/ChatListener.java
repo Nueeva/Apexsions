@@ -3,9 +3,11 @@ package com.apexsions.chat.chat;
 import com.apexsions.chat.ApexsionsChatPlugin;
 import com.apexsions.chat.channel.ChatChannel;
 import com.apexsions.chat.moderation.ModerationResult;
+import com.apexsions.core.api.IdentityFormatter;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -14,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.UUID;
 
@@ -31,49 +34,48 @@ public class ChatListener implements Listener {
         Player player = event.getPlayer();
         String rawMessage = PlainTextComponentSerializer.plainText().serialize(event.message());
 
-        // 1. Check if message is a valid answer for an active chat game
         if (plugin.getGameManager() != null && plugin.getGameManager().checkAnswer(player, rawMessage)) {
-            // Player answered the chat game correctly!
             event.setCancelled(true);
             return;
         }
 
-        // 2. Resolve target channel
         ChatChannel channel = plugin.getChannelManager().getPlayerChannel(player);
         if (!channel.canSpeak(player)) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to speak in the " + channel.getName() + " channel.</red>"));
+            player.sendMessage(miniMessage.deserialize(
+                    "<red>Kamu tidak memiliki izin untuk mengirim pesan di kanal <channel>.</red>",
+                    Placeholder.unparsed("channel", channel.getName())
+            ));
             event.setCancelled(true);
             return;
         }
 
-        // Vanish Protection: prevent vanished staff from accidentally leaking messages in public chat
-        if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isPlayerVanished(player.getUniqueId())) {
-            if (!channel.getId().equalsIgnoreCase("staff")) {
-                player.sendMessage(miniMessage.deserialize(
-                        "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Apexsions</bold></gradient>]</dark_gray> " +
-                        "<red>⚠️ Kamu sedang dalam mode <bold>VANISH</bold>! Pesan di chat publik diblokir agar tidak membongkar penyamaranmu.</red>\n" +
-                        "<gray>• Gunakan <yellow>/staffchat <pesan></yellow> (atau <yellow>/sc</yellow>) untuk mengobrol dengan staf.\n" +
-                        "• Ketik <yellow>/vanish</yellow> jika ingin kembali terlihat sebelum berbicara di chat publik.</gray>"
-                ));
-                event.setCancelled(true);
-                return;
-            }
+        if (isVanishBlocked(player, channel)) {
+            sendVanishBlockWarning(player);
+            event.setCancelled(true);
+            return;
         }
 
-        // 3. Moderation Pipeline (Spam, Ads, Profanity, Hate Speech)
         ModerationResult modResult = plugin.getModerationEngine().process(player, rawMessage, channel.getId());
         if (modResult.isBlocked()) {
-            player.sendMessage(miniMessage.deserialize("<red>✖ Message blocked: <dark_red>" + modResult.getReason() + "</dark_red></red>"));
+            player.sendMessage(miniMessage.deserialize(
+                    "<red>Pesan diblokir: <reason></red>",
+                    Placeholder.unparsed("reason", modResult.getReason() != null ? modResult.getReason() : "Melanggar aturan chat.")
+            ));
             event.setCancelled(true);
             return;
         }
 
         String finalMessage = modResult.getMessage() != null ? modResult.getMessage() : rawMessage;
-
-        // 4. Format chat message with rich components, domain metadata, badges, and mentions
         Component formattedComponent = plugin.getChatFormatter().format(player, channel, finalMessage);
 
-        // 5. Apply channel recipient filtering
+        // Cancel AsyncChatEvent on private channels (staff, kingdom) so third-party bridges
+        // like DiscordSRV never leak private messages to public Discord channels.
+        if (!"global".equalsIgnoreCase(channel.getId())) {
+            event.setCancelled(true);
+            deliverToChannelRecipients(player, channel, formattedComponent);
+            return;
+        }
+
         event.viewers().removeIf(audience -> {
             if (audience instanceof Player recipient) {
                 return !channel.canReceive(recipient, player);
@@ -81,15 +83,78 @@ public class ChatListener implements Listener {
             return false;
         });
 
-        // 6. Set custom renderer
         event.renderer((source, sourceDisplayName, message, viewer) -> formattedComponent);
+    }
+
+    /**
+     * Routes a one-shot direct command message (/sc, /kchat, /g) directly through the target
+     * channel pipeline without touching the player's active channel or leaking to Global chat.
+     */
+    public boolean dispatchDirectChannelMessage(Player player, ChatChannel channel, String rawMessage) {
+        if (player == null || channel == null || rawMessage == null || rawMessage.isBlank()) {
+            return false;
+        }
+
+        if (!channel.canSpeak(player)) {
+            player.sendMessage(miniMessage.deserialize(
+                    "<red>Kamu tidak memiliki izin untuk mengirim pesan di kanal <channel>.</red>",
+                    Placeholder.unparsed("channel", channel.getName())
+            ));
+            return false;
+        }
+
+        if (isVanishBlocked(player, channel)) {
+            sendVanishBlockWarning(player);
+            return false;
+        }
+
+        ModerationResult modResult = plugin.getModerationEngine().process(player, rawMessage, channel.getId());
+        if (modResult.isBlocked()) {
+            player.sendMessage(miniMessage.deserialize(
+                    "<red>Pesan diblokir: <reason></red>",
+                    Placeholder.unparsed("reason", modResult.getReason() != null ? modResult.getReason() : "Melanggar aturan chat.")
+            ));
+            return false;
+        }
+
+        String finalMessage = modResult.getMessage() != null ? modResult.getMessage() : rawMessage;
+        ItemStack heldItem = null;
+        if (Bukkit.isPrimaryThread()) {
+            ItemStack mainHand = player.getInventory().getItemInMainHand();
+            heldItem = mainHand != null ? mainHand.clone() : null;
+        }
+
+        Component formattedComponent = plugin.getChatFormatter().format(player, channel, finalMessage, heldItem);
+        deliverToChannelRecipients(player, channel, formattedComponent);
+        return true;
+    }
+
+    private void deliverToChannelRecipients(Player sender, ChatChannel channel, Component formattedComponent) {
+        for (Player recipient : Bukkit.getOnlinePlayers()) {
+            if (channel.canReceive(recipient, sender)) {
+                recipient.sendMessage(formattedComponent);
+            }
+        }
+        Bukkit.getConsoleSender().sendMessage(formattedComponent);
+    }
+
+    private boolean isVanishBlocked(Player player, ChatChannel channel) {
+        return plugin.getApexsionsCoreHook() != null
+                && plugin.getApexsionsCoreHook().isPlayerVanished(player.getUniqueId())
+                && !"staff".equalsIgnoreCase(channel.getId());
+    }
+
+    private void sendVanishBlockWarning(Player player) {
+        player.sendMessage(miniMessage.deserialize(
+                "<red>Kamu sedang dalam mode vanish. Pesan ke chat publik diblokir.</red>\n"
+                + "<gray>Gunakan <yellow>/sc <pesan></yellow> untuk chat staf atau <yellow>/vanish</yellow> untuk tampil kembali.</gray>"
+        ));
     }
 
     private final java.util.Set<UUID> announcedJoins = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerJoinPre(PlayerJoinEvent event) {
-        // Nullify join message at LOWEST so other delayed-join plugins (like AuthMe) capture null
         if (plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.enabled", true)
                 && plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.delay-until-login", true)
                 && plugin.getAuthMeHook() != null && plugin.getAuthMeHook().isAvailable()
@@ -111,13 +176,11 @@ public class ChatListener implements Listener {
         boolean delayUntilLogin = plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.delay-until-login", true);
         if (delayUntilLogin && plugin.getAuthMeHook() != null && plugin.getAuthMeHook().isAvailable()) {
             if (!plugin.getAuthMeHook().isAuthenticated(player)) {
-                // Player has not yet authenticated via AuthMe; suppress join message until login
                 event.joinMessage(null);
                 return;
             }
         }
 
-        // Already authenticated or AuthMe not active: announce immediately
         broadcastJoin(player, event);
     }
 
@@ -130,10 +193,9 @@ public class ChatListener implements Listener {
         UUID uuid = player.getUniqueId();
 
         if (!announcedJoins.add(uuid)) {
-            return; // Already announced in this session
+            return;
         }
 
-        // If player is vanished, suppress join broadcast entirely
         if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isPlayerVanished(uuid)) {
             if (event != null) {
                 event.joinMessage(null);
@@ -142,32 +204,11 @@ public class ChatListener implements Listener {
         }
 
         if (plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.enabled", true)) {
-            String rank = "<gray>[Wanderer]</gray>";
-            String kingdom = "Belum Memilih";
-            if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable()) {
-                var prof = plugin.getApexsionsCoreHook().getPlayerChatProfile(uuid);
-                if (prof != null) {
-                    rank = prof.rank();
-                    kingdom = prof.kingdomDisplayName();
-                }
-            } else if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
-                rank = plugin.getLuckPermsHook().getPlayerRank(player);
-            }
-            if ((kingdom.equalsIgnoreCase("Belum Memilih") || kingdom.equalsIgnoreCase("NONE"))
-                    && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-                kingdom = "<gradient:#00f2fe:#4facfe><bold>✦ Aetherion ✦</bold></gradient>";
-            }
-
-            String template = plugin.getConfigManager().getMainConfig().getString(
+            Component joinComp = buildJoinQuitComponent(
+                    player,
                     "join-quit-messages.join-format",
-                    "<dark_gray>[</dark_gray><green><bold>+</bold></green><dark_gray>]</dark_gray> {rank} <white><bold>{player}</bold></white> <gray>bergabung ke server</gray>"
+                    "<green>+</green> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>bergabung ke server</gray>"
             );
-            String formatted = template
-                    .replace("{rank}", rank)
-                    .replace("{player}", player.getName())
-                    .replace("{kingdom}", kingdom);
-
-            Component joinComp = miniMessage.deserialize(formatted);
             if (event != null) {
                 event.joinMessage(joinComp);
             } else {
@@ -178,6 +219,47 @@ public class ChatListener implements Listener {
         checkUnreadMail(player);
     }
 
+    private Component buildJoinQuitComponent(Player player, String configPath, String defaultTemplate) {
+        UUID uuid = player.getUniqueId();
+        boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
+
+        String rankKey = coreAvailable
+                ? plugin.getApexsionsCoreHook().getPlayerRankKey(uuid)
+                : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer");
+        String rank = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
+        String kingdom = "Belum Memilih";
+        String identity;
+
+        if (coreAvailable) {
+            identity = plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(uuid);
+            var prof = plugin.getApexsionsCoreHook().getPlayerChatProfile(uuid);
+            if (prof != null && prof.kingdomDisplayName() != null) {
+                kingdom = prof.kingdomDisplayName();
+            }
+        } else {
+            boolean staff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
+            String kKey = staff ? "AETHERION" : "NONE";
+            identity = IdentityFormatter.formatTitleOfKingdomMiniMessage("Wanderer", kKey, null, rankKey, false);
+            if (staff) {
+                kingdom = "<#38bdf8>Aetherion</#38bdf8>";
+            }
+        }
+
+        String template = plugin.getConfigManager().getMainConfig().getString(configPath, defaultTemplate)
+                .replace("{identity}", "<identity>")
+                .replace("{rank}", "<rank>")
+                .replace("{player}", "<player>")
+                .replace("{kingdom}", "<kingdom>");
+
+        return miniMessage.deserialize(
+                template,
+                Placeholder.parsed("identity", identity),
+                Placeholder.parsed("rank", rank),
+                Placeholder.unparsed("player", player.getName()),
+                Placeholder.parsed("kingdom", kingdom)
+        );
+    }
+
     private void checkUnreadMail(Player player) {
         UUID uuid = player.getUniqueId();
         plugin.getMailRepository().countUnreadMailAsync(uuid).thenAccept(unreadCount -> {
@@ -185,13 +267,14 @@ public class ChatListener implements Listener {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (player.isOnline()) {
                         player.sendMessage(miniMessage.deserialize(
-                                "<gold>📬 You have <yellow><bold>" + unreadCount + "</bold></yellow> unread offline message(s)! Type <yellow><underlined>/mail</underlined></yellow> to view.</gold>"
+                                "<gold>Surat:</gold> <gray>Kamu punya</gray> <yellow><count></yellow> <gray>pesan belum dibaca. Ketik</gray> <yellow>/mail</yellow><gray>.</gray>",
+                                Placeholder.unparsed("count", String.valueOf(unreadCount))
                         ));
                         try {
                             player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
                         } catch (Exception ignored) {}
                     }
-                }, 40L); // 2 seconds after join announcement
+                }, 40L);
             }
         });
     }
@@ -202,7 +285,16 @@ public class ChatListener implements Listener {
         UUID uuid = player.getUniqueId();
         boolean wasAnnounced = announcedJoins.remove(uuid);
 
-        // If player never authenticated and delayed join is active, silence quit broadcast
+        if (plugin.getModerationEngine() != null && plugin.getModerationEngine().getSpamChecker() != null) {
+            plugin.getModerationEngine().getSpamChecker().clearPlayer(uuid);
+        }
+        if (plugin.getChannelManager() != null) {
+            plugin.getChannelManager().clearPlayer(uuid);
+        }
+        if (plugin.getMentionParser() != null) {
+            plugin.getMentionParser().clearPlayer(uuid);
+        }
+
         if (plugin.getAuthMeHook() != null && plugin.getAuthMeHook().isAvailable()) {
             if (!plugin.getAuthMeHook().isAuthenticated(player) && !wasAnnounced) {
                 event.quitMessage(null);
@@ -210,39 +302,18 @@ public class ChatListener implements Listener {
             }
         }
 
-        // If player is vanished, silence quit broadcast entirely
         if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isPlayerVanished(uuid)) {
             event.quitMessage(null);
             return;
         }
 
         if (plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.enabled", true)) {
-            String rank = "<gray>[Wanderer]</gray>";
-            String kingdom = "Belum Memilih";
-            if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable()) {
-                var prof = plugin.getApexsionsCoreHook().getPlayerChatProfile(uuid);
-                if (prof != null) {
-                    rank = prof.rank();
-                    kingdom = prof.kingdomDisplayName();
-                }
-            } else if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
-                rank = plugin.getLuckPermsHook().getPlayerRank(player);
-            }
-            if ((kingdom.equalsIgnoreCase("Belum Memilih") || kingdom.equalsIgnoreCase("NONE"))
-                    && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-                kingdom = "<gradient:#00f2fe:#4facfe><bold>✦ Aetherion ✦</bold></gradient>";
-            }
-
-            String template = plugin.getConfigManager().getMainConfig().getString(
+            Component quitComp = buildJoinQuitComponent(
+                    player,
                     "join-quit-messages.quit-format",
-                    "<dark_gray>[</dark_gray><red><bold>-</bold></red><dark_gray>]</dark_gray> {rank} <white><bold>{player}</bold></white> <gray>meninggalkan server</gray>"
+                    "<red>-</red> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>meninggalkan server</gray>"
             );
-            String formatted = template
-                    .replace("{rank}", rank)
-                    .replace("{player}", player.getName())
-                    .replace("{kingdom}", kingdom);
-
-            event.quitMessage(miniMessage.deserialize(formatted));
+            event.quitMessage(quitComp);
         }
     }
 }

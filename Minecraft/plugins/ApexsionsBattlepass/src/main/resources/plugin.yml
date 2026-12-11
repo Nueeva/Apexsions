@@ -31,12 +31,12 @@ permissions:
   apexsionsbattlepass.open:
     description: Allows opening battle pass GUI
     default: true
-  apexsionsbattlepass.pass.free:
-    description: Permission for Free Pass tier
+  apexsionsbattlepass.pass.citizen:
+    description: Permission for Citizen Pass tier
     default: true
-  apexsionsbattlepass.pass.premium:
-    description: Permission for Premium Pass tier
+  apexsionsbattlepass.pass.sio:
+    description: Permission for Sio Pass tier
     default: false
-  apexsionsbattlepass.pass.vip:
-    description: Permission for VIP Pass tier
+  apexsionsbattlepass.pass.exsio:
+    description: Permission for Exsio Pass tier
     default: false

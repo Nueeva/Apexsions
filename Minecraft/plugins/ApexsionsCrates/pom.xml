@@ -17,7 +17,7 @@
     <packaging>jar</packaging>
 
     <name>ApexsionsCrates</name>
-    <description>Luxury Crate, Key, and Milestone Progression Ecosystem for Apexsions Server.</description>
+    <description>Crate, Key, and Milestone Progression Ecosystem for Apexsions.</description>
 
     <properties>
         <java.version>21</java.version>

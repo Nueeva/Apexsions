@@ -29,7 +29,7 @@ public class ApexsionsChatAdminCommand implements CommandExecutor, TabCompleter 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!sender.hasPermission("apexsionschat.admin")) {
-            sender.sendMessage(miniMessage.deserialize("<red>You do not have permission to use ApexsionsChat admin commands.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<red>Kamu tidak memiliki izin untuk perintah admin ApexsionsChat.</red>"));
             return true;
         }
 
@@ -42,24 +42,25 @@ public class ApexsionsChatAdminCommand implements CommandExecutor, TabCompleter 
         switch (sub) {
             case "reload":
                 plugin.getConfigManager().loadAll();
+                plugin.getModerationEngine().reloadCustomRules();
                 plugin.getChannelManager().registerDefaultChannels();
                 plugin.getGameManager().startScheduler();
                 plugin.getAnnouncementManager().startScheduler();
-                sender.sendMessage(miniMessage.deserialize("<green>✔ ApexsionsChat modular configurations and schedulers reloaded successfully!</green>"));
+                sender.sendMessage(miniMessage.deserialize("<green>Konfigurasi dan penjadwal ApexsionsChat berhasil dimuat ulang.</green>"));
                 break;
 
             case "game":
                 if (args.length > 1 && args[1].equalsIgnoreCase("start")) {
                     plugin.getGameManager().startRandomGame();
-                    sender.sendMessage(miniMessage.deserialize("<green>✔ Force-started a chat game!</green>"));
+                    sender.sendMessage(miniMessage.deserialize("<green>Chat game dimulai secara manual.</green>"));
                 } else {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /apexsionschat game start</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<red>Penggunaan: <yellow>/apexsionschat game start</yellow></red>"));
                 }
                 break;
 
             case "announce":
                 plugin.getAnnouncementManager().broadcastNext();
-                sender.sendMessage(miniMessage.deserialize("<green>✔ Triggered immediate announcement broadcast!</green>"));
+                sender.sendMessage(miniMessage.deserialize("<green>Pengumuman berikutnya berhasil dikirim.</green>"));
                 break;
 
             case "mute":
@@ -67,9 +68,9 @@ public class ApexsionsChatAdminCommand implements CommandExecutor, TabCompleter 
                 boolean newState = !plugin.getModerationEngine().isGlobalMuted();
                 plugin.getModerationEngine().setGlobalMuted(newState);
                 if (newState) {
-                    Bukkit.broadcast(miniMessage.deserialize("<red><bold>🔒 GLOBAL CHAT HAS BEEN MUTED BY STAFF 🔒</bold></red>"));
+                    Bukkit.broadcast(miniMessage.deserialize("<red><bold>Chat global dibisukan oleh staf.</bold></red>"));
                 } else {
-                    Bukkit.broadcast(miniMessage.deserialize("<green><bold>🔓 GLOBAL CHAT HAS BEEN UNMUTED 🔓</bold></green>"));
+                    Bukkit.broadcast(miniMessage.deserialize("<green><bold>Chat global telah dibuka kembali.</bold></green>"));
                 }
                 break;
 
@@ -82,7 +83,7 @@ public class ApexsionsChatAdminCommand implements CommandExecutor, TabCompleter 
                         }
                     }
                 }
-                Bukkit.broadcast(miniMessage.deserialize("<yellow>🧹 Chat has been cleared by a staff member.</yellow>"));
+                Bukkit.broadcast(miniMessage.deserialize("<yellow>Riwayat chat dibersihkan oleh staf.</yellow>"));
                 break;
 
             default:
@@ -94,13 +95,12 @@ public class ApexsionsChatAdminCommand implements CommandExecutor, TabCompleter 
     }
 
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage(miniMessage.deserialize("<gold><bold>═════════ ApexsionsChat Admin ═════════</bold></gold>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat reload</yellow> <gray>- Reload all configuration files</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat game start</yellow> <gray>- Force-start a chat game</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat announce</yellow> <gray>- Broadcast next announcement</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat mute</yellow> <gray>- Toggle server-wide chat mute/lock</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat clear</yellow> <gray>- Clear chat history for all players</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold><bold>═══════════════════════════════════════</bold></gold>"));
+        sender.sendMessage(miniMessage.deserialize("<gold><bold>ApexsionsChat Admin</bold></gold>"));
+        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat reload</yellow> <gray>- Muat ulang konfigurasi</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat game start</yellow> <gray>- Mulai chat game</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat announce</yellow> <gray>- Kirim pengumuman berikutnya</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat mute</yellow> <gray>- Bisukan atau buka chat global</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<yellow>/apexsionschat clear</yellow> <gray>- Bersihkan layar chat pemain</gray>"));
     }
 
     @Override

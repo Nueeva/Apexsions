@@ -292,7 +292,7 @@ public class CreatorManager {
     private void dispatchRewards(Player player, CreatorTier tier, VideoValidationResult result) {
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
 
-        player.sendMessage(mm.deserialize("\n<gradient:#f39c12:#f1c40f><bold>✦ KLAIM HADIAH KREATOR BERHASIL! ✦</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<gradient:#f39c12:#f1c40f><bold>Klaim Hadiah Kreator Berhasil</bold></gradient>"));
         player.sendMessage(mm.deserialize("<gray>Platform: " + result.platform().getMiniMessageTag() + "</gray>"));
         player.sendMessage(mm.deserialize("<gray>Judul: <white>" + result.title() + "</white></gray>"));
         player.sendMessage(mm.deserialize("<gray>Statistik: <yellow>" + result.views() + " Views</yellow> & <yellow>" + result.likes() + " Likes</yellow></gray>"));

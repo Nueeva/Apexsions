@@ -169,35 +169,38 @@ public class VanishManager {
         }
 
         saveData();
+        if (plugin.getNameplateManager() != null) {
+            plugin.getNameplateManager().refreshPlayer(player);
+        }
     }
 
     /**
-     * Broadcasts a fake quit message identical to server format.
+     * Broadcasts a fake quit message identical to ApexsionsChat unified format.
      */
     public void broadcastFakeQuit(Player player) {
-        String rank = resolveRankDisplay(player);
-        String msg = "<dark_gray>[</dark_gray><red><bold>-</bold></red><dark_gray>]</dark_gray> "
-                + rank + " <white><bold>" + player.getName() + "</bold></white> <gray>meninggalkan server</gray>";
+        String identity = resolveUnifiedIdentity(player);
+        String safeName = mm.escapeTags(player.getName());
+        String msg = "<red>-</red> " + identity + " <dark_gray>·</dark_gray> <white>" + safeName + "</white> <gray>keluar dari server</gray>";
         Bukkit.broadcast(mm.deserialize(msg));
     }
 
     /**
-     * Broadcasts a fake join message identical to server format.
+     * Broadcasts a fake join message identical to ApexsionsChat unified format.
      */
     public void broadcastFakeJoin(Player player) {
-        String rank = resolveRankDisplay(player);
-        String msg = "<dark_gray>[</dark_gray><green><bold>+</bold></green><dark_gray>]</dark_gray> "
-                + rank + " <white><bold>" + player.getName() + "</bold></white> <gray>bergabung ke server</gray>";
+        String identity = resolveUnifiedIdentity(player);
+        String safeName = mm.escapeTags(player.getName());
+        String msg = "<green>+</green> " + identity + " <dark_gray>·</dark_gray> <white>" + safeName + "</white> <gray>bergabung ke server</gray>";
         Bukkit.broadcast(mm.deserialize(msg));
     }
 
-    private String resolveRankDisplay(Player player) {
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
+    private String resolveUnifiedIdentity(Player player) {
+        if (plugin.getApi() != null) {
             try {
-                return plugin.getLuckPermsHook().getPlayerRank(player);
+                return plugin.getApi().getUnifiedTitleOfKingdomFormatted(player.getUniqueId());
             } catch (Throwable ignored) {}
         }
-        return "<gray>[Wanderer]</gray>";
+        return "<#94a3b8>Wanderer</#94a3b8>";
     }
 
     /**

@@ -4,7 +4,7 @@
 > **Author:** Antigravity / Apexsions  
 > **Identifier PAPI:** `%apexsionschat_<placeholder>%`  
 
-Plugin **ApexsionsChat** mengatur sistem perpesanan berformat MiniMessage, manajemen saluran obrolan (*Chat Channels: Global, Kingdom, Staff, Local*), profil sosial peradaban, sistem persuratan (*Mailbox*), serta meja laporan moderasi (*Staff Reports Desk*).
+Plugin **ApexsionsChat** mengatur sistem perpesanan berformat MiniMessage, manajemen saluran obrolan (*Chat Channels: Global, Kingdom, Staff*), profil sosial peradaban, sistem persuratan (*Mailbox*), serta meja laporan moderasi (*Staff Reports Desk*). Seluruh placeholder bersifat **non-blocking** (data DB di-cache secara async 15 detik, tanpa `.join()` di main thread).
 
 ---
 
@@ -12,9 +12,9 @@ Plugin **ApexsionsChat** mengatur sistem perpesanan berformat MiniMessage, manaj
 
 | Placeholder | Tipe Nilai | Contoh Output | Keterangan Lengkap |
 | :--- | :--- | :--- | :--- |
-| `%apexsionschat_channel%` | String | `Global`, `Kingdom`, `Staff`, `Local` | Menampilkan nama saluran obrolan yang sedang aktif digunakan oleh pemain untuk berbicara saat ini. Default: `Global`. |
-| `%apexsionschat_unread_mail%` | Angka (Integer) | `3` atau `0` | Menampilkan jumlah surat (*mail*) yang belum dibaca oleh pemain di dalam kotak pos peradaban (`/mail`). Sangat ideal diletakkan pada notifikasi masuk server atau actionbar. |
-| `%apexsionschat_open_reports%` | Angka (Integer) | `2` atau `0` | Menampilkan total jumlah laporan pelanggaran pemain (*reports desk*) yang masih berstatus terbuka dan butuh ditangani staf. Sangat berguna untuk diletakkan pada papan skor atau TAB khusus staf (`apexsions.staff`). |
+| `%apexsionschat_channel%` | String | `Global`, `Kingdom`, `Staff` | Nama saluran obrolan yang sedang aktif digunakan oleh pemain. Default: `Global`. |
+| `%apexsionschat_unread_mail%` | Angka (Integer) | `3` atau `0` | Jumlah surat (*mail*) belum dibaca di `/mail` (cached async 15 detik). |
+| `%apexsionschat_open_reports%` | Angka (Integer) | `2` atau `0` | Jumlah laporan pelanggaran (`/reports`) berstatus terbuka (cached async 15 detik). |
 
 ---
 

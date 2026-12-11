@@ -1,19 +1,28 @@
 package com.apexsions.fishing.command;
 
 import com.apexsions.fishing.ApexsionsFishing;
+import com.apexsions.fishing.gui.BaitShopGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
 import com.apexsions.fishing.gui.VaultShopGUI;
 import com.apexsions.fishing.gui.admin.AdminRodCreatorGUI;
 import com.apexsions.fishing.gui.admin.FishingAdminHubGUI;
+import com.apexsions.fishing.gui.admin.FishingZoneListGUI;
 import com.apexsions.fishing.gui.profile.FishingJournalGUI;
 import com.apexsions.fishing.gui.profile.FishingLeaderboardGUI;
 import com.apexsions.fishing.gui.profile.FishingProfileGUI;
+import com.apexsions.fishing.integration.WorldEditHook;
 import com.apexsions.fishing.model.FishingRodData;
+import com.apexsions.fishing.model.FishingZone;
+import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.util.PlayerResolver;
+import com.sk89q.worldedit.IncompleteRegionException;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -26,9 +35,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Command handler for /fish and /vault.
+ * Supports console execution for admin commands (/fish give, /fish bait give|set|take, /fish reload),
+ * escapes all user-supplied arguments with Placeholder.unparsed, enforces vault permission,
+ * and provides accurate page-number tab completion for /vault.
  */
 public class FishCommand implements CommandExecutor, TabCompleter {
 
@@ -41,56 +55,79 @@ public class FishCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage(mm.deserialize("<red>Perintah ini hanya dapat dijalankan oleh pemain.</red>"));
-            return true;
-        }
-
-        // Direct /vault or /fvault shortcut
-        if (label.equalsIgnoreCase("vault") || label.equalsIgnoreCase("fishvault") || label.equalsIgnoreCase("fvault")) {
-            int page = 1;
-            if (args.length > 0) {
-                try {
-                    page = Integer.parseInt(args[0]);
-                } catch (NumberFormatException ignored) {}
+        // Direct /vault or /fvault shortcut (player-only)
+        if (isVaultCommand(command, label)) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(plugin.prefixedMessage("<red>Perintah /vault hanya dapat dijalankan oleh pemain.</red>"));
+                return true;
             }
-            new FishingVaultGUI(plugin, player, page).open();
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+            if (!player.hasPermission("apexsions.fishing.vault")) {
+                sendNoPermission(player);
+                return true;
+            }
+            openOwnVault(player, args.length > 0 ? args[0] : null);
             return true;
         }
 
-        // Default /fish with no args opens the Fishing Profile Hub
+        // Console-capable admin subcommands: reload, give, bait give|set|take
+        if (args.length > 0) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            switch (sub) {
+                case "reload" -> {
+                    handleReload(sender);
+                    return true;
+                }
+                case "give" -> {
+                    handleGiveRod(sender, args);
+                    return true;
+                }
+                case "bait", "umpan" -> {
+                    if (args.length >= 2 && isBaitAdminAction(args[1])) {
+                        handleBaitAdmin(sender, args);
+                        return true;
+                    }
+                }
+                default -> {}
+            }
+        }
+
+        // Remaining subcommands require a Player sender (GUI/teleport/WorldEdit)
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Dari konsol gunakan: <white>/fish give <pemain> <rod_id></white>, <white>/fish bait <give|set|take> <pemain> <jumlah></white>, atau <white>/fish reload</white>.</yellow>"));
+            return true;
+        }
+
         if (args.length == 0) {
             new FishingProfileGUI(plugin, player).open();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             return true;
         }
 
-        String sub = args[0].toLowerCase();
+        String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "menu", "profile", "hub" -> {
                 new FishingProfileGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
             case "vault", "brankas" -> {
+                if (!player.hasPermission("apexsions.fishing.vault")) {
+                    sendNoPermission(player);
+                    return true;
+                }
                 if (args.length >= 2 && player.hasPermission("apexsions.fishing.admin")) {
                     Player target = PlayerResolver.resolveOnline(args[1]);
-                    if (target != null) {
-                        int page = 1;
-                        if (args.length >= 3) {
-                            try { page = Integer.parseInt(args[2]); } catch (NumberFormatException ignored) {}
+                    if (target != null && !target.getUniqueId().equals(player.getUniqueId())) {
+                        int page = parsePageOrDefault(args.length >= 3 ? args[2] : null, 1);
+                        if (new FishingVaultGUI(plugin, player, target.getUniqueId(), target.getName(), page, true).open()) {
+                            player.sendMessage(mm.deserialize(
+                                    plugin.getMessagePrefix() + "<gold>Membuka brankas milik <yellow><target></yellow> (Mode Admin).</gold>",
+                                    Placeholder.unparsed("target", target.getName())
+                            ));
                         }
-                        new FishingVaultGUI(plugin, player, target.getUniqueId(), target.getName(), page, true).open();
-                        player.sendMessage(mm.deserialize("<gold>Membuka brankas pemancing milik <yellow>" + target.getName() + "</yellow> (Admin View).</gold>"));
                         return true;
                     }
                 }
-                int page = 1;
-                if (args.length >= 2) {
-                    try { page = Integer.parseInt(args[1]); } catch (NumberFormatException ignored) {}
-                }
-                new FishingVaultGUI(plugin, player, page).open();
-                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+                openOwnVault(player, args.length >= 2 ? args[1] : null);
             }
             case "vaultshop", "belibrankas" -> {
                 new VaultShopGUI(plugin, player).open();
@@ -112,9 +149,13 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 new FishingJournalGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
             }
+            case "bait", "umpan" -> {
+                new BaitShopGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+            }
             case "admin" -> {
                 if (!player.hasPermission("apexsions.fishing.admin")) {
-                    player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk mengakses panel admin ini.</red>"));
+                    sendNoPermission(player);
                     return true;
                 }
                 new FishingAdminHubGUI(plugin, player).open();
@@ -122,101 +163,173 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             }
             case "creator", "create" -> {
                 if (!player.hasPermission("apexsions.fishing.admin")) {
-                    player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk membuka Rod Creator.</red>"));
+                    sendNoPermission(player);
                     return true;
                 }
                 new AdminRodCreatorGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
-            case "bait", "umpan" -> {
-                if (args.length >= 2 && (args[1].equalsIgnoreCase("give") || args[1].equalsIgnoreCase("set") || args[1].equalsIgnoreCase("take"))) {
-                    if (!player.hasPermission("apexsions.fishing.admin")) {
-                        player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk perintah ini.</red>"));
-                        return true;
-                    }
-                    if (args.length < 4) {
-                        player.sendMessage(mm.deserialize("<red>Penggunaan: /fish bait <give|set|take> <pemain> <jumlah></red>"));
-                        return true;
-                    }
-                    Player target = PlayerResolver.resolveOnline(args[2]);
-                    if (target == null) {
-                        player.sendMessage(mm.deserialize("<red>Pemain " + args[2] + " tidak ditemukan atau sedang offline.</red>"));
-                        return true;
-                    }
-                    int amount;
-                    try {
-                        amount = Integer.parseInt(args[3]);
-                    } catch (NumberFormatException e) {
-                        player.sendMessage(mm.deserialize("<red>Jumlah harus berupa angka bulat positif!</red>"));
-                        return true;
-                    }
-                    var stats = plugin.getVaultStorage().getStats(target.getUniqueId());
-                    String action = args[1].toLowerCase();
-                    if (action.equals("give")) {
-                        stats.addVirtualBait(amount);
-                        player.sendMessage(mm.deserialize("<green>Berhasil memberikan <gold>" + amount + " kuota umpan</gold> kepada <white>" + target.getName() + "</white>!</green>"));
-                        target.sendMessage(mm.deserialize("<green>Anda menerima <gold>" + amount + " kuota umpan virtual</gold> dari Admin!</green>"));
-                    } else if (action.equals("set")) {
-                        stats.setVirtualBait(amount);
-                        player.sendMessage(mm.deserialize("<green>Berhasil mengatur saldo umpan <white>" + target.getName() + "</white> menjadi <gold>" + amount + " kuota</gold>!</green>"));
-                    } else if (action.equals("take")) {
-                        stats.setVirtualBait(Math.max(0, stats.getVirtualBait() - amount));
-                        player.sendMessage(mm.deserialize("<green>Berhasil mengurangi <gold>" + amount + " kuota umpan</gold> dari <white>" + target.getName() + "</white>!</green>"));
-                    }
-                    plugin.getVaultStorage().savePlayerData(target.getUniqueId());
-                    return true;
-                }
-                new com.apexsions.fishing.gui.BaitShopGUI(plugin, player).open();
-                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
-            }
-            case "give" -> {
-                if (!player.hasPermission("apexsions.fishing.admin")) {
-                    player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk perintah ini.</red>"));
-                    return true;
-                }
-                if (args.length < 3) {
-                    player.sendMessage(mm.deserialize("<red>Penggunaan: /fish give <pemain> <rod_id></red>"));
-                    return true;
-                }
-                Player target = PlayerResolver.resolveOnline(args[1]);
-                if (target == null) {
-                    player.sendMessage(mm.deserialize("<red>Pemain " + args[1] + " tidak ditemukan atau sedang offline.</red>"));
-                    return true;
-                }
-                String rodId = args[2].toLowerCase();
-                ItemStack rod = plugin.getRodManager().createRodById(rodId);
-                if (rod == null) {
-                    player.sendMessage(mm.deserialize("<red>Pancingan dengan ID '" + rodId + "' tidak terdaftar di rods.yml.</red>"));
-                    return true;
-                }
-                target.getInventory().addItem(rod);
-                player.sendMessage(mm.deserialize("<green>Berhasil memberikan pancingan <yellow>" + rodId + "</yellow> kepada <white>" + target.getName() + "</white>!</green>"));
-                target.sendMessage(mm.deserialize("<green>Anda menerima pancingan resmi </green>").append(rod.getItemMeta().displayName()).append(mm.deserialize("<green> dari Admin!</green>")));
-            }
-            case "zone", "area", "zonamancing" -> {
-                handleZoneCommand(player, args);
-            }
-            case "reload" -> {
-                if (!player.hasPermission("apexsions.fishing.admin")) {
-                    player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk perintah reload.</red>"));
-                    return true;
-                }
-                plugin.reloadConfig();
-                plugin.getLootGenerator().reload();
-                plugin.getRodManager().reload();
-                plugin.getZoneManager().reload();
-                player.sendMessage(mm.deserialize("<green><bold>RELOAD SUKSES!</bold> Seluruh konfigurasi ApexsionsFishing telah diperbarui.</green>"));
-            }
-            default -> {
-                player.sendMessage(mm.deserialize("<yellow>Perintah tidak dikenal. Ketik <gold>/fish</gold> untuk membuka menu utama.</yellow>"));
-            }
+            case "zone", "area", "zonamancing" -> handleZoneCommand(player, args);
+            default -> player.sendMessage(plugin.prefixedMessage("<yellow>Perintah tidak dikenal. Ketik <gold>/fish</gold> untuk membuka menu utama.</yellow>"));
         }
         return true;
     }
 
+    private void openOwnVault(Player player, @Nullable String rawPage) {
+        int requestedPage = parsePageOrDefault(rawPage, 1);
+        int maxPages = plugin.getMaxVaultPages();
+        PlayerVaultData data = plugin.getVaultStorageManager().getVaultData(player.getUniqueId());
+        int unlocked = Math.min(data.getUnlockedPages(), maxPages);
+
+        if (rawPage != null && requestedPage > unlocked) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            player.sendMessage(plugin.configMessage(
+                    "vault-not-unlocked",
+                    "<red>Halaman brankas ini belum terbuka. Beli ekspansi di <yellow>/fish vaultshop</yellow>.</red>"
+            ));
+            return;
+        }
+        int safePage = Math.max(1, Math.min(requestedPage, unlocked));
+        if (new FishingVaultGUI(plugin, player, safePage).open()) {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+        }
+    }
+
+    private void handleReload(CommandSender sender) {
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        plugin.reloadConfig();
+        plugin.getShopConfigManager().reload();
+        plugin.getLootGenerator().reload();
+        plugin.getRodManager().reload();
+        plugin.getZoneManager().reload();
+        plugin.getVaultStorageManager().refreshLeaderboardAsync();
+        sender.sendMessage(plugin.prefixedMessage("<green>Seluruh konfigurasi ApexsionsFishing berhasil dimuat ulang.</green>"));
+    }
+
+    private void handleGiveRod(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        if (args.length < 3) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish give <pemain> <rod_id></red>"));
+            return;
+        }
+        Player target = PlayerResolver.resolveOnline(args[1]);
+        if (target == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Pemain '<name>' tidak ditemukan atau sedang offline.</red>",
+                    Placeholder.unparsed("name", args[1])
+            ));
+            return;
+        }
+        String rodId = args[2].toLowerCase(Locale.ROOT);
+        ItemStack rod = plugin.getRodManager().createRodById(rodId);
+        if (rod == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Pancingan dengan ID '<id>' tidak terdaftar di rods.yml.</red>",
+                    Placeholder.unparsed("id", rodId)
+            ));
+            return;
+        }
+
+        Map<Integer, ItemStack> overflow = target.getInventory().addItem(rod);
+        for (ItemStack leftover : overflow.values()) {
+            target.getWorld().dropItemNaturally(target.getLocation(), leftover);
+        }
+
+        Component displayName = (rod.getItemMeta() != null && rod.getItemMeta().hasDisplayName() && rod.getItemMeta().displayName() != null)
+                ? rod.getItemMeta().displayName()
+                : Component.text(rodId);
+
+        sender.sendMessage(mm.deserialize(
+                plugin.getMessagePrefix() + "<green>Berhasil memberikan pancingan <yellow><id></yellow> kepada <white><target></white>.</green>",
+                Placeholder.unparsed("id", rodId),
+                Placeholder.unparsed("target", target.getName())
+        ));
+        target.sendMessage(mm.deserialize(
+                plugin.getMessagePrefix() + "<green>Anda menerima pancingan </green><rod><green> dari Admin.</green>",
+                Placeholder.component("rod", displayName)
+        ));
+    }
+
+    private void handleBaitAdmin(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        if (args.length < 4) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish bait <give|set|take> <pemain> <jumlah></red>"));
+            return;
+        }
+        Player target = PlayerResolver.resolveOnline(args[2]);
+        if (target == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Pemain '<name>' tidak ditemukan atau sedang offline.</red>",
+                    Placeholder.unparsed("name", args[2])
+            ));
+            return;
+        }
+        int amount;
+        try {
+            amount = Integer.parseInt(args[3]);
+        } catch (NumberFormatException e) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Jumlah harus berupa angka bulat yang valid.</red>"));
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        if ((action.equals("give") || action.equals("take")) && amount <= 0) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Jumlah harus lebih besar dari 0.</red>"));
+            return;
+        }
+        if (action.equals("set") && amount < 0) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Jumlah tidak boleh negatif.</red>"));
+            return;
+        }
+
+        var stats = plugin.getVaultStorage().getStats(target.getUniqueId());
+        switch (action) {
+            case "give" -> {
+                stats.addVirtualBait(amount);
+                sender.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix() + "<green>Berhasil memberikan <gold>" + String.format("%,d", amount)
+                                + " kuota umpan</gold> kepada <white><target></white>.</green>",
+                        Placeholder.unparsed("target", target.getName())
+                ));
+                target.sendMessage(plugin.prefixedMessage("<green>Anda menerima <gold>" + String.format("%,d", amount)
+                        + " kuota umpan virtual</gold> dari Admin.</green>"));
+            }
+            case "set" -> {
+                stats.setVirtualBait(amount);
+                sender.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix() + "<green>Saldo umpan <white><target></white> diatur menjadi <gold>"
+                                + String.format("%,d", amount) + " kuota</gold>.</green>",
+                        Placeholder.unparsed("target", target.getName())
+                ));
+            }
+            case "take" -> {
+                stats.setVirtualBait(Math.max(0, stats.getVirtualBait() - amount));
+                sender.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix() + "<green>Berhasil mengurangi <gold>" + String.format("%,d", amount)
+                                + " kuota umpan</gold> dari <white><target></white>.</green>",
+                        Placeholder.unparsed("target", target.getName())
+                ));
+            }
+            default -> {
+                sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish bait <give|set|take> <pemain> <jumlah></red>"));
+                return;
+            }
+        }
+        plugin.getVaultStorage().savePlayerData(target.getUniqueId());
+    }
+
     private void handleZoneCommand(Player player, String[] args) {
         if (!player.hasPermission("apexsions.fishing.admin")) {
-            player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk mengelola zona memancing.</red>"));
+            sendNoPermission(player);
             return;
         }
 
@@ -225,58 +338,73 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        String action = args[1].toLowerCase();
+        String action = args[1].toLowerCase(Locale.ROOT);
         switch (action) {
             case "gui", "menu" -> {
-                new com.apexsions.fishing.gui.admin.FishingZoneListGUI(plugin, player).open();
+                new FishingZoneListGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
             case "wand" -> {
-                if (!com.apexsions.fishing.integration.WorldEditHook.isAvailable()) {
-                    player.sendMessage(mm.deserialize("<red>Plugin WorldEdit tidak terpasang di server!</red>"));
+                if (!WorldEditHook.isAvailable()) {
+                    player.sendMessage(plugin.prefixedMessage("<red>Plugin WorldEdit tidak terpasang di server.</red>"));
                     return;
                 }
                 player.performCommand("/wand");
-                player.sendMessage(mm.deserialize("<gradient:#00c6ff:#0072ff>[Zona Memancing]</gradient> <yellow>Gunakan Wand untuk memilih Pos 1 (Klik Kiri) & Pos 2 (Klik Kanan), lalu jalankan <white>/fish zone create <nama></white>.</yellow>"));
+                player.sendMessage(plugin.prefixedMessage("<yellow>Tentukan Pos 1 (Klik Kiri) dan Pos 2 (Klik Kanan), lalu jalankan <white>/fish zone create <nama></white>.</yellow>"));
             }
             case "list", "daftar" -> {
                 var zones = plugin.getZoneManager().getAllZones();
                 if (zones.isEmpty()) {
-                    player.sendMessage(mm.deserialize("<yellow>Belum ada zona memancing yang terdaftar. Buat dengan <gold>/fish zone create <nama></gold>.</yellow>"));
+                    player.sendMessage(plugin.prefixedMessage("<yellow>Belum ada zona memancing. Buat dengan <gold>/fish zone create <nama></gold>.</yellow>"));
                     return;
                 }
-                player.sendMessage(mm.deserialize("<gradient:#00c6ff:#0072ff><bold>=== DAFTAR ZONA MEMANCING APEXSIONS (" + zones.size() + ") ===</bold></gradient>"));
-                for (var z : zones) {
-                    player.sendMessage(mm.deserialize("<gold>● </gold><yellow><bold>" + z.getName() + "</bold></yellow> " +
-                            "<gray>(" + z.getWorldName() + ": " + z.getMinX() + "," + z.getMinY() + "," + z.getMinZ() + " s/d " + z.getMaxX() + "," + z.getMaxY() + "," + z.getMaxZ() + ")</gray><newline>" +
-                            "  <gray>AFK: " + (z.isAfkAllowed() ? "<green>YA</green>" : "<red>TIDAK</red>") + " • Rate: <yellow>x" + z.getRateMultiplier() + "</yellow> • Rarity: <gold>x" + z.getRarityMultiplier() + "</gold> • Weight: <aqua>x" + z.getWeightMultiplier() + "</aqua></gray>"));
+                player.sendMessage(plugin.prefixedMessage("<#38bdf8><bold>Daftar Zona Memancing (" + zones.size() + ")</bold></#38bdf8>"));
+                for (FishingZone z : zones) {
+                    player.sendMessage(mm.deserialize(
+                            "<gold>-</gold> <yellow><bold><zname></bold></yellow> <gray>(<world>: "
+                                    + z.getMinX() + "," + z.getMinY() + "," + z.getMinZ() + " s/d "
+                                    + z.getMaxX() + "," + z.getMaxY() + "," + z.getMaxZ() + ")</gray><newline>"
+                                    + "  <gray>AFK: " + (z.isAfkAllowed() ? "<green>Ya</green>" : "<red>Tidak</red>")
+                                    + " | Rate: <yellow>x" + z.getRateMultiplier() + "</yellow>"
+                                    + " | Rarity: <gold>x" + z.getRarityMultiplier() + "</gold>"
+                                    + " | Weight: <aqua>x" + z.getWeightMultiplier() + "</aqua></gray>",
+                            Placeholder.unparsed("zname", z.getName()),
+                            Placeholder.unparsed("world", z.getWorldName())
+                    ));
                 }
             }
             case "create", "buat" -> {
                 if (args.length < 3) {
-                    player.sendMessage(mm.deserialize("<red>Penggunaan: /fish zone create <nama> [rate_mult] [rarity_mult]</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish zone create <nama> [rate_mult] [rarity_mult]</red>"));
                     return;
                 }
-                if (!com.apexsions.fishing.integration.WorldEditHook.isAvailable()) {
-                    player.sendMessage(mm.deserialize("<red>Plugin WorldEdit tidak ditemukan di server! Pastikan WorldEdit aktif.</red>"));
+                if (!WorldEditHook.isAvailable()) {
+                    player.sendMessage(plugin.prefixedMessage("<red>Plugin WorldEdit tidak ditemukan di server.</red>"));
                     return;
                 }
-                String name = args[2].toLowerCase().trim();
+                String name = args[2].toLowerCase(Locale.ROOT).trim().replaceAll("[^a-z0-9_-]", "_");
+                if (name.isBlank()) {
+                    player.sendMessage(plugin.prefixedMessage("<red>Nama zona tidak valid.</red>"));
+                    return;
+                }
                 if (plugin.getZoneManager().getZone(name) != null) {
-                    player.sendMessage(mm.deserialize("<red>Zona dengan nama '" + name + "' sudah ada! Hapus dulu via <yellow>/fish zone delete " + name + "</yellow>.</red>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<red>Zona '<zname>' sudah ada. Hapus dulu via <yellow>/fish zone delete <zname></yellow>.</red>",
+                            Placeholder.unparsed("zname", name)
+                    ));
                     return;
                 }
 
-                com.apexsions.fishing.integration.WorldEditHook.SelectionBounds sel;
+                WorldEditHook.SelectionBounds sel;
                 try {
-                    sel = com.apexsions.fishing.integration.WorldEditHook.getPlayerSelection(player);
-                } catch (com.sk89q.worldedit.IncompleteRegionException e) {
-                    player.sendMessage(mm.deserialize("<red>Seleksi WorldEdit belum lengkap! Tentukan Pos 1 dan Pos 2 dengan //wand terlebih dahulu.</red>"));
+                    sel = WorldEditHook.getPlayerSelection(player);
+                } catch (IncompleteRegionException e) {
+                    player.sendMessage(plugin.prefixedMessage("<red>Seleksi WorldEdit belum lengkap. Tentukan Pos 1 dan Pos 2 dengan //wand terlebih dahulu.</red>"));
                     return;
                 }
 
                 if (sel == null) {
-                    player.sendMessage(mm.deserialize("<red>Anda belum menentukan area seleksi WorldEdit! Gunakan //wand untuk memilih batas area.</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Anda belum menentukan area seleksi WorldEdit. Gunakan //wand terlebih dahulu.</red>"));
                     return;
                 }
 
@@ -291,7 +419,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
 
                 plugin.getZoneManager().createZone(
                         name,
-                        "<gradient:#00c6ff:#0072ff>" + name + "</gradient>",
+                        "<#38bdf8>" + name + "</#38bdf8>",
                         sel.worldName(),
                         sel.minX(), sel.minY(), sel.minZ(),
                         sel.maxX(), sel.maxY(), sel.maxZ(),
@@ -302,116 +430,154 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                         1.5
                 );
 
-                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green><bold>ZONA BERHASIL DIBUAT!</bold></green><newline>" +
-                        "<yellow>Nama: <white><bold>" + name + "</bold></white><newline>" +
-                        "Dunia: <aqua>" + sel.worldName() + "</aqua><newline>" +
-                        "Koordinat: <white>(" + sel.minX() + "," + sel.minY() + "," + sel.minZ() + ") s/d (" + sel.maxX() + "," + sel.maxY() + "," + sel.maxZ() + ")</white><newline>" +
-                        "Volume: <gold>" + String.format("%,d", sel.getVolume()) + " Blok</gold><newline>" +
-                        "Pengganda: <yellow>Rate x" + rateMult + "</yellow> • <gold>Rarity x" + rarityMult + "</gold></yellow>"));
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
+                player.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix() + "<green>Zona <white><bold><zname></bold></white> berhasil dibuat di <aqua><world></aqua> "
+                                + "(<gold>" + String.format("%,d", sel.getVolume()) + " blok</gold>, "
+                                + "<yellow>Rate x" + Math.max(1.0, rateMult) + "</yellow>, <gold>Rarity x" + Math.max(1.0, rarityMult) + "</gold>).</green>",
+                        Placeholder.unparsed("zname", name),
+                        Placeholder.unparsed("world", sel.worldName())
+                ));
             }
             case "delete", "hapus", "remove" -> {
                 if (args.length < 3) {
-                    player.sendMessage(mm.deserialize("<red>Penggunaan: /fish zone delete <nama></red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish zone delete <nama></red>"));
                     return;
                 }
-                String name = args[2].toLowerCase().trim();
+                String name = args[2].toLowerCase(Locale.ROOT).trim();
                 boolean removed = plugin.getZoneManager().deleteZone(name);
                 if (removed) {
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<green>Zona memancing <yellow>" + name + "</yellow> berhasil dihapus dari sistem!</green>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<green>Zona memancing <yellow><zname></yellow> berhasil dihapus.</green>",
+                            Placeholder.unparsed("zname", name)
+                    ));
                 } else {
-                    player.sendMessage(mm.deserialize("<red>Zona dengan nama '" + name + "' tidak ditemukan!</red>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<red>Zona '<zname>' tidak ditemukan.</red>",
+                            Placeholder.unparsed("zname", name)
+                    ));
                 }
             }
             case "info" -> {
                 if (args.length < 3) {
-                    player.sendMessage(mm.deserialize("<red>Penggunaan: /fish zone info <nama></red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish zone info <nama></red>"));
                     return;
                 }
-                var zone = plugin.getZoneManager().getZone(args[2]);
+                FishingZone zone = plugin.getZoneManager().getZone(args[2]);
                 if (zone == null) {
-                    player.sendMessage(mm.deserialize("<red>Zona '" + args[2] + "' tidak ditemukan!</red>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<red>Zona '<zname>' tidak ditemukan.</red>",
+                            Placeholder.unparsed("zname", args[2])
+                    ));
                     return;
                 }
-                player.sendMessage(mm.deserialize("<gradient:#00c6ff:#0072ff><bold>=== INFORMASI ZONA: " + zone.getName() + " ===</bold></gradient><newline>" +
-                        "<gray>Display Name: </gray>" + zone.getDisplayName() + "<newline>" +
-                        "<gray>Dunia: <yellow>" + zone.getWorldName() + "</yellow><newline>" +
-                        "<gray>Batas: <aqua>(" + zone.getMinX() + "," + zone.getMinY() + "," + zone.getMinZ() + ") s/d (" + zone.getMaxX() + "," + zone.getMaxY() + "," + zone.getMaxZ() + ")</aqua><newline>" +
-                        "<gray>Volume: <gold>" + String.format("%,d", zone.getVolume()) + " blok</gold><newline>" +
-                        "<gray>Izin AFK: " + (zone.isAfkAllowed() ? "<green>DIIZINKAN</green>" : "<red>DILARANG</red>") + "<newline>" +
-                        "<gray>Rate Multiplier: <yellow>x" + zone.getRateMultiplier() + "</yellow><newline>" +
-                        "<gray>Rarity Multiplier: <gold>x" + zone.getRarityMultiplier() + "</gold><newline>" +
-                        "<gray>Weight Multiplier: <aqua>x" + zone.getWeightMultiplier() + "</aqua><newline>" +
-                        "<gray>EXP Multiplier: <light_purple>x" + zone.getXpMultiplier() + "</light_purple></gray>"));
+                player.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix() + "<#38bdf8><bold>Info Zona: <zname></bold></#38bdf8><newline>"
+                                + "<gray>Display:</gray> <zdisplay><newline>"
+                                + "<gray>Dunia:</gray> <yellow><world></yellow><newline>"
+                                + "<gray>Batas:</gray> <aqua>(" + zone.getMinX() + "," + zone.getMinY() + "," + zone.getMinZ()
+                                + ") s/d (" + zone.getMaxX() + "," + zone.getMaxY() + "," + zone.getMaxZ() + ")</aqua><newline>"
+                                + "<gray>Volume:</gray> <gold>" + String.format("%,d", zone.getVolume()) + " blok</gold><newline>"
+                                + "<gray>Izin AFK:</gray> " + (zone.isAfkAllowed() ? "<green>Diizinkan</green>" : "<red>Dilarang</red>") + "<newline>"
+                                + "<gray>Rate: <yellow>x" + zone.getRateMultiplier() + "</yellow> | Rarity: <gold>x" + zone.getRarityMultiplier()
+                                + "</gold> | Weight: <aqua>x" + zone.getWeightMultiplier() + "</aqua> | XP: <light_purple>x" + zone.getXpMultiplier() + "</light_purple></gray>",
+                        Placeholder.unparsed("zname", zone.getName()),
+                        Placeholder.component("zdisplay", mm.deserialize(zone.getDisplayName())),
+                        Placeholder.unparsed("world", zone.getWorldName())
+                ));
             }
             case "tp", "teleport" -> {
                 if (args.length < 3) {
-                    player.sendMessage(mm.deserialize("<red>Penggunaan: /fish zone tp <nama></red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish zone tp <nama></red>"));
                     return;
                 }
-                var zone = plugin.getZoneManager().getZone(args[2]);
+                FishingZone zone = plugin.getZoneManager().getZone(args[2]);
                 if (zone == null) {
-                    player.sendMessage(mm.deserialize("<red>Zona '" + args[2] + "' tidak ditemukan!</red>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<red>Zona '<zname>' tidak ditemukan.</red>",
+                            Placeholder.unparsed("zname", args[2])
+                    ));
                     return;
                 }
-                org.bukkit.Location center = zone.getCenter(Bukkit.getServer());
+                Location center = zone.getCenter(Bukkit.getServer());
                 if (center != null) {
                     player.teleport(center);
                     player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.2f);
-                    player.sendMessage(mm.deserialize("<green>Teleportasi ke tengah zona memancing <yellow>" + zone.getName() + "</yellow>!</green>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<green>Berpindah ke tengah zona <yellow><zname></yellow>.</green>",
+                            Placeholder.unparsed("zname", zone.getName())
+                    ));
                 } else {
-                    player.sendMessage(mm.deserialize("<red>Dunia '" + zone.getWorldName() + "' tidak sedang aktif!</red>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<red>Dunia '<world>' sedang tidak aktif.</red>",
+                            Placeholder.unparsed("world", zone.getWorldName())
+                    ));
                 }
             }
             case "set" -> {
                 if (args.length < 5) {
-                    player.sendMessage(mm.deserialize("<red>Penggunaan: /fish zone set <nama> <rate|rarity|weight|xp|afk> <nilai></red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish zone set <nama> <rate|rarity|weight|xp|afk> <nilai></red>"));
                     return;
                 }
-                var zone = plugin.getZoneManager().getZone(args[2]);
+                FishingZone zone = plugin.getZoneManager().getZone(args[2]);
                 if (zone == null) {
-                    player.sendMessage(mm.deserialize("<red>Zona '" + args[2] + "' tidak ditemukan!</red>"));
+                    player.sendMessage(mm.deserialize(
+                            plugin.getMessagePrefix() + "<red>Zona '<zname>' tidak ditemukan.</red>",
+                            Placeholder.unparsed("zname", args[2])
+                    ));
                     return;
                 }
-                String property = args[3].toLowerCase();
+                String property = args[3].toLowerCase(Locale.ROOT);
                 String valStr = args[4];
                 try {
                     switch (property) {
                         case "rate" -> {
-                            double r = Double.parseDouble(valStr);
-                            zone.setRateMultiplier(r);
-                            player.sendMessage(mm.deserialize("<green>Rate multiplier untuk zona <yellow>" + zone.getName() + "</yellow> diubah menjadi <gold>x" + zone.getRateMultiplier() + "</gold>!</green>"));
+                            zone.setRateMultiplier(Double.parseDouble(valStr));
+                            player.sendMessage(mm.deserialize(
+                                    plugin.getMessagePrefix() + "<green>Rate zona <yellow><zname></yellow> diubah ke <gold>x" + zone.getRateMultiplier() + "</gold>.</green>",
+                                    Placeholder.unparsed("zname", zone.getName())
+                            ));
                         }
                         case "rarity" -> {
-                            double rm = Double.parseDouble(valStr);
-                            zone.setRarityMultiplier(rm);
-                            player.sendMessage(mm.deserialize("<green>Rarity multiplier untuk zona <yellow>" + zone.getName() + "</yellow> diubah menjadi <gold>x" + zone.getRarityMultiplier() + "</gold>!</green>"));
+                            zone.setRarityMultiplier(Double.parseDouble(valStr));
+                            player.sendMessage(mm.deserialize(
+                                    plugin.getMessagePrefix() + "<green>Rarity zona <yellow><zname></yellow> diubah ke <gold>x" + zone.getRarityMultiplier() + "</gold>.</green>",
+                                    Placeholder.unparsed("zname", zone.getName())
+                            ));
                         }
                         case "weight" -> {
-                            double wm = Double.parseDouble(valStr);
-                            zone.setWeightMultiplier(wm);
-                            player.sendMessage(mm.deserialize("<green>Weight multiplier untuk zona <yellow>" + zone.getName() + "</yellow> diubah menjadi <gold>x" + zone.getWeightMultiplier() + "</gold>!</green>"));
+                            zone.setWeightMultiplier(Double.parseDouble(valStr));
+                            player.sendMessage(mm.deserialize(
+                                    plugin.getMessagePrefix() + "<green>Weight zona <yellow><zname></yellow> diubah ke <gold>x" + zone.getWeightMultiplier() + "</gold>.</green>",
+                                    Placeholder.unparsed("zname", zone.getName())
+                            ));
                         }
                         case "xp" -> {
-                            double xm = Double.parseDouble(valStr);
-                            zone.setXpMultiplier(xm);
-                            player.sendMessage(mm.deserialize("<green>EXP multiplier untuk zona <yellow>" + zone.getName() + "</yellow> diubah menjadi <gold>x" + zone.getXpMultiplier() + "</gold>!</green>"));
+                            zone.setXpMultiplier(Double.parseDouble(valStr));
+                            player.sendMessage(mm.deserialize(
+                                    plugin.getMessagePrefix() + "<green>EXP zona <yellow><zname></yellow> diubah ke <gold>x" + zone.getXpMultiplier() + "</gold>.</green>",
+                                    Placeholder.unparsed("zname", zone.getName())
+                            ));
                         }
                         case "afk" -> {
                             boolean afk = Boolean.parseBoolean(valStr) || valStr.equalsIgnoreCase("1") || valStr.equalsIgnoreCase("ya");
                             zone.setAfkAllowed(afk);
-                            player.sendMessage(mm.deserialize("<green>Status AFK untuk zona <yellow>" + zone.getName() + "</yellow> diubah menjadi: " + (afk ? "<green>AKTIF</green>" : "<red>NON-AKTIF</red>") + "!</green>"));
+                            player.sendMessage(mm.deserialize(
+                                    plugin.getMessagePrefix() + "<green>Status AFK zona <yellow><zname></yellow> diubah menjadi "
+                                            + (afk ? "<green>Aktif</green>" : "<red>Nonaktif</red>") + ".</green>",
+                                    Placeholder.unparsed("zname", zone.getName())
+                            ));
                         }
                         default -> {
-                            player.sendMessage(mm.deserialize("<red>Properti tidak valid! Pilihan: rate, rarity, weight, xp, afk</red>"));
+                            player.sendMessage(plugin.prefixedMessage("<red>Properti tidak valid. Pilihan: rate, rarity, weight, xp, afk.</red>"));
                             return;
                         }
                     }
                     plugin.getZoneManager().save();
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.2f);
                 } catch (NumberFormatException e) {
-                    player.sendMessage(mm.deserialize("<red>Nilai harus berupa angka valid!</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Nilai harus berupa angka yang valid.</red>"));
                 }
             }
             default -> sendZoneHelp(player);
@@ -419,29 +585,70 @@ public class FishCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendZoneHelp(Player player) {
-        player.sendMessage(mm.deserialize("<gradient:#00c6ff:#0072ff><bold>--- MANAJEMEN ZONA MEMANCING (WORLDEDIT) ---</bold></gradient><newline>" +
-                "<yellow>/fish zone gui</yellow> <gray>- Buka panel GUI pengelola zona</gray><newline>" +
-                "<yellow>/fish zone wand</yellow> <gray>- Dapatkan wand WorldEdit & instruksi</gray><newline>" +
-                "<yellow>/fish zone list</yellow> <gray>- Lihat daftar seluruh zona mancing</gray><newline>" +
-                "<yellow>/fish zone create <nama> [rate] [rarity]</yellow> <gray>- Buat zona dari seleksi //wand</gray><newline>" +
-                "<yellow>/fish zone delete <nama></yellow> <gray>- Hapus zona memancing</gray><newline>" +
-                "<yellow>/fish zone info <nama></yellow> <gray>- Rincian zona memancing</gray><newline>" +
-                "<yellow>/fish zone tp <nama></yellow> <gray>- Teleportasi ke tengah zona</gray><newline>" +
-                "<yellow>/fish zone set <nama> <rate|rarity|weight|xp|afk> <nilai></yellow> <gray>- Atur parameter</gray>"));
+        player.sendMessage(mm.deserialize(plugin.getMessagePrefix() + "<#38bdf8><bold>Manajemen Zona Memancing</bold></#38bdf8><newline>"
+                + "<yellow>/fish zone gui</yellow> <gray>- Buka panel GUI pengelola zona</gray><newline>"
+                + "<yellow>/fish zone wand</yellow> <gray>- Ambil wand WorldEdit</gray><newline>"
+                + "<yellow>/fish zone list</yellow> <gray>- Lihat daftar zona memancing</gray><newline>"
+                + "<yellow>/fish zone create <nama> [rate] [rarity]</yellow> <gray>- Buat zona dari seleksi //wand</gray><newline>"
+                + "<yellow>/fish zone delete <nama></yellow> <gray>- Hapus zona</gray><newline>"
+                + "<yellow>/fish zone info <nama></yellow> <gray>- Lihat detail zona</gray><newline>"
+                + "<yellow>/fish zone tp <nama></yellow> <gray>- Teleportasi ke tengah zona</gray><newline>"
+                + "<yellow>/fish zone set <nama> <rate|rarity|weight|xp|afk> <nilai></yellow> <gray>- Ubah parameter</gray>"));
+    }
+
+    private void sendNoPermission(CommandSender sender) {
+        sender.sendMessage(plugin.configMessage("no-permission", "<red>Anda tidak memiliki izin untuk menjalankan perintah ini.</red>"));
+    }
+
+    private boolean isVaultCommand(Command command, String label) {
+        return command.getName().equalsIgnoreCase("vault")
+                || label.equalsIgnoreCase("vault")
+                || label.equalsIgnoreCase("fishvault")
+                || label.equalsIgnoreCase("fvault");
+    }
+
+    private boolean isBaitAdminAction(String arg) {
+        return arg.equalsIgnoreCase("give") || arg.equalsIgnoreCase("set") || arg.equalsIgnoreCase("take");
+    }
+
+    private int parsePageOrDefault(@Nullable String raw, int fallback) {
+        if (raw == null || raw.isBlank()) return fallback;
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        // Fix /vault <TAB>: suggest valid page numbers 1..maxPages instead of /fish subcommands
+        if (isVaultCommand(command, label)) {
+            if (args.length == 1) {
+                int maxPages = plugin.getMaxVaultPages();
+                List<String> pages = new ArrayList<>(maxPages);
+                String prefix = args[0].trim();
+                for (int i = 1; i <= maxPages; i++) {
+                    String num = String.valueOf(i);
+                    if (num.startsWith(prefix)) {
+                        pages.add(num);
+                    }
+                }
+                return pages;
+            }
+            return List.of();
+        }
+
         List<String> list = new ArrayList<>();
         if (args.length == 1) {
             list.add("menu");
             list.add("vault");
+            list.add("vaultshop");
             list.add("shop");
             list.add("sell");
             list.add("top");
             list.add("journal");
             list.add("bait");
-            list.add("umpan");
             if (sender.hasPermission("apexsions.fishing.admin")) {
                 list.add("admin");
                 list.add("creator");
@@ -449,15 +656,24 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 list.add("zone");
                 list.add("reload");
             }
-            return list.stream().filter(s -> s.toLowerCase().startsWith(args[0].toLowerCase())).toList();
+            return list.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         }
 
-        if (args.length == 2 && (args[0].equalsIgnoreCase("vault") || args[0].equalsIgnoreCase("brankas")) && sender.hasPermission("apexsions.fishing.admin")) {
-            return PlayerResolver.completePlayerNames(sender, args[1]);
+        if (args.length == 2 && (args[0].equalsIgnoreCase("vault") || args[0].equalsIgnoreCase("brankas"))) {
+            if (sender.hasPermission("apexsions.fishing.admin")) {
+                return PlayerResolver.completePlayerNames(sender, args[1]);
+            }
+            int maxPages = plugin.getMaxVaultPages();
+            List<String> pages = new ArrayList<>();
+            for (int i = 1; i <= maxPages; i++) {
+                String num = String.valueOf(i);
+                if (num.startsWith(args[1].trim())) pages.add(num);
+            }
+            return pages;
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("bait") || args[0].equalsIgnoreCase("umpan")) && sender.hasPermission("apexsions.fishing.admin")) {
-            return List.of("give", "set", "take").stream().filter(s -> s.startsWith(args[1].toLowerCase())).toList();
+            return List.of("give", "set", "take").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         }
 
         if (args.length == 3 && (args[0].equalsIgnoreCase("bait") || args[0].equalsIgnoreCase("umpan")) && sender.hasPermission("apexsions.fishing.admin")) {
@@ -469,24 +685,26 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 3 && args[0].equalsIgnoreCase("give") && sender.hasPermission("apexsions.fishing.admin")) {
-            return plugin.getRodManager().getAllRods().stream().map(FishingRodData::getId)
-                    .filter(id -> id.toLowerCase().startsWith(args[2].toLowerCase())).toList();
+            return plugin.getRodManager().getAllRods().stream()
+                    .map(FishingRodData::getId)
+                    .filter(id -> id.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
+                    .toList();
         }
 
-        // Zone Tab Completions
         if (args[0].equalsIgnoreCase("zone") && sender.hasPermission("apexsions.fishing.admin")) {
             if (args.length == 2) {
                 return List.of("create", "delete", "list", "info", "set", "tp", "gui", "wand")
-                        .stream().filter(s -> s.startsWith(args[1].toLowerCase())).toList();
+                        .stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
             }
-            if (args.length == 3 && List.of("delete", "info", "tp", "set").contains(args[1].toLowerCase())) {
+            if (args.length == 3 && List.of("delete", "info", "tp", "set").contains(args[1].toLowerCase(Locale.ROOT))) {
                 return plugin.getZoneManager().getAllZones().stream()
-                        .map(com.apexsions.fishing.model.FishingZone::getName)
-                        .filter(n -> n.startsWith(args[2].toLowerCase())).toList();
+                        .map(FishingZone::getName)
+                        .filter(n -> n.startsWith(args[2].toLowerCase(Locale.ROOT)))
+                        .toList();
             }
             if (args.length == 4 && args[1].equalsIgnoreCase("set")) {
                 return List.of("rate", "rarity", "weight", "xp", "afk")
-                        .stream().filter(s -> s.startsWith(args[3].toLowerCase())).toList();
+                        .stream().filter(s -> s.startsWith(args[3].toLowerCase(Locale.ROOT))).toList();
             }
             if (args.length == 5 && args[1].equalsIgnoreCase("set") && args[3].equalsIgnoreCase("afk")) {
                 return List.of("true", "false");

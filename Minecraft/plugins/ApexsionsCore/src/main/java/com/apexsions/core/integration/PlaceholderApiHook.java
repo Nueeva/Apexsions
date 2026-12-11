@@ -160,6 +160,12 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
                 }
                 return "NONE";
 
+            case "title_of_kingdom":
+                return plugin.getApi().getUnifiedTitleOfKingdom(data.getUuid());
+
+            case "title_of_kingdom_formatted":
+                return plugin.getApi().getUnifiedTitleOfKingdomFormatted(data.getUuid());
+
             case "region_name":
             case "kingdom_name":
             case "kingdom_formatted":
@@ -175,7 +181,7 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
                 }
                 if (offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null
                         && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(offlinePlayer.getPlayer())) {
-                    return "✦ Aetherion ✦";
+                    return "Aetherion";
                 }
                 return "Belum Memilih";
 
@@ -302,54 +308,22 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
 
             case "rank_badge":
             case "badge":
-                if (offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null) {
-                    String rank = plugin.getLuckPermsHook().getPlayerRankKey(offlinePlayer.getPlayer());
-                    return switch (rank.toLowerCase()) {
-                        case "ancestor", "owner" -> "<gradient:#8B0000:#FF0000><bold>👑 ANCESTOR</bold></gradient>";
-                        case "architect" -> "<gradient:#8E2DE2:#4A00E0><bold>📐 ARCHITECT</bold></gradient>";
-                        case "overseer" -> "<gradient:#FFD700:#FFA500><bold>👁 OVERSEER</bold></gradient>";
-                        case "warden", "admin" -> "<gradient:#1e3c72:#2a5298><bold>🛡 WARDEN</bold></gradient>";
-                        case "herald", "mod" -> "<gradient:#f857a6:#ff5858><bold>📜 HERALD</bold></gradient>";
-                        case "sions" -> "<gradient:#00FFFF:#FFD700><bold>✦ SIONS ✦</bold></gradient>";
-                        case "emperor" -> "<gradient:#e52d27:#b31217><bold>⚔ EMPEROR</bold></gradient>";
-                        case "sovereign" -> "<gradient:#f39c12:#f1c40f><bold>⚜ SOVEREIGN</bold></gradient>";
-                        case "archon" -> "<gradient:#00c6ff:#0072ff><bold>💎 ARCHON</bold></gradient>";
-                        case "ascendant" -> "<gradient:#11998e:#38ef7d><bold>☘ ASCENDANT</bold></gradient>";
-                        default -> "<gradient:#bdc3c7:#7f8c8d>Wanderer</gradient>";
-                    };
-                }
-                return "<gradient:#bdc3c7:#7f8c8d>Wanderer</gradient>";
+                return com.apexsions.core.api.IdentityFormatter.formatRankBadgeMiniMessage(
+                        plugin.getApi().getPlayerRankKey(data.getUuid())
+                );
 
             case "level_badge":
-                return "<gradient:#f1c40f:#e67e22><bold>[Lv." + data.getLevel() + "]</bold></gradient>";
+                return "<gray>Lv. " + data.getLevel() + "</gray>";
 
-            case "kingdom_badge":
-                if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(data.getUuid())) {
-                    String emu = plugin.getMortalEmulationManager().getEmulatedKingdom(data.getUuid()).orElse("ZENITHAR");
-                    return switch (emu.toUpperCase()) {
-                        case "ZENITHAR" -> "<gradient:#ffd700:#ffa502><bold>[ZENITHAR]</bold></gradient>";
-                        case "SOLTERRA" -> "<gradient:#ff4757:#ff6b81><bold>[SOLTERRA]</bold></gradient>";
-                        case "SYLVAMOOR" -> "<gradient:#2ed573:#1e90ff><bold>[SYLVAMOOR]</bold></gradient>";
-                        default -> "<gradient:#70a1ff:#1e90ff><bold>[" + emu + "]</bold></gradient>";
-                    };
+            case "kingdom_badge": {
+                String kKey = plugin.getApi().getPlayerRegionKey(data.getUuid());
+                if ("NONE".equalsIgnoreCase(kKey)) {
+                    return "<#94a3b8>Belum Memilih</#94a3b8>";
                 }
-                if (data.getRegionId() != null) {
-                    Optional<Region> regOpt = plugin.getRegionManager().getRegion(data.getRegionId());
-                    if (regOpt.isPresent()) {
-                        String k = regOpt.get().getKey().toUpperCase();
-                        return switch (k) {
-                            case "ZENITHAR" -> "<gradient:#ffd700:#ffa502><bold>[ZENITHAR]</bold></gradient>";
-                            case "SOLTERRA" -> "<gradient:#ff4757:#ff6b81><bold>[SOLTERRA]</bold></gradient>";
-                            case "SYLVAMOOR" -> "<gradient:#2ed573:#1e90ff><bold>[SYLVAMOOR]</bold></gradient>";
-                            default -> "<gradient:#70a1ff:#1e90ff><bold>[" + k + "]</bold></gradient>";
-                        };
-                    }
-                }
-                if (offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null
-                        && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(offlinePlayer.getPlayer())) {
-                    return "<gradient:#00f2fe:#4facfe><bold>[AETHERION]</bold></gradient>";
-                }
-                return "<dark_gray>[No Kingdom]</dark_gray>";
+                String kHex = com.apexsions.core.api.IdentityFormatter.getKingdomHex(kKey);
+                String kName = com.apexsions.core.api.IdentityFormatter.getKingdomPlainName(kKey, kKey);
+                return "<" + kHex + ">" + kName + "</" + kHex + ">";
+            }
 
             case "current_territory":
                 if (offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null) {

@@ -445,6 +445,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(movementSecurityListener, this);
             this.authSecurityGateKeeper = new com.apexsions.core.security.AuthSecurityGateKeeper(this);
             Bukkit.getPluginManager().registerEvents(authSecurityGateKeeper, this);
+            Bukkit.getPluginManager().registerEvents(new com.apexsions.core.security.BedrockIdentityGuardListener(this), this);
             this.combatSecurityListener = new com.apexsions.core.security.CombatSecurityListener(this);
             Bukkit.getPluginManager().registerEvents(combatSecurityListener, this);
             this.packetExploitListener = new com.apexsions.core.security.PacketExploitListener(this);
@@ -606,17 +607,12 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             kingdomCmd.setTabCompleter(regionHandler);
         }
 
-        // /apexsionscore (aliases: /ac, /apexionscore, /kingdomcore, /kc)
+        // /apexsionscore (aliases: /ac, /kingdomcore, /kc)
         AdminCommand adminHandler = new AdminCommand(this);
         PluginCommand adminCmd = getCommand("apexsionscore");
         if (adminCmd != null) {
             adminCmd.setExecutor(adminHandler);
             adminCmd.setTabCompleter(adminHandler);
-        }
-        PluginCommand aliasAdminCmd = getCommand("apexionscore");
-        if (aliasAdminCmd != null) {
-            aliasAdminCmd.setExecutor(adminHandler);
-            aliasAdminCmd.setTabCompleter(adminHandler);
         }
         PluginCommand legacyAdminCmd = getCommand("kingdomcore");
         if (legacyAdminCmd != null) {

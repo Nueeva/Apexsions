@@ -1,19 +1,26 @@
 package com.apexsions.fishing.gui.dialog;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
  * Adapter to safely interact with Geyser / Floodgate on Bedrock Edition for ApexsionsFishing.
  * Uses reflection so Floodgate is an optional soft-dependency at compile-time and runtime.
+ * If Cumulus/Floodgate reflection fails for any reason, returns false so FishingInputGUI
+ * falls back cleanly to chat input.
  */
 public class BedrockFormAdapter {
 
+    private static final MiniMessage MM = MiniMessage.miniMessage();
     private static Boolean floodgateAvailable = null;
 
     public static boolean isFloodgatePresent() {
@@ -31,7 +38,6 @@ public class BedrockFormAdapter {
     public static boolean isBedrockPlayer(Player player) {
         if (player == null) return false;
 
-        // Layer 1: Official Floodgate API check
         if (isFloodgatePresent()) {
             try {
                 Class<?> apiClass = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
@@ -45,58 +51,61 @@ public class BedrockFormAdapter {
             } catch (Throwable ignored) {}
         }
 
-        // Layer 2: Username prefix check (Floodgate default '.' prefix configured on server)
         if (player.getName().startsWith(".")) {
             return true;
         }
 
-        // Layer 3: Floodgate UUID format check (Floodgate Bedrock UUIDs have most-significant bits set to 0)
-        if (player.getUniqueId().getMostSignificantBits() == 0L) {
-            return true;
-        }
-
-        return false;
+        return player.getUniqueId().getMostSignificantBits() == 0L;
     }
 
     /**
      * Opens a Bedrock native CustomForm modal with a text input box.
      */
-    public static boolean openInputForm(Plugin plugin, Player player, String title, String prompt, String defaultText, Consumer<String> onInput, Runnable onCancel) {
-        if (!isBedrockPlayer(player)) return false;
+    public static boolean openInputForm(Plugin plugin, Player player, String title, String prompt, String defaultText,
+                                        Consumer<String> onInput, Runnable onCancel) {
+        if (!isBedrockPlayer(player) || !isFloodgatePresent()) return false;
 
         try {
             Class<?> apiClass = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
             Object api = apiClass.getMethod("getInstance").invoke(null);
+            if (api == null) return false;
 
-            // Cumulus CustomForm Builder
             Class<?> customFormClass = Class.forName("org.geysermc.cumulus.form.CustomForm");
-            Method builderMethod = customFormClass.getMethod("builder");
-            Object builder = builderMethod.invoke(null);
+            Object builder = customFormClass.getMethod("builder").invoke(null);
 
-            // Set title
-            builder.getClass().getMethod("title", String.class).invoke(builder, title != null ? title : "Input Required");
+            builder.getClass().getMethod("title", String.class)
+                    .invoke(builder, title != null ? title : "Input");
 
-            // Set text input field
             String cleanPrompt = prompt != null ? prompt : "Masukkan nilai:";
             String cleanDefault = defaultText != null ? defaultText : "";
-            builder.getClass().getMethod("input", String.class, String.class, String.class, String.class)
-                    .invoke(builder, "input_field", cleanPrompt, cleanDefault, cleanDefault);
 
-            // Set valid result handler
-            Class<?> responseClass = Class.forName("org.geysermc.cumulus.response.CustomFormResponse");
-            java.lang.reflect.InvocationHandler validHandler = (proxy, method, args) -> {
-                if (method.getName().equals("accept") || method.getName().equals("handle")) {
+            // Cumulus 1.1+ uses 3-arg input(label, placeholder, defaultText); fallback to 4-arg if needed
+            boolean inputAdded = false;
+            try {
+                builder.getClass().getMethod("input", String.class, String.class, String.class)
+                        .invoke(builder, cleanPrompt, cleanDefault, cleanDefault);
+                inputAdded = true;
+            } catch (NoSuchMethodException ignored) {
+                try {
+                    builder.getClass().getMethod("input", String.class, String.class, String.class, String.class)
+                            .invoke(builder, "input_field", cleanPrompt, cleanDefault, cleanDefault);
+                    inputAdded = true;
+                } catch (NoSuchMethodException ignored2) {}
+            }
+            if (!inputAdded) return false;
+
+            InvocationHandler validHandler = (proxy, method, args) -> {
+                if ((method.getName().equals("accept") || method.getName().equals("handle")) && args != null && args.length > 0) {
                     Object response = args[0];
-                    if (response != null) {
-                        Method asInput = response.getClass().getMethod("asInput", String.class);
-                        String value = (String) asInput.invoke(response, "input_field");
-                        if (value == null) value = "";
-                        final String finalVal = value.trim();
+                    String value = extractInputValue(response);
+                    final String finalVal = value != null ? value.trim() : "";
+                    if (plugin.isEnabled()) {
                         Bukkit.getScheduler().runTask(plugin, () -> {
                             try {
                                 onInput.accept(finalVal);
                             } catch (Throwable t) {
-                                player.sendMessage("§cError processing input: " + t.getMessage());
+                                String err = t.getMessage() != null ? t.getMessage() : "Kesalahan tidak diketahui";
+                                player.sendMessage(MM.deserialize("<red>Gagal memproses input: <err></red>", Placeholder.unparsed("err", err)));
                             }
                         });
                     }
@@ -104,51 +113,82 @@ public class BedrockFormAdapter {
                 return null;
             };
 
-            Class<?> consumerClass = Consumer.class;
-            Object validResultConsumer = java.lang.reflect.Proxy.newProxyInstance(
-                    consumerClass.getClassLoader(),
-                    new Class<?>[]{consumerClass},
-                    validHandler
-            );
-
-            for (Method m : builder.getClass().getMethods()) {
-                if (m.getName().equals("validResultHandler") && m.getParameterCount() == 1) {
-                    m.invoke(builder, validResultConsumer);
-                    break;
-                }
+            if (!attachHandler(builder, "validResultHandler", validHandler)) {
+                return false;
             }
 
-            // Set closed or cancel handler
             if (onCancel != null) {
-                java.lang.reflect.InvocationHandler closedHandler = (proxy, method, args) -> {
-                    if (method.getName().equals("accept") || method.getName().equals("handle")) {
-                        Bukkit.getScheduler().runTask(plugin, onCancel);
+                InvocationHandler closedHandler = (proxy, method, args) -> {
+                    if (method.getName().equals("accept") || method.getName().equals("handle") || method.getName().equals("run")) {
+                        if (plugin.isEnabled()) {
+                            Bukkit.getScheduler().runTask(plugin, onCancel);
+                        }
                     }
                     return null;
                 };
-
-                Object closedConsumer = java.lang.reflect.Proxy.newProxyInstance(
-                        consumerClass.getClassLoader(),
-                        new Class<?>[]{consumerClass},
-                        closedHandler
-                );
-
-                for (Method m : builder.getClass().getMethods()) {
-                    if (m.getName().equals("closedOrInvalidResultHandler") && m.getParameterCount() == 1) {
-                        m.invoke(builder, closedConsumer);
-                        break;
-                    }
-                }
+                attachHandler(builder, "closedOrInvalidResultHandler", closedHandler);
             }
 
-            // Build and send form to player
             Object form = builder.getClass().getMethod("build").invoke(builder);
-            Method sendForm = apiClass.getMethod("sendForm", UUID.class, Object.class);
-            sendForm.invoke(api, player.getUniqueId(), form);
+            if (form == null) return false;
+
+            // FloodgateApi.sendForm(UUID, Form) - resolve method accepting form type dynamically
+            Method sendFormMethod = null;
+            for (Method m : apiClass.getMethods()) {
+                if (m.getName().equals("sendForm") && m.getParameterCount() == 2
+                        && m.getParameterTypes()[0] == UUID.class
+                        && m.getParameterTypes()[1].isAssignableFrom(form.getClass())) {
+                    sendFormMethod = m;
+                    break;
+                }
+            }
+            if (sendFormMethod == null) return false;
+
+            sendFormMethod.invoke(api, player.getUniqueId(), form);
             return true;
         } catch (Throwable t) {
-            plugin.getLogger().warning("[BedrockFormAdapter] Failed to open Bedrock dialog: " + t.getMessage());
+            plugin.getLogger().warning("[BedrockFormAdapter] Gagal membuka dialog Bedrock, beralih ke input chat: " + t.getMessage());
             return false;
         }
+    }
+
+    private static boolean attachHandler(Object builder, String methodName, InvocationHandler handler) {
+        for (Method m : builder.getClass().getMethods()) {
+            if (m.getName().equals(methodName) && m.getParameterCount() == 1) {
+                Class<?> paramType = m.getParameterTypes()[0];
+                if (paramType.isInterface()) {
+                    try {
+                        Object proxy = Proxy.newProxyInstance(
+                                paramType.getClassLoader(),
+                                new Class<?>[]{paramType},
+                                handler
+                        );
+                        m.invoke(builder, proxy);
+                        return true;
+                    } catch (Throwable ignored) {}
+                }
+            }
+        }
+        return false;
+    }
+
+    private static String extractInputValue(Object response) {
+        if (response == null) return "";
+        try {
+            Method asInputIdx = response.getClass().getMethod("asInput", int.class);
+            Object val = asInputIdx.invoke(response, 0);
+            if (val instanceof String s) return s;
+        } catch (Throwable ignored) {}
+        try {
+            Method asInputKey = response.getClass().getMethod("asInput", String.class);
+            Object val = asInputKey.invoke(response, "input_field");
+            if (val instanceof String s) return s;
+        } catch (Throwable ignored) {}
+        try {
+            Method nextM = response.getClass().getMethod("next");
+            Object val = nextM.invoke(response);
+            if (val != null) return String.valueOf(val);
+        } catch (Throwable ignored) {}
+        return "";
     }
 }

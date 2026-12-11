@@ -1,6 +1,9 @@
 package com.apexsions.economy.gui.util;
 
 import com.apexsions.economy.util.ColorUtil;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -29,6 +32,8 @@ public class ItemBuilder {
         this.meta = itemStack.getItemMeta();
     }
 
+    private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
+
     public ItemBuilder name(String name) {
         if (meta != null && name != null) {
             meta.setDisplayName(ColorUtil.colorize(name));
@@ -36,9 +41,51 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder name(Component name) {
+        if (meta != null && name != null) {
+            meta.displayName(name.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+        }
+        return this;
+    }
+
+    public ItemBuilder miniName(String miniMessage) {
+        if (meta != null && miniMessage != null) {
+            meta.displayName(MINI_MESSAGE.deserialize(miniMessage)
+                    .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+        }
+        return this;
+    }
+
     public ItemBuilder lore(List<String> lore) {
         if (meta != null && lore != null) {
             meta.setLore(ColorUtil.colorize(lore));
+        }
+        return this;
+    }
+
+    public ItemBuilder loreComponents(List<Component> lore) {
+        if (meta != null && lore != null) {
+            List<Component> clean = new ArrayList<>(lore.size());
+            for (Component line : lore) {
+                clean.add(line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+            }
+            meta.lore(clean);
+        }
+        return this;
+    }
+
+    public ItemBuilder miniLore(List<String> miniMessageLines) {
+        if (meta != null && miniMessageLines != null) {
+            List<Component> components = new ArrayList<>(miniMessageLines.size());
+            for (String line : miniMessageLines) {
+                if (line == null || line.isBlank()) {
+                    components.add(Component.empty());
+                } else {
+                    components.add(MINI_MESSAGE.deserialize(line)
+                            .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+                }
+            }
+            meta.lore(components);
         }
         return this;
     }

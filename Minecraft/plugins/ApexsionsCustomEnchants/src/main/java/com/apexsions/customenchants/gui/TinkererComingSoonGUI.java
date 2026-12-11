@@ -27,7 +27,7 @@ public class TinkererComingSoonGUI implements InventoryHolder {
 
     public TinkererComingSoonGUI(Player player) {
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<gradient:#e67e22:#f39c12><bold>⚙ TINKERER — COMING SOON ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<gradient:#e67e22:#f39c12><bold>Tinkerer</bold></gradient>"));
         buildGUI();
     }
 
@@ -43,19 +43,16 @@ public class TinkererComingSoonGUI implements InventoryHolder {
         }
 
         // Center showcase item (Slot 13)
-        ItemStack showcase = createItem(Material.ANVIL, "<gradient:#f39c12:#f1c40f><bold>⚙ FITUR TINKERER SEDANG DIKEMBANGKAN ⚙</bold></gradient>", List.of(
-                "<gray>Tinkerer akan segera hadir di pembaruan mendatang!</gray>",
+        ItemStack showcase = createItem(Material.ANVIL, "<gradient:#f39c12:#f1c40f><bold>Tinkerer Belum Tersedia</bold></gradient>", List.of(
+                "<gray>Fitur daur ulang item dan buku enchant sedang disiapkan.</gray>",
                 "",
-                "<dark_gray>•</dark_gray> <yellow>Tukar item & armor lama dengan Secret Dust</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Rombak buku sihir yang tidak terpakai</yellow>",
-                "<dark_gray>•</dark_gray> <yellow>Daur ulang peralatan tempur kerajaan</yellow>",
-                "",
-                "<red><bold>Status:</bold> <yellow>Riset & Pengembangan Tim Dev</yellow></red>"
+                "<yellow>- Tukar peralatan bekas dengan Secret Dust</yellow>",
+                "<yellow>- Daur ulang buku enchant yang tidak terpakai</yellow>"
         ));
         inventory.setItem(13, showcase);
 
         // Back button slot 31
-        ItemStack back = createItem(Material.ARROW, "<yellow><bold>◀ KEMBALI</bold></yellow>", List.of("<gray>Kembali ke menu sebelumnya.</gray>"));
+        ItemStack back = createItem(Material.ARROW, "<yellow><bold>Tutup</bold></yellow>", List.of("<gray>Tutup menu ini.</gray>"));
         inventory.setItem(31, back);
     }
 

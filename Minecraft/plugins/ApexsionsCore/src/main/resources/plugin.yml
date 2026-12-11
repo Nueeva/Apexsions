@@ -145,19 +145,11 @@ commands:
   apexsionscore:
     aliases:
       - ac
-      - apexionscore
       - kingdomcore
       - kc
     description: Administrative management for ApexsionsCore.
     permission: apexsions.admin
     usage: /apexsionscore <reload|setlevel|addxp|setkingdom|info>
-  apexionscore:
-    aliases:
-      - ac
-      - kc
-    description: Alias for ApexsionsCore admin management.
-    permission: apexsions.admin
-    usage: /apexionscore <reload|setlevel|addxp|setkingdom|info>
   kingdomcore:
     aliases:
       - kc

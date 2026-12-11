@@ -2,6 +2,7 @@ package com.apexsions.chat.chat;
 
 import com.apexsions.chat.ApexsionsChatPlugin;
 import com.apexsions.chat.channel.ChatChannel;
+import com.apexsions.core.api.IdentityFormatter;
 import com.apexsions.core.api.PlayerChatProfile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -28,15 +29,20 @@ public class ChatFormatter {
     }
 
     public Component format(Player player, ChatChannel channel, String rawMessage) {
+        return format(player, channel, rawMessage, null);
+    }
+
+    public Component format(Player player, ChatChannel channel, String rawMessage, ItemStack heldItemSnapshot) {
         UUID uuid = player.getUniqueId();
 
-        // 1. Gather clean profile DTO from Core API (safe fallback if Core is absent)
-        PlayerChatProfile profile = (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable())
-                ? plugin.getApexsionsCoreHook().getPlayerChatProfile(uuid)
-                : null;
+        boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
+        PlayerChatProfile profile = coreAvailable ? plugin.getApexsionsCoreHook().getPlayerChatProfile(uuid) : null;
 
-        String title = profile != null && profile.activeTitle() != null ? profile.activeTitle() : (profile != null ? profile.levelTitle() : "Citizen");
-        String rank = profile != null ? profile.rank() : plugin.getLuckPermsHook().getPlayerRank(player);
+        String rawTitle = profile != null && profile.activeTitle() != null
+                ? profile.activeTitle()
+                : (profile != null ? profile.levelTitle() : "Wanderer");
+        String rankKey = resolveRankKey(player, uuid, coreAvailable);
+        String rankBadge = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
         int level = profile != null ? profile.level() : 1;
         String regionKey = profile != null ? profile.kingdomKey() : "NONE";
         if (regionKey.equalsIgnoreCase("NONE") && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
@@ -44,16 +50,23 @@ public class ChatFormatter {
         }
         String kingdomTag = getKingdomTag(regionKey);
 
-        // 2. Build interactive player name component with rich ID-Card hover tooltip and click-to-profile action
-        Component playerComponent = buildInteractivePlayerComponent(player, profile);
+        String identityFormatted = coreAvailable
+                ? plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(uuid)
+                : IdentityFormatter.formatTitleOfKingdomMiniMessage(
+                        rawTitle,
+                        regionKey,
+                        profile != null ? profile.kingdomDisplayName() : null,
+                        rankKey,
+                        profile != null && profile.isMonarch()
+                );
 
-        // 3. Build safe message component with mentions and item showcase
-        Component messageComponent = buildMessageComponent(player, rawMessage);
+        Component playerComponent = buildInteractivePlayerComponent(player, profile, rankKey, identityFormatted);
+        Component messageComponent = buildMessageComponent(player, rawMessage, heldItemSnapshot);
 
-        // 4. Format complete line using TagResolvers
         String template = channel.getFormat()
                 .replace("{channel_prefix}", "<channel_prefix>")
                 .replace("{channel_name}", "<channel_name>")
+                .replace("{identity}", "<identity>")
                 .replace("{level}", "<level>")
                 .replace("{title}", "<title>")
                 .replace("{rank}", "<rank>")
@@ -65,46 +78,36 @@ public class ChatFormatter {
                 template,
                 Placeholder.parsed("channel_prefix", channel.getPrefix()),
                 Placeholder.parsed("channel_name", channel.getName()),
+                Placeholder.parsed("identity", identityFormatted),
                 Placeholder.unparsed("level", String.valueOf(level)),
-                Placeholder.parsed("title", title),
-                Placeholder.parsed("rank", rank),
+                Placeholder.parsed("title", rawTitle),
+                Placeholder.parsed("rank", rankBadge),
                 Placeholder.parsed("kingdom", kingdomTag),
                 Placeholder.component("player", playerComponent),
                 Placeholder.component("message", messageComponent)
         );
     }
 
-    private Component buildInteractivePlayerComponent(Player player, PlayerChatProfile profile) {
-        String pName = profile != null ? profile.playerName() : player.getName();
-        String title = profile != null && profile.activeTitle() != null ? profile.activeTitle() : (profile != null ? profile.levelTitle() : "Wanderer");
-        String rank = profile != null ? profile.rank() : "Wanderer";
+    private String resolveRankKey(Player player, UUID uuid, boolean coreAvailable) {
+        if (coreAvailable) {
+            String key = plugin.getApexsionsCoreHook().getPlayerRankKey(uuid);
+            if (key != null && !key.isBlank()) {
+                return key;
+            }
+        }
+        if (plugin.getLuckPermsHook() != null) {
+            return plugin.getLuckPermsHook().getPlayerRankKey(player);
+        }
+        return player.isOp() ? "ancestor" : "wanderer";
+    }
+
+    private Component buildInteractivePlayerComponent(Player player, PlayerChatProfile profile, String rankKey, String identityFormatted) {
+        String pName = profile != null && profile.playerName() != null ? profile.playerName() : player.getName();
         int level = profile != null ? profile.level() : 1;
         long xp = profile != null ? profile.xp() : 0;
         long reqXp = profile != null ? profile.requiredNextXp() : 1000;
-        double balance = profile != null ? profile.balanceRupiah() : 0.0;
-        int hp = profile != null ? profile.health() : (int) player.getHealth();
-        int maxHp = profile != null ? profile.maxHealth() : (int) player.getMaxHealth();
         int ping = profile != null ? profile.ping() : player.getPing();
-        String kingdomDisplay = profile != null ? profile.kingdomDisplayName() : "Belum Memilih";
-        if ((kingdomDisplay.equalsIgnoreCase("Belum Memilih") || kingdomDisplay.equalsIgnoreCase("NONE"))
-                && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            kingdomDisplay = "<gradient:#00f2fe:#4facfe><bold>✦ Aetherion (The Conclave) ✦</bold></gradient>";
-        }
-        String kingdomLine = kingdomDisplay.contains("<") ? kingdomDisplay : "<gold>" + kingdomDisplay + "</gold>";
-
-        String rankBadge = switch (rank.toLowerCase()) {
-            case "ancestor" -> "<gradient:#8B0000:#FF0000><bold>👑 ANCESTOR</bold></gradient>";
-            case "architect" -> "<gradient:#8E2DE2:#4A00E0><bold>📐 ARCHITECT</bold></gradient>";
-            case "overseer" -> "<gradient:#FFD700:#FFA500><bold>👁 OVERSEER</bold></gradient>";
-            case "warden" -> "<gradient:#1e3c72:#2a5298><bold>🛡 WARDEN</bold></gradient>";
-            case "herald" -> "<gradient:#f857a6:#ff5858><bold>📜 HERALD</bold></gradient>";
-            case "sions" -> "<gradient:#00FFFF:#FFD700><bold>✦ SIONS ✦</bold></gradient>";
-            case "emperor" -> "<gradient:#e52d27:#b31217><bold>⚔ EMPEROR</bold></gradient>";
-            case "sovereign" -> "<gradient:#f39c12:#f1c40f><bold>⚜ SOVEREIGN</bold></gradient>";
-            case "archon" -> "<gradient:#00c6ff:#0072ff><bold>💎 ARCHON</bold></gradient>";
-            case "ascendant" -> "<gradient:#11998e:#38ef7d><bold>☘ ASCENDANT</bold></gradient>";
-            default -> "<gray>" + rank + "</gray>";
-        };
+        String rankBadge = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
 
         var nickData = plugin.getNicknameService() != null ? plugin.getNicknameService().getNicknameData(player.getUniqueId()) : null;
         boolean hasNick = nickData != null && nickData.hasNickname();
@@ -113,33 +116,66 @@ public class ChatFormatter {
                 ? plugin.getNicknameService().getFormattedNickname(player)
                 : Component.text(player.getName());
 
-        String nickLine = hasNick
-                ? "<gray>Akun Asli:</gray> <white><bold>" + player.getName() + "</bold></white>\n<gray>Nama Panggilan:</gray> <yellow>~" + nickData.getNicknameRaw() + "</yellow>\n"
-                : "<gray>Pemain:</gray> <white><bold>" + pName + "</bold></white>\n";
+        String headerLine = hasNick
+                ? "<white><bold><player_name></bold></white> <dark_gray>(~<nick_name>)</dark_gray>\n"
+                : "<white><bold><player_name></bold></white>\n";
 
-        String hoverCard =
-                "<gradient:#f1c40f:#e67e22><bold>👑 KARTU IDENTITAS KARAKTER 👑</bold></gradient>\n" +
-                nickLine +
-                "<gray>Gelar:</gray> " + title + "\n" +
-                "<gray>Rank:</gray> " + rankBadge + "\n" +
-                "<gray>Afiliasi:</gray> " + kingdomLine + (profile != null && profile.isMonarch() ? " <yellow><bold>[RAJA]</bold></yellow>" : "") + "\n" +
-                "<gray>Level Karakter:</gray> <yellow>Lv. " + level + "</yellow> <dark_gray>(" + xp + " / " + (reqXp == Long.MAX_VALUE ? "MAX" : reqXp) + " XP)</dark_gray>\n" +
-                "<gray>Saldo Rupiah:</gray> <green><bold>Rp " + String.format("%,.0f", balance) + "</bold></green>\n" +
-                "<gray>Status Darah:</gray> <red>" + hp + "/" + maxHp + " ❤</red> <gray>• Ping:</gray> <green>" + ping + "ms</green>\n\n" +
-                "<yellow>▶ Klik untuk membuka menu interaksi sosial & profil pemain!</yellow>";
+        String reqXpText = reqXp == Long.MAX_VALUE ? "MAX" : String.valueOf(reqXp);
+        String hoverTemplate = headerLine
+                + "<gray>Identitas:</gray> <identity>\n"
+                + "<gray>Rank:</gray> <rank_badge>\n"
+                + "<gray>Level:</gray> <yellow>Lv. <level></yellow> <dark_gray>(<xp>/<req_xp> XP)</dark_gray>\n"
+                + "<gray>Ping:</gray> <green><ping>ms</green>\n"
+                + "<dark_gray>Klik untuk membuka profil pemain</dark_gray>";
+
+        Component hoverComponent = miniMessage.deserialize(
+                hoverTemplate,
+                Placeholder.unparsed("player_name", pName),
+                Placeholder.unparsed("nick_name", hasNick ? nickData.getNicknameRaw() : ""),
+                Placeholder.parsed("identity", identityFormatted),
+                Placeholder.parsed("rank_badge", rankBadge),
+                Placeholder.unparsed("level", String.valueOf(level)),
+                Placeholder.unparsed("xp", String.valueOf(xp)),
+                Placeholder.unparsed("req_xp", reqXpText),
+                Placeholder.unparsed("ping", String.valueOf(ping))
+        );
 
         return baseNameComponent
-                .hoverEvent(HoverEvent.showText(miniMessage.deserialize(hoverCard)))
+                .hoverEvent(HoverEvent.showText(hoverComponent))
                 .clickEvent(ClickEvent.runCommand("/channel profile " + player.getName()));
     }
 
     public Component buildMessageComponent(Player player, String rawMessage) {
+        return buildMessageComponent(player, rawMessage, null);
+    }
+
+    public Component buildMessageComponent(Player player, String rawMessage, ItemStack heldItemSnapshot) {
         if (rawMessage == null || rawMessage.trim().isEmpty()) {
             return Component.empty();
         }
 
         List<String> itemKeywords = plugin.getConfigManager().getMainConfig().getStringList("item-showcase.keywords");
-        ItemStack mainHand = player.getInventory().getItemInMainHand();
+        ItemStack mainHand = heldItemSnapshot;
+        if (mainHand == null && org.bukkit.Bukkit.isPrimaryThread()) {
+            mainHand = player.getInventory().getItemInMainHand();
+        } else if (mainHand == null) {
+            // Only inspect main-hand item when message actually contains an item keyword
+            boolean mentionsItem = false;
+            for (String token : rawMessage.split(" ")) {
+                if (isItemKeyword(token, itemKeywords)) {
+                    mentionsItem = true;
+                    break;
+                }
+            }
+            if (mentionsItem) {
+                try {
+                    ItemStack current = player.getInventory().getItemInMainHand();
+                    mainHand = current != null ? current.clone() : null;
+                } catch (Throwable ignored) {
+                    mainHand = null;
+                }
+            }
+        }
         boolean hasHeldItem = mainHand != null && mainHand.getType() != Material.AIR;
 
         String[] tokens = rawMessage.split(" ");
@@ -149,11 +185,9 @@ public class ChatFormatter {
         for (String token : tokens) {
             Component tokenComponent;
 
-            // 1. Check for item showcase keyword
             if (isItemKeyword(token, itemKeywords) && hasHeldItem) {
                 tokenComponent = plugin.getItemShowcaseService().buildShowcaseComponent(player, mainHand);
             } else {
-                // 2. Parse Mentions (@Player, @all) or fallback to safe plain text component
                 tokenComponent = plugin.getMentionParser().parseMentions(player, token, notifiedPlayers);
             }
 
@@ -178,11 +212,11 @@ public class ChatFormatter {
     private String getKingdomTag(String regionKey) {
         FileConfiguration config = plugin.getConfigManager().getChannelsConfig();
         if (regionKey == null || regionKey.isEmpty() || regionKey.equalsIgnoreCase("NONE")) {
-            return config.getString("kingdom-tags.none", "<gray>[Unpledged]</gray>");
+            return config.getString("kingdom-tags.none", "<#94a3b8>[Unpledged]</#94a3b8>");
         }
-        if (regionKey.equalsIgnoreCase("AETHERION")) {
-            return config.getString("kingdom-tags.AETHERION", "<gradient:#00f2fe:#4facfe><bold>[AETHERION]</bold></gradient>");
-        }
-        return config.getString("kingdom-tags." + regionKey.toUpperCase(), "<gold>[" + regionKey + "]</gold>");
+        String key = regionKey.toUpperCase();
+        String hex = IdentityFormatter.getKingdomHex(key);
+        String name = IdentityFormatter.getKingdomPlainName(key, key);
+        return config.getString("kingdom-tags." + key, "<" + hex + ">[" + name + "]</" + hex + ">");
     }
 }

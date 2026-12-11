@@ -65,6 +65,10 @@ public class CrateShopCommand implements CommandExecutor, TabCompleter {
         }
 
         // Default: Open player crate key shop GUI
+        if (!player.hasPermission("apexsions.crates.shop")) {
+            player.sendMessage(mm.deserialize("<red>Kamu tidak memiliki izin untuk membuka Toko Kunci Crate.</red>"));
+            return true;
+        }
         new CrateKeyShopGUI(plugin, player).open();
         return true;
     }

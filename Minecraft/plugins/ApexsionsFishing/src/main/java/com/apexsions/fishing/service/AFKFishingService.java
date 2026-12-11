@@ -1,31 +1,53 @@
 package com.apexsions.fishing.service;
 
+import com.apexsions.core.api.ApexsionsCoreProvider;
+import com.apexsions.core.level.xp.XpSource;
 import com.apexsions.fishing.ApexsionsFishing;
+import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
+import com.apexsions.fishing.model.FishingZone;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class AFKFishingService {
+
+    private static final double SECRET_SOUND_RADIUS_SQ = 24.0 * 24.0;
 
     private final ApexsionsFishing plugin;
     private final MiniMessage mm = MiniMessage.miniMessage();
 
-    // Map: Player UUID -> Active Auto-Catch Task
+    // Track both active catch timers AND delayed recast tasks so cancelCast stops everything cleanly
     private final Map<UUID, BukkitTask> activeTasks = new ConcurrentHashMap<>();
+    private final Map<UUID, BukkitTask> recastTasks = new ConcurrentHashMap<>();
 
     public AFKFishingService(ApexsionsFishing plugin) {
         this.plugin = plugin;
+    }
+
+    public boolean hasActiveSession(@NotNull UUID uuid) {
+        return activeTasks.containsKey(uuid) || recastTasks.containsKey(uuid);
     }
 
     public void registerCast(Player player, FishHook hook, ItemStack rod) {
@@ -37,9 +59,7 @@ public class AFKFishingService {
             return;
         }
 
-        int minLevel = plugin.getRodManager().getMinLevel(rod);
-        int playerLevel = plugin.getPlayerCoreLevel(player);
-        if (minLevel > 0 && playerLevel < minLevel) {
+        if (!checkRodLevelAllowed(player, rod, true)) {
             cancelCast(player);
             if (hook != null && !hook.isDead()) {
                 hook.remove();
@@ -47,44 +67,24 @@ public class AFKFishingService {
             return;
         }
 
-        if (plugin.getRodManager().isAutoCatchRod(rod)) {
-            int bait = plugin.getVaultStorage().getStats(player.getUniqueId()).getVirtualBait();
-            if (bait <= 0) {
-                cancelCast(player);
-                if (hook != null && !hook.isDead()) {
-                    hook.remove();
-                }
-                player.sendMessage(mm.deserialize("<red><bold>SALDO UMPAN HABIS!</bold></red> <gray>Pancingan Auto-Catch membutuhkan saldo kuota umpan! Beli kuota via <yellow>/fish bait</yellow>.</gray>"));
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
-                return;
+        int bait = plugin.getVaultStorage().getStats(player.getUniqueId()).getVirtualBait();
+        if (bait <= 0) {
+            cancelCast(player);
+            if (hook != null && !hook.isDead()) {
+                hook.remove();
             }
+            player.sendMessage(plugin.prefixedMessage("<red>Kuota umpan habis.</red> <gray>Pancingan Auto-Catch membutuhkan kuota umpan virtual. Beli di <yellow>/fish bait</yellow>.</gray>"));
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
+            return;
         }
 
-        // Zone and AFK permission validation
         Location checkLoc = hook != null ? hook.getLocation() : player.getLocation();
-        var zone = plugin.getZoneManager().getZoneAt(checkLoc);
-        if (zone == null) {
-            zone = plugin.getZoneManager().getZoneAt(player.getLocation());
-        }
-
-        boolean requireZone = plugin.getConfig().getBoolean("settings.afk-fishing.require-zone", false);
-        if (requireZone && (zone == null || !zone.isAfkAllowed())) {
+        FishingZone zone = resolveZone(checkLoc, player.getLocation());
+        if (!checkZoneAfkAllowed(player, zone, true)) {
             cancelCast(player);
             if (hook != null && !hook.isDead()) {
                 hook.remove();
             }
-            player.sendMessage(mm.deserialize("<red><bold>AFK FISHING DILARANG!</bold></red> <gray>AFK Fishing hanya dapat dilakukan di dalam <yellow>Zona Memancing Resmi</yellow>!</gray>"));
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
-            return;
-        }
-
-        if (zone != null && !zone.isAfkAllowed()) {
-            cancelCast(player);
-            if (hook != null && !hook.isDead()) {
-                hook.remove();
-            }
-            player.sendMessage(mm.deserialize("<red><bold>AFK FISHING NON-AKTIF!</bold></red> <gray>Zona ini melarang penggunaan auto-catch.</gray>"));
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
             return;
         }
 
@@ -97,18 +97,17 @@ public class AFKFishingService {
         long delayTicks = (long) delaySeconds * 20L;
 
         if (zone != null && plugin.getConfig().getBoolean("settings.zones.show-zone-actionbar", true)) {
-            player.sendActionBar(mm.deserialize("<gradient:#00c6ff:#0072ff>[Zona Memancing]</gradient> ")
+            player.sendActionBar(mm.deserialize("<#38bdf8>Zona</#38bdf8> ")
                     .append(mm.deserialize(zone.getDisplayName()))
-                    .append(mm.deserialize(" <dark_gray>•</dark_gray> <yellow>Rate x" + zone.getRateMultiplier() + "</yellow> <dark_gray>•</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>")));
+                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <yellow>Rate x" + zone.getRateMultiplier()
+                            + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>")));
         }
 
         BukkitTask task = Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline() || hook.isDead() || !hook.isValid()) {
+            if (!player.isOnline() || hook == null || hook.isDead() || !hook.isValid()) {
                 cancelCast(player);
                 return;
             }
-
-            // Perform auto-catch
             performAutoCatch(player, hook, rod);
         }, delayTicks);
 
@@ -120,56 +119,130 @@ public class AFKFishingService {
         performAutoCatch(player, hook, rod);
     }
 
-    public void cancelCast(Player player) {
-        BukkitTask task = activeTasks.remove(player.getUniqueId());
+    public void cancelCast(@Nullable Player player) {
+        if (player == null) return;
+        cancelCast(player.getUniqueId());
+    }
+
+    public void cancelCast(@NotNull UUID uuid) {
+        BukkitTask task = activeTasks.remove(uuid);
         if (task != null) {
             task.cancel();
+        }
+        BukkitTask recast = recastTasks.remove(uuid);
+        if (recast != null) {
+            recast.cancel();
         }
     }
 
     public void cancelAll() {
+        cancelAllTasks();
+    }
+
+    public void cancelAllTasks() {
         for (BukkitTask task : activeTasks.values()) {
             if (task != null) {
                 task.cancel();
             }
         }
         activeTasks.clear();
+
+        for (BukkitTask task : recastTasks.values()) {
+            if (task != null) {
+                task.cancel();
+            }
+        }
+        recastTasks.clear();
+    }
+
+    private boolean checkRodLevelAllowed(Player player, ItemStack rod, boolean notify) {
+        if (plugin.canBypassRodLevel(player)) {
+            return true;
+        }
+        int minLevel = plugin.getRodManager().getMinLevel(rod);
+        if (minLevel <= 0) return true;
+        int playerLevel = plugin.getPlayerCoreLevel(player);
+        if (playerLevel < minLevel) {
+            if (notify) {
+                player.sendMessage(plugin.configMessage(
+                        "level-too-low",
+                        "<red>Level belum mencukupi. Anda membutuhkan minimal <yellow>Level %d</yellow> untuk menggunakan pancingan ini.</red>",
+                        minLevel
+                ));
+                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private @Nullable FishingZone resolveZone(Location primary, Location fallback) {
+        FishingZone zone = plugin.getZoneManager().getZoneAt(primary);
+        if (zone == null) {
+            zone = plugin.getZoneManager().getZoneAt(fallback);
+        }
+        return zone;
+    }
+
+    private boolean checkZoneAfkAllowed(Player player, @Nullable FishingZone zone, boolean notify) {
+        boolean requireZone = plugin.getConfig().getBoolean("settings.afk-fishing.require-zone", false);
+        if (requireZone && (zone == null || !zone.isAfkAllowed())) {
+            if (notify) {
+                player.sendMessage(plugin.prefixedMessage("<red>AFK Fishing hanya diizinkan di dalam Zona Memancing resmi.</red>"));
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
+            }
+            return false;
+        }
+        if (zone != null && !zone.isAfkAllowed()) {
+            if (notify) {
+                player.sendMessage(plugin.prefixedMessage("<red>Zona ini tidak mengizinkan penggunaan Auto-Catch.</red>"));
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
+            }
+            return false;
+        }
+        return true;
     }
 
     private void performAutoCatch(Player player, FishHook hook, ItemStack rod) {
-        activeTasks.remove(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        activeTasks.remove(uuid);
 
-        if (!player.isOnline() || hook == null || hook.isDead() || !hook.isValid()) {
+        if (!player.isOnline() || player.isDead() || hook == null || hook.isDead() || !hook.isValid()) {
             return;
         }
 
-        // 1. Water presence and depth check
+        if (!plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true)) {
+            hook.remove();
+            return;
+        }
+
+        // 1. Validate water presence & real water depth (Material.WATER only - never lava)
         if (!hook.isInWater()) {
             return;
         }
 
-        int minDepth = plugin.getConfig().getInt("settings.afk-fishing.min-water-depth", 2);
+        Location hookLoc = hook.getLocation();
+        int minDepth = Math.max(1, plugin.getConfig().getInt("settings.afk-fishing.min-water-depth", 2));
         if (minDepth > 1) {
-            Location checkLoc = hook.getLocation().clone();
-            // Start from first liquid block at or below hook to avoid bobbing surface float inaccuracies
-            if (!checkLoc.getBlock().isLiquid()) {
+            Location checkLoc = hookLoc.clone();
+            if (checkLoc.getBlock().getType() != Material.WATER) {
                 checkLoc.subtract(0, 0.5, 0);
             }
             boolean hasDepth = true;
             for (int d = 0; d < minDepth; d++) {
-                if (!checkLoc.getBlock().isLiquid()) {
+                if (checkLoc.getBlock().getType() != Material.WATER) {
                     hasDepth = false;
                     break;
                 }
                 checkLoc.subtract(0, 1, 0);
             }
             if (!hasDepth) {
-                player.sendMessage(mm.deserialize("<yellow>Kedalaman air terlalu dangkal untuk memancing! Minimal kedalaman " + minDepth + " blok air.</yellow>"));
+                player.sendMessage(plugin.prefixedMessage("<yellow>Air terlalu dangkal untuk Auto-Catch. Diperlukan minimal kedalaman " + minDepth + " blok air.</yellow>"));
                 return;
             }
         }
 
-        // 2. Validate current held rod
+        // 2. Validate currently held auto-catch rod & re-check minLevel + zone rules at bobber location
         boolean isOffHand = false;
         ItemStack currentRod = player.getInventory().getItemInMainHand();
         if (!plugin.getRodManager().isAutoCatchRod(currentRod)) {
@@ -180,45 +253,54 @@ public class AFKFishingService {
             return;
         }
 
-        Location hookLoc = hook.getLocation();
-
-        // 3. Sound & Particle effects
-        if (plugin.getConfig().getBoolean("settings.afk-fishing.sound-effects", true)) {
-            player.playSound(hookLoc, Sound.ENTITY_FISHING_BOBBER_SPLASH, 1.0f, 1.2f);
-            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.4f);
-        }
-        if (plugin.getConfig().getBoolean("settings.afk-fishing.particle-effects", true)) {
-            hookLoc.getWorld().spawnParticle(Particle.SPLASH, hookLoc, 25, 0.3, 0.2, 0.3, 0.1);
-            hookLoc.getWorld().spawnParticle(Particle.BUBBLE, hookLoc, 15, 0.2, 0.2, 0.2, 0.05);
+        if (!checkRodLevelAllowed(player, currentRod, true)) {
+            hook.remove();
+            return;
         }
 
-        // 3b. Consume 1 Virtual Bait
-        boolean hasBait = plugin.getVaultStorage().getStats(player.getUniqueId()).consumeVirtualBait();
-        int remainingBait = plugin.getVaultStorage().getStats(player.getUniqueId()).getVirtualBait();
-        plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        FishingZone zone = resolveZone(hookLoc, player.getLocation());
+        if (!checkZoneAfkAllowed(player, zone, true)) {
+            hook.remove();
+            return;
+        }
+
+        // 3. Consume 1 Virtual Bait
+        var stats = plugin.getVaultStorage().getStats(uuid);
+        boolean hasBait = stats.consumeVirtualBait();
+        int remainingBait = stats.getVirtualBait();
 
         if (!hasBait) {
             hook.remove();
-            player.sendMessage(mm.deserialize("<red><bold>SALDO UMPAN HABIS!</bold></red> <gray>Pancingan Auto-Catch membutuhkan saldo kuota umpan! Beli kuota via <yellow>/fish bait</yellow>.</gray>"));
+            player.sendMessage(plugin.prefixedMessage("<red>Kuota umpan habis.</red> <gray>Beli kuota umpan virtual di <yellow>/fish bait</yellow>.</gray>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
             return;
         }
 
         // 4. Generate Catch (with active FishingZone bonuses)
-        var zone = plugin.getZoneManager().getZoneAt(hookLoc);
-        if (zone == null) {
-            zone = plugin.getZoneManager().getZoneAt(player.getLocation());
-        }
         LootGenerator.CatchResult result = plugin.getLootGenerator().generateCatch(player, currentRod, zone);
         if (result == null) {
-            // M-13: loot tables are empty (warning already logged by LootGenerator).
-            // Bail out gracefully instead of throwing on an empty pool.
+            // Refund consumed bait if loot table is misconfigured
+            stats.addVirtualBait(1);
             hook.remove();
-            player.sendMessage(mm.deserialize("<red>Tangkapan gagal: tabel loot memancing belum dikonfigurasi! Hubungi admin server.</red>"));
+            player.sendMessage(plugin.prefixedMessage("<red>Tangkapan gagal: tabel loot memancing kosong. Hubungi admin server.</red>"));
             return;
         }
 
-        // Zone XP Bonus
+        // 5. Sound & Particle effects
+        if (plugin.getConfig().getBoolean("settings.afk-fishing.sound-effects", true)) {
+            player.playSound(hookLoc, Sound.ENTITY_FISHING_BOBBER_SPLASH, 1.0f, 1.2f);
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.4f);
+        }
+        if (plugin.getConfig().getBoolean("settings.afk-fishing.particle-effects", true)) {
+            World world = hookLoc.getWorld();
+            if (world != null) {
+                world.spawnParticle(Particle.SPLASH, hookLoc, 20, 0.3, 0.2, 0.3, 0.1);
+                world.spawnParticle(Particle.BUBBLE, hookLoc, 12, 0.2, 0.2, 0.2, 0.05);
+            }
+        }
+
+        // 6. Progression XP: ApexsionsCore XpSource.FISHING + optional vanilla zone XP
+        awardAfkCoreXp(player, result, zone);
         if (zone != null && zone.getXpMultiplier() > 1.0) {
             int bonusExp = (int) Math.round(3 * (zone.getXpMultiplier() - 1.0));
             if (bonusExp > 0) {
@@ -226,69 +308,56 @@ public class AFKFishingService {
             }
         }
 
-        // 5. Update player stats
+        // 7. Update player stats & schedule async save
         if (result.isFish) {
-            plugin.getVaultStorage().getStats(player.getUniqueId()).recordCatch(
+            stats.recordCatch(
                     result.lootItem.getId(),
                     result.lootItem.getDisplayName(),
                     result.weightKg,
                     result.isSecret
             );
         }
+        plugin.getVaultStorage().savePlayerData(uuid);
 
-        // 6. Broadcast if Secret or Legendary
-        if (result.isSecret && plugin.getConfig().getBoolean("settings.broadcasts.secret-catch", true)) {
-            Bukkit.broadcast(mm.deserialize("<newline><gradient:#ff007f:#7928ca><bold>★ APEXSIONS SECRET DISCOVERY ★</bold></gradient><newline>" +
-                    "<yellow>Pemancing tangguh <white><bold>" + player.getName() + "</bold></white> berhasil menangkap <gold>" +
-                    result.lootItem.getDisplayName() + "</gold> seberat <yellow><bold>" + String.format("%.2f", result.weightKg) + " kg</bold></yellow>!<newline>"));
-            for (Player p : Bukkit.getOnlinePlayers()) {
-                p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.0f);
-            }
-        } else if (result.lootItem.getRarity() == FishRarity.LEGENDARY && plugin.getConfig().getBoolean("settings.broadcasts.legendary-catch", true)) {
-            Bukkit.broadcast(mm.deserialize("<gold><bold>[LEGENDA SAMUDRA]</bold></gold> <yellow>" + player.getName() +
-                    "</yellow> menangkap <gold>" + result.lootItem.getDisplayName() + "</gold> seberat <yellow>" +
-                    String.format("%.2f", result.weightKg) + " kg</yellow>!"));
-        }
+        // 8. Secret-only global broadcast (1 clean line, local celebratory sound within 24 blocks)
+        notifyRareCatch(player, result);
 
-        // 7. Deliver item (Inventory -> Vault -> Ground)
+        // 9. Deliver item (Inventory -> Vault if enabled -> Ground)
+        boolean autoDeposit = plugin.getConfig().getBoolean("settings.afk-fishing.auto-deposit-to-vault-if-full", true);
         Map<Integer, ItemStack> overflow = player.getInventory().addItem(result.item);
         if (!overflow.isEmpty()) {
             for (ItemStack left : overflow.values()) {
-                boolean deposited = plugin.getVaultStorage().depositToVault(player, left);
+                boolean deposited = autoDeposit && plugin.getVaultStorage().depositToVault(player, left);
                 if (deposited) {
-                    player.sendMessage(mm.deserialize("<gradient:#00c6ff:#0072ff>[Fishing Vault]</gradient> <yellow>Inventori penuh! Hasil pancingan otomatis disimpan ke dalam Fishing Vault Anda.</yellow>"));
+                    player.sendMessage(plugin.prefixedMessage("<yellow>Inventori penuh. Hasil tangkapan disimpan otomatis ke Fishing Vault.</yellow>"));
                 } else {
                     player.getWorld().dropItemNaturally(player.getLocation(), left);
-                    player.sendMessage(mm.deserialize("<red>Tas & Fishing Vault Anda penuh! Ikan dijatuhkan di sekitar Anda.</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Inventori dan Fishing Vault penuh. Hasil tangkapan dijatuhkan di sekitar Anda.</red>"));
                 }
             }
         }
 
         if (result.isFish) {
-            player.sendActionBar(mm.deserialize("<gradient:#00c6ff:#0072ff>[Auto-Catch]</gradient> <green>Mendapatkan </green>")
+            player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
-                    .append(mm.deserialize(" <gold>(" + String.format("%.2f", result.weightKg) + " kg)</gold> <dark_gray>•</dark_gray> <yellow>Sisa Umpan: <bold>" + remainingBait + "</bold></yellow>")));
-        } else if (result.lootItem.getCatchType() == com.apexsions.fishing.model.CatchType.JUNK) {
-            player.sendActionBar(mm.deserialize("<gradient:#00c6ff:#0072ff>[Auto-Catch]</gradient> <gray>Mendapatkan Sampah: </gray>")
+                    .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", result.weightKg)
+                            + " kg)</gold> <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>")));
+        } else if (result.lootItem.getCatchType() == CatchType.JUNK) {
+            player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> <gray>Sampah:</gray> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
-                    .append(mm.deserialize(" <dark_gray>•</dark_gray> <yellow>Sisa Umpan: <bold>" + remainingBait + "</bold></yellow>")));
-        } else if (result.lootItem.getCatchType() == com.apexsions.fishing.model.CatchType.TREASURE) {
-            player.sendActionBar(mm.deserialize("<gradient:#00c6ff:#0072ff>[Auto-Catch]</gradient> <aqua><bold>HARTA SAMUDRA!</bold></aqua> ")
+                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>")));
+        } else if (result.lootItem.getCatchType() == CatchType.TREASURE) {
+            player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> <aqua>Harta Karun:</aqua> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
-                    .append(mm.deserialize(" <dark_gray>•</dark_gray> <yellow>Sisa Umpan: <bold>" + remainingBait + "</bold></yellow>")));
+                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>")));
         }
 
-        // 8. Deduct Rod Durability if breakable
+        // 10. Deduct Rod Durability if breakable
         boolean rodBroken = false;
-        org.bukkit.inventory.meta.ItemMeta rMeta = currentRod.getItemMeta();
-        if (rMeta != null && !rMeta.isUnbreakable() && rMeta instanceof org.bukkit.inventory.meta.Damageable dmg) {
-            int unbreaking = currentRod.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.UNBREAKING);
-            boolean takeDmg = true;
-            if (unbreaking > 0) {
-                if (java.util.concurrent.ThreadLocalRandom.current().nextInt(unbreaking + 1) > 0) {
-                    takeDmg = false;
-                }
-            }
+        ItemMeta rMeta = currentRod.getItemMeta();
+        if (rMeta != null && !rMeta.isUnbreakable() && rMeta instanceof Damageable dmg) {
+            int unbreaking = currentRod.getEnchantmentLevel(Enchantment.UNBREAKING);
+            boolean takeDmg = unbreaking <= 0 || ThreadLocalRandom.current().nextInt(unbreaking + 1) == 0;
             if (takeDmg) {
                 int newDmg = dmg.getDamage() + 1;
                 if (newDmg >= currentRod.getType().getMaxDurability()) {
@@ -298,7 +367,7 @@ public class AFKFishingService {
                         player.getInventory().setItemInMainHand(null);
                     }
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red><bold>PANCINGAN PATAH!</bold> Alat pancing Anda telah rusak karena kehabisan ketahanan.</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Pancingan Anda patah karena ketahanan habis.</red>"));
                     rodBroken = true;
                 } else {
                     dmg.setDamage(newDmg);
@@ -312,40 +381,104 @@ public class AFKFishingService {
             }
         }
 
-        // 9. Remove old hook
+        // 11. Remove old hook
         hook.remove();
 
-        // 10. Auto-Recast Loop for continuous AFK fishing
+        // 12. Tracked Auto-Recast Loop for continuous AFK fishing
         if (!rodBroken && plugin.getConfig().getBoolean("settings.afk-fishing.auto-recast", true)) {
             if (remainingBait <= 0) {
-                player.sendMessage(mm.deserialize("<yellow><bold>[AFK Fishing]</bold> Kuota umpan Anda telah habis! Auto-recast dihentikan. Beli kuota di <gold>/fish bait</gold>.</yellow>"));
+                player.sendMessage(plugin.prefixedMessage("<yellow>Kuota umpan habis. Auto-recast dihentikan. Isi ulang di <gold>/fish bait</gold>.</yellow>"));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
                 return;
             }
 
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            BukkitTask prevRecast = recastTasks.remove(uuid);
+            if (prevRecast != null) {
+                prevRecast.cancel();
+            }
+
+            BukkitTask recastTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                recastTasks.remove(uuid);
                 if (!player.isOnline() || player.isDead()) return;
+
                 ItemStack held = player.getInventory().getItemInMainHand();
                 if (!plugin.getRodManager().isAutoCatchRod(held)) {
                     held = player.getInventory().getItemInOffHand();
                 }
-                if (plugin.getRodManager().isAutoCatchRod(held)) {
-                    if (plugin.getVaultStorage().getStats(player.getUniqueId()).getVirtualBait() <= 0) {
-                        return;
-                    }
-                    FishHook newHook = player.launchProjectile(FishHook.class);
-                    registerCast(player, newHook, held);
+                if (!plugin.getRodManager().isAutoCatchRod(held)) {
+                    return;
                 }
-            }, 25L); // 1.25s recast
+                if (!checkRodLevelAllowed(player, held, false)) {
+                    return;
+                }
+                if (plugin.getVaultStorage().getStats(uuid).getVirtualBait() <= 0) {
+                    return;
+                }
+                FishingZone currentZone = plugin.getZoneManager().getZoneAt(player.getLocation());
+                if (!checkZoneAfkAllowed(player, currentZone, false)) {
+                    return;
+                }
+                FishHook newHook = player.launchProjectile(FishHook.class);
+                registerCast(player, newHook, held);
+            }, 25L);
+            recastTasks.put(uuid, recastTask);
         }
     }
 
-    public void cancelAllTasks() {
-        for (BukkitTask task : activeTasks.values()) {
-            if (task != null) {
-                task.cancel();
+    private void awardAfkCoreXp(Player player, LootGenerator.CatchResult result, @Nullable FishingZone zone) {
+        try {
+            if (!ApexsionsCoreProvider.isAvailable()) return;
+            long baseXp;
+            if (result.isFish) {
+                baseXp = switch (result.lootItem.getRarity()) {
+                    case COMMON -> 5L;
+                    case UNCOMMON -> 8L;
+                    case RARE -> 15L;
+                    case EPIC -> 25L;
+                    case LEGENDARY -> 50L;
+                    case SECRET -> 120L;
+                };
+            } else if (result.lootItem.getCatchType() == CatchType.TREASURE) {
+                baseXp = 12L;
+            } else {
+                baseXp = 2L;
             }
+            if (zone != null && zone.getXpMultiplier() > 1.0) {
+                baseXp = Math.max(baseXp, Math.round(baseXp * zone.getXpMultiplier()));
+            }
+            ApexsionsCoreProvider.get().addXp(player.getUniqueId(), baseXp, XpSource.FISHING);
+        } catch (Throwable ignored) {}
+    }
+
+    public void notifyRareCatch(Player player, LootGenerator.CatchResult result) {
+        if (result.isSecret && plugin.getConfig().getBoolean("settings.broadcasts.secret-catch", true)) {
+            Component msg = mm.deserialize(
+                    plugin.getMessagePrefix()
+                            + "<white><bold><player></bold></white> <gray>menangkap ikan Secret</gray> <fish> <gold>("
+                            + String.format(Locale.US, "%.2f", result.weightKg) + " kg)</gold><gray>.</gray>",
+                    Placeholder.unparsed("player", player.getName()),
+                    Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
+            );
+            Bukkit.broadcast(msg);
+
+            // Play celebratory sound locally within 24 blocks only (no forced global server sound)
+            Location origin = player.getLocation();
+            World world = origin.getWorld();
+            if (world != null) {
+                for (Player nearby : world.getPlayers()) {
+                    if (nearby.getLocation().distanceSquared(origin) <= SECRET_SOUND_RADIUS_SQ) {
+                        nearby.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
+                    }
+                }
+            }
+        } else if (result.lootItem.getRarity() == FishRarity.LEGENDARY) {
+            player.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix()
+                            + "<gold>Tangkapan Legendary:</gold> <fish> <yellow>("
+                            + String.format(Locale.US, "%.2f", result.weightKg) + " kg)</yellow>",
+                    Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
+            ));
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.3f);
         }
-        activeTasks.clear();
     }
 }

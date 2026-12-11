@@ -47,9 +47,7 @@ public class PlayerListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
 
-        // 1. Ensure player display name is clean text without stale prefixes
-        player.displayName(net.kyori.adventure.text.Component.text(player.getName()));
-        player.customName(net.kyori.adventure.text.Component.text(player.getName()));
+        // 1. Preserve custom nicknames (ApexsionsChat) instead of wiping displayName on join
 
         // 2. Handle LuckPerms Rank default / owner assignment
         if (plugin.getLuckPermsHook().isAvailable() && plugin.getLuckPermsHook().getRankProvisioner() != null) {
@@ -100,24 +98,23 @@ public class PlayerListener implements Listener {
                 if (player.isOnline()) {
                     boolean isStaff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
                     if (isStaff) {
-                        player.sendMessage(miniMessage.deserialize("<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient> <dark_gray>➔</dark_gray> <aqua>Salam transenden dari Aetherion, Yang Mulia Pengawas Semesta. Anda adalah entitas dimensi atas penjaga keseimbangan Apexsions.</aqua>"));
+                        player.sendMessage(miniMessage.deserialize("<#38bdf8>Apexsions</#38bdf8> <dark_gray>›</dark_gray> <gray>Masuk sebagai staf Aetherion (mode pengawasan aktif).</gray>"));
                         return;
                     }
 
                     net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(
                             java.time.Duration.ofMillis(500),
-                            java.time.Duration.ofMillis(4000),
-                            java.time.Duration.ofMillis(1000)
+                            java.time.Duration.ofMillis(3500),
+                            java.time.Duration.ofMillis(800)
                     );
                     net.kyori.adventure.title.Title welcomeTitle = net.kyori.adventure.title.Title.title(
-                            miniMessage.deserialize("<gradient:#f1c40f:#e67e22><bold>APEXSIONS</bold></gradient>"),
-                            miniMessage.deserialize("<yellow>Selamat Datang, <white>" + player.getName() + "</white>!</yellow>"),
+                            miniMessage.deserialize("<#f5c542><bold>APEXSIONS</bold></#f5c542>"),
+                            miniMessage.deserialize("<gray>Selamat datang, </gray><white>" + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(player.getName()) + "</white>"),
                             times
                     );
                     player.showTitle(welcomeTitle);
 
-                    player.sendMessage(miniMessage.deserialize("<gradient:#f1c40f:#e67e22><bold>KINGDOM</bold></gradient> <dark_gray>➔</dark_gray> <yellow>Pilih salah satu dari 3 kerajaan: <aqua>Zenithar</aqua>, <gold>Solterra</gold>, atau <green>Sylvamoor</green>.</yellow>"));
-                    player.sendMessage(miniMessage.deserialize("<gradient:#f1c40f:#e67e22><bold>KINGDOM</bold></gradient> <dark_gray>➔</dark_gray> <gray>Bicara dengan Guide NPC atau ketik <gold><bold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Klik untuk membuka Menu Pemilihan Kerajaan</yellow>'>[PILIH KERAJAAN]</click></bold></gold> untuk bersumpah setia!</gray>"));
+                    player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Pilih kerajaanmu (<#f5c542>Zenithar</#f5c542>, <#ef5350>Solterra</#ef5350>, atau <#2ecc71>Sylvamoor</#2ecc71>): </gray><gold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Klik untuk membuka menu pilihan kerajaan</yellow>'>[Pilih Kerajaan]</click></gold>"));
                 }
             }, 30L); // 1.5 seconds delay after initial spawn
         }
@@ -126,15 +123,6 @@ public class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player player = event.getPlayer();
-        plugin.getPlayerDataService().getCached(player.getUniqueId()).ifPresentOrElse(data -> {
-            if (data.getActiveTitle() == null || !data.hasRegion()) {
-                player.displayName(net.kyori.adventure.text.Component.text(player.getName()));
-                player.customName(net.kyori.adventure.text.Component.text(player.getName()));
-            }
-        }, () -> {
-            player.displayName(net.kyori.adventure.text.Component.text(player.getName()));
-            player.customName(net.kyori.adventure.text.Component.text(player.getName()));
-        });
 
         // Record death coordinates into DeathCoordinateManager
         if (plugin.getDeathCoordinateManager() != null) {
@@ -158,13 +146,9 @@ public class PlayerListener implements Listener {
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
 
-        // 1. Sanitize display name & custom name upon respawn
-        player.displayName(net.kyori.adventure.text.Component.text(player.getName()));
-        player.customName(net.kyori.adventure.text.Component.text(player.getName()));
-
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline() && plugin.getRankAnimationManager() != null) {
-                plugin.getRankAnimationManager().updatePlayerNameplate(player);
+            if (player.isOnline() && plugin.getNameplateManager() != null) {
+                plugin.getNameplateManager().refreshPlayer(player);
             }
         }, 2L);
 

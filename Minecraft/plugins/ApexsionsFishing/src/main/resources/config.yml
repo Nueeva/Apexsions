@@ -1,12 +1,12 @@
 # ==============================================================================
-#           APEXSIONS FISHING — KONFIGURASI UTAMA (config.yml)
+#           APEXSIONS FISHING - KONFIGURASI UTAMA (config.yml)
 # ==============================================================================
 
 settings:
   # Sistem AFK Fishing
   afk-fishing:
     enabled: true
-    # Jeda standar auto-reel tanpa enchant/bonus rod (dalam detik)
+    # Jeda standar auto-reel tanpa bonus rod (dalam detik)
     default-catch-delay-seconds: 20
     # Syarat kedalaman air minimal di bawah kail
     min-water-depth: 2
@@ -15,6 +15,8 @@ settings:
     particle-effects: true
     # Otomatis lempar kembali kail untuk AFK fishing berkelanjutan
     auto-recast: true
+    # Otomatis masukkan tangkapan ke Fishing Vault saat inventori penuh
+    auto-deposit-to-vault-if-full: true
     # Wajib berada di dalam Zona Memancing resmi untuk AFK Fishing (false = bebas di mana saja)
     require-zone: false
 
@@ -25,23 +27,22 @@ settings:
 
   # Brankas Penyimpanan Hasil Mancing (Fishing Vault)
   vault:
-    # Batas maksimal halaman penyimpanan
+    # Batas maksimal halaman penyimpanan (1 - 30)
     max-pages: 30
-    # Jumlah halaman awal gratis untuk warga biasa
+    # Jumlah halaman awal gratis untuk semua pemain
     default-unlocked-pages: 1
     # Batas pembelian halaman menggunakan mata uang Rupiah
     rupiah-page-limit: 5
 
-  # Broadcast pengumuman tangkapan puncak
+  # Pengumuman tangkapan Secret (1 baris bersih, suara lokal 24 blok)
   broadcasts:
     secret-catch: true
-    legendary-catch: true
 
 messages:
-  prefix: "<gradient:#00c6ff:#0072ff><bold>[ APEX FISHING ]</bold></gradient> "
-  no-permission: "<red>Anda tidak memiliki izin untuk menggunakan perintah ini.</red>"
-  level-too-low: "<red><bold>LEVEL TIDAK MENCUKUPI!</bold></red> <gray>Anda membutuhkan minimal <yellow>Level %d</yellow> untuk menggunakan pancingan ini!</gray>"
-  vault-not-unlocked: "<red>Halaman penyimpanan ini belum terbuka! Beli di Toko Brankas.</red>"
-  vault-invalid-item: "<red><bold>ITEM DITOLAK!</bold></red> <gray>Fishing Vault hanya menerima ikan, hasil pancingan, alat pancing, dan umpan!</gray>"
-  sell-success: "<green>Berhasil menjual <gold>%d ekor ikan</gold> (<yellow>%.2f kg</yellow>) seharga <yellow><bold>Rp %s</bold></yellow>!</green>"
-  sell-no-fish: "<yellow>Tidak ada ikan valid di inventori yang dapat dijual.</yellow>"
+  prefix: "<#38bdf8>Apexsions Fishing</#38bdf8> <dark_gray>›</dark_gray> "
+  no-permission: "<red>Anda tidak memiliki izin untuk menjalankan perintah ini.</red>"
+  level-too-low: "<red>Level belum mencukupi. Anda membutuhkan minimal <yellow>Level %d</yellow> untuk menggunakan pancingan ini.</red>"
+  vault-not-unlocked: "<red>Halaman brankas ini belum terbuka. Beli ekspansi di <yellow>/fish vaultshop</yellow>.</red>"
+  vault-invalid-item: "<red>Brankas hanya menerima ikan, hasil pancingan, dan alat pancing.</red>"
+  sell-success: "<green>Berhasil menjual <gold>%d ekor ikan</gold> (<yellow>%.2f kg</yellow>) seharga <gold><bold>Rp %s</bold></gold>.</green>"
+  sell-no-fish: "<yellow>Tidak ada ikan yang dapat dijual.</yellow>"

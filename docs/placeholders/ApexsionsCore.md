@@ -47,30 +47,23 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 | `%apexsions_rank_display%` | `%apexsions_rank_formatted%` | Legacy Color | `§c§lANCESTOR`, `§7Wanderer` | Tampilan pangkat pemain yang telah diserialisasi ke format warna Minecraft standar. |
 | `%apexsions_rank_color%` | - | Hex Color | `#8B0000`, `#00FFFF`, `#808080` | Kode warna Hex resmi dari pangkat pemain. |
 | `%apexsions_rank_animated%` | `%apexsions_animated_rank%`<br>`%apexsions_prefix%` | String / MiniMessage | *Animasi bergerak/gradien* | Prefix rank beranimasi dinamis sesuai konfigurasi modul animasi Apexsions. |
-| `%apexsions_rank_badge%` | `%apexsions_badge%` | MiniMessage Badge | `<gradient:#8B0000:#FF0000><bold>👑 ANCESTOR</bold></gradient>` | Badge pangkat mewah siap pakai dengan ikon mahkota/pedang/perisai sesuai hierarki pangkat. |
+| `%apexsions_rank_badge%` | `%apexsions_badge%` | MiniMessage | `<#e53935>Ancestor</#e53935>` | Badge pangkat bersih sesuai palet resmi `IdentityFormatter` (tanpa emoji berlebih). |
 
-#### Daftar Tampilan `%apexsions_rank_badge%` Berdasarkan Pangkat:
-- **Ancestor**: `👑 ANCESTOR` (Gradien Merah Gelap - Merah Terang)
-- **Architect**: `📐 ARCHITECT` (Gradien Ungu Royal)
-- **Overseer**: `👁 OVERSEER` (Gradien Emas - Oranye)
-- **Warden**: `🛡 WARDEN` (Gradien Biru Navy)
-- **Herald**: `📜 HERALD` (Gradien Pink - Coral)
-- **Sions**: `✦ SIONS ✦` (Gradien Cyan - Emas)
-- **Emperor**: `⚔ EMPEROR` (Gradien Merah Crimson)
-- **Sovereign**: `⚜ SOVEREIGN` (Gradien Amber - Kuning Emas)
-- **Archon**: `💎 ARCHON` (Gradien Cyan - Biru Cerah)
-- **Ascendant**: `☘ ASCENDANT` (Gradien Teal - Hijau Zamrud)
-- **Wanderer**: `Wanderer` (Warna Abu-abu Perak)
+#### Daftar Warna `%apexsions_rank_badge%` Berdasarkan Pangkat:
+- **Ancestor**: `#e53935` · **Architect**: `#a855f7` · **Overseer**: `#f59e0b` · **Warden**: `#3b82f6` · **Herald**: `#f43f5e`
+- **Sions**: `#22d3ee` · **Emperor**: `#ef4444` · **Sovereign**: `#f59e0b` · **Archon**: `#38bdf8` · **Ascendant**: `#34d399` · **Wanderer**: `#94a3b8`
 
 ---
 
-### 4. Gelar Adat & Kustom (Custom Title)
+### 4. Identitas Terpadu (`{Title} of {Kingdom}`) & Gelar Adat
 
 | Placeholder | Alias Alternatif | Tipe Nilai | Contoh Output | Keterangan Lengkap |
 | :--- | :--- | :--- | :--- | :--- |
-| `%apexsions_active_title%` | `%apexsions_custom_title%` | String | `👑 Raja Zenithar` atau `Pemberani` | Gelar aktif pemain. Otomatis menampilkan `👑 Raja <Kerajaan>` apabila pemain terdaftar sebagai Raja Kerajaan di konfigurasi. |
-| `%apexsions_title_display%` | `%apexsions_active_title_display%` | String | `👑 Raja Zenithar` atau `&7-` | Sama seperti di atas, namun mengembalikan tanda strip (`&7-`) jika tidak memiliki gelar. |
-| `%apexsions_title_suffix%` | `%apexsions_active_title_suffix%` | String | ` &8[&fPemberani&8]` atau *(kosong)* | Format akhiran (suffix) gelar siap tempel pada format chat atau tablist. |
+| `%apexsions_title_of_kingdom%` | `%apexsions_identity%` | String (Plain) | `Warrior of Zenithar`, `Architect of Aetherion`, `Novice` | Identitas terpadu pemain (`{Title} of {Kingdom}`). Otomatis menampilkan `Monarch of <Kerajaan>` untuk raja dan `{Rank} of Aetherion` untuk staf Conclave. |
+| `%apexsions_title_of_kingdom_formatted%` | `%apexsions_identity_formatted%` | MiniMessage | `<#f5c542>Warrior of Zenithar</#f5c542>` | Identitas terpadu dengan satu palet warna kerajaan (Zenithar `#f5c542`, Solterra `#ef5350`, Sylvamoor `#2ecc71`, Aetherion `#38bdf8`, Unpledged `#94a3b8`). |
+| `%apexsions_active_title%` | `%apexsions_custom_title%` | String | `Monarch of Zenithar` atau `Warrior` | Gelar aktif pemain. |
+| `%apexsions_title_display%` | `%apexsions_active_title_display%` | String | `Warrior` atau `&7-` | Sama seperti di atas, mengembalikan `-` jika belum punya gelar. |
+| `%apexsions_title_suffix%` | `%apexsions_active_title_suffix%` | String | ` &8[&fWarrior&8]` atau *(kosong)* | Format akhiran gelar siap tempel. |
 
 ---
 
@@ -126,14 +119,11 @@ Simpan pada file konfigurasi plugin TAB (`plugins/TAB/config.yml`):
 
 ```yaml
 tablist-name-formatting:
-  default: "%apexsions_rank_badge% &f%player_name% %apexsions_title_suffix%"
+  default: "%apexsions_title_of_kingdom_formatted% &8· &f%player_name%"
 header:
-  - "<gradient:#FFD700:#FFA500><bold>APEXSIONS</bold></gradient>"
-  - "&7The Peak Civilizations &8| &fPemain: &a%server_online%&7/&f100"
-  - ""
+  - "<#f5c542><bold>APEXSIONS</bold></#f5c542>"
+  - "&7The Peak Civilizations &8· &fPemain: &a%apexsions_online%"
 footer:
-  - ""
-  - "&fWilayah: &e%apexsions_current_territory_name% &8| &fStatus: &a%apexsions_war_status%"
-  - "&fStaf Online: &b%apexsions_staff_online% &8| &fKerajaan Kamu: &6%apexsions_online_kingdom_members% Online"
+  - "&fWilayah: &e%apexsions_current_territory_name% &8· &fStatus: &a%apexsions_war_status%"
   - "&7apexsions.com"
 ```

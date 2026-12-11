@@ -59,44 +59,45 @@ item-showcase:
   format: "<gray>[</gray><gold>{item_name}</gold> <yellow>x{amount}</yellow><gray>]</gray>"
   hover-enabled: true
 
-# Luxury Join and Quit server broadcast messages
+# Join and Quit server broadcast messages
 join-quit-messages:
   enabled: true
-  # Tunda pesan join sampai pemain berhasil login (via AuthMe / session login)
+  # Tunda pesan join sampai pemain berhasil login (via AuthMe / FastLoginPlus / FloodPass)
   delay-until-login: true
-  # Placeholders: {rank}, {player}, {kingdom}
-  join-format: "<dark_gray>[</dark_gray><green><bold>+</bold></green><dark_gray>]</dark_gray> {rank} <white><bold>{player}</bold></white> <gray>bergabung ke server</gray>"
-  quit-format: "<dark_gray>[</dark_gray><red><bold>-</bold></red><dark_gray>]</dark_gray> {rank} <white><bold>{player}</bold></white> <gray>meninggalkan server</gray>"
+  # Placeholders: {identity}, {rank}, {player}, {kingdom}
+  join-format: "<green>+</green> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>bergabung ke server</gray>"
+  quit-format: "<red>-</red> {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>meninggalkan server</gray>"
 
-# Luxury Death Broadcast System (Apexsions Cinematic Theme)
+# Death Broadcast System
 # Placeholders:
-#   <victim_rank>    - Rank display name pemain yang gugur
-#   <victim>         - Nama pemain yang gugur
-#   <victim_kingdom> - Kerajaan pemain yang gugur
-#   <killer_rank>    - Rank pemain penyerang (untuk PvP)
-#   <killer>         - Nama pemain / mob / raid boss penyerang
-#   <weapon>         - Nama senjata dengan native hover tooltip (lore, enchantments, stats)
+#   <victim_identity> - Identitas "{Title} of {Kingdom}" pemain yang tewas
+#   <victim_rank>     - Rank pemain yang tewas
+#   <victim>          - Nama pemain yang tewas
+#   <victim_kingdom>  - Kerajaan pemain yang tewas
+#   <killer_identity> - Identitas pemain penyerang (untuk PvP)
+#   <killer_rank>     - Rank pemain penyerang (untuk PvP)
+#   <killer>          - Nama pemain / mob penyerang
+#   <weapon>          - Nama senjata dengan native hover tooltip
 death-messages:
   enabled: true
   # PvP
-  pvp: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>ditebas oleh</gray> <killer_rank> <killer> <gray>menggunakan</gray> <weapon>"
-  pvp-bare-hands: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>dihabisi oleh</gray> <killer_rank> <killer> <gray>dengan tangan kosong</gray>"
-  # PvE (Mob / MythicMobs / Raid Boss)
-  mob: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>dibantai oleh</gray> <killer> <gray>menggunakan</gray> <weapon>"
-  mob-bare-hands: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>dibantai oleh</gray> <killer>"
+  pvp: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>dikalahkan</gray> <killer_identity> <dark_gray>·</dark_gray> <killer> <gray>dengan</gray> <weapon>"
+  pvp-bare-hands: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>dikalahkan</gray> <killer_identity> <dark_gray>·</dark_gray> <killer>"
+  # PvE
+  mob: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas oleh</gray> <killer> <gray>dengan</gray> <weapon>"
+  mob-bare-hands: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas oleh</gray> <killer>"
   # Environment & Hazard
-  fall: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>jatuh dari ketinggian dan remuk di tanah</gray>"
-  lava: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>tenggelam dalam lautan lahar panas</gray>"
-  fire: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>hangus terbakar menjadi abu</gray>"
-  drown: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>kehabisan nafas di dasar air</gray>"
-  explosion: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>hancur berkeping-keping akibat ledakan dahsyat</gray>"
-  void: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>lenyap tertelan oleh jurang kehampaan</gray>"
-  suicide: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>mengakhiri hidupnya sendiri</gray>"
-  magic: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>tewas akibat sihir racun kegelapan</gray>"
-  wither: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>membusuk oleh kutukan wither</gray>"
-  starvation: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>mati kelaparan di antah berantah</gray>"
-  lightning: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>disambar oleh kilatan petir ilahi</gray>"
-  suffocation: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>tewas terhimpit dinding bebatuan</gray>"
-  sonic-boom: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>terhempas oleh jeritan sonik kegelapan</gray>"
-  # Generic Fallback
-  generic: "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>telah gugur ke alam baka</gray>"
+  fall: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>terjatuh dari ketinggian</gray>"
+  lava: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>jatuh ke lava</gray>"
+  fire: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas terbakar</gray>"
+  drown: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tenggelam</gray>"
+  explosion: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas terkena ledakan</gray>"
+  void: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>jatuh ke void</gray>"
+  suicide: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>mengakhiri hidupnya sendiri</gray>"
+  magic: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas terkena efek sihir</gray>"
+  wither: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas oleh efek wither</gray>"
+  starvation: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas kelaparan</gray>"
+  lightning: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tersambar petir</gray>"
+  suffocation: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>terhimpit blok</gray>"
+  sonic-boom: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>terkena serangan sonik</gray>"
+  generic: "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas</gray>"

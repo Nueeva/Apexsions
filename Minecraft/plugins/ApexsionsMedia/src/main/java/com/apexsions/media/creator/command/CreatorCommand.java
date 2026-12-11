@@ -74,10 +74,10 @@ public class CreatorCommand implements CommandExecutor, TabCompleter {
                     plugin.getCreatorManager().startLinking(player, Platform.YOUTUBE, id).thenAccept(code -> {
                         Bukkit.getScheduler().runTask(plugin, () -> {
                             player.sendMessage(mm.deserialize(
-                                    "\n<gradient:#f39c12:#f1c40f><b>✦ VERIFIKASI KEPEMILIKAN YOUTUBE ✦</b></gradient>\n" +
+                                    "<gradient:#f39c12:#f1c40f><b>Verifikasi Kepemilikan YouTube</b></gradient>\n" +
                                     "<gray>Kode Verifikasi: </gray><yellow><bold>" + code + "</bold></yellow>\n" +
-                                    "<gray>Silakan masukkan kode di atas ke dalam <b>Deskripsi Channel (About)</b> atau <b>Deskripsi Video Terbarumu</b> di YouTube.</gray>\n" +
-                                    "<gray>Setelah ditaruh, ketik perintah: <aqua>/creator verify youtube</aqua></gray>\n"
+                                    "<gray>Tempelkan kode ini di <b>Deskripsi Channel (About)</b> atau <b>Deskripsi Video Terbaru</b> kamu di YouTube.</gray>\n" +
+                                    "<gray>Setelah dipasang, jalankan: <aqua>/creator verify youtube</aqua></gray>"
                             ));
                             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.2f);
                         });
@@ -178,7 +178,7 @@ public class CreatorCommand implements CommandExecutor, TabCompleter {
                     }
                     plugin.getCreatorManager().getProfile(target.getUniqueId(), target.getName() != null ? target.getName() : args[2]).thenAccept(prof -> {
                         Bukkit.getScheduler().runTask(plugin, () -> {
-                            sender.sendMessage(mm.deserialize("\n<gradient:#f39c12:#f1c40f><b>✦ INFO KREATOR: " + (target.getName() != null ? target.getName() : args[2]) + " ✦</b></gradient>"));
+                            sender.sendMessage(mm.deserialize("<gradient:#f39c12:#f1c40f><b>Info Kreator: " + (target.getName() != null ? target.getName() : args[2]) + "</b></gradient>"));
                             sender.sendMessage(mm.deserialize("<gray>YouTube: " + (prof.isYouTubeLinked() ? "<green>" + prof.getYoutubeChannelId() + "</green>" : "<red>None</red>")));
                             sender.sendMessage(mm.deserialize("<gray>TikTok: " + (prof.isTikTokLinked() ? "<green>@" + prof.getTiktokUsername() + "</green>" : "<red>None</red>")));
                         });

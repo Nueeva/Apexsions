@@ -12,7 +12,7 @@ general:
   staff-alerts:
     enabled: true
     permission: "apexsionschat.staff.alerts"
-    format: "<gold>🛡️ <dark_gray>[<red>Chat Blocked</red>]</dark_gray> <yellow>{player}</yellow> <gray>({rule}):</gray> <color:#fca5a5>{message}</color></gold>"
+    format: "<dark_gray>[<red>Moderasi</red>]</dark_gray> <yellow>{player}</yellow> <gray>({rule}):</gray> <color:#fca5a5>{message}</color>"
 
   # Sound alert played to the player when their message is blocked
   sound-alerts:
@@ -25,7 +25,7 @@ general:
   global-mute:
     enabled: false
     bypass-permission: "apexsionschat.staff.mutebypass"
-    message: "<red>✖ Global chat is currently muted by server staff.</red>"
+    message: "Chat global sedang dibisukan oleh staf."
 
 # Anti-Spam & Anti-Flood Protection
 spam:
@@ -57,10 +57,7 @@ advertising:
   whitelisted-domains:
     - "apexsions.com"
     - "web.apexsions.com"
-    - "apexsions.my.id"
-    - "web.apexsions.my.id"
-    - "apexsions.net"
-    - "discord.gg/apexsions"
+    - "maps.apexsions.com"
     - "discord.gg/4HzntXKYXg"
   block-ip-addresses: true
   block-domains: true

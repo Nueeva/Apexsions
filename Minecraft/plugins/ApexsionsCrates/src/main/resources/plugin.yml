@@ -19,5 +19,11 @@ commands:
     aliases:
       - keyshop
       - cratekeyshop
-    description: Buka Toko Pembelian Crate Keys Resmi Apexsions.
+    description: Buka Toko Kunci Crate Resmi Apexsions.
+    permission: apexsions.crates.shop
     usage: /crateshop [admin|reload]
+
+permissions:
+  apexsions.crates.shop:
+    description: Mengizinkan pemain membuka Toko Kunci Crate (/crateshop).
+    default: true

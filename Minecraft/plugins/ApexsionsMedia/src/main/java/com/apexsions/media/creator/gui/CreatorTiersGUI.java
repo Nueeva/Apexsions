@@ -28,7 +28,7 @@ public class CreatorTiersGUI implements InventoryHolder {
     public CreatorTiersGUI(ApexsionsMediaPlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<gradient:#f39c12:#f1c40f><bold>✦ DAFTAR TIER & REWARDS ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<gradient:#f39c12:#f1c40f><bold>Daftar Tier & Hadiah</bold></gradient>"));
         render();
     }
 
@@ -75,12 +75,12 @@ public class CreatorTiersGUI implements InventoryHolder {
         }
 
         // Slot 27: Back to Creator Hub
-        ItemStack backBtn = createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ KEMBALI</bold></gradient>",
-                List.of(mm.deserialize("<gray>Kembali ke Creator Verification Hub.</gray>")));
+        ItemStack backBtn = createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>Kembali</bold></gradient>",
+                List.of(mm.deserialize("<gray>Kembali ke Hub Kreator.</gray>")));
         inventory.setItem(27, backBtn);
 
         // Slot 35: Close
-        ItemStack closeBtn = createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>",
+        ItemStack closeBtn = createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>",
                 List.of(mm.deserialize("<gray>Klik untuk menutup menu.</gray>")));
         inventory.setItem(35, closeBtn);
     }

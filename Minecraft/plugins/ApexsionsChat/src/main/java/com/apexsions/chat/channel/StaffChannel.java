@@ -37,7 +37,7 @@ public class StaffChannel implements ChatChannel {
     public String getFormat() {
         FileConfiguration config = plugin.getConfigManager().getChannelsConfig();
         return config.getString("channels.staff.format",
-                "{channel_prefix} <gray>[{rank}]</gray> <red>{player}</red> <dark_gray>»</dark_gray> <color:#fca5a5>{message}</color>");
+                "{channel_prefix} {rank} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <color:#fecaca>{message}</color>");
     }
 
     @Override

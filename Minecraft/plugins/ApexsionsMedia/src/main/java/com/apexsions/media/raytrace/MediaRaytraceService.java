@@ -48,7 +48,7 @@ public class MediaRaytraceService {
         double maxDist = plugin.getConfig().getDouble("raytrace.max-distance", 7.0);
         boolean showActionbar = plugin.getConfig().getBoolean("raytrace.actionbar-hint", true);
         String actionbarText = plugin.getConfig().getString("raytrace.actionbar-message",
-                "<gradient:#f39c12:#f1c40f><bold>✨ KLIK KANAN</bold></gradient> <gray>untuk membuka link informasi!</gray>");
+                "<gradient:#f39c12:#f1c40f><bold>Klik Kanan</bold></gradient> <gray>untuk membuka tautan banner.</gray>");
         boolean spawnParticles = plugin.getConfig().getBoolean("raytrace.particles.enabled", true);
 
         for (Player player : Bukkit.getOnlinePlayers()) {

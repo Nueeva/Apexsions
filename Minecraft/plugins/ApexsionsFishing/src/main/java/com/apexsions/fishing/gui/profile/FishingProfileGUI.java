@@ -9,6 +9,7 @@ import com.apexsions.fishing.model.PlayerFishingStats;
 import com.apexsions.fishing.model.PlayerVaultData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -23,10 +24,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Player Fishing Profile & Hub GUI.
- * Shows player fishing statistics and acts as the central launcher for Vault, Journal, Top Leaderboard, Shop, and Sell.
  */
 public class FishingProfileGUI implements InventoryHolder {
 
@@ -47,11 +48,17 @@ public class FishingProfileGUI implements InventoryHolder {
     public FishingProfileGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<aqua><bold>Profil Memancing</bold></aqua> <dark_gray>●</dark_gray> <yellow>" + player.getName() + "</yellow>"));
+        this.inventory = Bukkit.createInventory(
+                this,
+                36,
+                mm.deserialize("<aqua><bold>Profil Memancing</bold></aqua> <dark_gray>|</dark_gray> <yellow><player></yellow>",
+                        Placeholder.unparsed("player", player.getName()))
+        );
         render();
     }
 
     public void open() {
+        render();
         player.openInventory(inventory);
     }
 
@@ -63,7 +70,6 @@ public class FishingProfileGUI implements InventoryHolder {
     public void render() {
         inventory.clear();
 
-        // Dark aqua & black glass panes
         ItemStack bgGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 36; i++) {
             if (i < 9 || i >= 27 || i % 9 == 0 || i % 9 == 8) {
@@ -73,94 +79,92 @@ public class FishingProfileGUI implements InventoryHolder {
 
         PlayerFishingStats stats = plugin.getVaultStorageManager().getStats(player.getUniqueId());
         PlayerVaultData vaultData = plugin.getVaultStorageManager().getVaultData(player.getUniqueId());
+        int maxPages = plugin.getMaxVaultPages();
+        int rank = plugin.getVaultStorageManager().getTopAnglerRank(player.getUniqueId());
 
-        // Central Slot 13: Player Skull with Stats
         ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta sMeta = (SkullMeta) skull.getItemMeta();
         if (sMeta != null) {
             sMeta.setOwningPlayer(player);
-            sMeta.displayName(mm.deserialize("<gradient:#ffaa00:#ffd700><bold>✦ REKOR PEMANCING: " + player.getName().toUpperCase() + " ✦</bold></gradient>"));
+            sMeta.displayName(mm.deserialize(
+                    "<gold><bold>Statistik Memancing: <player></bold></gold>",
+                    Placeholder.unparsed("player", player.getName())
+            ));
             List<Component> lore = new ArrayList<>();
-            lore.add(mm.deserialize("<dark_gray>Statistik resmi pemancingan Apexsions</dark_gray>"));
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<yellow>● Total Ikan Ditangkap:</yellow> <white><bold>" + String.format("%,d", stats.getTotalFishCaught()) + " Ekor</bold></white>"));
-            lore.add(mm.deserialize("<yellow>● Total Bobot Ditimbang:</yellow> <gold><bold>" + String.format("%.2f", stats.getTotalWeightCaught()) + " kg</bold></gold>"));
-            lore.add(mm.deserialize("<yellow>● Tangkapan Terberat (PB):</yellow> <aqua><bold>" + String.format("%.2f", stats.getHeaviestFishWeight()) + " kg</bold></aqua> <gray>(" + stats.getHeaviestFishName() + ")</gray>"));
-            lore.add(mm.deserialize("<yellow>● Tangkapan Rahasia (SECRET):</yellow> <light_purple><bold>" + stats.getSecretCatches() + " Spesies</bold></light_purple>"));
-            lore.add(mm.deserialize("<yellow>● Kuota Umpan (Virtual):</yellow> <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " Bait</bold></gold>"));
-            lore.add(mm.deserialize("<yellow>● Kapasitas Brankas:</yellow> <green><bold>" + vaultData.getUnlockedPages() + " / 30 Halaman</bold></green>"));
-            lore.add(Component.empty());
-            lore.add(mm.deserialize("<gradient:#00c6ff:#0072ff>\"Setiap tarikan kail membawa legenda baru di Apexsions.\"</gradient>"));
+            lore.add(mm.deserialize("<gray>Total tangkapan:</gray> <white><bold>" + String.format("%,d", stats.getTotalFishCaught()) + " ekor</bold></white>"));
+            lore.add(mm.deserialize("<gray>Total bobot:</gray> <gold><bold>" + String.format(Locale.US, "%.2f", stats.getTotalWeightCaught()) + " kg</bold></gold>"));
+            lore.add(mm.deserialize("<gray>Tangkapan terberat:</gray> <aqua><bold>"
+                    + String.format(Locale.US, "%.2f", stats.getHeaviestFishWeight()) + " kg</bold></aqua> <gray>(</gray>")
+                    .append(mm.deserialize(stats.getHeaviestFishName()))
+                    .append(mm.deserialize("<gray>)</gray>")));
+            lore.add(mm.deserialize("<gray>Tangkapan Secret:</gray> <light_purple><bold>" + stats.getSecretCatches() + " Tangkapan</bold></light_purple>"));
+            lore.add(mm.deserialize("<gray>Peringkat Top Angler:</gray> <yellow><bold>" + (rank > 0 ? "#" + rank : "Belum Masuk") + "</bold></yellow>"));
+            lore.add(mm.deserialize("<gray>Kuota umpan virtual:</gray> <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " kuota</bold></gold>"));
+            lore.add(mm.deserialize("<gray>Kapasitas brankas:</gray> <green><bold>" + Math.min(vaultData.getUnlockedPages(), maxPages)
+                    + " / " + maxPages + " halaman</bold></green>"));
             sMeta.lore(lore);
             skull.setItemMeta(sMeta);
         }
         inventory.setItem(SLOT_STATS, skull);
 
-        // Slot 19: Toko Umpan Virtual
         inventory.setItem(SLOT_BAIT, createGuiItem(Material.GLOW_BERRIES,
-                "<gradient:#ffaa00:#ff5500><bold>🪱 Toko Umpan Virtual (Auto-Catch)</bold></gradient>",
+                "<gold><bold>Toko Kuota Umpan</bold></gold>",
                 List.of(
-                        "<gray>Beli kuota umpan virtual untuk pancingan</gray>",
-                        "<gray>auto-catch tanpa memenuhi inventory!</gray>",
+                        "<gray>Beli kuota umpan virtual untuk Auto-Catch.</gray>",
                         "",
-                        "<yellow>● Sisa Umpan Anda:</yellow> <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " Bait</bold></gold>",
+                        "<gray>Saldo umpan:</gray> <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " kuota</bold></gold>",
                         "",
-                        "<yellow>▶ Klik untuk beli kuota umpan</yellow>"
+                        "<yellow>Klik untuk membuka Toko Umpan</yellow>"
                 )));
 
-        // Slot 20: Buka Brankas Mancing
         inventory.setItem(SLOT_VAULT, createGuiItem(Material.CHEST,
-                "<gold><bold>📦 Brankas Penyimpanan Mancing</bold></gold>",
+                "<gold><bold>Brankas Memancing</bold></gold>",
                 List.of(
-                        "<gray>Akses brankas khusus hasil memancing,</gray>",
-                        "<gray>lengkap dengan sistem multi-halaman!</gray>",
+                        "<gray>Simpan ikan dan hasil tangkapan</gray>",
+                        "<gray>di penyimpanan multi-halaman Anda.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk membuka brankas</yellow>"
+                        "<yellow>Klik untuk membuka Brankas</yellow>"
                 )));
 
-        // Slot 21: Jurnal Ikan (Fish-o-pedia)
         inventory.setItem(SLOT_JOURNAL, createGuiItem(Material.WRITABLE_BOOK,
-                "<dark_aqua><bold>📖 Jurnal Ikan (Fish-o-pedia)</bold></dark_aqua>",
+                "<dark_aqua><bold>Jurnal Ikan (Fish-o-pedia)</bold></dark_aqua>",
                 List.of(
-                        "<gray>Lihat seluruh katalog spesies ikan,</gray>",
-                        "<gray>pantau rekor pribadi dan temukan ikan rahasia!</gray>",
+                        "<gray>Lihat katalog spesies ikan, rekor</gray>",
+                        "<gray>bobot pribadi, dan kisaran harga jual.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk membuka jurnal</yellow>"
+                        "<yellow>Klik untuk membuka Jurnal</yellow>"
                 )));
 
-        // Slot 22: Papan Peringkat (Leaderboard)
         inventory.setItem(SLOT_LEADERBOARD, createGuiItem(Material.GOLDEN_HELMET,
-                "<gradient:#f1c40f:#e67e22><bold>🏆 Papan Peringkat Nelayan</bold></gradient>",
+                "<gold><bold>Papan Peringkat Nelayan</bold></gold>",
                 List.of(
-                        "<gray>Cek daftar 10 pemancing terhebat</gray>",
-                        "<gray>berdasarkan bobot terberat & tangkapan terbanyak!</gray>",
+                        "<gray>Lihat 10 pemancing teratas berdasarkan</gray>",
+                        "<gray>tangkapan terberat, total bobot, dan jumlah.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk cek leaderboard</yellow>"
+                        "<yellow>Klik untuk membuka Peringkat</yellow>"
                 )));
 
-        // Slot 23: Toko Pancingan Resmi
         inventory.setItem(SLOT_ROD_SHOP, createGuiItem(Material.FISHING_ROD,
-                "<gradient:#00c6ff:#0072ff><bold>🎣 Toko Pancingan Auto-Catch</bold></gradient>",
+                "<#38bdf8><bold>Toko Pancingan Resmi</bold></#38bdf8>",
                 List.of(
-                        "<gray>Beli pancingan canggih auto-catch</gray>",
-                        "<gray>dan pancingan keberuntungan tinggi!</gray>",
+                        "<gray>Beli pancingan Auto-Catch dengan</gray>",
+                        "<gray>pembayaran Rupiah atau Diamond.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk buka toko pancingan</yellow>"
+                        "<yellow>Klik untuk membuka Toko Pancingan</yellow>"
                 )));
 
-        // Slot 24: Jual Ikan ke Nelayan
         inventory.setItem(SLOT_SELL, createGuiItem(Material.RAW_GOLD,
-                "<gradient:#ffd700:#ffa500><bold>⚖ Jual Hasil Tangkapan</bold></gradient>",
+                "<gold><bold>Pasar Jual Ikan</bold></gold>",
                 List.of(
-                        "<gray>Tukarkan ikan segarmu menjadi Rupiah</gray>",
-                        "<gray>dengan harga dinamis berdasarkan bobot!</gray>",
+                        "<gray>Jual hasil tangkapan ikan segar</gray>",
+                        "<gray>untuk mendapatkan Rupiah.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk buka meja jual</yellow>"
+                        "<yellow>Klik untuk membuka Meja Jual</yellow>"
                 )));
 
-        // Slot 31: Close
         inventory.setItem(SLOT_CLOSE, createGuiItem(Material.BARRIER,
-                "<red><bold>✖ Tutup Menu</bold></red>",
+                "<red><bold>Tutup Menu</bold></red>",
                 List.of("<gray>Klik untuk keluar.</gray>")));
     }
 
@@ -174,8 +178,14 @@ public class FishingProfileGUI implements InventoryHolder {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
             case SLOT_VAULT -> {
-                new FishingVaultGUI(plugin, player).open();
-                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+                if (!player.hasPermission("apexsions.fishing.vault")) {
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                    player.sendMessage(plugin.configMessage("no-permission", "<red>Anda tidak memiliki izin untuk menjalankan perintah ini.</red>"));
+                    return;
+                }
+                if (new FishingVaultGUI(plugin, player).open()) {
+                    player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+                }
             }
             case SLOT_JOURNAL -> {
                 new FishingJournalGUI(plugin, player).open();
@@ -197,6 +207,7 @@ public class FishingProfileGUI implements InventoryHolder {
                 player.closeInventory();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
+            default -> {}
         }
     }
 

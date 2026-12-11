@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS players (
     uuid UUID PRIMARY KEY,
-    username VARCHAR(16) NOT NULL,
+    username VARCHAR(32) NOT NULL,
     level INTEGER NOT NULL DEFAULT 1,
     xp BIGINT NOT NULL DEFAULT 0,
     region_id UUID,

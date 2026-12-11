@@ -187,7 +187,7 @@ mob-stacking:
 # Menghemat entitas server TPS dan menjaga kelancaran FPS klien.
 # ==============================================================================
 
-# Nameplate dua baris di atas kepala player (TextDisplay): lvl + kingdom / rank + nama.
+# Nameplate dua baris di atas kepala player (TextDisplay): {Title} of {Kingdom} · Lv. X / Rank · Nama.
 # Butuh TAB scoreboard-teams.invisible-nametags: true supaya nametag vanilla tidak dobel.
 nameplate:
   enabled: true
@@ -196,7 +196,15 @@ nameplate:
   # Interval sinkronisasi posisi melayang di atas kepala player (tick, default 2 = 100ms)
   follow-ticks: 2
   # Jarak angkat teks di atas tinggi kepala player (blok)
-  y-offset: 0.35
+  y-offset: 0.22
+  # Skala teks nameplate (0.5 - 2.0)
+  scale: 0.92
+  # Transparansi latar pil gelap (0 - 255, default 105 = ~41% obsidian)
+  background-alpha: 105
+  # Jarak pandang nameplate (0.55 = ~35 blok, setara vanilla)
+  view-range: 0.55
+  # Arah hadap: VERTICAL (tegak stabil) atau CENTER
+  billboard: "VERTICAL"
 item-stacking:
   enabled: true
   # Radius penggabungan item drop terdekat (blok)
@@ -297,10 +305,10 @@ caravan:
       price: 300000.0
     exclusive_title:
       icon: NAME_TAG
-      display-name: "Gelar Eksklusif: Penjelajah Bayangan"
+      display-name: "Gelar Eksklusif: Legend"
       price-currency: "rupiah"
       price: 750000.0
-      command: "lp user %player% permission settemp apexsions.title.shadow true 30d"
+      command: "lp user %player% permission settemp apexsions.title.legend true 30d"
     ancient_key:
       icon: TRIPWIRE_HOOK
       display-name: "Kunci Kuno Sions"
@@ -349,11 +357,10 @@ rtp:
 # Pengaturan di bawah tetap berfungsi sebagai fallback jika motd.yml tidak ditemukan.
 motd:
   enabled: true
-  line-1: "                 <gradient:#c0392b:#8e1b1b><bold>APEXSIONS</bold></gradient> <dark_gray>|</dark_gray> <aqua><bold>26.2</bold></aqua>"
+  line-1: "                  <#f5c542><bold>APEXSIONS</bold></#f5c542> <dark_gray>|</dark_gray> <aqua>26.3</aqua>"
   lines-2:
-    - "   <gradient:#00c6ff:#0072ff>⚔ PERANG TIGA KERAJAAN & EKONOMI REALM ⚔</gradient>"
-    - "  <gradient:#2ecc71:#f1c40f>🌟 MUSIM BARU TELAH DIBUKA • GABUNG SEKARANG! 🌟</gradient>"
-    - "   <gradient:#e74c3c:#f39c12>👑 PILIH KERAJAANMU: ZENITHAR • SOLTERRA • SYLVAMOOR</gradient>"
+    - "                 <gray>The Peak Civilizations</gray>"
+    - "       <gray>Zenithar · Solterra · Sylvamoor — apexsions.com</gray>"
 
 # ==============================================================================
 # Custom Enchantment Command Configuration (/enchant)
@@ -391,7 +398,7 @@ anvil:
 web-bridge:
   enabled: true
   api-url: "https://web.apexsions.com/api/apexsions-bridge"
-  api-key: "apexsions_bridge_key_live_2026"
+  api-key: ""
   link-rewards:
     # Mengaktifkan hadiah otomatis in-game saat pemain berhasil menjalankan /link <pin>
     enabled: true

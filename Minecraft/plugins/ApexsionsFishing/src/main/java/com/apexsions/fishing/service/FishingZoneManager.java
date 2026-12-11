@@ -2,10 +2,13 @@ package com.apexsions.fishing.service;
 
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.FishingZone;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,11 +16,14 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Service managing all WorldEdit-defined Fishing Zones and their persistence in zones.yml.
+ * Service managing all WorldEdit-defined Fishing Zones, zones.yml persistence,
+ * and a thread-safe per-player current-zone cache for PlaceholderAPI lookups.
  */
 public class FishingZoneManager {
 
@@ -25,11 +31,51 @@ public class FishingZoneManager {
     private final File file;
     private FileConfiguration config;
     private final Map<String, FishingZone> zones = new ConcurrentHashMap<>();
+    private final Map<UUID, FishingZone> playerZoneCache = new ConcurrentHashMap<>();
+    private BukkitTask zoneTrackerTask;
 
     public FishingZoneManager(ApexsionsFishing plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "zones.yml");
         reload();
+    }
+
+    public void startZoneTracker() {
+        stopZoneTracker();
+        this.zoneTrackerTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                updatePlayerZone(p);
+            }
+        }, 20L, 20L);
+    }
+
+    public void stopZoneTracker() {
+        if (zoneTrackerTask != null) {
+            zoneTrackerTask.cancel();
+            zoneTrackerTask = null;
+        }
+        playerZoneCache.clear();
+    }
+
+    public void updatePlayerZone(@Nullable Player player) {
+        if (player == null || !player.isOnline()) return;
+        FishingZone zone = getZoneAt(player.getLocation());
+        if (zone != null) {
+            playerZoneCache.put(player.getUniqueId(), zone);
+        } else {
+            playerZoneCache.remove(player.getUniqueId());
+        }
+    }
+
+    public void clearPlayerZone(@NotNull UUID uuid) {
+        playerZoneCache.remove(uuid);
+    }
+
+    /**
+     * Thread-safe zone lookup for PlaceholderAPI and async readers.
+     */
+    public @Nullable FishingZone getCachedPlayerZone(@NotNull UUID uuid) {
+        return playerZoneCache.get(uuid);
     }
 
     public synchronized void reload() {
@@ -47,19 +93,19 @@ public class FishingZoneManager {
                     Map<String, Object> values = zSec.getValues(false);
                     FishingZone zone = FishingZone.deserialize(key, values);
                     if (zone != null) {
-                        zones.put(key.toLowerCase(), zone);
+                        zones.put(key.toLowerCase(Locale.ROOT), zone);
                     }
                 }
             }
         }
-        plugin.getLogger().info("FishingZoneManager: " + zones.size() + " area mancing berhasil dimuat dari zones.yml!");
+        plugin.getLogger().info("FishingZoneManager: " + zones.size() + " area memancing dimuat dari zones.yml.");
     }
 
     public synchronized void save() {
         if (config == null) {
             config = new YamlConfiguration();
         }
-        config.set("zones", null); // clear existing
+        config.set("zones", null);
         for (FishingZone zone : zones.values()) {
             config.createSection("zones." + zone.getName(), zone.serialize());
         }
@@ -82,7 +128,7 @@ public class FishingZoneManager {
             double weightMultiplier,
             double xpMultiplier
     ) {
-        String cleanName = name.toLowerCase().trim();
+        String cleanName = name.toLowerCase(Locale.ROOT).trim();
         FishingZone zone = new FishingZone(
                 cleanName, displayName, worldName,
                 x1, y1, z1, x2, y2, z2,
@@ -94,9 +140,10 @@ public class FishingZoneManager {
     }
 
     public boolean deleteZone(@NotNull String name) {
-        String cleanName = name.toLowerCase().trim();
+        String cleanName = name.toLowerCase(Locale.ROOT).trim();
         FishingZone removed = zones.remove(cleanName);
         if (removed != null) {
+            playerZoneCache.values().removeIf(z -> z.getName().equalsIgnoreCase(cleanName));
             save();
             return true;
         }
@@ -106,7 +153,7 @@ public class FishingZoneManager {
     @Nullable
     public FishingZone getZone(@Nullable String name) {
         if (name == null) return null;
-        return zones.get(name.toLowerCase().trim());
+        return zones.get(name.toLowerCase(Locale.ROOT).trim());
     }
 
     public Collection<FishingZone> getAllZones() {

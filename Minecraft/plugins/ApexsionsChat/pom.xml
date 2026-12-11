@@ -104,11 +104,12 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- ApexsionsCore Dependency -->
+        <!-- ApexsionsCore Dependency (provided at runtime by Paper plugin loader) -->
         <dependency>
             <groupId>com.apexsions.core</groupId>
             <artifactId>ApexsionsCore</artifactId>
             <version>1.0.0</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- Testing -->

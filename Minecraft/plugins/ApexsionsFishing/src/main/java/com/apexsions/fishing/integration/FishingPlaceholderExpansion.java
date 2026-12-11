@@ -1,22 +1,30 @@
 package com.apexsions.fishing.integration;
 
 import com.apexsions.fishing.ApexsionsFishing;
+import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.PlayerFishingStats;
 import com.apexsions.fishing.model.PlayerVaultData;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * PlaceholderAPI expansion for ApexsionsFishing.
- * Provides %apexsionsfishing_*% placeholders to TAB, scoreboards, and GUIs.
+ * Thread-safe and non-blocking: reads only in-memory caches and strips MiniMessage tags to plain text.
  */
 public class FishingPlaceholderExpansion extends PlaceholderExpansion {
 
     private final ApexsionsFishing plugin;
+    private final MiniMessage mm = MiniMessage.miniMessage();
+    private final PlainTextComponentSerializer plain = PlainTextComponentSerializer.plainText();
 
     public FishingPlaceholderExpansion(ApexsionsFishing plugin) {
         this.plugin = plugin;
@@ -29,7 +37,7 @@ public class FishingPlaceholderExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getAuthor() {
-        return "Nueeva / Apexsions Team";
+        return "Nueeva / Apexsions";
     }
 
     @Override
@@ -48,78 +56,96 @@ public class FishingPlaceholderExpansion extends PlaceholderExpansion {
             return "";
         }
 
-        PlayerFishingStats stats = plugin.getVaultStorageManager().getStats(player.getUniqueId());
-        PlayerVaultData vault = plugin.getVaultStorageManager().getVaultData(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        // Never perform synchronous disk I/O inside onRequest(); read from cache only.
+        PlayerFishingStats stats = plugin.getVaultStorageManager().getCachedStats(uuid);
+        PlayerVaultData vault = plugin.getVaultStorageManager().getCachedVaultData(uuid);
 
         String param = params.toLowerCase(Locale.ROOT);
-        switch (param) {
-            case "caught_total":
-            case "total_caught":
-                return String.valueOf(stats.getTotalFishCaught());
+        return switch (param) {
+            case "caught_total", "total_caught" ->
+                    String.valueOf(stats != null ? stats.getTotalFishCaught() : 0L);
 
-            case "heaviest_weight":
-                return String.format(Locale.US, "%.1f kg", stats.getHeaviestFishWeight());
+            case "heaviest_weight" ->
+                    String.format(Locale.US, "%.1f kg", stats != null ? stats.getHeaviestFishWeight() : 0.0);
 
-            case "heaviest_fish":
-                return stats.getHeaviestFishName() != null ? stats.getHeaviestFishName() : "-";
+            case "heaviest_fish" ->
+                    stats != null ? stripMiniMessage(stats.getHeaviestFishName()) : "-";
 
-            case "vault_pages":
-            case "vault_unlocked_pages":
-                return String.valueOf(vault.getUnlockedPages());
+            case "vault_pages", "vault_unlocked_pages" ->
+                    String.valueOf(vault != null
+                            ? vault.getUnlockedPages()
+                            : plugin.getConfig().getInt("settings.vault.default-unlocked-pages", 1));
 
-            case "vault_max_pages":
-                return "30";
+            case "vault_max_pages" ->
+                    String.valueOf(plugin.getMaxVaultPages());
 
-            case "bait_count":
-            case "virtual_bait":
-                return String.valueOf(stats.getVirtualBait());
+            case "bait_count", "virtual_bait" ->
+                    String.valueOf(stats != null ? stats.getVirtualBait() : 0);
 
-            case "journal_discovered":
-                return String.valueOf(stats.getPersonalBestPerSpecies().size());
+            case "journal_discovered" ->
+                    String.valueOf(stats != null ? stats.getPersonalBestPerSpecies().size() : 0);
 
-            case "journal_total":
-                return String.valueOf(plugin.getLootGenerator().getFishTable().size());
+            case "journal_total" ->
+                    String.valueOf(plugin.getLootGenerator().getFishTable().size());
 
-            case "top_angler_rank":
-                return "Unranked";
-
-            case "in_zone": {
-                if (player.getPlayer() == null) return "false";
-                return plugin.getZoneManager().isInZone(player.getPlayer().getLocation()) ? "true" : "false";
+            case "top_angler_rank" -> {
+                int rank = plugin.getVaultStorageManager().getTopAnglerRank(uuid);
+                yield rank > 0 ? ("#" + rank) : "Unranked";
             }
 
-            case "zone_name": {
-                if (player.getPlayer() == null) return "-";
-                var zone = plugin.getZoneManager().getZoneAt(player.getPlayer().getLocation());
-                return zone != null ? zone.getDisplayName() : "-";
+            case "in_zone" -> resolveZoneThreadSafe(player) != null ? "true" : "false";
+
+            case "zone_name" -> {
+                FishingZone zone = resolveZoneThreadSafe(player);
+                yield zone != null ? stripMiniMessage(zone.getDisplayName()) : "-";
             }
 
-            case "zone_id": {
-                if (player.getPlayer() == null) return "-";
-                var zone = plugin.getZoneManager().getZoneAt(player.getPlayer().getLocation());
-                return zone != null ? zone.getName() : "-";
+            case "zone_id" -> {
+                FishingZone zone = resolveZoneThreadSafe(player);
+                yield zone != null ? zone.getName() : "-";
             }
 
-            case "zone_rate": {
-                if (player.getPlayer() == null) return "1.0";
-                var zone = plugin.getZoneManager().getZoneAt(player.getPlayer().getLocation());
-                return zone != null ? String.valueOf(zone.getRateMultiplier()) : "1.0";
+            case "zone_rate" -> {
+                FishingZone zone = resolveZoneThreadSafe(player);
+                yield zone != null ? String.valueOf(zone.getRateMultiplier()) : "1.0";
             }
 
-            case "zone_rarity": {
-                if (player.getPlayer() == null) return "1.0";
-                var zone = plugin.getZoneManager().getZoneAt(player.getPlayer().getLocation());
-                return zone != null ? String.valueOf(zone.getRarityMultiplier()) : "1.0";
+            case "zone_rarity" -> {
+                FishingZone zone = resolveZoneThreadSafe(player);
+                yield zone != null ? String.valueOf(zone.getRarityMultiplier()) : "1.0";
             }
 
-            case "zone_afk": {
-                if (player.getPlayer() == null) return "false";
-                var zone = plugin.getZoneManager().getZoneAt(player.getPlayer().getLocation());
-                return zone != null && zone.isAfkAllowed() ? "true" : "false";
+            case "zone_afk" -> {
+                FishingZone zone = resolveZoneThreadSafe(player);
+                yield (zone != null && zone.isAfkAllowed()) ? "true" : "false";
             }
 
-            default:
-                return null;
+            default -> null;
+        };
+    }
+
+    private @Nullable FishingZone resolveZoneThreadSafe(OfflinePlayer offlinePlayer) {
+        if (offlinePlayer == null || !offlinePlayer.isOnline()) return null;
+        UUID uuid = offlinePlayer.getUniqueId();
+        FishingZone cached = plugin.getZoneManager().getCachedPlayerZone(uuid);
+        if (cached != null) return cached;
+        if (Bukkit.isPrimaryThread()) {
+            Player online = offlinePlayer.getPlayer();
+            if (online != null) {
+                return plugin.getZoneManager().getZoneAt(online.getLocation());
+            }
+        }
+        return null;
+    }
+
+    private String stripMiniMessage(@Nullable String raw) {
+        if (raw == null || raw.isBlank()) return "-";
+        try {
+            String stripped = plain.serialize(mm.deserialize(raw)).trim();
+            return stripped.isEmpty() ? "-" : stripped;
+        } catch (Throwable ignored) {
+            return raw;
         }
     }
 }

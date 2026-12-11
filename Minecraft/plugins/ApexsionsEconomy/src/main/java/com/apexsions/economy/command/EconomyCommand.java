@@ -30,7 +30,7 @@ public class EconomyCommand implements CommandExecutor, TabCompleter {
 
             // Admin subcommands (accessible by Console or Players with admin permission)
             if (sub.equals("give") || sub.equals("add") || sub.equals("take") || sub.equals("remove") || sub.equals("set") || sub.equals("reload")) {
-                if (!sender.hasPermission("apexsionseconomy.admin") && !sender.hasPermission("apexpassionseconomy.admin")) {
+                if (!sender.hasPermission("apexsionseconomy.admin")) {
                     sender.sendMessage("§cAnda tidak memiliki izin untuk menggunakan perintah admin ekonomi.");
                     return true;
                 }
@@ -149,7 +149,7 @@ public class EconomyCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             List<String> list = new ArrayList<>(List.of("menu", "bal", "info", "top", "deposit", "bank"));
-            if (sender.hasPermission("apexsionseconomy.admin") || sender.hasPermission("apexpassionseconomy.admin")) {
+            if (sender.hasPermission("apexsionseconomy.admin")) {
                 list.addAll(List.of("give", "take", "set", "reload"));
             }
             return list.stream().filter(s -> s.startsWith(args[0].toLowerCase())).toList();

@@ -151,21 +151,20 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
                 break;
 
             default:
-                sender.sendMessage(miniMessage.deserialize("<gold><bold>Apexsions — Kingdom System Commands:</bold></gold>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom</yellow> <gray>- Buka Menu Navigasi Kerajaan (Ibukota & RTP)</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom spawn</yellow> <gray>- Teleport langsung ke ibukota kerajaan</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom rtp</yellow> <gray>- Random teleport di wilayah kerajaan (bisa dari Lobby)</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom choose</yellow> <gray>- Open kingdom selection GUI</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom info</yellow> <gray>- Open your interactive Kingdom Profile & Level GUI</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom top</yellow> <gray>- View the Hall of Fame & Kingdom Leaderboards</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom rewards</yellow> <gray>- View & claim Level 1–100 progression rewards</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom xp</yellow> <gray>- Open 13 XP gameplay sources and guide GUI</gray>"));
-                sender.sendMessage(miniMessage.deserialize("<yellow>/level</yellow> <gray>- Quick shortcut to your character profile & level progress</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Perintah Kerajaan Apexsions</#f5c542>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom</yellow> <gray>- Menu navigasi kerajaan (Ibukota & RTP)</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom spawn</yellow> <gray>- Teleport ke ibukota kerajaan</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom rtp</yellow> <gray>- Teleport acak di wilayah kerajaan</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom choose</yellow> <gray>- Pilih kerajaan (Zenithar / Solterra / Sylvamoor)</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom info</yellow> <gray>- Lihat profil kerajaan & progres level</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom top</yellow> <gray>- Peringkat kerajaan & pemain</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom rewards</yellow> <gray>- Klaim hadiah level 1-100</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/kingdom xp</yellow> <gray>- Panduan sumber XP</gray>"));
+                sender.sendMessage(miniMessage.deserialize("<yellow>/level</yellow> <gray>- Pintasan cepat profil & level</gray>"));
                 if (sender.hasPermission(Permissions.ADMIN)) {
-                    sender.sendMessage(miniMessage.deserialize("<gold>/kingdom setspawn <kingdom></gold> <gray>- Atur titik spawn ibukota kerajaan</gray>"));
-                    sender.sendMessage(miniMessage.deserialize("<gold>/kingdom setking <kingdom> <player></gold> <gray>- Angkat Raja baru kerajaan</gray>"));
+                    sender.sendMessage(miniMessage.deserialize("<gold>/kingdom setspawn <kingdom></gold> <gray>- Atur titik spawn ibukota</gray>"));
+                    sender.sendMessage(miniMessage.deserialize("<gold>/kingdom setking <kingdom> <player></gold> <gray>- Angkat Raja kerajaan</gray>"));
                     sender.sendMessage(miniMessage.deserialize("<gold>/kingdom unsetking <kingdom></gold> <gray>- Cabut gelar Raja kerajaan</gray>"));
-                    sender.sendMessage(miniMessage.deserialize("<gold>/kingdom war <start|stop|status></gold> <gray>- Kelola Kingdom War</gray>"));
                 }
                 break;
         }
@@ -215,13 +214,19 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        // Also sweep any online player currently holding this kingdom title or matching king name
+        // Sweep ONLY monarch titles belonging to this kingdom (never strip regular kingdom titles like Pedang Zenithar)
+        String monarchTitleId = "raja_" + kingdomInput.toLowerCase(Locale.ROOT);
         for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
             plugin.getPlayerDataService().getCached(online.getUniqueId()).ifPresent(d -> {
-                if (d.getActiveTitle() != null && d.getActiveTitle().toLowerCase().contains(kingdomInput.toLowerCase())) {
-                    plugin.getTitleManager().unequipTitle(online);
-                    online.displayName(net.kyori.adventure.text.Component.text(online.getName()));
-                    online.customName(net.kyori.adventure.text.Component.text(online.getName()));
+                String active = d.getActiveTitle();
+                if (active != null) {
+                    String lower = active.toLowerCase(Locale.ROOT);
+                    if (lower.equals(monarchTitleId) || lower.contains("raja " + kingdomInput.toLowerCase(Locale.ROOT)) || lower.equals("monarch")) {
+                        plugin.getTitleManager().unequipTitle(online);
+                        if (plugin.getNameplateManager() != null) {
+                            plugin.getNameplateManager().refreshPlayer(online);
+                        }
+                    }
                 }
             });
         }

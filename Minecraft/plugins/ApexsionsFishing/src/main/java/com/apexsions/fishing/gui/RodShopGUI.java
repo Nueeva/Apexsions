@@ -1,9 +1,9 @@
 package com.apexsions.fishing.gui;
 
-import com.apexsions.core.api.ApexsionsCoreAPI;
-import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.economy.api.ApexsionsEconomyAPI;
+import com.apexsions.economy.api.ApexsionsEconomyProvider;
 import com.apexsions.fishing.ApexsionsFishing;
+import com.apexsions.fishing.gui.profile.FishingProfileGUI;
 import com.apexsions.fishing.model.FishingRodData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -18,14 +18,22 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Official Fishing Rod Shop GUI.
- * Allows purchasing official Auto-Catch and Lucky rods using Rupiah or Diamond.
- * Enforces minimum level requirements.
+ * Supports Bedrock tap via clickable Currency Mode toggle + Java Right-Click shortcut,
+ * validates cost > 0 & eco.withdraw() return value, and respects bypasslevel permission.
  */
 public class RodShopGUI implements InventoryHolder {
+
+    private static final int SLOT_BAIT_SHOP = 29;
+    private static final int SLOT_BACK = 31;
+    private static final int SLOT_CURRENCY_TOGGLE = 33;
 
     private final ApexsionsFishing plugin;
     private final Player player;
@@ -33,15 +41,17 @@ public class RodShopGUI implements InventoryHolder {
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     private final Map<Integer, FishingRodData> slotToRod = new HashMap<>();
+    private boolean diamondMode = false;
 
     public RodShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<gradient:#00c6ff:#0072ff><bold>Toko Pancingan Resmi Apexsions</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Toko Pancingan Apexsions</bold></#38bdf8>"));
         render();
     }
 
     public void open() {
+        render();
         player.openInventory(inventory);
     }
 
@@ -54,7 +64,6 @@ public class RodShopGUI implements InventoryHolder {
         inventory.clear();
         slotToRod.clear();
 
-        // Border
         ItemStack cyanGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 36; i++) {
             if (i < 9 || i >= 27 || i % 9 == 0 || i % 9 == 8) {
@@ -62,18 +71,17 @@ public class RodShopGUI implements InventoryHolder {
             }
         }
 
-        // Informational banner at Slot 4
+        // Slot 4: Header Info
         inventory.setItem(4, createGuiItem(Material.NETHER_STAR,
-                "<gradient:#ff007f:#7928ca><bold>★ PANCINGAN EKSKLUSIF RESMI ★</bold></gradient>",
+                "<#38bdf8><bold>Katalog Pancingan Resmi</bold></#38bdf8>",
                 List.of(
-                        "<gray>Pancingan di toko ini dirancang khusus dengan teknologi</gray>",
-                        "<gray>Auto-Catch otomatis yang tidak dapat ditemukan di mana pun!</gray>",
+                        "<gray>Pancingan resmi Apexsions mendukung Auto-Catch</gray>",
+                        "<gray>dan dapat di-enchant melalui Anvil.</gray>",
                         "",
-                        "<yellow>✔ Kompatibel Anvil:</yellow> <white>Dapat digabung dengan enchant buku!</white>",
-                        "<aqua>✔ Pilihan Mata Uang:</aqua> <white>Bisa dibeli via Rupiah atau Diamond.</white>"
+                        "<gray>Mode bayar aktif:</gray> " + (diamondMode ? "<aqua><bold>Diamond</bold></aqua>" : "<gold><bold>Rupiah</bold></gold>")
                 )));
 
-        int[] displaySlots = {11, 15, 12, 14, 13};
+        int[] displaySlots = {11, 15, 12, 14, 13, 10, 16};
         int index = 0;
 
         for (FishingRodData rod : plugin.getRodManager().getAllRods()) {
@@ -86,12 +94,17 @@ public class RodShopGUI implements InventoryHolder {
             if (meta != null) {
                 List<Component> lore = meta.hasLore() ? new ArrayList<>(Objects.requireNonNull(meta.lore())) : new ArrayList<>();
                 lore.add(Component.empty());
-                lore.add(mm.deserialize("<gold><bold>━━━━━━━━━━━━━━━━━━━━━━━━━</bold></gold>"));
-                lore.add(mm.deserialize("<yellow>✦ Harga Rupiah:</yellow> <gold><bold>Rp " + String.format("%,d", (long) rod.getPriceRupiah()) + "</bold></gold>"));
-                lore.add(mm.deserialize("<aqua>✦ Harga Diamond:</aqua> <blue><bold>" + String.format("%,d", (long) rod.getPriceDiamond()) + " Diamond</bold></blue>"));
+                if (rod.getPriceRupiah() > 0) {
+                    lore.add(mm.deserialize("<gray>Harga Rupiah:</gray> <gold><bold>Rp " + String.format("%,d", (long) rod.getPriceRupiah()) + "</bold></gold>"));
+                }
+                if (rod.getPriceDiamond() > 0) {
+                    lore.add(mm.deserialize("<gray>Harga Diamond:</gray> <aqua><bold>" + String.format("%,d", (long) rod.getPriceDiamond()) + " Diamond</bold></aqua>"));
+                }
                 lore.add(Component.empty());
-                lore.add(mm.deserialize("<yellow>[Klik Kiri]</yellow> <white>Beli menggunakan Rupiah</white>"));
-                lore.add(mm.deserialize("<aqua>[Klik Kanan]</aqua> <white>Beli menggunakan Diamond</white>"));
+                lore.add(mm.deserialize("<yellow>Klik Kiri / Tap:</yellow> <white>Beli pakai " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</white>"));
+                if (rod.getPriceDiamond() > 0) {
+                    lore.add(mm.deserialize("<aqua>Klik Kanan (Java):</aqua> <white>Beli cepat pakai Diamond</white>"));
+                }
 
                 meta.lore(lore);
                 preview.setItemMeta(meta);
@@ -99,91 +112,118 @@ public class RodShopGUI implements InventoryHolder {
             inventory.setItem(slot, preview);
         }
 
-        // Bait Shop shortcut at Slot 29
-        inventory.setItem(29, createGuiItem(Material.GLOW_BERRIES,
-                "<gradient:#00c6ff:#0072ff><bold>⚡ Toko Kuota Umpan (Bait)</bold></gradient>",
+        // Slot 29: Bait Shop shortcut
+        inventory.setItem(SLOT_BAIT_SHOP, createGuiItem(Material.GLOW_BERRIES,
+                "<#38bdf8><bold>Toko Kuota Umpan</bold></#38bdf8>",
                 List.of(
-                        "<gray>Isi ulang saldo kuota umpan virtual untuk Auto-Catch.</gray>",
+                        "<gray>Isi ulang kuota umpan virtual untuk Auto-Catch.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk buka Toko Umpan</yellow>"
+                        "<yellow>Klik untuk membuka Toko Umpan</yellow>"
                 )));
 
-        // Back button at Slot 31
-        inventory.setItem(31, createGuiItem(Material.ARROW,
-                "<yellow><bold>◀ Kembali</bold></yellow>",
-                List.of("<gray>Klik untuk kembali ke menu utama.</gray>")));
+        // Slot 31: Back button to FishingProfileGUI
+        inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,
+                "<yellow><bold>Kembali ke Profil</bold></yellow>",
+                List.of("<gray>Kembali ke menu utama memancing.</gray>")));
+
+        // Slot 33: Bedrock-friendly Currency Toggle
+        inventory.setItem(SLOT_CURRENCY_TOGGLE, createGuiItem(
+                diamondMode ? Material.DIAMOND : Material.GOLD_INGOT,
+                "<yellow><bold>Mode Bayar: " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</bold></yellow>",
+                List.of(
+                        "<gray>Pilih mata uang untuk tombol Klik Kiri / Tap.</gray>",
+                        "",
+                        "<yellow>Klik / Tap untuk ganti mata uang</yellow>"
+                )));
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {
         event.setCancelled(true);
         int slot = event.getRawSlot();
 
-        if (slot == 29) {
+        if (slot == SLOT_BAIT_SHOP) {
             new BaitShopGUI(plugin, player).open();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             return;
         }
 
-        if (slot == 31) {
-            player.closeInventory();
+        if (slot == SLOT_BACK) {
+            new FishingProfileGUI(plugin, player).open();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             return;
         }
 
-        if (!slotToRod.containsKey(slot)) {
+        if (slot == SLOT_CURRENCY_TOGGLE) {
+            diamondMode = !diamondMode;
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, diamondMode ? 1.3f : 1.0f);
+            render();
             return;
         }
 
         FishingRodData rod = slotToRod.get(slot);
+        if (rod == null) {
+            return;
+        }
 
-        // Check player level requirement
-        int playerLevel = 1;
-        try {
-            ApexsionsCoreAPI coreAPI = ApexsionsCoreProvider.get();
-            if (coreAPI != null) {
-                playerLevel = coreAPI.getLevel(player.getUniqueId());
+        // Check level requirement (honoring apexsions.fishing.bypasslevel)
+        if (rod.getMinLevel() > 0 && !plugin.canBypassRodLevel(player)) {
+            int playerLevel = plugin.getPlayerCoreLevel(player);
+            if (playerLevel < rod.getMinLevel()) {
+                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                player.sendMessage(plugin.prefixedMessage("<red>Level belum mencukupi. Dibutuhkan minimal <yellow>Level "
+                        + rod.getMinLevel() + "</yellow> (Level Anda: " + playerLevel + ").</red>"));
+                return;
             }
-        } catch (Throwable ignored) {
-            playerLevel = player.getLevel();
         }
 
-        if (playerLevel < rod.getMinLevel()) {
+        if (!ApexsionsEconomyProvider.isAvailable()) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<red>⚠ Level Anda belum mencukupi! Diperlukan minimal <yellow>Level " + rod.getMinLevel() + "</yellow> untuk membeli pancingan ini. (Level Anda: " + playerLevel + ")</red>"));
+            player.sendMessage(plugin.prefixedMessage("<red>Sistem ekonomi sedang tidak tersedia.</red>"));
             return;
         }
+        ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();
 
-        if (!com.apexsions.economy.api.ApexsionsEconomyProvider.isAvailable()) {
-            player.sendMessage(mm.deserialize("<red>Sistem ekonomi sedang tidak tersedia.</red>"));
-            return;
-        }
-        ApexsionsEconomyAPI eco = com.apexsions.economy.api.ApexsionsEconomyProvider.get();
-
-        boolean buyWithDiamond = event.getClick().isRightClick();
+        boolean buyWithDiamond = event.getClick().isRightClick() || diamondMode;
         double cost = buyWithDiamond ? rod.getPriceDiamond() : rod.getPriceRupiah();
         String currencyId = buyWithDiamond ? "diamond" : "rupiah";
         String currencyLabel = buyWithDiamond ? "Diamond" : "Rupiah";
-        String formattedCost = buyWithDiamond ? String.format("%,d Diamond", (long) cost) : "Rp " + String.format("%,d", (long) cost);
+
+        if (cost <= 0.0) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            player.sendMessage(plugin.prefixedMessage("<red>Pancingan ini tidak dijual menggunakan " + currencyLabel + ".</red>"));
+            return;
+        }
+
+        String formattedCost = buyWithDiamond
+                ? String.format("%,d Diamond", (long) cost)
+                : "Rp " + String.format("%,d", (long) cost);
 
         if (!eco.has(player.getUniqueId(), currencyId, cost)) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<red>Saldo " + currencyLabel + " Anda tidak mencukupi! Diperlukan <yellow>" + formattedCost + "</yellow>.</red>"));
+            player.sendMessage(plugin.prefixedMessage("<red>Saldo " + currencyLabel + " tidak mencukupi. Dibutuhkan <yellow>" + formattedCost + "</yellow>.</red>"));
             return;
         }
 
-        // Check if player inventory has space
         if (player.getInventory().firstEmpty() == -1) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<red>Inventory Anda penuh! Kosongkan setidaknya 1 slot sebelum membeli pancingan.</red>"));
+            player.sendMessage(plugin.prefixedMessage("<red>Inventori penuh. Kosongkan minimal 1 slot sebelum membeli pancingan.</red>"));
             return;
         }
 
-        eco.withdraw(player.getUniqueId(), currencyId, cost);
+        boolean withdrawn = eco.withdraw(player.getUniqueId(), currencyId, cost);
+        if (!withdrawn) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            player.sendMessage(plugin.prefixedMessage("<red>Gagal memproses penarikan " + currencyLabel + ". Pembelian dibatalkan.</red>"));
+            return;
+        }
+
         ItemStack item = plugin.getRodManager().createRod(rod);
         player.getInventory().addItem(item);
 
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<green><bold>SUKSES!</bold> Anda berhasil membeli </green>").append(mm.deserialize(rod.getDisplayName())).append(mm.deserialize("<green> seharga <yellow>" + formattedCost + "</yellow>!</green>")));
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
+        player.sendMessage(plugin.prefixedMessage("<green>Berhasil membeli </green>")
+                .append(mm.deserialize(rod.getDisplayName()))
+                .append(mm.deserialize("<green> seharga <yellow>" + formattedCost + "</yellow>.</green>")));
     }
 
     private ItemStack createGuiItem(Material mat, String name, List<String> lore) {

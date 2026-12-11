@@ -5,7 +5,6 @@ import com.apexsions.shop.dynamic.event.MarketEvent;
 import com.apexsions.shop.dynamic.event.MarketEventService;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.scheduler.BukkitTask;
 
 /**
@@ -32,11 +31,16 @@ public class MarketBroadcastService {
     }
 
     public void start() {
-        if (broadcastTask != null) {
-            broadcastTask.cancel();
+        stop();
+
+        // Disabled by default: MarketEventService already announces whenever a new market event starts.
+        boolean reminderEnabled = plugin.getConfigManager() != null
+                && plugin.getConfigManager().getMarketsConfig().getBoolean("economic-events.periodic-reminder-enabled", false);
+        if (!reminderEnabled) {
+            return;
         }
 
-        // Broadcast every 20 minutes (24000 ticks)
+        // Optional silent reminder every 20 minutes (24000 ticks) when explicitly enabled
         long intervalTicks = 20 * 60 * 20L;
         broadcastTask = Bukkit.getScheduler().runTaskTimer(plugin, this::broadcastActiveEvent, intervalTicks, intervalTicks);
     }
@@ -64,14 +68,10 @@ public class MarketBroadcastService {
             return;
         }
 
-        String msg = "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Pasar Kerajaan</bold></gradient>]</dark_gray> "
-                + "<white>❖ <bold>" + active.getDisplayName() + "</bold></white>\n"
-                + " <gray>" + active.getDescription() + "</gray>\n"
-                + " <dark_gray>Sisa waktu: <yellow>" + eventService.getFormattedRemainingTime()
-                + "</yellow> • Cek rincian di <gold>/shop</gold></dark_gray>";
+        String msg = "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Pasar</bold></gradient>]</dark_gray> "
+                + "<white><bold>" + active.getDisplayName() + "</bold></white> <gray>- " + active.getDescription()
+                + "</gray> <dark_gray>(Sisa: <yellow>" + eventService.getFormattedRemainingTime()
+                + "</yellow> | <gold>/shop</gold>)</dark_gray>";
         Bukkit.broadcast(miniMessage.deserialize(msg));
-        for (var p : Bukkit.getOnlinePlayers()) {
-            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 1.2f);
-        }
     }
 }

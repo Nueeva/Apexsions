@@ -120,6 +120,30 @@ public interface ApexsionsCoreAPI {
     void registerAdminModule(@NotNull com.apexsions.core.admin.AdminModule module);
 
     /**
+     * Resolves the unified plain "{Title} of {Kingdom}" identity (e.g. "Warrior of Zenithar").
+     */
+    @NotNull
+    default String getUnifiedTitleOfKingdom(@NotNull UUID uuid) {
+        return getLevelTitle(uuid);
+    }
+
+    /**
+     * Resolves the MiniMessage-formatted "{Title} of {Kingdom}" identity using the single kingdom palette.
+     */
+    @NotNull
+    default String getUnifiedTitleOfKingdomFormatted(@NotNull UUID uuid) {
+        return getUnifiedTitleOfKingdom(uuid);
+    }
+
+    /**
+     * Resolves the player's canonical lowercase LuckPerms rank key (e.g. "ancestor", "sions", "wanderer").
+     */
+    @NotNull
+    default String getPlayerRankKey(@NotNull UUID uuid) {
+        return "wanderer";
+    }
+
+    /**
      * Retrieves clean decoupled PlayerChatProfile DTO for chat formatting, hover tooltips, and tablists.
      */
     @NotNull

@@ -4,6 +4,7 @@ import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.PlayerFishingStats;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -19,19 +20,16 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Fishing Leaderboard GUI.
- * Shows top 10 players across 3 categories:
- * 1. Single Heaviest Catch (Tangkapan Terberat)
- * 2. Total Cumulative Weight (Total Bobot Ditimbang)
- * 3. Total Fish Count (Jumlah Ikan Tertangkap)
+ * Fishing Leaderboard GUI reading exclusively from asynchronously cached leaderboard snapshots.
  */
 public class FishingLeaderboardGUI implements InventoryHolder {
 
     public enum LeaderboardType {
-        HEAVIEST_CATCH("Tangkapan Terberat Tunggal", Material.TROPICAL_FISH),
-        TOTAL_WEIGHT("Total Bobot Kumulatif (kg)", Material.ANVIL),
+        HEAVIEST_CATCH("Tangkapan Terberat", Material.TROPICAL_FISH),
+        TOTAL_WEIGHT("Total Bobot Kumulatif", Material.ANVIL),
         TOTAL_FISH("Total Ikan Tertangkap", Material.COD);
 
         private final String title;
@@ -70,11 +68,12 @@ public class FishingLeaderboardGUI implements InventoryHolder {
     public FishingLeaderboardGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f1c40f:#e67e22><bold>Papan Peringkat Pemancing Terbaik</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gold><bold>Papan Peringkat Pemancing</bold></gold>"));
         render();
     }
 
     public void open() {
+        render();
         player.openInventory(inventory);
     }
 
@@ -86,7 +85,6 @@ public class FishingLeaderboardGUI implements InventoryHolder {
     public void render() {
         inventory.clear();
 
-        // Border
         ItemStack borderGlass = createGuiItem(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -94,10 +92,8 @@ public class FishingLeaderboardGUI implements InventoryHolder {
             }
         }
 
-        // Category Tabs at top row
         renderTabs();
 
-        // Query top 10 list
         List<PlayerFishingStats> topList;
         if (currentType == LeaderboardType.HEAVIEST_CATCH) {
             topList = plugin.getVaultStorageManager().getTopHeaviestCatch(10);
@@ -107,7 +103,6 @@ public class FishingLeaderboardGUI implements InventoryHolder {
             topList = plugin.getVaultStorageManager().getTopTotalFish(10);
         }
 
-        // Fill top 10 slots
         for (int i = 0; i < TOP_SLOTS.length; i++) {
             int slot = TOP_SLOTS[i];
             int rank = i + 1;
@@ -115,32 +110,35 @@ public class FishingLeaderboardGUI implements InventoryHolder {
             if (i < topList.size()) {
                 PlayerFishingStats stats = topList.get(i);
                 OfflinePlayer op = Bukkit.getOfflinePlayer(stats.getPlayerUuid());
-                String pName = op.getName() != null ? op.getName() : "Nelayan #" + rank;
+                String pName = op.getName() != null ? op.getName() : "Pemancing #" + rank;
 
                 ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
                 SkullMeta meta = (SkullMeta) skull.getItemMeta();
                 if (meta != null) {
                     meta.setOwningPlayer(op);
-                    String rankBadge = switch (rank) {
-                        case 1 -> "<gradient:#ffd700:#ffa500><bold>👑 JUARA 1: " + pName + "</bold></gradient>";
-                        case 2 -> "<gradient:#e0e0e0:#bdc3c7><bold>🥈 JUARA 2: " + pName + "</bold></gradient>";
-                        case 3 -> "<gradient:#d35400:#e67e22><bold>🥉 JUARA 3: " + pName + "</bold></gradient>";
-                        default -> "<yellow><bold>#" + rank + " - " + pName + "</bold></yellow>";
+                    String rankTemplate = switch (rank) {
+                        case 1 -> "<gold><bold>#1 <name></bold></gold>";
+                        case 2 -> "<white><bold>#2 <name></bold></white>";
+                        case 3 -> "<#cd7f32><bold>#3 <name></bold></#cd7f32>";
+                        default -> "<yellow><bold>#" + rank + " <name></bold></yellow>";
                     };
 
-                    meta.displayName(mm.deserialize(rankBadge));
+                    meta.displayName(mm.deserialize(rankTemplate, Placeholder.unparsed("name", pName)));
                     List<Component> lore = new ArrayList<>();
                     lore.add(Component.empty());
 
                     if (currentType == LeaderboardType.HEAVIEST_CATCH) {
-                        lore.add(mm.deserialize("<yellow>● Tangkapan Terberat:</yellow> <gold><bold>" + String.format("%.2f", stats.getHeaviestFishWeight()) + " kg</bold></gold>"));
-                        lore.add(mm.deserialize("<gray>Spesies:</gray> <aqua>" + stats.getHeaviestFishName() + "</aqua>"));
+                        lore.add(mm.deserialize("<gray>Tangkapan terberat:</gray> <gold><bold>"
+                                + String.format(Locale.US, "%.2f", stats.getHeaviestFishWeight()) + " kg</bold></gold>"));
+                        lore.add(mm.deserialize("<gray>Spesies:</gray> ").append(mm.deserialize(stats.getHeaviestFishName())));
                     } else if (currentType == LeaderboardType.TOTAL_WEIGHT) {
-                        lore.add(mm.deserialize("<yellow>● Total Bobot Ditimbang:</yellow> <gold><bold>" + String.format("%.2f", stats.getTotalWeightCaught()) + " kg</bold></gold>"));
-                        lore.add(mm.deserialize("<gray>Total Ikan:</gray> <white>" + String.format("%,d", stats.getTotalFishCaught()) + " Ekor</white>"));
+                        lore.add(mm.deserialize("<gray>Total bobot:</gray> <gold><bold>"
+                                + String.format(Locale.US, "%.2f", stats.getTotalWeightCaught()) + " kg</bold></gold>"));
+                        lore.add(mm.deserialize("<gray>Total ikan:</gray> <white>" + String.format("%,d", stats.getTotalFishCaught()) + " ekor</white>"));
                     } else {
-                        lore.add(mm.deserialize("<yellow>● Total Ikan Tertangkap:</yellow> <gold><bold>" + String.format("%,d", stats.getTotalFishCaught()) + " Ekor</bold></gold>"));
-                        lore.add(mm.deserialize("<gray>Total Bobot:</gray> <white>" + String.format("%.2f", stats.getTotalWeightCaught()) + " kg</white>"));
+                        lore.add(mm.deserialize("<gray>Total ikan:</gray> <gold><bold>" + String.format("%,d", stats.getTotalFishCaught()) + " ekor</bold></gold>"));
+                        lore.add(mm.deserialize("<gray>Total bobot:</gray> <white>"
+                                + String.format(Locale.US, "%.2f", stats.getTotalWeightCaught()) + " kg</white>"));
                     }
 
                     meta.lore(lore);
@@ -148,16 +146,14 @@ public class FishingLeaderboardGUI implements InventoryHolder {
                 }
                 inventory.setItem(slot, skull);
             } else {
-                // Empty rank
                 inventory.setItem(slot, createGuiItem(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
-                        "<gray><bold>#" + rank + " - Belum Ada Data</bold></gray>",
-                        List.of("<dark_gray>Jadilah yang pertama mengisi posisi ini!</dark_gray>")));
+                        "<gray>#" + rank + " - Belum ada data</gray>",
+                        List.of("<dark_gray>Belum ada pemain di peringkat ini.</dark_gray>")));
             }
         }
 
-        // Back button at Slot 49
         inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,
-                "<yellow><bold>◀ Kembali ke Profil</bold></yellow>",
+                "<yellow><bold>Kembali ke Profil</bold></yellow>",
                 List.of("<gray>Klik untuk kembali ke profil memancing.</gray>")));
     }
 
@@ -170,13 +166,13 @@ public class FishingLeaderboardGUI implements InventoryHolder {
     private ItemStack createTabItem(LeaderboardType type) {
         boolean selected = (currentType == type);
         Material mat = selected ? Material.ENCHANTED_BOOK : type.getIcon();
-        String prefix = selected ? "<green><bold>▶ " : "<gray>";
-        String suffix = selected ? " ◀</bold></green>" : "</gray>";
+        String name = selected
+                ? "<green><bold>" + type.getTitle() + " (Aktif)</bold></green>"
+                : "<gray>" + type.getTitle() + "</gray>";
 
-        return createGuiItem(mat, prefix + type.getTitle() + suffix,
-                List.of(
-                        selected ? "<green>● Kategori saat ini sedang aktif.</green>" : "<yellow>Klik untuk melihat kategori ini.</yellow>"
-                ));
+        return createGuiItem(mat, name, List.of(
+                selected ? "<green>Kategori yang sedang ditampilkan.</green>" : "<yellow>Klik untuk membuka kategori ini.</yellow>"
+        ));
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {

@@ -96,6 +96,7 @@ public class ApexsionsCratesPlugin extends CratesPlugin {
                         return list != null ? list : Collections.emptyList();
                     }
                 };
+                dynamicCmd.setPermission("apexsions.crates.shop");
                 commandMap.register("apexsionscrates", dynamicCmd);
             } catch (Exception e) {
                 getLogger().warning("Failed to register dynamic /crateshop command: " + e.getMessage());

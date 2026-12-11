@@ -141,8 +141,8 @@ public class FishingZone {
         this.xpMultiplier = Math.max(1.0, xpMultiplier);
     }
 
-    public int getVolume() {
-        return (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
+    public long getVolume() {
+        return (long) (maxX - minX + 1) * (long) (maxY - minY + 1) * (long) (maxZ - minZ + 1);
     }
 
     public boolean contains(@Nullable Location location) {
@@ -190,7 +190,7 @@ public class FishingZone {
     @Nullable
     public static FishingZone deserialize(@NotNull String name, @NotNull Map<String, Object> map) {
         try {
-            String displayName = (String) map.getOrDefault("display-name", "<gradient:#00c6ff:#0072ff>" + name + "</gradient>");
+            String displayName = (String) map.getOrDefault("display-name", "<#38bdf8>" + name + "</#38bdf8>");
             String world = (String) map.get("world");
             if (world == null) return null;
 

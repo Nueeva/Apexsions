@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
@@ -35,18 +36,18 @@ public class ReportCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only in-game players can submit reports.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya bisa dijalankan oleh pemain di dalam game.</red>"));
             return true;
         }
 
         if (args.length < 2) {
-            player.sendMessage(miniMessage.deserialize("<red>Usage: /report <player> <reason></red>"));
+            player.sendMessage(miniMessage.deserialize("<red>Penggunaan: <yellow>/report <pemain> <alasan></yellow></red>"));
             return true;
         }
 
         String targetName = args[0];
         if (targetName.equalsIgnoreCase(player.getName())) {
-            player.sendMessage(miniMessage.deserialize("<red>✖ You cannot report yourself!</red>"));
+            player.sendMessage(miniMessage.deserialize("<red>Kamu tidak dapat melaporkan dirimu sendiri.</red>"));
             return true;
         }
 
@@ -63,17 +64,19 @@ public class ReportCommand implements CommandExecutor, TabCompleter {
                 targetUuid = offline.getUniqueId();
                 finalTargetName = offline.getName() != null ? offline.getName() : targetName;
             } else {
-                player.sendMessage(miniMessage.deserialize("<red>✖ Player '" + targetName + "' could not be found.</red>"));
+                player.sendMessage(miniMessage.deserialize(
+                        "<red>Pemain '<target>' tidak ditemukan.</red>",
+                        Placeholder.unparsed("target", targetName)
+                ));
                 return true;
             }
         }
 
-        // Rate limit check
         int cdSec = plugin.getConfigManager().getReportsConfig().getInt("reports.cooldown-seconds", 60);
         long last = reportCooldowns.getOrDefault(player.getUniqueId(), 0L);
         if ((System.currentTimeMillis() - last) < (cdSec * 1000L)) {
-            long remaining = (cdSec * 1000L - (System.currentTimeMillis() - last)) / 1000;
-            player.sendMessage(miniMessage.deserialize("<red>✖ Please wait " + remaining + "s before submitting another report.</red>"));
+            long remaining = Math.max(1, (cdSec * 1000L - (System.currentTimeMillis() - last)) / 1000);
+            player.sendMessage(miniMessage.deserialize("<red>Tunggu " + remaining + " detik sebelum mengirim laporan lagi.</red>"));
             return true;
         }
 
@@ -96,12 +99,14 @@ public class ReportCommand implements CommandExecutor, TabCompleter {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (reportId > 0) {
                     reportCooldowns.put(player.getUniqueId(), System.currentTimeMillis());
-                    player.sendMessage(miniMessage.deserialize("<green>✔ Your report against <yellow>" + finalTargetName + "</yellow> (Report #" + reportId + ") has been submitted to online staff.</green>"));
-
-                    // Notify online staff
+                    player.sendMessage(miniMessage.deserialize(
+                            "<green>Laporan terhadap <yellow><target></yellow> (#<id>) telah dikirim ke staf.</green>",
+                            Placeholder.unparsed("target", finalTargetName),
+                            Placeholder.unparsed("id", String.valueOf(reportId))
+                    ));
                     notifyStaff(report);
                 } else {
-                    player.sendMessage(miniMessage.deserialize("<red>✖ An error occurred while saving your report. Please contact an admin.</red>"));
+                    player.sendMessage(miniMessage.deserialize("<red>Gagal menyimpan laporan. Silakan hubungi staf.</red>"));
                 }
             });
         });
@@ -112,10 +117,12 @@ public class ReportCommand implements CommandExecutor, TabCompleter {
     private void notifyStaff(Report report) {
         String staffPerm = plugin.getConfigManager().getReportsConfig().getString("reports.staff-permission", "apexsionschat.staff.reports");
         Component staffAlert = miniMessage.deserialize(
-                "<gold>🛡️ <red><bold>[NEW REPORT #" + report.getReportId() + "]</bold></red> <yellow>" +
-                report.getReporterName() + "</yellow> reported <red>" + report.getReportedName() + "</red>: <white>" +
-                report.getReason() + "</white> <yellow><underlined>[Click to View]</underlined></yellow></gold>"
-        ).clickEvent(ClickEvent.runCommand("/reports")).hoverEvent(HoverEvent.showText(miniMessage.deserialize("<yellow>Click to open Reports GUI</yellow>")));
+                "<dark_gray>[<red>Laporan #<id></red>]</dark_gray> <yellow><reporter></yellow> <gray>melaporkan</gray> <red><reported></red><gray>:</gray> <white><reason></white> <yellow>[Buka]</yellow>",
+                Placeholder.unparsed("id", String.valueOf(report.getReportId())),
+                Placeholder.unparsed("reporter", report.getReporterName()),
+                Placeholder.unparsed("reported", report.getReportedName()),
+                Placeholder.unparsed("reason", report.getReason())
+        ).clickEvent(ClickEvent.runCommand("/reports")).hoverEvent(HoverEvent.showText(miniMessage.deserialize("<gray>Klik untuk membuka daftar laporan</gray>")));
 
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.hasPermission(staffPerm)) {

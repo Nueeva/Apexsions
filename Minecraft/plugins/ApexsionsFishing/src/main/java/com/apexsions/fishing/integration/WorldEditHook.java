@@ -16,8 +16,8 @@ import org.jetbrains.annotations.Nullable;
 public class WorldEditHook {
 
     public record SelectionBounds(String worldName, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        public int getVolume() {
-            return (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
+        public long getVolume() {
+            return (long) (maxX - minX + 1) * (long) (maxY - minY + 1) * (long) (maxZ - minZ + 1);
         }
     }
 

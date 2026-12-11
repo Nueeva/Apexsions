@@ -4,40 +4,45 @@ import com.apexsions.core.api.ApexsionsCoreAPI;
 import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.fishing.command.FishCommand;
 import com.apexsions.fishing.gui.FishingGUIListener;
+import com.apexsions.fishing.gui.dialog.FishingInputGUI;
+import com.apexsions.fishing.integration.FishingPlaceholderExpansion;
 import com.apexsions.fishing.listener.FishingListener;
 import com.apexsions.fishing.listener.RodAnvilMergeListener;
 import com.apexsions.fishing.listener.RodLevelRestrictionListener;
+import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingZoneManager;
 import com.apexsions.fishing.service.LootGenerator;
+import com.apexsions.fishing.service.ShopConfigManager;
 import com.apexsions.fishing.service.VaultStorageManager;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 
+import java.io.File;
 import java.util.Objects;
+import java.util.logging.Level;
 
 /**
- * ApexsionsFishing — The Peak Civilizations Fishing Ecosystem.
- * Features:
- * - AFK Fishing Engine with custom strike speed & auto-reel.
- * - Dynamic Species Loot Table with Gaussian weight and Rarity (Common -> Secret).
- * - Multi-Page Fishing Vaults (up to 30 pages) with strict fishing-only item restriction.
- * - Dual-Currency Expansion Shop (Rupiah up to page 5, Diamond for pages 6-30).
- * - Official Auto-Catch Rod Shop (Anvil-merge safe with custom enchants).
- * - Dedicated Admin Rod Creator GUI (Level requirement, custom model, no armor set bonus).
- * - Fish Selling GUI (Strictly accepts fish, rejects junk, dynamic price payout).
- * - Player Fishing Profile Hub, Fish-o-pedia Journal, and Top 10 Leaderboards.
+ * ApexsionsFishing - The Peak Civilizations Fishing Ecosystem.
  */
 public class ApexsionsFishing extends JavaPlugin {
 
+    private static final String DEFAULT_PREFIX = "<#38bdf8>Apexsions Fishing</#38bdf8> <dark_gray>›</dark_gray> ";
     private static ApexsionsFishing instance;
+
+    private final MiniMessage mm = MiniMessage.miniMessage();
 
     private AutoCatchRodManager rodManager;
     private LootGenerator lootGenerator;
     private VaultStorageManager vaultStorageManager;
     private AFKFishingService afkFishingService;
-    private com.apexsions.fishing.service.FishingZoneManager zoneManager;
+    private FishingZoneManager zoneManager;
+    private ShopConfigManager shopConfigManager;
 
     public static ApexsionsFishing getInstance() {
         return instance;
@@ -51,21 +56,28 @@ public class ApexsionsFishing extends JavaPlugin {
         saveDefaultConfig();
         saveResourceIfNotExists("loot.yml");
         saveResourceIfNotExists("rods.yml");
+        saveResourceIfNotExists("baits.yml");
         saveResourceIfNotExists("vault-prices.yml");
         saveResourceIfNotExists("zones.yml");
 
         // Initialize Services
-        this.zoneManager = new com.apexsions.fishing.service.FishingZoneManager(this);
+        this.zoneManager = new FishingZoneManager(this);
+        this.shopConfigManager = new ShopConfigManager(this);
         this.rodManager = new AutoCatchRodManager(this);
         this.lootGenerator = new LootGenerator(this);
         this.vaultStorageManager = new VaultStorageManager(this);
         this.afkFishingService = new AFKFishingService(this);
+
+        // Start lightweight main-thread trackers & async leaderboard refresh
+        this.zoneManager.startZoneTracker();
+        this.vaultStorageManager.startBackgroundTasks();
 
         // Register Listeners
         Bukkit.getPluginManager().registerEvents(new FishingListener(this), this);
         Bukkit.getPluginManager().registerEvents(new RodAnvilMergeListener(this), this);
         Bukkit.getPluginManager().registerEvents(new RodLevelRestrictionListener(this), this);
         Bukkit.getPluginManager().registerEvents(new FishingGUIListener(), this);
+        Bukkit.getPluginManager().registerEvents(new FishingInputGUI.ChatInputListener(this), this);
 
         // Register Commands
         FishCommand fishCmd = new FishCommand(this);
@@ -80,25 +92,42 @@ public class ApexsionsFishing extends JavaPlugin {
 
         // Register PlaceholderAPI Expansion
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new com.apexsions.fishing.integration.FishingPlaceholderExpansion(this).register();
-            getLogger().info("PlaceholderAPI terdeteksi: %apexsionsfishing_*% berhasil didaftarkan!");
+            new FishingPlaceholderExpansion(this).register();
+            getLogger().info("PlaceholderAPI terdeteksi: %apexsionsfishing_*% berhasil didaftarkan.");
         }
 
-        getLogger().info("=========================================");
-        getLogger().info(" ApexsionsFishing v" + getDescription().getVersion() + " telah aktif!");
-        getLogger().info(" The Peak Civilizations — Fishing Module ");
-        getLogger().info("=========================================");
+        getLogger().info("ApexsionsFishing v" + getDescription().getVersion() + " aktif (Apexsions - The Peak Civilizations).");
     }
 
     @Override
     public void onDisable() {
-        if (afkFishingService != null) {
-            afkFishingService.cancelAllTasks();
-        }
-        if (vaultStorageManager != null) {
-            vaultStorageManager.saveAll();
-        }
+        // Never schedule Bukkit tasks in onDisable(); flush everything synchronously and isolate failures.
+        safeShutdown("AFKFishingService", () -> {
+            if (afkFishingService != null) {
+                afkFishingService.cancelAllTasks();
+            }
+        });
+        safeShutdown("FishingInputGUI", FishingInputGUI::clearAllSessions);
+        safeShutdown("FishingZoneManager", () -> {
+            if (zoneManager != null) {
+                zoneManager.stopZoneTracker();
+                zoneManager.save();
+            }
+        });
+        safeShutdown("VaultStorageManager", () -> {
+            if (vaultStorageManager != null) {
+                vaultStorageManager.shutdownSync();
+            }
+        });
         getLogger().info("ApexsionsFishing telah dinonaktifkan dengan aman.");
+    }
+
+    private void safeShutdown(String componentName, Runnable action) {
+        try {
+            action.run();
+        } catch (Throwable t) {
+            getLogger().log(Level.SEVERE, "Gagal menutup komponen " + componentName + " saat shutdown", t);
+        }
     }
 
     public AutoCatchRodManager getRodManager() {
@@ -121,23 +150,65 @@ public class ApexsionsFishing extends JavaPlugin {
         return afkFishingService;
     }
 
-    public com.apexsions.fishing.service.FishingZoneManager getZoneManager() {
+    public FishingZoneManager getZoneManager() {
         return zoneManager;
+    }
+
+    public ShopConfigManager getShopConfigManager() {
+        return shopConfigManager;
+    }
+
+    public int getMaxVaultPages() {
+        int configured = getConfig().getInt("settings.vault.max-pages", PlayerVaultData.MAX_PAGES);
+        return Math.max(1, Math.min(PlayerVaultData.MAX_PAGES, configured));
+    }
+
+    public int getRupiahPageLimit() {
+        int configured = getConfig().getInt("settings.vault.rupiah-page-limit", 5);
+        return Math.max(1, Math.min(getMaxVaultPages(), configured));
+    }
+
+    public int getDefaultCatchDelaySeconds() {
+        return Math.max(3, getConfig().getInt("settings.afk-fishing.default-catch-delay-seconds", 20));
+    }
+
+    public @NotNull String getMessagePrefix() {
+        return getConfig().getString("messages.prefix", DEFAULT_PREFIX);
+    }
+
+    public @NotNull String getRawMessage(@NotNull String key, @NotNull String fallback) {
+        return getConfig().getString("messages." + key, fallback);
+    }
+
+    public @NotNull Component prefixedMessage(@NotNull String miniMessageBody) {
+        return mm.deserialize(getMessagePrefix() + miniMessageBody);
+    }
+
+    public @NotNull Component configMessage(@NotNull String key, @NotNull String fallback, Object... args) {
+        String template = getRawMessage(key, fallback);
+        String body = (args != null && args.length > 0) ? String.format(template, args) : template;
+        return mm.deserialize(getMessagePrefix() + body);
+    }
+
+    public boolean canBypassRodLevel(Player player) {
+        return player != null && (player.isOp() || player.hasPermission("apexsions.fishing.bypasslevel"));
     }
 
     public int getPlayerCoreLevel(Player player) {
         if (player == null) return 1;
         try {
-            ApexsionsCoreAPI coreAPI = ApexsionsCoreProvider.get();
-            if (coreAPI != null) {
-                return coreAPI.getLevel(player.getUniqueId());
+            if (ApexsionsCoreProvider.isAvailable()) {
+                ApexsionsCoreAPI coreAPI = ApexsionsCoreProvider.get();
+                if (coreAPI != null) {
+                    return coreAPI.getLevel(player.getUniqueId());
+                }
             }
         } catch (Throwable ignored) {}
         return player.getLevel();
     }
 
     private void saveResourceIfNotExists(String resourcePath) {
-        java.io.File file = new java.io.File(getDataFolder(), resourcePath);
+        File file = new File(getDataFolder(), resourcePath);
         if (!file.exists()) {
             saveResource(resourcePath, false);
         }

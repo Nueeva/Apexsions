@@ -73,6 +73,9 @@ public class MediaBannerManager {
     }
 
     public void loadAllBanners() {
+        for (MediaBanner existing : banners.values()) {
+            removeBannerFrames(existing);
+        }
         banners.clear();
         frameToBannerMap.clear();
         registeredMapViews.clear();
@@ -182,7 +185,8 @@ public class MediaBannerManager {
             }
         }).thenApply(success -> {
             if (success) {
-                Bukkit.getScheduler().runTask(plugin, () -> spawnBannerFrames(banner));
+                var scheduler = plugin.getServer() != null ? plugin.getServer().getScheduler() : Bukkit.getScheduler();
+                scheduler.runTask(plugin, () -> spawnBannerFrames(banner));
             }
             return success;
         });
@@ -195,58 +199,111 @@ public class MediaBannerManager {
         removeBannerFrames(banner);
 
         plugin.getImageRenderer().loadAndProcessTiles(banner.getSource(), banner.getWidthTiles(), banner.getHeightTiles(), plugin.getDataFolder())
-                .thenAccept(tiles -> Bukkit.getScheduler().runTask(plugin, () -> {
-                    int w = banner.getWidthTiles();
-                    int h = banner.getHeightTiles();
+                .thenAccept(tiles -> {
+                    if (!plugin.isEnabled()) return;
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (!plugin.isEnabled()) return;
+                        int w = banner.getWidthTiles();
+                        int h = banner.getHeightTiles();
 
-                    for (int tileX = 0; tileX < w; tileX++) {
-                        for (int tileY = 0; tileY < h; tileY++) {
-                            Location frameLoc = calculateTileLocation(banner, tileX, tileY);
-                            if (frameLoc == null) continue;
+                        for (int tileX = 0; tileX < w; tileX++) {
+                            for (int tileY = 0; tileY < h; tileY++) {
+                                Location frameLoc = calculateTileLocation(banner, tileX, tileY);
+                                if (frameLoc == null) continue;
 
-                            try {
-                                ItemFrame frame = world.spawn(frameLoc, ItemFrame.class, f -> {
-                                    f.setFacingDirection(banner.getFacing(), true);
-                                    f.setVisible(false);
-                                    f.setFixed(true);
-                                    f.setSilent(true);
-                                    f.setInvulnerable(true);
-                                    f.setPersistent(true);
-                                });
+                                try {
+                                    removeConflictingItemFrames(world, frameLoc, banner.getFacing());
+                                    ItemFrame frame = world.spawn(frameLoc, ItemFrame.class, f -> {
+                                        f.setFacingDirection(banner.getFacing(), true);
+                                        f.setVisible(false);
+                                        f.setFixed(true);
+                                        f.setSilent(true);
+                                        f.setInvulnerable(true);
+                                        f.setPersistent(false);
+                                    });
 
-                                MapView mapView = Bukkit.createMap(world);
-                                mapView.setScale(MapView.Scale.NORMAL);
-                                mapView.setTrackingPosition(false);
-                                mapView.setUnlimitedTracking(false);
-                                mapView.setLocked(true);
-                                mapView.getRenderers().clear();
-                                mapView.addRenderer(new ImageRenderer.CustomMapRenderer(tiles[tileX][tileY]));
+                                    MapView mapView = Bukkit.createMap(world);
+                                    mapView.setScale(MapView.Scale.NORMAL);
+                                    mapView.setTrackingPosition(false);
+                                    mapView.setUnlimitedTracking(false);
+                                    mapView.setLocked(true);
+                                    mapView.getRenderers().clear();
+                                    mapView.addRenderer(new ImageRenderer.CustomMapRenderer(tiles[tileX][tileY]));
 
-                                ItemStack mapItem = new ItemStack(Material.FILLED_MAP);
-                                MapMeta meta = (MapMeta) mapItem.getItemMeta();
-                                if (meta != null) {
-                                    meta.setMapView(mapView);
-                                    mapItem.setItemMeta(meta);
+                                    ItemStack mapItem = createFilledMapItem(mapView);
+
+                                    frame.setItem(mapItem, false);
+                                    banner.getItemFrameUuids().add(frame.getUniqueId());
+                                    banner.getMapIds().add(mapView.getId());
+                                    frameToBannerMap.put(frame.getUniqueId(), banner);
+                                    registeredMapViews.put(mapView.getId(), mapView);
+
+                                    for (Player p : world.getPlayers()) {
+                                        p.sendMap(mapView);
+                                    }
+                                } catch (Exception e) {
+                                    plugin.getLogger().warning("Could not place ItemFrame at " + frameLoc + ": " + e.getMessage());
                                 }
-
-                                frame.setItem(mapItem, false);
-                                banner.getItemFrameUuids().add(frame.getUniqueId());
-                                banner.getMapIds().add(mapView.getId());
-                                frameToBannerMap.put(frame.getUniqueId(), banner);
-                                registeredMapViews.put(mapView.getId(), mapView);
-
-                                for (Player p : world.getPlayers()) {
-                                    p.sendMap(mapView);
-                                }
-                            } catch (Exception e) {
-                                plugin.getLogger().warning("Could not place ItemFrame at " + frameLoc + ": " + e.getMessage());
                             }
                         }
-                    }
-                })).exceptionally(ex -> {
+                    });
+                }).exceptionally(ex -> {
                     plugin.getLogger().severe("Error rendering banner tiles for " + banner.getId() + ": " + ex.getMessage());
                     return null;
                 });
+    }
+
+    ItemStack createFilledMapItem(MapView mapView) {
+        ItemStack mapItem = new ItemStack(Material.FILLED_MAP);
+        MapMeta meta = (MapMeta) mapItem.getItemMeta();
+        if (meta != null) {
+            meta.setMapView(mapView);
+            mapItem.setItemMeta(meta);
+        }
+        return mapItem;
+    }
+
+    /**
+     * Spawns all banners registered in the given world. Used when non-default worlds
+     * (e.g. Multiverse lobby) finish loading after ApexsionsMedia enables.
+     */
+    public void spawnBannersForWorld(World world) {
+        if (world == null) return;
+        String targetWorld = world.getName();
+        int spawned = 0;
+        for (MediaBanner banner : banners.values()) {
+            if (targetWorld.equalsIgnoreCase(banner.getWorldName())) {
+                spawnBannerFrames(banner);
+                spawned++;
+            }
+        }
+        if (spawned > 0) {
+            plugin.getLogger().info("Spawning " + spawned + " media banner(s) for loaded world '" + targetWorld + "'.");
+        }
+    }
+
+    /**
+     * Removes any orphan ItemFrame occupying the exact same block coordinates and facing
+     * so restarting or crashing never blocks re-spawning a banner tile.
+     */
+    void removeConflictingItemFrames(World world, Location frameLoc, BlockFace facing) {
+        if (world == null || frameLoc == null) return;
+        Location searchCenter = new Location(
+                world,
+                frameLoc.getBlockX() + 0.5,
+                frameLoc.getBlockY() + 0.5,
+                frameLoc.getBlockZ() + 0.5
+        );
+        for (Entity nearby : world.getNearbyEntities(searchCenter, 0.6, 0.6, 0.6)) {
+            if (nearby instanceof ItemFrame existing
+                    && existing.getLocation().getBlockX() == frameLoc.getBlockX()
+                    && existing.getLocation().getBlockY() == frameLoc.getBlockY()
+                    && existing.getLocation().getBlockZ() == frameLoc.getBlockZ()
+                    && existing.getFacing() == facing) {
+                frameToBannerMap.remove(existing.getUniqueId());
+                existing.remove();
+            }
+        }
     }
 
     public void sendAllBannersToPlayer(Player player) {
@@ -341,11 +398,16 @@ public class MediaBannerManager {
     }
 
     public void shutdown() {
-        for (MediaBanner b : banners.values()) {
-            removeBannerFrames(b);
-        }
-        if (dataSource != null && !dataSource.isClosed()) {
-            dataSource.close();
+        try {
+            for (MediaBanner b : banners.values()) {
+                try {
+                    removeBannerFrames(b);
+                } catch (Throwable ignored) {}
+            }
+        } finally {
+            if (dataSource != null && !dataSource.isClosed()) {
+                dataSource.close();
+            }
         }
     }
 }

@@ -1,146 +1,146 @@
 # ==============================================================================
-# Apexsions — Luxury Level Titles Configuration (titles.yml)
-# Level range: 1–100 mapped by Kingdom + Level tier
+# Apexsions — Level & Prestige Titles Configuration (titles.yml)
+# Gelar murni yang otomatis dipadukan menjadi "{Title} of {Kingdom}"
+# Contoh: Warrior of Zenithar, Knight of Solterra, Warden of Sylvamoor
 # ==============================================================================
 
 level-titles:
   default:
-    "1-10": "<gray>Novice</gray>"
-    "11-20": "<green>Apprentice</green>"
-    "21-30": "<aqua>Adept</aqua>"
-    "31-40": "<blue>Expert</blue>"
-    "41-50": "<dark_purple>Master</dark_purple>"
-    "51-60": "<light_purple>Champion</light_purple>"
-    "61-70": "<gold>Hero</gold>"
-    "71-80": "<gradient:#f39c12:#f1c40f><bold>Legend</bold></gradient>"
-    "81-90": "<gradient:#e74c3c:#f39c12><bold>Mythic</bold></gradient>"
-    "91-100": "<gradient:#00FFFF:#FFD700><bold>✦ Transcendent ✦</bold></gradient>"
+    "1-10": "Novice"
+    "11-20": "Scout"
+    "21-30": "Warrior"
+    "31-40": "Knight"
+    "41-50": "Vanguard"
+    "51-60": "Commander"
+    "61-70": "Champion"
+    "71-80": "Hero"
+    "81-90": "Legend"
+    "91-100": "Paragon"
 
   ZENITHAR:
-    "1-10": "<#f7d794>Acolyte of Zenith</#f7d794>"
-    "11-20": "<#f5cd79>Celestial Scout</#f5cd79>"
-    "21-30": "<#eccc68>Sky Warden</#eccc68>"
-    "31-40": "<gradient:#ffeaa7:#fdcb6e>Astral Knight</gradient>"
-    "41-50": "<gradient:#ffeaa7:#f39c12><bold>Apex Templar</bold></gradient>"
-    "51-60": "<gradient:#f39c12:#e67e22><bold>Star Commander</bold></gradient>"
-    "61-70": "<gradient:#f1c40f:#e74c3c><bold>Solaris Archon</bold></gradient>"
-    "71-80": "<gradient:#ffd700:#ffae19><bold>⚡ High Celestial ⚡</bold></gradient>"
-    "81-90": "<gradient:#fff200:#ff3838><bold>👑 Zenith Paragon 👑</bold></gradient>"
-    "91-100": "<gradient:#ffeaa7:#ffd700><bold>✦ EMPEROR OF ZENITHAR ✦</bold></gradient>"
+    "1-10": "Acolyte"
+    "11-20": "Scout"
+    "21-30": "Warrior"
+    "31-40": "Knight"
+    "41-50": "Templar"
+    "51-60": "Commander"
+    "61-70": "Archon"
+    "71-80": "Celestial"
+    "81-90": "Paragon"
+    "91-100": "Emperor"
 
   SOLTERRA:
-    "1-10": "<#fab1a0>Dune Wanderer</#fab1a0>"
-    "11-20": "<#ff7675>Sun Scout</#ff7675>"
-    "21-30": "<#e17055>Terra Blade</#e17055>"
-    "31-40": "<gradient:#ff7675:#d63031>Solar Knight</gradient>"
-    "41-50": "<gradient:#e17055:#c0392b><bold>Flame Vanguard</bold></gradient>"
-    "51-60": "<gradient:#d63031:#e74c3c><bold>Dune Warlord</bold></gradient>"
-    "61-70": "<gradient:#e74c3c:#962d3e><bold>Solaris Champion</bold></gradient>"
-    "71-80": "<gradient:#ff4e50:#f9d423><bold>🔥 Sun Sovereign 🔥</bold></gradient>"
-    "81-90": "<gradient:#eb3349:#f45c43><bold>⚔ Solterra Overlord ⚔</bold></gradient>"
-    "91-100": "<gradient:#f12711:#f5af19><bold>✦ LORD OF SOLTERRA ✦</bold></gradient>"
+    "1-10": "Nomad"
+    "11-20": "Scout"
+    "21-30": "Warrior"
+    "31-40": "Knight"
+    "41-50": "Vanguard"
+    "51-60": "Warlord"
+    "61-70": "Champion"
+    "71-80": "Sovereign"
+    "81-90": "Overlord"
+    "91-100": "Lord"
 
   SYLVAMOOR:
-    "1-10": "<#a8e6cf>Sylvan Citizen</#a8e6cf>"
-    "11-20": "<#55efc4>Grove Keeper</#55efc4>"
-    "21-30": "<#00b894>Forest Warden</#00b894>"
-    "31-40": "<gradient:#55efc4:#00cec9>Wild Knight</gradient>"
-    "41-50": "<gradient:#00b894:#0984e3><bold>Nature Commander</bold></gradient>"
-    "51-60": "<gradient:#2ecc71:#27ae60><bold>Druidic Lord</bold></gradient>"
-    "61-70": "<gradient:#1abc9c:#16a085><bold>Verdant Archon</bold></gradient>"
-    "71-80": "<gradient:#11998e:#38ef7d><bold>🌿 Elder Guardian 🌿</bold></gradient>"
-    "81-90": "<gradient:#0ba360:#3cba92><bold>⚜ Sylvan Sovereign ⚜</bold></gradient>"
-    "91-100": "<gradient:#00f2fe:#4facfe><bold>✦ AVATAR OF SYLVAMOOR ✦</bold></gradient>"
+    "1-10": "Citizen"
+    "11-20": "Keeper"
+    "21-30": "Warden"
+    "31-40": "Knight"
+    "41-50": "Ranger"
+    "51-60": "Druid"
+    "61-70": "Guardian"
+    "71-80": "Elder"
+    "81-90": "Sovereign"
+    "91-100": "Avatar"
 
 # ==============================================================================
 # Prestige Honorific Titles Vault (/titles, /gelar, /tags)
-# Setiap gelar memiliki izin permission eksplisit (apexsions.title.<id>).
-# Pemain dengan izin tersebut, atau wildcard apexsions.title.*, atau OP dapat langsung membuka!
+# Permission eksplisit: apexsions.title.<id>
 # ==============================================================================
 
 prestige-titles:
   novice:
-    display: "<gray>Pengelana Awal</gray>"
-    description: "Gelar kehormatan untuk pemain pemula di server."
+    display: "Novice"
+    description: "Gelar awal untuk pemain baru di Apexsions."
     permission: "apexsions.title.novice"
     level: 1
 
   apprentice:
-    display: "<green>Petualang Muda</green>"
-    description: "Mulai memahami seluk beluk wilayah kerajaan."
+    display: "Apprentice"
+    description: "Mulai memahami kehidupan di wilayah kerajaan."
     permission: "apexsions.title.apprentice"
     level: 10
 
   warrior:
-    display: "<yellow>Ksatria Perang</yellow>"
-    description: "Telah menaklukkan berbagai rintangan tempur."
+    display: "Warrior"
+    description: "Prajurit teruji di medan tempur kerajaan."
     permission: "apexsions.title.warrior"
     level: 25
 
   champion:
-    display: "<gradient:#f1c40f:#e67e22><bold>Pahlawan Realm</bold></gradient>"
-    description: "Pahlawan teruji di seluruh penjuru kerajaan."
+    display: "Champion"
+    description: "Juara yang diakui di seluruh wilayah kerajaan."
     permission: "apexsions.title.champion"
     level: 50
 
   legend:
-    display: "<gradient:#ff007f:#7928ca><bold>Legenda Abadi</bold></gradient>"
-    description: "Nama yang terukir abadi dalam sejarah peradaban."
+    display: "Legend"
+    description: "Nama yang dikenang dalam sejarah Apexsions."
     permission: "apexsions.title.legend"
     level: 75
 
   mythic:
-    display: "<gradient:#ff0000:#ff7300:#fffb00><bold>⚡ DEWA PERANG ⚡</bold></gradient>"
-    description: "Pencapaian level tertinggi puncak kejayaan."
+    display: "Mythic"
+    description: "Pencapaian tertinggi di level maksimal 100."
     permission: "apexsions.title.mythic"
     level: 100
 
   zenith_blade:
-    display: "<gradient:#ffe900:#f39c12><bold>Pedang Zenithar</bold></gradient>"
-    description: "Ksatria elit pelindung kota emas Zenithar."
+    display: "Blade"
+    description: "Ksatria pelindung kota emas Zenithar."
     permission: "apexsions.title.zenith_blade"
     kingdom: "ZENITHAR"
     kingdom-level: 20
 
   sol_flame:
-    display: "<gradient:#ff4d4d:#c0392b><bold>Lentera Solterra</bold></gradient>"
-    description: "Penyala api semangat tempur peradaban Solterra."
+    display: "Flame"
+    description: "Garda depan peradaban api Solterra."
     permission: "apexsions.title.sol_flame"
     kingdom: "SOLTERRA"
     kingdom-level: 20
 
   sylva_warden:
-    display: "<gradient:#87ceeb:#2ecc71><bold>Penjaga Sylvamoor</bold></gradient>"
-    description: "Penjaga kedamaian alam dan rimba Sylvamoor."
+    display: "Warden"
+    description: "Penjaga alam dan rimba Sylvamoor."
     permission: "apexsions.title.sylva_warden"
     kingdom: "SYLVAMOOR"
     kingdom-level: 20
 
   sultan:
-    display: "<gradient:#2ecc71:#f1c40f><bold>💰 SULTAN KERAJAAN</bold></gradient>"
-    description: "Gelar eksklusif bagi konglomerat dan donatur terkemuka."
+    display: "Sultan"
+    description: "Gelar khusus bagi pedagang besar dan donatur."
     permission: "apexsions.title.sultan"
 
   raja_zenithar:
-    display: "<gradient:#ffd700:#f39c12><bold>👑 Raja Zenithar</bold></gradient>"
-    description: "Gelar suci bagi Penguasa Tertinggi Kerajaan Emas Zenithar."
+    display: "Monarch of Zenithar"
+    description: "Penguasa tertinggi Kerajaan Zenithar."
     permission: "apexsions.title.raja_zenithar"
     monarch: "ZENITHAR"
 
   raja_solterra:
-    display: "<gradient:#ff4757:#c0392b><bold>👑 Raja Solterra</bold></gradient>"
-    description: "Gelar suci bagi Penguasa Tertinggi Kerajaan Api Solterra."
+    display: "Monarch of Solterra"
+    description: "Penguasa tertinggi Kerajaan Solterra."
     permission: "apexsions.title.raja_solterra"
     monarch: "SOLTERRA"
 
   raja_sylvamoor:
-    display: "<gradient:#2ed573:#1e90ff><bold>👑 Raja Sylvamoor</bold></gradient>"
-    description: "Gelar suci bagi Penguasa Tertinggi Kerajaan Rimba Sylvamoor."
+    display: "Monarch of Sylvamoor"
+    description: "Penguasa tertinggi Kerajaan Sylvamoor."
     permission: "apexsions.title.raja_sylvamoor"
     monarch: "SYLVAMOOR"
 
   monarch:
-    display: "<gradient:#f1c40f:#e74c3c><bold>👑 SANG MAHARATU/RAJA</bold></gradient>"
-    description: "Gelar sakral pemegang tahta tertinggi kerajaan."
+    display: "Monarch"
+    description: "Gelar resmi pemegang tahta kerajaan."
     permission: "apexsions.title.monarch"
     monarch: "ANY"

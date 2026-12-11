@@ -5,6 +5,7 @@ import com.apexsions.chat.gui.MailListGUI;
 import com.apexsions.chat.model.Mail;
 import com.apexsions.chat.util.PlayerResolver;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
@@ -32,7 +33,7 @@ public class MailCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only in-game players can use the mail system.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya bisa dijalankan oleh pemain di dalam game.</red>"));
             return true;
         }
 
@@ -43,16 +44,15 @@ public class MailCommand implements CommandExecutor, TabCompleter {
 
         if (args[0].equalsIgnoreCase("send")) {
             if (args.length < 3) {
-                player.sendMessage(miniMessage.deserialize("<red>Usage: /mail send <player> <message></red>"));
+                player.sendMessage(miniMessage.deserialize("<red>Penggunaan: <yellow>/mail send <pemain> <pesan></yellow></red>"));
                 return true;
             }
 
-            // Cooldown check
             int cdSec = plugin.getConfigManager().getMailConfig().getInt("mail.cooldown-seconds", 15);
             long last = sendCooldowns.getOrDefault(player.getUniqueId(), 0L);
             if ((System.currentTimeMillis() - last) < (cdSec * 1000L)) {
-                long remaining = (cdSec * 1000L - (System.currentTimeMillis() - last)) / 1000;
-                player.sendMessage(miniMessage.deserialize("<red>✖ Please wait " + remaining + "s before sending another mail.</red>"));
+                long remaining = Math.max(1, (cdSec * 1000L - (System.currentTimeMillis() - last)) / 1000);
+                player.sendMessage(miniMessage.deserialize("<red>Tunggu " + remaining + " detik sebelum mengirim surat lagi.</red>"));
                 return true;
             }
 
@@ -70,7 +70,10 @@ public class MailCommand implements CommandExecutor, TabCompleter {
                     targetUuid = offline.getUniqueId();
                     finalTargetName = offline.getName() != null ? offline.getName() : targetName;
                 } else {
-                    player.sendMessage(miniMessage.deserialize("<red>✖ Player '" + targetName + "' could not be found.</red>"));
+                    player.sendMessage(miniMessage.deserialize(
+                            "<red>Pemain '<target>' tidak ditemukan.</red>",
+                            Placeholder.unparsed("target", targetName)
+                    ));
                     return true;
                 }
             }
@@ -86,7 +89,7 @@ public class MailCommand implements CommandExecutor, TabCompleter {
                 body = body.substring(0, maxBody);
             }
 
-            String subject = "Letter from " + player.getName();
+            String subject = "Surat dari " + player.getName();
             Mail mail = new Mail(
                     player.getUniqueId(),
                     player.getName(),
@@ -100,19 +103,22 @@ public class MailCommand implements CommandExecutor, TabCompleter {
                 Bukkit.getScheduler().runTask(plugin, () -> {
                     if (mailId > 0) {
                         sendCooldowns.put(player.getUniqueId(), System.currentTimeMillis());
-                        player.sendMessage(miniMessage.deserialize("<green>✔ Mail successfully sent to <yellow>" + finalTargetName + "</yellow>!</green>"));
+                        player.sendMessage(miniMessage.deserialize(
+                                "<green>Surat terkirim ke <yellow><target></yellow>.</green>",
+                                Placeholder.unparsed("target", finalTargetName)
+                        ));
 
-                        // If target is currently online, notify them immediately
                         if (target != null && target.isOnline()) {
                             target.sendMessage(miniMessage.deserialize(
-                                    "<gold>📬 You just received a new offline letter from <yellow>" + player.getName() + "</yellow>! Type <yellow><underlined>/mail</underlined></yellow> to read.</gold>"
+                                    "<gold>Surat:</gold> <gray>Kamu menerima surat baru dari</gray> <yellow><sender></yellow><gray>. Ketik</gray> <yellow>/mail</yellow> <gray>untuk membaca.</gray>",
+                                    Placeholder.unparsed("sender", player.getName())
                             ));
                             try {
                                 target.playSound(target.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
                             } catch (Exception ignored) {}
                         }
                     } else {
-                        player.sendMessage(miniMessage.deserialize("<red>✖ Failed to send mail. Please try again later.</red>"));
+                        player.sendMessage(miniMessage.deserialize("<red>Gagal mengirim surat. Silakan coba lagi.</red>"));
                     }
                 });
             });
@@ -120,10 +126,9 @@ public class MailCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        player.sendMessage(miniMessage.deserialize("<gold><bold>═════════ Mail System ═════════</bold></gold>"));
-        player.sendMessage(miniMessage.deserialize("<yellow>/mail</yellow> <gray>- Open your mailbox</gray>"));
-        player.sendMessage(miniMessage.deserialize("<yellow>/mail send <player> <msg></yellow> <gray>- Send offline mail</gray>"));
-        player.sendMessage(miniMessage.deserialize("<gold><bold>═══════════════════════════════</bold></gold>"));
+        player.sendMessage(miniMessage.deserialize("<gold><bold>Kotak Surat</bold></gold>"));
+        player.sendMessage(miniMessage.deserialize("<yellow>/mail</yellow> <gray>- Buka kotak surat</gray>"));
+        player.sendMessage(miniMessage.deserialize("<yellow>/mail send <pemain> <pesan></yellow> <gray>- Kirim surat offline</gray>"));
         return true;
     }
 

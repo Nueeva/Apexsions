@@ -6,11 +6,11 @@ import org.jetbrains.annotations.NotNull;
 
 public enum FishRarity {
     COMMON("Common", "<white>", 1.0, 1),
-    UNCOMMON("Uncommon", "<green>", 1.8, 2),
-    RARE("Rare", "<aqua>", 3.5, 3),
-    EPIC("Epic", "<light_purple>", 7.0, 4),
-    LEGENDARY("Legendary", "<gold>", 15.0, 5),
-    SECRET("Secret", "<gradient:#ff007f:#7928ca><bold>✦ SECRET ✦</bold></gradient>", 35.0, 6);
+    UNCOMMON("Uncommon", "<green>", 1.0, 2),
+    RARE("Rare", "<aqua>", 1.0, 3),
+    EPIC("Epic", "<light_purple>", 1.0, 4),
+    LEGENDARY("Legendary", "<gold>", 1.0, 5),
+    SECRET("Secret", "<gradient:#ec4899:#8b5cf6><bold>SECRET</bold></gradient>", 1.0, 6);
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private final String name;
@@ -33,6 +33,9 @@ public enum FishRarity {
         return formatTag;
     }
 
+    /**
+     * Informational only; fish pricing uses loot.yml base-price directly without double-multiplication.
+     */
     public double getPriceMultiplier() {
         return priceMultiplier;
     }
@@ -45,7 +48,10 @@ public enum FishRarity {
         if (this == SECRET) {
             return MM.deserialize(formatTag);
         }
-        return MM.deserialize(formatTag + "<bold>" + name.toUpperCase() + "</bold>" + (formatTag.startsWith("<") ? "</" + formatTag.substring(1) : ""));
+        String closing = formatTag.startsWith("<") && formatTag.endsWith(">")
+                ? "</" + formatTag.substring(1)
+                : "";
+        return MM.deserialize(formatTag + "<bold>" + name.toUpperCase() + "</bold>" + closing);
     }
 
     public static @NotNull FishRarity fromString(String raw) {

@@ -4,7 +4,7 @@ import com.apexsions.chat.ApexsionsChatPlugin;
 import com.apexsions.chat.channel.ChatChannel;
 import com.apexsions.chat.util.PlayerResolver;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import org.bukkit.Bukkit;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -29,24 +29,22 @@ public class ChannelCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only in-game players can switch or speak in chat channels.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya bisa dijalankan oleh pemain di dalam game.</red>"));
             return true;
         }
 
         String cmdName = command.getName().toLowerCase();
 
-        // Direct channel speak commands: /g, /global, /kingdomchat, /staffchat
         if (cmdName.equals("global") || label.equalsIgnoreCase("g")) {
             return handleDirectChannel(player, "global", args);
         }
-        if (cmdName.equals("kingdomchat") || label.equalsIgnoreCase("kchat") || label.equalsIgnoreCase("kc")) {
+        if (cmdName.equals("kingdomchat") || label.equalsIgnoreCase("kchat")) {
             return handleDirectChannel(player, "kingdom", args);
         }
         if (cmdName.equals("staffchat") || label.equalsIgnoreCase("sc")) {
             return handleDirectChannel(player, "staff", args);
         }
 
-        // Generic /channel <channelName>
         if (args.length == 0 || args[0].equalsIgnoreCase("settings") || args[0].equalsIgnoreCase("gui") || args[0].equalsIgnoreCase("menu")) {
             player.openInventory(new com.apexsions.chat.gui.ChatSettingsGUI(plugin, player).getInventory());
             return true;
@@ -66,9 +64,15 @@ public class ChannelCommand implements CommandExecutor, TabCompleter {
         boolean success = plugin.getChannelManager().setPlayerChannel(player, targetChannelId);
         if (success) {
             ChatChannel channel = plugin.getChannelManager().getPlayerChannel(player);
-            player.sendMessage(miniMessage.deserialize("<green>✔ Switched active channel to <yellow>" + channel.getName() + "</yellow>.</green>"));
+            player.sendMessage(miniMessage.deserialize(
+                    "<green>Kanal aktif dipindah ke <yellow><channel></yellow>.</green>",
+                    Placeholder.unparsed("channel", channel.getName())
+            ));
         } else {
-            player.sendMessage(miniMessage.deserialize("<red>✖ Could not switch to channel '" + args[0] + "'. Check name or realm assignment.</red>"));
+            player.sendMessage(miniMessage.deserialize(
+                    "<red>Tidak dapat pindah ke kanal '<channel>'. Periksa izin atau status kerajaanmu.</red>",
+                    Placeholder.unparsed("channel", args[0])
+            ));
         }
 
         return true;
@@ -79,22 +83,26 @@ public class ChannelCommand implements CommandExecutor, TabCompleter {
             boolean success = plugin.getChannelManager().setPlayerChannel(player, channelId);
             if (success) {
                 ChatChannel channel = plugin.getChannelManager().getPlayerChannel(player);
-                player.sendMessage(miniMessage.deserialize("<green>✔ Switched active channel to <yellow>" + channel.getName() + "</yellow>.</green>"));
+                player.sendMessage(miniMessage.deserialize(
+                        "<green>Kanal aktif dipindah ke <yellow><channel></yellow>.</green>",
+                        Placeholder.unparsed("channel", channel.getName())
+                ));
             } else {
-                player.sendMessage(miniMessage.deserialize("<red>✖ Could not switch to " + channelId + " channel. Check permissions or realm.</red>"));
+                player.sendMessage(miniMessage.deserialize(
+                        "<red>Tidak dapat masuk ke kanal <channel>. Periksa izin atau kerajaanmu.</red>",
+                        Placeholder.unparsed("channel", channelId)
+                ));
             }
             return true;
         }
 
-        // Send direct message in channel
-        plugin.getChannelManager().getChannel(channelId).ifPresent(channel -> {
-            if (!channel.canSpeak(player)) {
-                player.sendMessage(miniMessage.deserialize("<red>You cannot speak in the " + channel.getName() + " channel.</red>"));
-                return;
-            }
+        plugin.getChannelManager().getChannel(channelId).ifPresentOrElse(channel -> {
             String message = String.join(" ", args);
-            player.chat(message);
-        });
+            plugin.getChatListener().dispatchDirectChannelMessage(player, channel, message);
+        }, () -> player.sendMessage(miniMessage.deserialize(
+                "<red>Kanal <channel> tidak ditemukan.</red>",
+                Placeholder.unparsed("channel", channelId)
+        )));
 
         return true;
     }
@@ -110,7 +118,7 @@ public class ChannelCommand implements CommandExecutor, TabCompleter {
                     }
                 }
             }
-            if (sender.hasPermission("apexsions.chat.admin") || sender.isOp()) {
+            if (sender.hasPermission("apexsionschat.admin") || sender.isOp()) {
                 list.add("profile");
                 list.add("settings");
             }

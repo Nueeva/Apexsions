@@ -1,5 +1,5 @@
 # ==============================================================================
-# ApexsionsCustomEnchants — 100% AdvancedPlugins/AE Enchantments Database
+# ApexsionsCustomEnchants — Custom Enchantments Database
 # ==============================================================================
 
 enchantments:
@@ -8,84 +8,84 @@ enchantments:
     group: "ULTIMATE"
     max-level: 9
     applies: "HOES"
-    description: "Chance to harvest in 3x3 area."
+    description: "Peluang memanen tanaman di area 3x3 sekaligus."
 
   autoreel:
     display-name: "Auto Reel"
     group: "ULTIMATE"
     max-level: 4
     applies: "FISHING ROD"
-    description: "Automatically reels in the fishing rod when it gets a bite."
+    description: "Menarik kail secara otomatis saat ikan menyambar umpan."
 
   gemify:
     display-name: "Gemify"
     group: "FABLED"
     max-level: 1
     applies: "PICKAXE"
-    description: "Chance for an ore block to turn into it's block"
+    description: "Peluang mengubah bijih yang ditambang langsung menjadi blok penuh."
 
   planter:
     display-name: "Planter"
     group: "ULTIMATE"
     max-level: 3
     applies: "HOES"
-    description: "Plant seeds in a 3x3 area by shift+right-clicking."
+    description: "Menanam benih di area 3x3 dengan Shift + Klik Kanan."
 
   potatoplanter:
     display-name: "Potato Planter"
     group: "ULTIMATE"
     max-level: 3
     applies: "HOES"
-    description: "Plant potatoes in a 3x3 area by shift+right-clicking."
+    description: "Menanam kentang di area 3x3 dengan Shift + Klik Kanan."
 
   carrotplanter:
     display-name: "Carrot Planter"
     group: "ULTIMATE"
     max-level: 3
     applies: "HOES"
-    description: "Plant carrots in a 3x3 area by shift+right-clicking."
+    description: "Menanam wortel di area 3x3 dengan Shift + Klik Kanan."
 
   replanter:
     display-name: "Replanter"
     group: "UNIQUE"
     max-level: 1
     applies: "HOES"
-    description: "Replants crops when you break them."
+    description: "Menanam ulang tanaman secara otomatis saat dipanen."
 
   strike:
     display-name: "Strike"
     group: "SIMPLE"
     max-level: 3
     applies: "SWORDS, BOW, CROSSBOW, TRIDENT"
-    description: "Chance to strike lightning at the opponent."
+    description: "Peluang menyambar lawan dengan petir."
 
   impact:
     display-name: "Impact"
     group: "ELITE"
     max-level: 4
     applies: "TRIDENT"
-    description: "Chance to double dealt damage."
+    description: "Peluang menggandakan damage yang diberikan."
 
   twinge:
     display-name: "Twinge"
     group: "LEGENDARY"
     max-level: 4
     applies: "TRIDENT"
-    description: "Make your enemy bleed, if hit using melee attack."
+    description: "Membuat lawan mengalami pendarahan saat terkena serangan jarak dekat."
 
   jellylegs:
     display-name: "Jelly Legs"
     group: "ULTIMATE"
     max-level: 3
     applies: "BOOTS"
-    description: "Chance to negate fall damage."
+    description: "Peluang meniadakan damage jatuh."
 
   wings:
     display-name: "Wings"
     group: "LEGENDARY"
     max-level: 1
     applies: "BOOTS"
-    description: "Allows flying when worn."
+    description: "Memungkinkan pengguna terbang saat dikenakan."
     purchasable: false
     enchantable: false
 
@@ -94,1188 +94,1187 @@ enchantments:
     group: "SIMPLE"
     max-level: 1
     applies: "HELMETS"
-    description: "Breathe underwater."
+    description: "Memungkinkan bernapas di dalam air."
 
   smelting:
     display-name: "Smelting"
     group: "SIMPLE"
     max-level: 3
     applies: "PICKAXES"
-    description: "Chance to smelt mined blocks."
+    description: "Peluang melebur otomatis blok yang ditambang."
 
   experience:
     display-name: "Experience"
     group: "SIMPLE"
     max-level: 5
     applies: "TOOLS"
-    description: "Chance to get more experience from ores."
+    description: "Peluang mendapatkan EXP tambahan dari bijih."
 
   hasten:
     display-name: "Hasten"
     group: "SIMPLE"
     max-level: 3
     applies: "TOOLS"
-    description: "Chance to gain Haste after breaking blocks."
+    description: "Peluang memperoleh efek Haste setelah menghancurkan blok."
 
   haste:
     display-name: "Haste"
     group: "FABLED"
     max-level: 3
     applies: "TOOLS"
-    description: "Allows you to swing your tools faster."
+    description: "Mempercepat ayunan alat saat menambang atau menebang."
 
   rebreather:
     display-name: "Rebreather"
     group: "SIMPLE"
     max-level: 2
     applies: "PICKAXE"
-    description: "Chance to regain air when mining under water."
+    description: "Peluang memulihkan napas saat menambang di bawah air."
 
   glowing:
     display-name: "Glowing"
     group: "SIMPLE"
     max-level: 1
     applies: "HELMET"
-    description: "Gives permanent night vision."
+    description: "Memberikan efek penglihatan malam permanen."
 
   decapitation:
     display-name: "Decapitation"
     group: "SIMPLE"
     max-level: 3
     applies: "SWORDS, AXES"
-    description: "Chance to have opponents head drop on death."
+    description: "Peluang menjatuhkan kepala lawan saat dikalahkan."
 
   forcefield:
     display-name: "Forcefield"
     group: "SIMPLE"
     max-level: 5
     applies: "SWORDS"
-    description: "Chance to push away your opponent."
+    description: "Peluang mendorong mundur lawan saat menyerang."
 
   epicness:
     display-name: "Epicness"
     group: "SIMPLE"
     max-level: 3
     applies: "SWORDS"
-    description: "Gives particles and sound effects."
+    description: "Menambahkan efek partikel dan suara saat menyerang."
 
   famine:
     display-name: "Famine"
     group: "UNIQUE"
     max-level: 4
     applies: "WEAPONS"
-    description: "A chance to give your opponent the hunger effect."
+    description: "Peluang memberikan efek lapar (Hunger) ke lawan."
 
   berserk:
     display-name: "Berserk"
     group: "UNIQUE"
     max-level: 5
     applies: "SWORDS, AXES"
-    description: "Chance of strength and mining fatigue."
+    description: "Peluang mendapatkan efek Strength disertai Mining Fatigue."
 
   reflect:
     display-name: "Reflect"
     group: "UNIQUE"
     max-level: 5
     applies: "ARMOR"
-    description: "Absorb enemy damage and reflect it back."
+    description: "Menyerap sebagian damage musuh dan memantulkannya kembali."
 
   ward:
     display-name: "Ward"
     group: "UNIQUE"
     max-level: 4
     applies: "ARMOR"
-    description: "A chance to absorb enemy damage"
+    description: "Peluang menyerap damage yang diterima dari musuh."
 
   explosive:
     display-name: "Explosive"
     group: "UNIQUE"
     max-level: 5
     applies: "BOW"
-    description: "Chance for arrows to explode."
+    description: "Peluang membuat anak panah meledak saat mengenai target."
 
   frenzy:
     display-name: "Frenzy"
     group: "UNIQUE"
     max-level: 5
     applies: "CROSSBOW"
-    description: "Chance for arrows to explode."
+    description: "Peluang membuat anak panah crossbow meledak saat mengenai target."
 
   featherweight:
     display-name: "Featherweight"
     group: "UNIQUE"
     max-level: 3
     applies: "SWORDS, AXES"
-    description: "Chance to get a burst of haste."
+    description: "Peluang mendapatkan dorongan efek Haste sesaat."
 
   sharpnesshook:
     display-name: "Sharpness Hook"
     group: "ULTIMATE"
     max-level: 9
     applies: "FISHING ROD"
-    description: "Deal damage with the hook."
+    description: "Memberikan damage tambahan saat kail mengenai target."
 
   poisonedhook:
     display-name: "Poisoned Hook"
     group: "ELITE"
     max-level: 3
     applies: "FISHING ROD"
-    description: "Poisons the hook."
+    description: "Memberikan efek racun pada target yang terkena kail."
 
   firehook:
     display-name: "Fire Hook"
     group: "ELITE"
     max-level: 3
     applies: "FISHING ROD"
-    description: "The hook is on fire."
+    description: "Membakar target yang terkena kail pancing."
 
   molten:
     display-name: "Molten"
     group: "UNIQUE"
     max-level: 4
     applies: "ARMOR"
-    description: "Chance of setting your attacker ablaze."
+    description: "Peluang membakar penyerang saat kamu terkena serangan."
 
   ravenous:
     display-name: "Ravenous"
     group: "UNIQUE"
     max-level: 4
     applies: "SWORDS, AXES"
-    description: "Chance to regain hunger while fighting."
+    description: "Peluang memulihkan rasa lapar saat bertarung."
 
   veinminer:
     display-name: "Vein Miner"
     group: "ELITE"
     max-level: 3
     applies: "PICKAXES"
-    description: "Mine entire vein of ores"
+    description: "Menambang seluruh urat bijih yang terhubung sekaligus."
 
   telepathy:
     display-name: "Telepathy"
     group: "UNIQUE"
     max-level: 4
     applies: "TOOLS"
-    description: "Automatically places blocks broken by tools in your inventory."
+    description: "Memasukkan blok hasil tambang langsung ke inventaris."
 
   explosivedemise:
     display-name: "Explosive Demise"
     group: "UNIQUE"
     max-level: 8
     applies: "LEGGINGS"
-    description: "Summon creepers as your guards when near death."
+    description: "Memanggil creeper pelindung saat darah hampir habis."
 
   enderslayer:
     display-name: "Ender Slayer"
     group: "ELITE"
     max-level: 5
     applies: "WEAPONS"
-    description: "Increases damage dealt to Enderman and Ender dragons."
+    description: "Meningkatkan damage terhadap Enderman dan Ender Dragon."
 
   deathpunch:
     display-name: "Death Punch"
     group: "SIMPLE"
     max-level: 5
     applies: "SWORDS, AXES"
-    description: "Increases damage dealt to Zombies."
+    description: "Meningkatkan damage terhadap Zombie."
 
   bonecrusher:
     display-name: "Bone Crusher"
     group: "SIMPLE"
     max-level: 3
     applies: "SWORDS, AXES"
-    description: "Increases damage dealt to Skeletons."
+    description: "Meningkatkan damage terhadap Skeleton."
 
   immolate:
     display-name: "Immolate"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS, AXES"
-    description: "Increases damage dealt to Spiders."
+    description: "Meningkatkan damage terhadap Spider."
 
   slayer:
     display-name: "Slayer"
     group: "UNIQUE"
     max-level: 4
     applies: "SWORDS, AXES"
-    description: "Increases damage dealt to Passive Mobs."
+    description: "Meningkatkan damage terhadap mob pasif."
 
   hunter:
     display-name: "Hunter"
     group: "UNIQUE"
     max-level: 4
     applies: "BOW, CROSSBOW, TRIDENT"
-    description: "Increases damage dealt to Passive Mobs."
+    description: "Meningkatkan damage proyektil terhadap mob pasif."
 
   beastslayer:
     display-name: "Beastslayer"
     group: "LEGENDARY"
     max-level: 4
     applies: "SWORDS, AXES"
-    description: "Increases damage dealt to Hostile Mobs."
+    description: "Meningkatkan damage terhadap mob agresif."
 
   hook:
     display-name: "Hook"
     group: "ELITE"
     max-level: 3
     applies: "FISHING ROD"
-    description: "Get more exp from fishing."
+    description: "Memberikan tambahan EXP saat memancing."
 
   bait:
     display-name: "Bait"
     group: "LEGENDARY"
     max-level: 3
     applies: "FISHING ROD"
-    description: "Chance to receive double fishing drops."
+    description: "Peluang mendapatkan hasil pancingan ganda."
 
   snap:
     display-name: "Snap"
     group: "ELITE"
     max-level: 3
     applies: "FISHING ROD"
-    description: "Pull hit entity towards you."
+    description: "Menarik entitas yang terkena kail ke arahmu."
 
   lucky:
     display-name: "Lucky"
     group: "ULTIMATE"
     max-level: 3
     applies: "FISHING ROD"
-    description: "Chance to increase luck while fishing."
+    description: "Peluang meningkatkan keberuntungan saat memancing."
 
   permafrost:
     display-name: "Permafrost"
     group: "ULTIMATE"
     max-level: 5
     applies: "SWORDS"
-    description: "Chance slow and bleed opponents."
+    description: "Peluang memperlambat sekaligus menyebabkan pendarahan ke lawan."
 
   soulless:
     display-name: "Soulless"
     group: "UNIQUE"
     max-level: 4
     applies: "BOW, CROSSBOW, TRIDENT"
-    description: "Increases damage dealt to Hostile Mobs."
+    description: "Meningkatkan damage proyektil terhadap mob agresif."
 
   reaper:
     display-name: "Reaper"
     group: "ELITE"
     max-level: 4
     applies: "AXE"
-    description: "A chance to give your opponent the Wither and Blindness effects while dealing damage"
+    description: "Peluang memberikan efek Wither dan Blindness saat menyerang."
 
   netherslayer:
     display-name: "Nether Slayer"
     group: "ELITE"
     max-level: 5
     applies: "WEAPONS"
-    description: "Increases damage dealt to nether mobs."
+    description: "Meningkatkan damage terhadap mob Nether."
 
   blind:
     display-name: "Blind"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS"
-    description: "A chance of causing blindness when attacking."
+    description: "Peluang memberikan efek kebutaan (Blindness) saat menyerang."
 
   allure:
     display-name: "Allure"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS"
-    description: "Your attack pulls mobs towards you."
+    description: "Serangan menarik mob ke arahmu."
 
   frozen:
     display-name: "Frozen"
     group: "ELITE"
     max-level: 3
     applies: "ARMOR"
-    description: "Can cause slowness to attacker when defending."
+    description: "Peluang memperlambat penyerang saat kamu bertahan."
 
   paralyze:
     display-name: "Paralyze"
     group: "ELITE"
     max-level: 4
     applies: "SWORDS, AXES"
-    description: "Gives lightning effect and a chance for slowness and slow swinging."
+    description: "Menyambar petir dan berpeluang memperlambat gerak serta ayunan lawan."
 
   poison:
     display-name: "Poison"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS, AXES"
-    description: "A chance of giving poison effect."
+    description: "Peluang memberikan efek racun (Poison) ke target."
 
   virus:
     display-name: "Virus"
     group: "UNIQUE"
     max-level: 3
     applies: "BOW, CROSSBOW, TRIDENT"
-    description: "A chance of giving poison effect."
+    description: "Peluang memberikan efek racun (Poison) lewat serangan jarak jauh."
 
   poisoned:
     display-name: "Poisoned"
     group: "ELITE"
     max-level: 4
     applies: "ARMOR"
-    description: "Chance to give poison to your attacker."
+    description: "Peluang meracuni penyerang saat kamu diserang."
 
   reforged:
     display-name: "Reforged"
     group: "ELITE"
     max-level: 10
     applies: "WEAPONS AND TOOLS"
-    description: "Protects weapons and tools durability, items will be take longer to break."
+    description: "Menjaga ketahanan senjata dan alat agar lebih awet dipakai."
 
   snare:
     display-name: "Snare"
     group: "ELITE"
     max-level: 4
     applies: "BOWS"
-    description: "Chance to slow and fatigue enemies with projectiles."
+    description: "Peluang memperlambat dan melemahkan ayunan musuh dengan panah."
 
   springs:
     display-name: "Springs"
     group: "ELITE"
     max-level: 3
     applies: "BOOTS"
-    description: "Gives jump boost."
+    description: "Memberikan efek lompatan tinggi (Jump Boost)."
 
   undeadruse:
     display-name: "Undead Ruse"
     group: "ELITE"
     max-level: 10
     applies: "BOOTS"
-    description: "When hit you have a chance to spawn zombie hordes to distract and disorient your opponents."
+    description: "Peluang memunculkan pasukan zombie untuk mengalihkan lawan saat kamu diserang."
 
   voodoo:
     display-name: "Voodoo"
     group: "ELITE"
     max-level: 6
     applies: "ARMOR"
-    description: "Gives a chance to deal weakness."
+    description: "Peluang memberikan efek kelemahan (Weakness) ke penyerang."
 
   wither:
     display-name: "Wither"
     group: "ELITE"
     max-level: 5
     applies: "ARMOR"
-    description: "A chance to give the wither effect."
+    description: "Peluang memberikan efek Wither ke penyerang."
 
   perish:
     display-name: "Perish"
     group: "UNIQUE"
     max-level: 5
     applies: "BOW, CROSSBOW, TRIDENT"
-    description: "A chance to give the wither effect."
+    description: "Peluang memberikan efek Wither lewat proyektil."
 
   smokebomb:
     display-name: "Smoke Bomb"
     group: "ELITE"
     max-level: 8
     applies: "HELMET"
-    description: "When you are near death, you will spawn a smoke bomb to distract your enemies."
+    description: "Memunculkan bom asap untuk mengecoh musuh saat darah hampir habis."
 
   infernal:
     display-name: "Infernal"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS, AXES"
-    description: "Explosive fire effect."
+    description: "Memicu efek ledakan api saat menyerang."
 
   extinguish:
     display-name: "Extinguish"
     group: "ELITE"
     max-level: 3
     applies: "LEGGINGS"
-    description: "Chance to extinguish yourself when on fire."
+    description: "Peluang memadamkan api di tubuhmu secara otomatis."
 
   shockwave:
     display-name: "Shockwave"
     group: "ELITE"
     max-level: 5
     applies: "CHESTPLATES"
-    description: "Chance to push back your attacker when your health is low."
+    description: "Peluang mendorong mundur penyerang saat darahmu rendah."
 
   vampire:
     display-name: "Vampire"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS"
-    description: "A chance to heal you for up to 3hp a few seconds after you strike."
+    description: "Peluang memulihkan hingga 3 HP beberapa detik setelah menyerang."
 
   greatsword:
     display-name: "Greatsword"
     group: "ELITE"
     max-level: 5
     applies: "SWORD"
-    description: "Multiplies damage against players who are wielding a Bow at the time they are hit."
+    description: "Menggandakan damage ke pemain yang sedang memegang busur."
 
   bowmaster:
     display-name: "Bowmaster"
     group: "ELITE"
     max-level: 5
     applies: "BOW, CROSSBOW, TRIDENT"
-    description: "Multiplies damage against players who are wielding a Sword at the time they are hit."
+    description: "Menggandakan damage ke pemain yang sedang memegang pedang."
 
   hardened:
     display-name: "Hardened"
     group: "LEGENDARY"
     max-level: 3
     applies: "ARMOR"
-    description: "Chance to recover durability when damaged by players."
+    description: "Peluang memulihkan ketahanan armor saat diserang pemain lain."
 
   patch:
     display-name: "Patch"
     group: "LEGENDARY"
     max-level: 3
     applies: "ARMOR"
-    description: "Chance to recover durability when damaged by mobs."
+    description: "Peluang memulihkan ketahanan armor saat diserang mob."
 
   rocketescape:
     display-name: "Rocket Escape"
     group: "ELITE"
     max-level: 3
     applies: "BOOTS"
-    description: "Blast off into the air at low HP."
+    description: "Melontarkanmu ke udara saat darah rendah untuk melarikan diri."
 
   trickster:
     display-name: "Trickster"
     group: "ELITE"
     max-level: 8
     applies: "ARMOR"
-    description: "When hit you have a chance to teleport directly behind you opponent."
+    description: "Peluang berpindah ke belakang lawan saat kamu terkena serangan."
 
   timber:
     display-name: "Timber"
     group: "ULTIMATE"
     max-level: 3
     applies: "AXES"
-    description: "Chance to break a tree in one hit"
+    description: "Peluang menebang satu pohon utuh dalam sekali tebas."
 
   distance:
     display-name: "Distance"
     group: "ULTIMATE"
     max-level: 4
     applies: "WEAPONS"
-    description: "Chance to distance yourself from your enemies and gain regeneration."
+    description: "Peluang menjauh dari musuh sambil memperoleh efek regenerasi."
 
   cleave:
     display-name: "Cleave"
     group: "ULTIMATE"
     max-level: 7
     applies: "AXES"
-    description: "Damages players within a radius that increases with the level of enchant."
+    description: "Memberikan damage area ke pemain sekitar sesuai level enchant."
 
   ambit:
     display-name: "Ambit"
     group: "ULTIMATE"
     max-level: 7
     applies: "SWORDS, AXES"
-    description: "Damages mobs within a radius\nthat increases with the level of enchant."
+    description: "Memberikan damage area ke mob sekitar sesuai level enchant."
 
   angelic:
     display-name: "Angelic"
     group: "ULTIMATE"
     max-level: 5
     applies: "ARMOR"
-    description: "Heals when damaged."
+    description: "Memulihkan darah secara berkala saat kamu terkena serangan."
 
   arrowdeflect:
     display-name: "Arrow Deflect"
     group: "ULTIMATE"
     max-level: 4
     applies: "ARMOR"
-    description: "Chance to prevent enemy arrow from dealing damage."
+    description: "Peluang menangkis damage dari panah musuh."
 
   arrowbreak:
     display-name: "Arrow Break"
     group: "ULTIMATE"
     max-level: 6
     applies: "AXE"
-    description: "Chance for arrows to bounce off you\nwhile holding item with this enchant."
+    description: "Peluang memantulkan panah saat memegang kapak dengan enchant ini."
 
   curse:
     display-name: "Curse"
     group: "ELITE"
     max-level: 2
     applies: "ARMOR"
-    description: "Chance to give your enemy mining fatigue."
+    description: "Peluang memberikan efek Mining Fatigue ke musuh."
 
   diminish:
     display-name: "Diminish"
     group: "ULTIMATE"
     max-level: 1
     applies: "AXES"
-    description: "Chance to give your enemy mining fatigue."
+    description: "Peluang memberikan efek Mining Fatigue ke lawan saat menyerang."
 
   interrupt:
     display-name: "Interrupt"
     group: "ULTIMATE"
     max-level: 2
     applies: "SWORDS"
-    description: "Chance to give your enemy mining fatigue."
+    description: "Peluang memberikan efek Mining Fatigue ke lawan saat menyerang."
 
   exalted:
     display-name: "Exalted"
     group: "ULTIMATE"
     max-level: 4
     applies: "SWORDS"
-    description: "A chance of removing bad potion effects."
+    description: "Peluang menghapus efek ramuan negatif dari tubuhmu."
 
   ragdoll:
     display-name: "Ragdoll"
     group: "ULTIMATE"
     max-level: 4
     applies: "ARMOR"
-    description: "Chance to be pushed back when getting hit."
+    description: "Peluang terdorong menjauh saat terkena serangan."
 
   block:
     display-name: "Block"
     group: "ULTIMATE"
     max-level: 3
     applies: "SWORDS"
-    description: "A chance to negate an attack and deal up to 4 damage back."
+    description: "Peluang menangkis serangan lawan dan membalas hingga 4 damage."
 
   trench:
     display-name: "Trench"
     group: "ULTIMATE"
     max-level: 9
     applies: "PICKAXES, SHOVELS"
-    description: "Chance to break in 3x3 area."
+    description: "Peluang menggali blok dalam area 3x3 sekaligus."
 
   tunnel:
     display-name: "Tunnel"
     group: "ULTIMATE"
     max-level: 9
     applies: "PICKAXES, SHOVELS"
-    description: "Chance to dig tunnels and staircases in the direction you're facing."
+    description: "Peluang menggali terowongan dan tangga sesuai arah hadapmu."
 
   dodge:
     display-name: "Dodge"
     group: "ULTIMATE"
     max-level: 5
     applies: "ARMOR"
-    description: "Chance to dodge physical enemy, chance increases when sneaking."
+    description: "Peluang menghindari serangan fisik, peluang meningkat saat berjongkok."
 
   fumble:
     display-name: "Fumble"
     group: "LEGENDARY"
     max-level: 3
     applies: "CHESTPLATE"
-    description: "Chance to explode enemy when hit by their arrows."
+    description: "Peluang memicu ledakan pada musuh saat terkena panah mereka."
 
   turmoil:
     display-name: "Turmoil"
     group: "LEGENDARY"
     max-level: 3
     applies: "ARMOR"
-    description: "Chance to prevent opponents guards from spawning."
+    description: "Peluang mencegah mob pelindung milik lawan muncul."
 
   guardians:
     display-name: "Guardians"
     group: "ULTIMATE"
     max-level: 10
     applies: "ARMOR"
-    description: "A chance to spawn iron golems to assist you and watch over you."
+    description: "Peluang memanggil Iron Golem untuk melindungimu saat bertarung."
 
   iceaspect:
     display-name: "Ice Aspect"
     group: "ULTIMATE"
     max-level: 3
     applies: "SWORDS"
-    description: "A chance of causing the slowness effect on your enemy."
+    description: "Peluang memberikan efek lambat (Slowness) ke lawan."
 
   momentum:
     display-name: "Momentum"
     group: "ELITE"
     max-level: 3
     applies: "ELYTRA"
-    description: "Chance to gain speed boost with fireworks."
+    description: "Peluang mendapatkan tambahan kecepatan saat terbang dengan kembang api."
 
   reinforced:
     display-name: "Reinforced"
     group: "ULTIMATE"
     max-level: 4
     applies: "ELYTRA"
-    description: "Reduces damage dealt to you."
+    description: "Mengurangi damage yang diterima saat mengenakan Elytra."
 
   restore:
     display-name: "Restore"
     group: "FABLED"
     max-level: 4
     applies: "TOOLS"
-    description: "Upon breaking, item has a chance to lose this enchantment and repair half of its durability."
+    description: "Saat alat hampir rusak, berpeluang melepas enchant ini dan memulihkan setengah ketahanannya."
 
   implants:
     display-name: "Implants"
     group: "ULTIMATE"
     max-level: 3
     applies: "HELMETS"
-    description: "Chance to restore food every few seconds."
+    description: "Peluang memulihkan rasa lapar secara berkala setiap beberapa detik."
 
   obsidianshield:
     display-name: "Obsidianshield"
     group: "ULTIMATE"
     max-level: 1
     applies: "ARMOR"
-    description: "Gives permanent fire resistance."
+    description: "Memberikan efek tahan api (Fire Resistance) permanen."
 
   piercing:
     display-name: "Piercing"
     group: "ULTIMATE"
     max-level: 5
     applies: "BOWS"
-    description: "Inflicts more damage."
+    description: "Memberikan damage tambahan pada tembakan busur."
 
   archer:
     display-name: "Archer"
     group: "ULTIMATE"
     max-level: 4
     applies: "BOW"
-    description: "Increases damage dealt with bows."
+    description: "Meningkatkan damage serangan menggunakan busur."
 
   marksman:
     display-name: "Marksman"
     group: "ELITE"
     max-level: 4
     applies: "CROSSBOW"
-    description: "Increases damage dealt with Crossbows."
+    description: "Meningkatkan damage serangan menggunakan Crossbow."
 
   poseidon:
     display-name: "Poseidon"
     group: "ELITE"
     max-level: 4
     applies: "TRIDENT"
-    description: "Increases damage dealt with Tridents."
+    description: "Meningkatkan damage serangan menggunakan Trident."
 
   safeguard:
     display-name: "Safeguard"
     group: "ULTIMATE"
     max-level: 2
     applies: "ARMOR"
-    description: "Chance to gain Damage Resistance when defending."
+    description: "Peluang memperoleh efek Resistance saat menerima serangan."
 
   disappear:
     display-name: "Disappear"
     group: "ULTIMATE"
     max-level: 4
     applies: "ARMOR"
-    description: "Chance to become invisible when low on health."
+    description: "Peluang menjadi tak terlihat sementara saat darah rendah."
 
   confuse:
     display-name: "Confuse"
     group: "ULTIMATE"
     max-level: 4
     applies: "SWORDS"
-    description: "Chance to give nausea effect."
+    description: "Peluang memberikan efek pusing (Nausea) ke lawan."
 
   disintegrate:
     display-name: "Disintegrate"
     group: "ULTIMATE"
     max-level: 4
     applies: "SWORDS"
-    description: "Chance to deal extra durability damage to all enemy armor with every attack."
+    description: "Peluang merusak ketahanan seluruh armor lawan lebih cepat di tiap serangan."
 
   shatter:
     display-name: "Shatter"
     group: "ULTIMATE"
     max-level: 4
     applies: "AXES"
-    description: "Chance to deal extra durability damage to all enemy armor with every attack."
+    description: "Peluang merusak ketahanan seluruh armor lawan lebih cepat di tiap serangan."
 
   heavy:
     display-name: "Heavy"
     group: "ULTIMATE"
     max-level: 5
     applies: "ARMOR"
-    description: "Decreases damage from enemy bows by 2% per level."
+    description: "Mengurangi damage dari panah musuh sebesar 2% per level."
 
   devour:
     display-name: "Devour"
     group: "UNIQUE"
     max-level: 3
     applies: "WEAPONS"
-    description: "Chance to restore food while killing mobs."
+    description: "Peluang memulihkan rasa lapar saat mengalahkan mob."
 
   replenish:
     display-name: "Replenish"
     group: "ELITE"
     max-level: 3
     applies: "PICKAXES"
-    description: "Chance to restore food while mining."
+    description: "Peluang memulihkan rasa lapar saat menambang."
 
   hellfire:
     display-name: "Hellfire"
     group: "ULTIMATE"
     max-level: 5
     applies: "BOW"
-    description: "Arrows turn into fireballs."
+    description: "Mengubah anak panah menjadi bola api."
 
   missile:
     display-name: "Missile"
     group: "ELITE"
     max-level: 5
     applies: "CROSSBOW"
-    description: "Arrows turn into fireballs."
+    description: "Mengubah anak panah crossbow menjadi bola api."
 
   longbow:
     display-name: "Longbow"
     group: "ULTIMATE"
     max-level: 4
     applies: "BOW"
-    description: "Greatly increases damage dealt to enemy players that have a bow in their hands."
+    description: "Meningkatkan damage secara besar ke pemain lawan yang sedang memegang busur."
 
   tank:
     display-name: "Tank"
     group: "ULTIMATE"
     max-level: 4
     applies: "ARMOR"
-    description: "Chance to decreases damage from enemy axes by 2% per level."
+    description: "Peluang mengurangi damage dari kapak musuh sebesar 2% per level."
 
   swordsman:
     display-name: "Swordsman"
     group: "ULTIMATE"
     max-level: 5
     applies: "ARMOR"
-    description: "Chance to reduces incoming damage while wielding a sword by up to 22% at max level."
+    description: "Peluang mengurangi damage masuk hingga 22% di level maksimal saat memegang pedang."
 
   critical:
     display-name: "Critical"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS"
-    description: "Increase damage done with critical hit."
+    description: "Meningkatkan damage serangan kritikal."
 
   rebound:
     display-name: "Rebound"
     group: "LEGENDARY"
     max-level: 3
     applies: "WEAPONS"
-    description: "Gain some health back after kills."
+    description: "Memulihkan sebagian darah setelah mengalahkan target."
 
   thunderlord:
     display-name: "Thunderlord"
     group: "LEGENDARY"
     max-level: 3
     applies: "WEAPONS"
-    description: "Strike monsters with lightning every 3 consecutive hits."
+    description: "Menyambar monster dengan petir setiap 3 serangan beruntun."
 
   netherling:
     display-name: "Netherling"
     group: "ULTIMATE"
     max-level: 3
     applies: "SWORDS"
-    description: "Double damage to mobs in Nether."
+    description: "Menggandakan damage terhadap mob di dimensi Nether."
 
   endmaster:
     display-name: "Endmaster"
     group: "ULTIMATE"
     max-level: 3
     applies: "SWORDS"
-    description: "Double damage to mobs in End."
+    description: "Menggandakan damage terhadap mob di dimensi The End."
 
   creeperarmor:
     display-name: "Creeper Armor"
     group: "ULTIMATE"
     max-level: 3
     applies: "ARMOR"
-    description: "Chance to be immune to explosive damage, at higher levels you have a chance to heal."
+    description: "Peluang kebal terhadap damage ledakan, dan berpeluang memulihkan darah di level tinggi."
 
   spirits:
     display-name: "Spirits"
     group: "ULTIMATE"
     max-level: 10
     applies: "ARMOR"
-    description: "Chance to spawn guard blazes."
+    description: "Peluang memanggil Blaze pelindung saat bertarung."
 
   bleed:
     display-name: "Bleed"
     group: "ULTIMATE"
     max-level: 6
     applies: "AXES"
-    description: "Make your opponent bleed."
+    description: "Menyebabkan efek pendarahan berkelanjutan ke lawan."
 
   lavawalker:
     display-name: "Lava Walker"
     group: "LEGENDARY"
     max-level: 1
     applies: "BOOTS"
-    description: "Walk on Lava."
+    description: "Memungkinkan berjalan di atas permukaan lava."
 
   waterwalker:
     display-name: "Water Walker"
     group: "LEGENDARY"
     max-level: 1
     applies: "BOOTS"
-    description: "Walk on Water."
+    description: "Memungkinkan berjalan di atas permukaan air."
 
   aqua:
     display-name: "Aqua"
     group: "LEGENDARY"
     max-level: 4
     applies: "BOOTS"
-    description: "Deal double damage while in water."
+    description: "Memberikan damage ganda saat bertarung di dalam air."
 
   judgement:
     display-name: "Judgement"
     group: "LEGENDARY"
     max-level: 5
     applies: "ELYTRA"
-    description: "Chance of poisoning opponent and gaining regeneration."
+    description: "Peluang meracuni lawan sekaligus mendapatkan regenerasi."
 
   divert:
     display-name: "Divert"
     group: "LEGENDARY"
     max-level: 5
     applies: "ARMOR"
-    description: "Chance of poisoning opponent and gaining regeneration."
+    description: "Peluang meracuni lawan sekaligus mendapatkan regenerasi."
 
   unholy:
     display-name: "Unholy"
     group: "LEGENDARY"
     max-level: 5
     applies: "ARMOR"
-    description: "Defend with weakness and wither effects."
+    description: "Bertahan dengan membalas efek Weakness dan Wither ke penyerang."
 
   chaos:
     display-name: "Chaos"
     group: "LEGENDARY"
     max-level: 5
     applies: "TRIDENT"
-    description: "Deal weakness and wither effects."
+    description: "Memberikan efek Weakness dan Wither ke target."
 
   convulse:
     display-name: "Convulse"
     group: "LEGENDARY"
     max-level: 6
     applies: "BOOTS"
-    description: "Chance to throw your attackers into the air."
+    description: "Peluang melontarkan penyerang ke udara."
 
   chunky:
     display-name: "Chunky"
     group: "LEGENDARY"
     max-level: 6
     applies: "CHESTPLATES"
-    description: "Chance to receive less damage."
+    description: "Peluang mengurangi damage yang diterima."
 
   barbarian:
     display-name: "Barbarian"
     group: "LEGENDARY"
     max-level: 4
     applies: "AXES"
-    description: "Chance to inflicts more axe damage."
+    description: "Peluang memberikan damage kapak lebih besar."
 
   lucid:
     display-name: "Lucid"
     group: "LEGENDARY"
     max-level: 3
     applies: "ARMOR"
-    description: "Chance to cure blindness and gain night vision when hit."
+    description: "Peluang menyembuhkan Blindness dan memberi Night Vision saat diserang."
 
   doublestrike:
     display-name: "Double Strike"
     group: "LEGENDARY"
     max-level: 3
     applies: "SWORDS"
-    description: "A chance to strike twice."
+    description: "Peluang menyerang dua kali dalam satu tebasan."
 
   gears:
     display-name: "Gears"
     group: "LEGENDARY"
     max-level: 3
     applies: "BOOTS"
-    description: "Added speed when equipped."
+    description: "Menambah kecepatan gerak saat dikenakan."
 
   inflame:
     display-name: "Inflame"
     group: "LEGENDARY"
     max-level: 3
     applies: "AXES"
-    description: "Set all players in radius on fire."
+    description: "Membakar seluruh pemain lawan dalam radius sekitar."
 
   immolation:
     display-name: "Immolation"
     group: "ULTIMATE"
     max-level: 3
     applies: "SWORDS"
-    description: "Set all mobs in radius on fire."
+    description: "Membakar seluruh mob dalam radius sekitar."
 
   killaura:
     display-name: "Kill Aura"
     group: "LEGENDARY"
     max-level: 5
     applies: "SWORDS"
-    description: "Chance to kill multiple monsters in radius."
+    description: "Peluang mengalahkan beberapa monster di sekitar sekaligus."
 
   inquisitive:
     display-name: "Inquisitive"
     group: "LEGENDARY"
     max-level: 4
     applies: "SWORDS"
-    description: "Chance to increase EXP drops from mobs."
+    description: "Peluang meningkatkan EXP yang dijatuhkan mob."
 
   lifesteal:
     display-name: "Lifesteal"
     group: "LEGENDARY"
     max-level: 5
     applies: "SWORDS"
-    description: "A chance to steal health when attacking."
+    description: "Peluang menyerap darah lawan saat menyerang."
 
   overload:
     display-name: "Overload"
     group: "LEGENDARY"
     max-level: 3
     applies: "ARMOR"
-    description: "Unlocks additional hearts."
+    description: "Menambah jumlah hati (darah maksimal) saat dikenakan."
 
   armored:
     display-name: "Armored"
     group: "LEGENDARY"
     max-level: 4
     applies: "ARMOR"
-    description: "Decreases damage from enemy\nswords by 2% per level."
+    description: "Mengurangi damage dari pedang musuh sebesar 2% per level."
 
   blacksmith:
     display-name: "Blacksmith"
     group: "LEGENDARY"
     max-level: 5
     applies: "AXE"
-    description: "Repair your weapon in exchange for dealing less damage."
+    description: "Memperbaiki ketahanan senjata dengan sedikit pengurangan damage serangan."
 
   immortal:
     display-name: "Immortal"
     group: "FABLED"
     max-level: 4
     applies: "ARMOR"
-    description: "Chance to prevents your armor from taking durability damage."
+    description: "Peluang mencegah armor berkurang ketahanannya."
 
   unbreakable:
     display-name: "Unbreakable"
     group: "FABLED"
     max-level: 1
     applies: "TOOLS"
-    description: "Tools with this enchant become unbreakable"
+    description: "Membuat alat tidak dapat rusak."
 
   abiding:
     display-name: "Abiding"
     group: "LEGENDARY"
     max-level: 1
     applies: "WEAPONS"
-    description: "Weapons with this enchant become unbreakable"
+    description: "Membuat senjata tidak dapat rusak."
 
   disarmor:
     display-name: "Disarmor"
     group: "LEGENDARY"
     max-level: 8
     applies: "SWORD"
-    description: "Chance of unequipping random armor piece from your opponent."
+    description: "Peluang melepas satu bagian armor lawan secara acak."
 
   striker:
     display-name: "Striker"
     group: "ULTIMATE"
     max-level: 3
     applies: "BOW"
-    description: "Rain arrows over opponent."
+    description: "Menghujani lawan dengan anak panah dari atas."
 
   sniper:
     display-name: "Sniper"
     group: "ULTIMATE"
     max-level: 5
     applies: "BOW"
-    description: "Headshots with bows deal double damage."
+    description: "Tembakan busur tepat di kepala memberikan damage ganda."
 
   deadshot:
     display-name: "Deadshot"
     group: "LEGENDARY"
     max-level: 5
     applies: "TRIDENT"
-    description: "Headshots with tridents deal double damage."
+    description: "Lemparan Trident tepat di kepala memberikan damage ganda."
 
   soulbound:
     display-name: "Soulbound"
     group: "FABLED"
     max-level: 3
     applies: "WEAPONS + TOOLS + BOWS"
-    description: "A chance to keep item on death."
+    description: "Peluang mempertahankan item agar tidak jatuh saat mati."
 
   neutralize:
     display-name: "Neutralize"
     group: "FABLED"
     max-level: 2
     applies: "BOW, CROSSBOW"
-    description: "Chance to disarm opponent."
+    description: "Peluang melucuti senjata lawan."
 
   disarm:
     display-name: "Disarm"
     group: "FABLED"
     max-level: 3
     applies: "SWORDS"
-    description: "Chance to disarm opponent."
+    description: "Peluang melucuti senjata lawan."
 
   phoenix:
     display-name: "Phoenix"
     group: "FABLED"
     max-level: 3
     applies: "CHESTPLATES"
-    description: "Chance to revive yourself when killed."
+    description: "Peluang bangkit kembali secara otomatis saat hampir mati."
 
   scare:
     display-name: "Scare"
     group: "FABLED"
     max-level: 5
     applies: "WEAPONS"
-    description: "Chance to replace your opponents helmet to a pumpkin for a short time."
+    description: "Peluang mengganti helm lawan dengan labu untuk sesaat."
 
   strife:
     display-name: "Strife"
     group: "LEGENDARY"
     max-level: 3
     applies: "TRIDENT"
-    description: "Increases Trident melee damage."
+    description: "Meningkatkan damage serangan jarak dekat Trident."
 
   spark:
     display-name: "Spark"
     group: "ELITE"
     max-level: 3
     applies: "TRIDENT"
-    description: "Light opponents on fire."
+    description: "Membakar lawan yang terkena serangan."
 
   bluntforce:
     display-name: "Blunt Force"
     group: "ELITE"
     max-level: 4
     applies: "AXES"
-    description: "Chance to strike with great force."
+    description: "Peluang menghantam lawan dengan kekuatan besar."
 
   aegis:
     display-name: "Aegis"
     group: "ULTIMATE"
     max-level: 3
     applies: "BOOTS"
-    description: "Chance to gain speed when taking fall damage."
+    description: "Peluang mendapatkan tambahan kecepatan saat menerima damage jatuh."
 
   plummet:
     display-name: "Plummet"
     group: "ULTIMATE"
     max-level: 3
     applies: "BOOTS"
-    description: "Deal damage to nearby mobs when taking fall damage."
+    description: "Memberikan damage ke mob sekitar saat kamu menerima damage jatuh."
 
   suspend:
     display-name: "Suspend"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS"
-    description: "Chance to cause no knockback to mobs."
+    description: "Peluang menyerang mob tanpa menimbulkan dorongan (knockback)."
 
   nightowl:
     display-name: "Night Owl"
     group: "ULTIMATE"
     max-level: 3
     applies: "SWORDS"
-    description: "Deal more damage to mobs at night."
+    description: "Memberikan damage tambahan terhadap mob di malam hari."
 
   nightwalker:
     display-name: "Nightwalker"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS"
-    description: "Freeze mobs at night."
+    description: "Membekukan mob di malam hari."
 
   launch:
     display-name: "Launch"
     group: "LEGENDARY"
     max-level: 3
     applies: "SWORDS"
-    description: "Launch yourself by right-clicking."
+    description: "Melontarkan diri ke depan dengan Klik Kanan."
 
   slingshot:
     display-name: "Slingshot"
     group: "LEGENDARY"
     max-level: 3
     applies: "ELYTRA"
-    description: "Boost yourself into flight by right-clicking."
+    description: "Mendorong diri untuk terbang dengan Klik Kanan."
 
   nulify:
     display-name: "Nulify"
     group: "FABLED"
     max-level: 4
     applies: "WEAPONS"
-    description: "Chance to deal double damage while leaving enemy blind. Costs 40 souls / activation."
+    description: "Peluang memberi damage ganda sambil membutakan lawan (biaya 40 soul/aktivasi)."
 
   rush:
     display-name: "Rush"
     group: "FABLED"
     max-level: 3
     applies: "ELYTRA"
-    description: "Chance of speed boost when taking off with elytra. Costs 10 souls / activation."
+    description: "Peluang tambahan kecepatan saat lepas landas dengan Elytra (biaya 10 soul/aktivasi)."
 
   diploid:
     display-name: "Diploid"
     group: "FABLED"
     max-level: 5
     applies: "SWORDS"
-    description: "Chance to multiply mob drops. Costs 5 souls / activation."
+    description: "Peluang menggandakan drop mob (biaya 5 soul/aktivasi)."
 
   multiplication:
     display-name: "Multiplication"
     group: "FABLED"
     max-level: 5
     applies: "PICKAXE"
-    description: "Chance to multiply ore drops. Costs 5 souls / activation."
+    description: "Peluang menggandakan hasil tambang bijih (biaya 5 soul/aktivasi)."
 
   fuddle:
     display-name: "Fuddle"
     group: "ULTIMATE"
     max-level: 3
     applies: "SWORDS"
-    description: "Disorganize opponent's hotbar."
+    description: "Mengacak susunan hotbar milik lawan."
 
   spiritmaster:
     display-name: "Spiritmaster"
     group: "FABLED"
     max-level: 3
     applies: "SWORDS"
-    description: "Chance to get more souls from killing players."
+    description: "Peluang memperoleh soul lebih banyak dari mengalahkan pemain."
 
   axeofspirits:
     display-name: "Axe of Spirits"
     group: "FABLED"
     max-level: 3
     applies: "AXES"
-    description: "Chance to get more souls from killing players."
+    description: "Peluang memperoleh soul lebih banyak dari mengalahkan pemain."
 
   soulminer:
     display-name: "Soulminer"
     group: "FABLED"
     max-level: 3
     applies: "PICKAXE"
-    description: "Chance to get souls by mining."
+    description: "Peluang memperoleh soul saat menambang."
 
   soulgrind:
     display-name: "Soulgrind"
     group: "FABLED"
     max-level: 3
     applies: "SWORDS"
-    description: "Chance to get souls by killing mobs."
+    description: "Peluang memperoleh soul saat mengalahkan mob."
 
   deranged:
     display-name: "Deranged"
     group: "LEGENDARY"
     max-level: 3
     applies: "SWORDS"
-    description: "Strike lightning at nearby players."
+    description: "Menyambar petir ke pemain lawan di sekitar."
 
   magnet:
     display-name: "Magnet"
     group: "ELITE"
     max-level: 3
     applies: "SWORDS"
-    description: "Your attack pulls players towards you."
+    description: "Serangan menarik pemain lawan ke arahmu."
 
   callallies:
     display-name: "Call to Allies"
     group: "ULTIMATE"
     max-level: 3
     applies: "GOAT HORN"
-    description: "Call your allies to your aid if you are in danger."
-
+    description: "Memanggil sekutu untuk membantu saat kamu dalam bahaya."
