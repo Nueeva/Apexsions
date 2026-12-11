@@ -6,11 +6,9 @@
 enabled: true
 
 # Baris pertama : Nama Server & Tagline Resmi (Clean & Minimalist)
-line-1: "                    <gradient:#c0392b:#8e1b1b><bold>APEXSIONS</bold></gradient> <dark_gray>|</dark_gray> <aqua><bold>26.2</bold></aqua>"
-
-# Baris kedua: Versi Dukungan (Center-Aligned)
+line-1: "                  <#f5c542><bold>APEXSIONS</bold></#f5c542> <dark_gray>|</dark_gray> <aqua>26.3</aqua>"
 lines-2:
-  - "                   <gray>The Peak Civilizations</gray>"
+  - "                 <gray>The Peak Civilizations</gray>"
 
 # Pengaturan Jumlah Slot Pemain di Tampilan Server List
 player-count:

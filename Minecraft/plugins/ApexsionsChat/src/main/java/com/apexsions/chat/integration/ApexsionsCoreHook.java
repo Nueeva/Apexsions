@@ -126,6 +126,36 @@ public class ApexsionsCoreHook {
         }
     }
 
+    public String getUnifiedTitleOfKingdom(UUID uuid) {
+        if (!isAvailable() || uuid == null) return "Wanderer";
+        try {
+            ApexsionsCoreAPI api = CoreBridge.getApi();
+            return api != null ? api.getUnifiedTitleOfKingdom(uuid) : "Wanderer";
+        } catch (Throwable t) {
+            return "Wanderer";
+        }
+    }
+
+    public String getUnifiedTitleOfKingdomFormatted(UUID uuid) {
+        if (!isAvailable() || uuid == null) return "<#94a3b8>Wanderer</#94a3b8>";
+        try {
+            ApexsionsCoreAPI api = CoreBridge.getApi();
+            return api != null ? api.getUnifiedTitleOfKingdomFormatted(uuid) : "<#94a3b8>Wanderer</#94a3b8>";
+        } catch (Throwable t) {
+            return "<#94a3b8>Wanderer</#94a3b8>";
+        }
+    }
+
+    public String getPlayerRankKey(UUID uuid) {
+        if (!isAvailable() || uuid == null) return "wanderer";
+        try {
+            ApexsionsCoreAPI api = CoreBridge.getApi();
+            return api != null ? api.getPlayerRankKey(uuid) : "wanderer";
+        } catch (Throwable t) {
+            return "wanderer";
+        }
+    }
+
     public boolean isPlayerVanished(UUID uuid) {
         if (!isAvailable() || uuid == null) return false;
         try {

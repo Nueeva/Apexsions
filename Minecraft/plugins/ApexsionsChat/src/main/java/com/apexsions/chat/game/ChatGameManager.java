@@ -105,8 +105,8 @@ public class ChatGameManager {
             ChatGame current = activeGame.getAndSet(null);
             if (current != null && !winnerClaimed.get()) {
                 Bukkit.broadcast(miniMessage.deserialize(
-                        "<gray>[<gold>⚡</gold>] <red>Time's up! Nobody answered the chat game in time. The answer was:</red> <yellow><bold>"
-                                + current.getAnswer() + "</bold></yellow>"
+                        "<dark_gray>[<gold>Kuis</gold>]</dark_gray> <gray>Waktu habis. Jawaban yang benar:</gray> <yellow>"
+                                + current.getAnswer() + "</yellow>"
                 ));
             }
             scheduleNextGame();
@@ -135,14 +135,13 @@ public class ChatGameManager {
                 boolean xpEnabled = config.getBoolean("games.rewards.xp.enabled", true) && xp > 0;
 
                 String rewardText = xpEnabled
-                        ? " <dark_gray>•</dark_gray> <gray>Hadiah:</gray> <yellow><bold>+" + xp + " XP</bold></yellow>"
+                        ? " <dark_gray>·</dark_gray> <yellow>+" + xp + " XP</yellow>"
                         : "";
 
-                // Broadcast win
                 Bukkit.broadcast(miniMessage.deserialize(
-                        "<gradient:#22c55e:#16a34a><bold>🎉 CHAT GAME</bold></gradient> <dark_gray>➔</dark_gray> <white><bold>"
-                        + player.getName() + "</bold></white> <gray>menjawab benar dalam</gray> <yellow>"
-                        + timeFormatted + " detik</yellow><gray>! Jawaban:</gray> <yellow><bold>" + game.getAnswer() + "</bold></yellow>"
+                        "<dark_gray>[<green>Kuis</green>]</dark_gray> <white>"
+                        + player.getName() + "</white> <gray>menjawab benar dalam</gray> <yellow>"
+                        + timeFormatted + "d</yellow> <dark_gray>(</dark_gray><yellow>" + game.getAnswer() + "</yellow><dark_gray>)</dark_gray>"
                         + rewardText
                 ));
 
@@ -176,7 +175,7 @@ public class ChatGameManager {
             int currentLvl = plugin.getApexsionsCoreHook().getPlayerLevel(player.getUniqueId());
             if (player.isOnline()) {
                 player.sendMessage(miniMessage.deserialize(
-                        "<gradient:#ffeaa7:#55efc4><bold>🎁 HADIAH CHAT GAME:</bold></gradient> <green>Selamat! Kamu mendapatkan <yellow><bold>+" + xp + " XP</bold></yellow> <dark_gray>•</dark_gray> <gray>Level saat ini: <gold><bold>Lv. " + currentLvl + "</bold></gold></gray></green>"
+                        "<green>Hadiah Kuis:</green> <yellow>+" + xp + " XP</yellow> <dark_gray>·</dark_gray> <gray>Level saat ini: <gold>Lv. " + currentLvl + "</gold></gray>"
                 ));
             }
         }

@@ -30,7 +30,6 @@ commands:
   kingdomchat:
     aliases:
       - kchat
-      - kc
     description: Switch to or speak in Kingdom chat.
     permission: apexsionschat.channel.kingdom
     usage: /kingdomchat [message]

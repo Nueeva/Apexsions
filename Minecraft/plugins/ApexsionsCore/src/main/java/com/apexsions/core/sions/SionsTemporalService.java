@@ -255,10 +255,9 @@ public class SionsTemporalService {
             }
         }
 
-        // 3. Broadcast Lore Reconstruction Announcement
+        // 3. Broadcast clean restoration notice
         if (announce && restoredCount > 0) {
-            String message = "<dark_purple>✦ [SIONS] </dark_purple><light_purple><bold>ANOMALI TEMPORAL TERRA INTERDICTA (SIONS)!</bold></light_purple><newline>" +
-                    "<gray>Gaya gravitasi dan anomali waktu kuno telah berputar. <gold>" + restoredCount + "</gold> reruntuhan peradaban kuno telah menyusun kembali dirinya!</gray>";
+            String message = "<light_purple>Sions</light_purple> <dark_gray>›</dark_gray> <gray>Area reruntuhan Sions telah dipulihkan (<white>" + restoredCount + "</white> blok).</gray>";
 
             boolean serverWide = plugin.getConfig().getBoolean("sions-temporal.broadcast-server", false);
             if (serverWide) {

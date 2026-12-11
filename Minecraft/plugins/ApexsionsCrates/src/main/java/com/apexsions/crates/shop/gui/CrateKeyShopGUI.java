@@ -44,7 +44,7 @@ public class CrateKeyShopGUI implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.shopManager = plugin.getKeyShopManager();
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f39c12:#e74c3c><bold>✦ TOKO CRATE KEYS ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f39c12:#e74c3c><bold>Toko Kunci Crate</bold></gradient>"));
         buildGUI();
     }
 
@@ -58,7 +58,7 @@ public class CrateKeyShopGUI implements InventoryHolder {
         slotKeyMap.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<gold>✦</gold>");
+        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Fill borders
         for (int i = 0; i < 54; i++) {
@@ -105,7 +105,7 @@ public class CrateKeyShopGUI implements InventoryHolder {
         ItemStack closeBtn = new ItemStack(Material.BARRIER);
         ItemMeta closeMeta = closeBtn.getItemMeta();
         if (closeMeta != null) {
-            closeMeta.displayName(mm.deserialize("<red><bold>✖ TUTUP</bold></red>"));
+            closeMeta.displayName(mm.deserialize("<red><bold>Tutup</bold></red>"));
             closeBtn.setItemMeta(closeMeta);
         }
         inventory.setItem(49, closeBtn);
@@ -115,20 +115,20 @@ public class CrateKeyShopGUI implements InventoryHolder {
         ItemStack item = new ItemStack(Material.BEACON);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<gradient:#e67e22:#f1c40f><bold>🗝 PASAR CRATE KEY APEXSIONS</bold></gradient>"));
+            meta.displayName(mm.deserialize("<gradient:#e67e22:#f1c40f><bold>Toko Kunci Crate Apexsions</bold></gradient>"));
             List<Component> lore = new ArrayList<>();
-            lore.add(mm.deserialize("<gray>Beli kunci peti misteri kerajaan dengan aman.</gray>"));
+            lore.add(mm.deserialize("<gray>Beli kunci crate menggunakan saldo dalam game.</gray>"));
             lore.add(Component.empty());
 
             double rupiahBal = shopManager.getPlayerBalance(player, "rupiah");
             double diamondBal = shopManager.getPlayerBalance(player, "diamond");
             double coinsBal = shopManager.getPlayerBalance(player, "battle_coins");
 
-            lore.add(mm.deserialize("<gray>Saldo Rupiah Kamu:</gray> <green><bold>" + shopManager.formatPrice(rupiahBal, "rupiah") + "</bold></green>"));
-            lore.add(mm.deserialize("<gray>Saldo Diamond Kamu:</gray> <aqua><bold>" + (long) diamondBal + " 💎</bold></aqua>"));
-            lore.add(mm.deserialize("<gray>Saldo Battle Coins Kamu:</gray> <yellow><bold>" + (long) coinsBal + " 🪙</bold></yellow>"));
+            lore.add(mm.deserialize("<gray>Saldo Rupiah:</gray> <green><bold>" + shopManager.formatPrice(rupiahBal, "rupiah") + "</bold></green>"));
+            lore.add(mm.deserialize("<gray>Saldo Diamond:</gray> <aqua><bold>" + (long) diamondBal + " Diamond</bold></aqua>"));
+            lore.add(mm.deserialize("<gray>Saldo Battle Coins:</gray> <yellow><bold>" + (long) coinsBal + " Koin</bold></yellow>"));
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<yellow>Klik pada kunci di bawah untuk melakukan pembelian!</yellow>"));
+            lore.add(mm.deserialize("<yellow>Klik kunci di bawah untuk membeli.</yellow>"));
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             item.setItemMeta(meta);
@@ -155,15 +155,15 @@ public class CrateKeyShopGUI implements InventoryHolder {
             String x10Formatted = shopManager.formatPrice(unitPrice * 10, currency);
 
             List<Component> lore = new ArrayList<>();
-            lore.add(mm.deserialize("<gray>Tipe Kunci: <yellow>" + (crateKey.isVirtual() ? "Virtual Key ✦" : "Physical Item 🗝") + "</yellow></gray>"));
-            String currTag = "diamond".equalsIgnoreCase(currency) ? "DIAMOND 💎" : (("battle_coins".equalsIgnoreCase(currency) || "battlecoins".equalsIgnoreCase(currency)) ? "BATTLE COINS 🪙" : "RUPIAH (Rp.)");
+            lore.add(mm.deserialize("<gray>Tipe Kunci: <yellow>" + (crateKey.isVirtual() ? "Virtual" : "Item Fisik") + "</yellow></gray>"));
+            String currTag = "diamond".equalsIgnoreCase(currency) ? "Diamond" : (("battle_coins".equalsIgnoreCase(currency) || "battlecoins".equalsIgnoreCase(currency)) ? "Battle Coins" : "Rupiah (Rp)");
             lore.add(mm.deserialize("<gray>Mata Uang: <gold>" + currTag + "</gold></gray>"));
             lore.add(mm.deserialize("<gray>Harga Satuan:</gray> <gold><bold>" + unitFormatted + "</bold></gold>"));
             lore.add(Component.empty());
             lore.add(mm.deserialize("<white>Pilihan Pembelian:</white>"));
-            lore.add(mm.deserialize("<yellow>▶ Klik Kiri:</yellow> <gray>Beli 1x (</gray><gold>" + unitFormatted + "</gold><gray>)</gray>"));
-            lore.add(mm.deserialize("<yellow>▶ Klik Kanan:</yellow> <gray>Beli 5x (</gray><gold>" + x5Formatted + "</gold><gray>)</gray>"));
-            lore.add(mm.deserialize("<yellow>▶ Shift + Klik:</yellow> <gray>Beli 10x (</gray><gold>" + x10Formatted + "</gold><gray>)</gray>"));
+            lore.add(mm.deserialize("<yellow>Klik Kiri:</yellow> <gray>Beli 1x (</gray><gold>" + unitFormatted + "</gold><gray>)</gray>"));
+            lore.add(mm.deserialize("<yellow>Klik Kanan:</yellow> <gray>Beli 5x (</gray><gold>" + x5Formatted + "</gold><gray>)</gray>"));
+            lore.add(mm.deserialize("<yellow>Shift + Klik:</yellow> <gray>Beli 10x (</gray><gold>" + x10Formatted + "</gold><gray>)</gray>"));
 
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);

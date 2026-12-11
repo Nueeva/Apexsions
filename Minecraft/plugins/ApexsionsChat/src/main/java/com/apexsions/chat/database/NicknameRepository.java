@@ -52,22 +52,8 @@ public class NicknameRepository {
     public CompletableFuture<Void> save(NicknameData data) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         db.runAsync(() -> {
-            String sql = "INSERT INTO apexsions_nicknames (player_uuid, player_name, nickname_raw, color_style, tokens, updated_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?) " +
-                    "ON CONFLICT(player_uuid) DO UPDATE SET " +
-                    "player_name = excluded.player_name, " +
-                    "nickname_raw = excluded.nickname_raw, " +
-                    "color_style = excluded.color_style, " +
-                    "tokens = excluded.tokens, " +
-                    "updated_at = excluded.updated_at";
-            try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, data.getUuid().toString());
-                ps.setString(2, data.getPlayerName());
-                ps.setString(3, data.getNicknameRaw() != null ? data.getNicknameRaw() : "");
-                ps.setString(4, data.getColorStyleId());
-                ps.setInt(5, data.getTokens());
-                ps.setLong(6, data.getUpdatedAt());
-                ps.executeUpdate();
+            try {
+                saveSync(data);
                 future.complete(null);
             } catch (SQLException e) {
                 plugin.getLogger().severe("Failed to save nickname for " + data.getUuid() + ": " + e.getMessage());
@@ -75,6 +61,26 @@ public class NicknameRepository {
             }
         });
         return future;
+    }
+
+    public void saveSync(NicknameData data) throws SQLException {
+        String sql = "INSERT INTO apexsions_nicknames (player_uuid, player_name, nickname_raw, color_style, tokens, updated_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?) " +
+                "ON CONFLICT(player_uuid) DO UPDATE SET " +
+                "player_name = excluded.player_name, " +
+                "nickname_raw = excluded.nickname_raw, " +
+                "color_style = excluded.color_style, " +
+                "tokens = excluded.tokens, " +
+                "updated_at = excluded.updated_at";
+        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, data.getUuid().toString());
+            ps.setString(2, data.getPlayerName());
+            ps.setString(3, data.getNicknameRaw() != null ? data.getNicknameRaw() : "");
+            ps.setString(4, data.getColorStyleId());
+            ps.setInt(5, data.getTokens());
+            ps.setLong(6, data.getUpdatedAt());
+            ps.executeUpdate();
+        }
     }
 
     public CompletableFuture<Optional<NicknameData>> findByNickname(String rawNick) {

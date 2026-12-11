@@ -9,8 +9,8 @@ import org.bukkit.Material;
  */
 public enum MarketEvent {
     MARKET_EQUILIBRIUM(
-            "Keseimbangan Pasar",
-            "Iklim ekonomi stabil. Seluruh komoditas diperdagangkan pada nilai pasar normal.",
+            "Pasar Stabil",
+            "Seluruh komoditas diperdagangkan pada harga normal.",
             Material.CLOCK,
             "#f1c40f",
             "#f39c12",
@@ -22,8 +22,8 @@ public enum MarketEvent {
             1.00  // mob drops
     ),
     AGRARIAN_BOOM(
-            "Musim Panen Raya Realm",
-            "Hasil panen ladang dan peternakan melimpah! Permintaan ekspor hasil pangan melonjak +25%.",
+            "Musim Panen",
+            "Harga jual hasil tani dan makanan naik +25%, pewarna +10%.",
             Material.GOLDEN_CARROT,
             "#2ecc71",
             "#27ae60",
@@ -35,8 +35,8 @@ public enum MarketEvent {
             1.00  // mob drops
     ),
     GOLD_RUSH(
-            "Demam Emas & Mineral",
-            "Eksplorasi geologis besar-besaran! Permintaan bijih logam dan permata melonjak +25%.",
+            "Lonjakan Mineral",
+            "Harga jual bijih dan mineral naik +25%, blok bangunan +15%.",
             Material.RAW_GOLD_BLOCK,
             "#e67e22",
             "#d35400",
@@ -48,8 +48,8 @@ public enum MarketEvent {
             1.00  // mob drops
     ),
     WAR_MOBILIZATION(
-            "Mobilisasi Tempur Tiga Kerajaan",
-            "Kerajaan memperkuat pertahanan realm! Drop monster, bubuk mesiu, dan logam dibeli mahal (+30%).",
+            "Permintaan Perang",
+            "Harga jual drop monster naik +30%, mineral +20%, makanan +15%.",
             Material.NETHERITE_SWORD,
             "#e74c3c",
             "#c0392b",
@@ -58,11 +58,11 @@ public enum MarketEvent {
             1.20, // ores (+20%)
             1.00, // blocks
             1.00, // dyes
-            1.30  // mob drops (+30%)
+            1.30  // mob drops
     ),
     CONSTRUCTION_WAVE(
-            "Era Rekonstruksi & Arsitektur",
-            "Proyek peradaban megah dicanangkan! Permintaan batu, marmer, tuff, dan kayu bangunan melonjak +25%.",
+            "Proyek Pembangunan",
+            "Harga jual blok bangunan naik +25%, pewarna +15%, mineral +10%.",
             Material.CHISELED_TUFF_BRICKS,
             "#3498db",
             "#2980b9",

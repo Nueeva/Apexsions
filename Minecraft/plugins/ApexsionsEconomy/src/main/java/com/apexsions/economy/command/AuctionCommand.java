@@ -39,7 +39,7 @@ public class AuctionCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase();
 
         if (sub.equals("admin") && args.length >= 2 && args[1].equalsIgnoreCase("clear")) {
-            if (!player.hasPermission("apexsionseconomy.admin") && !player.hasPermission("apexpassionseconomy.admin") && !player.isOp()) {
+            if (!player.hasPermission("apexsionseconomy.admin") && !player.isOp()) {
                 player.sendMessage("§cAnda tidak memiliki izin admin lelang!");
                 return true;
             }

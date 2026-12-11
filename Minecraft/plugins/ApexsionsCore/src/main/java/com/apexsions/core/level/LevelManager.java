@@ -185,19 +185,23 @@ public class LevelManager {
             pLoc.getWorld().spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, pLoc.add(0, 1, 0), 60, 0.6, 0.8, 0.6, 0.15);
             pLoc.getWorld().spawnParticle(org.bukkit.Particle.FIREWORK, pLoc, 35, 0.5, 0.5, 0.5, 0.1);
 
-            // Chat Announcement
-            player.sendMessage(miniMessage.deserialize("<gradient:#ffe900:#f39c12><bold>════════════════ [ LEVEL UP! ] ════════════════</bold></gradient>"));
-            player.sendMessage(miniMessage.deserialize("<yellow>Selamat! Level progresi Anda telah meningkat ke: <gold><bold>Level " + newLevel + "</bold></gold></yellow>"));
-            player.sendMessage(miniMessage.deserialize("<gray>Gelar Tingkat: <yellow><bold>" + newTitle + "</bold></yellow></gray>"));
-            player.sendMessage(miniMessage.deserialize("<gray>Hadiah Level: <green><bold><click:run_command:'/kingdom rewards'><hover:show_text:'<yellow>Klik untuk membuka Menu Hadiah</yellow>'><u>[KLIK DI SINI UNTUK KLAIM REWARD]</u></click></bold></green></gray>"));
-            player.sendMessage(miniMessage.deserialize("<gradient:#ffe900:#f39c12><bold>═══════════════════════════════════════════════</bold></gradient>"));
+            // Chat Announcement (clean, concise, zero border walls)
+            String unified = plugin.getApi() != null
+                    ? plugin.getApi().getUnifiedTitleOfKingdomFormatted(player.getUniqueId())
+                    : newTitle;
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Level Up</#f5c542> <dark_gray>›</dark_gray> <gray>Naik ke </gray><white>Level " + newLevel + "</white> <dark_gray>·</dark_gray> " + unified + " <green><click:run_command:'/kingdom rewards'><hover:show_text:'<yellow>Buka menu hadiah level</yellow>'>[Klaim Hadiah]</click></green>"));
+            if (plugin.getNameplateManager() != null) {
+                plugin.getNameplateManager().refreshPlayer(player);
+            }
         }
 
         // Server milestone broadcast for major tiers
         if (newLevel % 10 == 0 || newLevel == 25 || newLevel == 75) {
-            String kName = region != null ? region.getDisplayName() : "Apexsions";
             String pName = player != null ? player.getName() : data.getUsername();
-            Component milestoneMsg = miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>👑 APEXSIONS MILESTONE 👑</bold></gradient> <yellow>Pemain <white>" + pName + "</white> dari kerajaan <gold>" + kName + "</gold> baru saja mencapai <gold><bold>Level " + newLevel + " (" + newTitle + ")</bold></gold>!</yellow>");
+            String unified = plugin.getApi() != null
+                    ? plugin.getApi().getUnifiedTitleOfKingdomFormatted(data.getUuid())
+                    : newTitle;
+            Component milestoneMsg = miniMessage.deserialize("<#f5c542>Milestone</#f5c542> <dark_gray>›</dark_gray> " + unified + " <dark_gray>·</dark_gray> <white>" + miniMessage.escapeTags(pName) + "</white> <gray>mencapai</gray> <gold>Level " + newLevel + "</gold>.");
             Bukkit.broadcast(milestoneMsg);
         }
 

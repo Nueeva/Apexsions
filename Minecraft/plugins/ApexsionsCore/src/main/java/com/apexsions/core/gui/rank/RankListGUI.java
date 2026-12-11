@@ -28,7 +28,7 @@ public class RankListGUI implements InventoryHolder {
     public RankListGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f1c40f:#e67e22><bold>✦ DAFTAR RANK APEXSIONS ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Daftar Rank Apexsions</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -42,7 +42,7 @@ public class RankListGUI implements InventoryHolder {
 
         ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
         ItemStack innerBg = createGlass(Material.GRAY_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack goldDecor = createGlass(Material.YELLOW_STAINED_GLASS_PANE, "<gold>✦</gold>");
+        ItemStack goldDecor = createGlass(Material.YELLOW_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -56,21 +56,21 @@ public class RankListGUI implements InventoryHolder {
         inventory.setItem(46, goldDecor);
         inventory.setItem(52, goldDecor);
 
-        String currentRank = plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRank(player) : "Wanderer";
-        String currentRankDisplay = plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankDisplayName(player) : "Wanderer";
+        String currentRank = plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer";
+        String currentRankDisplay = com.apexsions.core.api.IdentityFormatter.formatRankBadgeMiniMessage(currentRank);
 
         // Header Slot 4: Overview
         ItemStack header = new ItemStack(Material.NETHER_STAR);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 HIERARKI & RANK APEXSIONS 👑</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Hierarki Rank Apexsions</bold></#f5c542>"));
             hMeta.lore(List.of(
-                    mm.deserialize("<gray>Tatanan 5 Tingkat & 11 Kasta Sosial Peradaban.</gray>"),
+                    mm.deserialize("<gray>5 Tingkat & 11 Rank resmi Apexsions.</gray>"),
                     Component.empty(),
-                    mm.deserialize("<gray>Rank Anda Saat Ini:</gray> " + currentRankDisplay),
-                    mm.deserialize("<gray>Store Resmi:</gray> <yellow>store.apexsions.net</yellow>"),
+                    mm.deserialize("<gray>Rank Anda:</gray> " + currentRankDisplay),
+                    mm.deserialize("<gray>Toko Resmi:</gray> <yellow>web.apexsions.com/store</yellow>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>Klik rank donatur untuk melihat info toko web!</yellow>")
+                    mm.deserialize("<gray>Klik rank donatur untuk info toko web.</gray>")
             ));
             header.setItemMeta(hMeta);
         }
@@ -240,24 +240,18 @@ public class RankListGUI implements InventoryHolder {
 
         if (slot >= 38 && slot <= 42) {
             player.closeInventory();
-            player.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
-            player.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>🛒 PORTAL TOKO RESMI APEXSIONS 🛒</bold></gradient>"));
-            player.sendMessage(mm.deserialize("<gray>Dukung server dan dapatkan rank donatur eksklusif di:</gray>"));
-            player.sendMessage(mm.deserialize("<yellow><bold><click:open_url:'https://store.apexsions.net'><hover:show_text:'<green>Klik untuk membuka store.apexsions.net</green>'>▶ https://store.apexsions.net ◀</click></bold></yellow>"));
-            player.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Apexsions Store</#f5c542> <dark_gray>›</dark_gray> <gray>Lihat rank donatur resmi di </gray><yellow><click:open_url:'https://web.apexsions.com/store'><hover:show_text:'<green>Buka https://web.apexsions.com/store</green>'><u>https://web.apexsions.com/store</u></click></yellow>"));
             return;
         }
 
         if (slot == 51) {
             player.closeInventory();
-            player.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
-            player.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>📖 TATANAN 5 TINGKAT KASTA APEXSIONS 📖</bold></gradient>"));
-            player.sendMessage(mm.deserialize("<gold>● Tingkat V (Puncak Kedaulatan):</gold> <white>The Ancestor (Weight 100)</white>"));
-            player.sendMessage(mm.deserialize("<light_purple>● Tingkat IV (Dewan Otoritas):</light_purple> <white>Architect & Overseer (Weight 95 - Setara)</white>"));
-            player.sendMessage(mm.deserialize("<aqua>● Tingkat III (Administrasi & Staf):</aqua> <white>Warden (Weight 90) & Herald (Weight 80)</white>"));
-            player.sendMessage(mm.deserialize("<yellow>● Tingkat II (Ordo Bangsawan):</yellow> <white>Sions (70), Emperor (60), Sovereign (50), Archon (40), Ascendant (30)</white>"));
-            player.sendMessage(mm.deserialize("<gray>● Tingkat I (Fondasi Peradaban):</gray> <white>Wanderer (Weight 10 - Default)</white>"));
-            player.sendMessage(mm.deserialize("<dark_gray><strikethrough>────────────────────────────────────────</strikethrough></dark_gray>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Daftar Tingkat Rank Apexsions</#f5c542>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier V:</gray> <#e53935>Ancestor</#e53935> <dark_gray>(100)</dark_gray>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier IV:</gray> <#a855f7>Architect</#a855f7> & <#f59e0b>Overseer</#f59e0b> <dark_gray>(95)</dark_gray>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier III:</gray> <#3b82f6>Warden</#3b82f6> <dark_gray>(90)</dark_gray> & <#f43f5e>Herald</#f43f5e> <dark_gray>(80)</dark_gray>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier II (Donatur):</gray> <#22d3ee>Sions</#22d3ee>, <#ef4444>Emperor</#ef4444>, <#f59e0b>Sovereign</#f59e0b>, <#38bdf8>Archon</#38bdf8>, <#34d399>Ascendant</#34d399>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier I:</gray> <#94a3b8>Wanderer</#94a3b8> <dark_gray>(Default)</dark_gray>"));
         }
     }
 

@@ -34,14 +34,14 @@ enchanting-table:
   button-2-level-2-bonus-chance: 20.0 # Peluang mulai langsung di Level II
 
 messages:
-  prefix: "<gradient:#9b59b6:#e74c3c><bold>✦ SIHIR APEXSIONS ✦</bold></gradient> "
-  no-permission: "<red>Kamu tidak memiliki izin untuk melakukan ini!</red>"
-  book-applied: "<green><bold>✓ BERHASIL!</bold> Sihir <gold>%enchant% %level%</gold> berhasil diterapkan ke itemmu!</green>"
-  book-failed: "<red><bold>✖ GAGAL!</bold> Sihir gagal meresap ke dalam item!</red>"
-  book-destroyed: "<red><bold>☠ HANCUR!</bold> Item hancur lebur karena energi sihir yang tidak stabil!</red>"
-  white-scroll-saved: "<aqua><bold>🛡 WHITE SCROLL AKTIF!</bold> Itemmu terlindungi dari kehancuran!</aqua>"
-  not-enough-money: "<red>Saldo %currency% kamu tidak mencukupi! Dibutuhkan: <gold>%amount%</gold></red>"
-  limit-reached: "<red><bold>✖ BATAS MAKSIMAL TERCAPAI!</bold> Item ini sudah mencapai batas maksimal sihirmu (<gold>%limit% custom enchant</gold>)!</red>"
+  prefix: "<gradient:#9b59b6:#e74c3c><bold>[Custom Enchants]</bold></gradient> "
+  no-permission: "<red>Kamu tidak memiliki izin untuk melakukan ini.</red>"
+  book-applied: "<green><bold>Berhasil.</bold> Enchant <gold>%enchant% %level%</gold> diterapkan ke item.</green>"
+  book-failed: "<red><bold>Gagal.</bold> Enchant gagal diterapkan ke item.</red>"
+  book-destroyed: "<red><bold>Item Hancur.</bold> Item hancur saat proses enchant gagal.</red>"
+  white-scroll-saved: "<aqua><bold>White Scroll Aktif.</bold> Item terlindungi dari kehancuran.</aqua>"
+  not-enough-money: "<red>Saldo %currency% tidak cukup. Dibutuhkan: <gold>%amount%</gold>.</red>"
+  limit-reached: "<red><bold>Batas Tercapai.</bold> Item ini sudah mencapai batas maksimal (<gold>%limit% custom enchant</gold>).</red>"
 
 enchant-limits:
   # Batasan default custom enchant per item jika tidak memiliki rank/permission khusus

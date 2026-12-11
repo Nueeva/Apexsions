@@ -21,7 +21,7 @@ public final class AuthMeHook {
     public static boolean isAvailable() {
         if (available == null) {
             try {
-                Class.forName("fr.xephi.authme.api.v8.AuthMeApi");
+                Class.forName("fr.xephi.authme.api.v3.AuthMeApi");
                 available = Bukkit.getPluginManager().isPluginEnabled("AuthMe");
             } catch (ClassNotFoundException e) {
                 available = false;
@@ -40,7 +40,7 @@ public final class AuthMeHook {
         }
 
         try {
-            Class<?> apiClass = Class.forName("fr.xephi.authme.api.v8.AuthMeApi");
+            Class<?> apiClass = Class.forName("fr.xephi.authme.api.v3.AuthMeApi");
             Method getInstance = apiClass.getMethod("getInstance");
             Object apiInstance = getInstance.invoke(null);
             Method isAuth = apiClass.getMethod("isAuthenticated", Player.class);

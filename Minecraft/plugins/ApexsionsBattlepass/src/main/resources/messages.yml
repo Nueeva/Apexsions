@@ -1,49 +1,49 @@
-prefix: "&8[&6&lApexsions BP&8] &r"
+prefix: "&8[&6&lBattlepass&8] &r"
 
 no-permission: "%prefix%&cAnda tidak memiliki izin untuk menggunakan perintah ini."
-admin-no-permission: "%prefix%&cAnda tidak memiliki izin untuk membuka Admin Panel BattlePass."
+admin-no-permission: "%prefix%&cAnda tidak memiliki izin untuk membuka Panel Admin Battlepass."
 player-only: "%prefix%&cPerintah ini hanya dapat dijalankan oleh pemain."
-plugin-reloaded: "%prefix%&aKonfigurasi Apexsions Battlepass berhasil direload!"
+plugin-reloaded: "%prefix%&aKonfigurasi Apexsions Battlepass berhasil dimuat ulang."
 invalid-args: "%prefix%&cArgumen tidak valid. Gunakan &e/bp &catau &e/abp help &cuntuk bantuan."
 player-not-found: "%prefix%&cPemain &e%player% &ctidak ditemukan atau sedang offline."
 
 # Season Messages
-season-not-started: "%prefix%&cSeason belum dimulai! Dimulai pada: &e%date%"
-season-transition-active: "%prefix%&eSeason telah berakhir! Saat ini berada dalam &6Masa Transisi (1 Hari)&e. Anda hanya dapat mengklaim reward level."
+season-not-started: "%prefix%&cSeason belum dimulai. Dimulai pada: &e%date%"
+season-transition-active: "%prefix%&eSeason telah berakhir. Saat ini dalam &6Masa Transisi (1 Hari)&e — Anda hanya dapat mengklaim hadiah level."
 season-ended: "%prefix%&cSeason saat ini telah berakhir."
 
 # XP & Level Messages
-xp-gained: "%prefix%&a+ %amount% XP Battle Pass!"
-level-up: "%prefix%&6&lLEVEL UP! &aSelamat! Battle Pass Anda telah naik ke &eLevel %level%&a!"
-max-level-overflow-converted: "%prefix%&6&lMAX LEVEL BONUS! &e+%coins% %currency% &aditambahkan ke saldo Anda &8(&7Konversi %xp% XP berlebih&8)&a!"
+xp-gained: "%prefix%&a+%amount% XP Battlepass"
+level-up: "%prefix%&6&lNAIK LEVEL! &aBattlepass Anda naik ke &eLevel %level%&a."
+max-level-overflow-converted: "%prefix%&6&lBONUS LEVEL MAKSIMAL! &e+%coins% %currency% &aditambahkan ke saldo &8(&7konversi %xp% XP berlebih&8)&a."
 
 # Reward Messages
-reward-claimed: "%prefix%&aBerhasil mengklaim reward level &e%level% &8(&f%pass% Pass&8)&a!"
-reward-already-claimed: "%prefix%&cReward level &e%level% &cuntuk pass &e%pass% &csudah pernah diklaim."
-reward-level-not-reached: "%prefix%&cLevel Anda belum mencukupi untuk mengklaim reward ini! (Butuh Level %level%)"
-reward-pass-locked: "%prefix%&cAnda belum memiliki &e%pass% Pass&c!"
+reward-claimed: "%prefix%&aBerhasil mengklaim hadiah level &e%level% &8(&f%pass% Pass&8)&a."
+reward-already-claimed: "%prefix%&cHadiah level &e%level% &cuntuk &e%pass% Pass &csudah pernah diklaim."
+reward-level-not-reached: "%prefix%&cLevel Anda belum mencukupi untuk hadiah ini (butuh Level %level%)."
+reward-pass-locked: "%prefix%&cAnda belum memiliki &e%pass% Pass&c."
 
 # Currency & Shop Messages
-currency-added: "%prefix%&aBerhasil menambahkan &e%amount% %currency% &ckepada &e%player%."
-currency-removed: "%prefix%&aBerhasil mengurangkan &e%amount% %currency% &cdari &e%player%."
-currency-set: "%prefix%&aBerhasil mengatur %currency% &e%player% &cmenjadi &e%amount%."
+currency-added: "%prefix%&aBerhasil menambahkan &e%amount% %currency% &akepada &e%player%&a."
+currency-removed: "%prefix%&aBerhasil mengurangi &e%amount% %currency% &adari &e%player%&a."
+currency-set: "%prefix%&aBerhasil mengatur %currency% &e%player% &amenjadi &e%amount%&a."
 currency-balance: "%prefix%&7Saldo %currency% Anda: &e%amount%"
-shop-item-bought: "%prefix%&aBerhasil membeli &e%item% &aseharga &e%price%&a!"
-shop-insufficient-coins: "%prefix%&cSaldo %currency% Anda tidak cukup!"
-shop-insufficient-funds: "%prefix%&cSaldo %currency% Anda tidak cukup! Butuh &e%price% %currency%."
-shop-limit-reached: "%prefix%&cBatas pembelian untuk item ini telah tercapai!"
-shop-locked-transition: "%prefix%&cShop dikunci selama masa transisi season!"
+shop-item-bought: "%prefix%&aBerhasil membeli &e%item% &aseharga &e%price%&a."
+shop-insufficient-coins: "%prefix%&cSaldo %currency% Anda tidak cukup."
+shop-insufficient-funds: "%prefix%&cSaldo %currency% tidak cukup. Dibutuhkan &e%price% %currency%&c."
+shop-limit-reached: "%prefix%&cBatas pembelian untuk item ini sudah tercapai."
+shop-locked-transition: "%prefix%&cToko Battlepass dikunci selama masa transisi season."
 
 # Shop Refresh Messages
-shop-refresh-success: "%prefix%&aBerhasil me-refresh &e%category% Shop &adengan biaya &e%cost% %currency%&a!"
-shop-refresh-cooldown: "%prefix%&cHarap tunggu &e%seconds% detik &csebelum melakukan refresh shop kembali."
-shop-refresh-failed: "%prefix%&cGagal melakukan refresh shop. Silakan coba kembali."
-shop-refresh-reset-all: "%prefix%&aBerhasil mereset counter refresh harian seluruh player!"
-shop-refresh-reset-player: "%prefix%&aBerhasil mereset counter refresh harian untuk &e%player%&a."
+shop-refresh-success: "%prefix%&aBerhasil menyegarkan &eToko %category% &adengan biaya &e%cost% %currency%&a."
+shop-refresh-cooldown: "%prefix%&cTunggu &e%seconds% detik &csebelum menyegarkan toko kembali."
+shop-refresh-failed: "%prefix%&cGagal menyegarkan toko. Silakan coba lagi."
+shop-refresh-reset-all: "%prefix%&aBerhasil mereset batas refresh harian semua pemain."
+shop-refresh-reset-player: "%prefix%&aBerhasil mereset batas refresh harian untuk &e%player%&a."
 
 # Quest Messages
-quest-completed: "%prefix%&a&lQUEST SELESAI! &f%quest% &a- Reward: &e+%xp% XP&a, &e+%coins% 🪙&a!"
-quest-locked-transition: "%prefix%&cQuest tidak dapat dikerjakan saat masa transisi season!"
-quest-expired: "%prefix%&cQuest untuk periode ini sudah expired!"
-quest-upcoming: "%prefix%&cQuest untuk periode ini belum aktif!"
+quest-completed: "%prefix%&a&lQUEST SELESAI! &f%quest% &7— Hadiah: &e+%xp% XP&7, &e+%coins% Koin&7."
+quest-locked-transition: "%prefix%&cQuest tidak dapat dikerjakan selama masa transisi season."
+quest-expired: "%prefix%&cQuest untuk periode ini sudah kedaluwarsa."
+quest-upcoming: "%prefix%&cQuest untuk periode ini belum aktif."
 

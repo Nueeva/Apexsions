@@ -1,20 +1,20 @@
 titles:
-  main: "&8[ &6&lAPEXSIONS BATTLEPASS &8]"
-  rewards: "&8[ &b&lBP REWARDS &8- Page %page% ]"
-  daily-quest: "&8[ &a&lDAILY QUESTS &8]"
-  weekly-quest: "&8[ &e&lWEEKLY QUESTS &8- Week %week% ]"
-  monthly-quest: "&8[ &d&lMONTHLY QUESTS &8- Month %month% ]"
-  shop: "&8[ &c&lBATTLE SHOP &8- %category% ]"
-  shop-refresh-confirm: "&8[ &c&lKONFIRMASI REFRESH SHOP &8]"
-  admin-main: "&8[ &4&lABP ADMIN PANEL &8]"
-  admin-season: "&8[ &4&lABP BATTLEPASS MANAGEMENT &8]"
-  admin-quest: "&8[ &4&lABP QUEST MANAGEMENT &8]"
-  admin-reward: "&8[ &4&lABP REWARD MANAGEMENT &8- Hal. %page% ]"
-  admin-shop: "&8[ &4&lABP SHOP MANAGEMENT &8]"
-  admin-player: "&8[ &4&lABP PLAYER MANAGEMENT &8- Hal. %page% ]"
-  admin-player-detail: "&8[ &4&lMANAGE: &e%player% &8]"
-  admin-stats: "&8[ &4&lABP MONITORING & STATISTICS &8]"
-  admin-confirm: "&8[ &4&lKONFIRMASI AKSI ADMIN &8]"
+  main: "&6&lBattlepass Apexsions"
+  rewards: "&b&lHadiah Battlepass &8- Hal. %page%"
+  daily-quest: "&a&lQuest Harian"
+  weekly-quest: "&e&lQuest Mingguan &8- Minggu %week%"
+  monthly-quest: "&d&lQuest Bulanan &8- Bulan %month%"
+  shop: "&c&lToko Battlepass &8- %category%"
+  shop-refresh-confirm: "&c&lKonfirmasi Refresh Toko"
+  admin-main: "&4&lPanel Admin Battlepass"
+  admin-season: "&4&lKelola Season Battlepass"
+  admin-quest: "&4&lKelola Quest"
+  admin-reward: "&4&lKelola Hadiah &8- Hal. %page%"
+  admin-shop: "&4&lKelola Toko Battlepass"
+  admin-player: "&4&lKelola Pemain &8- Hal. %page%"
+  admin-player-detail: "&4&lKelola: &e%player%"
+  admin-stats: "&4&lStatistik Battlepass"
+  admin-confirm: "&4&lKonfirmasi Aksi Admin"
 
 filler:
   material: "BLACK_STAINED_GLASS_PANE"
@@ -23,18 +23,18 @@ filler:
 buttons:
   back:
     material: "ARROW"
-    name: "&c&l< KEMBALI"
+    name: "&c&lKembali"
     lore:
-      - "&7Klik untuk kembali ke menu sebelumnya"
+      - "&7Klik untuk kembali ke menu sebelumnya."
   close:
     material: "BARRIER"
-    name: "&c&lTUTUP"
+    name: "&c&lTutup"
     lore:
-      - "&7Klik untuk menutup menu"
+      - "&7Klik untuk menutup menu."
   next-page:
     material: "PAPER"
-    name: "&eHalaman Selanjutnya >"
+    name: "&eHalaman Berikutnya"
   prev-page:
     material: "PAPER"
-    name: "&e< Halaman Sebelumnya"
+    name: "&eHalaman Sebelumnya"
 

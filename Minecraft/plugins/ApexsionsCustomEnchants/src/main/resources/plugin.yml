@@ -41,6 +41,3 @@ permissions:
   apexsions.customenchants.use:
     description: Akses menggunakan menu Enchanter /ce.
     default: true
-  apexsions.admin:
-    description: Akses penuh administrasi /ace.
-    default: op

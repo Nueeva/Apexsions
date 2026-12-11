@@ -18,11 +18,14 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 /**
- * Interactive Fishing Vault GUI with bottom navigation bar (Slots 45-53)
- * and strict fishing-only item enforcement (Slots 0-44).
+ * Interactive Fishing Vault GUI with bottom navigation bar (Slots 45-53),
+ * strict fishing-only item enforcement (Slots 0-44), SWAP_OFFHAND protection,
+ * and concurrent session locking to prevent duplication or auto-deposit overwrite.
  */
 public class FishingVaultGUI implements InventoryHolder {
 
@@ -36,8 +39,8 @@ public class FishingVaultGUI implements InventoryHolder {
 
     private int currentPage;
     private final int totalUnlockedPages;
+    private final int maxPages;
 
-    // Slot definitions for bottom navigation bar
     public static final int SLOT_PREV = 45;
     public static final int SLOT_SHOP = 46;
     public static final int SLOT_SELL = 47;
@@ -63,25 +66,51 @@ public class FishingVaultGUI implements InventoryHolder {
         this.targetName = targetName;
         this.adminMode = adminMode;
 
+        this.maxPages = plugin.getMaxVaultPages();
         PlayerVaultData vaultData = plugin.getVaultStorageManager().getVaultData(targetUuid);
-        this.totalUnlockedPages = Math.max(1, vaultData.getUnlockedPages());
+        this.totalUnlockedPages = Math.max(1, Math.min(vaultData.getUnlockedPages(), maxPages));
         this.currentPage = Math.max(1, Math.min(page, totalUnlockedPages));
 
         String title = adminMode
-                ? "<dark_red><bold>Admin Vault:</bold></dark_red> <yellow>" + targetName + "</yellow> <gray>(Hal. " + currentPage + "/" + totalUnlockedPages + ")</gray>"
-                : "<gold><bold>Penyimpanan Mancing</bold></gold> <dark_gray>●</dark_gray> <yellow>Hal. " + currentPage + "/" + totalUnlockedPages + "</yellow>";
+                ? "<dark_red><bold>Admin Brankas:</bold></dark_red> <yellow>" + targetName + "</yellow> <gray>(Hal. " + currentPage + "/" + totalUnlockedPages + ")</gray>"
+                : "<gold><bold>Brankas Mancing</bold></gold> <dark_gray>|</dark_gray> <yellow>Hal. " + currentPage + "/" + totalUnlockedPages + "</yellow>";
 
         this.inventory = Bukkit.createInventory(this, 54, mm.deserialize(title));
-        loadPage(currentPage);
     }
 
-    public void open() {
+    public boolean open() {
+        FishingVaultGUI existing = plugin.getVaultStorageManager().getActiveVaultSession(targetUuid);
+        if (existing != null && existing != this && existing.isViewerStillViewing()) {
+            if (!existing.getViewerUuid().equals(player.getUniqueId())) {
+                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                player.sendMessage(plugin.prefixedMessage("<red>Brankas ini sedang dibuka oleh pemain lain atau admin. Tunggu hingga ditutup.</red>"));
+                return false;
+            }
+            // Same viewer switching pages: flush existing page before loading next
+            existing.saveCurrentPageToMemory();
+        }
+
+        loadPage(currentPage);
         player.openInventory(inventory);
+        plugin.getVaultStorageManager().registerVaultSession(targetUuid, this);
+        return true;
     }
 
     @Override
     public @NotNull Inventory getInventory() {
         return inventory;
+    }
+
+    public @NotNull UUID getViewerUuid() {
+        return player.getUniqueId();
+    }
+
+    public @NotNull UUID getTargetUuid() {
+        return targetUuid;
+    }
+
+    public boolean isViewerStillViewing() {
+        return player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == this;
     }
 
     public int getCurrentPage() {
@@ -93,12 +122,10 @@ public class FishingVaultGUI implements InventoryHolder {
         PlayerVaultData vaultData = plugin.getVaultStorageManager().getVaultData(targetUuid);
         ItemStack[] items = vaultData.getPage(currentPage);
 
-        // Load storage items into slots 0-44
         for (int i = 0; i < PlayerVaultData.SLOTS_PER_PAGE; i++) {
-            inventory.setItem(i, items[i]);
+            inventory.setItem(i, items[i] != null ? items[i].clone() : null);
         }
 
-        // Render Navigation Bar (Slots 45-53)
         renderNavigationBar();
     }
 
@@ -106,107 +133,116 @@ public class FishingVaultGUI implements InventoryHolder {
         // Slot 45: Prev Page
         if (currentPage > 1) {
             inventory.setItem(SLOT_PREV, createGuiItem(Material.ARROW,
-                    "<yellow><bold>◀ Halaman Sebelumnya</bold></yellow>",
+                    "<yellow><bold>Halaman Sebelumnya</bold></yellow>",
                     List.of(
-                            "<gray>Menuju ke Halaman <gold>" + (currentPage - 1) + "</gold></gray>",
-                            "<dark_gray>Klik untuk berpindah halaman</dark_gray>"
+                            "<gray>Pindah ke Halaman <gold>" + (currentPage - 1) + "</gold>.</gray>"
                     )));
         } else {
-            inventory.setItem(SLOT_PREV, createGuiItem(Material.BARRIER,
-                    "<dark_gray>◀ Halaman Sebelumnya</dark_gray>",
-                    List.of("<gray>Anda sudah berada di halaman pertama.</gray>")));
+            inventory.setItem(SLOT_PREV, createGuiItem(Material.GRAY_STAINED_GLASS_PANE,
+                    "<dark_gray>Halaman Pertama</dark_gray>",
+                    List.of("<gray>Anda sedang berada di halaman pertama.</gray>")));
         }
 
-        // Slot 46: Beli Slot Penyimpanan (Vault Shop)
+        // Slot 46: Vault Expansion Shop
         inventory.setItem(SLOT_SHOP, createGuiItem(Material.EMERALD,
-                "<gradient:#00ff87:#60efff><bold>🛒 Beli Tambahan Halaman</bold></gradient>",
+                "<green><bold>Beli Tambahan Halaman</bold></green>",
                 List.of(
-                        "<gray>Buka kapasitas halaman baru hingga 30!</gray>",
-                        "<gray>Mendukung pembayaran <yellow>Rupiah</yellow> & <aqua>Diamond</aqua>.</gray>",
+                        "<gray>Buka kapasitas hingga " + maxPages + " halaman.</gray>",
+                        "<gray>Mendukung pembayaran Rupiah dan Diamond.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk buka Toko Penyimpanan</yellow>"
+                        "<yellow>Klik untuk membuka Toko Brankas</yellow>"
                 )));
 
         // Slot 47: Quick Sell Fish
         inventory.setItem(SLOT_SELL, createGuiItem(Material.GOLD_INGOT,
-                "<gold><bold>⚖ Jual Ikan ke Nelayan</bold></gold>",
+                "<gold><bold>Jual Ikan</bold></gold>",
                 List.of(
-                        "<gray>Jual hasil tangkapan ikan segarmu</gray>",
-                        "<gray>dan raih pundi-pundi rupiah!</gray>",
+                        "<gray>Jual hasil tangkapan ikan segar</gray>",
+                        "<gray>untuk mendapatkan Rupiah.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk buka Menu Penjualan</yellow>"
+                        "<yellow>Klik untuk membuka Menu Jual</yellow>"
                 )));
 
         // Slot 48: Jump Page
         inventory.setItem(SLOT_JUMP, createGuiItem(Material.COMPASS,
-                "<aqua><bold>🧭 Lompat Halaman</bold></aqua>",
+                "<aqua><bold>Lompat Halaman</bold></aqua>",
                 List.of(
-                        "<gray>Halaman Saat Ini: <gold>" + currentPage + " / " + totalUnlockedPages + "</gold></gray>",
+                        "<gray>Halaman aktif: <gold>" + currentPage + " / " + totalUnlockedPages + "</gold></gray>",
                         "",
-                        "<yellow>● Klik Kiri:</yellow> <gray>Maju +5 Halaman</gray>",
-                        "<yellow>● Klik Kanan:</yellow> <gray>Mundur -5 Halaman</gray>",
-                        "<yellow>● Shift + Klik:</yellow> <gray>Halaman Pertama / Terakhir</gray>"
+                        "<yellow>Klik Kiri:</yellow> <gray>Maju +5 halaman</gray>",
+                        "<yellow>Klik Kanan:</yellow> <gray>Mundur -5 halaman</gray>",
+                        "<yellow>Shift + Klik:</yellow> <gray>Halaman pertama / terakhir</gray>"
                 )));
 
         // Slot 49: Info Status
         inventory.setItem(SLOT_INFO, createGuiItem(Material.BOOK,
-                "<yellow><bold>ℹ Informasi Penyimpanan</bold></yellow>",
+                "<yellow><bold>Informasi Brankas</bold></yellow>",
                 List.of(
                         "<gray>Pemilik: <white>" + targetName + "</white></gray>",
-                        "<gray>Halaman Aktif: <gold>" + currentPage + " / " + totalUnlockedPages + "</gold></gray>",
-                        "<gray>Maksimal Halaman: <aqua>30 Halaman</aqua></gray>",
+                        "<gray>Halaman aktif: <gold>" + currentPage + " / " + totalUnlockedPages + "</gold></gray>",
+                        "<gray>Batas maksimal: <aqua>" + maxPages + " halaman</aqua></gray>",
                         "",
-                        "<green>✔ Khusus barang memancing</green>",
-                        "<dark_gray>(Ikan, Sampah, Harta Karun, Umpan, Pancingan)</dark_gray>"
+                        "<green>Khusus barang memancing</green>",
+                        "<dark_gray>(Ikan, sampah laut, harta karun, pancingan)</dark_gray>"
                 )));
 
         // Slot 50: Sort Vault
         inventory.setItem(SLOT_SORT, createGuiItem(Material.HOPPER,
-                "<light_purple><bold>⚡ Rapikan / Urutkan Ikan</bold></light_purple>",
+                "<light_purple><bold>Urutkan Halaman Ini</bold></light_purple>",
                 List.of(
-                        "<gray>Urutkan semua ikan di halaman ini</gray>",
-                        "<gray>berdasarkan Rarity & Bobot tertinggi!</gray>",
+                        "<gray>Urutkan ikan di halaman ini</gray>",
+                        "<gray>berdasarkan harga dan bobot tertinggi.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk mengurutkan</yellow>"
+                        "<yellow>Klik untuk mengurutkan</yellow>"
                 )));
 
         // Slot 51: Deposit All from Inventory
         inventory.setItem(SLOT_DEPOSIT_ALL, createGuiItem(Material.CHEST,
-                "<gold><bold>📥 Masukkan Semua Ikan</bold></gold>",
+                "<gold><bold>Masukkan Semua Hasil Mancing</bold></gold>",
                 List.of(
-                        "<gray>Otomatis memindahkan semua hasil mancing</gray>",
-                        "<gray>dari inventory kamu ke dalam penyimpanan ini.</gray>",
+                        "<gray>Pindahkan semua ikan dan hasil pancingan</gray>",
+                        "<gray>dari inventori ke halaman ini.</gray>",
+                        "<dark_gray>(Pancingan dan item di tangan tetap aman)</dark_gray>",
                         "",
-                        "<yellow>▶ Klik untuk deposit cepat</yellow>"
+                        "<yellow>Klik untuk memindahkan</yellow>"
                 )));
 
         // Slot 52: Status Indicator
         inventory.setItem(SLOT_STATUS, createGuiItem(Material.LIME_STAINED_GLASS_PANE,
-                "<green><bold>STATUS: TERBUKA</bold></green>",
+                "<green><bold>Halaman Terbuka</bold></green>",
                 List.of(
-                        "<gray>Halaman ini aktif dan dapat digunakan.</gray>",
-                        "<gray>Kapasitas: <yellow>45 Slot per Halaman</yellow></gray>"
+                        "<gray>Kapasitas: <yellow>45 slot per halaman</yellow></gray>"
                 )));
 
-        // Slot 53: Next Page
+        // Slot 53: Next Page (properly handles final max page without showing "Halaman 31")
         if (currentPage < totalUnlockedPages) {
             inventory.setItem(SLOT_NEXT, createGuiItem(Material.ARROW,
-                    "<yellow><bold>Halaman Berikutnya ▶</bold></yellow>",
+                    "<yellow><bold>Halaman Berikutnya</bold></yellow>",
                     List.of(
-                            "<gray>Menuju ke Halaman <gold>" + (currentPage + 1) + "</gold></gray>",
-                            "<dark_gray>Klik untuk berpindah halaman</dark_gray>"
+                            "<gray>Pindah ke Halaman <gold>" + (currentPage + 1) + "</gold>.</gray>"
                     )));
+        } else if (currentPage >= maxPages) {
+            inventory.setItem(SLOT_NEXT, createGuiItem(Material.GRAY_STAINED_GLASS_PANE,
+                    "<dark_gray>Halaman Terakhir</dark_gray>",
+                    List.of("<gray>Anda sudah mencapai batas maksimal (" + maxPages + " halaman).</gray>")));
         } else {
             inventory.setItem(SLOT_NEXT, createGuiItem(Material.BARRIER,
-                    "<red><bold>Halaman Terkunci ▶</bold></red>",
+                    "<red><bold>Halaman " + (currentPage + 1) + " Terkunci</bold></red>",
                     List.of(
-                            "<gray>Anda belum membuka Halaman <gold>" + (currentPage + 1) + "</gold>.</gray>",
-                            "<yellow>Beli di Toko Penyimpanan untuk membuka!</yellow>"
+                            "<gray>Buka halaman berikutnya di Toko Brankas.</gray>",
+                            "<yellow>Klik untuk membuka Toko Brankas</yellow>"
                     )));
         }
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {
+        // Block F-key offhand swap everywhere to prevent filter bypass & duplication
+        if (event.getClick() == ClickType.SWAP_OFFHAND) {
+            event.setCancelled(true);
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            return;
+        }
+
         int rawSlot = event.getRawSlot();
 
         // 1. Clicks on Navigation Bar (Slots 45-53)
@@ -217,33 +253,28 @@ public class FishingVaultGUI implements InventoryHolder {
         }
 
         // 2. Clicks in Top Inventory (Slots 0-44)
-        if (rawSlot < 45) {
-            // Check Cursor item placement
+        if (rawSlot >= 0 && rawSlot < 45) {
             ItemStack cursorItem = event.getCursor();
             if (cursorItem != null && !cursorItem.getType().isAir()) {
                 if (!plugin.getLootGenerator().isFishingItem(cursorItem)) {
                     event.setCancelled(true);
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>⚠ Kotak Penyimpanan Mancing hanya dapat menyimpan ikan, hasil tangkapan, umpan, dan pancingan!</red>"));
+                    sendInvalidItemFeedback();
                     return;
                 }
             }
 
-            // Check Number Key swap (1-9 hotbar buttons)
             if (event.getClick() == ClickType.NUMBER_KEY) {
                 int hotbarSlot = event.getHotbarButton();
                 if (hotbarSlot >= 0 && hotbarSlot < 9) {
                     ItemStack hotbarItem = player.getInventory().getItem(hotbarSlot);
                     if (hotbarItem != null && !hotbarItem.getType().isAir() && !plugin.getLootGenerator().isFishingItem(hotbarItem)) {
                         event.setCancelled(true);
-                        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                        player.sendMessage(mm.deserialize("<red>⚠ Barang dari hotbar bukan barang hasil memancing!</red>"));
+                        sendInvalidItemFeedback();
                         return;
                     }
                 }
             }
 
-            // Check Double Click / Collect to cursor
             if (event.getClick() == ClickType.DOUBLE_CLICK) {
                 if (cursorItem != null && !cursorItem.getType().isAir() && !plugin.getLootGenerator().isFishingItem(cursorItem)) {
                     event.setCancelled(true);
@@ -258,16 +289,21 @@ public class FishingVaultGUI implements InventoryHolder {
             if (clickedItem != null && !clickedItem.getType().isAir()) {
                 if (!plugin.getLootGenerator().isFishingItem(clickedItem)) {
                     event.setCancelled(true);
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>⚠ Hanya barang hasil memancing yang dapat dipindahkan ke penyimpanan ini!</red>"));
+                    sendInvalidItemFeedback();
                     return;
                 }
             }
         }
 
-        // Allow normal inventory interaction for valid items in slots 0-44
-        // Automatically save on tick end
         Bukkit.getScheduler().runTask(plugin, this::saveCurrentPageToMemory);
+    }
+
+    private void sendInvalidItemFeedback() {
+        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+        player.sendMessage(plugin.configMessage(
+                "vault-invalid-item",
+                "<red>Brankas hanya menerima ikan, hasil pancingan, dan alat pancing.</red>"
+        ));
     }
 
     public void handleDrag(@NotNull InventoryDragEvent event) {
@@ -276,12 +312,11 @@ public class FishingVaultGUI implements InventoryHolder {
                 event.setCancelled(true);
                 return;
             }
-            if (rawSlot < 45) {
+            if (rawSlot >= 0 && rawSlot < 45) {
                 ItemStack item = event.getOldCursor();
                 if (!plugin.getLootGenerator().isFishingItem(item)) {
                     event.setCancelled(true);
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>⚠ Kotak Penyimpanan Mancing hanya dapat menyimpan barang hasil memancing!</red>"));
+                    sendInvalidItemFeedback();
                     return;
                 }
             }
@@ -291,6 +326,7 @@ public class FishingVaultGUI implements InventoryHolder {
 
     public void handleClose(@NotNull InventoryCloseEvent event) {
         saveCurrentPageToMemory();
+        plugin.getVaultStorageManager().unregisterVaultSession(targetUuid, this);
         plugin.getVaultStorageManager().savePlayerData(targetUuid);
     }
 
@@ -308,9 +344,12 @@ public class FishingVaultGUI implements InventoryHolder {
                     saveCurrentPageToMemory();
                     new FishingVaultGUI(plugin, player, targetUuid, targetName, currentPage + 1, adminMode).open();
                     player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
-                } else {
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                } else if (currentPage < maxPages) {
+                    saveCurrentPageToMemory();
+                    player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
                     new VaultShopGUI(plugin, player).open();
+                } else {
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.9f);
                 }
             }
             case SLOT_SHOP -> {
@@ -333,15 +372,14 @@ public class FishingVaultGUI implements InventoryHolder {
                 } else {
                     target = Math.min(totalUnlockedPages, currentPage + 5);
                 }
-                new FishingVaultGUI(plugin, player, targetUuid, targetName, target, adminMode).open();
-                player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+                if (target != currentPage) {
+                    new FishingVaultGUI(plugin, player, targetUuid, targetName, target, adminMode).open();
+                    player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+                }
             }
-            case SLOT_SORT -> {
-                sortVaultItems();
-            }
-            case SLOT_DEPOSIT_ALL -> {
-                depositAllFromInventory();
-            }
+            case SLOT_SORT -> sortVaultItems();
+            case SLOT_DEPOSIT_ALL -> depositAllFromInventory();
+            default -> {}
         }
     }
 
@@ -354,7 +392,6 @@ public class FishingVaultGUI implements InventoryHolder {
             }
         }
 
-        // Sort descending: by fish price/rarity tier, then weight
         items.sort((a, b) -> {
             double priceA = plugin.getLootGenerator().getFishPrice(a);
             double priceB = plugin.getLootGenerator().getFishPrice(b);
@@ -367,16 +404,12 @@ public class FishingVaultGUI implements InventoryHolder {
         });
 
         for (int i = 0; i < PlayerVaultData.SLOTS_PER_PAGE; i++) {
-            if (i < items.size()) {
-                inventory.setItem(i, items.get(i));
-            } else {
-                inventory.setItem(i, null);
-            }
+            inventory.setItem(i, i < items.size() ? items.get(i) : null);
         }
 
         saveCurrentPageToMemory();
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
-        player.sendMessage(mm.deserialize("<green>Penyimpanan Halaman " + currentPage + " berhasil dirapikan!</green>"));
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.4f);
+        player.sendMessage(plugin.prefixedMessage("<green>Brankas Halaman " + currentPage + " berhasil diurutkan.</green>"));
     }
 
     private void depositAllFromInventory() {
@@ -384,16 +417,13 @@ public class FishingVaultGUI implements InventoryHolder {
         Inventory pInv = player.getInventory();
         int heldSlot = player.getInventory().getHeldItemSlot();
 
-        for (int s = 0; s < pInv.getSize(); s++) {
-            // Safeguard: Never deposit item from active held slot or off-hand (slot 40)
-            if (s == heldSlot || s == 40) continue;
+        for (int s = 0; s < 36; s++) {
+            if (s == heldSlot) continue;
 
             ItemStack item = pInv.getItem(s);
             if (item != null && !item.getType().isAir() && plugin.getLootGenerator().isFishingItem(item)) {
-                // Safeguard: Never deposit fishing rods via "Deposit All", keep them equipped/in bag
                 if (item.getType() == Material.FISHING_ROD) continue;
 
-                // Find empty slot in vault
                 for (int vSlot = 0; vSlot < PlayerVaultData.SLOTS_PER_PAGE; vSlot++) {
                     ItemStack vItem = inventory.getItem(vSlot);
                     if (vItem == null || vItem.getType().isAir()) {
@@ -409,14 +439,14 @@ public class FishingVaultGUI implements InventoryHolder {
         if (moved > 0) {
             saveCurrentPageToMemory();
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
-            player.sendMessage(mm.deserialize("<green>Sukses memindahkan <gold>" + moved + " barang mancing</gold> ke penyimpanan!</green>"));
+            player.sendMessage(plugin.prefixedMessage("<green>Berhasil memindahkan <gold>" + moved + " item pancingan</gold> ke brankas.</green>"));
         } else {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<yellow>Tidak ada barang mancing di inventory atau penyimpanan di halaman ini sudah penuh.</yellow>"));
+            player.sendMessage(plugin.prefixedMessage("<yellow>Tidak ada hasil pancingan yang dapat dipindahkan atau halaman ini penuh.</yellow>"));
         }
     }
 
-    private void saveCurrentPageToMemory() {
+    public void saveCurrentPageToMemory() {
         ItemStack[] items = new ItemStack[PlayerVaultData.SLOTS_PER_PAGE];
         for (int i = 0; i < PlayerVaultData.SLOTS_PER_PAGE; i++) {
             items[i] = inventory.getItem(i);

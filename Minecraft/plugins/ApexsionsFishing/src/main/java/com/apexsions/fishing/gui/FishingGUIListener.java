@@ -2,6 +2,8 @@ package com.apexsions.fishing.gui;
 
 import com.apexsions.fishing.gui.admin.AdminRodCreatorGUI;
 import com.apexsions.fishing.gui.admin.FishingAdminHubGUI;
+import com.apexsions.fishing.gui.admin.FishingZoneListGUI;
+import com.apexsions.fishing.gui.dialog.NumericAdjusterGUI;
 import com.apexsions.fishing.gui.profile.FishingJournalGUI;
 import com.apexsions.fishing.gui.profile.FishingLeaderboardGUI;
 import com.apexsions.fishing.gui.profile.FishingProfileGUI;
@@ -42,9 +44,9 @@ public class FishingGUIListener implements Listener {
             gui.handleClick(event);
         } else if (holder instanceof BaitShopGUI gui) {
             gui.handleClick(event);
-        } else if (holder instanceof com.apexsions.fishing.gui.admin.FishingZoneListGUI gui) {
+        } else if (holder instanceof FishingZoneListGUI gui) {
             gui.handleClick(event);
-        } else if (holder instanceof com.apexsions.fishing.gui.dialog.NumericAdjusterGUI gui) {
+        } else if (holder instanceof NumericAdjusterGUI gui) {
             gui.handleClick(event);
         }
     }
@@ -67,6 +69,8 @@ public class FishingGUIListener implements Listener {
         if (holder instanceof FishingVaultGUI gui) {
             gui.handleClose(event);
         } else if (holder instanceof FishSellGUI gui) {
+            gui.handleClose(event);
+        } else if (holder instanceof NumericAdjusterGUI gui) {
             gui.handleClose(event);
         }
     }

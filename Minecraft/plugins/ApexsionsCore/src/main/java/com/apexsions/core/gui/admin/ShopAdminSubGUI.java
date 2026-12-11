@@ -140,25 +140,10 @@ public class ShopAdminSubGUI implements InventoryHolder {
             return;
         }
 
-        if (slot == 22) { // Market Boom
-            Bukkit.broadcast(mm.deserialize("<gradient:#f1c40f:#2ecc71><bold>📈 PERISTIWA PASAR: MARKET BOOM! 📈</bold></gradient>\n<green>Permintaan pasar kerajaan melonjak tinggi! Seluruh harga komoditas naik +50% selama 1 jam ke depan!</green>"));
-            for (Player p : Bukkit.getOnlinePlayers()) {
-                p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
-            }
-            return;
-        }
-
-        if (slot == 23) { // Market Dip
-            Bukkit.broadcast(mm.deserialize("<gradient:#e74c3c:#c0392b><bold>📉 PERISTIWA PASAR: RESESI SEMENTARA 📉</bold></gradient>\n<yellow>Pasar mengalami surplus pasokan komoditas! Harga beli & jual turun sementara waktu.</yellow>"));
-            for (Player p : Bukkit.getOnlinePlayers()) {
-                p.playSound(p.getLocation(), Sound.ENTITY_WITHER_DEATH, 0.5f, 1.5f);
-            }
-            return;
-        }
-
-        if (slot == 24) { // Reset Dynamic Prices
-            player.sendMessage(mm.deserialize("<green>✓ Seluruh nilai pergeseran harga dinamis berhasil di-reset ke nilai default!</green>"));
-            player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
+        if (slot == 22 || slot == 23 || slot == 24) {
+            player.closeInventory();
+            player.sendMessage(mm.deserialize("<#f5c542>Apexsions Shop</#f5c542> <dark_gray>›</dark_gray> <gray>Kelola event pasar dinamis dan harga langsung lewat <yellow>/shopadmin</yellow>.</gray>"));
+            player.performCommand("shopadmin");
             return;
         }
 

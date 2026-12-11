@@ -1,10 +1,12 @@
 package com.apexsions.chat.gui;
 
 import com.apexsions.chat.ApexsionsChatPlugin;
+import com.apexsions.core.api.IdentityFormatter;
 import com.apexsions.core.api.Permissions;
 import com.apexsions.core.api.PlayerChatProfile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -32,7 +34,10 @@ public class SocialProfileGUI extends BaseChatGUI {
         this.plugin = plugin;
         this.viewer = viewer;
         this.target = target;
-        this.inventory = Bukkit.createInventory(this, 27, mm.deserialize("<gradient:#3498db:#2ecc71><bold>PROFIL SOSIAL: " + target.getName() + "</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 27, mm.deserialize(
+                "<white><bold>Profil: <target></bold></white>",
+                Placeholder.unparsed("target", target.getName())
+        ));
         build();
     }
 
@@ -42,15 +47,12 @@ public class SocialProfileGUI extends BaseChatGUI {
             inventory.setItem(i, border);
         }
 
-        // Slot 4: Player Profile Card
         inventory.setItem(4, createPlayerCard());
 
-        // Slot 10: Direct Whisper / Message
         inventory.setItem(10, createActionItem(Material.WRITABLE_BOOK,
-                "<gradient:#f1c40f:#e67e22><bold>💬 KIRIM BISIKAN (/msg)</bold></gradient>",
-                List.of("<gray>Kirim pesan pribadi rahasia ke " + target.getName() + ".</gray>", "<yellow>▶ Klik untuk memulai bisikan</yellow>")));
+                "<gold>Kirim Pesan Pribadi</gold>",
+                List.of("<gray>Kirim bisikan (/msg) ke " + target.getName() + ".</gray>", "<yellow>Klik untuk menulis</yellow>")));
 
-        // Slot 11: Last Death Coordinates (Visible to self or staff)
         boolean isSelf = viewer.getUniqueId().equals(target.getUniqueId());
         boolean isStaff = viewer.hasPermission(Permissions.STAFF) || viewer.hasPermission(Permissions.ADMIN) || viewer.isOp();
         if (isSelf || isStaff) {
@@ -66,38 +68,33 @@ public class SocialProfileGUI extends BaseChatGUI {
                 double dist = viewer.getWorld().getName().equalsIgnoreCase(deathLoc.getWorld().getName())
                         ? viewer.getLocation().distance(deathLoc)
                         : -1;
-                String dStr = dist >= 0 ? String.format(java.util.Locale.ROOT, "%,.1f", dist) + " blok" : "Dimensi Berbeda (" + deathLoc.getWorld().getName() + ")";
+                String dStr = dist >= 0 ? String.format(java.util.Locale.ROOT, "%,.1f", dist) + " blok" : "Dimensi lain (" + deathLoc.getWorld().getName() + ")";
                 deathLore.add("<gray>Dimensi: <yellow>" + deathLoc.getWorld().getName() + "</yellow></gray>");
-                deathLore.add("<gray>Koordinat: <gold><bold>X: " + deathLoc.getBlockX() + ", Y: " + deathLoc.getBlockY() + ", Z: " + deathLoc.getBlockZ() + "</bold></gold></gray>");
+                deathLore.add("<gray>Koordinat: <gold>X " + deathLoc.getBlockX() + ", Y " + deathLoc.getBlockY() + ", Z " + deathLoc.getBlockZ() + "</gold></gray>");
                 deathLore.add("<gray>Jarak: <aqua>" + dStr + "</aqua></gray>");
-                deathLore.add("<dark_gray>--------------------------------</dark_gray>");
-                deathLore.add("<yellow>▶ Klik untuk buka info detail & kompas</yellow>");
+                deathLore.add("<yellow>Klik untuk info kompas</yellow>");
             } else {
                 deathLore.add("<gray>Belum ada catatan lokasi kematian.</gray>");
             }
-            inventory.setItem(11, createActionItem(Material.RECOVERY_COMPASS, "<gradient:#e74c3c:#c0392b><bold>☠ TITIK KEMATIAN TERAKHIR</bold></gradient>", deathLore));
+            inventory.setItem(11, createActionItem(Material.RECOVERY_COMPASS, "<red>Lokasi Kematian Terakhir</red>", deathLore));
         }
 
-        // Slot 12: Barter / Trade Request
         inventory.setItem(12, createActionItem(Material.GOLD_INGOT,
-                "<gradient:#2ecc71:#27ae60><bold>🤝 AJAK BARTER (/trade)</bold></gradient>",
-                List.of("<gray>Buka antarmuka tukar item & uang yang aman.</gray>", "<yellow>▶ Klik untuk kirim ajakan barter</yellow>")));
+                "<green>Ajak Barter</green>",
+                List.of("<gray>Tukar item dan Rupiah dengan aman (/trade).</gray>", "<yellow>Klik untuk kirim ajakan</yellow>")));
 
-        // Slot 14: Send Mail / Letter
         inventory.setItem(14, createActionItem(Material.PAPER,
-                "<gradient:#00d2d3:#54a0ff><bold>✉ KIRIM SURAT (/mail send)</bold></gradient>",
-                List.of("<gray>Kirim surat resmi ke kotak pos pemain ini.</gray>", "<yellow>▶ Klik untuk menulis surat</yellow>")));
+                "<aqua>Kirim Surat</aqua>",
+                List.of("<gray>Kirim surat ke kotak pos pemain (/mail send).</gray>", "<yellow>Klik untuk menulis</yellow>")));
 
-        // Slot 16: Report Player
         inventory.setItem(16, createActionItem(Material.REDSTONE,
-                "<gradient:#e74c3c:#c0392b><bold>🚨 LAPORKAN PEMAIN (/report)</bold></gradient>",
-                List.of("<gray>Laporkan perilaku atau pelanggaran pemain ini ke staf.</gray>", "<red>▶ Klik untuk membuat laporan</red>")));
+                "<red>Laporkan Pemain</red>",
+                List.of("<gray>Laporkan pelanggaran pemain ini ke staf (/report).</gray>", "<red>Klik untuk lapor</red>")));
 
-        // Slot 22: Close
         ItemStack closeBtn = new ItemStack(Material.BARRIER);
         ItemMeta meta = closeBtn.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<red><bold>✖ TUTUP</bold></red>"));
+            meta.displayName(mm.deserialize("<red>Tutup</red>"));
             closeBtn.setItemMeta(meta);
         }
         inventory.setItem(22, closeBtn);
@@ -108,30 +105,32 @@ public class SocialProfileGUI extends BaseChatGUI {
         SkullMeta sm = (SkullMeta) head.getItemMeta();
         if (sm != null) {
             sm.setOwningPlayer(target);
-            PlayerChatProfile profile = (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable())
-                    ? plugin.getApexsionsCoreHook().getPlayerChatProfile(target.getUniqueId())
-                    : null;
+            boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
+            PlayerChatProfile profile = coreAvailable ? plugin.getApexsionsCoreHook().getPlayerChatProfile(target.getUniqueId()) : null;
 
             String pName = profile != null ? profile.playerName() : target.getName();
-            String title = profile != null && profile.activeTitle() != null ? profile.activeTitle() : (profile != null ? profile.levelTitle() : "Wanderer");
-            String rank = profile != null ? profile.rank() : "Member";
+            String rankKey = coreAvailable
+                    ? plugin.getApexsionsCoreHook().getPlayerRankKey(target.getUniqueId())
+                    : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(target) : "wanderer");
+            String rankBadge = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
+            String identity = coreAvailable
+                    ? plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(target.getUniqueId())
+                    : IdentityFormatter.formatTitleOfKingdomMiniMessage("Wanderer", "NONE", null, rankKey, false);
             int level = profile != null ? profile.level() : 1;
-            String kingdom = profile != null ? profile.kingdomDisplayName() : "Belum Memilih";
-            if ((kingdom.equalsIgnoreCase("Belum Memilih") || kingdom.equalsIgnoreCase("NONE"))
-                    && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(target)) {
-                kingdom = "<gradient:#00f2fe:#4facfe><bold>✦ Aetherion (The Conclave) ✦</bold></gradient>";
-            }
-            String kingdomLine = kingdom.contains("<") ? kingdom : "<gold><bold>" + kingdom + "</bold></gold>";
             double balance = profile != null ? profile.balanceRupiah() : 0.0;
 
-            sm.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 " + pName + "</bold></gradient>"));
+            boolean isSelf = viewer.getUniqueId().equals(target.getUniqueId());
+            boolean isStaff = viewer.hasPermission(Permissions.STAFF) || viewer.hasPermission(Permissions.ADMIN) || viewer.isOp();
+
+            sm.displayName(mm.deserialize("<white><bold><name></bold></white>", Placeholder.unparsed("name", pName)));
             List<Component> lore = new ArrayList<>();
-            lore.add(mm.deserialize("<gray>Gelar:</gray> " + title));
-            lore.add(mm.deserialize("<gray>Rank Donatur:</gray> <yellow>" + rank + "</yellow>"));
-            lore.add(mm.deserialize("<gray>Afiliasi:</gray> " + kingdomLine + (profile != null && profile.isMonarch() ? " <yellow><bold>[RAJA]</bold></yellow>" : "")));
-            lore.add(mm.deserialize("<gray>Level Karakter:</gray> <yellow>Lv. " + level + "</yellow>"));
-            lore.add(mm.deserialize("<gray>Saldo Rupiah:</gray> <green><bold>Rp " + String.format("%,.0f", balance) + "</bold></green>"));
-            lore.add(mm.deserialize("<gray>Status Ping:</gray> <aqua>" + target.getPing() + "ms</aqua>"));
+            lore.add(mm.deserialize("<gray>Identitas:</gray> " + identity));
+            lore.add(mm.deserialize("<gray>Rank:</gray> " + rankBadge));
+            lore.add(mm.deserialize("<gray>Level:</gray> <yellow>Lv. " + level + "</yellow>"));
+            if (isSelf || isStaff) {
+                lore.add(mm.deserialize("<gray>Saldo:</gray> <green>Rp " + String.format("%,.0f", balance) + "</green>"));
+            }
+            lore.add(mm.deserialize("<gray>Ping:</gray> <aqua>" + target.getPing() + "ms</aqua>"));
             sm.lore(lore);
             head.setItemMeta(sm);
         }

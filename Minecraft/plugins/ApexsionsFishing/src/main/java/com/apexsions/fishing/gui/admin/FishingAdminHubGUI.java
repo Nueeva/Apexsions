@@ -1,6 +1,10 @@
 package com.apexsions.fishing.gui.admin;
 
 import com.apexsions.fishing.ApexsionsFishing;
+import com.apexsions.fishing.gui.BaitShopGUI;
+import com.apexsions.fishing.gui.VaultShopGUI;
+import com.apexsions.fishing.gui.profile.FishingJournalGUI;
+import com.apexsions.fishing.integration.WorldEditHook;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -19,6 +23,7 @@ import java.util.List;
 
 /**
  * Master Admin Hub GUI for ApexsionsFishing (/fish admin).
+ * Every card slot is genuinely interactive (no dead slots).
  */
 public class FishingAdminHubGUI implements InventoryHolder {
 
@@ -40,11 +45,12 @@ public class FishingAdminHubGUI implements InventoryHolder {
     public FishingAdminHubGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<dark_red><bold>Master Admin Hub Memancing</bold></dark_red>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<dark_red><bold>Admin Hub Memancing</bold></dark_red>"));
         render();
     }
 
     public void open() {
+        render();
         player.openInventory(inventory);
     }
 
@@ -56,7 +62,6 @@ public class FishingAdminHubGUI implements InventoryHolder {
     public void render() {
         inventory.clear();
 
-        // Border
         ItemStack borderGlass = createGuiItem(Material.RED_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 36; i++) {
             if (i < 9 || i >= 27 || i % 9 == 0 || i % 9 == 8) {
@@ -64,101 +69,86 @@ public class FishingAdminHubGUI implements InventoryHolder {
             }
         }
 
-        // Slot 11: Dedicated Rod Creator
         inventory.setItem(SLOT_ROD_CREATOR, createGuiItem(Material.FISHING_ROD,
-                "<gradient:#00c6ff:#0072ff><bold>🛠 Editor & Pembuat Pancingan</bold></gradient>",
+                "<#38bdf8><bold>Editor & Pembuat Pancingan</bold></#38bdf8>",
                 List.of(
-                        "<gray>Rakit pancingan kustom dengan pengaturan:</gray>",
-                        "<yellow>● Auto-catch toggle, Luck %, Bobot %</yellow>",
-                        "<yellow>● Strike Speed, Syarat Level, Unbreakable</yellow>",
+                        "<gray>Rakit pancingan kustom dan simpan ke rods.yml.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk buka Rod Creator</yellow>"
+                        "<yellow>Klik untuk membuka Rod Creator</yellow>"
                 )));
 
-        // Slot 12: Rod Catalog Quick Give
         inventory.setItem(SLOT_ROD_CATALOG, createGuiItem(Material.CHEST,
-                "<gold><bold>📦 Katalog Pancingan Resmi</bold></gold>",
+                "<gold><bold>Ambil Pancingan Katalog</bold></gold>",
                 List.of(
-                        "<gray>Total Pancingan Terdaftar: <yellow><bold>" + plugin.getRodManager().getAllRods().size() + " Jenis</bold></yellow></gray>",
+                        "<gray>Pancingan terdaftar: <yellow>" + plugin.getRodManager().getAllRods().size() + " jenis</yellow></gray>",
                         "",
-                        "<yellow>▶ Klik untuk mengambil pancingan katalog</yellow>"
+                        "<yellow>Klik untuk mengambil seluruh pancingan katalog</yellow>"
                 )));
 
-        // Slot 13: Loot Table Inspector
         inventory.setItem(SLOT_LOOT_TABLE, createGuiItem(Material.TROPICAL_FISH,
-                "<aqua><bold>🐟 Inspektur Tabel Loot Mancing</bold></aqua>",
+                "<aqua><bold>Katalog Spesies Ikan</bold></aqua>",
                 List.of(
-                        "<gray>Total Spesies Ikan: <yellow>" + plugin.getLootGenerator().getAllFishSpecies().size() + "</yellow></gray>",
-                        "<gray>Tingkat Rarity: <gold>Common s/d Secret</gold></gray>",
+                        "<gray>Total spesies: <yellow>" + plugin.getLootGenerator().getAllFishSpecies().size() + "</yellow></gray>",
+                        "<gray>Konfigurasi: <white>loot.yml</white></gray>",
                         "",
-                        "<gray>Dikelola melalui berkas <white>loot.yml</white></gray>"
+                        "<yellow>Klik untuk membuka Jurnal Spesies</yellow>"
                 )));
 
-        // Slot 14: Vault Price Inspector
+        int maxPages = plugin.getMaxVaultPages();
+        int rupiahLimit = plugin.getRupiahPageLimit();
         inventory.setItem(SLOT_VAULT_PRICES, createGuiItem(Material.EMERALD,
-                "<green><bold>💰 Pengaturan Harga Brankas</bold></green>",
+                "<green><bold>Pratinjau Toko Brankas</bold></green>",
                 List.of(
-                        "<gray>Maksimal Kapasitas: <aqua>30 Halaman</aqua></gray>",
-                        "<gray>Halaman 2-5: <yellow>Rupiah / Diamond</yellow></gray>",
-                        "<gray>Halaman 6-30: <blue>Diamond Only</blue></gray>",
+                        "<gray>Maksimal kapasitas: <aqua>" + maxPages + " halaman</aqua></gray>",
+                        "<gray>Hal. 2-" + rupiahLimit + ": <yellow>Rupiah / Diamond</yellow></gray>",
+                        "<gray>Hal. " + (rupiahLimit + 1) + "-" + maxPages + ": <aqua>Diamond Only</aqua></gray>",
                         "",
-                        "<gray>Dikelola melalui <white>vault-prices.yml</white></gray>"
+                        "<yellow>Klik untuk membuka Toko Brankas</yellow>"
                 )));
 
-        // Slot 15: Global AFK Fishing Settings
-        int defaultDelay = plugin.getConfig().getInt("settings.afk-fishing.default-catch-delay-seconds", 20);
+        boolean afkEnabled = plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true);
+        int defaultDelay = plugin.getDefaultCatchDelaySeconds();
         boolean autoVault = plugin.getConfig().getBoolean("settings.afk-fishing.auto-deposit-to-vault-if-full", true);
         inventory.setItem(SLOT_AFK_SETTINGS, createGuiItem(Material.CLOCK,
-                "<light_purple><bold>⚙ Pengaturan AFK Fishing Global</bold></light_purple>",
+                "<light_purple><bold>Status AFK Fishing Global</bold></light_purple>",
                 List.of(
-                        "<gray>Default Strike Speed: <aqua>" + defaultDelay + " Detik</aqua></gray>",
-                        "<gray>Auto-Deposit ke Brankas jika Inventory Penuh: " + (autoVault ? "<green>AKTIF</green>" : "<red>NON-AKTIF</red>") + "</gray>",
+                        "<gray>Status AFK: " + (afkEnabled ? "<green><bold>Aktif</bold></green>" : "<red><bold>Nonaktif</bold></red>") + "</gray>",
+                        "<gray>Jeda bawaan: <aqua>" + defaultDelay + " detik</aqua></gray>",
+                        "<gray>Auto-deposit brankas: " + (autoVault ? "<green>Aktif</green>" : "<red>Nonaktif</red>") + "</gray>",
                         "",
-                        "<gray>Dikelola melalui <white>config.yml</white></gray>"
+                        "<yellow>Klik untuk menyalakan / mematikan AFK Fishing</yellow>"
                 )));
 
-        // Slot 16: Bait Shop
         inventory.setItem(SLOT_BAIT_SHOP, createGuiItem(Material.GLOW_BERRIES,
-                "<gradient:#00c6ff:#0072ff><bold>⚡ Toko Kuota Umpan Virtual</bold></gradient>",
+                "<#38bdf8><bold>Toko Kuota Umpan Virtual</bold></#38bdf8>",
                 List.of(
-                        "<gray>Kelola dan beli saldo kuota umpan</gray>",
-                        "<gray>virtual untuk pancingan Auto-Catch.</gray>",
+                        "<gray>Paket tersedia: <yellow>" + plugin.getShopConfigManager().getBaitPackages().size() + " paket</yellow></gray>",
                         "",
-                        "<yellow>▶ Klik untuk buka Toko Umpan</yellow>"
+                        "<yellow>Klik untuk membuka Toko Umpan</yellow>"
                 )));
 
-        // Slot 20: Fishing Zones Manager
         int totalZones = plugin.getZoneManager().getAllZones().size();
-        boolean weReady = com.apexsions.fishing.integration.WorldEditHook.isAvailable();
+        boolean weReady = WorldEditHook.isAvailable();
         inventory.setItem(SLOT_FISHING_ZONES, createGuiItem(Material.MAP,
-                "<gradient:#00c6ff:#0072ff><bold>🗺 Manajemen Zona Mancing WorldEdit</bold></gradient>",
+                "<#38bdf8><bold>Manajemen Zona Memancing</bold></#38bdf8>",
                 List.of(
-                        "<gray>Kelola area pemancingan khusus:</gray>",
-                        "<gray>• Total Zona Aktif: <yellow><bold>" + totalZones + " Area</bold></yellow></gray>",
-                        "<gray>• Integrasi WorldEdit: " + (weReady ? "<green>Terhubung</green>" : "<red>Tidak Terpasang</red>") + "</gray>",
+                        "<gray>Total zona aktif: <yellow>" + totalZones + " area</yellow></gray>",
+                        "<gray>WorldEdit: " + (weReady ? "<green>Terhubung</green>" : "<red>Tidak terpasang</red>") + "</gray>",
                         "",
-                        "<gray>Setiap zona memiliki pengaturan:</gray>",
-                        "<yellow>● Izin AFK Fishing terisolasi</yellow>",
-                        "<yellow>● Pengganda kecepatan sambaran ikan (Rate)</yellow>",
-                        "<yellow>● Pengganda peluang ikan langka (Rarity)</yellow>",
-                        "<yellow>● Pengganda bobot ikan (kg) & bonus EXP</yellow>",
-                        "",
-                        "<yellow>▶ Klik untuk buka Pengelola Zona</yellow>"
+                        "<yellow>Klik untuk membuka Pengelola Zona</yellow>"
                 )));
 
-        // Slot 22: Reload
         inventory.setItem(SLOT_RELOAD, createGuiItem(Material.NETHER_STAR,
-                "<gradient:#ffaa00:#ffd700><bold>🔄 Muat Ulang Konfigurasi (Reload)</bold></gradient>",
+                "<gold><bold>Muat Ulang Semua Konfigurasi</bold></gold>",
                 List.of(
-                        "<gray>Muat ulang config.yml, loot.yml,</gray>",
-                        "<gray>rods.yml, zones.yml, dan vault-prices.yml.</gray>",
+                        "<gray>Muat ulang config, loot, rods, baits,</gray>",
+                        "<gray>vault-prices, zones, dan cache leaderboard.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk reload sekarang</yellow>"
+                        "<yellow>Klik untuk reload sekarang</yellow>"
                 )));
 
-        // Slot 31: Close
         inventory.setItem(SLOT_CLOSE, createGuiItem(Material.BARRIER,
-                "<red><bold>✖ Tutup Menu</bold></red>",
+                "<red><bold>Tutup Menu</bold></red>",
                 List.of("<gray>Klik untuk keluar.</gray>")));
     }
 
@@ -172,15 +162,33 @@ public class FishingAdminHubGUI implements InventoryHolder {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
             case SLOT_ROD_CATALOG -> {
-                // Give standard or lucky rod
                 for (var rod : plugin.getRodManager().getAllRods()) {
                     player.getInventory().addItem(plugin.getRodManager().createRod(rod));
                 }
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green>Semua pancingan resmi katalog berhasil diberikan ke inventory Anda!</green>"));
+                player.sendMessage(plugin.prefixedMessage("<green>Seluruh pancingan katalog diberikan ke inventori Anda.</green>"));
+            }
+            case SLOT_LOOT_TABLE -> {
+                new FishingJournalGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+            }
+            case SLOT_VAULT_PRICES -> {
+                new VaultShopGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+            }
+            case SLOT_AFK_SETTINGS -> {
+                boolean next = !plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true);
+                plugin.getConfig().set("settings.afk-fishing.enabled", next);
+                plugin.saveConfig();
+                if (!next) {
+                    plugin.getAfkFishingService().cancelAllTasks();
+                }
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, next ? 1.4f : 0.8f);
+                player.sendMessage(plugin.prefixedMessage("<yellow>AFK Fishing global sekarang: " + (next ? "<green>Aktif</green>" : "<red>Nonaktif</red>") + ".</yellow>"));
+                render();
             }
             case SLOT_BAIT_SHOP -> {
-                new com.apexsions.fishing.gui.BaitShopGUI(plugin, player).open();
+                new BaitShopGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
             case SLOT_FISHING_ZONES -> {
@@ -189,17 +197,20 @@ public class FishingAdminHubGUI implements InventoryHolder {
             }
             case SLOT_RELOAD -> {
                 plugin.reloadConfig();
+                plugin.getShopConfigManager().reload();
                 plugin.getLootGenerator().reload();
                 plugin.getRodManager().reload();
                 plugin.getZoneManager().reload();
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
-                player.sendMessage(mm.deserialize("<green><bold>RELOAD SUKSES!</bold> Seluruh konfigurasi ApexsionsFishing telah diperbarui.</green>"));
+                plugin.getVaultStorageManager().refreshLeaderboardAsync();
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.4f);
+                player.sendMessage(plugin.prefixedMessage("<green>Seluruh konfigurasi ApexsionsFishing berhasil dimuat ulang.</green>"));
                 render();
             }
             case SLOT_CLOSE -> {
                 player.closeInventory();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
+            default -> {}
         }
     }
 

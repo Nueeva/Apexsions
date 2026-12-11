@@ -29,7 +29,7 @@ public class MediaAdminGUI implements InventoryHolder {
     public MediaAdminGUI(ApexsionsMediaPlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#1abc9c:#16a085><bold>🖼️ APEXSIONS MEDIA ADMIN 🖼️</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#1abc9c:#16a085><bold>Admin Media Apexsions</bold></gradient>"));
         build();
     }
 
@@ -49,7 +49,7 @@ public class MediaAdminGUI implements InventoryHolder {
         ItemStack infoItem = new ItemStack(Material.PAINTING);
         ItemMeta im = infoItem.getItemMeta();
         if (im != null) {
-            im.displayName(mm.deserialize("<gradient:#1abc9c:#f1c40f><bold>✦ DAFTAR BANNER AKTIF ✦</bold></gradient>"));
+            im.displayName(mm.deserialize("<gradient:#1abc9c:#f1c40f><bold>Daftar Banner Aktif</bold></gradient>"));
             im.lore(List.of(
                     mm.deserialize("<gray>Total Banner Terpasang: <aqua>" + bannerList.size() + "</aqua></gray>"),
                     mm.deserialize("<gray>Klik banner untuk teleport ke lokasinya.</gray>")
@@ -70,7 +70,7 @@ public class MediaAdminGUI implements InventoryHolder {
         ItemStack backBtn = new ItemStack(Material.ARROW);
         ItemMeta bm = backBtn.getItemMeta();
         if (bm != null) {
-            bm.displayName(mm.deserialize("<gradient:#3498db:#2980b9><bold>⬅ KEMBALI KE ADMIN HUB</bold></gradient>"));
+            bm.displayName(mm.deserialize("<gradient:#3498db:#2980b9><bold>Kembali ke Admin Hub</bold></gradient>"));
             bm.lore(List.of(mm.deserialize("<gray>Kembali ke panel Master Admin Hub (/admingui).</gray>")));
             backBtn.setItemMeta(bm);
         }
@@ -80,7 +80,7 @@ public class MediaAdminGUI implements InventoryHolder {
         ItemStack reloadBtn = new ItemStack(Material.NETHER_STAR);
         ItemMeta rm = reloadBtn.getItemMeta();
         if (rm != null) {
-            rm.displayName(mm.deserialize("<yellow><bold>⟳ Muat Ulang Banner & Config</bold></yellow>"));
+            rm.displayName(mm.deserialize("<yellow><bold>Muat Ulang Banner & Config</bold></yellow>"));
             rm.lore(List.of(mm.deserialize("<gray>Sinkronisasi ulang seluruh banner dari disk.</gray>")));
             reloadBtn.setItemMeta(rm);
         }
@@ -90,7 +90,7 @@ public class MediaAdminGUI implements InventoryHolder {
         ItemStack closeBtn = new ItemStack(Material.BARRIER);
         ItemMeta cm = closeBtn.getItemMeta();
         if (cm != null) {
-            cm.displayName(mm.deserialize("<red><bold>✖ Tutup</bold></red>"));
+            cm.displayName(mm.deserialize("<red><bold>Tutup</bold></red>"));
             closeBtn.setItemMeta(cm);
         }
         inventory.setItem(53, closeBtn);

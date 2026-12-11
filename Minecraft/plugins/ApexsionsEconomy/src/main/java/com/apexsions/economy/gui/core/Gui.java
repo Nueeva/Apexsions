@@ -3,6 +3,7 @@ package com.apexsions.economy.gui.core;
 import com.apexsions.economy.ApexsionsEconomy;
 import com.apexsions.economy.gui.util.ItemBuilder;
 import com.apexsions.economy.util.ColorUtil;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,6 +36,16 @@ public abstract class Gui implements com.apexsions.core.gui.core.GuiHandler {
         this.size = size > 0 ? size : 27;
         this.parent = parent;
         this.inventory = Bukkit.createInventory(new GuiHolder(this), this.size, this.title);
+    }
+
+    public Gui(ApexsionsEconomy plugin, Player player, Component titleComponent, int size, Gui parent) {
+        this.plugin = plugin != null ? plugin : ApexsionsEconomy.getInstance();
+        this.player = player;
+        this.title = "";
+        this.size = size > 0 ? size : 27;
+        this.parent = parent;
+        Component safeTitle = titleComponent != null ? titleComponent : Component.text("Menu");
+        this.inventory = Bukkit.createInventory(new GuiHolder(this), this.size, safeTitle);
     }
 
     public Gui(ApexsionsEconomy plugin, Player player, String title, int size) {

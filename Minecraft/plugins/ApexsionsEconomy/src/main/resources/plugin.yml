@@ -51,23 +51,6 @@ permissions:
   apexsionseconomy.admin:
     description: Allows admin management of economy
     default: op
-  apexpassionseconomy.use:
-    description: Alias for backwards compatibility
-    default: true
-  apexpassionseconomy.pay:
-    description: Alias for backwards compatibility
-    default: true
-  apexpassionseconomy.trade:
-    description: Alias for backwards compatibility
-    default: true
-  apexpassionseconomy.ah:
-    description: Alias for backwards compatibility
-    default: true
-  apexpassionseconomy.admin:
-    description: Alias for backwards compatibility
-    default: op
-
-
 
 softdepend:
   - nightcore

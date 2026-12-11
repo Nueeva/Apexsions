@@ -40,7 +40,7 @@ public class CreatorHubGUI implements InventoryHolder {
     public CreatorHubGUI(ApexsionsMediaPlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>✦ CREATOR VERIFICATION HUB ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>Hub Kreator</bold></gradient>"));
         loadAndBuild();
     }
 
@@ -69,7 +69,7 @@ public class CreatorHubGUI implements InventoryHolder {
         SkullMeta sm = (SkullMeta) head.getItemMeta();
         if (sm != null) {
             sm.setOwningPlayer(player);
-            sm.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👤 " + player.getName().toUpperCase() + " CREATOR STATUS</bold></gradient>"));
+            sm.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>Profil Kreator: " + player.getName() + "</bold></gradient>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Status Penautan Akun:</gray>"));
             lore.add(mm.deserialize(" <dark_gray>•</dark_gray> <red>YouTube:</red> " + (profile.isYouTubeLinked() ? "<green>" + profile.getYoutubeChannelId() + "</green>" : "<red>Belum Tertaut</red>")));
@@ -85,61 +85,61 @@ public class CreatorHubGUI implements InventoryHolder {
         // Slot 20: YouTube Platform Card
         ItemStack ytItem;
         if (profile.isYouTubeLinked()) {
-            ytItem = createItem(Material.RED_CONCRETE, "<red><bold>▶ YOUTUBE (TERHUBUNG)</bold></red>", List.of(
-                    mm.deserialize("<gray>Channel ID/Handle: <white>" + profile.getYoutubeChannelId() + "</white></gray>"),
-                    mm.deserialize("<green>Status: Akun aktif terverifikasi.</green>"),
+            ytItem = createItem(Material.RED_CONCRETE, "<red><bold>YouTube (Terhubung)</bold></red>", List.of(
+                    mm.deserialize("<gray>Channel: <white>" + profile.getYoutubeChannelId() + "</white></gray>"),
+                    mm.deserialize("<green>Status: Akun terverifikasi.</green>"),
                     mm.deserialize(""),
-                    mm.deserialize("<red><bold>[KLIK KANAN]</bold> untuk memutuskan tautan (Unlink).</red>")
+                    mm.deserialize("<red><bold>Klik Kanan</bold> untuk memutus tautan.</red>")
             ));
         } else {
-            ytItem = createItem(Material.RED_TERRACOTTA, "<red><bold>▶ TAUTKAN YOUTUBE</bold></red>", List.of(
-                    mm.deserialize("<gray>Tautkan channel YouTube kamu untuk mulai</gray>"),
-                    mm.deserialize("<gray>klaim hadiah dari video YouTube kamu!</gray>"),
+            ytItem = createItem(Material.RED_TERRACOTTA, "<red><bold>Tautkan YouTube</bold></red>", List.of(
+                    mm.deserialize("<gray>Tautkan channel YouTube untuk mengklaim</gray>"),
+                    mm.deserialize("<gray>hadiah dari video tentang Apexsions.</gray>"),
                     mm.deserialize(""),
-                    mm.deserialize("<green><bold>[KLIK KIRI]</bold> untuk memulai penautan.</green>")
+                    mm.deserialize("<green><bold>Klik Kiri</bold> untuk menautkan akun.</green>")
             ));
         }
         inventory.setItem(20, ytItem);
 
         // Slot 22: Master Action Submit Video
-        ItemStack submitItem = createItem(Material.NETHER_STAR, "<gradient:#2ecc71:#27ae60><bold>🚀 SUBMIT & VERIFIKASI VIDEO 🚀</bold></gradient>", List.of(
-                mm.deserialize("<gray>Punya video YouTube / TikTok baru dengan hashtag server?</gray>"),
-                mm.deserialize("<gray>Klaim reward views & likes secara otomatis!</gray>"),
+        ItemStack submitItem = createItem(Material.NETHER_STAR, "<gradient:#2ecc71:#27ae60><bold>Kirim & Verifikasi Video</bold></gradient>", List.of(
+                mm.deserialize("<gray>Kirim tautan video YouTube atau TikTok kamu</gray>"),
+                mm.deserialize("<gray>untuk mengklaim hadiah secara otomatis.</gray>"),
                 mm.deserialize(""),
                 mm.deserialize("<yellow>Syarat:</yellow>"),
-                mm.deserialize(" <gray>1. Wajib ada hashtag <aqua>" + String.join(" / ", plugin.getCreatorManager().getRequiredHashtags()) + "</aqua></gray>"),
-                mm.deserialize(" <gray>2. Maksimal umur video <yellow>" + plugin.getCreatorManager().getMaxVideoAgeDays() + " hari</yellow></gray>"),
-                mm.deserialize(" <gray>3. Mencapai batas minimal Views & Likes Tier.</gray>"),
+                mm.deserialize(" <gray>1. Wajib mencantumkan hashtag <aqua>" + String.join(" / ", plugin.getCreatorManager().getRequiredHashtags()) + "</aqua></gray>"),
+                mm.deserialize(" <gray>2. Usia video maksimal <yellow>" + plugin.getCreatorManager().getMaxVideoAgeDays() + " hari</yellow></gray>"),
+                mm.deserialize(" <gray>3. Memenuhi syarat minimal views dan likes tier.</gray>"),
                 mm.deserialize(""),
-                mm.deserialize("<green><bold>✦ KLIK UNTUK SUBMIT TAUTAN VIDEO ✦</bold></green>")
+                mm.deserialize("<green><bold>Klik untuk mengirim tautan video</bold></green>")
         ));
         inventory.setItem(22, submitItem);
 
         // Slot 24: TikTok Platform Card
         ItemStack ttItem;
         if (profile.isTikTokLinked()) {
-            ttItem = createItem(Material.PURPLE_CONCRETE, "<light_purple><bold>♫ TIKTOK (TERHUBUNG)</bold></light_purple>", List.of(
+            ttItem = createItem(Material.PURPLE_CONCRETE, "<light_purple><bold>TikTok (Terhubung)</bold></light_purple>", List.of(
                     mm.deserialize("<gray>Username: <white>@" + profile.getTiktokUsername() + "</white></gray>"),
-                    mm.deserialize("<green>Status: Akun aktif terverifikasi.</green>"),
+                    mm.deserialize("<green>Status: Akun terverifikasi.</green>"),
                     mm.deserialize(""),
-                    mm.deserialize("<red><bold>[KLIK KANAN]</bold> untuk memutuskan tautan (Unlink).</red>")
+                    mm.deserialize("<red><bold>Klik Kanan</bold> untuk memutus tautan.</red>")
             ));
         } else {
-            ttItem = createItem(Material.PURPLE_TERRACOTTA, "<light_purple><bold>♫ TAUTKAN TIKTOK</bold></light_purple>", List.of(
-                    mm.deserialize("<gray>Tautkan akun TikTok kamu untuk klaim hadiah</gray>"),
-                    mm.deserialize("<gray>dari VT yang masuk FYP dengan hashtag server!</gray>"),
+            ttItem = createItem(Material.PURPLE_TERRACOTTA, "<light_purple><bold>Tautkan TikTok</bold></light_purple>", List.of(
+                    mm.deserialize("<gray>Tautkan akun TikTok untuk mengklaim hadiah</gray>"),
+                    mm.deserialize("<gray>dari video TikTok bertema Apexsions.</gray>"),
                     mm.deserialize(""),
-                    mm.deserialize("<green><bold>[KLIK KIRI]</bold> untuk mulai menautkan.</green>")
+                    mm.deserialize("<green><bold>Klik Kiri</bold> untuk menautkan akun.</green>")
             ));
         }
         inventory.setItem(24, ttItem);
 
         // Slot 38: View Tiers & Rewards
-        ItemStack tiersItem = createItem(Material.GOLD_BLOCK, "<gradient:#f39c12:#f1c40f><bold>⭐ DAFTAR TIER & REWARDS ⭐</bold></gradient>", List.of(
-                mm.deserialize("<gray>Lihat seluruh tingkatan Creator (Bronze, Silver, Gold, dll)</gray>"),
-                mm.deserialize("<gray>beserta hadiah Coins, Gems, Ranks, dan Title!</gray>"),
+        ItemStack tiersItem = createItem(Material.GOLD_BLOCK, "<gradient:#f39c12:#f1c40f><bold>Daftar Tier & Hadiah</bold></gradient>", List.of(
+                mm.deserialize("<gray>Lihat seluruh tingkatan kreator (Bronze hingga Diamond)</gray>"),
+                mm.deserialize("<gray>beserta hadiah Rupiah dan rank yang tersedia.</gray>"),
                 mm.deserialize(""),
-                mm.deserialize("<yellow>Klik untuk melihat daftar tier lengkap.</yellow>")
+                mm.deserialize("<yellow>Klik untuk membuka daftar tier.</yellow>")
         ));
         inventory.setItem(38, tiersItem);
 
@@ -156,23 +156,23 @@ public class CreatorHubGUI implements InventoryHolder {
                 claimLore.add(mm.deserialize(" <gold>•</gold> <white>" + c.getPlatform().getDisplayName() + "</white> (" + c.getViews() + " Views, " + c.getLikes() + " Likes) - <yellow>" + c.getTierId().toUpperCase() + "</yellow> <dark_gray>[" + dateStr + "]</dark_gray>"));
             }
         }
-        ItemStack historyItem = createItem(Material.BOOK, "<gradient:#3498db:#2980b9><bold>📜 RIWAYAT KLAIM VIDEO</bold></gradient>", claimLore);
+        ItemStack historyItem = createItem(Material.BOOK, "<gradient:#3498db:#2980b9><bold>Riwayat Klaim Video</bold></gradient>", claimLore);
         inventory.setItem(40, historyItem);
 
         // Slot 42: Creator Guidelines
-        ItemStack helpItem = createItem(Material.KNOWLEDGE_BOOK, "<gradient:#1abc9c:#16a085><bold>💡 PANDUAN & BANTUAN KREATOR</bold></gradient>", List.of(
-                mm.deserialize("<gray>Cara menjadi verified content creator:</gray>"),
-                mm.deserialize(" <yellow>1.</yellow> Tautkan akun YouTube/TikTok kamu."),
-                mm.deserialize(" <yellow>2.</yellow> Buat video/VT tentang server Apexsions."),
+        ItemStack helpItem = createItem(Material.KNOWLEDGE_BOOK, "<gradient:#1abc9c:#16a085><bold>Panduan Kreator</bold></gradient>", List.of(
+                mm.deserialize("<gray>Langkah menjadi kreator terverifikasi:</gray>"),
+                mm.deserialize(" <yellow>1.</yellow> Tautkan akun YouTube atau TikTok kamu."),
+                mm.deserialize(" <yellow>2.</yellow> Buat video tentang Apexsions."),
                 mm.deserialize(" <yellow>3.</yellow> Cantumkan hashtag <aqua>" + String.join(" ", plugin.getCreatorManager().getRequiredHashtags()) + "</aqua>"),
-                mm.deserialize(" <yellow>4.</yellow> Masukkan link video ke menu ini untuk verifikasi."),
+                mm.deserialize(" <yellow>4.</yellow> Kirim tautan video lewat menu ini untuk verifikasi."),
                 mm.deserialize(""),
-                mm.deserialize("<gray>Hadiah akan langsung masuk secara otomatis!</gray>")
+                mm.deserialize("<gray>Hadiah dikirim otomatis setelah video terverifikasi.</gray>")
         ));
         inventory.setItem(42, helpItem);
 
         // Slot 49: Close Button
-        ItemStack closeItem = createItem(Material.BARRIER, "<red><bold>✖ TUTUP MENU</bold></red>", List.of(mm.deserialize("<gray>Klik untuk menutup menu.</gray>")));
+        ItemStack closeItem = createItem(Material.BARRIER, "<red><bold>Tutup Menu</bold></red>", List.of(mm.deserialize("<gray>Klik untuk menutup menu.</gray>")));
         inventory.setItem(49, closeItem);
     }
 
@@ -220,10 +220,10 @@ public class CreatorHubGUI implements InventoryHolder {
                             plugin.getCreatorManager().startLinking(player, Platform.YOUTUBE, input).thenAccept(code -> {
                                 Bukkit.getScheduler().runTask(plugin, () -> {
                                     player.sendMessage(mm.deserialize(
-                                            "\n<gradient:#f39c12:#f1c40f><b>✦ VERIFIKASI KEPEMILIKAN YOUTUBE ✦</b></gradient>\n" +
+                                            "<gradient:#f39c12:#f1c40f><b>Verifikasi Kepemilikan YouTube</b></gradient>\n" +
                                             "<gray>Kode Verifikasi: </gray><yellow><bold>" + code + "</bold></yellow>\n" +
-                                            "<gray>Silakan masukkan kode di atas ke dalam <b>Deskripsi Channel (About)</b> atau <b>Deskripsi Video Terbarumu</b> di YouTube.</gray>\n" +
-                                            "<gray>Setelah ditaruh, ketik perintah: <aqua>/creator verify youtube</aqua></gray>\n"
+                                            "<gray>Tempelkan kode ini di <b>Deskripsi Channel (About)</b> atau <b>Deskripsi Video Terbaru</b> kamu di YouTube.</gray>\n" +
+                                            "<gray>Setelah dipasang, jalankan: <aqua>/creator verify youtube</aqua></gray>"
                                     ));
                                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.2f);
                                 });

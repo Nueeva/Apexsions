@@ -44,7 +44,7 @@ public class UnscrambleGame implements ChatGame {
 
     @Override
     public Component getPromptComponent() {
-        return miniMessage.deserialize("<gradient:#06b6d4:#3b82f6><bold>⚡ GAME</bold></gradient> <dark_gray>➔</dark_gray> <gray>Susun kata acak:</gray> <yellow><bold>%s</bold></yellow> <dark_gray>•</dark_gray> <gray>Ketik jawabanmu di chat!</gray>".formatted(scrambledWord));
+        return miniMessage.deserialize("<dark_gray>[<aqua>Kuis</aqua>]</dark_gray> <gray>Susun kata:</gray> <yellow><bold>%s</bold></yellow> <dark_gray>·</dark_gray> <gray>Ketik jawaban di chat.</gray>".formatted(scrambledWord));
     }
 
     @Override

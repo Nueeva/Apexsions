@@ -74,9 +74,7 @@ public class ApexsionsChatPlugin extends JavaPlugin implements ApexsionsChatAPI 
         instance = this;
         long startMs = System.currentTimeMillis();
 
-        getLogger().info("========================================");
-        getLogger().info("Starting ApexsionsChat (Paper 26.2)...");
-        getLogger().info("========================================");
+        getLogger().info("Starting ApexsionsChat...");
 
         // 1. Configurations
         this.configManager = new ChatConfigManager(this);
@@ -143,26 +141,27 @@ public class ApexsionsChatPlugin extends JavaPlugin implements ApexsionsChatAPI 
         this.announcementManager.startScheduler();
 
         long elapsed = System.currentTimeMillis() - startMs;
-        getLogger().info("========================================");
-        getLogger().info("ApexsionsChat enabled successfully in " + elapsed + "ms!");
-        getLogger().info("========================================");
+        getLogger().info("ApexsionsChat enabled in " + elapsed + "ms.");
     }
 
     @Override
     public void onDisable() {
-        if (gameManager != null) gameManager.stopScheduler();
-        if (announcementManager != null) announcementManager.stopScheduler();
-        if (placeholderApiHook != null) placeholderApiHook.unregister();
-        if (nicknameService != null) {
-            for (Player p : Bukkit.getOnlinePlayers()) {
-                nicknameService.unloadPlayer(p.getUniqueId());
-            }
-        }
-        if (databaseManager != null) databaseManager.shutdown();
-
-        ApexsionsChatProvider.unregister();
+        safeShutdown("ChatGameManager", () -> { if (gameManager != null) gameManager.stopScheduler(); });
+        safeShutdown("AnnouncementManager", () -> { if (announcementManager != null) announcementManager.stopScheduler(); });
+        safeShutdown("PlaceholderApiHook", () -> { if (placeholderApiHook != null) placeholderApiHook.unregister(); });
+        safeShutdown("NicknameService", () -> { if (nicknameService != null) nicknameService.flushAllSync(); });
+        safeShutdown("ChatDatabaseManager", () -> { if (databaseManager != null) databaseManager.shutdown(); });
+        safeShutdown("ApexsionsChatProvider", ApexsionsChatProvider::unregister);
         getLogger().info("ApexsionsChat disabled.");
         instance = null;
+    }
+
+    private void safeShutdown(String component, Runnable action) {
+        try {
+            action.run();
+        } catch (Throwable t) {
+            getLogger().warning("Shutdown error in " + component + ": " + t.getMessage());
+        }
     }
 
     private void registerCommands() {

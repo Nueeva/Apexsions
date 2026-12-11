@@ -54,6 +54,10 @@ public class CustomEnchantsCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             case "tinkerer", "tinker" -> {
+                if (!plugin.getConfig().getBoolean("tinkerer.enabled", false)) {
+                    player.sendMessage(mm.deserialize("<yellow>Fitur Tinkerer belum tersedia saat ini.</yellow>"));
+                    return true;
+                }
                 new TinkererComingSoonGUI(player).open();
                 return true;
             }
@@ -69,14 +73,12 @@ public class CustomEnchantsCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
 
-                player.sendMessage(mm.deserialize("<dark_gray>----------------------------------------</dark_gray>"));
-                player.sendMessage(mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>✨ INFORMASI CUSTOM ENCHANT ✨</bold></gradient>"));
+                player.sendMessage(mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>Informasi Custom Enchant</bold></gradient>"));
                 player.sendMessage(mm.deserialize("<gray>Nama: " + enchant.getFormattedName()));
                 player.sendMessage(mm.deserialize("<gray>Tier: " + enchant.getGroup().getDisplayName()));
                 player.sendMessage(mm.deserialize("<gray>Level Maks: <gold>" + CustomEnchant.toRoman(enchant.getMaxLevel()) + " (" + enchant.getMaxLevel() + ")</gold>"));
-                player.sendMessage(mm.deserialize("<gray>Dapat Di-apply Ke: <aqua>" + String.join(", ", enchant.getTargets()) + "</aqua>"));
+                player.sendMessage(mm.deserialize("<gray>Item Target: <aqua>" + String.join(", ", enchant.getTargets()) + "</aqua>"));
                 player.sendMessage(mm.deserialize("<gray>Deskripsi: <yellow>" + enchant.getDescription() + "</yellow>"));
-                player.sendMessage(mm.deserialize("<dark_gray>----------------------------------------</dark_gray>"));
                 return true;
             }
             case "help", "?" -> {
@@ -91,20 +93,23 @@ public class CustomEnchantsCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(Player player, String label) {
-        player.sendMessage(mm.deserialize("<dark_gray>----------------------------------------</dark_gray>"));
-        player.sendMessage(mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>⚡ APEXSIONS CUSTOM ENCHANTS BANTUAN ⚡</bold></gradient>"));
-        player.sendMessage(mm.deserialize("<yellow>/" + label + "</yellow> <dark_gray>»</dark_gray> <gray>Buka Enchanter Gacha Utama</gray>"));
-        player.sendMessage(mm.deserialize("<yellow>/" + label + " shop</yellow> <dark_gray>»</dark_gray> <gray>Beli buku sihir spesifik (3x harga, 50% sukses)</gray>"));
-        player.sendMessage(mm.deserialize("<yellow>/" + label + " tinkerer</yellow> <dark_gray>»</dark_gray> <gray>Buka Tinkerer Kerajaan (Coming Soon)</gray>"));
-        player.sendMessage(mm.deserialize("<yellow>/" + label + " info <enchant></yellow> <dark_gray>»</dark_gray> <gray>Lihat detail dan deskripsi sihir</gray>"));
-        player.sendMessage(mm.deserialize("<dark_gray>----------------------------------------</dark_gray>"));
+        player.sendMessage(mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>Bantuan Custom Enchants</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<yellow>/" + label + "</yellow> <gray>- Buka menu Enchanter utama</gray>"));
+        player.sendMessage(mm.deserialize("<yellow>/" + label + " shop</yellow> <gray>- Beli buku enchant spesifik</gray>"));
+        if (plugin.getConfig().getBoolean("tinkerer.enabled", false)) {
+            player.sendMessage(mm.deserialize("<yellow>/" + label + " tinkerer</yellow> <gray>- Buka menu Tinkerer</gray>"));
+        }
+        player.sendMessage(mm.deserialize("<yellow>/" + label + " info <enchant></yellow> <gray>- Lihat detail dan efek enchant</gray>"));
     }
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         List<String> completions = new ArrayList<>();
         if (args.length == 1) {
-            List<String> subs = List.of("shop", "tinkerer", "info", "help");
+            List<String> subs = new ArrayList<>(List.of("shop", "info", "help"));
+            if (plugin.getConfig().getBoolean("tinkerer.enabled", false)) {
+                subs.add("tinkerer");
+            }
             for (String s : subs) {
                 if (s.toLowerCase().startsWith(args[0].toLowerCase())) {
                     completions.add(s);

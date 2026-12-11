@@ -1,46 +1,44 @@
-# 🎣 PlaceholderAPI — ApexsionsFishing
+# PlaceholderAPI — ApexsionsFishing
 
 > **Plugin:** `ApexsionsFishing`  
-> **Author:** Nueeva / Apexsions Team  
-> **Identifier PAPI:** `%apexsionsfishing_<placeholder>%`  
+> **Author:** Nueeva / Apexsions  
+> **Identifier PAPI:** `%apexsionsfishing_<placeholder>%`
 
-Plugin **ApexsionsFishing** mengelola ekosistem peradaban memancing (*Civilization Fishing*), mencakup sistem AFK Fishing, Active Reel Engine, Fishing Vault brankas multi-halaman, toko penjualan ikan dinamis, kuota umpan virtual, ensiklopedia ikan (*Fish-o-pedia*), dan papan peringkat Top Angler.
+Seluruh placeholder `ApexsionsFishing` bersifat **non-blocking** dan **thread-safe**: data statistik, brankas, peringkat, serta zona lokasi dibaca langsung dari cache memori (tanpa akses disk sinkron atau panggilan `Player#getLocation()` dari thread async). Nama spesies dan nama zona otomatis dibersihkan dari tag MiniMessage menjadi teks polos agar aman untuk TAB, Scoreboard, dan hologram.
 
 ---
 
-## 📊 Daftar Placeholder Lengkap
+## Daftar Placeholder Lengkap
 
-| Placeholder | Alias Alternatif | Tipe Nilai | Contoh Output | Keterangan Lengkap |
+| Placeholder | Alias | Tipe Nilai | Contoh Output | Keterangan |
 | :--- | :--- | :--- | :--- | :--- |
-| `%apexsionsfishing_caught_total%` | - | Angka (Integer) | `342` | Total ekor ikan yang telah berhasil ditangkap oleh pemain. |
-| `%apexsionsfishing_heaviest_weight%` | - | Berat (String) | `145.8 kg` | Bobot ikan terberat yang pernah ditangkap pemain sepanjang masa. |
-| `%apexsionsfishing_heaviest_fish%` | - | Nama (String) | `Kraken Muda` | Nama spesies ikan terberat yang tercatat dalam rekor tangkapan pemain. |
-| `%apexsionsfishing_vault_pages%` | - | Angka (Integer) | `4` | Jumlah halaman Fishing Vault yang telah dibuka/dimiliki pemain. |
-| `%apexsionsfishing_vault_max_pages%` | - | Angka (Integer) | `30` | Batas maksimum halaman Fishing Vault yang dapat dibuka di server. |
-| `%apexsionsfishing_bait_count%` | - | Angka (Integer) | `25` | Jumlah sisa kuota umpan virtual aktif yang dimiliki pemain. |
-| `%apexsionsfishing_journal_discovered%` | - | Angka (Integer) | `18` | Jumlah spesies ikan unik yang telah ditemukan pemain di dalam jurnal. |
-| `%apexsionsfishing_journal_total%` | - | Angka (Integer) | `24` | Total seluruh spesies ikan yang terdaftar di ekosistem server. |
-| `%apexsionsfishing_top_angler_rank%` | - | Angka/String | `#3` atau `Unranked` | Peringkat pemain pada papan skor Top Angler (tersaring dari staf/OP). |
-| `%apexsionsfishing_in_zone%` | - | Boolean | `true` atau `false` | Menunjukkan apakah pemain saat ini berada di dalam Zona Memancing resmi. |
-| `%apexsionsfishing_zone_name%` | - | Teks (Formatted) | `Danau Kerajaan` | Nama tampilan Zona Memancing di lokasi pemain saat ini. |
-| `%apexsionsfishing_zone_id%` | - | Teks (ID) | `danau_spawn` | ID teknis Zona Memancing aktif. |
-| `%apexsionsfishing_zone_rate%` | - | Angka (Decimal) | `1.5` | Pengganda kecepatan sambaran ikan (Rate multiplier) di zona saat ini. |
-| `%apexsionsfishing_zone_rarity%` | - | Angka (Decimal) | `1.5` | Pengganda peluang ikan langka (Rarity multiplier) di zona saat ini. |
-| `%apexsionsfishing_zone_afk%` | - | Boolean | `true` atau `false` | Status izin AFK Fishing di dalam zona lokasi pemain. |
+| `%apexsionsfishing_caught_total%` | `total_caught` | Integer | `342` | Total ekor ikan yang telah ditangkap pemain. |
+| `%apexsionsfishing_heaviest_weight%` | - | String | `145.8 kg` | Bobot ikan terberat yang pernah ditangkap pemain. |
+| `%apexsionsfishing_heaviest_fish%` | - | String (Plain) | `Koi Aetherion` | Nama spesies ikan terberat pemain (tanpa tag MiniMessage). |
+| `%apexsionsfishing_vault_pages%` | `vault_unlocked_pages` | Integer | `4` | Jumlah halaman Fishing Vault yang telah terbuka. |
+| `%apexsionsfishing_vault_max_pages%` | - | Integer | `30` | Batas maksimum halaman brankas sesuai `config.yml` (`settings.vault.max-pages`). |
+| `%apexsionsfishing_bait_count%` | `virtual_bait` | Integer | `250` | Sisa kuota umpan virtual aktif milik pemain. |
+| `%apexsionsfishing_journal_discovered%` | - | Integer | `11` | Jumlah spesies unik yang sudah tercatat di Jurnal Ikan pemain. |
+| `%apexsionsfishing_journal_total%` | - | Integer | `15` | Total seluruh spesies ikan yang terdaftar di `loot.yml`. |
+| `%apexsionsfishing_top_angler_rank%` | - | String | `#3` atau `Unranked` | Peringkat pemain di papan skor Top Angler (diambil dari cache async 60 detik, staf/OP disaring keluar). |
+| `%apexsionsfishing_in_zone%` | - | Boolean | `true` / `false` | Status apakah pemain sedang berada di dalam Zona Memancing resmi. |
+| `%apexsionsfishing_zone_name%` | - | String (Plain) | `Danau Spawn` atau `-` | Nama tampilan zona memancing saat ini (tanpa tag MiniMessage). |
+| `%apexsionsfishing_zone_id%` | - | String | `danau_spawn` atau `-` | ID teknis zona memancing saat ini. |
+| `%apexsionsfishing_zone_rate%` | - | Decimal | `1.5` | Pengganda kecepatan sambaran ikan di zona saat ini (`1.0` di luar zona). |
+| `%apexsionsfishing_zone_rarity%` | - | Decimal | `1.5` | Pengganda peluang ikan langka di zona saat ini (`1.0` di luar zona). |
+| `%apexsionsfishing_zone_afk%` | - | Boolean | `true` / `false` | Status izin AFK Fishing di zona saat ini. |
 
 ---
 
-## 💡 Contoh Implementasi di Server
+## Contoh Penggunaan di Scoreboard / TAB
 
-### Contoh Tampilan Papan Skor Nelayan (TAB / Scoreboard):
 ```yaml
 lines:
-  - "&6&lPERADABAN MEMANCING"
-  - "&7• &fTotal Tangkapan: &e%apexsionsfishing_caught_total% Ekor"
-  - "&7• &fRekor Terberat: &a%apexsionsfishing_heaviest_weight% &7(%apexsionsfishing_heaviest_fish%&7)"
-  - "&7• &fKapasitas Brankas: &b%apexsionsfishing_vault_pages%&7/&b%apexsionsfishing_vault_max_pages% Hal"
-  - "&7• &fUmpan Aktif: &6%apexsionsfishing_bait_count% Kuota"
-  - "&7• &fEnsiklopedia: &d%apexsionsfishing_journal_discovered%&7/&d%apexsionsfishing_journal_total%"
-  - ""
-  - "&fBuka Menu: &e/fish &8| &fBrankas: &e/vault"
+  - "<#38bdf8><bold>APEXSIONS FISHING</bold></#38bdf8>"
+  - "<gray>Tangkapan:</gray> <yellow>%apexsionsfishing_caught_total% ekor</yellow>"
+  - "<gray>Rekor:</gray> <gold>%apexsionsfishing_heaviest_weight%</gold> <dark_gray>(%apexsionsfishing_heaviest_fish%)</dark_gray>"
+  - "<gray>Peringkat:</gray> <aqua>%apexsionsfishing_top_angler_rank%</aqua>"
+  - "<gray>Brankas:</gray> <green>%apexsionsfishing_vault_pages%/%apexsionsfishing_vault_max_pages% hal</green>"
+  - "<gray>Umpan:</gray> <gold>%apexsionsfishing_bait_count% kuota</gold>"
+  - "<gray>Jurnal:</gray> <light_purple>%apexsionsfishing_journal_discovered%/%apexsionsfishing_journal_total%</light_purple>"
 ```

@@ -30,9 +30,9 @@ public class DeathMessageFormatter {
         Player victim = event.getPlayer();
         FileConfiguration config = plugin.getConfigManager().getMainConfig();
 
-        // 1. Resolve Victim Info
         Component victimRank = resolveRank(victim);
-        Component victimName = Component.text(victim.getName(), NamedTextColor.WHITE).decorate(TextDecoration.BOLD);
+        Component victimIdentity = resolveIdentity(victim);
+        Component victimName = Component.text(victim.getName(), NamedTextColor.WHITE);
         String victimKingdom = resolveKingdom(victim);
 
         // 2. Resolve Damage Cause & Killer
@@ -52,16 +52,17 @@ public class DeathMessageFormatter {
             killerEntity = victim.getKiller();
         }
 
-        // 3. Match template
         String templateKey = "generic";
         Component killerRank = Component.empty();
+        Component killerIdentity = Component.empty();
         Component killerName = Component.empty();
         Component weaponComponent = Component.empty();
         boolean hasWeapon = false;
 
         if (killerEntity instanceof Player killerPlayer) {
             killerRank = resolveRank(killerPlayer);
-            killerName = Component.text(killerPlayer.getName(), NamedTextColor.RED).decorate(TextDecoration.BOLD);
+            killerIdentity = resolveIdentity(killerPlayer);
+            killerName = Component.text(killerPlayer.getName(), NamedTextColor.RED);
 
             ItemStack weapon = killerPlayer.getInventory().getItemInMainHand();
             if (isValidWeapon(weapon)) {
@@ -118,15 +119,17 @@ public class DeathMessageFormatter {
         String rawTemplate = config.getString(
                 "death-messages." + templateKey,
                 config.getString("death-messages.generic",
-                        "<dark_gray>[</dark_gray><red><bold>☠</bold></red><dark_gray>]</dark_gray> <victim_rank> <victim> <gray>telah gugur ke alam baka</gray>")
+                        "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas</gray>")
         );
 
         return miniMessage.deserialize(
                 rawTemplate,
                 Placeholder.component("victim_rank", victimRank),
+                Placeholder.component("victim_identity", victimIdentity),
                 Placeholder.component("victim", victimName),
                 Placeholder.unparsed("victim_kingdom", victimKingdom),
                 Placeholder.component("killer_rank", killerRank),
+                Placeholder.component("killer_identity", killerIdentity),
                 Placeholder.component("killer", killerName),
                 Placeholder.component("weapon", weaponComponent)
         );
@@ -160,17 +163,24 @@ public class DeathMessageFormatter {
         }
     }
 
-    private Component resolveRank(Player player) {
-        String rankStr = "<gray>[Wanderer]</gray>";
+    private Component resolveIdentity(Player player) {
         if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable()) {
-            var prof = plugin.getApexsionsCoreHook().getPlayerChatProfile(player.getUniqueId());
-            if (prof != null && prof.rank() != null) {
-                rankStr = prof.rank();
+            String formatted = plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(player.getUniqueId());
+            if (formatted != null && !formatted.isBlank()) {
+                return miniMessage.deserialize(formatted);
             }
-        } else if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
-            rankStr = plugin.getLuckPermsHook().getPlayerRank(player);
         }
-        return miniMessage.deserialize(rankStr);
+        return resolveRank(player);
+    }
+
+    private Component resolveRank(Player player) {
+        String rankKey = "wanderer";
+        if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable()) {
+            rankKey = plugin.getApexsionsCoreHook().getPlayerRankKey(player.getUniqueId());
+        } else if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
+            rankKey = plugin.getLuckPermsHook().getPlayerRankKey(player);
+        }
+        return miniMessage.deserialize(com.apexsions.core.api.IdentityFormatter.formatRankBadgeMiniMessage(rankKey));
     }
 
     private String resolveKingdom(Player player) {

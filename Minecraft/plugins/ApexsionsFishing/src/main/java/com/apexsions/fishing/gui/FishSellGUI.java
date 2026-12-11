@@ -1,6 +1,7 @@
 package com.apexsions.fishing.gui;
 
 import com.apexsions.economy.api.ApexsionsEconomyAPI;
+import com.apexsions.economy.api.ApexsionsEconomyProvider;
 import com.apexsions.fishing.ApexsionsFishing;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -8,6 +9,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -17,13 +19,15 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Fish Selling GUI.
- * Strictly accepts ONLY fish items (CatchType.FISH).
- * Rejects junk, treasure, and non-fishing items.
- * Computes dynamic payouts based on weight and rarity.
+ * Strictly accepts ONLY fish items (CatchType.FISH), blocks SWAP_OFFHAND,
+ * verifies economy deposit succeeds BEFORE consuming fish, and protects offhand trophy fish during quick-sell.
  */
 public class FishSellGUI implements InventoryHolder {
 
@@ -42,7 +46,7 @@ public class FishSellGUI implements InventoryHolder {
     public FishSellGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gold><bold>Pelelangan & Penjualan Ikan Segar</bold></gold>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gold><bold>Pasar Jual Ikan</bold></gold>"));
         renderBottomBar();
     }
 
@@ -56,40 +60,34 @@ public class FishSellGUI implements InventoryHolder {
     }
 
     public void renderBottomBar() {
-        // Back Button
         inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,
-                "<yellow><bold>◀ Kembali ke Brankas</bold></yellow>",
-                List.of("<gray>Klik untuk kembali ke penyimpanan.</gray>")));
+                "<yellow><bold>Kembali ke Brankas</bold></yellow>",
+                List.of("<gray>Tutup meja jual dan kembali ke brankas.</gray>")));
 
-        // Quick Sell All Fish from Player Inventory
         inventory.setItem(SLOT_QUICK_SELL, createGuiItem(Material.GOLD_BLOCK,
-                "<gradient:#ffd700:#ffa500><bold>⚡ JUAL CEPAT SEMUA IKAN</bold></gradient>",
+                "<gold><bold>Jual Cepat dari Inventori</bold></gold>",
                 List.of(
-                        "<gray>Otomatis mencari dan menjual seluruh</gray>",
-                        "<gray>ikan segar yang ada di inventory kamu.</gray>",
+                        "<gray>Jual semua ikan segar di inventori utama Anda.</gray>",
+                        "<dark_gray>(Ikan di tangan kiri / offhand tidak ikut terjual)</dark_gray>",
                         "",
-                        "<yellow>▶ Klik untuk jual instan dari inventory!</yellow>"
+                        "<yellow>Klik untuk menjual sekarang</yellow>"
                 )));
 
-        // Appraisal Status
         updateAppraisal();
 
-        // Confirm Sell Box
         inventory.setItem(SLOT_CONFIRM_SELL, createGuiItem(Material.LIME_CONCRETE,
-                "<green><bold>✔ KONFIRMASI JUAL IKAN DI KOTAK</bold></green>",
+                "<green><bold>Konfirmasi Jual Isi Kotak</bold></green>",
                 List.of(
-                        "<gray>Jual semua ikan yang kamu letakkan</gray>",
-                        "<gray>pada kotak di atas dan terima Rupiah.</gray>",
+                        "<gray>Jual seluruh ikan yang Anda letakkan</gray>",
+                        "<gray>pada kotak di atas ke saldo Rupiah.</gray>",
                         "",
-                        "<green>▶ Klik untuk konfirmasi penjualan!</green>"
+                        "<green>Klik untuk konfirmasi penjualan</green>"
                 )));
 
-        // Cancel / Return All
         inventory.setItem(SLOT_CANCEL, createGuiItem(Material.RED_CONCRETE,
-                "<red><bold>✖ KEMBALIKAN SEMUA IKAN</bold></red>",
-                List.of("<gray>Kembalikan ikan di kotak ke inventory.</gray>")));
+                "<red><bold>Kembalikan Semua Ikan</bold></red>",
+                List.of("<gray>Kembalikan ikan di kotak ke inventori Anda.</gray>")));
 
-        // Fill decorative slots in row 6 (slots 46, 48, 50, 52)
         ItemStack grayGlass = createGuiItem(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
         int[] decors = {46, 48, 50, 52};
         for (int d : decors) {
@@ -112,16 +110,23 @@ public class FishSellGUI implements InventoryHolder {
         }
 
         inventory.setItem(SLOT_APPRAISAL, createGuiItem(Material.EMERALD,
-                "<gradient:#00ff87:#60efff><bold>⚖ PENAKSIRAN HARGA IKAN</bold></gradient>",
+                "<#38bdf8><bold>Taksiran Harga Jual</bold></#38bdf8>",
                 List.of(
-                        "<gray>Ikan di Kotak: <gold><bold>" + fishCount + " ekor</bold></gold></gray>",
-                        "<gray>Total Bobot: <yellow><bold>" + String.format("%.2f", totalWeight) + " kg</bold></yellow></gray>",
+                        "<gray>Ikan di kotak: <gold><bold>" + fishCount + " ekor</bold></gold></gray>",
+                        "<gray>Total bobot: <yellow>" + String.format(Locale.US, "%.2f", totalWeight) + " kg</yellow></gray>",
                         "",
-                        "<yellow>Total Pendapatan: <gold><bold>Rp " + String.format("%,d", (long) totalPrice) + "</bold></gold></yellow>"
+                        "<yellow>Total pendapatan: <gold><bold>Rp " + String.format("%,d", Math.round(totalPrice)) + "</bold></gold></yellow>"
                 )));
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {
+        // Block F-key offhand swap on all clicks to prevent bypass/duplication
+        if (event.getClick() == ClickType.SWAP_OFFHAND) {
+            event.setCancelled(true);
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            return;
+        }
+
         int rawSlot = event.getRawSlot();
 
         // 1. Clicks on Bottom Action Bar (Slots 45-53)
@@ -132,33 +137,31 @@ public class FishSellGUI implements InventoryHolder {
         }
 
         // 2. Placing item into Top Drop Slots (Slots 0-44)
-        if (rawSlot < DROP_SLOTS_COUNT) {
+        if (rawSlot >= 0 && rawSlot < DROP_SLOTS_COUNT) {
             ItemStack cursorItem = event.getCursor();
             if (cursorItem != null && !cursorItem.getType().isAir()) {
                 if (!plugin.getLootGenerator().isFish(cursorItem)) {
                     event.setCancelled(true);
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>⚠ Nelayan hanya menerima ikan segar! Sampah laut dan barang lain tidak dapat dijual di sini.</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Meja jual hanya menerima ikan segar hasil tangkapan.</red>"));
                     return;
                 }
             }
 
-            // Check Number Key swap (1-9 hotbar buttons)
-            if (event.getClick() == org.bukkit.event.inventory.ClickType.NUMBER_KEY) {
+            if (event.getClick() == ClickType.NUMBER_KEY) {
                 int hotbarSlot = event.getHotbarButton();
                 if (hotbarSlot >= 0 && hotbarSlot < 9) {
                     ItemStack hotbarItem = player.getInventory().getItem(hotbarSlot);
                     if (hotbarItem != null && !hotbarItem.getType().isAir() && !plugin.getLootGenerator().isFish(hotbarItem)) {
                         event.setCancelled(true);
                         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                        player.sendMessage(mm.deserialize("<red>⚠ Barang dari hotbar bukan ikan segar!</red>"));
+                        player.sendMessage(plugin.prefixedMessage("<red>Item dari hotbar bukan ikan segar hasil tangkapan.</red>"));
                         return;
                     }
                 }
             }
 
-            // Check Double Click / Collect to cursor
-            if (event.getClick() == org.bukkit.event.inventory.ClickType.DOUBLE_CLICK) {
+            if (event.getClick() == ClickType.DOUBLE_CLICK) {
                 if (cursorItem != null && !cursorItem.getType().isAir() && !plugin.getLootGenerator().isFish(cursorItem)) {
                     event.setCancelled(true);
                     return;
@@ -173,13 +176,12 @@ public class FishSellGUI implements InventoryHolder {
                 if (!plugin.getLootGenerator().isFish(clickedItem)) {
                     event.setCancelled(true);
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>⚠ Barang ini bukan ikan segar dan tidak dapat dijual ke Nelayan!</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Item ini bukan ikan segar dan tidak dapat dijual di sini.</red>"));
                     return;
                 }
             }
         }
 
-        // Update appraisal on next tick
         Bukkit.getScheduler().runTask(plugin, this::updateAppraisal);
     }
 
@@ -189,12 +191,12 @@ public class FishSellGUI implements InventoryHolder {
                 event.setCancelled(true);
                 return;
             }
-            if (rawSlot < DROP_SLOTS_COUNT) {
+            if (rawSlot >= 0 && rawSlot < DROP_SLOTS_COUNT) {
                 ItemStack item = event.getOldCursor();
                 if (!plugin.getLootGenerator().isFish(item)) {
                     event.setCancelled(true);
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>⚠ Nelayan hanya menerima ikan segar!</red>"));
+                    player.sendMessage(plugin.prefixedMessage("<red>Meja jual hanya menerima ikan segar hasil tangkapan.</red>"));
                     return;
                 }
             }
@@ -213,80 +215,131 @@ public class FishSellGUI implements InventoryHolder {
                 new FishingVaultGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
-            case SLOT_QUICK_SELL -> {
-                quickSellAllFromInventory();
-            }
-            case SLOT_CONFIRM_SELL -> {
-                confirmSellBox();
-            }
+            case SLOT_QUICK_SELL -> quickSellAllFromInventory();
+            case SLOT_CONFIRM_SELL -> confirmSellBox();
             case SLOT_CANCEL -> {
                 returnRemainingItems();
                 updateAppraisal();
                 player.playSound(player.getLocation(), Sound.BLOCK_CHEST_CLOSE, 1.0f, 1.0f);
-                player.sendMessage(mm.deserialize("<yellow>Semua ikan di kotak telah dikembalikan ke inventory Anda.</yellow>"));
+                player.sendMessage(plugin.prefixedMessage("<yellow>Semua ikan di kotak dikembalikan ke inventori Anda.</yellow>"));
             }
+            default -> {}
         }
     }
 
     private void confirmSellBox() {
+        List<Integer> slotsToSell = new ArrayList<>();
         int count = 0;
         double totalRevenue = 0.0;
         double totalWeight = 0.0;
 
+        // 1. Inspect and total WITHOUT removing any items yet
         for (int i = 0; i < DROP_SLOTS_COUNT; i++) {
             ItemStack item = inventory.getItem(i);
             if (item != null && !item.getType().isAir() && plugin.getLootGenerator().isFish(item)) {
+                double price = plugin.getLootGenerator().getFishPrice(item);
+                if (price <= 0.0) continue;
+                slotsToSell.add(i);
                 count += item.getAmount();
                 totalWeight += plugin.getLootGenerator().getFishWeight(item) * item.getAmount();
-                totalRevenue += plugin.getLootGenerator().getFishPrice(item);
-                inventory.setItem(i, null);
+                totalRevenue += price;
             }
         }
 
-        if (count == 0) {
+        if (count == 0 || totalRevenue <= 0.0) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<yellow>Letakkan ikan hasil tangkapan di kotak atas terlebih dahulu untuk dijual.</yellow>"));
+            player.sendMessage(plugin.configMessage("sell-no-fish", "<yellow>Tidak ada ikan yang dapat dijual.</yellow>"));
             return;
         }
 
-        if (com.apexsions.economy.api.ApexsionsEconomyProvider.isAvailable()) {
-            com.apexsions.economy.api.ApexsionsEconomyProvider.get().deposit(player.getUniqueId(), "rupiah", totalRevenue);
+        // 2. Verify economy is available and deposit succeeds BEFORE consuming fish
+        if (!depositRupiahSafely(totalRevenue)) {
+            return;
         }
 
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<green><bold>SUKSES TERJUAL!</bold> Anda menjual <gold>" + count + " ekor ikan</gold> (" + String.format("%.2f", totalWeight) + " kg) seharga <yellow><bold>Rp " + String.format("%,d", (long) totalRevenue) + "</bold></yellow>!</green>"));
+        // 3. Consume sold fish only after confirmed deposit
+        for (int slot : slotsToSell) {
+            inventory.setItem(slot, null);
+        }
+
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
+        player.sendMessage(plugin.configMessage(
+                "sell-success",
+                "<green>Berhasil menjual <gold>%d ekor ikan</gold> (<yellow>%.2f kg</yellow>) seharga <gold><bold>Rp %s</bold></gold>.</green>",
+                count,
+                totalWeight,
+                String.format("%,d", Math.round(totalRevenue))
+        ));
 
         updateAppraisal();
     }
 
     private void quickSellAllFromInventory() {
+        List<Integer> slotsToSell = new ArrayList<>();
         int count = 0;
         double totalRevenue = 0.0;
         double totalWeight = 0.0;
 
+        // Scan ONLY main storage slots (0..35) so offhand (slot 40) trophy fish are never silently sold
         Inventory pInv = player.getInventory();
-        for (int i = 0; i < pInv.getSize(); i++) {
+        for (int i = 0; i < 36; i++) {
             ItemStack item = pInv.getItem(i);
             if (item != null && !item.getType().isAir() && plugin.getLootGenerator().isFish(item)) {
+                double price = plugin.getLootGenerator().getFishPrice(item);
+                if (price <= 0.0) continue;
+                slotsToSell.add(i);
                 count += item.getAmount();
                 totalWeight += plugin.getLootGenerator().getFishWeight(item) * item.getAmount();
-                totalRevenue += plugin.getLootGenerator().getFishPrice(item);
-                pInv.setItem(i, null);
+                totalRevenue += price;
             }
         }
 
-        if (count == 0) {
+        if (count == 0 || totalRevenue <= 0.0) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<yellow>Tidak ditemukan ikan segar di inventory Anda untuk dijual.</yellow>"));
+            player.sendMessage(plugin.configMessage("sell-no-fish", "<yellow>Tidak ada ikan yang dapat dijual.</yellow>"));
             return;
         }
 
-        if (com.apexsions.economy.api.ApexsionsEconomyProvider.isAvailable()) {
-            com.apexsions.economy.api.ApexsionsEconomyProvider.get().deposit(player.getUniqueId(), "rupiah", totalRevenue);
+        // Verify economy is available and deposit succeeds BEFORE removing fish from inventory
+        if (!depositRupiahSafely(totalRevenue)) {
+            return;
         }
 
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<green><bold>JUAL CEPAT BERHASIL!</bold> Terjual <gold>" + count + " ekor ikan</gold> (" + String.format("%.2f", totalWeight) + " kg) dari inventory seharga <yellow><bold>Rp " + String.format("%,d", (long) totalRevenue) + "</bold></yellow>!</green>"));
+        for (int slot : slotsToSell) {
+            pInv.setItem(slot, null);
+        }
+
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.3f);
+        player.sendMessage(plugin.configMessage(
+                "sell-success",
+                "<green>Berhasil menjual <gold>%d ekor ikan</gold> (<yellow>%.2f kg</yellow>) seharga <gold><bold>Rp %s</bold></gold>.</green>",
+                count,
+                totalWeight,
+                String.format("%,d", Math.round(totalRevenue))
+        ));
+    }
+
+    private boolean depositRupiahSafely(double amount) {
+        if (!ApexsionsEconomyProvider.isAvailable()) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            player.sendMessage(plugin.prefixedMessage("<red>Sistem ekonomi sedang tidak tersedia. Ikan Anda tidak dihapus.</red>"));
+            return false;
+        }
+        try {
+            ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();
+            if (eco.getCurrency("rupiah") == null) {
+                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                player.sendMessage(plugin.prefixedMessage("<red>Mata uang Rupiah sedang tidak aktif. Transaksi dibatalkan.</red>"));
+                return false;
+            }
+            eco.deposit(player.getUniqueId(), "rupiah", amount);
+            return true;
+        } catch (Throwable t) {
+            plugin.getLogger().severe("Gagal menyetor hasil penjualan ikan untuk " + player.getName() + ": " + t.getMessage());
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            player.sendMessage(plugin.prefixedMessage("<red>Gagal memproses pembayaran. Ikan Anda tetap aman.</red>"));
+            return false;
+        }
     }
 
     private void returnRemainingItems() {

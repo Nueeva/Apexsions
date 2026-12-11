@@ -98,7 +98,7 @@ public class AdminItemCreatorGUI implements InventoryHolder {
     public AdminItemCreatorGUI(ApexsionsCustomEnchantsPlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gold><bold>🛠 APEXSIONS ITEM & FULLSET CREATOR 🛠</bold></gold>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gold><bold>Pembuat Item & Fullset</bold></gold>"));
         registerActiveCreator(player.getUniqueId(), this);
         // Defaults are empty until configured by admin
         buildGUI();
@@ -183,20 +183,20 @@ public class AdminItemCreatorGUI implements InventoryHolder {
 
         // Slot 4: Info Beacon
         inventory.setItem(4, createItem(Material.BEACON,
-                "<gradient:#f1c40f:#e67e22><bold>✦ PUSAT PEMBUAT ITEM & FULLSET ARMOR ✦</bold></gradient>",
+                "<gradient:#f1c40f:#e67e22><bold>Pembuat Item & Fullset Armor</bold></gradient>",
                 List.of(
-                        mm.deserialize("<gray>Seret armor atau senjata/alat ke slot kosong di bawah.</gray>"),
-                        mm.deserialize("<gray>Sistem otomatis memvalidasi jenis item yang dimasukkan.</gray>"),
+                        mm.deserialize("<gray>Letakkan armor atau senjata/alat ke slot kosong di bawah.</gray>"),
+                        mm.deserialize("<gray>Jenis item divalidasi otomatis oleh sistem.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>● Klik item di slot untuk membuka GUI Edit Enchants & Stats!</yellow>"),
-                        mm.deserialize("<yellow>● Shift + Klik Kanan item untuk mengambilnya kembali ke tas.</yellow>")
+                        mm.deserialize("<yellow>- Klik item di slot untuk mengedit enchant & stat</yellow>"),
+                        mm.deserialize("<yellow>- Shift + Klik Kanan untuk mengembalikan item ke tas</yellow>")
                 ), true));
 
         // 2. Armor Section (Top Center: Slots 10, 11, 12, 13)
-        renderArmorSlot(SLOT_HELMET, Material.IRON_HELMET, "🪖 HELMET KOSONG", "Letakkan Helmet di slot ini");
-        renderArmorSlot(SLOT_CHESTPLATE, Material.IRON_CHESTPLATE, "🛡 CHESTPLATE KOSONG", "Letakkan Chestplate/Elytra di slot ini");
-        renderArmorSlot(SLOT_LEGGINGS, Material.IRON_LEGGINGS, "👖 LEGGINGS KOSONG", "Letakkan Leggings di slot ini");
-        renderArmorSlot(SLOT_BOOTS, Material.IRON_BOOTS, "👢 BOOTS KOSONG", "Letakkan Boots di slot ini");
+        renderArmorSlot(SLOT_HELMET, Material.IRON_HELMET, "Helmet Kosong", "Letakkan Helmet di slot ini");
+        renderArmorSlot(SLOT_CHESTPLATE, Material.IRON_CHESTPLATE, "Chestplate Kosong", "Letakkan Chestplate/Elytra di slot ini");
+        renderArmorSlot(SLOT_LEGGINGS, Material.IRON_LEGGINGS, "Leggings Kosong", "Letakkan Leggings di slot ini");
+        renderArmorSlot(SLOT_BOOTS, Material.IRON_BOOTS, "Boots Kosong", "Letakkan Boots di slot ini");
 
         // 3. Set Bonus Status Slot (Slot 15)
         boolean fullset = isFullsetComplete();
@@ -263,8 +263,8 @@ public class AdminItemCreatorGUI implements InventoryHolder {
 
         // 5. Controls Row (Slots 45..53)
         // Slot 45: Return All
-        inventory.setItem(45, createItem(Material.RED_CONCRETE, "<red><bold>⬅ KEMBALIKAN SEMUA ITEM</bold></red>", List.of(
-                mm.deserialize("<gray>Ambil kembali seluruh item di slot creator ke tasmu.</gray>")
+        inventory.setItem(45, createItem(Material.RED_CONCRETE, "<red><bold>Kembalikan Semua Item</bold></red>", List.of(
+                mm.deserialize("<gray>Ambil kembali seluruh item di slot creator ke tas.</gray>")
         ), false));
 
         // Slot 47: Batch Level Requirement for All Set Pieces
@@ -273,10 +273,10 @@ public class AdminItemCreatorGUI implements InventoryHolder {
         levelSetLore.add(mm.deserialize("<gray>Syarat Level Terdeteksi: </gray>").append(detectedSetMinLevel > 0 ? mm.deserialize("<gold><bold>Level " + detectedSetMinLevel + "+</bold></gold>") : mm.deserialize("<green>Bebas (Tidak Ada)</green>")));
         levelSetLore.add(mm.deserialize("<gray>Total Item di Creator: <aqua>" + placedItems.size() + " item</aqua></gray>"));
         levelSetLore.add(Component.empty());
-        levelSetLore.add(mm.deserialize("<yellow>▶ Klik Kiri: Tetapkan syarat level ke SEMUA item di slot</yellow>"));
-        levelSetLore.add(mm.deserialize("<red>▶ Klik Kanan / Shift: Hapus syarat level dari SEMUA item</red>"));
+        levelSetLore.add(mm.deserialize("<yellow>Klik Kiri: Tetapkan syarat level ke semua item</yellow>"));
+        levelSetLore.add(mm.deserialize("<red>Klik Kanan / Shift: Hapus syarat level semua item</red>"));
         inventory.setItem(47, createItem(Material.EXPERIENCE_BOTTLE,
-                "<gradient:#f39c12:#e67e22><bold>🎖 ATUR SYARAT LEVEL SET</bold></gradient>",
+                "<gradient:#f39c12:#e67e22><bold>Atur Syarat Level Set</bold></gradient>",
                 levelSetLore, detectedSetMinLevel > 0));
 
         // Slot 48: Rename Set / Prefix via GUI
@@ -284,33 +284,33 @@ public class AdminItemCreatorGUI implements InventoryHolder {
         renameSetLore.add(mm.deserialize("<gray>Nama Set Saat Ini: </gray>").append(!globalSetName.isBlank() ? ColorUtil.parse(globalSetName) : mm.deserialize("<dark_gray>(Belum Diatur)</dark_gray>")));
         renameSetLore.add(mm.deserialize("<gray>Set ID: <yellow>" + (!globalSetId.isBlank() ? globalSetId : "(Belum Diatur)") + "</yellow></gray>"));
         renameSetLore.add(Component.empty());
-        renameSetLore.add(mm.deserialize("<yellow>▶ Klik untuk masukkan nama set via GUI!</yellow>"));
-        renameSetLore.add(mm.deserialize("<dark_gray>Otomatis me-rename seluruh armor & tools di slot</dark_gray>"));
-        renameSetLore.add(mm.deserialize("<dark_gray>mengikuti pola: [Nama Set] [Tipe Item]</dark_gray>"));
-        inventory.setItem(48, createItem(Material.NAME_TAG, "<gradient:#f1c40f:#e67e22><bold>🏷 UBAH NAMA SET VIA GUI</bold></gradient>", renameSetLore, false));
+        renameSetLore.add(mm.deserialize("<yellow>Klik untuk mengubah nama set</yellow>"));
+        renameSetLore.add(mm.deserialize("<dark_gray>Otomatis menamai seluruh armor & alat di slot</dark_gray>"));
+        renameSetLore.add(mm.deserialize("<dark_gray>dengan format: [Nama Set] [Tipe Item]</dark_gray>"));
+        inventory.setItem(48, createItem(Material.NAME_TAG, "<gradient:#f1c40f:#e67e22><bold>Ubah Nama Set</bold></gradient>", renameSetLore, false));
 
         // Slot 49: Finish & Claim All
-        inventory.setItem(49, createItem(Material.EMERALD_BLOCK, "<gradient:#2ecc71:#27ae60><bold>✔ SELESAIKAN & AMBIL SEMUA SET</bold></gradient>", List.of(
-                mm.deserialize("<gray>Selesaikan proses enchant & pembuatan set,</gray>"),
-                mm.deserialize("<gray>lalu masukkan seluruh item ke inventaris.</gray>"),
+        inventory.setItem(49, createItem(Material.EMERALD_BLOCK, "<gradient:#2ecc71:#27ae60><bold>Selesaikan & Ambil Semua</bold></gradient>", List.of(
+                mm.deserialize("<gray>Selesaikan pembuatan set dan masukkan</gray>"),
+                mm.deserialize("<gray>seluruh item ke inventaris.</gray>"),
                 Component.empty(),
-                mm.deserialize(saveToPreset ? "<green>● Set ini juga akan disimpan ke PRESET.</green>" : "<gray>● Tidak disimpan ke preset.</gray>"),
+                mm.deserialize(saveToPreset ? "<green>- Set ini akan disimpan ke Preset.</green>" : "<gray>- Tidak disimpan ke Preset.</gray>"),
                 Component.empty(),
-                mm.deserialize("<green>▶ Klik untuk klaim semua item!</green>")
+                mm.deserialize("<green>Klik untuk mengambil semua item</green>")
         ), true));
 
         // Slot 50: Toggle Save to Preset & Preset GUI
         inventory.setItem(50, createItem(saveToPreset ? Material.ENDER_CHEST : Material.CHEST,
-                "<gradient:#9b59b6:#e74c3c><bold>📦 PRESET: " + (saveToPreset ? "<green>[SIMPAN AKTIF]</green>" : "<red>[SIMPAN NON-AKTIF]</red>") + "</bold></gradient>",
+                "<gradient:#9b59b6:#e74c3c><bold>Preset: " + (saveToPreset ? "<green>Simpan Aktif</green>" : "<red>Simpan Nonaktif</red>") + "</bold></gradient>",
                 List.of(
-                        mm.deserialize("<gray>Status: " + (saveToPreset ? "<green>Disimpan ke Preset saat Selesai</green>" : "<red>Tidak Disimpan ke Preset</red>") + "</gray>"),
+                        mm.deserialize("<gray>Status: " + (saveToPreset ? "<green>Disimpan ke Preset saat selesai</green>" : "<red>Tidak disimpan ke Preset</red>") + "</gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik Kiri: Toggle Simpan ke Preset</yellow>"),
-                        mm.deserialize("<aqua>▶ Klik Kanan: Buka Menu Daftar Preset</aqua>")
+                        mm.deserialize("<yellow>Klik Kiri: Ubah status Simpan Preset</yellow>"),
+                        mm.deserialize("<aqua>Klik Kanan: Buka Daftar Preset</aqua>")
                 ), saveToPreset));
 
         // Slot 53: Exit & Return All (Safety)
-        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>✖ KELUAR & SIMPAN TAS</bold></red>", List.of(
+        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>Keluar & Kembalikan Item</bold></red>", List.of(
                 mm.deserialize("<gray>Tutup creator dan kembalikan seluruh item ke tas.</gray>")
         ), false));
     }
@@ -332,9 +332,9 @@ public class AdminItemCreatorGUI implements InventoryHolder {
             ItemStack is = placedItems.get(slot);
             inventory.setItem(slot, is);
         } else {
-            inventory.setItem(slot, createItem(Material.IRON_SWORD, "<aqua><bold>⚔ SLOT TOOL #" + index + " KOSONG</bold></aqua>", List.of(
-                    mm.deserialize("<yellow>▶ Seret Pedang, Kapak, Beliung, Panah, dll ke sini.</yellow>"),
-                    mm.deserialize("<gray>Hanya menerima Senjata dan Peralatan (Tools & Weapons).</gray>")
+            inventory.setItem(slot, createItem(Material.IRON_SWORD, "<aqua><bold>Slot Tool #" + index + " Kosong</bold></aqua>", List.of(
+                    mm.deserialize("<yellow>Letakkan pedang, kapak, pickaxe, panah, dll. di sini.</yellow>"),
+                    mm.deserialize("<gray>Hanya menerima senjata dan peralatan.</gray>")
             ), false));
         }
     }
@@ -463,7 +463,7 @@ public class AdminItemCreatorGUI implements InventoryHolder {
         if (!globalSet2Stats.isEmpty() || !globalSet4Stats.isEmpty()) {
             List<Component> setLines = new ArrayList<>();
             Component setComp = (!globalSetName.isBlank()) ? ColorUtil.parse(globalSetName) : mm.deserialize("<yellow>APEXSIONS</yellow>");
-            setLines.add(mm.deserialize("<gold><bold>★ SET BONUS: </bold></gold>").append(setComp).append(mm.deserialize("<gold><bold> ★</bold></gold>")));
+            setLines.add(mm.deserialize("<gold><bold>Set Bonus: </bold></gold>").append(setComp));
             if (!globalSet2Stats.isEmpty()) {
                 setLines.add(mm.deserialize("<gray>Syarat: <yellow>2 Pieces (Half Set)</yellow></gray>"));
                 for (Map.Entry<KitStatType, Double> e : globalSet2Stats.entrySet()) {

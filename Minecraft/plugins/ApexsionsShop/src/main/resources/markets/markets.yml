@@ -17,7 +17,7 @@ weather:
 kingdoms:
   SOLTERRA:
     # Realm of Fire, Forge & Deep Mines (Lembah Tambang & Pandai Besi)
-    tax-percent: 18.0
+    tax-percent: 20.0
     # ORES & MINERALS: Sangat melimpah lokal (Murah dibeli, jual stabil)
     ores-buy-multiplier: 0.85      # Diskon 15% beli logam/mineral lokal
     ores-sell-ratio: 0.30          # Rasio jual mineral 30% dari harga beli
@@ -51,7 +51,7 @@ kingdoms:
 
   ZENITHAR:
     # Empire of Architecture & High Commerce (Pusat Perdagangan & Arsitektur)
-    tax-percent: 12.0              # Zona Perdagangan Bebas: Pajak paling rendah di realm!
+    tax-percent: 18.0              # Selaras dengan kingdoms.yml (diskon pajak lelang & blok bangunan)
     volatility-multiplier: 1.05    # Perbankan kuat
     # BLOK BANGUNAN & KERAJINAN: Keahlian arsitektur istana megah
     blocks-buy-multiplier: 0.85    # Diskon 15% marmer, kuarsa & batu pualam
@@ -110,6 +110,8 @@ economic-events:
   enabled: true
   # Interval rotasi peristiwa makroekonomi dalam satuan menit (240 menit = 4 jam)
   rotation-interval-minutes: 240
+  # Pengingat berkala dinonaktifkan secara default agar tidak spam chat/suara setiap 20 menit
+  periodic-reminder-enabled: false
 
 # ========================================================
 # KONTRAK EKSPOR KERAJAAN (ROYAL TRADE ORDERS)

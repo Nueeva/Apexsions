@@ -53,7 +53,7 @@ public class WebBridgeService {
     public void start() {
         // Load settings with sensible fallbacks
         this.apiUrl = plugin.getConfig().getString("web-bridge.api-url", "https://web.apexsions.com/api/apexsions-bridge");
-        this.apiKey = plugin.getConfig().getString("web-bridge.api-key", "apexsions_bridge_key_live_2026");
+        this.apiKey = plugin.getConfig().getString("web-bridge.api-key", "");
         this.enabled = plugin.getConfig().getBoolean("web-bridge.enabled", true);
 
         if (!enabled) {

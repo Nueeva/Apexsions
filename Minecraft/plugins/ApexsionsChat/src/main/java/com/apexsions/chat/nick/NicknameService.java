@@ -58,6 +58,20 @@ public class NicknameService {
         }
     }
 
+    /**
+     * Synchronously flushes all cached nickname records during plugin shutdown without scheduling async tasks.
+     */
+    public void flushAllSync() {
+        for (NicknameData data : new ArrayList<>(cache.values())) {
+            try {
+                repository.saveSync(data);
+            } catch (Exception e) {
+                plugin.getLogger().warning("Failed to sync-flush nickname for " + data.getUuid() + ": " + e.getMessage());
+            }
+        }
+        cache.clear();
+    }
+
     public NicknameData getNicknameData(UUID uuid) {
         return cache.computeIfAbsent(uuid, id -> {
             Player p = Bukkit.getPlayer(id);
@@ -84,16 +98,13 @@ public class NicknameService {
         ItemStack item = new ItemStack(Material.NAME_TAG);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(miniMessage.deserialize("<gradient:#ffeaa7:#55efc4><bold>✦ VOUCHER TOKEN GANTI NAMA ✦</bold></gradient>"));
+            meta.displayName(miniMessage.deserialize("<gold><bold>Voucher Token Ganti Nama</bold></gold>"));
 
             List<Component> lore = new ArrayList<>();
-            lore.add(miniMessage.deserialize("<gray>Gunakan voucher ini untuk menambahkan</gray>"));
-            lore.add(miniMessage.deserialize("<gold><bold>+" + amount + " Token Ganti Nama</bold></gold> <gray>ke akunmu.</gray>"));
-            lore.add(miniMessage.deserialize(""));
-            lore.add(miniMessage.deserialize("<gray>Satu token dapat dipakai untuk mengganti</gray>"));
-            lore.add(miniMessage.deserialize("<gray>nama panggilanmu melalui perintah <yellow>/nick <nama></yellow>.</gray>"));
-            lore.add(miniMessage.deserialize(""));
-            lore.add(miniMessage.deserialize("<yellow>⚡ Klik Kanan untuk menukarkan voucher!</yellow>"));
+            lore.add(miniMessage.deserialize("<gray>Tambahkan <gold>+" + amount + " Token Ganti Nama</gold> ke akunmu.</gray>"));
+            lore.add(miniMessage.deserialize("<gray>Gunakan <yellow>/nick <nama></yellow> untuk ganti nama panggilan.</gray>"));
+            lore.add(Component.empty());
+            lore.add(miniMessage.deserialize("<yellow>Klik kanan untuk klaim</yellow>"));
             meta.lore(lore);
 
             meta.getPersistentDataContainer().set(tokenKey, PersistentDataType.INTEGER, amount);
@@ -120,10 +131,7 @@ public class NicknameService {
         int total = getTokens(player.getUniqueId());
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.5f);
         player.sendMessage(miniMessage.deserialize(
-                "<gradient:#ffeaa7:#55efc4><bold>✦ TOKEN BERHASIL DIKLAIM! ✦</bold></gradient>\n" +
-                "<green>Kamu mendapatkan <yellow><bold>+" + amount + " Token Ganti Nama</bold></yellow>!</green>\n" +
-                "<gray>Total Token saat ini: <gold><bold>" + total + " Token</bold></gold>.</gray>\n" +
-                "<gray>Gunakan perintah <yellow>/nick <nama_baru></yellow> untuk mengganti nama.</gray>"
+                "<green>Token diklaim: <yellow>+" + amount + " Token Ganti Nama</yellow> <dark_gray>·</dark_gray> <gray>Total:</gray> <gold>" + total + "</gold></green>"
         ));
         return true;
     }
@@ -177,9 +185,7 @@ public class NicknameService {
 
         int remainingTokens = data.getTokens();
         return NicknameResult.success(
-                "<green>✓ Berhasil mengganti nama panggilan menjadi <yellow><bold>" + rawName + "</bold></yellow>!</green>\n" +
-                "<gray>Sisa Token: <gold>" + remainingTokens + " Token</gold>.</gray>\n" +
-                "<yellow>⚡ Sekarang buka <aqua>/nick color</aqua> untuk memilih warna/gradien namamu!</yellow>"
+                "<green>Nama panggilan diubah menjadi <yellow>" + rawName + "</yellow>. <gray>Sisa token: " + remainingTokens + ". Buka <yellow>/nick color</yellow> untuk pilih warna.</gray></green>"
         );
     }
 

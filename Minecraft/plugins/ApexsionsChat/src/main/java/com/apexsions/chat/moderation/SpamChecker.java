@@ -46,46 +46,37 @@ public class SpamChecker {
         UUID uuid = player.getUniqueId();
         long now = System.currentTimeMillis();
 
-        // 1. Check if player is currently under temporary mute
         Long muteExpiry = temporaryMutes.get(uuid);
         if (muteExpiry != null && now < muteExpiry) {
             long remainingSec = Math.max(1, (muteExpiry - now) / 1000);
             return ModerationResult.block(ModerationRule.TEMPORARY_MUTE,
-                    "You are temporarily muted for spamming! Try again in " + remainingSec + "s.");
+                    "Kamu dibisukan sementara karena spam. Coba lagi dalam " + remainingSec + " detik.");
         } else if (muteExpiry != null) {
             temporaryMutes.remove(uuid);
             violationCounts.remove(uuid);
         }
 
-        // 2. Sliding Window Rate Limiting (e.g. max 3 messages per 4 seconds)
-        int maxMessages = config.getInt("spam.rate-limit.messages", 3);
+        int maxMessages = config.getInt("spam.rate-limit.messages", 4);
         int windowSeconds = config.getInt("spam.rate-limit.window-seconds", 4);
         long windowMillis = windowSeconds * 1000L;
+        long minDelay = config.getLong("spam.min-message-delay-ms", 600);
 
         Deque<Long> timestamps = messageTimestamps.computeIfAbsent(uuid, k -> new ArrayDeque<>());
         synchronized (timestamps) {
-            // Expire old timestamps
             while (!timestamps.isEmpty() && (now - timestamps.peekFirst()) > windowMillis) {
                 timestamps.pollFirst();
             }
 
+            if (!timestamps.isEmpty() && (now - timestamps.peekLast()) < minDelay) {
+                return handleSpamViolation(uuid, ModerationRule.RATE_LIMIT,
+                        "Harap tunggu " + (minDelay / 1000.0) + " detik sebelum mengirim pesan berikutnya.");
+            }
+
             if (timestamps.size() >= maxMessages) {
                 return handleSpamViolation(uuid, ModerationRule.RATE_LIMIT,
-                        "You are sending messages too quickly! Please slow down.");
+                        "Kamu mengirim pesan terlalu cepat. Harap pelankan ritme chat.");
             }
             timestamps.addLast(now);
-        }
-
-        // 3. Minimum message delay check (relaxed default: 600ms)
-        long minDelay = config.getLong("spam.min-message-delay-ms", 600);
-        if (timestamps.size() > 1) {
-            Iterator<Long> descIt = timestamps.descendingIterator();
-            descIt.next(); // current
-            long prevTime = descIt.next();
-            if ((now - prevTime) < minDelay) {
-                return handleSpamViolation(uuid, ModerationRule.RATE_LIMIT,
-                        "Please wait at least " + (minDelay / 1000.0) + "s between messages.");
-            }
         }
 
         // 4. Normalized Duplicate & Near-Duplicate Spam Detection (Relaxed & Player-Friendly)
@@ -125,7 +116,7 @@ public class SpamChecker {
                     // This allows sending the exact same message 2 times in a row without annoyance.
                     if (duplicateCount >= maxConsecutiveAllowed) {
                         return handleSpamViolation(uuid, ModerationRule.DUPLICATE_SPAM,
-                                "Please avoid sending the exact same message repeatedly.");
+                                "Hindari mengirim pesan yang sama berulang kali.");
                     }
 
                     // Record this message in history (keep max 10 recent entries)
@@ -154,28 +145,38 @@ public class SpamChecker {
             }
         }
 
-        // 6. Consecutive repeating characters check
-        int maxSymbols = config.getInt("spam.max-consecutive-symbols", 4);
+        int maxSymbols = config.getInt("spam.max-consecutive-symbols", 5);
         if (hasExcessiveRepeatingChars(rawMessage, maxSymbols)) {
             return handleSpamViolation(uuid, ModerationRule.EXCESSIVE_SYMBOLS,
-                    "Your message contains excessive repeating characters or symbols.");
+                    "Pesan mengandung terlalu banyak karakter berulang.");
         }
 
         return ModerationResult.allow(finalMessage);
+    }
+
+    public void clearPlayer(UUID uuid) {
+        if (uuid == null) return;
+        messageTimestamps.remove(uuid);
+        recentMessages.remove(uuid);
+        Long muteExpiry = temporaryMutes.get(uuid);
+        if (muteExpiry == null || System.currentTimeMillis() >= muteExpiry) {
+            temporaryMutes.remove(uuid);
+            violationCounts.remove(uuid);
+        }
     }
 
     private ModerationResult handleSpamViolation(UUID uuid, ModerationRule rule, String reason) {
         FileConfiguration config = plugin.getConfigManager().getModerationConfig();
         boolean muteEnabled = config.getBoolean("spam.mute.enabled", true);
         int muteDurationSec = config.getInt("spam.mute.duration-seconds", 15);
-        int violationThreshold = config.getInt("spam.mute.violation-threshold", 3);
+        int violationThreshold = config.getInt("spam.mute.violation-threshold", 5);
 
         int currentViolations = violationCounts.merge(uuid, 1, Integer::sum);
         if (muteEnabled && currentViolations >= violationThreshold) {
             long expiry = System.currentTimeMillis() + (muteDurationSec * 1000L);
             temporaryMutes.put(uuid, expiry);
             return ModerationResult.tempMute(ModerationRule.TEMPORARY_MUTE,
-                    "You have been temporarily muted for " + muteDurationSec + "s due to repeated spam violations!");
+                    "Kamu dibisukan sementara selama " + muteDurationSec + " detik karena pelanggaran spam berulang.");
         }
 
         return ModerationResult.block(rule, reason);

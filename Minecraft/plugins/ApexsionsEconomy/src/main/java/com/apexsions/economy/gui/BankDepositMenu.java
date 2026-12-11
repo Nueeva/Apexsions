@@ -9,6 +9,7 @@ import com.apexsions.economy.gui.navigation.BackButton;
 import com.apexsions.economy.gui.navigation.CloseButton;
 import com.apexsions.economy.gui.util.ItemBuilder;
 import com.apexsions.economy.util.NumberFormatUtil;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -18,10 +19,11 @@ import java.util.List;
 
 public class BankDepositMenu extends Gui {
 
+    private static final MiniMessage MM = MiniMessage.miniMessage();
     private final ApexsionsEconomy plugin;
 
     public BankDepositMenu(ApexsionsEconomy plugin, Player player, Gui parent) {
-        super(null, player, "&8[ &6&lBANK &8- &e&lDEPOSITO BERJANGKA &8]", 45, parent);
+        super(null, player, MM.deserialize("<gradient:#f39c12:#f1c40f><bold>Bank - Deposito Berjangka</bold></gradient>"), 45, parent);
         this.plugin = plugin;
     }
 
@@ -38,64 +40,64 @@ public class BankDepositMenu extends Gui {
 
         // 1. Top Header Info (Slot 4)
         setButton(4, new GuiButton(new ItemBuilder(Material.GOLD_BLOCK)
-                .name("&6&l✦ BRANKAS DEPOSITO BERJANGKA ✦")
-                .lore(List.of(
-                        "&7Simpan Rupiah Anda dalam brankas deposito berjangka",
-                        "&7untuk memperoleh imbal hasil (bunga) aman dan terukur.",
-                        " ",
-                        "&7Saldo Rupiah Anda: &a" + NumberFormatUtil.format(userBal, rupiah),
-                        "&7Status: &fAnti-Inflasi &8• &aAset Terlindungi"
+                .miniName("<gold><bold>Brankas Deposito Berjangka</bold></gold>")
+                .miniLore(List.of(
+                        "<gray>Simpan Rupiah Anda dalam deposito berjangka</gray>",
+                        "<gray>untuk mendapatkan bunga tetap secara aman.</gray>",
+                        "",
+                        "<gray>Saldo Rupiah: <green>" + NumberFormatUtil.format(userBal, rupiah) + "</green></gray>",
+                        "<gray>Status: <white>Anti-Inflasi</white> <dark_gray>|</dark_gray> <green>Aset Terlindungi</green></gray>"
                 ))
                 .build()));
 
         double mult = plugin.getBankDepositService().getRankReturnMultiplier(player);
-        String multBonus1 = mult > 1.0 ? ("&6Bonus Rank (" + mult + "x): &a+" + String.format("%.2f", 1.5 * mult) + "%") : "";
-        String multBonus2 = mult > 1.0 ? ("&6Bonus Rank (" + mult + "x): &a+" + String.format("%.2f", 5.0 * mult) + "%") : "";
-        String multBonus3 = mult > 1.0 ? ("&6Bonus Rank (" + mult + "x): &a+" + String.format("%.2f", 12.5 * mult) + "%") : "";
+        String multBonus1 = mult > 1.0 ? ("<gold>Bonus Rank (" + mult + "x): <green>+" + String.format("%.2f", 1.5 * mult) + "%</green></gold>") : "";
+        String multBonus2 = mult > 1.0 ? ("<gold>Bonus Rank (" + mult + "x): <green>+" + String.format("%.2f", 5.0 * mult) + "%</green></gold>") : "";
+        String multBonus3 = mult > 1.0 ? ("<gold>Bonus Rank (" + mult + "x): <green>+" + String.format("%.2f", 12.5 * mult) + "%</green></gold>") : "";
 
         // 2. Package 1: 1 Hari (Slot 10) - 1.5% Base Yield
         List<String> lore1 = new ArrayList<>(List.of(
-                "&7Jangka Waktu: &f24 Jam",
-                "&7Imbal Hasil Dasar: &a+1.5%",
-                "&7Cocok untuk investasi jangka pendek harian."
+                "<gray>Jangka Waktu: <white>24 Jam</white></gray>",
+                "<gray>Imbal Hasil Dasar: <green>+1.5%</green></gray>",
+                "<gray>Cocok untuk simpanan jangka pendek harian.</gray>"
         ));
         if (!multBonus1.isEmpty()) lore1.add(multBonus1);
-        lore1.add(" ");
-        lore1.add("&eKlik untuk memilih paket deposito 1 Hari >");
+        lore1.add("");
+        lore1.add("<yellow>Klik untuk memilih paket 1 Hari</yellow>");
 
         setButton(10, new GuiButton(new ItemBuilder(Material.COPPER_INGOT)
-                .name("&e&l[📦] PAKET HARIAN &8(1 HARI)")
-                .lore(lore1)
+                .miniName("<yellow><bold>Paket Harian</bold></yellow> <gray>(1 Hari)</gray>")
+                .miniLore(lore1)
                 .build(), event -> promptDepositAmount(1, 0.015)));
 
         // 3. Package 2: 3 Hari (Slot 12) - 5.0% Base Yield
         List<String> lore2 = new ArrayList<>(List.of(
-                "&7Jangka Waktu: &f3 Hari (72 Jam)",
-                "&7Imbal Hasil Dasar: &a+5.0%",
-                "&7Pilihan terpopuler dengan hasil optimal."
+                "<gray>Jangka Waktu: <white>3 Hari (72 Jam)</white></gray>",
+                "<gray>Imbal Hasil Dasar: <green>+5.0%</green></gray>",
+                "<gray>Pilihan seimbang dengan bunga optimal.</gray>"
         ));
         if (!multBonus2.isEmpty()) lore2.add(multBonus2);
-        lore2.add(" ");
-        lore2.add("&eKlik untuk memilih paket deposito 3 Hari >");
+        lore2.add("");
+        lore2.add("<yellow>Klik untuk memilih paket 3 Hari</yellow>");
 
         setButton(12, new GuiButton(new ItemBuilder(Material.GOLD_INGOT)
-                .name("&6&l[📦] PAKET FLEKSIBEL &8(3 HARI)")
-                .lore(lore2)
+                .miniName("<gold><bold>Paket Fleksibel</bold></gold> <gray>(3 Hari)</gray>")
+                .miniLore(lore2)
                 .build(), event -> promptDepositAmount(3, 0.05)));
 
         // 4. Package 3: 7 Hari (Slot 14) - 12.5% Base Yield
         List<String> lore3 = new ArrayList<>(List.of(
-                "&7Jangka Waktu: &f7 Hari (168 Jam)",
-                "&7Imbal Hasil Dasar: &a+12.5%",
-                "&7Imbal hasil tertinggi bagi saudagar berpengalaman."
+                "<gray>Jangka Waktu: <white>7 Hari (168 Jam)</white></gray>",
+                "<gray>Imbal Hasil Dasar: <green>+12.5%</green></gray>",
+                "<gray>Imbal hasil tertinggi untuk simpanan mingguan.</gray>"
         ));
         if (!multBonus3.isEmpty()) lore3.add(multBonus3);
-        lore3.add(" ");
-        lore3.add("&eKlik untuk memilih paket deposito 7 Hari >");
+        lore3.add("");
+        lore3.add("<yellow>Klik untuk memilih paket 7 Hari</yellow>");
 
         setButton(14, new GuiButton(new ItemBuilder(Material.NETHERITE_INGOT)
-                .name("&b&l[📦] PAKET MAKSIMAL &8(7 HARI)")
-                .lore(lore3)
+                .miniName("<aqua><bold>Paket Maksimal</bold></aqua> <gray>(7 Hari)</gray>")
+                .miniLore(lore3)
                 .build(), event -> promptDepositAmount(7, 0.125)));
 
         // 5. Active Deposits List in Bottom Center (Slots 28..34)
@@ -108,16 +110,16 @@ public class BankDepositMenu extends Gui {
 
                 boolean ready = dep.isMatured();
                 Material mat = ready ? Material.EMERALD : Material.CLOCK;
-                String status = ready ? "&a&l[SIAP DICAIRKAN]" : "&eSisa: " + dep.getTimeRemainingFormatted();
+                String status = ready ? "<green><bold>Siap Dicairkan</bold></green>" : "<yellow>Sisa: " + dep.getTimeRemainingFormatted() + "</yellow>";
 
                 ItemStack item = new ItemBuilder(mat)
-                        .name("&eDeposito #" + dep.getId() + " " + status)
-                        .lore(List.of(
-                                "&7Pokok: &e" + NumberFormatUtil.format(dep.getAmount(), rupiah),
-                                "&7Hasil Akhir: &a&l" + NumberFormatUtil.format(dep.getExpectedReturn(), rupiah) + " &7(+" + String.format("%.1f", dep.getInterestRate() * 100) + "%)",
-                                "&7Status: " + status,
-                                " ",
-                                ready ? "&a▶ Klik untuk mencairkan saldo sekarang!" : "&cBelum jatuh tempo."
+                        .miniName("<yellow>Deposito #" + dep.getId() + "</yellow> <dark_gray>-</dark_gray> " + status)
+                        .miniLore(List.of(
+                                "<gray>Pokok: <yellow>" + NumberFormatUtil.format(dep.getAmount(), rupiah) + "</yellow></gray>",
+                                "<gray>Hasil Akhir: <green><bold>" + NumberFormatUtil.format(dep.getExpectedReturn(), rupiah) + "</bold></green> <gray>(+" + String.format("%.1f", dep.getInterestRate() * 100) + "%)</gray></gray>",
+                                "<gray>Status: " + status + "</gray>",
+                                "",
+                                ready ? "<green>Klik untuk mencairkan saldo sekarang</green>" : "<red>Belum jatuh tempo.</red>"
                         ))
                         .build();
 
@@ -134,10 +136,10 @@ public class BankDepositMenu extends Gui {
 
             if (deposits.isEmpty()) {
                 setButton(31, new GuiButton(new ItemBuilder(Material.BARRIER)
-                        .name("&7Belum Ada Deposito Aktif")
-                        .lore(List.of(
-                                "&7Pilih salah satu paket di atas untuk",
-                                "&7mulai menabung di brankas kerajaan."
+                        .miniName("<gray>Belum Ada Deposito Aktif</gray>")
+                        .miniLore(List.of(
+                                "<gray>Pilih salah satu paket di atas untuk</gray>",
+                                "<gray>mulai menabung di brankas bank.</gray>"
                         ))
                         .build()));
             }
@@ -160,7 +162,7 @@ public class BankDepositMenu extends Gui {
             }
 
             if (amount <= 0) {
-                player.sendMessage("§cNominal tidak valid.");
+                player.sendMessage(MM.deserialize("<red>Nominal tidak valid.</red>"));
                 this.open();
                 return;
             }

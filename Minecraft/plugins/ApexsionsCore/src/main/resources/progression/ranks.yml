@@ -10,52 +10,52 @@ owner:
 ranks:
   ancestor:
     display-name: "The Ancestor"
-    formatted-name: "<gradient:#8B0000:#FF0000><bold>👑 THE ANCESTOR</bold></gradient>"
-    prefix: "<gradient:#8B0000:#FF0000><bold>[👑 ANCESTOR]</bold></gradient> "
-    badge: "<gradient:#8B0000:#FF0000><bold>👑 ANCESTOR</bold></gradient>"
-    color: "#8B0000"
+    formatted-name: "<#e53935>Ancestor</#e53935>"
+    prefix: "<#e53935>[Ancestor]</#e53935> "
+    badge: "<#e53935>Ancestor</#e53935>"
+    color: "#e53935"
     bold: true
     protected: true
     weight: 100
 
   architect:
     display-name: "Architect"
-    formatted-name: "<gradient:#8E2DE2:#4A00E0><bold>📐 ARCHITECT</bold></gradient>"
-    prefix: "<gradient:#8E2DE2:#4A00E0><bold>[📐 ARCHITECT]</bold></gradient> "
-    badge: "<gradient:#8E2DE2:#4A00E0><bold>📐 ARCHITECT</bold></gradient>"
-    color: "#8E2DE2"
+    formatted-name: "<#a855f7>Architect</#a855f7>"
+    prefix: "<#a855f7>[Architect]</#a855f7> "
+    badge: "<#a855f7>Architect</#a855f7>"
+    color: "#a855f7"
     weight: 95
 
   overseer:
     display-name: "Overseer"
-    formatted-name: "<gradient:#FFD700:#FFA500><bold>👁 OVERSEER</bold></gradient>"
-    prefix: "<gradient:#FFD700:#FFA500><bold>[👁 OVERSEER]</bold></gradient> "
-    badge: "<gradient:#FFD700:#FFA500><bold>👁 OVERSEER</bold></gradient>"
-    color: "#FFD700"
+    formatted-name: "<#f59e0b>Overseer</#f59e0b>"
+    prefix: "<#f59e0b>[Overseer]</#f59e0b> "
+    badge: "<#f59e0b>Overseer</#f59e0b>"
+    color: "#f59e0b"
     weight: 95
 
   warden:
     display-name: "Warden"
-    formatted-name: "<gradient:#1e3c72:#2a5298><bold>🛡 WARDEN</bold></gradient>"
-    prefix: "<gradient:#1e3c72:#2a5298><bold>[🛡 WARDEN]</bold></gradient> "
-    badge: "<gradient:#1e3c72:#2a5298><bold>🛡 WARDEN</bold></gradient>"
-    color: "#2a5298"
+    formatted-name: "<#3b82f6>Warden</#3b82f6>"
+    prefix: "<#3b82f6>[Warden]</#3b82f6> "
+    badge: "<#3b82f6>Warden</#3b82f6>"
+    color: "#3b82f6"
     weight: 90
 
   herald:
     display-name: "Herald"
-    formatted-name: "<gradient:#f857a6:#ff5858><bold>📜 HERALD</bold></gradient>"
-    prefix: "<gradient:#f857a6:#ff5858><bold>[📜 HERALD]</bold></gradient> "
-    badge: "<gradient:#f857a6:#ff5858><bold>📜 HERALD</bold></gradient>"
-    color: "#ff5858"
+    formatted-name: "<#f43f5e>Herald</#f43f5e>"
+    prefix: "<#f43f5e>[Herald]</#f43f5e> "
+    badge: "<#f43f5e>Herald</#f43f5e>"
+    color: "#f43f5e"
     weight: 80
 
   sions:
     display-name: "Sions"
-    formatted-name: "<gradient:#00FFFF:#FFD700><bold>✦ SIONS ✦</bold></gradient>"
-    prefix: "<gradient:#00FFFF:#FFD700><bold>[✦ SIONS]</bold></gradient> "
-    badge: "<gradient:#00FFFF:#FFD700><bold>✦ SIONS ✦</bold></gradient>"
-    color: "#00FFFF"
+    formatted-name: "<#22d3ee>Sions</#22d3ee>"
+    prefix: "<#22d3ee>[Sions]</#22d3ee> "
+    badge: "<#22d3ee>Sions</#22d3ee>"
+    color: "#22d3ee"
     weight: 70
     inherits: "emperor"
     permissions:
@@ -72,10 +72,10 @@ ranks:
 
   emperor:
     display-name: "Emperor"
-    formatted-name: "<gradient:#e52d27:#b31217><bold>⚔ EMPEROR</bold></gradient>"
-    prefix: "<gradient:#e52d27:#b31217><bold>[⚔ EMPEROR]</bold></gradient> "
-    badge: "<gradient:#e52d27:#b31217><bold>⚔ EMPEROR</bold></gradient>"
-    color: "#e52d27"
+    formatted-name: "<#ef4444>Emperor</#ef4444>"
+    prefix: "<#ef4444>[Emperor]</#ef4444> "
+    badge: "<#ef4444>Emperor</#ef4444>"
+    color: "#ef4444"
     weight: 60
     inherits: "sovereign"
     permissions:
@@ -94,10 +94,10 @@ ranks:
 
   sovereign:
     display-name: "Sovereign"
-    formatted-name: "<gradient:#f39c12:#f1c40f><bold>⚜ SOVEREIGN</bold></gradient>"
-    prefix: "<gradient:#f39c12:#f1c40f><bold>[⚜ SOVEREIGN]</bold></gradient> "
-    badge: "<gradient:#f39c12:#f1c40f><bold>⚜ SOVEREIGN</bold></gradient>"
-    color: "#f1c40f"
+    formatted-name: "<#f59e0b>Sovereign</#f59e0b>"
+    prefix: "<#f59e0b>[Sovereign]</#f59e0b> "
+    badge: "<#f59e0b>Sovereign</#f59e0b>"
+    color: "#f59e0b"
     weight: 50
     inherits: "archon"
     permissions:
@@ -115,10 +115,10 @@ ranks:
 
   archon:
     display-name: "Archon"
-    formatted-name: "<gradient:#00c6ff:#0072ff><bold>💎 ARCHON</bold></gradient>"
-    prefix: "<gradient:#00c6ff:#0072ff><bold>[💎 ARCHON]</bold></gradient> "
-    badge: "<gradient:#00c6ff:#0072ff><bold>💎 ARCHON</bold></gradient>"
-    color: "#00c6ff"
+    formatted-name: "<#38bdf8>Archon</#38bdf8>"
+    prefix: "<#38bdf8>[Archon]</#38bdf8> "
+    badge: "<#38bdf8>Archon</#38bdf8>"
+    color: "#38bdf8"
     weight: 40
     inherits: "ascendant"
     permissions:
@@ -135,10 +135,10 @@ ranks:
 
   ascendant:
     display-name: "Ascendant"
-    formatted-name: "<gradient:#11998e:#38ef7d><bold>☘ ASCENDANT</bold></gradient>"
-    prefix: "<gradient:#11998e:#38ef7d><bold>[☘ ASCENDANT]</bold></gradient> "
-    badge: "<gradient:#11998e:#38ef7d><bold>☘ ASCENDANT</bold></gradient>"
-    color: "#38ef7d"
+    formatted-name: "<#34d399>Ascendant</#34d399>"
+    prefix: "<#34d399>[Ascendant]</#34d399> "
+    badge: "<#34d399>Ascendant</#34d399>"
+    color: "#34d399"
     weight: 30
     inherits: "wanderer"
     permissions:
@@ -152,10 +152,10 @@ ranks:
 
   wanderer:
     display-name: "Wanderer"
-    formatted-name: "<gradient:#bdc3c7:#2c3e50>WANDERER</gradient>"
-    prefix: "<gradient:#bdc3c7:#7f8c8d>[Wanderer]</gradient> "
-    badge: "<gradient:#bdc3c7:#7f8c8d>Wanderer</gradient>"
-    color: "#95a5a6"
+    formatted-name: "<#94a3b8>Wanderer</#94a3b8>"
+    prefix: "<#94a3b8>[Wanderer]</#94a3b8> "
+    badge: "<#94a3b8>Wanderer</#94a3b8>"
+    color: "#94a3b8"
     default: true
     weight: 10
     permissions:
@@ -206,7 +206,8 @@ ranks:
       - "apexsions.customenchants.enchanter"
       - "apexsions.customenchants.tinkerer"
       - "apexsions.customenchants.limit.default"
-      - "apexsions.fishing"
+      - "apexsions.fishing.use"
+      - "apexsions.fishing.vault"
       - "apexsions.chat"
       - "apexsions.profile"
       - "apexsions.leaderboard"

@@ -1,44 +1,36 @@
 # ==============================================================================
-# Apexsions — Localization & Messages Configuration (messages.yml)
-# Formatted using Adventure MiniMessage Syntax
+# Apexsions — Konfigurasi Pesan (messages.yml)
+# Format: Kyori Adventure MiniMessage (Bahasa Indonesia bersih, tanpa border spam)
 # ==============================================================================
 
-prefix: "<gold><bold>Apexsions</bold> <dark_gray>»</dark_gray> "
+prefix: "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> "
 
 kingdom:
   welcome-first-join:
-    - "<gold><bold>════════════════════════════════════════════════</bold></gold>"
-    - "<yellow><bold>Welcome to Apexsions,</bold> <white>%player%</white>!</yellow>"
-    - "<gray>Discover the 3 great realms: <aqua>Zenithar</aqua>, <gold>Solterra</gold>, and <green>Sylvamoor</green>.</gray>"
-    - "<gray>When ready, interact with a Guide NPC or click <gold><bold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Click to open Kingdom Selection Menu</yellow>'>[CHOOSE KINGDOM]</click></bold></gold> to pledge allegiance!</gray>"
-    - "<gold><bold>════════════════════════════════════════════════</bold></gold>"
+    - "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Selamat datang, <white>%player%</white>. Pilih kerajaanmu (<#f5c542>Zenithar</#f5c542>, <#ef5350>Solterra</#ef5350>, atau <#2ecc71>Sylvamoor</#2ecc71>): </gray><gold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Buka menu pemilihan kerajaan</yellow>'>[Pilih Kerajaan]</click></gold>"
   allegiance-pledged:
-    - "<gold><bold>════════════════════════════════════════════════</bold></gold>"
-    - "<green><bold>ALLEGIANCE PLEDGED!</bold> You are now a citizen of <yellow>%kingdom%</yellow><green>!</green></green>"
-    - "<gray>Your journey begins now. Teleporting to capital spawn...</gray>"
-    - "<gold><bold>════════════════════════════════════════════════</bold></gold>"
-  already-pledged: "<red>You have already pledged allegiance to a kingdom! Allegiance cannot be changed freely.</red>"
-  not-pledged: "<yellow>You have not pledged allegiance to a kingdom yet! Use <gold>/kingdom choose</gold>.</yellow>"
-  teleporting: "<green>Teleporting to <yellow>%kingdom%</yellow> capital spawn...</green>"
-  teleport-failed: "<red>Could not teleport to kingdom spawn location.</red>"
+    - "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <green>Selamat! Kamu resmi bergabung dengan <yellow>%kingdom%</yellow>. Memindahkan ke ibukota...</green>"
+  already-pledged: "<red>Kamu sudah memilih kerajaan. Afiliasi kerajaan tidak dapat diganti sembarangan.</red>"
+  not-pledged: "<yellow>Kamu belum memilih kerajaan. Ketik <gold>/kingdom choose</gold>.</yellow>"
+  teleporting: "<green>Memindahkan ke ibukota <yellow>%kingdom%</yellow>...</green>"
+  teleport-failed: "<red>Gagal teleport ke titik spawn kerajaan.</red>"
 
 rewards:
-  claimed-single: "<green>✔ You have successfully claimed your reward for <yellow>Level %level%</yellow>!</green>"
-  claimed-all: "<green>✔ Successfully claimed <gold>%count%</gold> pending level rewards!</green>"
-  no-unclaimed: "<yellow>You don't have any unclaimed level rewards right now.</yellow>"
-  level-too-low: "<red>You must reach Level %level% to claim this reward!</red>"
-  already-claimed: "<red>You have already claimed the reward for Level %level%.</red>"
+  claimed-single: "<green>Hadiah <yellow>Level %level%</yellow> berhasil diklaim.</green>"
+  claimed-all: "<green>Berhasil mengklaim <gold>%count%</gold> hadiah level.</green>"
+  no-unclaimed: "<yellow>Tidak ada hadiah level yang bisa diklaim saat ini.</yellow>"
+  level-too-low: "<red>Kamu perlu mencapai Level %level% untuk mengklaim hadiah ini.</red>"
+  already-claimed: "<red>Hadiah Level %level% sudah pernah kamu klaim.</red>"
 
 level:
-  levelup-title: "<gold><bold>LEVEL UP!</bold></gold>"
-  levelup-subtitle: "<yellow>Level <gold>%level%</gold> — Title: <aqua>%title%</aqua></yellow>"
+  levelup-title: "<#f5c542><bold>Level Up</bold></#f5c542>"
+  levelup-subtitle: "<gray>Level <white>%level%</white> · <yellow>%title%</yellow></gray>"
 
 errors:
-  player-only: "<red>This command can only be executed by players.</red>"
-  no-permission: "<red>You do not have permission to execute this command.</red>"
-  profile-loading: "<red>Your profile is still loading, please wait a moment.</red>"
+  player-only: "<red>Perintah ini hanya dapat dijalankan oleh pemain.</red>"
+  no-permission: "<red>Kamu tidak memiliki izin untuk menjalankan perintah ini.</red>"
+  profile-loading: "<red>Data profilmu masih dimuat, coba sesaat lagi.</red>"
 
 sleep:
-  broadcast-sleeping: "<gold><bold>Apexsions</bold> <dark_gray>»</dark_gray> <yellow>%player%</yellow> <gray>sedang tidur di kasur. Malam akan segera dilewati...</gray>"
-  broadcast-morning: "<gold><bold>Apexsions</bold> <dark_gray>»</dark_gray> <yellow>Matahari telah terbit! Selamat berpetualang kembali di peradaban.</yellow>"
-
+  broadcast-sleeping: "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <white>%player%</white> <gray>sedang tidur. Malam akan segera dilewati...</gray>"
+  broadcast-morning: "<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <yellow>Pagi telah tiba.</yellow>"

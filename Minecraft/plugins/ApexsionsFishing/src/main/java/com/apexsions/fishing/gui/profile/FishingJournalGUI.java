@@ -3,6 +3,7 @@ package com.apexsions.fishing.gui.profile;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.FishingLootItem;
 import com.apexsions.fishing.model.PlayerFishingStats;
+import com.apexsions.fishing.service.LootGenerator;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -18,10 +19,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Fish-o-pedia / Fishing Journal GUI.
- * Shows player's discovery progression across all fish species in the realm.
+ * Uses safe Component composition for rarity badges (fixing broken Secret MiniMessage tags)
+ * and displays accurate effective sell price ranges from LootGenerator.calculateFishPrice().
  */
 public class FishingJournalGUI implements InventoryHolder {
 
@@ -36,11 +39,12 @@ public class FishingJournalGUI implements InventoryHolder {
     public FishingJournalGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<dark_aqua><bold>Jurnal Tangkapan Ikan (Fish-o-pedia)</bold></dark_aqua>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<dark_aqua><bold>Jurnal Ikan (Fish-o-pedia)</bold></dark_aqua>"));
         render();
     }
 
     public void open() {
+        render();
         player.openInventory(inventory);
     }
 
@@ -52,7 +56,6 @@ public class FishingJournalGUI implements InventoryHolder {
     public void render() {
         inventory.clear();
 
-        // Border
         ItemStack borderGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -65,7 +68,7 @@ public class FishingJournalGUI implements InventoryHolder {
 
         int discoveredCount = 0;
         for (FishingLootItem item : speciesList) {
-            if (stats.getPersonalBestPerSpecies().containsKey(item.getId().toLowerCase())) {
+            if (stats.hasDiscoveredSpecies(item.getId())) {
                 discoveredCount++;
             }
         }
@@ -73,14 +76,13 @@ public class FishingJournalGUI implements InventoryHolder {
         int totalSpecies = speciesList.size();
         int progressPct = totalSpecies > 0 ? (int) Math.round((double) discoveredCount / totalSpecies * 100.0) : 0;
 
-        // Header slot 4
         inventory.setItem(SLOT_HEADER, createGuiItem(Material.WRITABLE_BOOK,
-                "<gradient:#00f2fe:#4facfe><bold>Koleksi Spesies Ikan Apexsions</bold></gradient>",
+                "<#38bdf8><bold>Koleksi Spesies Ikan Apexsions</bold></#38bdf8>",
                 List.of(
-                        "<gray>Progres Penemuan: <gold><bold>" + discoveredCount + " / " + totalSpecies + " Spesies (" + progressPct + "%)</bold></gold></gray>",
+                        "<gray>Progres penemuan: <gold><bold>" + discoveredCount + " / " + totalSpecies + " spesies (" + progressPct + "%)</bold></gold></gray>",
                         "",
-                        "<dark_gray>Tangkap semua spesies legendaris dan rahasia</dark_gray>",
-                        "<dark_gray>untuk melengkapi seluruh ensiklopedia laut!</dark_gray>"
+                        "<dark_gray>Tangkap seluruh spesies di perairan Apexsions</dark_gray>",
+                        "<dark_gray>untuk melengkapi catatan jurnal Anda.</dark_gray>"
                 )));
 
         int[] contentSlots = {
@@ -90,59 +92,67 @@ public class FishingJournalGUI implements InventoryHolder {
                 37, 38, 39, 40, 41, 42, 43
         };
 
-        for (int i = 0; i < speciesList.size(); i++) {
-            if (i >= contentSlots.length) break;
+        for (int i = 0; i < speciesList.size() && i < contentSlots.length; i++) {
             int slot = contentSlots[i];
             FishingLootItem species = speciesList.get(i);
-            boolean discovered = stats.getPersonalBestPerSpecies().containsKey(species.getId().toLowerCase());
+            boolean discovered = stats.hasDiscoveredSpecies(species.getId());
 
             if (discovered) {
-                double pb = stats.getPersonalBestPerSpecies().getOrDefault(species.getId().toLowerCase(), 0.0);
+                double pb = stats.getPersonalBest(species.getId());
+                long minSellPrice = LootGenerator.calculateFishPrice(
+                        species.getBasePrice(), species.getMinWeight(), species.getMinWeight(), species.getMaxWeight());
+                long maxSellPrice = LootGenerator.calculateFishPrice(
+                        species.getBasePrice(), species.getMaxWeight(), species.getMinWeight(), species.getMaxWeight());
+
                 ItemStack item = new ItemStack(species.getMaterial());
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
                     meta.displayName(mm.deserialize(species.getDisplayName()));
                     List<Component> lore = new ArrayList<>();
                     lore.add(Component.empty());
-                    lore.add(mm.deserialize("<yellow>✦ Tingkat:</yellow> ").append(species.getRarity().getFormattedComponent()));
-                    lore.add(mm.deserialize("<green>✔ Status: SUDAH DITEMUKAN</green>"));
-                    lore.add(mm.deserialize("<yellow>● Rekor Bobot Terbaik (PB):</yellow> <gold><bold>" + String.format("%.2f", pb) + " kg</bold></gold>"));
-                    lore.add(mm.deserialize("<yellow>● Kisaran Bobot Alami:</yellow> <gray>" + species.getMinWeight() + " - " + species.getMaxWeight() + " kg</gray>"));
-                    lore.add(mm.deserialize("<yellow>● Harga Pokok:</yellow> <gold>Rp " + String.format("%,d", (long) species.getBasePrice()) + "</gold>"));
+                    lore.add(mm.deserialize("<gray>Kelangkaan:</gray> ").append(species.getRarity().getFormattedComponent()));
+                    lore.add(mm.deserialize("<green>Status: Sudah ditemukan</green>"));
+                    lore.add(mm.deserialize("<gray>Rekor pribadi (PB):</gray> <gold><bold>" + String.format(Locale.US, "%.2f", pb) + " kg</bold></gold>"));
+                    lore.add(mm.deserialize("<gray>Bobot normal:</gray> <white>" + String.format(Locale.US, "%.1f", species.getMinWeight())
+                            + " - " + String.format(Locale.US, "%.1f", species.getMaxWeight()) + " kg</white>"));
+                    lore.add(mm.deserialize("<gray>Kisaran harga jual:</gray> <gold>Rp " + String.format("%,d", minSellPrice)
+                            + " - Rp " + String.format("%,d", maxSellPrice) + "</gold>"));
                     if (!species.getDescription().isEmpty()) {
                         lore.add(Component.empty());
-                        lore.add(mm.deserialize("<dark_gray>\"" + species.getDescription() + "\"</dark_gray>"));
+                        lore.add(mm.deserialize("<dark_gray>" + species.getDescription() + "</dark_gray>"));
                     }
                     meta.lore(lore);
                     item.setItemMeta(meta);
                 }
                 inventory.setItem(slot, item);
             } else {
-                // Not discovered
-                inventory.setItem(slot, createGuiItem(Material.GRAY_DYE,
-                        "<dark_gray><bold>??? (Belum Ditemukan)</bold></dark_gray>",
-                        List.of(
-                                "",
-                                "<yellow>✦ Tingkat:</yellow> " + species.getRarity().getFormatTag() + species.getRarity().getName() + (species.getRarity().getFormatTag().startsWith("<") ? "</" + species.getRarity().getFormatTag().substring(1) : ""),
-                                "<red>✖ Status: Belum Ditemukan</red>",
-                                "",
-                                "<dark_gray>Pancinglah di perairan Apexsions</dark_gray>",
-                                "<dark_gray>untuk menangkap dan mencatat spesies ini!</dark_gray>"
-                        )));
+                // Use Component composition so gradient tags (e.g. SECRET) never break!
+                ItemStack unknown = new ItemStack(Material.GRAY_DYE);
+                ItemMeta meta = unknown.getItemMeta();
+                if (meta != null) {
+                    meta.displayName(mm.deserialize("<dark_gray><bold>??? (Belum Ditemukan)</bold></dark_gray>"));
+                    List<Component> lore = new ArrayList<>();
+                    lore.add(Component.empty());
+                    lore.add(mm.deserialize("<gray>Kelangkaan:</gray> ").append(species.getRarity().getFormattedComponent()));
+                    lore.add(mm.deserialize("<red>Status: Belum ditemukan</red>"));
+                    lore.add(Component.empty());
+                    lore.add(mm.deserialize("<dark_gray>Pancing di perairan Apexsions untuk</dark_gray>"));
+                    lore.add(mm.deserialize("<dark_gray>menemukan dan mencatat spesies ini.</dark_gray>"));
+                    meta.lore(lore);
+                    unknown.setItemMeta(meta);
+                }
+                inventory.setItem(slot, unknown);
             }
         }
 
-        // Back button at Slot 49
         inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,
-                "<yellow><bold>◀ Kembali ke Profil</bold></yellow>",
+                "<yellow><bold>Kembali ke Profil</bold></yellow>",
                 List.of("<gray>Klik untuk kembali ke profil memancing.</gray>")));
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {
         event.setCancelled(true);
-        int slot = event.getRawSlot();
-
-        if (slot == SLOT_BACK) {
+        if (event.getRawSlot() == SLOT_BACK) {
             new FishingProfileGUI(plugin, player).open();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
         }

@@ -1,6 +1,7 @@
 package com.apexsions.core.nameplate;
 
 import com.apexsions.core.ApexsionsCorePlugin;
+import com.apexsions.core.api.IdentityFormatter;
 import com.apexsions.core.player.PlayerData;
 import com.apexsions.core.region.Region;
 import net.kyori.adventure.text.Component;
@@ -23,6 +24,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
@@ -37,23 +39,18 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Two-line overhead player nameplate rendered as a floating TextDisplay.
+ * Clean two-line overhead player nameplate rendered as a floating TextDisplay.
  *
- * Line 1: level + kingdom (data owned by ApexsionsCore itself).
- * Line 2: rank prefix (ranks.yml, same source as RankAnimationManager) + name.
+ * Line 1: Unified "{Title} of {Kingdom} · Lv. {level}" (e.g. "Warrior of Zenithar · Lv. 42")
+ * Line 2: "{Rank} · {playerName}" (e.g. "Sions · FrieLLL")
  *
  * IMPORTANT: Never attach the TextDisplay via {@code player.addPassenger(display)}.
- * Paper rejects {@code Entity#teleport} and {@code Entity#teleportAsync} (including
- * /lobby, /mvtp, /home, /tpa, and portals) whenever an entity carries passengers,
- * returning false before {@code PlayerTeleportEvent} is even fired. Instead, the
- * display follows the player smoothly using client-side {@code teleportDuration}
- * interpolation on a lightweight tick task.
+ * Paper rejects {@code Entity#teleport} and {@code Entity#teleportAsync} whenever an
+ * entity carries passengers. Instead, the display follows the player smoothly using
+ * client-side {@code teleportDuration} interpolation on a lightweight tick task.
  *
- * TAB 6.x removed its multi-line ("unlimited") nametag mode, so the second
- * line cannot come from scoreboard teams. The vanilla nametag must be hidden
- * on the server (TAB scoreboard-teams.invisible-nametags) or the two systems
- * would overlap. Text follows the server-wide small caps style; the player
- * name itself is left untouched.
+ * Pairs with TAB {@code scoreboard-teams.invisible-nametags: true} so vanilla
+ * nametags stay hidden and never overlap.
  */
 public class NameplateManager implements Listener {
 
@@ -89,7 +86,29 @@ public class NameplateManager implements Listener {
     }
 
     public double getYOffset() {
-        return plugin.getConfig().getDouble("nameplate.y-offset", 0.35);
+        return plugin.getConfig().getDouble("nameplate.y-offset", 0.22);
+    }
+
+    public float getScale() {
+        return (float) Math.max(0.5, Math.min(2.0, plugin.getConfig().getDouble("nameplate.scale", 0.92)));
+    }
+
+    public int getBackgroundAlpha() {
+        return Math.max(0, Math.min(255, plugin.getConfig().getInt("nameplate.background-alpha", 105)));
+    }
+
+    public float getViewRange() {
+        return (float) Math.max(0.2, Math.min(2.0, plugin.getConfig().getDouble("nameplate.view-range", 0.55)));
+    }
+
+    public Display.Billboard getBillboard() {
+        String raw = plugin.getConfig().getString("nameplate.billboard", "VERTICAL");
+        if (raw != null) {
+            try {
+                return Display.Billboard.valueOf(raw.trim().toUpperCase());
+            } catch (IllegalArgumentException ignored) {}
+        }
+        return Display.Billboard.VERTICAL;
     }
 
     // --- Lifecycle ---
@@ -139,6 +158,19 @@ public class NameplateManager implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onToggleSneak(@NotNull PlayerToggleSneakEvent event) {
+        if (!isEnabled() || !plugin.isEnabled()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        TextDisplay display = displays.get(player.getUniqueId());
+        if (display != null && display.isValid()) {
+            applySneakStyle(display, event.isSneaking());
+            syncPosition(player, display, true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(@NotNull PlayerTeleportEvent event) {
         if (!isEnabled() || !plugin.isEnabled()) {
             return;
@@ -177,6 +209,22 @@ public class NameplateManager implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 5L);
     }
 
+    /**
+     * Immediately refreshes text, visibility, and sneak state for a single player
+     * (called on vanish toggle, level-up, rank change, or kingdom pledge).
+     */
+    public void refreshPlayer(@NotNull Player player) {
+        if (!isEnabled() || !player.isOnline()) {
+            return;
+        }
+        TextDisplay display = displays.get(player.getUniqueId());
+        if (display != null && display.isValid() && display.getWorld().equals(player.getWorld())) {
+            updateText(player, display, true);
+            syncVisibility(player, display);
+            applySneakStyle(display, player.isSneaking());
+        }
+    }
+
     // --- Attach / detach ---
 
     /**
@@ -200,7 +248,7 @@ public class NameplateManager implements Listener {
             return true;
         }
         return !td.isPersistent()
-                && td.getBillboard() == Display.Billboard.CENTER
+                && (td.getBillboard() == Display.Billboard.CENTER || td.getBillboard() == Display.Billboard.VERTICAL)
                 && td.getLineWidth() == 220;
     }
 
@@ -221,6 +269,7 @@ public class NameplateManager implements Listener {
             syncPosition(player, existing, false);
             updateText(player, existing, false);
             syncVisibility(player, existing);
+            applySneakStyle(existing, player.isSneaking());
             return;
         }
         if (existing != null) {
@@ -230,22 +279,28 @@ public class NameplateManager implements Listener {
         }
 
         int teleportDuration = (int) Math.min(5L, getFollowTicks());
+        float scale = getScale();
+        int bgAlpha = getBackgroundAlpha();
+        float viewRange = getViewRange();
+        Display.Billboard billboard = getBillboard();
+
         Location spawnLoc = anchorLocation(player);
         TextDisplay display = player.getWorld().spawn(spawnLoc, TextDisplay.class, td -> {
-            td.setBillboard(Display.Billboard.CENTER);
+            td.setBillboard(billboard);
             td.setPersistent(false);
             td.setInvulnerable(true);
             td.setGravity(false);
             td.setShadowed(true);
             td.setSeeThrough(false);
-            td.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            td.setBackgroundColor(Color.fromARGB(bgAlpha, 12, 15, 22));
             td.setAlignment(TextDisplay.TextAlignment.CENTER);
-            td.setLineWidth(220);
+            td.setLineWidth(240);
+            td.setViewRange(viewRange);
             td.setTeleportDuration(teleportDuration);
             td.setTransformation(new Transformation(
                     new Vector3f(0f, (float) getYOffset(), 0f),
                     new Quaternionf(),
-                    new Vector3f(1f, 1f, 1f),
+                    new Vector3f(scale, scale, scale),
                     new Quaternionf()));
             td.getPersistentDataContainer().set(NAMEPLATE_KEY, PersistentDataType.BYTE, (byte) 1);
         });
@@ -254,6 +309,7 @@ public class NameplateManager implements Listener {
         player.hideEntity(plugin, display);
         updateText(player, display, true);
         syncVisibility(player, display);
+        applySneakStyle(display, player.isSneaking());
     }
 
     public void detach(@NotNull UUID uuid) {
@@ -323,6 +379,7 @@ public class NameplateManager implements Listener {
             } else {
                 updateText(player, display, false);
                 syncVisibility(player, display);
+                applySneakStyle(display, player.isSneaking());
             }
         }
         for (UUID uuid : new ArrayList<>(displays.keySet())) {
@@ -351,104 +408,98 @@ public class NameplateManager implements Listener {
         display.setVisibleByDefault(show);
     }
 
+    private void applySneakStyle(@NotNull TextDisplay display, boolean sneaking) {
+        int baseAlpha = getBackgroundAlpha();
+        if (sneaking) {
+            display.setTextOpacity((byte) 110);
+            display.setBackgroundColor(Color.fromARGB(Math.max(0, baseAlpha / 2), 12, 15, 22));
+        } else {
+            display.setTextOpacity((byte) -1);
+            display.setBackgroundColor(Color.fromARGB(baseAlpha, 12, 15, 22));
+        }
+    }
+
     // --- Text composition ---
+
+    private String resolveRankKey(@NotNull Player player) {
+        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
+            String key = plugin.getLuckPermsHook().getPlayerRankKey(player);
+            if (key != null && !key.isBlank()) {
+                return key;
+            }
+        }
+        return player.isOp() ? "ancestor" : "wanderer";
+    }
+
+    private String resolveKingdomKey(@NotNull Player player, @NotNull Optional<PlayerData> data) {
+        if (plugin.getMortalEmulationManager() != null
+                && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
+            return plugin.getMortalEmulationManager()
+                    .getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
+        }
+        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
+            return "AETHERION";
+        }
+        if (data.isPresent() && data.get().getRegionId() != null && plugin.getRegionManager() != null) {
+            Optional<Region> region = plugin.getRegionManager().getRegion(data.get().getRegionId());
+            if (region.isPresent()) {
+                return region.get().getKey();
+            }
+        }
+        return "NONE";
+    }
+
+    private String resolveTitleRaw(@NotNull Player player, @NotNull Optional<PlayerData> data) {
+        if (data.isPresent()) {
+            String active = data.get().getActiveTitle();
+            if (active != null && !active.isBlank()
+                    && !active.equalsIgnoreCase("none")
+                    && !active.equalsIgnoreCase("wanderer")) {
+                return active;
+            }
+        }
+        if (plugin.getLevelManager() != null) {
+            return plugin.getLevelManager().getLevelTitle(player.getUniqueId());
+        }
+        return "Novice";
+    }
+
+    private boolean resolveIsMonarch(@NotNull Player player, @NotNull String kingdomKey) {
+        if (plugin.getConfigManager() == null || "NONE".equalsIgnoreCase(kingdomKey) || "AETHERION".equalsIgnoreCase(kingdomKey)) {
+            return false;
+        }
+        String kingName = plugin.getConfigManager().getKingdomKing(kingdomKey);
+        return kingName != null && player.getName().equalsIgnoreCase(kingName);
+    }
 
     private String signature(@NotNull Player player) {
         Optional<PlayerData> data = plugin.getPlayerDataService().getCached(player.getUniqueId());
         int level = data.map(PlayerData::getLevel).orElse(1);
-        String kingdom = kingdomRaw(player, data);
-        String prefix = plugin.getRankAnimationManager() != null
-                ? plugin.getRankAnimationManager().getStaticRankPrefix(player)
-                : "";
-        return level + "|" + kingdom + "|" + prefix + "|" + player.getName();
+        String kingdomKey = resolveKingdomKey(player, data);
+        String title = resolveTitleRaw(player, data);
+        String rankKey = resolveRankKey(player);
+        boolean monarch = resolveIsMonarch(player, kingdomKey);
+        return level + "|" + kingdomKey + "|" + title + "|" + rankKey + "|" + monarch + "|" + player.getName();
     }
 
     private Component buildText(@NotNull Player player) {
         Optional<PlayerData> data = plugin.getPlayerDataService().getCached(player.getUniqueId());
         int level = data.map(PlayerData::getLevel).orElse(1);
+        String kingdomKey = resolveKingdomKey(player, data);
+        String kingdomDisplay = (plugin.getRegionManager() != null && !"NONE".equalsIgnoreCase(kingdomKey) && !"AETHERION".equalsIgnoreCase(kingdomKey))
+                ? plugin.getRegionManager().getRegion(kingdomKey).map(Region::getDisplayName).orElse(kingdomKey)
+                : kingdomKey;
+        String titleRaw = resolveTitleRaw(player, data);
+        String rankKey = resolveRankKey(player);
+        boolean monarch = resolveIsMonarch(player, kingdomKey);
 
-        Component line1 = Component.text("ʟᴠ. " + level, NamedTextColor.AQUA)
-                .append(Component.text(" • ", NamedTextColor.GRAY))
-                .append(kingdomComponent(player, data));
-
-        String prefixMm = plugin.getRankAnimationManager() != null
-                ? plugin.getRankAnimationManager().getStaticRankPrefix(player)
-                : null;
-        if (prefixMm == null) {
-            prefixMm = "<gray>[Wanderer]</gray> ";
-        }
-        Component line2 = mm.deserialize(prefixMm)
-                .append(Component.text(player.getName(), NamedTextColor.WHITE));
+        Component line1 = mm.deserialize(
+                IdentityFormatter.formatNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
+        );
+        Component line2 = mm.deserialize(
+                IdentityFormatter.formatNameplateRankPrefixMiniMessage(rankKey)
+        ).append(Component.text(player.getName(), NamedTextColor.WHITE));
 
         return line1.append(Component.newline()).append(line2);
-    }
-
-    /**
-     * Resolves the kingdom display string with the same precedence as the
-     * PlaceholderAPI expansion: mortal emulation, pledged region, conclave
-     * staff fallback, then unpledged.
-     */
-    private String kingdomRaw(@NotNull Player player, @NotNull Optional<PlayerData> data) {
-        if (plugin.getMortalEmulationManager() != null
-                && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
-            String emu = plugin.getMortalEmulationManager()
-                    .getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
-            return plugin.getRegionManager().getRegion(emu)
-                    .map(Region::getDisplayName).orElse(emu);
-        }
-        if (data.isPresent() && data.get().getRegionId() != null) {
-            Optional<Region> region = plugin.getRegionManager().getRegion(data.get().getRegionId());
-            if (region.isPresent()) {
-                return region.get().getDisplayName();
-            }
-        }
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            return "✦ Aetherion ✦";
-        }
-        return "Belum Memilih";
-    }
-
-    private Component kingdomComponent(@NotNull Player player, @NotNull Optional<PlayerData> data) {
-        String raw = kingdomRaw(player, data);
-        if ("Belum Memilih".equals(raw)) {
-            return Component.text(smallCaps(raw), NamedTextColor.GRAY);
-        }
-        return Component.text(smallCaps(raw), NamedTextColor.YELLOW);
-    }
-
-    /** Server-wide small caps style (same glyph map as the TAB/chat rollout). */
-    static String smallCaps(@NotNull String input) {
-        StringBuilder out = new StringBuilder(input.length());
-        for (char c : input.toCharArray()) {
-            out.append(switch (Character.toLowerCase(c)) {
-                case 'a' -> 'ᴀ';
-                case 'b' -> 'ʙ';
-                case 'c' -> 'ᴄ';
-                case 'd' -> 'ᴅ';
-                case 'e' -> 'ᴇ';
-                case 'f' -> 'ꜰ';
-                case 'g' -> 'ɢ';
-                case 'h' -> 'ʜ';
-                case 'i' -> 'ɪ';
-                case 'j' -> 'ᴊ';
-                case 'k' -> 'ᴋ';
-                case 'l' -> 'ʟ';
-                case 'm' -> 'ᴍ';
-                case 'n' -> 'ɴ';
-                case 'o' -> 'ᴏ';
-                case 'p' -> 'ᴘ';
-                case 'q' -> 'ꞯ';
-                case 'r' -> 'ʀ';
-                case 's' -> 'ꜱ';
-                case 't' -> 'ᴛ';
-                case 'u' -> 'ᴜ';
-                case 'v' -> 'ᴠ';
-                case 'w' -> 'ᴡ';
-                case 'y' -> 'ʏ';
-                case 'z' -> 'ᴢ';
-                default -> c;
-            });
-        }
-        return out.toString();
     }
 }

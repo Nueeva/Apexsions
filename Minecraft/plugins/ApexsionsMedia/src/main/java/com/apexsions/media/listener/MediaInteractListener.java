@@ -22,6 +22,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 
 import java.util.Map;
 import java.util.UUID;
@@ -35,6 +36,11 @@ public class MediaInteractListener implements Listener {
 
     public MediaInteractListener(ApexsionsMediaPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldLoad(WorldLoadEvent e) {
+        plugin.getBannerManager().spawnBannersForWorld(e.getWorld());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -103,21 +109,21 @@ public class MediaInteractListener implements Listener {
             // Mode CHAT_PROMPT or DIRECT_URL
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.4f);
 
-            Component openBtn = miniMessage.deserialize("<green><bold>[🌐 BUKA URL]</bold></green>")
+            Component openBtn = miniMessage.deserialize("<green><bold>[Buka URL]</bold></green>")
                     .clickEvent(ClickEvent.openUrl(link))
-                    .hoverEvent(HoverEvent.showText(miniMessage.deserialize("<green>Buka link di peramban web: <underlined>" + link + "</underlined></green>")));
+                    .hoverEvent(HoverEvent.showText(miniMessage.deserialize("<green>Buka tautan di browser: <underlined>" + link + "</underlined></green>")));
 
-            Component copyBtn = miniMessage.deserialize("<aqua><bold>[📋 SALIN LINK]</bold></aqua>")
+            Component copyBtn = miniMessage.deserialize("<aqua><bold>[Salin Tautan]</bold></aqua>")
                     .clickEvent(ClickEvent.copyToClipboard(link))
                     .hoverEvent(HoverEvent.showText(miniMessage.deserialize("<aqua>Salin URL ke clipboard</aqua>")));
 
             Component header = miniMessage.deserialize(
-                    "\n<gradient:#f39c12:#f1c40f><bold>✦ INFORMASI TAUTAN BANNER ✦</bold></gradient>\n" +
-                            "<gray>Tautan: </gray><yellow>" + link + "</yellow>\n" +
-                            "<gray>Pilih aksi: </gray>"
+                    "<gradient:#f39c12:#f1c40f><bold>Tautan Banner</bold></gradient>\n" +
+                            "<gray>URL: </gray><yellow>" + link + "</yellow>\n" +
+                            "<gray>Aksi: </gray>"
             );
 
-            Component message = header.append(openBtn).append(miniMessage.deserialize("  ")).append(copyBtn).append(miniMessage.deserialize("\n"));
+            Component message = header.append(openBtn).append(miniMessage.deserialize("  ")).append(copyBtn);
             player.sendMessage(message);
         }
     }

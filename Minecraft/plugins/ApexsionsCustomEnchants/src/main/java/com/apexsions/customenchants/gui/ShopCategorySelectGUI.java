@@ -33,7 +33,7 @@ public class ShopCategorySelectGUI implements InventoryHolder {
     public ShopCategorySelectGUI(ApexsionsCustomEnchantsPlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>✦ PILIH KATEGORI ITEM ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>Pilih Kategori Item</bold></gradient>"));
         buildGUI();
     }
 
@@ -54,37 +54,37 @@ public class ShopCategorySelectGUI implements InventoryHolder {
         }
 
         // Header Guide at Slot 4
-        inventory.setItem(4, createItem(Material.BOOK, "<gold><bold>📜 PANDUAN TOKO SIHIR SPESIFIK</bold></gold>", List.of(
-                mm.deserialize("<gray>Pilih jenis perlengkapan yang ingin kamu enchant,</gray>"),
-                mm.deserialize("<gray>lalu pilih rarity sihir yang kamu cari!</gray>")
+        inventory.setItem(4, createItem(Material.BOOK, "<gold><bold>Panduan Toko Buku Enchant</bold></gold>", List.of(
+                mm.deserialize("<gray>Pilih jenis perlengkapan yang ingin diberi enchant,</gray>"),
+                mm.deserialize("<gray>lalu pilih tier buku yang kamu cari.</gray>")
         )));
 
         // Armor row
-        addCategory(11, Material.NETHERITE_HELMET, "<gradient:#f1c40f:#e67e22><bold>🪖 HELMET</bold></gradient>", "HELMET");
-        addCategory(12, Material.NETHERITE_CHESTPLATE, "<gradient:#f1c40f:#e67e22><bold>🛡 CHESTPLATE & ELYTRA</bold></gradient>", "CHESTPLATE");
-        addCategory(13, Material.NETHERITE_LEGGINGS, "<gradient:#f1c40f:#e67e22><bold>👖 LEGGINGS</bold></gradient>", "LEGGINGS");
-        addCategory(14, Material.NETHERITE_BOOTS, "<gradient:#f1c40f:#e67e22><bold>👢 BOOTS</bold></gradient>", "BOOTS");
-        addCategory(15, Material.SHIELD, "<gradient:#e74c3c:#c0392b><bold>🛡 SEMUA ARMOR</bold></gradient>", "ARMOR");
+        addCategory(11, Material.NETHERITE_HELMET, "<gradient:#f1c40f:#e67e22><bold>Helmet</bold></gradient>", "HELMET");
+        addCategory(12, Material.NETHERITE_CHESTPLATE, "<gradient:#f1c40f:#e67e22><bold>Chestplate & Elytra</bold></gradient>", "CHESTPLATE");
+        addCategory(13, Material.NETHERITE_LEGGINGS, "<gradient:#f1c40f:#e67e22><bold>Leggings</bold></gradient>", "LEGGINGS");
+        addCategory(14, Material.NETHERITE_BOOTS, "<gradient:#f1c40f:#e67e22><bold>Boots</bold></gradient>", "BOOTS");
+        addCategory(15, Material.SHIELD, "<gradient:#e74c3c:#c0392b><bold>Semua Armor</bold></gradient>", "ARMOR");
 
         // Weapons & Tools row
-        addCategory(20, Material.NETHERITE_SWORD, "<gradient:#3498db:#2980b9><bold>⚔ SWORDS (Pedang)</bold></gradient>", "SWORD");
-        addCategory(21, Material.BOW, "<gradient:#2ecc71:#27ae60><bold>🏹 BOW & CROSSBOW</bold></gradient>", "BOW");
-        addCategory(22, Material.NETHERITE_PICKAXE, "<gradient:#f39c12:#d35400><bold>⛏ PICKAXES (Beliung)</bold></gradient>", "PICKAXE");
-        addCategory(23, Material.NETHERITE_AXE, "<gradient:#e67e22:#d35400><bold>🪓 AXES (Kapak Tempur & Tebang)</bold></gradient>", "AXE");
-        addCategory(24, Material.NETHERITE_SHOVEL, "<gradient:#1abc9c:#16a085><bold>🌱 SHOVELS & HOES</bold></gradient>", "SHOVEL");
+        addCategory(20, Material.NETHERITE_SWORD, "<gradient:#3498db:#2980b9><bold>Pedang</bold></gradient>", "SWORD");
+        addCategory(21, Material.BOW, "<gradient:#2ecc71:#27ae60><bold>Bow & Crossbow</bold></gradient>", "BOW");
+        addCategory(22, Material.NETHERITE_PICKAXE, "<gradient:#f39c12:#d35400><bold>Pickaxe</bold></gradient>", "PICKAXE");
+        addCategory(23, Material.NETHERITE_AXE, "<gradient:#e67e22:#d35400><bold>Kapak</bold></gradient>", "AXE");
+        addCategory(24, Material.NETHERITE_SHOVEL, "<gradient:#1abc9c:#16a085><bold>Shovel & Hoe</bold></gradient>", "SHOVEL");
 
         // Misc & Global row
-        addCategory(29, Material.FISHING_ROD, "<gradient:#9b59b6:#8e44ad><bold>🎣 FISHING ROD & LAINNYA</bold></gradient>", "FISHING");
-        addCategory(33, Material.NETHER_STAR, "<gradient:#f1c40f:#e74c3c><bold>✦ SEMUA KATEGORI ✦</bold></gradient>", "ALL");
+        addCategory(29, Material.FISHING_ROD, "<gradient:#9b59b6:#8e44ad><bold>Pancing & Lainnya</bold></gradient>", "FISHING");
+        addCategory(33, Material.NETHER_STAR, "<gradient:#f1c40f:#e74c3c><bold>Semua Kategori</bold></gradient>", "ALL");
 
         // Bottom Navigation
         // Slot 45: Back to Enchanter
-        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ KEMBALI KE GACHA ENCHANTER</bold></gradient>", List.of(
-                mm.deserialize("<gray>Kembali ke menu gacha random book.</gray>")
+        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>Kembali ke Enchanter</bold></gradient>", List.of(
+                mm.deserialize("<gray>Kembali ke menu gacha buku acak.</gray>")
         )));
 
         // Slot 53: Close
-        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>", null));
+        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>", null));
     }
 
     private void addCategory(int slot, Material mat, String name, String categoryKey) {
@@ -92,7 +92,7 @@ public class ShopCategorySelectGUI implements InventoryHolder {
         inventory.setItem(slot, createItem(mat, name, List.of(
                 mm.deserialize("<gray>Kategori: <gold>" + categoryKey + "</gold></gray>"),
                 Component.empty(),
-                mm.deserialize("<yellow>▶ Klik untuk melihat custom enchant kategori ini!</yellow>")
+                mm.deserialize("<yellow>Klik untuk melihat daftar custom enchant</yellow>")
         )));
     }
 

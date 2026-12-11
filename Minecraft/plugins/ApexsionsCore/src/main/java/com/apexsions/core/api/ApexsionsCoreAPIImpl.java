@@ -141,6 +141,40 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
     }
 
     @Override
+    public @NotNull String getPlayerRankKey(@NotNull UUID uuid) {
+        org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(uuid);
+        if (player != null && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
+            return plugin.getLuckPermsHook().getPlayerRankKey(player);
+        }
+        return (player != null && player.isOp()) ? "ancestor" : "wanderer";
+    }
+
+    @Override
+    public @NotNull String getUnifiedTitleOfKingdom(@NotNull UUID uuid) {
+        PlayerData data = plugin.getPlayerDataService().getCached(uuid).orElse(null);
+        org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(uuid);
+        String pName = player != null ? player.getName() : (data != null ? data.getUsername() : "Player");
+        String rankKey = getPlayerRankKey(uuid);
+        String kingdomKey = getPlayerRegionKey(uuid);
+        String kingdomDisplay = getRegion(uuid) != null ? getRegion(uuid).getDisplayName() : kingdomKey;
+        String activeTitle = (data != null && data.getActiveTitle() != null && !data.getActiveTitle().isBlank()
+                && !data.getActiveTitle().equalsIgnoreCase("none") && !data.getActiveTitle().equalsIgnoreCase("wanderer"))
+                ? data.getActiveTitle()
+                : plugin.getLevelManager().getLevelTitle(uuid);
+        String kingName = plugin.getConfigManager().getKingdomKing(kingdomKey);
+        boolean isMonarch = kingName != null && pName.equalsIgnoreCase(kingName);
+        return IdentityFormatter.formatTitleOfKingdomPlain(activeTitle, kingdomKey, kingdomDisplay, rankKey, isMonarch);
+    }
+
+    @Override
+    public @NotNull String getUnifiedTitleOfKingdomFormatted(@NotNull UUID uuid) {
+        String kingdomKey = getPlayerRegionKey(uuid);
+        String plain = getUnifiedTitleOfKingdom(uuid);
+        String hex = IdentityFormatter.getKingdomHex(kingdomKey);
+        return "<" + hex + ">" + plain + "</" + hex + ">";
+    }
+
+    @Override
     public @NotNull PlayerChatProfile getPlayerChatProfile(@NotNull UUID uuid) {
         PlayerData data = plugin.getPlayerDataService().getCached(uuid).orElse(null);
         org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(uuid);
@@ -152,23 +186,8 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
         String levelTitle = plugin.getLevelManager().getLevelTitle(uuid);
         String activeTitle = data != null ? data.getActiveTitle() : null;
 
-        String rankKey = (player != null && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable())
-                ? plugin.getLuckPermsHook().getPlayerRankKey(player)
-                : (player != null && player.isOp() ? "ancestor" : "wanderer");
-
-        String rank = switch (rankKey.toLowerCase().trim()) {
-            case "ancestor", "owner" -> "<gradient:#8B0000:#FF0000><bold>[👑 ANCESTOR]</bold></gradient>";
-            case "architect" -> "<gradient:#8E2DE2:#4A00E0><bold>[📐 ARCHITECT]</bold></gradient>";
-            case "overseer" -> "<gradient:#FFD700:#FFA500><bold>[👁 OVERSEER]</bold></gradient>";
-            case "warden", "admin", "headadmin" -> "<gradient:#1e3c72:#2a5298><bold>[🛡 WARDEN]</bold></gradient>";
-            case "herald", "mod", "moderator" -> "<gradient:#f857a6:#ff5858><bold>[📜 HERALD]</bold></gradient>";
-            case "sions" -> "<gradient:#00FFFF:#FFD700><bold>[✦ SIONS]</bold></gradient>";
-            case "emperor" -> "<gradient:#e52d27:#b31217><bold>[⚔ EMPEROR]</bold></gradient>";
-            case "sovereign" -> "<gradient:#f39c12:#f1c40f><bold>[⚜ SOVEREIGN]</bold></gradient>";
-            case "archon" -> "<gradient:#00c6ff:#0072ff><bold>[💎 ARCHON]</bold></gradient>";
-            case "ascendant" -> "<gradient:#11998e:#38ef7d><bold>[☘ ASCENDANT]</bold></gradient>";
-            default -> "<gray>[Wanderer]</gray>";
-        };
+        String rankKey = getPlayerRankKey(uuid);
+        String rank = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
 
         boolean isConclave = (player != null && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player))
                 || (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(uuid))
@@ -181,7 +200,7 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
             kingdomDisplay = plugin.getRegionManager().getRegion(kingdomKey).map(Region::getDisplayName).orElse(kingdomKey);
         } else if (isConclave) {
             kingdomKey = "AETHERION";
-            kingdomDisplay = "<gradient:#00f2fe:#4facfe><bold>✦ Aetherion (The Conclave) ✦</bold></gradient>";
+            kingdomDisplay = "Aetherion";
         } else if (data != null && data.getRegionId() != null) {
             Region r = plugin.getRegionManager().getRegion(data.getRegionId()).orElse(null);
             if (r != null) {
@@ -244,7 +263,7 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
             return sec.getDouble("tax-percent", 10.0);
         }
         return switch (upper) {
-            case "ZENITHAR" -> 25.0;
+            case "ZENITHAR" -> 18.0;
             case "SOLTERRA" -> 20.0;
             case "SYLVAMOOR" -> 15.0;
             default -> 10.0;

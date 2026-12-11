@@ -41,9 +41,11 @@ public class ProfanityChecker {
         String action = config.getString("profanity.action", "BLOCK").toUpperCase();
         String mask = config.getString("profanity.replacement-mask", "***");
 
-        // 1. Normalized inspection copies
         String normalizedInspection = TextNormalizer.normalizeForInspection(rawMessage);
-        String denseInspection = TextNormalizer.stripSeparators(normalizedInspection);
+        // Strip whitelisted exception tokens individually so an exception word cannot exempt
+        // banned words elsewhere in the same message (e.g. "pass kontol").
+        String cleanedNormalized = removeExceptionTokens(normalizedInspection, exceptionSet);
+        String denseInspection = TextNormalizer.stripSeparators(cleanedNormalized);
 
         boolean found = false;
         String filteredMessage = rawMessage;
@@ -52,55 +54,50 @@ public class ProfanityChecker {
             String cleanBanned = banned.toLowerCase().trim();
             if (cleanBanned.isEmpty()) continue;
 
-            // Check if entire message token is in whitelist exceptions (e.g. "pass", "grass", "title")
-            if (isExceptionWord(normalizedInspection, exceptionSet)) {
-                continue;
-            }
-
-            // Method A: Word Boundary Matching on normalized inspection
+            // Method A: Word Boundary Matching on normalized inspection (with exception tokens removed)
             String regex = "(?i)\\b" + Pattern.quote(cleanBanned) + "\\b";
             Pattern pattern = Pattern.compile(regex);
-            if (pattern.matcher(normalizedInspection).find()) {
+            if (pattern.matcher(cleanedNormalized).find()) {
                 found = true;
                 if ("BLOCK".equals(action)) {
                     return ModerationResult.block(ModerationRule.PROFANITY,
-                            "Your message contains prohibited or inappropriate language.");
+                            "Pesan mengandung kata terlarang atau tidak pantas.");
                 }
                 filteredMessage = filteredMessage.replaceAll("(?i)" + Pattern.quote(banned), mask);
             }
 
             // Method B: Dense string matching (handles bypasses like f.u.c.k, f u c k, b_a_b_i, k.o.n.t.o.l)
             if (denseInspection.contains(cleanBanned)) {
-                if (!isExceptionWord(denseInspection, exceptionSet)) {
-                    found = true;
-                    if ("BLOCK".equals(action)) {
-                        return ModerationResult.block(ModerationRule.PROFANITY,
-                            "Your message contains prohibited or inappropriate language.");
-                    }
-                    filteredMessage = filteredMessage.replaceAll("(?i)" + Pattern.quote(banned), mask);
+                found = true;
+                if ("BLOCK".equals(action)) {
+                    return ModerationResult.block(ModerationRule.PROFANITY,
+                            "Pesan mengandung kata terlarang atau tidak pantas.");
                 }
+                filteredMessage = filteredMessage.replaceAll("(?i)" + Pattern.quote(banned), mask);
             }
         }
 
         if (found) {
             if ("WARN".equals(action)) {
                 return ModerationResult.warn(rawMessage, ModerationRule.PROFANITY,
-                        "Please keep chat language polite and respectful.");
+                        "Harap jaga kesopanan bahasa di chat.");
             }
-            return ModerationResult.replace(filteredMessage, ModerationRule.PROFANITY, "Profanity censored.");
+            return ModerationResult.replace(filteredMessage, ModerationRule.PROFANITY, "Kata kasar disensor.");
         }
 
         return ModerationResult.allow(rawMessage);
     }
 
-    private boolean isExceptionWord(String text, Set<String> exceptions) {
-        if (exceptions.isEmpty()) return false;
+    private String removeExceptionTokens(String text, Set<String> exceptions) {
+        if (text == null || text.isBlank() || exceptions.isEmpty()) return text == null ? "" : text;
         String[] tokens = text.split("\\s+");
+        StringBuilder sb = new StringBuilder();
         for (String token : tokens) {
-            if (exceptions.contains(token)) {
-                return true;
+            if (!exceptions.contains(token)) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(token);
             }
         }
-        return false;
+        return sb.toString();
     }
 }

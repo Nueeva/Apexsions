@@ -61,16 +61,17 @@ public class ChatDatabaseManager {
         hikariConfig.setPoolName("ApexsionsChat-Pool");
         this.dataSource = new HikariDataSource(hikariConfig);
 
-        createTables();
+        createTables("POSTGRESQL".equals(type));
         plugin.getLogger().info("Database connected successfully (" + type + ").");
     }
 
-    private void createTables() {
+    private void createTables(boolean isPostgres) {
+        String idCol = isPostgres ? "BIGSERIAL PRIMARY KEY" : "INTEGER PRIMARY KEY AUTOINCREMENT";
+        String boolFalse = isPostgres ? "FALSE" : "0";
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
-            // Reports Table
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS apexsions_reports (
-                    report_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    report_id %s,
                     reporter_uuid VARCHAR(36) NOT NULL,
                     reporter_name VARCHAR(32) NOT NULL,
                     reported_uuid VARCHAR(36) NOT NULL,
@@ -85,12 +86,11 @@ public class ChatDatabaseManager {
                     resolution TEXT,
                     resolved_at BIGINT
                 );
-            """);
+            """.formatted(idCol));
 
-            // Mail Table
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS apexsions_mail (
-                    mail_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    mail_id %s,
                     sender_uuid VARCHAR(36) NOT NULL,
                     sender_name VARCHAR(32) NOT NULL,
                     recipient_uuid VARCHAR(36) NOT NULL,
@@ -99,15 +99,14 @@ public class ChatDatabaseManager {
                     body TEXT NOT NULL,
                     created_at BIGINT NOT NULL,
                     read_at BIGINT,
-                    is_read BOOLEAN NOT NULL DEFAULT 0,
-                    is_archived BOOLEAN NOT NULL DEFAULT 0
+                    is_read BOOLEAN NOT NULL DEFAULT %s,
+                    is_archived BOOLEAN NOT NULL DEFAULT %s
                 );
-            """);
+            """.formatted(idCol, boolFalse, boolFalse));
 
-            // Moderation Logs Table
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS apexsions_moderation_logs (
-                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_id %s,
                     player_uuid VARCHAR(36) NOT NULL,
                     player_name VARCHAR(32) NOT NULL,
                     message_snippet TEXT NOT NULL,
@@ -116,9 +115,8 @@ public class ChatDatabaseManager {
                     action_taken VARCHAR(32) NOT NULL,
                     timestamp BIGINT NOT NULL
                 );
-            """);
+            """.formatted(idCol));
 
-            // Nicknames & Tokens Table
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS apexsions_nicknames (
                     player_uuid VARCHAR(36) PRIMARY KEY,

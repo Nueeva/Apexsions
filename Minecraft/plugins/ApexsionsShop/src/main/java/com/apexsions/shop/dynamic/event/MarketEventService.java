@@ -4,7 +4,6 @@ import com.apexsions.shop.ApexsionsShop;
 import com.apexsions.shop.category.ShopItem;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -72,14 +71,13 @@ public class MarketEventService {
      * Broadcasts cinematic MiniMessage alert to realm.
      */
     public void broadcastEventChange() {
-        String msg = "\n<gradient:#f1c40f:#e67e22><bold>[ PASAR APEXSIONS ]</bold></gradient> <white>Peristiwa Ekonomi Realm Telah Bergeser!</white>\n" +
-                " <gradient:" + activeEvent.getPrimaryColor() + ":" + activeEvent.getSecondaryColor() + "><bold>❖ " + activeEvent.getDisplayName() + "</bold></gradient>\n" +
-                " <gray>" + activeEvent.getDescription() + "</gray>\n" +
-                " <dark_gray>Sisa Waktu: <yellow>" + getFormattedRemainingTime() + "</yellow> • Cek rincian di <gold>/shop</gold></dark_gray>\n";
+        String msg = "<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Pasar Apexsions</bold></gradient>]</dark_gray> " +
+                "<gradient:" + activeEvent.getPrimaryColor() + ":" + activeEvent.getSecondaryColor() + "><bold>" + activeEvent.getDisplayName() + "</bold></gradient> " +
+                "<gray>- " + activeEvent.getDescription() + "</gray> " +
+                "<dark_gray>(Sisa: <yellow>" + getFormattedRemainingTime() + "</yellow> | <gold>/shop</gold>)</dark_gray>";
 
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.sendMessage(miniMessage.deserialize(msg));
-            online.playSound(online.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
         }
     }
 

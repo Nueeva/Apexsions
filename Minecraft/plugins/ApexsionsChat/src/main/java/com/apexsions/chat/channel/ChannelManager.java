@@ -54,4 +54,10 @@ public class ChannelManager {
     public Collection<ChatChannel> getChannels() {
         return Collections.unmodifiableCollection(channels.values());
     }
+
+    public void clearPlayer(UUID uuid) {
+        if (uuid != null) {
+            playerActiveChannels.remove(uuid);
+        }
+    }
 }

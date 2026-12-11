@@ -4,15 +4,19 @@ import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
 import com.apexsions.fishing.model.FishingLootItem;
+import com.apexsions.fishing.model.FishingZone;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -20,15 +24,22 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class LootGenerator {
 
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     private final ApexsionsFishing plugin;
     private final MiniMessage mm = MiniMessage.miniMessage();
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm");
 
     public final NamespacedKey keyFishId;
     public final NamespacedKey keyFishWeight;
@@ -59,6 +70,37 @@ public class LootGenerator {
         reload();
     }
 
+    /**
+     * Clean single-multiplier fish sell price formula (no double-multiplication):
+     * finalPrice = round(basePrice * (1.0 + 0.5 * clamp(weightRatio, 0, 1) + critBonus))
+     * where weightRatio = (weight - minWeight) / max(0.01, maxWeight - minWeight)
+     * and critBonus = +0.25 if weight > maxWeight (critical heavyweight catch, max 1.75x).
+     */
+    public static long calculateFishPrice(double basePrice, double weight, double minWeight, double maxWeight) {
+        if (basePrice <= 0.0 || !Double.isFinite(basePrice)) {
+            return 0L;
+        }
+        double safeMin = Double.isFinite(minWeight) ? Math.max(0.0, minWeight) : 0.0;
+        double safeMax = Double.isFinite(maxWeight) ? Math.max(safeMin, maxWeight) : safeMin;
+        double safeWeight = Double.isFinite(weight) ? Math.max(0.0, weight) : safeMin;
+
+        double span = Math.max(0.01, safeMax - safeMin);
+        double weightRatio = Math.max(0.0, Math.min(1.0, (safeWeight - safeMin) / span));
+        double multiplier = 1.0 + 0.5 * weightRatio;
+        if (safeWeight > safeMax) {
+            multiplier += 0.25;
+        }
+        return Math.max(1L, Math.round(basePrice * multiplier));
+    }
+
+    public static int calculateQualityStars(double weight, double minWeight, double maxWeight) {
+        double safeMin = Double.isFinite(minWeight) ? minWeight : 0.0;
+        double safeMax = Double.isFinite(maxWeight) ? Math.max(safeMin, maxWeight) : safeMin;
+        double span = Math.max(0.01, safeMax - safeMin);
+        double normalized = Math.max(0.0, Math.min(1.0, (weight - safeMin) / span));
+        return 1 + (int) Math.min(4, Math.floor(normalized * 4.0 + 1e-9));
+    }
+
     public void reload() {
         fishTable.clear();
         junkTable.clear();
@@ -82,14 +124,14 @@ public class LootGenerator {
                 String name = fishSec.getString(key + ".display-name", "<white>" + key + "</white>");
                 FishRarity rarity = FishRarity.fromString(fishSec.getString(key + ".rarity", "COMMON"));
                 double weight = fishSec.getDouble(key + ".chance-weight", 10.0);
-                double minW = fishSec.getDouble(key + ".min-weight", 1.0);
-                double maxW = fishSec.getDouble(key + ".max-weight", 5.0);
-                double price = fishSec.getDouble(key + ".base-price", 100.0);
+                double minW = Math.max(0.01, fishSec.getDouble(key + ".min-weight", 1.0));
+                double maxW = Math.max(minW, fishSec.getDouble(key + ".max-weight", 5.0));
+                double price = Math.max(0.0, fishSec.getDouble(key + ".base-price", 60.0));
                 String desc = fishSec.getString(key + ".description", "");
 
                 FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.FISH, weight, minW, maxW, price, desc);
                 fishTable.add(item);
-                allItemsById.put(key.toLowerCase(), item);
+                allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
         }
 
@@ -107,7 +149,7 @@ public class LootGenerator {
 
                 FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.JUNK, weight, 0, 0, 0, "");
                 junkTable.add(item);
-                allItemsById.put(key.toLowerCase(), item);
+                allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
         }
 
@@ -125,7 +167,7 @@ public class LootGenerator {
 
                 FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.TREASURE, weight, 0, 0, 0, "");
                 treasureTable.add(item);
-                allItemsById.put(key.toLowerCase(), item);
+                allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
         }
 
@@ -134,7 +176,8 @@ public class LootGenerator {
         this.cfgWeightJunk = cfg.getDouble("loot.category-weights.junk", 30.0);
         this.cfgWeightTreasure = cfg.getDouble("loot.category-weights.treasure", 15.0);
 
-        plugin.getLogger().info("LootGenerator dimuat: " + fishTable.size() + " spesies ikan, " + junkTable.size() + " sampah laut, " + treasureTable.size() + " harta karun. (Bobot Pool: Ikan=" + cfgWeightFish + ", Junk=" + cfgWeightJunk + ", Treasure=" + cfgWeightTreasure + ")");
+        plugin.getLogger().info("LootGenerator dimuat: " + fishTable.size() + " spesies ikan, "
+                + junkTable.size() + " sampah laut, " + treasureTable.size() + " harta karun.");
     }
 
     public static class CatchResult {
@@ -153,32 +196,24 @@ public class LootGenerator {
         }
     }
 
-    /**
-     * Generates a random catch for the given player, or {@code null} when no loot
-     * is configured at all (all loot tables are empty). Callers must handle {@code null}
-     * (notify the player, cancel the catch) — an empty loot table is a config problem.
-     */
     @Nullable
     public CatchResult generateCatch(@NotNull Player player, @Nullable ItemStack rod) {
         return generateCatch(player, rod, null);
     }
 
     @Nullable
-    public CatchResult generateCatch(@NotNull Player player, @Nullable ItemStack rod, @Nullable com.apexsions.fishing.model.FishingZone zone) {
+    public CatchResult generateCatch(@NotNull Player player, @Nullable ItemStack rod, @Nullable FishingZone zone) {
         double luckBonus = plugin.getRodManager().getLuckBonus(rod);
         double weightBonus = plugin.getRodManager().getWeightBonus(rod);
 
-        // Apply zone rarity boost to luck
         if (zone != null && zone.getRarityMultiplier() > 1.0) {
             luckBonus += (zone.getRarityMultiplier() - 1.0) * 0.35;
         }
 
-        // Calculate Category Pool based on configured weights
         double junkWeight = Math.max(5.0, cfgWeightJunk * (1.0 - Math.min(0.75, luckBonus)));
         double treasureWeight = cfgWeightTreasure * (1.0 + luckBonus * 1.5);
         double fishWeight = cfgWeightFish * (1.0 + luckBonus * 0.5);
 
-        // Zone bonuses on category pools
         if (zone != null) {
             junkWeight = Math.max(2.0, junkWeight / Math.max(1.0, zone.getRarityMultiplier()));
             fishWeight *= zone.getRateMultiplier();
@@ -208,24 +243,21 @@ public class LootGenerator {
 
         if (pool.isEmpty()) {
             pool = fishTable;
-            selectedType = CatchType.FISH;
         }
 
-        // M-13: all loot tables empty/broken -> bail out instead of throwing on pool.get(0)
         if (pool.isEmpty()) {
-            plugin.getLogger().warning("Cannot generate catch: all fishing loot tables are empty. Check loot.yml configuration!");
+            plugin.getLogger().warning("Tidak dapat menghasilkan tangkapan: tabel loot memancing kosong. Periksa loot.yml.");
             return null;
         }
 
-        // Weighted roll inside pool
         double poolTotal = 0.0;
         for (FishingLootItem item : pool) {
             double w = item.getChanceWeight();
             if (luckBonus > 0 && item.getRarity().getTierOrder() >= 3) {
-                w *= (1.0 + luckBonus * 2.0); // Boost Rare/Epic/Legendary/Secret with luck!
+                w *= (1.0 + luckBonus * 2.0);
             }
             if (zone != null && item.getRarity().getTierOrder() >= 3) {
-                w *= zone.getRarityMultiplier(); // Boost high rarity fish in zone!
+                w *= zone.getRarityMultiplier();
             }
             poolTotal += w;
         }
@@ -262,21 +294,20 @@ public class LootGenerator {
             pdc.set(keyCatcherName, PersistentDataType.STRING, player.getName());
             pdc.set(keyCatchTime, PersistentDataType.LONG, System.currentTimeMillis());
 
+            String dateNow = LocalDateTime.now().format(DATE_FORMAT);
             List<Component> lore = new ArrayList<>();
 
             if (isFish) {
                 pdc.set(keyFishId, PersistentDataType.STRING, chosen.getId());
 
-                // Gaussian random weight: mean is center of min/max, 95% inside range
-                double minW = chosen.getMinWeight();
-                double maxW = chosen.getMaxWeight();
+                double minW = Math.max(0.01, chosen.getMinWeight());
+                double maxW = Math.max(minW, chosen.getMaxWeight());
                 double mean = (minW + maxW) / 2.0;
-                double stdDev = (maxW - minW) / 4.0;
+                double stdDev = Math.max(0.0, (maxW - minW) / 4.0);
                 double gaussian = ThreadLocalRandom.current().nextGaussian();
                 double generatedWeight = mean + (gaussian * stdDev);
-                generatedWeight = Math.max(minW, Math.min(maxW * 1.5, generatedWeight)); // can slightly exceed max on critical high roll
+                generatedWeight = Math.max(minW, Math.min(maxW * 1.35, generatedWeight));
 
-                // Apply rod weight multiplier
                 if (weightBonus > 0) {
                     generatedWeight *= (1.0 + weightBonus);
                 }
@@ -286,31 +317,34 @@ public class LootGenerator {
                 finalWeight = Math.round(generatedWeight * 100.0) / 100.0;
                 pdc.set(keyFishWeight, PersistentDataType.DOUBLE, finalWeight);
 
-                // Calculate price
-                double weightRatio = Math.min(2.0, finalWeight / maxW);
-                double price = chosen.getBasePrice() * chosen.getRarity().getPriceMultiplier() * (1.0 + weightRatio);
-                long roundedPrice = Math.round(price);
+                long roundedPrice = calculateFishPrice(chosen.getBasePrice(), finalWeight, minW, maxW);
                 pdc.set(keyFishPrice, PersistentDataType.DOUBLE, (double) roundedPrice);
 
-                // Rating Stars (1 to 5)
-                int stars = 1 + (int) Math.min(4, Math.max(0, (finalWeight - minW) / (maxW - minW) * 4.0));
-                String starStr = "★".repeat(stars) + "☆".repeat(5 - stars);
+                int stars = calculateQualityStars(finalWeight, minW, maxW);
+                char grade = (char) ('A' + (5 - stars));
 
-                lore.add(mm.deserialize("<dark_gray>" + chosen.getDescription() + "</dark_gray>"));
+                if (!chosen.getDescription().isEmpty()) {
+                    lore.add(mm.deserialize("<dark_gray>" + chosen.getDescription() + "</dark_gray>"));
+                    lore.add(Component.empty());
+                }
+                lore.add(mm.deserialize("<gray>Kelangkaan:</gray> ").append(chosen.getRarity().getFormattedComponent()));
+                lore.add(mm.deserialize("<gray>Bobot:</gray> <gold><bold>" + String.format(Locale.US, "%.2f", finalWeight)
+                        + " kg</bold></gold> <dark_gray>(Maks normal: " + String.format(Locale.US, "%.1f", maxW) + " kg)</dark_gray>"));
+                lore.add(mm.deserialize("<gray>Mutu:</gray> <green>Grade " + grade + "</green> <dark_gray>(" + stars + "/5)</dark_gray>"));
+                lore.add(mm.deserialize("<gray>Pemancing:</gray> <white><player></white>", Placeholder.unparsed("player", player.getName())));
+                lore.add(mm.deserialize("<gray>Tanggal:</gray> <dark_gray>" + dateNow + "</dark_gray>"));
                 lore.add(Component.empty());
-                lore.add(mm.deserialize("<yellow>✦ Tingkat:</yellow> ").append(chosen.getRarity().getFormattedComponent()));
-                lore.add(mm.deserialize("<yellow>✦ Bobot:</yellow> <gold><bold>" + String.format("%.2f", finalWeight) + " kg</bold></gold> <dark_gray>(Max: " + String.format("%.1f", maxW) + " kg)</dark_gray>"));
-                lore.add(mm.deserialize("<yellow>✦ Kualitas:</yellow> <green>" + starStr + "</green> <gray>(Grade " + (char)('A' + (5 - stars)) + ")</gray>"));
-                lore.add(mm.deserialize("<yellow>✦ Pemancing:</yellow> <white>" + player.getName() + "</white>"));
-                lore.add(mm.deserialize("<yellow>✦ Tanggal:</yellow> <dark_gray>" + dateFormat.format(new Date()) + "</dark_gray>"));
-                lore.add(Component.empty());
-                lore.add(mm.deserialize("<gold>Dapat dijual di Nelayan seharga <yellow><bold>Rp " + String.format("%,d", roundedPrice) + "</bold></yellow></gold>"));
+                lore.add(mm.deserialize("<gold>Harga Jual:</gold> <yellow><bold>Rp " + String.format("%,d", roundedPrice) + "</bold></yellow> <dark_gray>(/fish sell)</dark_gray>"));
             } else {
-                // Junk or Treasure
-                lore.add(mm.deserialize("<yellow>✦ Kategori:</yellow> <gray>" + (chosen.getCatchType() == CatchType.TREASURE ? "<aqua>Harta Karun Air</aqua>" : "<white>Sampah Perairan</white>") + "</gray>"));
-                lore.add(mm.deserialize("<yellow>✦ Tingkat:</yellow> ").append(chosen.getRarity().getFormattedComponent()));
-                lore.add(mm.deserialize("<yellow>✦ Pemancing:</yellow> <white>" + player.getName() + "</white>"));
-                lore.add(mm.deserialize("<yellow>✦ Tanggal:</yellow> <dark_gray>" + dateFormat.format(new Date()) + "</dark_gray>"));
+                if (chosen.getCatchType() == CatchType.TREASURE) {
+                    applyTreasureEnchantments(chosen.getMaterial(), meta);
+                }
+                lore.add(mm.deserialize("<gray>Kategori:</gray> " + (chosen.getCatchType() == CatchType.TREASURE
+                        ? "<aqua>Harta Karun</aqua>"
+                        : "<white>Sampah Perairan</white>")));
+                lore.add(mm.deserialize("<gray>Kelangkaan:</gray> ").append(chosen.getRarity().getFormattedComponent()));
+                lore.add(mm.deserialize("<gray>Pemancing:</gray> <white><player></white>", Placeholder.unparsed("player", player.getName())));
+                lore.add(mm.deserialize("<gray>Tanggal:</gray> <dark_gray>" + dateNow + "</dark_gray>"));
             }
 
             meta.lore(lore);
@@ -320,18 +354,75 @@ public class LootGenerator {
         return new CatchResult(stack, chosen, finalWeight, isSecret, isFish);
     }
 
+    private void applyTreasureEnchantments(Material material, ItemMeta meta) {
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+
+        if (material == Material.ENCHANTED_BOOK && meta instanceof EnchantmentStorageMeta bookMeta) {
+            Enchantment[] pool = {
+                    Enchantment.LUCK_OF_THE_SEA,
+                    Enchantment.LURE,
+                    Enchantment.UNBREAKING,
+                    Enchantment.MENDING,
+                    Enchantment.EFFICIENCY,
+                    Enchantment.FORTUNE,
+                    Enchantment.PROTECTION,
+                    Enchantment.SHARPNESS,
+                    Enchantment.POWER,
+                    Enchantment.FEATHER_FALLING,
+                    Enchantment.DEPTH_STRIDER,
+                    Enchantment.RESPIRATION
+            };
+            int count = rng.nextDouble() < 0.35 ? 2 : 1;
+            for (int i = 0; i < count; i++) {
+                Enchantment ench = pool[rng.nextInt(pool.length)];
+                if (bookMeta.hasStoredEnchant(ench)) continue;
+                int maxLvl = Math.max(1, ench.getMaxLevel());
+                int minLvl = maxLvl >= 3 ? 2 : 1;
+                int lvl = rng.nextInt(minLvl, maxLvl + 1);
+                bookMeta.addStoredEnchant(ench, lvl, false);
+            }
+        } else if (material == Material.FISHING_ROD) {
+            meta.addEnchant(Enchantment.LUCK_OF_THE_SEA, rng.nextInt(1, 4), false);
+            if (rng.nextDouble() < 0.75) {
+                meta.addEnchant(Enchantment.LURE, rng.nextInt(1, 4), false);
+            }
+            if (rng.nextDouble() < 0.65) {
+                meta.addEnchant(Enchantment.UNBREAKING, rng.nextInt(1, 4), false);
+            }
+            if (rng.nextDouble() < 0.25) {
+                meta.addEnchant(Enchantment.MENDING, 1, false);
+            }
+        } else if (material == Material.BOW) {
+            meta.addEnchant(Enchantment.POWER, rng.nextInt(2, 5), false);
+            if (rng.nextDouble() < 0.65) {
+                meta.addEnchant(Enchantment.UNBREAKING, rng.nextInt(1, 4), false);
+            }
+            if (rng.nextDouble() < 0.40) {
+                meta.addEnchant(Enchantment.PUNCH, rng.nextInt(1, 3), false);
+            }
+            if (rng.nextDouble() < 0.35) {
+                meta.addEnchant(Enchantment.FLAME, 1, false);
+            }
+            double sustainRoll = rng.nextDouble();
+            if (sustainRoll < 0.20) {
+                meta.addEnchant(Enchantment.INFINITY, 1, false);
+            } else if (sustainRoll < 0.35) {
+                meta.addEnchant(Enchantment.MENDING, 1, false);
+            }
+        }
+    }
+
     public List<FishingLootItem> getAllFishSpecies() {
         return Collections.unmodifiableList(fishTable);
     }
 
     public @Nullable FishingLootItem getFishById(String id) {
         if (id == null) return null;
-        return allItemsById.get(id.toLowerCase());
+        return allItemsById.get(id.toLowerCase(Locale.ROOT));
     }
 
     public boolean isFishingItem(@Nullable ItemStack item) {
         if (item == null || item.getType().isAir()) return false;
-        // Always allow fishing rods and raw fish/bait materials even without meta
         if (item.getType() == Material.FISHING_ROD || item.getType() == Material.COD
                 || item.getType() == Material.SALMON || item.getType() == Material.TROPICAL_FISH
                 || item.getType() == Material.PUFFERFISH) {
@@ -374,4 +465,3 @@ public class LootGenerator {
         return Collections.unmodifiableList(fishTable);
     }
 }
-

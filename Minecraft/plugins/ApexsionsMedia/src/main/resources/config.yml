@@ -21,7 +21,7 @@ raytrace:
   interval-ticks: 3        # Frequency of raytrace checking (3 ticks = ~6.6 times/sec)
   max-distance: 7.0        # Maximum distance in blocks for hover detection
   actionbar-hint: true     # Display tooltip on actionbar when hovering
-  actionbar-message: "<gradient:#f39c12:#f1c40f><bold>✨ KLIK KANAN</bold></gradient> <gray>untuk membuka link informasi!</gray>"
+  actionbar-message: "<gradient:#f39c12:#f1c40f><bold>Klik Kanan</bold></gradient> <gray>untuk membuka tautan banner.</gray>"
   
   # Particle effects rendered along banner border on hover
   particles:
@@ -52,10 +52,10 @@ cache:
 creator:
   enabled: true
 
-  # Google Cloud YouTube Data API v3 Key (Wajib diisi untuk verifikasi YouTube)
+  # Google Cloud YouTube Data API v3 Key (ubah enabled ke true setelah api-key diisi)
   # Dapatkan secara gratis di: https://console.cloud.google.com/apis/credentials
   youtube:
-    enabled: true
+    enabled: false
     api-key: "YOUR_GOOGLE_CLOUD_API_KEY"
 
   # TikTok Verification (Menggunakan Scraper API Asynchronous)
@@ -66,7 +66,6 @@ creator:
   required-hashtags:
     - "#apexsions"
     - "#apexsionsmc"
-    - "#apexsionssmp"
 
   # Batas maksimal umur video sejak diunggah (dalam hari)
   video-max-age-days: 14
@@ -81,46 +80,41 @@ creator:
       min-views: 200
       min-likes: 20
       perks-description:
-        - "<gold>25.000 Coins</gold>"
-        - "<aqua>500 EXP</aqua>"
-        - "<light_purple>Rank Media (14 Hari)</light_purple>"
+        - "<gold>Rp 25.000 Rupiah</gold>"
+        - "<light_purple>Rank Ascendant (14 Hari)</light_purple>"
       rewards:
-        - "eco give %player% 25000"
-        - "lp user %player% parent addtemp media 14d"
+        - "eco give %player% 25000 rupiah"
+        - "lp user %player% parent addtemp ascendant 14d"
 
     silver:
       name: "<white><bold>Silver Creator</bold></white>"
       min-views: 1000
       min-likes: 100
       perks-description:
-        - "<gold>100.000 Coins</gold>"
-        - "<aqua>2.000 EXP</aqua>"
-        - "<light_purple>Rank Media (30 Hari)</light_purple>"
-        - "<yellow>Badge Creator Silver</yellow>"
+        - "<gold>Rp 100.000 Rupiah</gold>"
+        - "<light_purple>Rank Archon (30 Hari)</light_purple>"
       rewards:
-        - "eco give %player% 100000"
-        - "lp user %player% parent addtemp media 30d"
+        - "eco give %player% 100000 rupiah"
+        - "lp user %player% parent addtemp archon 30d"
 
     gold:
       name: "<gold><bold>Gold Creator</bold></gold>"
       min-views: 5000
       min-likes: 500
       perks-description:
-        - "<gold>500.000 Coins</gold>"
-        - "<light_purple>Rank Media Permanen</light_purple>"
-        - "<yellow>Monarch / Creator Title Exclusive</yellow>"
+        - "<gold>Rp 500.000 Rupiah</gold>"
+        - "<light_purple>Rank Sovereign (30 Hari)</light_purple>"
       rewards:
-        - "eco give %player% 500000"
-        - "lp user %player% parent add media"
+        - "eco give %player% 500000 rupiah"
+        - "lp user %player% parent addtemp sovereign 30d"
 
     diamond:
       name: "<aqua><bold>Diamond Creator</bold></aqua>"
       min-views: 20000
       min-likes: 2000
       perks-description:
-        - "<gold>2.000.000 Coins</gold>"
-        - "<gold>Rank Sions / VIP Sions Permanen</gold>"
-        - "<yellow>Akses Saluran Khusus & Custom Broadcast</yellow>"
+        - "<gold>Rp 2.000.000 Rupiah</gold>"
+        - "<gold>Rank Sions Permanen</gold>"
       rewards:
-        - "eco give %player% 2000000"
+        - "eco give %player% 2000000 rupiah"
         - "lp user %player% parent add sions"

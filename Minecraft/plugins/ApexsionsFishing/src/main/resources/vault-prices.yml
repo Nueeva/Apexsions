@@ -1,70 +1,70 @@
 # ==============================================================================
-#           APEXSIONS FISHING — HARGA EKSPANSI BRANKAS (vault-prices.yml)
+#           APEXSIONS FISHING - HARGA EKSPANSI BRANKAS (vault-prices.yml)
 # ==============================================================================
-# Halaman 1: Gratis (Default semua warga)
-# Halaman 2 s/d 5: Dual Currency (Bisa dibeli dengan Rupiah ATAU Diamond)
-# Halaman 6 s/d 30: KHUSUS DIAMOND (Pembelian Rupiah dikunci secara permanen)
+# Halaman 1: Gratis (default semua pemain)
+# Halaman 2 s/d 5: Dual Currency (Rupiah atau Diamond, rasio ~Rp 500/Diamond)
+# Halaman 6 s/d 30: Khusus Diamond
 
 pages:
   2:
-    price-rupiah: 50000
-    price-diamond: 50
+    price-rupiah: 15000
+    price-diamond: 30
   3:
-    price-rupiah: 100000
-    price-diamond: 100
+    price-rupiah: 30000
+    price-diamond: 60
   4:
-    price-rupiah: 200000
-    price-diamond: 200
+    price-rupiah: 50000
+    price-diamond: 100
   5:
-    price-rupiah: 350000
-    price-diamond: 350
+    price-rupiah: 80000
+    price-diamond: 160
   6:
-    price-diamond: 500
+    price-diamond: 200
   7:
-    price-diamond: 600
+    price-diamond: 240
   8:
-    price-diamond: 700
+    price-diamond: 280
   9:
-    price-diamond: 800
+    price-diamond: 320
   10:
-    price-diamond: 950
+    price-diamond: 360
   11:
-    price-diamond: 1100
+    price-diamond: 410
   12:
-    price-diamond: 1250
+    price-diamond: 460
   13:
-    price-diamond: 1400
+    price-diamond: 510
   14:
-    price-diamond: 1550
+    price-diamond: 560
   15:
-    price-diamond: 1700
+    price-diamond: 620
   16:
-    price-diamond: 1850
+    price-diamond: 680
   17:
-    price-diamond: 2000
+    price-diamond: 740
   18:
-    price-diamond: 2150
+    price-diamond: 800
   19:
-    price-diamond: 2300
+    price-diamond: 870
   20:
-    price-diamond: 2500
+    price-diamond: 940
   21:
-    price-diamond: 2700
+    price-diamond: 1020
   22:
-    price-diamond: 2900
+    price-diamond: 1100
   23:
-    price-diamond: 3100
+    price-diamond: 1180
   24:
-    price-diamond: 3300
+    price-diamond: 1260
   25:
-    price-diamond: 3500
+    price-diamond: 1350
   26:
-    price-diamond: 3750
+    price-diamond: 1450
   27:
-    price-diamond: 4000
+    price-diamond: 1550
   28:
-    price-diamond: 4300
+    price-diamond: 1675
   29:
-    price-diamond: 4650
+    price-diamond: 1800
   30:
-    price-diamond: 5000
+    price-diamond: 2000

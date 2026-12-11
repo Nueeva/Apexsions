@@ -5,6 +5,7 @@ import com.apexsions.chat.nick.NicknameData;
 import com.apexsions.chat.nick.NicknameService;
 import com.apexsions.chat.util.PlayerResolver;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -74,9 +75,7 @@ public class NickCommand implements CommandExecutor, TabCompleter {
             if (args.length == 1) {
                 int tokens = service.getTokens(player.getUniqueId());
                 player.sendMessage(miniMessage.deserialize(
-                        "<gradient:#ffeaa7:#55efc4><bold>✦ SALDO TOKEN GANTI NAMA ✦</bold></gradient>\n" +
-                        "<gray>Kamu memiliki: <gold><bold>" + tokens + " Token</bold></gold>.</gray>\n" +
-                        "<gray>Gunakan <yellow>/nick <nama_baru></yellow> untuk mengganti nama (1 Token/ganti).</gray>"
+                        "<gold>Token Ganti Nama:</gold> <yellow>" + tokens + "</yellow> <dark_gray>·</dark_gray> <gray>Gunakan <yellow>/nick <nama_baru></yellow> (1 token/ganti).</gray>"
                 ));
                 return true;
             }
@@ -120,12 +119,20 @@ public class NickCommand implements CommandExecutor, TabCompleter {
             }
             Player target = PlayerResolver.resolveOnline(args[1]);
             if (target == null || !target.isOnline()) {
-                player.sendMessage(miniMessage.deserialize("<red>Pemain <yellow>" + args[1] + "</yellow> tidak sedang online!</red>"));
+                player.sendMessage(miniMessage.deserialize(
+                        "<red>Pemain <yellow><target></yellow> tidak sedang online.</red>",
+                        Placeholder.unparsed("target", args[1])
+                ));
                 return true;
             }
             NicknameService.NicknameResult res = service.setOtherNickname(target, args[2]);
             player.sendMessage(miniMessage.deserialize(res.message()));
-            target.sendMessage(miniMessage.deserialize("<green>Nama panggilanmu telah diatur oleh staff menjadi <yellow>" + args[2] + "</yellow>!</green>"));
+            if (res.success()) {
+                target.sendMessage(miniMessage.deserialize(
+                        "<green>Nama panggilanmu diatur oleh staf menjadi <yellow><nick></yellow>.</green>",
+                        Placeholder.unparsed("nick", args[2])
+                ));
+            }
             return true;
         }
 
@@ -141,7 +148,10 @@ public class NickCommand implements CommandExecutor, TabCompleter {
             }
             Player target = PlayerResolver.resolveOnline(args[1]);
             if (target == null || !target.isOnline()) {
-                player.sendMessage(miniMessage.deserialize("<red>Pemain <yellow>" + args[1] + "</yellow> tidak sedang online!</red>"));
+                player.sendMessage(miniMessage.deserialize(
+                        "<red>Pemain <yellow><target></yellow> tidak sedang online.</red>",
+                        Placeholder.unparsed("target", args[1])
+                ));
                 return true;
             }
             NicknameService.NicknameResult res = service.resetOtherNickname(target);
@@ -180,19 +190,27 @@ public class NickCommand implements CommandExecutor, TabCompleter {
         Player target = PlayerResolver.resolveOnline(targetName);
         if (target != null && target.isOnline()) {
             plugin.getNicknameService().addTokens(target.getUniqueId(), target.getName(), amount);
-            sender.sendMessage(miniMessage.deserialize("<green>✓ Berhasil memberikan <yellow>" + amount + " Token Ganti Nama</yellow> kepada <white>" + target.getName() + "</white>!</green>"));
+            sender.sendMessage(miniMessage.deserialize(
+                    "<green>Berhasil memberikan <yellow>" + amount + " Token Ganti Nama</yellow> kepada <white><target></white>.</green>",
+                    Placeholder.unparsed("target", target.getName())
+            ));
             target.sendMessage(miniMessage.deserialize(
-                    "<gradient:#ffeaa7:#55efc4><bold>🎁 REWARD TOKEN GANTI NAMA:</bold></gradient> <green>Kamu mendapatkan <yellow><bold>+" + amount + " Token Ganti Nama</bold></yellow>!</green>\n" +
-                    "<gray>Gunakan <yellow>/nick <nama_baru></yellow> untuk mengubah nama panggilanmu.</gray>"
+                    "<green>Kamu menerima <yellow>+" + amount + " Token Ganti Nama</yellow>. Gunakan <yellow>/nick <nama_baru></yellow> untuk mengganti nama.</green>"
             ));
         } else {
-            // Offline player support
             org.bukkit.OfflinePlayer op = PlayerResolver.resolveOffline(targetName, false);
             if (op != null && (op.hasPlayedBefore() || op.isOnline())) {
-                plugin.getNicknameService().addTokens(op.getUniqueId(), op.getName(), amount);
-                sender.sendMessage(miniMessage.deserialize("<green>✓ Berhasil memberikan <yellow>" + amount + " Token Ganti Nama</yellow> kepada pemain offline <white>" + op.getName() + "</white>!</green>"));
+                String resolvedName = op.getName() != null ? op.getName() : targetName;
+                plugin.getNicknameService().addTokens(op.getUniqueId(), resolvedName, amount);
+                sender.sendMessage(miniMessage.deserialize(
+                        "<green>Berhasil memberikan <yellow>" + amount + " Token Ganti Nama</yellow> kepada pemain offline <white><target></white>.</green>",
+                        Placeholder.unparsed("target", resolvedName)
+                ));
             } else {
-                sender.sendMessage(miniMessage.deserialize("<red>Pemain <yellow>" + targetName + "</yellow> tidak ditemukan!</red>"));
+                sender.sendMessage(miniMessage.deserialize(
+                        "<red>Pemain <yellow><target></yellow> tidak ditemukan.</red>",
+                        Placeholder.unparsed("target", targetName)
+                ));
             }
         }
     }
@@ -209,26 +227,31 @@ public class NickCommand implements CommandExecutor, TabCompleter {
 
         Player target = PlayerResolver.resolveOnline(targetName);
         if (target == null || !target.isOnline()) {
-            sender.sendMessage(miniMessage.deserialize("<red>Pemain <yellow>" + targetName + "</yellow> harus sedang online untuk menerima voucher item!</red>"));
+            sender.sendMessage(miniMessage.deserialize(
+                    "<red>Pemain <yellow><target></yellow> harus online untuk menerima voucher item.</red>",
+                    Placeholder.unparsed("target", targetName)
+            ));
             return;
         }
 
         ItemStack voucher = plugin.getNicknameService().createTokenItem(amount);
         target.getInventory().addItem(voucher);
-        sender.sendMessage(miniMessage.deserialize("<green>✓ Berhasil memberikan voucher <yellow>+" + amount + " Token</yellow> kepada <white>" + target.getName() + "</white>!</green>"));
-        target.sendMessage(miniMessage.deserialize("<green>Kamu menerima <yellow>Voucher Token Ganti Nama (+" + amount + ")</yellow> di inventory-mu! Klik Kanan untuk klaim.</green>"));
+        sender.sendMessage(miniMessage.deserialize(
+                "<green>Voucher <yellow>+" + amount + " Token</yellow> diberikan kepada <white><target></white>.</green>",
+                Placeholder.unparsed("target", target.getName())
+        ));
+        target.sendMessage(miniMessage.deserialize("<green>Kamu menerima <yellow>Voucher Token Ganti Nama (+" + amount + ")</yellow>. Klik kanan untuk klaim.</green>"));
     }
 
     private void sendHelp(Player player) {
         int tokens = plugin.getNicknameService().getTokens(player.getUniqueId());
         player.sendMessage(miniMessage.deserialize(
-                "<gradient:#f1c40f:#e67e22><bold>👑 SISTEM NICKNAME APEXSIONS 👑</bold></gradient>\n" +
-                "<gray>Saldo Token:</gray> <gold><bold>" + tokens + " Token</bold></gold>\n" +
-                "<yellow>/nick <nama_baru></yellow> <gray>- Mengganti nama panggilan (Biaya: 1 Token)</gray>\n" +
-                "<yellow>/nick color</yellow> <gray>- Membuka menu pemilihan warna & gradien</gray>\n" +
-                "<yellow>/nick reset</yellow> <gray>- Mengembalikan ke nama asli (Gratis)</gray>\n" +
-                "<yellow>/nick token</yellow> <gray>- Mengecek sisa saldo token kamu</gray>\n" +
-                "<yellow>/realname <nickname></yellow> <gray>- Cek pemilik asli nama panggilan</gray>"
+                "<gold><bold>Nama Panggilan</bold></gold> <dark_gray>·</dark_gray> <gray>Saldo:</gray> <yellow>" + tokens + " Token</yellow>\n" +
+                "<yellow>/nick <nama_baru></yellow> <gray>- Ganti nama panggilan (1 Token)</gray>\n" +
+                "<yellow>/nick color</yellow> <gray>- Pilih warna dan gradien</gray>\n" +
+                "<yellow>/nick reset</yellow> <gray>- Kembali ke nama asli (Gratis)</gray>\n" +
+                "<yellow>/nick token</yellow> <gray>- Cek sisa saldo token</gray>\n" +
+                "<yellow>/realname <nickname></yellow> <gray>- Cek akun asli pemilik nickname</gray>"
         ));
     }
 

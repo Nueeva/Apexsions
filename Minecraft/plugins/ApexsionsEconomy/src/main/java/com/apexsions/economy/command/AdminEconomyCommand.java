@@ -24,7 +24,7 @@ public class AdminEconomyCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("apexsionseconomy.admin") && !sender.hasPermission("apexpassionseconomy.admin")) {
+        if (!sender.hasPermission("apexsionseconomy.admin")) {
             sender.sendMessage("§cAnda tidak memiliki izin untuk menggunakan perintah ini.");
             return true;
         }

@@ -27,7 +27,7 @@ public class SpecialRewardPreviewMenu extends Gui {
     private final List<RewardItem> rewards;
 
     public SpecialRewardPreviewMenu(ApexsionsBattlepass plugin, Player player, int level, String passId, List<RewardItem> rewards, Gui parent) {
-        super(plugin, player, "&8[ &6&l👑 PREVIEW ISTIMEWA: &eLVL " + level + " &8]", 45, parent);
+        super(plugin, player, "&6&lPratinjau Hadiah: &eLevel " + level, 45, parent);
         this.level = level;
         this.passId = passId;
         this.rewards = rewards != null ? rewards : List.of();
@@ -40,9 +40,9 @@ public class SpecialRewardPreviewMenu extends Gui {
         PassTier tier = plugin.getPassManager().getPass(passId);
         String passName = tier != null ? tier.getDisplayName() : passId.toUpperCase();
 
-        // 1. Luxury Altar Accents
-        ItemStack purpleAccent = new ItemBuilder(Material.PURPLE_STAINED_GLASS_PANE).name("&d✦ TAHTA ISTIMEWA ✦").build();
-        ItemStack goldAccent = new ItemBuilder(Material.YELLOW_STAINED_GLASS_PANE).name("&6★ RELIK PUNCAK ★").build();
+        // 1. Subtle Corner Accents (clean blank labels)
+        ItemStack purpleAccent = new ItemBuilder(Material.PURPLE_STAINED_GLASS_PANE).name(" ").build();
+        ItemStack goldAccent = new ItemBuilder(Material.YELLOW_STAINED_GLASS_PANE).name(" ").build();
 
         setButton(0, new GuiButton(purpleAccent));
         setButton(8, new GuiButton(purpleAccent));
@@ -52,18 +52,17 @@ public class SpecialRewardPreviewMenu extends Gui {
         setButton(3, new GuiButton(goldAccent));
         setButton(5, new GuiButton(goldAccent));
 
-        // 2. Crown Altar Header (Slot 4)
+        // 2. Milestone Header (Slot 4)
         ItemStack header = new ItemBuilder(Material.NETHER_STAR)
-                .name("&6&l👑 PREVIEW HADIAH ISTIMEWA: &eLEVEL " + level + " 👑")
+                .name("&6&lHadiah Spesial Level " + level)
                 .lore(List.of(
-                        "&7Tinjauan paket hadiah istimewa season BattlePass.",
+                        "&7Pratinjau paket hadiah milestone Battlepass.",
                         "&7Tier Pass: &f" + passName,
                         "&7Syarat Buka: &eLevel " + level,
-                        "&7Status: &c🔒 Masih Terkunci",
+                        "&7Status: &cMasih Terkunci",
                         " ",
-                        "&6✦ PAKET HADIAH SPESIAL BATTLEPASS ✦",
-                        "&7Total Hadiah Istimewa: &e" + rewards.size() + " reward",
-                        "&aTingkatkan XP kerajaanmu dan raih tahta hadiah ini!"
+                        "&7Total Hadiah: &e" + rewards.size() + " hadiah",
+                        "&aSelesaikan quest untuk meningkatkan XP dan membuka hadiah ini."
                 ))
                 .glow()
                 .build();
@@ -82,37 +81,34 @@ public class SpecialRewardPreviewMenu extends Gui {
 
             boolean isItem = ri.getType() == RewardType.ITEM;
 
-            // Minimal footer — no excessive header labels for ITEM type
             List<String> footer = new ArrayList<>();
             if (!isItem) {
-                footer.add("§6§l✦ HADIAH ISTIMEWA ✦");
-                footer.add("§7Tipe: §e" + ri.getType().name());
+                footer.add("&7Tipe: &e" + ri.getType().name());
             }
             if (ri.getType() == RewardType.CURRENCY) {
                 if ("rupiah".equalsIgnoreCase(ri.getCurrencyId())) {
-                    footer.add("§7Nominal: §aRp. " + String.format("%,d", (long) ri.getAmount()).replace(",", "."));
+                    footer.add("&7Nominal: &aRp. " + String.format("%,d", (long) ri.getAmount()).replace(",", "."));
                 } else if ("diamond".equalsIgnoreCase(ri.getCurrencyId())) {
-                    footer.add("§7Nominal: §b" + ri.getAmount() + " 💎");
+                    footer.add("&7Nominal: &b" + (long) ri.getAmount() + " Diamond");
                 } else {
-                    footer.add("§7Nominal: §e" + ri.getAmount() + " 🪙");
+                    footer.add("&7Nominal: &e" + (long) ri.getAmount() + " Koin");
                 }
             } else if (ri.getType() == RewardType.MONEY) {
-                footer.add("§7Nominal: §aRp. " + String.format("%,d", (long) ri.getAmount()).replace(",", "."));
+                footer.add("&7Nominal: &aRp. " + String.format("%,d", (long) ri.getAmount()).replace(",", "."));
             } else if (isItem) {
-                footer.add("§7Jumlah: §a" + ri.getAmount() + "x");
+                footer.add("&7Jumlah: &a" + ri.getAmount() + "x");
             }
             if (!ri.getCommands().isEmpty()) {
-                footer.add("§7Bonus Perintah: §b" + String.join(", ", ri.getCommands()));
+                footer.add("&7Bonus: &b" + String.join(", ", ri.getCommands()));
             }
             footer.add(" ");
-            footer.add("§e📦 Hadiah megah ini akan terbuka saat kamu mencapai §6Level " + level + "§e!");
+            footer.add("&eTerbuka saat mencapai &6Level " + level + "&e.");
 
             ItemBuilder builder = new ItemBuilder(baseStack);
             if (isItem) {
-                // Preserve real item name & lore, append footer only
                 builder.appendLore(footer).glow();
             } else {
-                builder.name("§6§l★ " + ri.getDisplayName() + " ★").lore(footer).glow();
+                builder.name("&6&l" + ri.getDisplayName()).lore(footer).glow();
             }
             ItemStack previewCard = builder.build();
 
@@ -125,10 +121,10 @@ public class SpecialRewardPreviewMenu extends Gui {
 
         // Status Banner (Slot 40)
         ItemStack statusCard = new ItemBuilder(Material.CRYING_OBSIDIAN)
-                .name("&c&l🔒 HADIAH MASIH TERKUNCI")
+                .name("&c&lHadiah Masih Terkunci")
                 .lore(List.of(
                         "&7Capai &eLevel " + level + " &7pada &f" + passName + " &7untuk klaim.",
-                        "&7Selesaikan quest harian & mingguan untuk meraih XP!"
+                        "&7Selesaikan quest harian dan mingguan untuk meraih XP."
                 ))
                 .build();
         setButton(40, new GuiButton(statusCard));

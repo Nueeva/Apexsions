@@ -1,7 +1,6 @@
 package com.apexsions.fishing.listener;
 
 import com.apexsions.fishing.ApexsionsFishing;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -20,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RodLevelRestrictionListener implements Listener {
 
     private final ApexsionsFishing plugin;
-    private final MiniMessage mm = MiniMessage.miniMessage();
     private final Map<UUID, Long> messageCooldown = new ConcurrentHashMap<>();
 
     public RodLevelRestrictionListener(ApexsionsFishing plugin) {
@@ -39,7 +37,7 @@ public class RodLevelRestrictionListener implements Listener {
         }
 
         Player player = event.getPlayer();
-        if (player.isOp() || player.hasPermission("apexsions.fishing.bypasslevel")) {
+        if (plugin.canBypassRodLevel(player)) {
             return;
         }
 
@@ -56,7 +54,7 @@ public class RodLevelRestrictionListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerFish(PlayerFishEvent event) {
         Player player = event.getPlayer();
-        if (player.isOp() || player.hasPermission("apexsions.fishing.bypasslevel")) {
+        if (plugin.canBypassRodLevel(player)) {
             return;
         }
 
@@ -81,7 +79,11 @@ public class RodLevelRestrictionListener implements Listener {
         if (now - last > 1500) {
             messageCooldown.put(player.getUniqueId(), now);
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<red><bold>LEVEL TIDAK MENCUKUPI!</bold></red> <gray>Anda membutuhkan minimal <yellow>Level " + reqLevel + "</yellow> untuk menggunakan pancingan ini!</gray>"));
+            player.sendMessage(plugin.configMessage(
+                    "level-too-low",
+                    "<red>Level belum mencukupi. Anda membutuhkan minimal <yellow>Level %d</yellow> untuk menggunakan pancingan ini.</red>",
+                    reqLevel
+            ));
         }
     }
 }
