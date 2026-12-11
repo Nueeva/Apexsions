@@ -462,25 +462,31 @@ public class KitManager {
     }
 
     public void saveCooldownsAsync() {
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
-            synchronized (cooldownsFile) {
-                try {
-                    cooldownsConfig.set("cooldowns", null);
-                    long now = System.currentTimeMillis();
-                    for (Map.Entry<UUID, Map<String, Long>> entry : cooldowns.entrySet()) {
-                        String uStr = entry.getKey().toString();
-                        for (Map.Entry<String, Long> kitEntry : entry.getValue().entrySet()) {
-                            if (kitEntry.getValue() > now) {
-                                cooldownsConfig.set("cooldowns." + uStr + "." + kitEntry.getKey(), kitEntry.getValue());
-                            }
+        if (!plugin.isEnabled()) {
+            saveCooldownsSync();
+            return;
+        }
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, this::saveCooldownsSync);
+    }
+
+    public void saveCooldownsSync() {
+        synchronized (cooldownsFile) {
+            try {
+                cooldownsConfig.set("cooldowns", null);
+                long now = System.currentTimeMillis();
+                for (Map.Entry<UUID, Map<String, Long>> entry : cooldowns.entrySet()) {
+                    String uStr = entry.getKey().toString();
+                    for (Map.Entry<String, Long> kitEntry : entry.getValue().entrySet()) {
+                        if (kitEntry.getValue() > now) {
+                            cooldownsConfig.set("cooldowns." + uStr + "." + kitEntry.getKey(), kitEntry.getValue());
                         }
                     }
-                    cooldownsConfig.save(cooldownsFile);
-                } catch (IOException e) {
-                    plugin.getLogger().warning("Failed to save cooldowns.yml: " + e.getMessage());
                 }
+                cooldownsConfig.save(cooldownsFile);
+            } catch (IOException e) {
+                plugin.getLogger().warning("Failed to save cooldowns.yml: " + e.getMessage());
             }
-        });
+        }
     }
 
     public NamespacedKey getKeyKitId() {
