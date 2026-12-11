@@ -259,9 +259,10 @@ Before pushing, fetch again and check for newly arrived remote commits.
 - Explicitly state environment boundaries (e.g. SQLite local vs MySQL production).
 - Transparently report failures; an honest failure is infinitely more valuable than an unverified success.
 
-### Hosting SFTP Deploy Policy
-- SFTP deployment (`.\deploy.cmd <Plugin>`) is only executed upon explicit user request or after branch PR approval.
-- Never deploy unvalidated code to remote hosting panels.
+### Hosting Deploy & Cloud-First Build Policy
+- **Cloud-First Build (MANDATORY):** Offload Minecraft plugin Maven builds, tests, and shading to **GitHub Actions** (`.github/workflows/build.yml` on push to `main` / PR / `workflow_dispatch`, or `python scripts/cloud_deploy.py trigger <target>`). Do **NOT** run heavy full-suite Maven builds or 24MB+ JAR uploads from the developer's local laptop unless strictly necessary or explicitly requested.
+- **Direct Pull/Staging Deploy:** Built JARs are published to rolling release `plugins-latest` and staged directly from GitHub Actions into Raznar `/plugins/update/` (or pulled by Raznar Wings via `python scripts/cloud_deploy.py pull <Plugin>` with zero local bandwidth). Website updates on VPS (`100.75.254.12`) pull directly from GitHub via `scripts/vps_sync_web.sh`.
+- **Live Restart Gate:** Never restart the live Minecraft server while players are online without explicit user request. Never deploy unvalidated code to remote hosting panels.
 
 ---
 
@@ -369,6 +370,10 @@ Bukkit/Paper game-state mutations must occur on the correct server thread.
 When an API's thread-safety contract is unclear, inspect the API/library documentation and existing usage before implementing.
 
 Do not introduce concurrency merely for complexity's sake.
+
+### Paper Lifecycle & Teleport Safety (MANDATORY)
+- **NEVER schedule Bukkit/Paper tasks in `onDisable()`:** Calling `runTaskAsynchronously`, `runTask`, or `runTaskLater` while `!plugin.isEnabled()` throws `IllegalPluginAccessException` and aborts remaining shutdown steps (player data flush, grave persistence, database pool shutdown). Always flush synchronously on disable (e.g. `saveCooldownsSync()`, `flushAll()`) and isolate every shutdown step in a try/catch guard (`safeShutdown`).
+- **NEVER mount entities as player passengers (`player.addPassenger(...)`):** Paper unconditionally rejects `Entity#teleport` and `Entity#teleportAsync` (breaking `/lobby`, `/mvtp`, `/home`, `/tpa`, `/spawn`, and portals) before `PlayerTeleportEvent` even fires whenever a player has passengers. For overhead nameplates or cosmetics, always use floating `TextDisplay` entities tracked via `setTeleportDuration(...)` interpolation.
 
 ---
 
@@ -565,6 +570,7 @@ Untuk mencegah pemborosan kuota token dan menjaga efisiensi context window:
 6. **Local-First Testing:** Uji dan validasi sintaks serta dependensi secara lokal sebelum menyentuh VPS produksi.
 7. **Atomic Batch Execution:** Satukan perbaikan yang saling terkait dalam satu siklus terencana, hindari bolak-balik eksekusi sebaris demi sebaris yang menghabiskan turn context.
 8. **Knowledge Graph-First Exploration:** Manfaatkan `graphify query "<keyword>"` dan `graphify path "<A>" "<B>"` untuk memahami arsitektur dan relasi pemanggilan sebelum membaca file besar secara manual. Sinkronkan graf dengan `graphify update .` pasca-perubahan kode (AST lokal tanpa kuota token).
+9. **Cloud-First CI Build & Zero-Laptop-Lag:** Hindari menjalankan kompilasi Maven besar (`mvn package` / `build.ps1`) atau upload JAR puluhan MB dari laptop lokal jika GitHub Actions (`.github/workflows/build.yml`) tersedia. Push kode/PR agar GitHub runner yang melakukan build, test, rilis (`plugins-latest`), dan staging langsung ke Raznar `/plugins/update/` (atau tarik lewat `scripts/cloud_deploy.py pull` / `scripts/vps_sync_web.sh`).
 
 ---
 
