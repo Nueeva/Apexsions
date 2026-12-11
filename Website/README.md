@@ -2,7 +2,7 @@
 
 Official web portal, store integration, and player identity bridge for the Apexsions Minecraft Server.
 
-Built on **Azuriom (Laravel-based CMS)** according to [`Minecraft_Network_PRD_Technical_Blueprint_v2.2_AUTH_MODEL.md`](./Minecraft_Network_PRD_Technical_Blueprint_v2.2_AUTH_MODEL.md).
+Built on **Azuriom (Laravel-based CMS)** (arsip spesifikasi awal tersedia di [`docs/archive/LEGACY_WEB_PRD_v2.2.md`](../docs/archive/LEGACY_WEB_PRD_v2.2.md); kondisi produksi aktif mengikuti [`DOKUMENTASI.md`](../DOKUMENTASI.md) & [`GEMINI.md`](../GEMINI.md)).
 
 ---
 
@@ -10,7 +10,6 @@ Built on **Azuriom (Laravel-based CMS)** according to [`Minecraft_Network_PRD_Te
 
 ```text
 Website/
-├── Minecraft_Network_PRD_Technical_Blueprint_v2.2_AUTH_MODEL.md  # Master technical specification
 ├── README.md                                                     # Architecture & onboarding guide
 ├── deploy/                                                       # VPS provisioning & tuning (2 GB RAM)
 │   ├── setup-vps.sh                                              # Master idempotent deployment script

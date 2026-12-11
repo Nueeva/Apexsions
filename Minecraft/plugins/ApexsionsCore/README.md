@@ -30,11 +30,11 @@ Plugin fondasi utama server **Apexsions** yang mengelola sistem 3 Kerajaan (*Zen
 
 ## 🛠️ Kompilasi & Build
 
+Utamakan Cloud Build di GitHub Actions (dari root repositori):
 ```powershell
-# Kompilasi khusus ApexsionsCore via Turbo Multi-Compiler:
-powershell -ExecutionPolicy Bypass -File .\build.ps1 Core
+python scripts/cloud_deploy.py trigger ApexsionsCore
+# Fallback offline lokal:
+powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 Core -Offline
 ```
 
-Output JAR siap pakai:
-- `build/libs/ApexsionsCore-1.0.0.jar`
-- `plugins/ApexsionsCore/ApexsionsCore-1.0.0.jar`
+Output build cloud tersedia di GitHub Release `plugins-latest` (lokal fallback: `Minecraft/build/libs/ApexsionsCore-1.0.0.jar`).

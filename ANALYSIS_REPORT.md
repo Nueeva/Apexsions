@@ -38,7 +38,7 @@
 - **Rekomendasi:** jadikan atomik: `UPDATE ... SET claimed=1 WHERE id=? AND claimed=0`, cek `executeUpdate() == 1`, payout hanya jika 1 baris terpengaruh; bungkus dalam lock per deposit-id. Tulis test race (lihat §6, T-1).
 
 ### C-2. API key live ter-commit di repo (ApexsionsShop)
-- **Lokasi:** `Minecraft/plugins/ApexsionsShop/resources/config.yml:29` dan default di `sync/WebMarketSyncService.java:38` — nilai `apexsions_bridge_key_live_2026`
+- **Lokasi:** `Minecraft/plugins/ApexsionsShop/resources/config.yml:29` dan default di `sync/WebMarketSyncService.java:38` — nilai `<REDACTED_LIVE_BRIDGE_KEY>`
 - **Bukti:** grep menemukan key live sebagai default kode dan di file config yang ter-version-control.
 - **Dampak:** kredensial produksi bocor ke siapa pun yang punya akses repo; key harus dianggap kompromi.
 - **Rekomendasi:** rotasi key segera di sisi server; hapus dari repo (termasuk history git bila repo publik); pindahkan ke environment variable/secret manager; jangan pernah commit default live.
