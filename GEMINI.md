@@ -63,9 +63,9 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
 - **BlueMap 3D:** `https://maps.apexsions.com/` (direct node `:10039`).
 - **Official Discord:** `https://discord.gg/4HzntXKYXg`.
 
-### Web Platform (Azuriom CMS on Private VPS)
-- **Stack:** Azuriom CMS (Laravel 12, PHP `8.3-FPM`, Nginx, **MySQL** production DB).
-- **Origin Node:** Private Tailscale VPS `100.75.254.12` (`apexsions-web-sg` Cloudflare Tunnel -> `https://web.apexsions.com` & `https://apexsions.com`).
+### Web Platform (Azuriom CMS on Nevacloud Jakarta 02 VPS)
+- **Stack:** Azuriom CMS (Laravel 12, PHP `8.3-FPM`, Nginx, **MariaDB 10.11** production DB, `2 GiB` swap).
+- **Origin Node:** Nevacloud Jakarta 02 Public VPS `160.19.166.100` (IPv6 `2001:df7:5300:8::335`, Cloudflare Proxied `A` -> `https://web.apexsions.com`, `https://apexsions.com`, `https://maps.apexsions.com`).
 - **Paths on VPS:** `/var/www/azuriom` (`themes/apexsions`, `public/assets/themes/apexsions`, `plugins/apexsions-bridge`).
 - **WebBridge Endpoint:** `https://web.apexsions.com/api/apexsions-bridge/*` (secret key managed strictly in live `config.yml` & VPS `.env` — **NEVER** commit plaintext keys to this public repo).
 
@@ -79,7 +79,7 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
 | Check CI & Raznar status | `python scripts/cloud_deploy.py status` | Inspects latest GitHub Actions runs + Raznar live RAM/CPU/uptime + `/plugins/update/` staged files. |
 | Trigger cloud build | `python scripts/cloud_deploy.py trigger [changed\|all\|<Plugin>]` | Dispatches `build.yml` remotely (~2 KB JSON, 0% laptop CPU). |
 | Direct Raznar pull | `python scripts/cloud_deploy.py pull [<Plugin>\|all]` | Instructs Raznar Wings (`POST /files/pull`) to pull JAR from Release `plugins-latest` into `/plugins/update/` (0 bytes laptop upload). |
-| Sync Website on VPS | `bash scripts/vps_sync_web.sh` (run on VPS `100.75.254.12`) | Sparse-pulls `Website/` directly from GitHub, rsyncs theme/bridge, clears Azuriom caches, reloads PHP-FPM & Nginx. |
+| Sync Website on VPS | `bash scripts/vps_sync_web.sh` (run on VPS `160.19.166.100`) | Sparse-pulls `Website/` directly from GitHub, rsyncs theme/bridge, clears Azuriom caches, reloads PHP-FPM & Nginx. |
 
 - **Local fallback (offline / single-test debug only):**
   - `mvn -f Minecraft/plugins/<Plugin>/pom.xml test -o -Dtest=<TestClass>`
@@ -92,7 +92,7 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
 ## 6. Database Architecture
 
 - **Minecraft Plugins:** HikariCP async pools with SQLite local fallback (`database.db`, active on Raznar when `localhost:5432` is absent) and optional PostgreSQL (`Flyway` migrations). Never drop/reset player data (`XP`, `level`, `region`, `currency`, `graves`, `claims`) during refactors.
-- **Azuriom Web Platform:** MySQL production database on VPS `100.75.254.12`. Clearly state environment boundaries whenever testing locally on SQLite vs production MySQL.
+- **Azuriom Web Platform:** MariaDB 10.11 (MySQL-compatible) production database on Nevacloud VPS `160.19.166.100`. Clearly state environment boundaries whenever testing locally on SQLite vs production MariaDB/MySQL.
 
 ---
 
