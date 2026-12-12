@@ -64,6 +64,7 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 | `%apexsions_title_of_kingdom%` | `%apexsions_identity%` | String (Plain) | `Warrior of Zenithar`, `Monarch of Solterra`, `Novice` | Identitas terpadu pemain (`{Title} of {Kingdom}`). Otomatis menampilkan `Monarch of <Kerajaan>` untuk raja dan mengikuti pilihan kerajaan bagi seluruh pemain maupun staf. |
 | `%apexsions_title_of_kingdom_formatted%` | `%apexsions_identity_formatted%` | MiniMessage | `<#f5c542>Warrior of Zenithar</#f5c542>` | Identitas terpadu dengan satu palet warna kerajaan (Zenithar `#f5c542`, Solterra `#ef5350`, Sylvamoor `#2ecc71`, Unpledged `#94a3b8`). |
 | `%apexsions_active_title%` | `%apexsions_custom_title%` | String | `Monarch of Zenithar` atau `Warrior` | Gelar aktif pemain. |
+| `%apexsions_effective_title%` | - | String | `Sultan` atau `Warrior` | Menampilkan gelar `/titles` jika sedang dipakai, atau otomatis fallback ke gelar level pemain. |
 | `%apexsions_title_display%` | `%apexsions_active_title_display%` | String | `Warrior` atau `&7-` | Sama seperti di atas, mengembalikan `-` jika belum punya gelar. |
 | `%apexsions_title_suffix%` | `%apexsions_active_title_suffix%` | String | ` &8[&fWarrior&8]` atau *(kosong)* | Format akhiran gelar siap tempel. |
 

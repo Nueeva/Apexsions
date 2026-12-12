@@ -180,6 +180,16 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
             case "level_title":
                 return plugin.getLevelManager().getLevelTitle(data.getUuid());
 
+            case "effective_title": {
+                String active = data.getActiveTitle();
+                if (active != null && !active.isBlank()
+                        && !active.equalsIgnoreCase("none")
+                        && !active.equalsIgnoreCase("wanderer")) {
+                    return active;
+                }
+                return plugin.getLevelManager().getLevelTitle(data.getUuid());
+            }
+
             case "rank":
                 if (offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null) {
                     return plugin.getLuckPermsHook().getPlayerRank(offlinePlayer.getPlayer());

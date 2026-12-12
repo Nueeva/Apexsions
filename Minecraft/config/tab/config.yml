@@ -70,45 +70,67 @@ scoreboard:
   delay-on-join-milliseconds: 0
   scoreboards:
     scoreboard-bedrock:
-      title: '<#f5c542><bold>APEXSIONS</bold></#f5c542>'
+      title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       display-condition: '%bedrock%=true'
       lines:
-      - '<gray>%time% WIB <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green></gray>'
+      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - '<gray>⏰ %time%</gray> <dark_gray>·</dark_gray> <aqua>%ping%ms</aqua> <dark_gray>·</dark_gray> <green>%apexsions_online% Online</green>'
       - ''
-      - '%apexsions_title_of_kingdom_formatted%'
-      - '<gray>Rank:</gray> <dark_gray>[</dark_gray>%apexsions_rank_badge%<dark_gray>]</dark_gray>'
-      - '<gray>Level:</gray> <aqua>%apexsions_level%</aqua> <dark_gray>(<gray>%apexsions_xp%/%apexsions_req_xp%</gray>)</dark_gray>'
+      - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
+      - ' <gold>👑</gold> <white>RANK:</white> <dark_gray>[</dark_gray>%apexsions_rank_badge%<dark_gray>]</dark_gray>'
+      - ' <yellow>🏛</yellow> <white>KINGDOM:</white> %apexsions_kingdom_badge%'
+      - ' <light_purple>🏅</light_purple> <white>TITLE:</white> <yellow>%apexsions_effective_title%</yellow>'
       - ''
-      - '<gray>Saldo:</gray> <green>%apexsions_balance_rupiah_formatted%</green>'
-      - '<gray>Diamond:</gray> <aqua>%apexsions_balance_diamond%</aqua>'
-      - '<#f5c542>apexsions.com</#f5c542>'
+      - '<#10ac84><bold>>> EKONOMI</bold></#10ac84>'
+      - ' <green>💵</green> <white>UANG:</white> <green>%apexsions_balance_rupiah_formatted%</green>'
+      - ' <aqua>💎</aqua> <white>DIAMOND:</white> <aqua>%apexsions_balance_diamond_formatted%</aqua>'
+      - ''
+      - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
+      - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
+      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - '<yellow>apexsions.com</yellow>'
+      - '<gray>web:</gray> <white>web.apexsions.com</white>'
     scoreboard-1.20.3+:
-      title: '<#f5c542><bold>APEXSIONS</bold></#f5c542>'
+      title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       display-condition: '%player-version-id%>=765;%bedrock%=false'
       lines:
-      - '<gray>%time% WIB <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green></gray>'
+      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - '<gray>⏰ %time%</gray> <dark_gray>·</dark_gray> <aqua>%ping%ms</aqua> <dark_gray>·</dark_gray> <green>%apexsions_online% Online</green>'
       - ''
-      - '%apexsions_title_of_kingdom_formatted%'
-      - '<gray>Rank:</gray> <dark_gray>[</dark_gray>%apexsions_rank_badge%<dark_gray>]</dark_gray>'
-      - '<gray>Level:</gray> <aqua>%apexsions_level%</aqua> <dark_gray>(<gray>%apexsions_xp%/%apexsions_req_xp%</gray>)</dark_gray>'
+      - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
+      - ' <gold>👑</gold> <white>RANK:</white> <dark_gray>[</dark_gray>%apexsions_rank_badge%<dark_gray>]</dark_gray>'
+      - ' <yellow>🏛</yellow> <white>KINGDOM:</white> %apexsions_kingdom_badge%'
+      - ' <light_purple>🏅</light_purple> <white>TITLE:</white> <yellow>%apexsions_effective_title%</yellow>'
       - ''
-      - '<gray>Saldo:</gray> <green>%apexsions_balance_rupiah_formatted%</green>'
-      - '<gray>Diamond:</gray> <aqua>%apexsions_balance_diamond%</aqua>'
+      - '<#10ac84><bold>>> EKONOMI</bold></#10ac84>'
+      - ' <green>💵</green> <white>UANG:</white> <green>%apexsions_balance_rupiah_formatted%</green>'
+      - ' <aqua>💎</aqua> <white>DIAMOND:</white> <aqua>%apexsions_balance_diamond_formatted%</aqua>'
       - ''
-      - '<#f5c542>apexsions.com</#f5c542>'
+      - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
+      - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
+      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - '<yellow>apexsions.com</yellow>'
+      - '<gray>web:</gray> <white>web.apexsions.com</white>'
     scoreboard:
-      title: '<#f5c542><bold>APEXSIONS</bold></#f5c542>'
+      title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       lines:
-      - '<gray>%time% WIB <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green></gray>'
+      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - '<gray>⏰ %time%</gray> <dark_gray>·</dark_gray> <aqua>%ping%ms</aqua> <dark_gray>·</dark_gray> <green>%apexsions_online% Online</green>'
       - ''
-      - '%apexsions_title_of_kingdom_formatted%'
-      - '<gray>Rank:</gray> <dark_gray>[</dark_gray>%apexsions_rank_badge%<dark_gray>]</dark_gray>'
-      - '<gray>Level:</gray> <aqua>%apexsions_level%</aqua> <dark_gray>(<gray>%apexsions_xp%/%apexsions_req_xp%</gray>)</dark_gray>'
+      - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
+      - ' <gold>👑</gold> <white>RANK:</white> <dark_gray>[</dark_gray>%apexsions_rank_badge%<dark_gray>]</dark_gray>'
+      - ' <yellow>🏛</yellow> <white>KINGDOM:</white> %apexsions_kingdom_badge%'
+      - ' <light_purple>🏅</light_purple> <white>TITLE:</white> <yellow>%apexsions_effective_title%</yellow>'
       - ''
-      - '<gray>Saldo:</gray> <green>%apexsions_balance_rupiah_formatted%</green>'
-      - '<gray>Diamond:</gray> <aqua>%apexsions_balance_diamond%</aqua>'
+      - '<#10ac84><bold>>> EKONOMI</bold></#10ac84>'
+      - ' <green>💵</green> <white>UANG:</white> <green>%apexsions_balance_rupiah_formatted%</green>'
+      - ' <aqua>💎</aqua> <white>DIAMOND:</white> <aqua>%apexsions_balance_diamond_formatted%</aqua>'
       - ''
-      - '<#f5c542>apexsions.com</#f5c542>'
+      - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
+      - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
+      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - '<yellow>apexsions.com</yellow>'
+      - '<gray>web:</gray> <white>web.apexsions.com</white>'
 
 layout:
   enabled: false
@@ -148,6 +170,8 @@ placeholder-refresh-intervals:
   '%apexsions_rank_display%': 1000
   '%apexsions_rank_badge%': 1000
   '%apexsions_title_of_kingdom_formatted%': 1000
+  '%apexsions_effective_title%': 1000
+  '%apexsions_kingdom_badge%': 1000
   '%apexsions_kingdom_formatted%': 1000
   '%apexsions_level%': 1000
   '%apexsions_level_kingdom_badge%': 1000
