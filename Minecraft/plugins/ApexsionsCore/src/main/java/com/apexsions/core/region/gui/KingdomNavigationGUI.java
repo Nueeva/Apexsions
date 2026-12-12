@@ -43,32 +43,18 @@ public class KingdomNavigationGUI implements Listener {
         PlayerData data = dataOpt.orElse(null);
         Region targetRegion = null;
 
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
-                String emulated = plugin.getMortalEmulationManager().getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
-                targetRegion = plugin.getRegionManager().getRegion(emulated).orElse(null);
-            } else {
-                if (plugin.getConclaveNavigationGUI() != null) {
-                    plugin.getConclaveNavigationGUI().open(player);
-                    return;
-                }
-            }
+        if (data == null || !data.hasRegion()) {
+            player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <yellow>Anda belum memilih kerajaan! Membuka menu pemilihan kerajaan...</yellow>"));
+            plugin.getRegionSelectionGUI().open(player);
+            return;
         }
 
-        if (targetRegion == null) {
-            if (data == null || !data.hasRegion()) {
-                player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <yellow>Anda belum memilih kerajaan! Membuka menu pemilihan kerajaan...</yellow>"));
-                plugin.getRegionSelectionGUI().open(player);
-                return;
-            }
-
-            Optional<Region> regionOpt = plugin.getRegionManager().getRegion(data.getRegionId());
-            if (regionOpt.isEmpty()) {
-                player.sendMessage(miniMessage.deserialize("<red>Data kerajaan kamu tidak ditemukan.</red>"));
-                return;
-            }
-            targetRegion = regionOpt.get();
+        Optional<Region> regionOpt = plugin.getRegionManager().getRegion(data.getRegionId());
+        if (regionOpt.isEmpty()) {
+            player.sendMessage(miniMessage.deserialize("<red>Data kerajaan kamu tidak ditemukan.</red>"));
+            return;
         }
+        targetRegion = regionOpt.get();
 
         Region region = targetRegion;
         KingdomNavHolder holder = new KingdomNavHolder();
@@ -191,29 +177,19 @@ public class KingdomNavigationGUI implements Listener {
 
         int slot = event.getSlot();
 
-        Region region = null;
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
-                String emulated = plugin.getMortalEmulationManager().getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
-                region = plugin.getRegionManager().getRegion(emulated).orElse(null);
-            }
+        Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
+        if (dataOpt.isEmpty() || !dataOpt.get().hasRegion()) {
+            player.closeInventory();
+            return;
         }
 
-        if (region == null) {
-            Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
-            if (dataOpt.isEmpty() || !dataOpt.get().hasRegion()) {
-                player.closeInventory();
-                return;
-            }
-
-            Optional<Region> regionOpt = plugin.getRegionManager().getRegion(dataOpt.get().getRegionId());
-            if (regionOpt.isEmpty()) {
-                player.closeInventory();
-                return;
-            }
-
-            region = regionOpt.get();
+        Optional<Region> regionOpt = plugin.getRegionManager().getRegion(dataOpt.get().getRegionId());
+        if (regionOpt.isEmpty()) {
+            player.closeInventory();
+            return;
         }
+
+        Region region = regionOpt.get();
 
         if (slot == 11) { // Balik ke Ibukota Kerajaan
             player.closeInventory();

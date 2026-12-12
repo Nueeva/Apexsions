@@ -194,20 +194,7 @@ public class LuckPermsHook {
             }
         }
 
-        // 5. Kingdom check: AETHERION (Upper Dimension / The Conclave)
-        if (plugin.getRegionManager() != null && plugin.getPlayerDataService() != null) {
-            try {
-                com.apexsions.core.player.PlayerData pData = plugin.getPlayerDataService().getCached(uuid).orElse(null);
-                if (pData != null && pData.getRegionId() != null) {
-                    com.apexsions.core.region.Region r = plugin.getRegionManager().getRegion(pData.getRegionId()).orElse(null);
-                    if (r != null && "AETHERION".equalsIgnoreCase(r.getKey())) {
-                        return true;
-                    }
-                }
-            } catch (Throwable ignored) {}
-        }
-
-        // 6. LuckPerms user permission and node inspection
+        // 5. LuckPerms user permission and node inspection
         if (isAvailable()) {
             try {
                 User user = luckPerms.getUserManager().getUser(uuid);

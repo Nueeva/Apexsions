@@ -146,17 +146,13 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
             case "region":
             case "kingdom":
                 if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(data.getUuid())) {
-                    return plugin.getMortalEmulationManager().getEmulatedKingdom(data.getUuid()).orElse("ZENITHAR");
+                    return plugin.getMortalEmulationManager().getEmulatedKingdom(data.getUuid()).orElse("NONE");
                 }
                 if (data.getRegionId() != null) {
                     Optional<Region> regionOpt = plugin.getRegionManager().getRegion(data.getRegionId());
                     if (regionOpt.isPresent()) {
                         return regionOpt.get().getKey();
                     }
-                }
-                if (offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null
-                        && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(offlinePlayer.getPlayer())) {
-                    return "AETHERION";
                 }
                 return "NONE";
 
@@ -178,10 +174,6 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
                     if (regionOpt.isPresent()) {
                         return regionOpt.get().getDisplayName();
                     }
-                }
-                if (offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null
-                        && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(offlinePlayer.getPlayer())) {
-                    return "Aetherion";
                 }
                 return "Belum Memilih";
 
@@ -314,6 +306,27 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
 
             case "level_badge":
                 return "<gray>Lv. " + data.getLevel() + "</gray>";
+
+            case "level_kingdom_badge": {
+                String kKey = plugin.getApi().getPlayerRegionKey(data.getUuid());
+                String kHex = com.apexsions.core.api.IdentityFormatter.getKingdomHex(kKey);
+                return "<" + kHex + ">Lv." + data.getLevel() + "</" + kHex + ">";
+            }
+
+            case "kingdom_short": {
+                String kKey = plugin.getApi().getPlayerRegionKey(data.getUuid());
+                if ("NONE".equalsIgnoreCase(kKey)) {
+                    return "";
+                }
+                String kHex = com.apexsions.core.api.IdentityFormatter.getKingdomHex(kKey);
+                String code = switch (kKey.toUpperCase(java.util.Locale.ROOT)) {
+                    case "ZENITHAR" -> "ZEN";
+                    case "SOLTERRA" -> "SOL";
+                    case "SYLVAMOOR" -> "SYL";
+                    default -> kKey.substring(0, Math.min(3, kKey.length())).toUpperCase(java.util.Locale.ROOT);
+                };
+                return "<" + kHex + ">[" + code + "]</" + kHex + ">";
+            }
 
             case "kingdom_badge": {
                 String kKey = plugin.getApi().getPlayerRegionKey(data.getUuid());

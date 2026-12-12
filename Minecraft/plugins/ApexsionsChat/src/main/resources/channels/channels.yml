@@ -10,27 +10,26 @@ channels:
     name: "Global"
     prefix: "<dark_gray>[<color:#38bdf8>G</color>]</dark_gray>"
     permission: "apexsionschat.channel.global"
-    format: "{identity} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <white>{message}</white>"
+    format: "<dark_gray>[</dark_gray><#e2e8f0>Lv.{level}</#e2e8f0> <dark_gray>·</dark_gray> {identity}<dark_gray>]</dark_gray> <dark_gray>[</dark_gray>{rank}<dark_gray>]</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <white>{message}</white>"
     kingdom-filtering: false
 
   kingdom:
     name: "Kingdom"
     prefix: "<dark_gray>[<gold>K</gold>]</dark_gray>"
     permission: "apexsionschat.channel.kingdom"
-    format: "{channel_prefix} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <color:#fde68a>{message}</color>"
+    format: "{channel_prefix} <dark_gray>[</dark_gray><#e2e8f0>Lv.{level}</#e2e8f0> <dark_gray>·</dark_gray> {identity}<dark_gray>]</dark_gray> <dark_gray>[</dark_gray>{rank}<dark_gray>]</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <color:#fde68a>{message}</color>"
     kingdom-filtering: true
 
   staff:
     name: "Staff"
     prefix: "<dark_gray>[<red>S</red>]</dark_gray>"
     permission: "apexsionschat.channel.staff"
-    format: "{channel_prefix} {rank} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <color:#fecaca>{message}</color>"
+    format: "{channel_prefix} <dark_gray>[</dark_gray>{rank}<dark_gray>]</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <color:#fecaca>{message}</color>"
     kingdom-filtering: false
 
 # Kingdom chat tags matching ApexsionsCore single palette
 kingdom-tags:
   none: "<#94a3b8>[Unpledged]</#94a3b8>"
-  AETHERION: "<#38bdf8>[Aetherion]</#38bdf8>"
   ZENITHAR: "<#f5c542>[Zenithar]</#f5c542>"
   SOLTERRA: "<#ef5350>[Solterra]</#ef5350>"
   SYLVAMOOR: "<#2ecc71>[Sylvamoor]</#2ecc71>"

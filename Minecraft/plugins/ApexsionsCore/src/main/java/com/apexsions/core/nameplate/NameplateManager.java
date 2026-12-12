@@ -437,9 +437,6 @@ public class NameplateManager implements Listener {
             return plugin.getMortalEmulationManager()
                     .getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
         }
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            return "AETHERION";
-        }
         if (data.isPresent() && data.get().getRegionId() != null && plugin.getRegionManager() != null) {
             Optional<Region> region = plugin.getRegionManager().getRegion(data.get().getRegionId());
             if (region.isPresent()) {
@@ -465,7 +462,7 @@ public class NameplateManager implements Listener {
     }
 
     private boolean resolveIsMonarch(@NotNull Player player, @NotNull String kingdomKey) {
-        if (plugin.getConfigManager() == null || "NONE".equalsIgnoreCase(kingdomKey) || "AETHERION".equalsIgnoreCase(kingdomKey)) {
+        if (plugin.getConfigManager() == null || "NONE".equalsIgnoreCase(kingdomKey)) {
             return false;
         }
         String kingName = plugin.getConfigManager().getKingdomKing(kingdomKey);
@@ -486,7 +483,7 @@ public class NameplateManager implements Listener {
         Optional<PlayerData> data = plugin.getPlayerDataService().getCached(player.getUniqueId());
         int level = data.map(PlayerData::getLevel).orElse(1);
         String kingdomKey = resolveKingdomKey(player, data);
-        String kingdomDisplay = (plugin.getRegionManager() != null && !"NONE".equalsIgnoreCase(kingdomKey) && !"AETHERION".equalsIgnoreCase(kingdomKey))
+        String kingdomDisplay = (plugin.getRegionManager() != null && !"NONE".equalsIgnoreCase(kingdomKey))
                 ? plugin.getRegionManager().getRegion(kingdomKey).map(Region::getDisplayName).orElse(kingdomKey)
                 : kingdomKey;
         String titleRaw = resolveTitleRaw(player, data);

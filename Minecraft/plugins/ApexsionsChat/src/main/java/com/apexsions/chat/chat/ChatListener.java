@@ -237,12 +237,7 @@ public class ChatListener implements Listener {
                 kingdom = prof.kingdomDisplayName();
             }
         } else {
-            boolean staff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
-            String kKey = staff ? "AETHERION" : "NONE";
-            identity = IdentityFormatter.formatTitleOfKingdomMiniMessage("Wanderer", kKey, null, rankKey, false);
-            if (staff) {
-                kingdom = "<#38bdf8>Aetherion</#38bdf8>";
-            }
+            identity = IdentityFormatter.formatTitleOfKingdomMiniMessage("Novice", "NONE", null, rankKey, false);
         }
 
         String template = plugin.getConfigManager().getMainConfig().getString(configPath, defaultTemplate)

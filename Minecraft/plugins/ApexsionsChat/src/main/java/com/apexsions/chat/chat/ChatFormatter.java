@@ -45,9 +45,6 @@ public class ChatFormatter {
         String rankBadge = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
         int level = profile != null ? profile.level() : 1;
         String regionKey = profile != null ? profile.kingdomKey() : "NONE";
-        if (regionKey.equalsIgnoreCase("NONE") && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            regionKey = "AETHERION";
-        }
         String kingdomTag = getKingdomTag(regionKey);
 
         String identityFormatted = coreAvailable

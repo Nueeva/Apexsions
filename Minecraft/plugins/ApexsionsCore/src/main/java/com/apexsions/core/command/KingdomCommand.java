@@ -299,17 +299,6 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
-                plugin.getKingdomNavigationGUI().open(player);
-                return;
-            }
-            if (plugin.getConclaveNavigationGUI() != null) {
-                plugin.getConclaveNavigationGUI().open(player);
-                return;
-            }
-        }
-
         Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
         if (dataOpt.isEmpty() || !dataOpt.get().hasRegion()) {
             player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <yellow>Anda belum memilih kerajaan! Membuka menu pemilihan kerajaan...</yellow>"));
@@ -326,44 +315,25 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            // Explicit target provided: /k spawn <kingdom|lobby>
-            if (args.length > 1) {
-                String target = args[1].toUpperCase();
-                if (target.equalsIgnoreCase("LOBBY") || target.equalsIgnoreCase("SPAWN")) {
-                    org.bukkit.Location lobby = plugin.getConfigManager().getLobbyLocation();
-                    if (lobby != null) {
-                        player.teleportAsync(lobby);
-                        player.sendMessage(miniMessage.deserialize("<green>✓ Teleportasi kosmik berhasil ke <aqua>The Aether Citadel / Spawn Lobby</aqua>!</green>"));
-                        player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.2f);
-                    } else {
-                        player.sendMessage(miniMessage.deserialize("<red>✕ Titik spawn lobby belum diatur! Gunakan /ac setlobby.</red>"));
-                    }
-                    return;
-                }
-                Optional<Region> rOpt = plugin.getRegionManager().getRegion(target);
-                if (rOpt.isPresent()) {
-                    plugin.getRegionTeleportService().teleport(player, rOpt.get());
-                    return;
+        if (args.length > 1 && player.hasPermission(Permissions.ADMIN)) {
+            String target = args[1].toUpperCase();
+            if (target.equalsIgnoreCase("LOBBY") || target.equalsIgnoreCase("SPAWN")) {
+                org.bukkit.Location lobby = plugin.getConfigManager().getLobbyLocation();
+                if (lobby != null) {
+                    player.teleportAsync(lobby);
+                    player.sendMessage(miniMessage.deserialize("<green>✓ Teleportasi berhasil ke <aqua>Spawn Lobby</aqua>!</green>"));
+                    player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.2f);
                 } else {
-                    player.sendMessage(miniMessage.deserialize("<red>Kerajaan <yellow>" + args[1] + "</yellow> tidak ditemukan! Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR, SIONS, LOBBY</red>"));
-                    return;
+                    player.sendMessage(miniMessage.deserialize("<red>✕ Titik spawn lobby belum diatur! Gunakan /ac setlobby.</red>"));
                 }
+                return;
             }
-
-            // Check if emulating a mortal kingdom
-            if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
-                String emulated = plugin.getMortalEmulationManager().getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
-                Optional<Region> emuReg = plugin.getRegionManager().getRegion(emulated);
-                if (emuReg.isPresent()) {
-                    plugin.getRegionTeleportService().teleport(player, emuReg.get());
-                    return;
-                }
-            }
-
-            // Otherwise, open Conclave portal
-            if (plugin.getConclaveNavigationGUI() != null) {
-                plugin.getConclaveNavigationGUI().open(player);
+            Optional<Region> rOpt = plugin.getRegionManager().getRegion(target);
+            if (rOpt.isPresent()) {
+                plugin.getRegionTeleportService().teleport(player, rOpt.get());
+                return;
+            } else {
+                player.sendMessage(miniMessage.deserialize("<red>Kerajaan <yellow>" + args[1] + "</yellow> tidak ditemukan! Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR, SIONS, LOBBY</red>"));
                 return;
             }
         }
@@ -388,15 +358,6 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
     private void handleKingdomChoose(Player player) {
         if (!player.hasPermission(Permissions.COMMAND_REGION)) {
             player.sendMessage(miniMessage.deserialize("<red>You do not have permission to choose a kingdom.</red>"));
-            return;
-        }
-
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            player.sendMessage(miniMessage.deserialize(
-                    "<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient>\n" +
-                    "<aqua>Sebagai entitas transenden dari dimensi <bold>Aetherion</bold>, Anda mengawasi keseimbangan kosmik alam semesta dan tidak dapat terikat sumpah setia kepada kerajaan bangsa fana (Zenithar, Solterra, Sylvamoor)!</aqua>"
-            ));
-            player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
             return;
         }
 

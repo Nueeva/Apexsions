@@ -1,0 +1,6 @@
+_DEFAULT_:
+  tabprefix: "<dark_gray>[</dark_gray>%apexsions_rank_badge%<dark_gray>]</dark_gray> <white>"
+  customtabname: "%player%"
+  tabsuffix: " <dark_gray>·</dark_gray> %apexsions_level_kingdom_badge%"
+  tagprefix: ""
+  tagsuffix: ""
