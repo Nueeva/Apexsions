@@ -87,7 +87,7 @@ scoreboard:
       - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
       - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
       - ''
-      - '<yellow>apexsions.com</yellow>'
+      - '       <yellow>apexsions.com</yellow>'
     scoreboard-1.20.3+:
       title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       display-condition: '%player-version-id%>=765;%bedrock%=false'
@@ -106,7 +106,7 @@ scoreboard:
       - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
       - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
       - ''
-      - '<yellow>apexsions.com</yellow>'
+      - '       <yellow>apexsions.com</yellow>'
     scoreboard:
       title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       lines:
@@ -124,7 +124,7 @@ scoreboard:
       - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
       - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
       - ''
-      - '<yellow>apexsions.com</yellow>'
+      - '       <yellow>apexsions.com</yellow>'
 
 layout:
   enabled: false
