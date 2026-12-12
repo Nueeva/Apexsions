@@ -95,6 +95,10 @@ Penjualan melalui `/fish sell` menyalurkan pendapatan dalam mata uang **Rupiah**
 | Perintah | Alias | Deskripsi | Konsol | Permission | Default |
 | :--- | :--- | :--- | :---: | :--- | :---: |
 | `/fish` | `/fishing`, `/mancing` | Membuka Profil & Hub Memancing | Tidak | `apexsions.fishing.use` | `true` |
+| `/fishingarea` | `/fisharea`, `/areamancing` | Teleport langsung ke lokasi Fishing Area | Tidak | `apexsions.fishing.area` | `true` |
+| `/fishingarea set` | `/fishingarea sethere` | Menetapkan koordinat Fishing Area di lokasi admin berdiri | Tidak | `apexsions.fishing.admin` | `op` |
+| `/fishingarea set <x> <y> <z> [world] [yaw] [pitch]` | - | Menetapkan koordinat Fishing Area langsung via chat/konsol | Ya | `apexsions.fishing.admin` | `op` |
+| `/fishingarea info` / `unset` | - | Melihat atau menghapus koordinat Fishing Area aktif | Ya | `apexsions.fishing.area` / `admin` | `true` / `op` |
 | `/vault [halaman]` | `/fishvault`, `/fvault` | Membuka Brankas Memancing | Tidak | `apexsions.fishing.vault` | `true` |
 | `/fish vault [pemain\|hal]` | `/fish brankas` | Membuka brankas pribadi atau milik pemain (Admin) | Tidak | `apexsions.fishing.vault` | `true` |
 | `/fish shop` | `/fish toko` | Membuka Toko Pancingan Resmi | Tidak | `apexsions.fishing.use` | `true` |

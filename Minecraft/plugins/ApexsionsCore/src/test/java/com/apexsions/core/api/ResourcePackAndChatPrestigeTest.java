@@ -1,11 +1,15 @@
 package com.apexsions.core.api;
 
 import com.apexsions.core.resourcepack.ResourcePackTracker;
+import org.bukkit.Bukkit;
+import org.bukkit.Server;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.util.HashSet;
 import java.util.List;
@@ -95,5 +99,51 @@ class ResourcePackAndChatPrestigeTest {
                 "<#f5c542>Warrior of Zenithar</#f5c542>",
                 IdentityFormatter.formatChatIdentityMiniMessage("Warrior", "ZENITHAR", "Zenithar", "sions", false)
         );
+    }
+
+    @Test
+    @DisplayName("ResourcePackTracker detects Paper Configuration-phase required server.properties pack on PlayerJoinEvent")
+    void detectsConfigurationPhaseRequiredServerPackOnJoin() {
+        ResourcePackTracker tracker = new ResourcePackTracker();
+        UUID javaUuid = UUID.randomUUID();
+        UUID bedrockUuid = new UUID(0L, 0x0009000087654321L);
+
+        Player javaPlayer = mock(Player.class);
+        when(javaPlayer.getUniqueId()).thenReturn(javaUuid);
+        when(javaPlayer.getResourcePackStatus()).thenReturn(null);
+
+        Player bedrockPlayer = mock(Player.class);
+        when(bedrockPlayer.getUniqueId()).thenReturn(bedrockUuid);
+        when(bedrockPlayer.getResourcePackStatus()).thenReturn(PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED);
+
+        Server server = mock(Server.class);
+        when(server.isResourcePackRequired()).thenReturn(true);
+        when(server.getResourcePack()).thenReturn("https://web.apexsions.com/pack/apexsions-rp.zip");
+        when(server.getPlayer(javaUuid)).thenReturn(javaPlayer);
+        when(server.getPlayer(bedrockUuid)).thenReturn(bedrockPlayer);
+
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getServer).thenReturn(server);
+
+            PlayerJoinEvent joinJava = mock(PlayerJoinEvent.class);
+            when(joinJava.getPlayer()).thenReturn(javaPlayer);
+            tracker.onPlayerJoin(joinJava);
+            assertTrue(tracker.hasLoadedPack(javaUuid),
+                    "Java player joining server with require-resource-pack=true must immediately receive pixel-art glyphs");
+
+            PlayerJoinEvent joinBedrock = mock(PlayerJoinEvent.class);
+            when(joinBedrock.getPlayer()).thenReturn(bedrockPlayer);
+            tracker.onPlayerJoin(joinBedrock);
+            assertFalse(tracker.hasLoadedPack(bedrockUuid),
+                    "Bedrock player must never receive Java PUA glyphs even when require-resource-pack=true");
+
+            // Explicit decline overrides required-pack assumption
+            PlayerResourcePackStatusEvent declined = mock(PlayerResourcePackStatusEvent.class);
+            when(declined.getPlayer()).thenReturn(javaPlayer);
+            when(declined.getStatus()).thenReturn(PlayerResourcePackStatusEvent.Status.DECLINED);
+            tracker.onResourcePackStatus(declined);
+            assertFalse(tracker.hasLoadedPack(javaUuid),
+                    "Explicit DECLINED status must permanently switch player to MiniMessage fallback until reload/rejoin");
+        }
     }
 }

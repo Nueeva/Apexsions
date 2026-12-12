@@ -128,8 +128,9 @@ public class LootGenerator {
                 double maxW = Math.max(minW, fishSec.getDouble(key + ".max-weight", 5.0));
                 double price = Math.max(0.0, fishSec.getDouble(key + ".base-price", 60.0));
                 String desc = fishSec.getString(key + ".description", "");
+                int cmd = Math.max(0, fishSec.getInt(key + ".custom-model-data", 0));
 
-                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.FISH, weight, minW, maxW, price, desc);
+                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.FISH, weight, minW, maxW, price, desc, cmd);
                 fishTable.add(item);
                 allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
@@ -146,8 +147,9 @@ public class LootGenerator {
                 String name = junkSec.getString(key + ".display-name", "<white>" + key + "</white>");
                 FishRarity rarity = FishRarity.fromString(junkSec.getString(key + ".rarity", "COMMON"));
                 double weight = junkSec.getDouble(key + ".chance-weight", 10.0);
+                int cmd = Math.max(0, junkSec.getInt(key + ".custom-model-data", 0));
 
-                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.JUNK, weight, 0, 0, 0, "");
+                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.JUNK, weight, 0, 0, 0, "", cmd);
                 junkTable.add(item);
                 allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
@@ -164,8 +166,9 @@ public class LootGenerator {
                 String name = treasureSec.getString(key + ".display-name", "<aqua>" + key + "</aqua>");
                 FishRarity rarity = FishRarity.fromString(treasureSec.getString(key + ".rarity", "RARE"));
                 double weight = treasureSec.getDouble(key + ".chance-weight", 5.0);
+                int cmd = Math.max(0, treasureSec.getInt(key + ".custom-model-data", 0));
 
-                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.TREASURE, weight, 0, 0, 0, "");
+                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.TREASURE, weight, 0, 0, 0, "", cmd);
                 treasureTable.add(item);
                 allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
@@ -288,6 +291,9 @@ public class LootGenerator {
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
             meta.displayName(mm.deserialize(chosen.getDisplayName()));
+            if (chosen.getCustomModelData() > 0) {
+                meta.setCustomModelData(chosen.getCustomModelData());
+            }
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.set(keyCatchType, PersistentDataType.STRING, chosen.getCatchType().name());
             pdc.set(keyFishRarity, PersistentDataType.STRING, chosen.getRarity().name());

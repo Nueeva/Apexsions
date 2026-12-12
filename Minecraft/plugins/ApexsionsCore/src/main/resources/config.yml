@@ -187,20 +187,20 @@ mob-stacking:
 # Menghemat entitas server TPS dan menjaga kelancaran FPS klien.
 # ==============================================================================
 
-# Nameplate dua baris di atas kepala player (TextDisplay): {Title} of {Kingdom} · Lv. X / Rank · Nama.
+# Nameplate dua baris di atas kepala player (TextDisplay): Lv. X · {Title} of {Kingdom} / Rank · Nama.
 # Butuh TAB scoreboard-teams.invisible-nametags: true supaya nametag vanilla tidak dobel.
 nameplate:
   enabled: true
   # Interval refresh teks & visibilitas (tick, 20 tick = 1 detik)
   refresh-ticks: 40
-  # Interval sinkronisasi posisi melayang di atas kepala player (tick, default 2 = 100ms)
-  follow-ticks: 2
+  # Interval sinkronisasi posisi melayang di atas kepala player (1 = ServerTickEndEvent tiap tick, minim delay)
+  follow-ticks: 1
   # Jarak angkat teks di atas tinggi kepala player (blok)
-  y-offset: 0.22
-  # Skala teks nameplate (0.5 - 2.0)
-  scale: 0.92
-  # Transparansi latar pil gelap (0 - 255, default 105 = ~41% obsidian)
-  background-alpha: 105
+  y-offset: 0.18
+  # Skala teks nameplate (0.5 - 2.0, default 0.78 proporsional dan rapi)
+  scale: 0.78
+  # Transparansi latar belakang (0 = transparan bersih dengan drop shadow tajam, tanpa kotak hitam)
+  background-alpha: 0
   # Jarak pandang nameplate (0.55 = ~35 blok, setara vanilla)
   view-range: 0.55
   # Arah hadap: VERTICAL (tegak stabil) atau CENTER

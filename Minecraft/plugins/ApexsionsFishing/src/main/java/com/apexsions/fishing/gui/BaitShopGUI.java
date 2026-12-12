@@ -137,9 +137,15 @@ public class BaitShopGUI implements InventoryHolder {
                 List.of("<gray>Kembali ke menu utama memancing.</gray>")));
 
         // Slot 24: Rod Shop Shortcut
-        inventory.setItem(SLOT_ROD_SHOP, createGuiItem(Material.FISHING_ROD,
+        ItemStack rodBtn = createGuiItem(Material.FISHING_ROD,
                 "<#38bdf8><bold>Toko Pancingan</bold></#38bdf8>",
-                List.of("<gray>Buka katalog pancingan Auto-Catch.</gray>")));
+                List.of("<gray>Buka katalog pancingan Auto-Catch.</gray>"));
+        ItemMeta rodMeta = rodBtn.getItemMeta();
+        if (rodMeta != null) {
+            rodMeta.setCustomModelData(1001);
+            rodBtn.setItemMeta(rodMeta);
+        }
+        inventory.setItem(SLOT_ROD_SHOP, rodBtn);
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {

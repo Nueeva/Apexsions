@@ -57,6 +57,7 @@ loot:
 
     tropical_fish:
       material: "TROPICAL_FISH"
+      custom-model-data: 3006
       display-name: "<green>Ikan Badut Terumbu</green>"
       rarity: "UNCOMMON"
       chance-weight: 12.0
@@ -88,6 +89,7 @@ loot:
     # RARE (Rp 900 - 1,400)
     bluefin_tuna:
       material: "COD"
+      custom-model-data: 3002
       display-name: "<aqua><bold>Tuna Sirip Biru</bold></aqua>"
       rarity: "RARE"
       chance-weight: 4.5
@@ -98,6 +100,7 @@ loot:
 
     golden_stingray:
       material: "SALMON"
+      custom-model-data: 3003
       display-name: "<aqua><bold>Ikan Pari Emas</bold></aqua>"
       rarity: "RARE"
       chance-weight: 3.5
@@ -109,6 +112,7 @@ loot:
     # EPIC (Rp 3,200 - 4,800)
     swordfish:
       material: "SALMON"
+      custom-model-data: 3004
       display-name: "<light_purple><bold>Ikan Todak Samudra</bold></light_purple>"
       rarity: "EPIC"
       chance-weight: 1.8
@@ -119,6 +123,7 @@ loot:
 
     ancient_arapaima:
       material: "COD"
+      custom-model-data: 3001
       display-name: "<light_purple><bold>Arapaima Sungai Tua</bold></light_purple>"
       rarity: "EPIC"
       chance-weight: 1.2
@@ -130,6 +135,7 @@ loot:
     # LEGENDARY (Rp 18,000 - 28,000)
     megalodon_pup:
       material: "COD"
+      custom-model-data: 3002
       display-name: "<gold><bold>Megalodon Muda</bold></gold>"
       rarity: "LEGENDARY"
       chance-weight: 0.4
@@ -140,6 +146,7 @@ loot:
 
     kraken_tentacle_fish:
       material: "SALMON"
+      custom-model-data: 3003
       display-name: "<gold><bold>Ikan Bayangan Palung</bold></gold>"
       rarity: "LEGENDARY"
       chance-weight: 0.25
@@ -151,6 +158,7 @@ loot:
     # SECRET (Rp 150,000 - 250,000; maks ~Rp 350,000 saat bobot kritis)
     leviathan_essence:
       material: "HEART_OF_THE_SEA"
+      custom-model-data: 3007
       display-name: "<gradient:#ec4899:#8b5cf6><bold>Inti Leviathan</bold></gradient>"
       rarity: "SECRET"
       chance-weight: 0.05
@@ -161,6 +169,7 @@ loot:
 
     celestial_aether_koi:
       material: "NAUTILUS_SHELL"
+      custom-model-data: 3008
       display-name: "<gradient:#ec4899:#38bdf8><bold>Koi Aetherion</bold></gradient>"
       rarity: "SECRET"
       chance-weight: 0.03

@@ -166,10 +166,10 @@ public final class IdentityFormatter {
         String name = getRankPlainName(rankKey);
         int weight = getRankWeight(rankKey);
         if (weight >= 50) {
-            return "<dark_gray>[</dark_gray><" + hex + "><bold>" + name.toUpperCase(Locale.ROOT) + "</bold></" + hex + "><dark_gray>]</dark_gray>";
+            return "<#64748b>[</#64748b><" + hex + "><bold>" + name.toUpperCase(Locale.ROOT) + "</bold></" + hex + "><#64748b>]</#64748b>";
         }
         if (weight >= 30) {
-            return "<dark_gray>[</dark_gray><" + hex + ">" + name + "</" + hex + "><dark_gray>]</dark_gray>";
+            return "<#64748b>[</#64748b><" + hex + ">" + name + "</" + hex + "><#64748b>]</#64748b>";
         }
         return "<#64748b>[" + name + "]</#64748b>";
     }
@@ -320,8 +320,9 @@ public final class IdentityFormatter {
     }
 
     /**
-     * Builds Line 1 of the overhead floating nameplate: "{Title} of {Kingdom} · Lv. {level}".
-     * For Aetherion staff, renders "Conclave of Aetherion · Lv. {level}" so the rank on Line 2 is never repeated.
+     * Builds Line 1 of the overhead floating nameplate: "Lv. {level} · {Title} of {Kingdom}".
+     * Places Level cleanly upfront in warm gold so players immediately spot progression without clutter.
+     * For Aetherion staff, renders "Conclave of Aetherion" so the rank on Line 2 is never repeated.
      */
     public static @NotNull String formatNameplateLine1MiniMessage(
             @Nullable String activeOrLevelTitle,
@@ -338,7 +339,7 @@ public final class IdentityFormatter {
         } else {
             identity = formatTitleOfKingdomPlain(activeOrLevelTitle, kKey, kingdomDisplayFallback, null, isMonarch);
         }
-        return "<" + hex + ">" + identity + "</" + hex + "> <dark_gray>·</dark_gray> <gray>Lv. " + Math.max(1, level) + "</gray>";
+        return "<#f5c542>Lv. " + Math.max(1, level) + "</#f5c542> <#94a3b8>·</#94a3b8> <" + hex + ">" + identity + "</" + hex + ">";
     }
 
     /**
@@ -348,6 +349,9 @@ public final class IdentityFormatter {
     public static @NotNull String formatNameplateRankPrefixMiniMessage(@Nullable String rankKey) {
         String hex = getRankHex(rankKey);
         String rankName = getRankPlainName(rankKey);
-        return "<" + hex + ">" + rankName + "</" + hex + "> <dark_gray>·</dark_gray> ";
+        String styledRank = getRankWeight(rankKey) >= 50
+                ? "<" + hex + "><bold>" + rankName + "</bold></" + hex + ">"
+                : "<" + hex + ">" + rankName + "</" + hex + ">";
+        return styledRank + " <#94a3b8>·</#94a3b8> ";
     }
 }

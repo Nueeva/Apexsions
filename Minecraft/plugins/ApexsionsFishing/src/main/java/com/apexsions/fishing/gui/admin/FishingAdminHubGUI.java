@@ -40,6 +40,7 @@ public class FishingAdminHubGUI implements InventoryHolder {
     public static final int SLOT_BAIT_SHOP = 16;
     public static final int SLOT_FISHING_ZONES = 20;
     public static final int SLOT_RELOAD = 22;
+    public static final int SLOT_FISHING_AREA = 24;
     public static final int SLOT_CLOSE = 31;
 
     public FishingAdminHubGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
@@ -75,7 +76,7 @@ public class FishingAdminHubGUI implements InventoryHolder {
                         "<gray>Rakit pancingan kustom dan simpan ke rods.yml.</gray>",
                         "",
                         "<yellow>Klik untuk membuka Rod Creator</yellow>"
-                )));
+                ), 1002));
 
         inventory.setItem(SLOT_ROD_CATALOG, createGuiItem(Material.CHEST,
                 "<gold><bold>Ambil Pancingan Katalog</bold></gold>",
@@ -92,7 +93,7 @@ public class FishingAdminHubGUI implements InventoryHolder {
                         "<gray>Konfigurasi: <white>loot.yml</white></gray>",
                         "",
                         "<yellow>Klik untuk membuka Jurnal Spesies</yellow>"
-                )));
+                ), 3005));
 
         int maxPages = plugin.getMaxVaultPages();
         int rupiahLimit = plugin.getRupiahPageLimit();
@@ -125,7 +126,7 @@ public class FishingAdminHubGUI implements InventoryHolder {
                         "<gray>Paket tersedia: <yellow>" + plugin.getShopConfigManager().getBaitPackages().size() + " paket</yellow></gray>",
                         "",
                         "<yellow>Klik untuk membuka Toko Umpan</yellow>"
-                )));
+                ), 2002));
 
         int totalZones = plugin.getZoneManager().getAllZones().size();
         boolean weReady = WorldEditHook.isAvailable();
@@ -145,6 +146,20 @@ public class FishingAdminHubGUI implements InventoryHolder {
                         "<gray>vault-prices, zones, dan cache leaderboard.</gray>",
                         "",
                         "<yellow>Klik untuk reload sekarang</yellow>"
+                )));
+
+        var areaLoc = plugin.getFishingAreaLocation();
+        String areaText = (areaLoc != null && areaLoc.getWorld() != null)
+                ? areaLoc.getWorld().getName() + " (" + areaLoc.getBlockX() + ", " + areaLoc.getBlockY() + ", " + areaLoc.getBlockZ() + ")"
+                : "Belum diatur";
+        inventory.setItem(SLOT_FISHING_AREA, createGuiItem(Material.COMPASS,
+                "<#38bdf8><bold>Lokasi Warp /fishingarea</bold></#38bdf8>",
+                List.of(
+                        "<gray>Lokasi saat ini: <white>" + areaText + "</white></gray>",
+                        "<gray>Perintah chat: <white>/fishingarea set <x> <y> <z> [world]</white></gray>",
+                        "",
+                        "<yellow>Klik Kiri:</yellow> <white>Set di posisi Anda berdiri sekarang</white>",
+                        "<aqua>Klik Kanan:</aqua> <white>Teleport ke lokasi Fishing Area</white>"
                 )));
 
         inventory.setItem(SLOT_CLOSE, createGuiItem(Material.BARRIER,
@@ -206,6 +221,17 @@ public class FishingAdminHubGUI implements InventoryHolder {
                 player.sendMessage(plugin.prefixedMessage("<green>Seluruh konfigurasi ApexsionsFishing berhasil dimuat ulang.</green>"));
                 render();
             }
+            case SLOT_FISHING_AREA -> {
+                if (event.getClick().isRightClick()) {
+                    player.closeInventory();
+                    plugin.teleportToFishingArea(player);
+                } else {
+                    plugin.setFishingAreaLocation(player.getLocation());
+                    player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.3f);
+                    player.sendMessage(plugin.prefixedMessage("<green>Lokasi <yellow>/fishingarea</yellow> berhasil diatur ke posisi Anda berdiri.</green>"));
+                    render();
+                }
+            }
             case SLOT_CLOSE -> {
                 player.closeInventory();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
@@ -215,10 +241,17 @@ public class FishingAdminHubGUI implements InventoryHolder {
     }
 
     private ItemStack createGuiItem(Material mat, String name, List<String> lore) {
+        return createGuiItem(mat, name, lore, 0);
+    }
+
+    private ItemStack createGuiItem(Material mat, String name, List<String> lore, int customModelData) {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.displayName(mm.deserialize(name));
+            if (customModelData > 0) {
+                meta.setCustomModelData(customModelData);
+            }
             List<Component> compLore = new ArrayList<>();
             for (String l : lore) {
                 compLore.add(mm.deserialize(l));

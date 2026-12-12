@@ -113,13 +113,19 @@ public class RodShopGUI implements InventoryHolder {
         }
 
         // Slot 29: Bait Shop shortcut
-        inventory.setItem(SLOT_BAIT_SHOP, createGuiItem(Material.GLOW_BERRIES,
+        ItemStack baitBtn = createGuiItem(Material.GLOW_BERRIES,
                 "<#38bdf8><bold>Toko Kuota Umpan</bold></#38bdf8>",
                 List.of(
                         "<gray>Isi ulang kuota umpan virtual untuk Auto-Catch.</gray>",
                         "",
                         "<yellow>Klik untuk membuka Toko Umpan</yellow>"
-                )));
+                ));
+        ItemMeta baitMeta = baitBtn.getItemMeta();
+        if (baitMeta != null) {
+            baitMeta.setCustomModelData(2002);
+            baitBtn.setItemMeta(baitMeta);
+        }
+        inventory.setItem(SLOT_BAIT_SHOP, baitBtn);
 
         // Slot 31: Back button to FishingProfileGUI
         inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,

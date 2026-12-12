@@ -2,6 +2,7 @@ package com.apexsions.chat;
 
 import com.apexsions.chat.channel.ChatChannel;
 import com.apexsions.chat.chat.ChatFormatter;
+import com.apexsions.chat.chat.ChatListener;
 import com.apexsions.chat.chat.MentionParser;
 import com.apexsions.chat.config.ChatConfigManager;
 import com.apexsions.chat.integration.ApexsionsCoreHook;
@@ -100,5 +101,19 @@ class ChatRankPrestigeFormatTest {
                 .serialize(formatter.formatForViewer(staffPlayer, globalChannel, "test", null, false));
         assertTrue(staffFallbackPlain.contains("[ARCHITECT] Conclave of Aetherion"),
                 "Staff chat line must show '[ARCHITECT] Conclave of Aetherion' without repeating rank: got " + staffFallbackPlain);
+
+        // Join/Quit message must also render pixel-art glyph for pack viewers and pill fallback for Bedrock/console
+        ChatListener listener = new ChatListener(plugin);
+        String defaultJoin = "<#4ade80>+</#4ade80> {rank} {identity} <#64748b>·</#64748b> <white>{player}</white> <#94a3b8>bergabung ke server</#94a3b8>";
+        String joinPackPlain = PlainTextComponentSerializer.plainText().serialize(
+                listener.buildJoinQuitComponent(staffPlayer, "join-quit-messages.join-format", defaultJoin, true)
+        );
+        String joinFallbackPlain = PlainTextComponentSerializer.plainText().serialize(
+                listener.buildJoinQuitComponent(staffPlayer, "join-quit-messages.join-format", defaultJoin, false)
+        );
+        assertTrue(joinPackPlain.contains(IdentityFormatter.getRankGlyph("architect")),
+                "Join broadcast for pack viewers must use pixel-art rank glyph");
+        assertTrue(joinFallbackPlain.contains("[ARCHITECT]"),
+                "Join broadcast for Bedrock/console viewers must use styled pill fallback");
     }
 }

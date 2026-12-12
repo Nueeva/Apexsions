@@ -567,63 +567,85 @@ def make_fishing_rod_tex(shaft_hex: str, wrap_hex: str, gem_hex: str, cast: bool
 
 
 def make_bait_tex(main_hex: str, glow_hex: str, shape: str) -> Image.Image:
+    """
+    Rich, unmistakable 16x16 pixel-art Fishing Bait icons (full slot silhouette with glass/metal
+    rims, luminous core, and hook/cork details so baits pop clearly in /fishing & /fish bait GUIs).
+    """
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = img.load()
     m = hex_rgba(main_hex)
-    hi = lighten(glow_hex if isinstance(glow_hex, tuple) else hex_rgba(glow_hex), 0.25)
+    hi = lighten(hex_rgba(glow_hex), 0.30)
     lo = darken(m, 0.55)
-    out = darken(m, 0.30)
+    out = hex_rgba("#0f172a")
+    cork = hex_rgba("#d97706")
+    cork_hi = hex_rgba("#fcd34d")
+    glass = hex_rgba("#e2e8f0", 230)
+    gold = hex_rgba("#f5c542")
 
     if shape == "lure":
+        # Vibrant Royal Bait Jar with glowing bait inside + cork stopper
         pat = [
+            "......4444......",
+            ".....465564.....",
+            "......4444......",
+            "....44777744....",
+            "...4712221174...",
+            "..471222211374..",
+            "..471221111374..",
+            "..471111211374..",
+            "..471111113374..",
+            "..473111133374..",
+            "...4733333374...",
+            "....44777744....",
+            ".....488884.....",
+            "......4444......",
             "................",
-            ".......2........",
-            "......232.......",
-            ".....31113......",
-            "....3122113.....",
-            "....3121113.....",
-            "....3111133.....",
-            ".....31133......",
-            "......333.......",
-            ".......2........",
-            "......2.2.......",
-            ".....2...2......",
             "................",
         ]
     elif shape == "orb":
+        # Mystic Ocean Master Pearl Lure cradled in golden filigree prongs
         pat = [
+            "......4884......",
+            ".....482284.....",
+            "....48122184....",
+            "...4812222184...",
+            "..481222211184..",
+            "..481221111384..",
+            "..481111113384..",
+            "..483111133384..",
+            "...4833333384...",
+            "....48833884....",
+            ".....448844.....",
+            "......4774......",
+            ".....47..74.....",
+            ".....44..44.....",
             "................",
-            ".....33333......",
-            "....3112213.....",
-            "...312222113....",
-            "...312211113....",
-            "...311111313....",
-            "....3111333.....",
-            ".....33333......",
-            "......2.2.......",
-            ".....2...2......",
             "................",
         ]
-    else:  # spinner/shard
+    else:  # shard / golden spinner lure with feather tail
         pat = [
+            ".......44.......",
+            "......4884......",
+            ".....482284.....",
+            "....48222184....",
+            "...4822111184...",
+            "..481211113384..",
+            "...4811113384...",
+            "....48113384....",
+            ".....483384.....",
+            "......4884......",
+            ".....474474.....",
+            "....47244274....",
+            "...4724..4274...",
+            "...444....444...",
             "................",
-            ".......2........",
-            "......212.......",
-            ".....21212......",
-            "....2112112.....",
-            ".....31113......",
-            "......313.......",
-            ".......3........",
-            "......2.2.......",
-            ".....2...2......",
             "................",
         ]
-    oy = (16 - len(pat)) // 2
-    cols = {"1": m, "2": hi, "3": lo, "4": out}
-    for ry, row in enumerate(pat):
-        for rx, ch in enumerate(row):
+    cols = {"1": m, "2": hi, "3": lo, "4": out, "5": cork, "6": cork_hi, "7": glass, "8": gold}
+    for y, row in enumerate(pat):
+        for x, ch in enumerate(row):
             if ch in cols:
-                px[rx, oy + ry] = cols[ch]
+                px[x, y] = cols[ch]
     return img
 
 
@@ -813,12 +835,14 @@ BAIT_SPECS = [
 ]
 
 FISH_SPECS = [
-    ("cod",           3001, "fish_golden_koi",       "#f5c542", "#fb923c", "#fef08a"),
-    ("cod",           3002, "fish_abyssal_lantern",  "#1e3a8a", "#22d3ee", "#a5f3fc"),
-    ("salmon",        3003, "fish_crimson_snapper",  "#ef4444", "#fb7185", "#fde68a"),
-    ("salmon",        3004, "fish_celestial_arowana","#38bdf8", "#a855f7", "#e0f2fe"),
-    ("tropical_fish", 3005, "fish_void_leviathan",   "#6d28d9", "#c084fc", "#f43f5e"),
-    ("tropical_fish", 3006, "fish_sions_marlin",     "#06b6d4", "#f5c542", "#ffffff"),
+    ("cod",              3001, "fish_golden_koi",       "#f5c542", "#fb923c", "#fef08a"),
+    ("cod",              3002, "fish_abyssal_lantern",  "#1e3a8a", "#22d3ee", "#a5f3fc"),
+    ("salmon",           3003, "fish_crimson_snapper",  "#ef4444", "#fb7185", "#fde68a"),
+    ("salmon",           3004, "fish_celestial_arowana","#38bdf8", "#a855f7", "#e0f2fe"),
+    ("tropical_fish",    3005, "fish_void_leviathan",   "#6d28d9", "#c084fc", "#f43f5e"),
+    ("tropical_fish",    3006, "fish_sions_marlin",     "#06b6d4", "#f5c542", "#ffffff"),
+    ("heart_of_the_sea", 3007, "fish_leviathan_core",   "#8b5cf6", "#ec4899", "#f5c542"),
+    ("nautilus_shell",   3008, "fish_aetherion_koi",    "#38bdf8", "#ec4899", "#ffffff"),
 ]
 
 KEY_SPECS = [

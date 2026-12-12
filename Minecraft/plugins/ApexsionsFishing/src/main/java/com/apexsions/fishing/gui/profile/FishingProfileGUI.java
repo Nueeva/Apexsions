@@ -43,6 +43,7 @@ public class FishingProfileGUI implements InventoryHolder {
     public static final int SLOT_LEADERBOARD = 22;
     public static final int SLOT_ROD_SHOP = 23;
     public static final int SLOT_SELL = 24;
+    public static final int SLOT_FISHING_AREA = 25;
     public static final int SLOT_CLOSE = 31;
 
     public FishingProfileGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
@@ -116,7 +117,7 @@ public class FishingProfileGUI implements InventoryHolder {
                         "<gray>Saldo umpan:</gray> <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " kuota</bold></gold>",
                         "",
                         "<yellow>Klik untuk membuka Toko Umpan</yellow>"
-                )));
+                ), 2002));
 
         inventory.setItem(SLOT_VAULT, createGuiItem(Material.CHEST,
                 "<gold><bold>Brankas Memancing</bold></gold>",
@@ -152,16 +153,33 @@ public class FishingProfileGUI implements InventoryHolder {
                         "<gray>pembayaran Rupiah atau Diamond.</gray>",
                         "",
                         "<yellow>Klik untuk membuka Toko Pancingan</yellow>"
-                )));
+                ), 1001));
 
-        inventory.setItem(SLOT_SELL, createGuiItem(Material.RAW_GOLD,
+        inventory.setItem(SLOT_SELL, createGuiItem(Material.COD,
                 "<gold><bold>Pasar Jual Ikan</bold></gold>",
                 List.of(
                         "<gray>Jual hasil tangkapan ikan segar</gray>",
                         "<gray>untuk mendapatkan Rupiah.</gray>",
                         "",
                         "<yellow>Klik untuk membuka Meja Jual</yellow>"
-                )));
+                ), 3001));
+
+        var areaLoc = plugin.getFishingAreaLocation();
+        inventory.setItem(SLOT_FISHING_AREA, createGuiItem(Material.COMPASS,
+                "<#38bdf8><bold>Teleport ke Fishing Area</bold></#38bdf8>",
+                areaLoc != null && areaLoc.getWorld() != null
+                        ? List.of(
+                                "<gray>Berpindah langsung ke area memancing resmi.</gray>",
+                                "<gray>Lokasi:</gray> <white>" + areaLoc.getWorld().getName()
+                                        + " (" + areaLoc.getBlockX() + ", " + areaLoc.getBlockY() + ", " + areaLoc.getBlockZ() + ")</white>",
+                                "",
+                                "<yellow>Klik untuk teleport (/fishingarea)</yellow>"
+                        )
+                        : List.of(
+                                "<gray>Lokasi Fishing Area belum diatur Admin.</gray>",
+                                "",
+                                "<gray>Gunakan perintah <white>/fishingarea</white></gray>"
+                        )));
 
         inventory.setItem(SLOT_CLOSE, createGuiItem(Material.BARRIER,
                 "<red><bold>Tutup Menu</bold></red>",
@@ -203,6 +221,10 @@ public class FishingProfileGUI implements InventoryHolder {
                 new FishSellGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
+            case SLOT_FISHING_AREA -> {
+                player.closeInventory();
+                plugin.teleportToFishingArea(player);
+            }
             case SLOT_CLOSE -> {
                 player.closeInventory();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
@@ -212,10 +234,17 @@ public class FishingProfileGUI implements InventoryHolder {
     }
 
     private ItemStack createGuiItem(Material mat, String name, List<String> lore) {
+        return createGuiItem(mat, name, lore, 0);
+    }
+
+    private ItemStack createGuiItem(Material mat, String name, List<String> lore, int customModelData) {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.displayName(mm.deserialize(name));
+            if (customModelData > 0) {
+                meta.setCustomModelData(customModelData);
+            }
             List<Component> compLore = new ArrayList<>();
             for (String l : lore) {
                 compLore.add(mm.deserialize(l));

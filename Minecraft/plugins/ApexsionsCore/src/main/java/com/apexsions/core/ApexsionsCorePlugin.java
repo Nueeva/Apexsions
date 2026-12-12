@@ -330,6 +330,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             // Resource pack status tracker (Java pixel-art glyphs vs Bedrock/fallback pills)
             this.resourcePackTracker = new com.apexsions.core.resourcepack.ResourcePackTracker();
             Bukkit.getPluginManager().registerEvents(this.resourcePackTracker, this);
+            this.resourcePackTracker.recheckOnlinePlayers();
 
             // Two-line overhead player nameplate (floating TextDisplay; never a passenger)
             this.nameplateManager = new com.apexsions.core.nameplate.NameplateManager(this);

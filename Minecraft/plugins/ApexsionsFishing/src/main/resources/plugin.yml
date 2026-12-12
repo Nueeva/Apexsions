@@ -20,10 +20,17 @@ commands:
     description: Membuka Fishing Vault brankas penyimpanan hasil pancingan
     aliases: [fishvault, fvault]
     permission: apexsions.fishing.vault
+  fishingarea:
+    description: Teleport langsung ke lokasi Fishing Area (Admin bisa set koordinat)
+    aliases: [fisharea, areamancing]
+    permission: apexsions.fishing.area
 
 permissions:
   apexsions.fishing.use:
     description: Izin menggunakan fitur dasar memancing
+    default: true
+  apexsions.fishing.area:
+    description: Izin teleport ke Fishing Area menggunakan /fishingarea
     default: true
   apexsions.fishing.vault:
     description: Izin membuka Fishing Vault

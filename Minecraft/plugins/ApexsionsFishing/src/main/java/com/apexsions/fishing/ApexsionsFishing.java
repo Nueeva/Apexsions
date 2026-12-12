@@ -3,6 +3,7 @@ package com.apexsions.fishing;
 import com.apexsions.core.api.ApexsionsCoreAPI;
 import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.fishing.command.FishCommand;
+import com.apexsions.fishing.command.FishingAreaCommand;
 import com.apexsions.fishing.gui.FishingGUIListener;
 import com.apexsions.fishing.gui.dialog.FishingInputGUI;
 import com.apexsions.fishing.integration.FishingPlaceholderExpansion;
@@ -19,9 +20,13 @@ import com.apexsions.fishing.service.VaultStorageManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.Objects;
@@ -88,6 +93,11 @@ public class ApexsionsFishing extends JavaPlugin {
         if (getCommand("vault") != null) {
             Objects.requireNonNull(getCommand("vault")).setExecutor(fishCmd);
             Objects.requireNonNull(getCommand("vault")).setTabCompleter(fishCmd);
+        }
+        FishingAreaCommand fishingAreaCmd = new FishingAreaCommand(this);
+        if (getCommand("fishingarea") != null) {
+            Objects.requireNonNull(getCommand("fishingarea")).setExecutor(fishingAreaCmd);
+            Objects.requireNonNull(getCommand("fishingarea")).setTabCompleter(fishingAreaCmd);
         }
 
         // Register PlaceholderAPI Expansion
@@ -192,6 +202,78 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public boolean canBypassRodLevel(Player player) {
         return player != null && (player.isOp() || player.hasPermission("apexsions.fishing.bypasslevel"));
+    }
+
+    public @Nullable Location getFishingAreaLocation() {
+        if (!getConfig().getBoolean("fishing-area.enabled", false)) {
+            return null;
+        }
+        String worldName = getConfig().getString("fishing-area.world", "");
+        if (worldName == null || worldName.isBlank()) {
+            return null;
+        }
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) {
+            return null;
+        }
+        double x = getConfig().getDouble("fishing-area.x", 0.0);
+        double y = getConfig().getDouble("fishing-area.y", 64.0);
+        double z = getConfig().getDouble("fishing-area.z", 0.0);
+        float yaw = (float) getConfig().getDouble("fishing-area.yaw", 0.0);
+        float pitch = (float) getConfig().getDouble("fishing-area.pitch", 0.0);
+        return new Location(world, x, y, z, yaw, pitch);
+    }
+
+    public void setFishingAreaLocation(@NotNull Location loc) {
+        if (loc.getWorld() == null) {
+            return;
+        }
+        getConfig().set("fishing-area.enabled", true);
+        getConfig().set("fishing-area.world", loc.getWorld().getName());
+        getConfig().set("fishing-area.x", Math.round(loc.getX() * 100.0) / 100.0);
+        getConfig().set("fishing-area.y", Math.round(loc.getY() * 100.0) / 100.0);
+        getConfig().set("fishing-area.z", Math.round(loc.getZ() * 100.0) / 100.0);
+        getConfig().set("fishing-area.yaw", Math.round(loc.getYaw() * 100.0) / 100.0);
+        getConfig().set("fishing-area.pitch", Math.round(loc.getPitch() * 100.0) / 100.0);
+        saveConfig();
+    }
+
+    public void clearFishingAreaLocation() {
+        getConfig().set("fishing-area.enabled", false);
+        saveConfig();
+    }
+
+    public boolean teleportToFishingArea(@NotNull Player player) {
+        Location target = getFishingAreaLocation();
+        if (target == null || target.getWorld() == null) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            player.sendMessage(prefixedMessage("<yellow>Lokasi Fishing Area belum diatur oleh Admin.</yellow>"));
+            if (player.hasPermission("apexsions.fishing.admin")) {
+                player.sendMessage(prefixedMessage("<gray>Gunakan <white>/fishingarea set</white> di lokasi yang diinginkan atau <white>/fishingarea set <x> <y> <z> [world]</white>.</gray>"));
+            }
+            return false;
+        }
+        if (player.isInsideVehicle()) {
+            player.leaveVehicle();
+        }
+        try {
+            var future = player.teleportAsync(target);
+            if (future != null) {
+                future.thenAccept(success -> {
+                    if (Boolean.TRUE.equals(success) && player.isOnline()) {
+                        player.playSound(target, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
+                        player.sendMessage(prefixedMessage("<green>Selamat datang di <aqua><bold>Fishing Area</bold></aqua>!</green>"));
+                    }
+                });
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        boolean ok = player.teleport(target);
+        if (ok) {
+            player.playSound(target, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
+            player.sendMessage(prefixedMessage("<green>Selamat datang di <aqua><bold>Fishing Area</bold></aqua>!</green>"));
+        }
+        return ok;
     }
 
     public int getPlayerCoreLevel(Player player) {

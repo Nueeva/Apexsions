@@ -217,29 +217,33 @@ public class ChatListener implements Listener {
         }
 
         if (plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.enabled", true)) {
-            Component joinComp = buildJoinQuitComponent(
-                    player,
-                    "join-quit-messages.join-format",
-                    "<green>+</green> {rank} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>bergabung ke server</gray>"
-            );
+            String defaultJoin = "<#4ade80>+</#4ade80> {rank} {identity} <#64748b>·</#64748b> <white>{player}</white> <#94a3b8>bergabung ke server</#94a3b8>";
+            Component packComp = buildJoinQuitComponent(player, "join-quit-messages.join-format", defaultJoin, true);
+            Component fallbackComp = buildJoinQuitComponent(player, "join-quit-messages.join-format", defaultJoin, false);
             if (event != null) {
-                event.joinMessage(joinComp);
-            } else {
-                Bukkit.broadcast(joinComp);
+                event.joinMessage(null);
             }
+            deliverBroadcast(packComp, fallbackComp);
         }
 
         checkUnreadMail(player);
     }
 
-    private Component buildJoinQuitComponent(Player player, String configPath, String defaultTemplate) {
+    private void deliverBroadcast(Component packComponent, Component fallbackComponent) {
+        for (Player recipient : Bukkit.getOnlinePlayers()) {
+            recipient.sendMessage(hasCustomPack(recipient) ? packComponent : fallbackComponent);
+        }
+        Bukkit.getConsoleSender().sendMessage(fallbackComponent);
+    }
+
+    public Component buildJoinQuitComponent(Player player, String configPath, String defaultTemplate, boolean viewerHasPack) {
         UUID uuid = player.getUniqueId();
         boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
 
         String rankKey = coreAvailable
                 ? plugin.getApexsionsCoreHook().getPlayerRankKey(uuid)
                 : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer");
-        String rank = IdentityFormatter.formatRankPillFallbackMiniMessage(rankKey);
+        String rank = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
         String kingdom = "Belum Memilih";
         String identity;
 
@@ -329,12 +333,11 @@ public class ChatListener implements Listener {
         }
 
         if (plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.enabled", true)) {
-            Component quitComp = buildJoinQuitComponent(
-                    player,
-                    "join-quit-messages.quit-format",
-                    "<red>-</red> {rank} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <gray>meninggalkan server</gray>"
-            );
-            event.quitMessage(quitComp);
+            String defaultQuit = "<#f87171>-</#f87171> {rank} {identity} <#64748b>·</#64748b> <white>{player}</white> <#94a3b8>meninggalkan server</#94a3b8>";
+            Component packComp = buildJoinQuitComponent(player, "join-quit-messages.quit-format", defaultQuit, true);
+            Component fallbackComp = buildJoinQuitComponent(player, "join-quit-messages.quit-format", defaultQuit, false);
+            event.quitMessage(null);
+            deliverBroadcast(packComp, fallbackComp);
         }
     }
 }
