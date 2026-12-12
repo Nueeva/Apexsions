@@ -73,7 +73,6 @@ scoreboard:
       title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       display-condition: '%bedrock%=true'
       lines:
-      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
       - '<gray>⏰ %time%</gray> <dark_gray>·</dark_gray> <aqua>%ping%ms</aqua> <dark_gray>·</dark_gray> <green>%apexsions_online% Online</green>'
       - ''
       - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
@@ -87,14 +86,12 @@ scoreboard:
       - ''
       - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
       - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
-      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - ''
       - '<yellow>apexsions.com</yellow>'
-      - '<gray>web:</gray> <white>web.apexsions.com</white>'
     scoreboard-1.20.3+:
       title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       display-condition: '%player-version-id%>=765;%bedrock%=false'
       lines:
-      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
       - '<gray>⏰ %time%</gray> <dark_gray>·</dark_gray> <aqua>%ping%ms</aqua> <dark_gray>·</dark_gray> <green>%apexsions_online% Online</green>'
       - ''
       - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
@@ -108,13 +105,11 @@ scoreboard:
       - ''
       - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
       - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
-      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - ''
       - '<yellow>apexsions.com</yellow>'
-      - '<gray>web:</gray> <white>web.apexsions.com</white>'
     scoreboard:
       title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       lines:
-      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
       - '<gray>⏰ %time%</gray> <dark_gray>·</dark_gray> <aqua>%ping%ms</aqua> <dark_gray>·</dark_gray> <green>%apexsions_online% Online</green>'
       - ''
       - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
@@ -128,9 +123,8 @@ scoreboard:
       - ''
       - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
       - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <dark_gray>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</dark_gray>'
-      - '<dark_gray><strikethrough>------------------</strikethrough></dark_gray>'
+      - ''
       - '<yellow>apexsions.com</yellow>'
-      - '<gray>web:</gray> <white>web.apexsions.com</white>'
 
 layout:
   enabled: false
