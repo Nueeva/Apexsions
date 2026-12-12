@@ -93,9 +93,14 @@ public class KingdomProfileGUI implements Listener {
             lore.add(miniMessage.deserialize("<gray>Kerajaan: " + kingdomDisplay + "</gray>"));
 
             com.apexsions.core.level.stat.PlayerProgressionStats stats = com.apexsions.core.level.stat.PlayerStatCalculator.calculate(level);
+            boolean hasKingdom = regionOpt.isPresent();
+            double activeMaxHealth = hasKingdom ? stats.getTotalMaxHealth() : 20.0;
+            String healthSuffix = hasKingdom
+                    ? "<dark_gray>(+" + stats.healthBonus() + " dari Level)</dark_gray>"
+                    : "<dark_gray>(Pilih kerajaan untuk +" + stats.healthBonus() + " HP)</dark_gray>";
             lore.add(miniMessage.deserialize("<dark_gray>--------------------------------</dark_gray>"));
             lore.add(miniMessage.deserialize("<gradient:#f1c40f:#e67e22><bold>⚔ STATISTIK TEMPUR PROGRESI</bold></gradient>"));
-            lore.add(miniMessage.deserialize("<gray>❤ Max Health : <green>" + stats.getTotalMaxHealth() + " HP</green> <dark_gray>(+" + stats.healthBonus() + " dari Level)</dark_gray></gray>"));
+            lore.add(miniMessage.deserialize("<gray>❤ Max Health : <green>" + activeMaxHealth + " HP</green> " + healthSuffix));
             lore.add(miniMessage.deserialize("<gray>🗡 Base Attack: <red>+" + stats.attackBonus() + "</red> <dark_gray>(Bonus Fisik)</dark_gray></gray>"));
             lore.add(miniMessage.deserialize("<gray>🏹 PvE Mastery: <aqua>" + stats.getFormattedPveDamagePercent() + " Dmg</aqua> <gray>•</gray> <blue>" + stats.getFormattedPveResistancePercent() + " Resis</blue></gray>"));
             lore.add(miniMessage.deserialize("<gray>⚖ PvP Profile: <yellow>Fair-Play Normalized</yellow> <dark_gray>(Cap +4 HP / +0.8 Atk)</dark_gray></gray>"));
