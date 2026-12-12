@@ -102,13 +102,13 @@ public class NameplateManager implements Listener {
     }
 
     public Display.Billboard getBillboard() {
-        String raw = plugin.getConfig().getString("nameplate.billboard", "VERTICAL");
+        String raw = plugin.getConfig().getString("nameplate.billboard", "CENTER");
         if (raw != null) {
             try {
                 return Display.Billboard.valueOf(raw.trim().toUpperCase());
             } catch (IllegalArgumentException ignored) {}
         }
-        return Display.Billboard.VERTICAL;
+        return Display.Billboard.CENTER;
     }
 
     // --- Lifecycle ---
@@ -377,6 +377,10 @@ public class NameplateManager implements Listener {
             if (display == null || !display.isValid() || !display.getWorld().equals(player.getWorld())) {
                 attach(player);
             } else {
+                Display.Billboard desiredBillboard = getBillboard();
+                if (display.getBillboard() != desiredBillboard) {
+                    display.setBillboard(desiredBillboard);
+                }
                 updateText(player, display, false);
                 syncVisibility(player, display);
                 applySneakStyle(display, player.isSneaking());

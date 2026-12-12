@@ -130,6 +130,7 @@ class NameplateAndShutdownTest {
         manager.attach(player);
 
         verify(player, never()).addPassenger(any());
+        verify(spawned).setBillboard(Display.Billboard.CENTER);
         verify(spawned).setTeleportDuration(2);
         verify(spawned).setPersistent(false);
         verify(spawned.getPersistentDataContainer())

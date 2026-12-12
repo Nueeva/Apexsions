@@ -203,8 +203,8 @@ nameplate:
   background-alpha: 105
   # Jarak pandang nameplate (0.55 = ~35 blok, setara vanilla)
   view-range: 0.55
-  # Arah hadap: VERTICAL (tegak stabil) atau CENTER
-  billboard: "VERTICAL"
+  # Arah hadap: CENTER (wajib agar Bedrock/Geyser ikut memutar nameplate menghadap kamera) atau VERTICAL
+  billboard: "CENTER"
 item-stacking:
   enabled: true
   # Radius penggabungan item drop terdekat (blok)

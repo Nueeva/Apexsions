@@ -46,13 +46,13 @@ class IdentityAndAuthGuardTest {
     }
 
     @Test
-    @DisplayName("Nameplate lines show Title of Kingdom + Level on Line 1 and Rank + Name on Line 2")
+    @DisplayName("Nameplate lines show Level + Title of Kingdom on Line 1 and Rank + Name on Line 2")
     void formatsNameplateLines() {
         String playerLine1 = IdentityFormatter.formatNameplateLine1MiniMessage("Warrior", "ZENITHAR", "Zenithar", 42, false);
-        assertEquals("<#f5c542>Warrior of Zenithar</#f5c542> <dark_gray>·</dark_gray> <gray>Lv. 42</gray>", playerLine1);
+        assertEquals("<gray>Lv. 42</gray> <dark_gray>·</dark_gray> <#f5c542>Warrior of Zenithar</#f5c542>", playerLine1);
 
         String unpledgedLine1 = IdentityFormatter.formatNameplateLine1MiniMessage("Novice", "NONE", "Belum Memilih", 1, false);
-        assertEquals("<#94a3b8>Novice</#94a3b8> <dark_gray>·</dark_gray> <gray>Lv. 1</gray>", unpledgedLine1);
+        assertEquals("<gray>Lv. 1</gray> <dark_gray>·</dark_gray> <#94a3b8>Novice</#94a3b8>", unpledgedLine1);
 
         String rankPrefix = IdentityFormatter.formatNameplateRankPrefixMiniMessage("sions");
         assertEquals("<#22d3ee>Sions</#22d3ee> <dark_gray>·</dark_gray> ", rankPrefix);

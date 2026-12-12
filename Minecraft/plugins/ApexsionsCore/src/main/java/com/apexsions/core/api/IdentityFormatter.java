@@ -165,7 +165,7 @@ public final class IdentityFormatter {
     }
 
     /**
-     * Builds Line 1 of the overhead floating nameplate: "{Title} of {Kingdom} · Lv. {level}".
+     * Builds Line 1 of the overhead floating nameplate: "Lv. {level} · {Title} of {Kingdom}".
      */
     public static @NotNull String formatNameplateLine1MiniMessage(
             @Nullable String activeOrLevelTitle,
@@ -177,7 +177,7 @@ public final class IdentityFormatter {
         String kKey = kingdomKey != null ? kingdomKey.toUpperCase(Locale.ROOT).trim() : "NONE";
         String hex = getKingdomHex(kKey);
         String identity = formatTitleOfKingdomPlain(activeOrLevelTitle, kKey, kingdomDisplayFallback, null, isMonarch);
-        return "<" + hex + ">" + identity + "</" + hex + "> <dark_gray>·</dark_gray> <gray>Lv. " + Math.max(1, level) + "</gray>";
+        return "<gray>Lv. " + Math.max(1, level) + "</gray> <dark_gray>·</dark_gray> <" + hex + ">" + identity + "</" + hex + ">";
     }
 
     /**
