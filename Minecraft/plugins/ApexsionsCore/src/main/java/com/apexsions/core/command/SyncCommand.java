@@ -70,11 +70,11 @@ public class SyncCommand implements CommandExecutor, TabCompleter {
         }
 
         UUID targetUuid = targetPlayer.getUniqueId();
-        sender.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS SYNC</bold></gradient> <dark_gray>»</dark_gray> <gray>Menyinkronkan data profil <yellow>" + targetPlayer.getName() + "</yellow> ke portal web...</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Sinkronisasi</#f5c542> <dark_gray>·</dark_gray> <gray>Menyinkronkan profil <white>" + miniMessage.escapeTags(targetPlayer.getName()) + "</white> ke portal web...</gray>"));
 
         bridge.syncPlayerAsync(targetPlayer);
 
-        sender.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS SYNC</bold></gradient> <dark_gray>»</dark_gray> <green>Sinkronisasi berhasil! Data akun telah dikirim ke portal web:</green>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Sinkronisasi</#f5c542> <dark_gray>·</dark_gray> <green>Data akun berhasil dikirim ke portal web:</green>"));
         
         // Detailed feedback so player/sender can confirm values
         try {

@@ -42,14 +42,14 @@ public class KingdomTopGUI implements Listener {
     public void open(Player player) {
         PlayerData pData = plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null);
         if (pData == null || !pData.hasRegion()) {
-            player.sendMessage(miniMessage.deserialize("<red><bold>⚔ KERAJAAN DIPERLUKAN:</bold> Anda harus memilih kerajaan terlebih dahulu untuk melihat leaderboard! Gunakan <yellow>/kingdom choose</yellow>.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu harus memilih kerajaan terlebih dahulu untuk melihat peringkat. Gunakan <yellow>/kingdom choose</yellow>.</red>"));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
 
         Region region = plugin.getRegionManager().getRegionById(pData.getRegionId()).orElse(null);
         if (region == null) {
-            player.sendMessage(miniMessage.deserialize("<red>Data wilayah kerajaan kamu tidak ditemukan.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Data wilayah kerajaanmu tidak ditemukan.</red>"));
             return;
         }
 
@@ -66,7 +66,7 @@ public class KingdomTopGUI implements Listener {
     }
 
     private void renderAndOpen(Player player, PlayerData pData, Region region, List<PlayerData> topPlayers, int playerRank) {
-        String titleStr = "<gradient:#f39c12:#f1c40f><bold>👑 TOP KERAJAAN " + region.getKey().toUpperCase(Locale.ROOT) + "</bold></gradient>";
+        String titleStr = "<#f5c542><bold>Top Kerajaan " + region.getKey().toUpperCase(Locale.ROOT) + "</bold></#f5c542>";
         KingdomTopHolder holder = new KingdomTopHolder(region.getId(), region.getKey());
         Inventory inv = Bukkit.createInventory(holder, 54, miniMessage.deserialize(titleStr));
         holder.setInventory(inv);
@@ -100,10 +100,10 @@ public class KingdomTopGUI implements Listener {
         headerLore.add(miniMessage.deserialize("<gray>Pusat kekuasaan dan kejayaan <yellow>" + region.getDisplayName() + "</yellow>.</gray>"));
         headerLore.add(miniMessage.deserialize(""));
         headerLore.add(miniMessage.deserialize("<gray>Wilayah Teritori: <white>" + region.getWorldName() + "</white></gray>"));
-        headerLore.add(miniMessage.deserialize("<gray>Status Perang: " + (warActive ? "<red><bold>⚔ SEDANG PERANG</bold></red>" : "<green>Damai & Berdaulat</green>") + "</gray>"));
+        headerLore.add(miniMessage.deserialize("<gray>Status Perang: " + (warActive ? "<red><bold>Sedang Perang</bold></red>" : "<green>Damai & Berdaulat</green>") + "</gray>"));
         headerLore.add(miniMessage.deserialize(""));
-        headerLore.add(miniMessage.deserialize("<gold>⚔ Kejayaan dan kemakmuran abadi bagi " + region.getDisplayName() + "!</gold>"));
-        inv.setItem(4, createItem(kIcon, "<gradient:#ffeaa7:#ffd700><bold>👑 KERAJAAN " + region.getDisplayName().toUpperCase(Locale.ROOT) + "</bold></gradient>", headerLore));
+        headerLore.add(miniMessage.deserialize("<#f5c542>Kejayaan dan kemakmuran bagi " + region.getDisplayName() + ".</#f5c542>"));
+        inv.setItem(4, createItem(kIcon, "<#f5c542><bold>Kerajaan " + region.getDisplayName() + "</bold></#f5c542>", headerLore));
 
         boolean isStaff = (plugin.getApi() != null && plugin.getApi().isLeaderboardExempt(player.getUniqueId()))
                 || (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isStaffOrAdmin(player.getUniqueId()));
@@ -116,7 +116,7 @@ public class KingdomTopGUI implements Listener {
         infoLore.add(miniMessage.deserialize(""));
         infoLore.add(miniMessage.deserialize("<gray>Total Peserta: <aqua>Top 10 Pahlawan</aqua></gray>"));
         infoLore.add(miniMessage.deserialize("<gray>Peringkat Anda: <yellow>" + rankDisplay + "</yellow></gray>"));
-        inv.setItem(0, createItem(Material.NETHER_STAR, "<gradient:#f6d365:#fda085><bold>👑 TOP KERAJAAN RANKINGS</bold></gradient>", infoLore));
+        inv.setItem(0, createItem(Material.NETHER_STAR, "<#f5c542><bold>Peringkat Kerajaan</bold></#f5c542>", infoLore));
 
         // 4. Territory Status Banner (Slot 8)
         List<Component> statusLore = new ArrayList<>();
@@ -124,7 +124,7 @@ public class KingdomTopGUI implements Listener {
         statusLore.add(miniMessage.deserialize("<gray>Situasi: " + (warActive ? "<red>Siaga Perang (Wartime)</red>" : "<green>Wilayah Terlindungi (Aman)</green>") + "</gray>"));
         statusLore.add(miniMessage.deserialize(""));
         statusLore.add(miniMessage.deserialize("<gray>Peringkat Kamu: <gold>" + (playerRank > 0 ? "#" + playerRank : (isStaff ? "Staf/Admin" : "-")) + "</gold></gray>"));
-        inv.setItem(8, createItem(Material.CLOCK, "<gold><bold>⚔ STATUS KERAJAAN</bold></gold>", statusLore));
+        inv.setItem(8, createItem(Material.CLOCK, "<gold><bold>Status Kerajaan</bold></gold>", statusLore));
 
         // Extra safeguard: purge any staff/exempt players from topPlayers list
         if (plugin.getApi() != null) {
@@ -144,9 +144,9 @@ public class KingdomTopGUI implements Listener {
                 long reqXp = plugin.getLevelFormula().getRequiredXpForNextLevel(topP.getLevel());
 
                 String rankPrefix = switch (rankNum) {
-                    case 1 -> "<gradient:#f6d365:#fda085><bold>🥇 #1 </bold></gradient>";
-                    case 2 -> "<gradient:#e0e0e0:#f5f5f5><bold>🥈 #2 </bold></gradient>";
-                    case 3 -> "<gradient:#cd7f32:#e67e22><bold>🥉 #3 </bold></gradient>";
+                    case 1 -> "<#f5c542><bold>#1 </bold></#f5c542>";
+                    case 2 -> "<white><bold>#2 </bold></white>";
+                    case 3 -> "<#cd7f32><bold>#3 </bold></#cd7f32>";
                     default -> "<yellow><bold>#" + rankNum + " </bold></yellow>";
                 };
 
@@ -171,7 +171,7 @@ public class KingdomTopGUI implements Listener {
 
         // 6. Navigation Controls (Row 5)
         // Slot 45: Back Button
-        inv.setItem(45, createItem(Material.ARROW, "<red><bold>◀ KEMBALI KE PROFIL</bold></red>",
+        inv.setItem(45, createItem(Material.ARROW, "<yellow><bold>Kembali ke Profil</bold></yellow>",
                 Collections.singletonList(miniMessage.deserialize("<gray>Kembali ke menu profil kerajaan</gray>"))));
 
         // Slot 49: Player's Own Rank Card (Player Head)
@@ -183,11 +183,11 @@ public class KingdomTopGUI implements Listener {
         myRankLore.add(miniMessage.deserialize("<gray>Total EXP: <aqua>" + String.format("%,d", pData.getXp()) + " XP</aqua></gray>"));
         myRankLore.add(miniMessage.deserialize(""));
         myRankLore.add(miniMessage.deserialize("<gold>Terus tingkatkan level dan kumpulkan XP!</gold>"));
-        inv.setItem(49, createPlayerHead(player, "<green><bold>✦ PERINGKAT PRIBADI KAMU ✦</bold></green>", myRankLore));
+        inv.setItem(49, createPlayerHead(player, "<green><bold>Peringkat Kamu</bold></green>", myRankLore));
 
         // Slot 53: Close Button
-        inv.setItem(53, createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>",
-                Collections.singletonList(miniMessage.deserialize("<gray>Tutup menu leaderboard</gray>"))));
+        inv.setItem(53, createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>",
+                Collections.singletonList(miniMessage.deserialize("<gray>Tutup menu peringkat</gray>"))));
 
         player.openInventory(inv);
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.3f);

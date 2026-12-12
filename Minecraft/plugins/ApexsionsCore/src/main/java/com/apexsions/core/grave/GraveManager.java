@@ -150,10 +150,10 @@ public class GraveManager {
         spawnMarker(grave);
 
         player.sendMessage(mm.deserialize(
-                "<gradient:#e74c3c:#c0392b><bold>☠ NISAN TERBENTUK!</bold></gradient> <gray>Item & XP Anda tersimpan aman di nisan.</gray>"));
+                "<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red><bold>Nisan Terbentuk</bold></red> <dark_gray>·</dark_gray> <gray>Item & XP kamu tersimpan aman di nisan.</gray>"));
         player.sendMessage(mm.deserialize(
                 "<gray>Lokasi: <gold>X: " + (int) grave.getX() + ", Y: " + (int) grave.getY() + ", Z: " + (int) grave.getZ()
-                        + "</gold> <dark_gray>|</dark_gray> <yellow>Ambil dengan tap nisan atau <click:run_command:'/grave'><white><bold>[AMBIL NISAN]</bold></white></click></yellow></gray>"));
+                        + "</gold> <dark_gray>·</dark_gray> <yellow>Klik nisan atau <click:run_command:'/grave'><white><bold>[Ambil Nisan]</bold></white></click></yellow></gray>"));
         player.sendMessage(mm.deserialize(
                 "<gray>Nisan bertahan selama <aqua>" + grave.remainingFormatted() + "</aqua>. Gunakan <gold><click:run_command:'/grave compass'>/grave compass</click></gold> untuk navigasi.</gray>"));
     }
@@ -210,9 +210,9 @@ public class GraveManager {
     }
 
     private net.kyori.adventure.text.Component buildHologram(GraveRecord grave) {
-        return mm.deserialize("<gradient:#e74c3c:#c0392b><bold>☠ NISAN " + grave.getOwnerName() + "</bold></gradient>\n"
+        return mm.deserialize("<red><bold>Nisan " + grave.getOwnerName() + "</bold></red>\n"
                 + "<gray>Berakhir dalam <aqua>" + grave.remainingFormatted() + "</aqua></gray>\n"
-                + "<yellow><bold>[TAP / KLIK UNTUK AMBIL]</bold></yellow>");
+                + "<yellow><bold>[Klik untuk Ambil]</bold></yellow>");
     }
 
     private void updateHologram(GraveRecord grave) {
@@ -340,15 +340,15 @@ public class GraveManager {
      */
     public boolean collect(@NotNull Player player, @NotNull GraveRecord grave, boolean bypassDistance) {
         if (grave.isCollected() || !activeGraves.containsKey(grave.getId())) {
-            player.sendMessage(mm.deserialize("<red> Nisan tersebut sudah tidak ada.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Nisan tersebut sudah tidak ada.</red>"));
             return false;
         }
         if (!canCollect(player, grave)) {
-            player.sendMessage(mm.deserialize("<red>❌ Nisan ini bukan milik Anda.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Nisan ini bukan milikmu.</red>"));
             return false;
         }
         if (!bypassDistance && grave.distanceTo(player.getLocation()) > getInteractDistance()) {
-            player.sendMessage(mm.deserialize("<red>❌ Anda terlalu jauh dari nisan. Dekati lokasi terlebih dahulu.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu terlalu jauh dari nisan. Dekati lokasi terlebih dahulu.</red>"));
             return false;
         }
 
@@ -364,7 +364,7 @@ public class GraveManager {
         repository.markCollected(grave.getId());
 
         player.sendMessage(mm.deserialize(
-                "<gradient:#2ecc71:#27ae60><bold>✔ NISAN DIAMBIL!</bold></gradient> <gray>Seluruh item & XP telah dikembalikan.</gray>"));
+                "<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <green>Nisan diambil. Seluruh item & XP telah dikembalikan.</green>"));
         return true;
     }
 
@@ -399,7 +399,7 @@ public class GraveManager {
             if (grave.getXp() > 0) {
                 owner.giveExp(grave.getXp());
             }
-            owner.sendMessage(mm.deserialize("<gray>⚠ Nisan Anda telah dilepas dan seluruh isinya dikembalikan ke inventori.</gray>"));
+            owner.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <gray>Nisanmu telah dilepas dan seluruh isinya dikembalikan ke inventori.</gray>"));
         } else {
             Location loc = grave.toLocation();
             if (loc != null && loc.getWorld() != null) {

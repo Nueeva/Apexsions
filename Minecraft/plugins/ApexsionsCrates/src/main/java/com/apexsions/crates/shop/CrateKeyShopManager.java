@@ -97,7 +97,7 @@ public class CrateKeyShopManager {
 
     public synchronized void save() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("settings.header-title", "<gradient:#f39c12:#e74c3c><bold>✦ TOKO CRATE KEYS ✦</bold></gradient>");
+        config.set("settings.header-title", "<#f5c542><bold>Toko Kunci Crate</bold></#f5c542>");
 
         for (Map.Entry<String, KeyShopEntry> entry : entries.entrySet()) {
             String path = "keys." + entry.getKey();
@@ -154,12 +154,12 @@ public class CrateKeyShopManager {
             } catch (Exception ignored) {}
         }
         if ("diamond".equalsIgnoreCase(currency)) {
-            return (long) price + " 💎";
+            return (long) price + " Diamond";
         }
         if ("battle_coins".equalsIgnoreCase(currency) || "battlecoins".equalsIgnoreCase(currency) || "coins".equalsIgnoreCase(currency)) {
-            return (long) price + " 🪙";
+            return (long) price + " Battle Coins";
         }
-        return "Rp. " + String.format("%,d", (long) price).replace(',', '.');
+        return "Rp " + String.format("%,d", (long) price).replace(',', '.');
     }
 
     public double getPlayerBalance(@NotNull Player player, @NotNull String currency) {
@@ -213,7 +213,7 @@ public class CrateKeyShopManager {
                 if (bp instanceof com.apexsions.battlepass.ApexsionsBattlepass abp) {
                     var data = abp.getPlayerManager().getPlayerData(player);
                     if (data == null || data.getCurrency() < (int) totalPrice) {
-                        player.sendMessage(mm.deserialize("<red>Saldo <gold>BATTLE COINS 🪙</gold> kamu tidak mencukupi! Butuh <gold>" + formattedPrice + "</gold>.</red>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Saldo <yellow>Battle Coins</yellow> kamu belum mencukupi. Butuh <white>" + formattedPrice + "</white>.</red>"));
                         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
                         return false;
                     }
@@ -244,7 +244,7 @@ public class CrateKeyShopManager {
 
         // Feedback
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>✔ PEMBELIAN BERHASIL!</bold></gradient> <green>Kamu membeli <yellow>" + amount + "x " + key.getName() + "</yellow> seharga <gold>" + formattedPrice + "</gold>!</green>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil membeli <white>" + amount + "x " + key.getName() + "</white> seharga <#f5c542>" + formattedPrice + "</#f5c542>.</green>"));
         player.sendActionBar(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>+" + amount + "x " + key.getName() + "</bold></gradient>"));
         return true;
     }

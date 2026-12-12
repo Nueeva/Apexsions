@@ -66,26 +66,24 @@ public class CaravanCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendStatus(Player player) {
-        player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════</dark_gray>"));
-        player.sendMessage(mm.deserialize("<gradient:#9b59b6:#e74c3c><bold>KAFILAH PASAR GELAP</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Kafilah</#f5c542> <dark_gray>·</dark_gray> <white>Pasar Gelap</white>"));
         if (manager.isActive()) {
             Location loc = manager.getActiveLocation();
-            player.sendMessage(mm.deserialize("<gray>Status: <green>AKTIF</green></gray>"));
+            player.sendMessage(mm.deserialize("<gray>Status: <green>Aktif</green></gray>"));
             if (loc != null) {
                 boolean isAdmin = player.hasPermission(Permissions.CARAVAN_ADMIN) || player.hasPermission(Permissions.ADMIN) || player.isOp();
                 String tpButton = isAdmin
-                        ? " <click:run_command:'/caravan admin tp'><hover:show_text:'<aqua>⚡ Klik untuk langsung teleportasi ke posisi kafilah</aqua>'><gradient:#00f2fe:#4facfe><bold>[⚡ KLIK TELEPORT]</bold></gradient></hover></click>"
+                        ? " <click:run_command:'/caravan admin tp'><hover:show_text:'<aqua>Klik untuk teleport ke lokasi kafilah</aqua>'><aqua>[Teleport]</aqua></hover></click>"
                         : "";
                 player.sendMessage(mm.deserialize("<gray>Lokasi: <gold>X: " + (int) loc.getX() + ", Y: " + (int) loc.getY()
-                        + ", Z: " + (int) loc.getZ() + "</gold> <dark_gray>|</dark_gray> <yellow>" + loc.getWorld().getName() + "</yellow>" + tpButton + "</gray>"));
+                        + ", Z: " + (int) loc.getZ() + "</gold> <dark_gray>·</dark_gray> <white>" + loc.getWorld().getName() + "</white>" + tpButton + "</gray>"));
             }
             player.sendMessage(mm.deserialize("<gray>Sisa waktu: <aqua>" + manager.describeWindow() + "</aqua></gray>"));
         } else {
-            player.sendMessage(mm.deserialize("<gray>Status: <red>TIDAK AKTIF</red></gray>"));
+            player.sendMessage(mm.deserialize("<gray>Status: <red>Tidak Aktif</red></gray>"));
             player.sendMessage(mm.deserialize("<gray>Hari aktif: <yellow>" + manager.getScheduleDescription() + "</yellow></gray>"));
         }
-        player.sendMessage(mm.deserialize("<gray>Jumlah penawaran: <white>" + manager.getOffers().size() + "</white></gray>"));
-        player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════</dark_gray>"));
+        player.sendMessage(mm.deserialize("<gray>Penawaran: <white>" + manager.getOffers().size() + "</white></gray>"));
     }
 
     private void handleAdmin(Player player, String[] args) {

@@ -29,7 +29,7 @@ public class WarpAdminGUI implements InventoryHolder {
     public WarpAdminGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ WARP MANAGEMENT ADMIN ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Manajemen Warp Admin</bold></#f5c542>"));
         render();
     }
 
@@ -68,7 +68,7 @@ public class WarpAdminGUI implements InventoryHolder {
         ItemStack backBtn = new ItemStack(Material.ARROW);
         ItemMeta bm = backBtn.getItemMeta();
         if (bm != null) {
-            bm.displayName(mm.deserialize("<gradient:#3498db:#2980b9><bold>⬅ KEMBALI KE ADMIN HUB</bold></gradient>"));
+            bm.displayName(mm.deserialize("<aqua><bold>Kembali ke Admin Hub</bold></aqua>"));
             bm.lore(List.of(mm.deserialize("<gray>Kembali ke panel Master Admin Hub (/admingui).</gray>")));
             backBtn.setItemMeta(bm);
         }
@@ -78,10 +78,10 @@ public class WarpAdminGUI implements InventoryHolder {
         ItemStack addBtn = new ItemStack(Material.EMERALD);
         ItemMeta am = addBtn.getItemMeta();
         if (am != null) {
-            am.displayName(mm.deserialize("<green><bold>+ Buat Warp Baru</bold></green>"));
+            am.displayName(mm.deserialize("<green><bold>Buat Warp Baru</bold></green>"));
             am.lore(List.of(
                     mm.deserialize("<gray>Membuat warp baru di lokasi koordinat kamu berdiri saat ini.</gray>"),
-                    mm.deserialize("<yellow>▶ Klik Kiri untuk membuat warp baru</yellow>")
+                    mm.deserialize("<yellow>Klik Kiri untuk membuat warp baru</yellow>")
             ));
             addBtn.setItemMeta(am);
         }
@@ -91,7 +91,7 @@ public class WarpAdminGUI implements InventoryHolder {
         ItemStack reloadBtn = new ItemStack(Material.NETHER_STAR);
         ItemMeta rm = reloadBtn.getItemMeta();
         if (rm != null) {
-            rm.displayName(mm.deserialize("<yellow><bold>⟳ Muat Ulang Database</bold></yellow>"));
+            rm.displayName(mm.deserialize("<yellow><bold>Muat Ulang Database</bold></yellow>"));
             rm.lore(List.of(mm.deserialize("<gray>Sinkronisasi ulang seluruh warp dari database.</gray>")));
             reloadBtn.setItemMeta(rm);
         }
@@ -101,7 +101,7 @@ public class WarpAdminGUI implements InventoryHolder {
         ItemStack closeBtn = new ItemStack(Material.BARRIER);
         ItemMeta cm = closeBtn.getItemMeta();
         if (cm != null) {
-            cm.displayName(mm.deserialize("<red><bold>✖ Tutup Menu</bold></red>"));
+            cm.displayName(mm.deserialize("<red><bold>Tutup Menu</bold></red>"));
             closeBtn.setItemMeta(cm);
         }
         inventory.setItem(53, closeBtn);
@@ -121,8 +121,8 @@ public class WarpAdminGUI implements InventoryHolder {
                 lore.add(mm.deserialize("<gray>Permission: <light_purple>" + warp.getPermission() + "</light_purple></gray>"));
             }
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<yellow>▶ Klik Kiri untuk Mengedit Warp ini</yellow>"));
-            lore.add(mm.deserialize("<aqua>▶ Klik Kanan untuk Teleport Langsung</aqua>"));
+            lore.add(mm.deserialize("<yellow>Klik Kiri <dark_gray>·</dark_gray> Edit Warp ini</yellow>"));
+            lore.add(mm.deserialize("<aqua>Klik Kanan <dark_gray>·</dark_gray> Teleport Langsung</aqua>"));
             meta.lore(lore);
             item.setItemMeta(meta);
         }
@@ -148,7 +148,7 @@ public class WarpAdminGUI implements InventoryHolder {
                     .thenAccept(success -> Bukkit.getScheduler().runTask(plugin, () -> {
                         if (success) {
                             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
-                            player.sendMessage(mm.deserialize("<green>✔ Berhasil membuat warp <yellow>" + newId + "</yellow> di lokasi kamu!</green>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil membuat warp <yellow>" + newId + "</yellow> di lokasimu.</green>"));
                             Warp created = plugin.getWarpManager().getWarp(newId);
                             if (created != null) {
                                 player.openInventory(new WarpEditorGUI(plugin, player, created).getInventory());
@@ -164,7 +164,7 @@ public class WarpAdminGUI implements InventoryHolder {
         if (slot == 49) {
             plugin.getWarpManager().loadAllWarps();
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.2f);
-            player.sendMessage(mm.deserialize("<green>✔ Database warp berhasil dimuat ulang.</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Warp</#f5c542> <dark_gray>·</dark_gray> <green>Database warp berhasil dimuat ulang.</green>"));
             render();
             return;
         }

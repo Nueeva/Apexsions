@@ -137,9 +137,9 @@ public class EnchantCommand implements CommandExecutor, TabCompleter {
         if (level == 0) {
             if (item.containsEnchantment(enchantment)) {
                 item.removeEnchantment(enchantment);
-                sender.sendMessage(miniMessage.deserialize("<green>✓ Berhasil menghapus enchantment <yellow>" + formatEnchantName(enchantment) + "</yellow> dari item!</green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Enchant</#f5c542> <dark_gray>·</dark_gray> <green>Menghapus <gold>" + formatEnchantName(enchantment) + "</gold> dari item.</green>"));
                 if (!targetPlayer.equals(sender)) {
-                    targetPlayer.sendMessage(miniMessage.deserialize("<green>✓ Enchantment <yellow>" + formatEnchantName(enchantment) + "</yellow> telah dihapus dari itemmu oleh admin.</green>"));
+                    targetPlayer.sendMessage(miniMessage.deserialize("<#f5c542>Enchant</#f5c542> <dark_gray>·</dark_gray> <green>Enchantment <gold>" + formatEnchantName(enchantment) + "</gold> dihapus dari itemmu oleh admin.</green>"));
                 }
             } else {
                 sender.sendMessage(miniMessage.deserialize("<yellow>Item tersebut tidak memiliki enchantment <gold>" + formatEnchantName(enchantment) + "</gold>.</yellow>"));
@@ -179,9 +179,9 @@ public class EnchantCommand implements CommandExecutor, TabCompleter {
             }
 
             String romanOrNum = toRomanOrNumber(level);
-            sender.sendMessage(miniMessage.deserialize("<green>✓ Berhasil memberikan <gold>" + formatEnchantName(enchantment) + " " + romanOrNum + "</gold> (Level <yellow>" + level + "</yellow>) ke item" + (targetPlayer.equals(sender) ? "!" : " milik <yellow>" + targetPlayer.getName() + "</yellow>!")));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Enchant</#f5c542> <dark_gray>·</dark_gray> <green>Menerapkan <gold>" + formatEnchantName(enchantment) + " " + romanOrNum + "</gold> (Lv. " + level + ") ke item" + (targetPlayer.equals(sender) ? "." : " milik <white>" + miniMessage.escapeTags(targetPlayer.getName()) + "</white>.")));
             if (!targetPlayer.equals(sender)) {
-                targetPlayer.sendMessage(miniMessage.deserialize("<green>✓ Item yang kamu pegang telah diberi enchantment <gold>" + formatEnchantName(enchantment) + " " + romanOrNum + "</gold> oleh admin.</green>"));
+                targetPlayer.sendMessage(miniMessage.deserialize("<#f5c542>Enchant</#f5c542> <dark_gray>·</dark_gray> <green>Itemmu diberi enchantment <gold>" + formatEnchantName(enchantment) + " " + romanOrNum + "</gold> oleh admin.</green>"));
             }
         } catch (Exception e) {
             sender.sendMessage(miniMessage.deserialize("<red>Gagal menerapkan enchantment: " + e.getMessage() + "</red>"));
@@ -252,11 +252,11 @@ public class EnchantCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendUsage(CommandSender sender, String label) {
-        sender.sendMessage(miniMessage.deserialize("<gold><bold>=== Apexsions Custom Enchant ===</bold></gold>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/" + label + " <enchantment> <level></yellow> <gray>- Beri enchant pada item di tangan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/" + label + " <player> <enchantment> <level></yellow> <gray>- Beri enchant pada item pemain lain</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/" + label + " remove <enchantment></yellow> <gray>- Hapus enchant dari item di tangan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gray>Batas level: <gold>" + plugin.getConfigManager().getEnchantMultiplier() + "x level vanilla</gold> (cth: Sharpness 20, Protection 12, Mending 4).</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Enchant</#f5c542> <dark_gray>·</dark_gray> <white>Panduan Perintah</white>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/" + label + " <enchantment> <level></gold> <gray>- Beri enchant pada item di tangan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/" + label + " <pemain> <enchantment> <level></gold> <gray>- Beri enchant pada item pemain lain</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/" + label + " remove <enchantment></gold> <gray>- Hapus enchant dari item di tangan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gray>Batas level: <gold>" + plugin.getConfigManager().getEnchantMultiplier() + "x level vanilla</gold> (mis. Sharpness 20, Protection 12, Mending 4).</gray>"));
     }
 
     @Override

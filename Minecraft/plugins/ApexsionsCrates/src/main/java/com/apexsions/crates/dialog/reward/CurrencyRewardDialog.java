@@ -40,9 +40,9 @@ public class CurrencyRewardDialog extends Dialog<Crate> {
     private static final DialogElementLocale BODY = LangEntry.builder("Dialog.Reward.Currency.Body").dialogElement(400,
         "Pilih jenis saldo currency yang ingin dijadikan reward untuk crate ini.",
         "",
-        GREEN.wrap("• Rupiah (Rp.):") + " Ditampilkan sebagai " + GREEN.and(BOLD).wrap("Glowing Emerald") + ".",
-        AQUA.wrap("• Diamond (💎):") + " Ditampilkan sebagai " + AQUA.and(BOLD).wrap("Glowing Diamond") + ".",
-        YELLOW.wrap("• Battle Coins (🪙):") + " Ditampilkan sebagai " + YELLOW.and(BOLD).wrap("Glowing Gold Ingot") + ".",
+        GREEN.wrap("• Rupiah (Rp):") + " Ditampilkan sebagai " + GREEN.and(BOLD).wrap("Glowing Emerald") + ".",
+        AQUA.wrap("• Diamond:") + " Ditampilkan sebagai " + AQUA.and(BOLD).wrap("Glowing Diamond") + ".",
+        YELLOW.wrap("• Battle Coins:") + " Ditampilkan sebagai " + YELLOW.and(BOLD).wrap("Glowing Gold Ingot") + ".",
         "",
         GRAY.wrap("Pemenang crate akan mendapatkan saldo langsung ke akun Apexsions.")
     );
@@ -80,7 +80,7 @@ public class CurrencyRewardDialog extends Dialog<Crate> {
                 String currencyId = nbtHolder.getText(INPUT_CURRENCY, "rupiah");
                 double amount = nbtHolder.getDouble(INPUT_AMOUNT, 50000.0);
                 if (amount <= 0) {
-                    player.sendMessage(MiniMessage.miniMessage().deserialize("<red>⚠ Nominal saldo harus lebih besar dari 0!</red>"));
+                    player.sendMessage(MiniMessage.miniMessage().deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <red>Nominal saldo harus lebih besar dari 0.</red>"));
                     return;
                 }
 
@@ -100,18 +100,18 @@ public class CurrencyRewardDialog extends Dialog<Crate> {
                 String idPrefix;
 
                 if (isRupiah) {
-                    titleDisplay = "<green><bold>Rp. " + formattedAmt + "</bold></green>";
-                    currencyDisplay = "<yellow>Rupiah (Rp.)</yellow>";
+                    titleDisplay = "<green><bold>Rp " + formattedAmt + "</bold></green>";
+                    currencyDisplay = "<green>Rupiah (Rp)</green>";
                     commandStr = "ecoadmin give %player% " + (long) amount + " rupiah";
                     idPrefix = "eco_rupiah_";
                 } else if (isDiamond) {
-                    titleDisplay = "<aqua><bold>" + formattedAmt + " 💎</bold></aqua>";
-                    currencyDisplay = "<aqua>Diamond (💎)</aqua>";
+                    titleDisplay = "<aqua><bold>" + formattedAmt + " Diamond</bold></aqua>";
+                    currencyDisplay = "<aqua>Diamond</aqua>";
                     commandStr = "ecoadmin give %player% " + (long) amount + " diamond";
                     idPrefix = "eco_diamond_";
                 } else {
-                    titleDisplay = "<yellow><bold>" + formattedAmt + " 🪙</bold></yellow>";
-                    currencyDisplay = "<yellow>Battle Coins (🪙)</yellow>";
+                    titleDisplay = "<yellow><bold>" + formattedAmt + " Battle Coins</bold></yellow>";
+                    currencyDisplay = "<yellow>Battle Coins</yellow>";
                     commandStr = "abp currency add %player% " + (long) amount;
                     idPrefix = "bp_coins_";
                 }
@@ -135,7 +135,7 @@ public class CurrencyRewardDialog extends Dialog<Crate> {
 
                 Optional<Rarity> rarityOpt = plugin.getCrateManager().getMostCommonRarity();
                 if (rarityOpt.isEmpty()) {
-                    player.sendMessage(MiniMessage.miniMessage().deserialize("<red>⚠ Tidak ada rarity yang dikonfigurasi! Tambahkan rarity dulu sebelum membuat reward.</red>"));
+                    player.sendMessage(MiniMessage.miniMessage().deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <red>Belum ada rarity yang dikonfigurasi. Tambahkan rarity dulu sebelum membuat reward.</red>"));
                     return;
                 }
                 Rarity rarity = rarityOpt.get();
@@ -150,7 +150,7 @@ public class CurrencyRewardDialog extends Dialog<Crate> {
 
                 crate.addReward(reward);
                 crate.markDirty();
-                player.sendMessage(mm.deserialize("<green>✓ Berhasil menambahkan Reward Currency " + titleDisplay + " (Glowing) ke dalam crate!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menambahkan Reward Currency " + titleDisplay + " ke dalam crate.</green>"));
                 user.callback();
             });
         });
@@ -158,9 +158,9 @@ public class CurrencyRewardDialog extends Dialog<Crate> {
 
     private List<WrappedSingleOptionEntry> getCurrencyOptions() {
         List<WrappedSingleOptionEntry> list = new ArrayList<>();
-        list.add(new WrappedSingleOptionEntry("rupiah", "💵 Rupiah (Rp.) — Glowing Emerald", true));
-        list.add(new WrappedSingleOptionEntry("diamond", "💎 Diamond (💎) — Glowing Diamond", false));
-        list.add(new WrappedSingleOptionEntry("battle_coins", "🪙 Battle Coins (🪙) — Glowing Gold Ingot", false));
+        list.add(new WrappedSingleOptionEntry("rupiah", "Rupiah (Rp) - Glowing Emerald", true));
+        list.add(new WrappedSingleOptionEntry("diamond", "Diamond - Glowing Diamond", false));
+        list.add(new WrappedSingleOptionEntry("battle_coins", "Battle Coins - Glowing Gold Ingot", false));
         return list;
     }
 }

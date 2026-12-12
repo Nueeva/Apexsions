@@ -54,13 +54,13 @@ public class AdminRewardItemEditMenu extends Gui {
                 overviewLore.add("§7Jumlah: §aRp. " + String.format("%,d", (long) item.getAmount()).replace(',', '.'));
                 overviewLore.add("§7Mata Uang: §eRUPIAH (Rp.)");
             } else if ("diamond".equalsIgnoreCase(cId)) {
-                overviewLore.add("§7Nama: §f" + item.getAmount() + " 💎");
-                overviewLore.add("§7Jumlah: §a" + item.getAmount() + " 💎");
-                overviewLore.add("§7Mata Uang: §eDIAMOND (💎)");
+                overviewLore.add("§7Nama: §f" + item.getAmount() + " Diamond");
+                overviewLore.add("§7Jumlah: §a" + item.getAmount() + " Diamond");
+                overviewLore.add("§7Mata Uang: §eDiamond");
             } else {
-                overviewLore.add("§7Nama: §f" + item.getAmount() + " 🪙");
-                overviewLore.add("§7Jumlah: §a" + item.getAmount() + " 🪙");
-                overviewLore.add("§7Mata Uang: §eBATTLE COINS (🪙)");
+                overviewLore.add("§7Nama: §f" + item.getAmount() + " Battle Coins");
+                overviewLore.add("§7Jumlah: §a" + item.getAmount() + " Battle Coins");
+                overviewLore.add("§7Mata Uang: §eBattle Coins");
             }
         } else if (item.getType() == RewardType.ITEM) {
             overviewLore.add("§7Jumlah: §a" + item.getAmount() + "x");
@@ -94,7 +94,7 @@ public class AdminRewardItemEditMenu extends Gui {
             if (isStackable) {
                 // Stackable: Allow Amount Editing via Chat Input
                 setButton(20, new GuiButton(new ItemBuilder(Material.ANVIL)
-                        .name("&e&l[🔢] UBAH JUMLAH ITEM (Saat ini: x" + item.getAmount() + ")")
+                        .name("&e&lUbah Jumlah Item (x" + item.getAmount() + ")")
                         .lore(List.of(
                                 "&7Item ini &adapat di-stack&7.",
                                 "&7Maksimum stack: &f" + itemStack.getMaxStackSize(),
@@ -120,7 +120,7 @@ public class AdminRewardItemEditMenu extends Gui {
             } else {
                 // Non-stackable: Locked to 1
                 setButton(20, new GuiButton(new ItemBuilder(Material.BARRIER)
-                        .name("&c&l[🔒] JUMLAH TERKUNCI (x1)")
+                        .name("&c&lJumlah Terkunci (x1)")
                         .lore(List.of(
                                 "&7Item ini &ctidak dapat di-stack&7",
                                 "&7(seperti senjata, armor, alat, totem, dll).",
@@ -136,17 +136,17 @@ public class AdminRewardItemEditMenu extends Gui {
             }
             String amountDisplay = "rupiah".equalsIgnoreCase(cId)
                     ? ("Rp. " + String.format("%,d", (long) item.getAmount()).replace(',', '.'))
-                    : ("diamond".equalsIgnoreCase(cId) ? (item.getAmount() + " 💎") : (item.getAmount() + " 🪙"));
+                    : ("diamond".equalsIgnoreCase(cId) ? (item.getAmount() + " Diamond") : (item.getAmount() + " Battle Coins"));
             final String activeCId = cId;
 
             setButton(19, new GuiButton(new ItemBuilder(Material.GOLD_INGOT)
-                    .name("&e&l[💰] UBAH JUMLAH SALDO (Saat ini: " + amountDisplay + ")")
-                    .lore(List.of("&7Atur nominal saldo yang diberikan.", " ", "&eKlik untuk mengubah via GUI >"))
+                    .name("&e&lUbah Jumlah Saldo (" + amountDisplay + ")")
+                    .lore(List.of("&7Atur nominal saldo yang diberikan.", " ", "&eKlik untuk mengubah"))
                     .build(), event -> {
                 plugin.getChatInputManager().startNumericInput(player, "Masukkan nominal saldo baru:", newAmount -> {
                     String name = "rupiah".equalsIgnoreCase(activeCId)
                             ? ("Rp. " + String.format("%,d", (long) newAmount).replace(',', '.'))
-                            : ("diamond".equalsIgnoreCase(activeCId) ? (newAmount + " 💎") : (newAmount + " 🪙"));
+                            : ("diamond".equalsIgnoreCase(activeCId) ? (newAmount + " Diamond") : (newAmount + " Battle Coins"));
                     RewardItem updated = new RewardItem(RewardType.CURRENCY, item.getMaterial(), newAmount, name, item.getCommands(), item.getPermission(), item.getItemData(), activeCId, item.isSpecialPreview());
                     plugin.getRewardManager().updateReward(level, passId, rewardIndex, updated);
                     player.sendMessage("§aNominal saldo berhasil diubah menjadi §e" + name + "§a!");
@@ -156,14 +156,14 @@ public class AdminRewardItemEditMenu extends Gui {
 
             // Currency Switcher (100% GUI Buttons)
             setButton(21, new GuiButton(new ItemBuilder(Material.SUNFLOWER)
-                    .name("&6&l[🔄] GANTI MATA UANG (Saat ini: " + activeCId.toUpperCase() + ")")
+                    .name("&6&lGanti Mata Uang (" + activeCId.toUpperCase() + ")")
                     .lore(List.of(
                             "&7Klik untuk beralih tipe mata uang:",
                             "&f- Rupiah (Rp.)",
-                            "&f- Battle Coins (🪙)",
-                            "&f- Diamond (💎)",
+                            "&f- Battle Coins",
+                            "&f- Diamond",
                             " ",
-                            "&eKlik untuk beralih >"
+                            "&eKlik untuk beralih"
                     ))
                     .build(), event -> {
                 String[] currs = new String[]{"rupiah", "battle_coins", "diamond"};
@@ -178,7 +178,7 @@ public class AdminRewardItemEditMenu extends Gui {
                 Material icon = nextCurr.equalsIgnoreCase("rupiah") ? Material.GOLD_INGOT : (nextCurr.equalsIgnoreCase("diamond") ? Material.DIAMOND : Material.SUNFLOWER);
                 String name = "rupiah".equalsIgnoreCase(nextCurr)
                         ? ("Rp. " + String.format("%,d", (long) item.getAmount()).replace(',', '.'))
-                        : (nextCurr.equalsIgnoreCase("diamond") ? (item.getAmount() + " 💎") : (item.getAmount() + " 🪙"));
+                        : (nextCurr.equalsIgnoreCase("diamond") ? (item.getAmount() + " Diamond") : (item.getAmount() + " Battle Coins"));
                 RewardItem updated = new RewardItem(RewardType.CURRENCY, icon, item.getAmount(), name, item.getCommands(), item.getPermission(), item.getItemData(), nextCurr, item.isSpecialPreview());
                 plugin.getRewardManager().updateReward(level, passId, rewardIndex, updated);
                 player.sendMessage("§aMata uang diubah menjadi §e" + nextCurr.toUpperCase() + "§a!");
@@ -186,7 +186,7 @@ public class AdminRewardItemEditMenu extends Gui {
             }));
         } else if (item.getType() == RewardType.COMMAND) {
             setButton(20, new GuiButton(new ItemBuilder(Material.COMMAND_BLOCK)
-                    .name("&b&l[⚡] UBAH PERINTAH COMMAND")
+                    .name("&b&lUbah Perintah Hadiah")
                     .lore(List.of(
                             "&7Perintah saat ini:",
                             "&f" + (item.getName() != null ? item.getName() : "None"),

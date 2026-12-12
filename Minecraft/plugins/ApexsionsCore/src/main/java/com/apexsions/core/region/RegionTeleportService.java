@@ -21,23 +21,23 @@ public class RegionTeleportService {
 
     public boolean teleport(Player player, Region region) {
         if (region == null) {
-            player.sendMessage(miniMessage.deserialize("<red>Region not found or invalid.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Wilayah kerajaan tidak ditemukan atau tidak valid.</red>"));
             return false;
         }
 
         Optional<Location> spawnLoc = region.getBukkitSpawnLocation();
         if (spawnLoc.isEmpty()) {
-            player.sendMessage(miniMessage.deserialize("<red>Spawn location for " + region.getDisplayName() + " is not configured or world is unloaded.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Lokasi spawn untuk <yellow>" + region.getDisplayName() + "</yellow> belum diatur atau dunia belum dimuat.</red>"));
             return false;
         }
 
-        player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <gray>Menteleportasi Anda ke ibukota <yellow>" + region.getDisplayName() + "</yellow>...</gray>"));
+        player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Teleportasi ke ibukota <yellow>" + region.getDisplayName() + "</yellow>...</gray>"));
         player.teleportAsync(spawnLoc.get()).thenAccept(success -> {
             if (success) {
-                player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <green>Selamat datang di wilayah kedaulatan <yellow>" + region.getDisplayName() + "</yellow>!</green>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green>Selamat datang di wilayah <yellow>" + region.getDisplayName() + "</yellow>.</green>"));
                 player.playSound(player.getLocation(), org.bukkit.Sound.ITEM_CHORUS_FRUIT_TELEPORT, 0.8f, 1.0f);
             } else {
-                player.sendMessage(miniMessage.deserialize("<red>Teleportasi gagal. Silakan coba sesaat lagi.</red>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi gagal. Silakan coba sesaat lagi.</red>"));
             }
         });
 

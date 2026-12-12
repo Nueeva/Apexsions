@@ -105,11 +105,11 @@ public class TradeMenu extends Gui {
         // 4. Player Money Offer Button (Slot 2)
         if (myOffer == null || myOffer.getCurrency() == null || myOffer.getMoneyAmount() <= 0) {
             setButton(MY_MONEY_SLOT, new GuiButton(new ItemBuilder(Material.REDSTONE)
-                    .name("&c&l[+] KIRIM SALDO / DIAMOND 💎")
+                    .name("&c&l[+] Kirim Saldo / Diamond")
                     .lore(List.of(
-                            "&7Status: &cTidak mengirim uang/diamond 💎",
+                            "&7Status: &cTidak mengirim uang atau diamond",
                             " ",
-                            "&eKlik untuk memilih mata uang & jumlah >"
+                            "&eKlik untuk memilih mata uang & jumlah"
                     ))
                     .build(), event -> {
                 session.setTemporarilyClosing(true);
@@ -134,10 +134,10 @@ public class TradeMenu extends Gui {
         // 5. Partner Money Info Display (Slot 6)
         if (partnerOffer == null || partnerOffer.getCurrency() == null || partnerOffer.getMoneyAmount() <= 0) {
             setButton(PARTNER_MONEY_SLOT, new GuiButton(new ItemBuilder(Material.REDSTONE)
-                    .name("&c&lTAWARAN SALDO LAWAN")
+                    .name("&c&lTawaran Saldo Lawan")
                     .lore(List.of(
                             "&7Pemain &e" + partner.getName() + " &7tidak",
-                            "&7mengirim saldo atau diamond 💎."
+                            "&7mengirim saldo atau diamond."
                     ))
                     .build(), null));
         } else {

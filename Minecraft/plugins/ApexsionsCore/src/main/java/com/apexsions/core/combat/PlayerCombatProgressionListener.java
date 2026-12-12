@@ -57,7 +57,7 @@ public class PlayerCombatProgressionListener implements Listener {
                             lastActionBarSent.put(attacker.getUniqueId(), now);
                             double pct = pveBonus * 100.0;
                             attacker.sendActionBar(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(
-                                    "<#C9A45C>⚔ Serangan Terinfusi: <#2ecc71>+" + String.format(java.util.Locale.US, "%.1f", pct) + "% PvE</#2ecc71> <gray>(Lv." + attackerLevel + ")</gray>"
+                                    "<#f5c542>Bonus PvE</#f5c542> <dark_gray>·</dark_gray> <#2ecc71>+" + String.format(java.util.Locale.US, "%.1f", pct) + "% Damage</#2ecc71> <gray>(Lv." + attackerLevel + ")</gray>"
                             ));
                         }
                     }

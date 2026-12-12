@@ -78,8 +78,8 @@ public class VanishCommand implements CommandExecutor, TabCompleter {
 
             boolean nowVanished = vanishManager.toggleVanish(target, false);
             sender.sendMessage(mm.deserialize(
-                    "<green>✓ Berhasil mengubah mode vanish untuk <yellow>" + target.getName() + "</yellow> menjadi: "
-                            + (nowVanished ? "<red><bold>VANISHED</bold></red>" : "<green><bold>VISIBLE</bold></green>") + ".</green>"
+                    "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <gray>Status vanish <white>" + mm.escapeTags(target.getName()) + "</white> diubah menjadi "
+                            + (nowVanished ? "<red><bold>Vanish</bold></red>" : "<green><bold>Terlihat</bold></green>") + ".</gray>"
             ));
             return true;
         }
@@ -87,21 +87,21 @@ public class VanishCommand implements CommandExecutor, TabCompleter {
         // Case 3: 2 args: /vanish <target> -s
         if (args.length >= 2) {
             if (!sender.hasPermission(Permissions.VANISH_OTHERS)) {
-                sender.sendMessage(mm.deserialize("<red>Kamu tidak memiliki izin untuk mengubah status vanish pemain lain.</red>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk mengubah status vanish pemain lain.</red>"));
                 return true;
             }
 
             Player target = Bukkit.getPlayer(args[0]);
             if (target == null || !target.isOnline()) {
-                sender.sendMessage(mm.deserialize("<red>Pemain target '" + args[0] + "' tidak ditemukan atau sedang offline.</red>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[0]) + "</white> tidak ditemukan atau sedang offline.</red>"));
                 return true;
             }
 
             boolean silent = args[1].equalsIgnoreCase("-s") || args[1].equalsIgnoreCase("silent");
             boolean nowVanished = vanishManager.toggleVanish(target, silent);
             sender.sendMessage(mm.deserialize(
-                    "<green>✓ Berhasil mengubah mode vanish (Silent: " + silent + ") untuk <yellow>" + target.getName() + "</yellow> menjadi: "
-                            + (nowVanished ? "<red><bold>VANISHED</bold></red>" : "<green><bold>VISIBLE</bold></green>") + ".</green>"
+                    "<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <gray>Status vanish" + (silent ? " (senyap)" : "") + " <white>" + mm.escapeTags(target.getName()) + "</white> diubah menjadi "
+                            + (nowVanished ? "<red><bold>Vanish</bold></red>" : "<green><bold>Terlihat</bold></green>") + ".</gray>"
             ));
             return true;
         }
@@ -117,13 +117,13 @@ public class VanishCommand implements CommandExecutor, TabCompleter {
                 .toList();
 
         if (onlineVanished.isEmpty()) {
-            sender.sendMessage(mm.deserialize("<dark_gray>[<gradient:#f1c40f:#e67e22><bold>Vanish</bold></gradient>]</dark_gray> <gray>Tidak ada staf yang sedang dalam mode vanish saat ini.</gray>"));
+            sender.sendMessage(mm.deserialize("<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <gray>Tidak ada staf yang sedang vanish saat ini.</gray>"));
             return;
         }
 
-        sender.sendMessage(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👻 DAFTAR STAF DALAM MODE VANISH (" + onlineVanished.size() + "):</bold></gradient>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>Vanish</#f5c542> <dark_gray>·</dark_gray> <white>Staf dalam Mode Vanish (" + onlineVanished.size() + ")</white>"));
         for (Player p : onlineVanished) {
-            sender.sendMessage(mm.deserialize("<dark_gray>•</dark_gray> <yellow>" + p.getName() + "</yellow> <gray>(" + p.getWorld().getName() + " " + p.getLocation().getBlockX() + ", " + p.getLocation().getBlockY() + ", " + p.getLocation().getBlockZ() + ")</gray>"));
+            sender.sendMessage(mm.deserialize("<dark_gray>·</dark_gray> <white>" + mm.escapeTags(p.getName()) + "</white> <gray>(" + p.getWorld().getName() + " " + p.getLocation().getBlockX() + ", " + p.getLocation().getBlockY() + ", " + p.getLocation().getBlockZ() + ")</gray>"));
         }
     }
 

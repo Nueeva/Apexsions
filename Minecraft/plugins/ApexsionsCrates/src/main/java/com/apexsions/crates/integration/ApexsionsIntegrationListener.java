@@ -30,7 +30,7 @@ public class ApexsionsIntegrationListener implements Listener {
             var combatService = com.apexsions.core.ApexsionsCorePlugin.getInstance().getCombatTagService();
             if (combatService != null && combatService.isCombatTagged(player.getUniqueId())) {
                 event.setCancelled(true);
-                player.sendMessage(mm.deserialize("<red>✖ Kamu tidak dapat membuka crate saat sedang dalam status Combat Tag!</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak dapat membuka crate saat sedang dalam status Combat Tag.</red>"));
             }
         }
     }
@@ -44,7 +44,7 @@ public class ApexsionsIntegrationListener implements Listener {
             try {
                 ApexsionsCoreAPI coreAPI = ApexsionsCoreProvider.get();
                 coreAPI.addXp(player.getUniqueId(), 25L, XpSource.CUSTOM);
-                player.sendActionBar(mm.deserialize("<gradient:#f1c40f:#e67e22>✦ +25 Core XP</gradient> <gray>(Membuka Crate " + event.getCrate().getName() + ")</gray>"));
+                player.sendActionBar(mm.deserialize("<#f5c542>+25 Core XP</#f5c542> <dark_gray>·</dark_gray> <gray>Membuka Crate " + event.getCrate().getName() + "</gray>"));
             } catch (Exception ignored) {}
         }
 
@@ -54,7 +54,7 @@ public class ApexsionsIntegrationListener implements Listener {
                 ApexsionsBattlepassAPI bpAPI = ApexsionsBattlepassProvider.get();
                 bpAPI.addPlayerXp(player.getUniqueId(), 15);
                 bpAPI.addPlayerPoints(player.getUniqueId(), 1);
-                player.sendActionBar(mm.deserialize("<gradient:#3498db:#9b59b6>✦ +15 Battlepass XP & +1 BP Point</gradient>"));
+                player.sendActionBar(mm.deserialize("<aqua>+15 Battlepass XP</aqua> <dark_gray>·</dark_gray> <#f5c542>+1 BP Point</#f5c542>"));
             } catch (Exception ignored) {}
         }
     }
@@ -70,7 +70,7 @@ public class ApexsionsIntegrationListener implements Listener {
                 if (ApexsionsCoreProvider.isAvailable()) {
                     try {
                         ApexsionsCoreProvider.get().addXp(player.getUniqueId(), 100L, XpSource.CUSTOM);
-                        player.sendActionBar(mm.deserialize("<gold><bold>★ JACKPOT REWARD! +100 Bonus Core XP!</bold></gold>"));
+                        player.sendActionBar(mm.deserialize("<#f5c542><bold>JACKPOT!</bold></#f5c542> <white>+100 Bonus Core XP</white>"));
                     } catch (Exception ignored) {}
                 }
                 if (ApexsionsBattlepassProvider.isAvailable()) {

@@ -43,12 +43,12 @@ public class GraveCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!player.hasPermission(Permissions.GRAVE_USE) && !player.hasPermission(Permissions.GRAVE_ADMIN)) {
-            player.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk menggunakan sistem nisan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk menggunakan sistem nisan.</red>"));
             return true;
         }
 
         if (!manager.isEnabled()) {
-            player.sendMessage(mm.deserialize("<red>❌ Sistem nisan saat ini dinonaktifkan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Sistem nisan sedang dinonaktifkan.</red>"));
             return true;
         }
 
@@ -69,10 +69,10 @@ public class GraveCommand implements CommandExecutor, TabCompleter {
                         } else {
                             yHint = " (Nisan di Y: " + (int) own.getY() + ")";
                         }
-                        player.sendMessage(mm.deserialize("<yellow>⚠ Anda berjarak <gold>" + String.format(java.util.Locale.US, "%.1f", dist) + " blok</gold> dari nisan Anda" + yHint + ".</yellow>"));
-                        player.sendMessage(mm.deserialize("<gray>Dekati lokasi (radius " + manager.getInteractDistance() + " blok) atau gunakan <gold><click:run_command:'/grave compass'>[NAVIGASI KOMPAS]</click></gold> / <gold><click:run_command:'/grave list'>[DETAIL NISAN]</click></gold>.</gray>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu berjarak <gold>" + String.format(java.util.Locale.US, "%.1f", dist) + " blok</gold> dari nisan" + yHint + ".</yellow>"));
+                        player.sendMessage(mm.deserialize("<gray>Dekati lokasi (radius " + manager.getInteractDistance() + " blok) atau gunakan <gold><click:run_command:'/grave compass'>[Kompas]</click></gold> <dark_gray>·</dark_gray> <gold><click:run_command:'/grave list'>[Detail Nisan]</click></gold>.</gray>"));
                     } else {
-                        player.sendMessage(mm.deserialize("<yellow>⚠ Anda berada di dunia berbeda dari nisan Anda (" + own.getWorldName() + "). Gunakan <gold>/grave list</gold> untuk melihat lokasinya.</yellow>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu berada di dunia berbeda dari nisanmu (<white>" + own.getWorldName() + "</white>). Gunakan <gold>/grave list</gold>.</yellow>"));
                     }
                 } else {
                     player.sendMessage(mm.deserialize("<gray>Tidak ada nisan aktif milik Anda.</gray>"));
@@ -101,13 +101,13 @@ public class GraveCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!hasAdmin(player)) {
-            player.sendMessage(mm.deserialize("<red>❌ Anda hanya dapat melihat nisan diri sendiri.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu hanya dapat melihat nisan milikmu sendiri.</red>"));
             return true;
         }
 
         OfflinePlayer target = PlayerResolver.resolveOffline(args[0]);
         if (target == null || target.getUniqueId() == null) {
-            player.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[0] + "</yellow> tidak ditemukan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[0]) + "</white> tidak ditemukan.</red>"));
             return true;
         }
         sendList(player, target);
@@ -116,46 +116,42 @@ public class GraveCommand implements CommandExecutor, TabCompleter {
 
     private void handleAdmin(Player player, String[] args) {
         if (!hasAdmin(player)) {
-            player.sendMessage(mm.deserialize("<red>❌ Fitur admin nisan hanya untuk Staff & Admin.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Fitur admin nisan hanya untuk staf.</red>"));
             return;
         }
         if (args.length >= 3 && args[1].equalsIgnoreCase("remove")) {
             OfflinePlayer target = PlayerResolver.resolveOffline(args[2]);
             if (target == null || target.getUniqueId() == null) {
-                player.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[2] + "</yellow> tidak ditemukan.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[2]) + "</white> tidak ditemukan.</red>"));
                 return;
             }
             if (manager.forceRelease(target.getUniqueId())) {
-                player.sendMessage(mm.deserialize("<gradient:#2ecc71:#27ae60><bold>✔ NISAN DILEPAS!</bold></gradient> <gray>Nisan milik <yellow>" + (target.getName() != null ? target.getName() : args[2]) + "</yellow> telah dibuka paksa.</gray>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <green>Nisan milik <white>" + mm.escapeTags(target.getName() != null ? target.getName() : args[2]) + "</white> berhasil dilepas.</green>"));
             } else {
-                player.sendMessage(mm.deserialize("<red>❌ Tidak ada nisan aktif untuk <yellow>" + args[2] + "</yellow>.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Tidak ada nisan aktif untuk <white>" + mm.escapeTags(args[2]) + "</white>.</red>"));
             }
             return;
         }
         if (args.length >= 2) {
             OfflinePlayer target = PlayerResolver.resolveOffline(args[1]);
             if (target == null || target.getUniqueId() == null) {
-                player.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[1] + "</yellow> tidak ditemukan.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[1]) + "</white> tidak ditemukan.</red>"));
                 return;
             }
             sendList(player, target);
             return;
         }
-        player.sendMessage(mm.deserialize("<gray>Gunakan: <yellow>/grave admin remove <pemain></yellow></gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/grave admin remove <pemain></white></gray>"));
     }
 
     private void sendList(Player viewer, OfflinePlayer target) {
         List<GraveRecord> graves = manager.getGraves(target.getUniqueId());
         String name = target.getName() != null ? target.getName() : target.getUniqueId().toString();
 
-        Component header = mm.deserialize("<dark_gray>══════════════════════════════════════════════</dark_gray>");
-        viewer.sendMessage(Component.empty());
-        viewer.sendMessage(header);
-        viewer.sendMessage(mm.deserialize("<gradient:#e74c3c:#c0392b><bold>☠ DAFTAR NISAN: " + name + "</bold></gradient>"));
+        viewer.sendMessage(mm.deserialize("<#f5c542>Nisan</#f5c542> <dark_gray>·</dark_gray> <white>" + mm.escapeTags(name) + "</white>"));
 
         if (graves.isEmpty()) {
             viewer.sendMessage(mm.deserialize("<gray>Tidak ada nisan aktif.</gray>"));
-            viewer.sendMessage(header);
             return;
         }
 
@@ -167,25 +163,23 @@ public class GraveCommand implements CommandExecutor, TabCompleter {
             if (dist >= 0) {
                 int diffY = (int) Math.round(grave.getY() - viewer.getLocation().getY());
                 String yHint = diffY <= -3 ? " (" + Math.abs(diffY) + "m di bawah)" : (diffY >= 3 ? " (" + diffY + "m di atas)" : "");
-                distStr = " <dark_gray>|</dark_gray> <aqua>Jarak: " + String.format(java.util.Locale.US, "%.1f", dist) + "m" + yHint + "</aqua>";
+                distStr = " <dark_gray>·</dark_gray> <aqua>Jarak: " + String.format(java.util.Locale.US, "%.1f", dist) + "m" + yHint + "</aqua>";
             }
-            viewer.sendMessage(mm.deserialize("<gold>#" + index++ + "</gold> <gray>Dunia:</gray> <yellow>" + grave.getWorldName()
-                    + "</yellow> <dark_gray>|</dark_gray> <gold>X: " + (int) grave.getX() + ", Y: " + (int) grave.getY() + ", Z: " + (int) grave.getZ()
+            viewer.sendMessage(mm.deserialize("<gold>#" + index++ + "</gold> <gray>Dunia:</gray> <white>" + grave.getWorldName()
+                    + "</white> <dark_gray>·</dark_gray> <gold>X: " + (int) grave.getX() + ", Y: " + (int) grave.getY() + ", Z: " + (int) grave.getZ()
                     + "</gold>" + distStr));
             viewer.sendMessage(mm.deserialize("<gray>Sisa waktu:</gray> <aqua>" + grave.remainingFormatted() + "</aqua>"
-                    + (grave.getCause() != null && !grave.getCause().isBlank() ? " <dark_gray>|</dark_gray> <gray>Sebab: <red>" + grave.getCause() + "</red></gray>" : "")));
+                    + (grave.getCause() != null && !grave.getCause().isBlank() ? " <dark_gray>·</dark_gray> <gray>Sebab: <red>" + mm.escapeTags(grave.getCause()) + "</red></gray>" : "")));
 
-            Component btnTake = mm.deserialize("<green><bold>[AMBIL]</bold></green>")
+            Component btnTake = mm.deserialize("<green>[Ambil]</green>")
                     .clickEvent(ClickEvent.runCommand("/grave open"))
-                    .hoverEvent(HoverEvent.showText(mm.deserialize("<green>Klik untuk membuka nisan (harus berada di radius " + manager.getInteractDistance() + " blok)</green>")));
-            Component btnCompass = mm.deserialize("<gold><bold>[KOMPAS]</bold></gold>")
+                    .hoverEvent(HoverEvent.showText(mm.deserialize("<green>Klik untuk membuka nisan (radius " + manager.getInteractDistance() + " blok)</green>")));
+            Component btnCompass = mm.deserialize("<gold>[Kompas]</gold>")
                     .clickEvent(ClickEvent.runCommand("/grave compass"))
-                    .hoverEvent(HoverEvent.showText(mm.deserialize("<yellow>Arahkan kompas navigasi ke nisan ini</yellow>")));
+                    .hoverEvent(HoverEvent.showText(mm.deserialize("<yellow>Arahkan kompas ke nisan ini</yellow>")));
 
-            viewer.sendMessage(Component.text(" ").append(btnTake).append(Component.text("   ")).append(btnCompass));
+            viewer.sendMessage(Component.text(" ").append(btnTake).append(Component.text("  ")).append(btnCompass));
         }
-        viewer.sendMessage(header);
-        viewer.sendMessage(Component.empty());
     }
 
     private boolean hasAdmin(Player player) {

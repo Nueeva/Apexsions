@@ -117,7 +117,7 @@ public class BedrockFormAdapter {
             Object builder = builderMethod.invoke(null);
 
             // Set title
-            builder.getClass().getMethod("title", String.class).invoke(builder, title != null ? title : "Input Required");
+            builder.getClass().getMethod("title", String.class).invoke(builder, title != null ? title : "Input Diperlukan");
 
             // Set text input field
             String cleanPrompt = prompt != null ? prompt : "Masukkan nilai:";
@@ -139,7 +139,7 @@ public class BedrockFormAdapter {
                             try {
                                 onInput.accept(finalVal);
                             } catch (Exception ex) {
-                                player.sendMessage("§cError processing input: " + ex.getMessage());
+                                player.sendMessage("§cGagal memproses input: " + ex.getMessage());
                             }
                         });
                     }
@@ -207,28 +207,28 @@ public class BedrockFormAdapter {
             Method builderMethod = simpleFormClass.getMethod("builder");
             Object builder = builderMethod.invoke(null);
 
-            builder.getClass().getMethod("title", String.class).invoke(builder, "APEXSIONS VOTE");
+            builder.getClass().getMethod("title", String.class).invoke(builder, "Apexsions Vote");
 
-            String content = "§6§lAPEXSIONS BILIK SUARA (BEDROCK)\n"
-                    + "§7Dukung kedaulatan peradaban dan klaim imbalan pusaka Anda!\n\n"
-                    + "§e§lImbalan Sah Tiap Suara:\n"
-                    + " §e• §f3x Kunci Peti Pusaka (Vote Keys)\n"
-                    + " §a• §fRp 1.000 Saldo Uang Peradaban\n\n"
+            String content = "§6§lApexsions Vote (Bedrock)\n"
+                    + "§7Dukung server Apexsions dan klaim hadiah vote kamu!\n\n"
+                    + "§e§lHadiah Setiap Vote:\n"
+                    + " §e· §f3x Vote Keys\n"
+                    + " §a· §fRp 1.000\n\n"
                     + "§b§lTautan Resmi Voting:\n"
-                    + " §f• Vote Langsung: " + directVoteUrl + "\n"
-                    + " §f• Portal Web: " + webPortalUrl + "\n\n"
-                    + "§6§lPanduan Suara Cepat:\n"
-                    + "§71. Pilih tombol 'Vote di Minecraft-MP' di bawah untuk mendapatkan link di chat.\n"
+                    + " §f· Vote Langsung: " + directVoteUrl + "\n"
+                    + " §f· Portal Web: " + webPortalUrl + "\n\n"
+                    + "§6§lPanduan Cepat:\n"
+                    + "§71. Pilih tombol 'Vote di Minecraft-MP' di bawah untuk menyalin link di chat.\n"
                     + "§72. Masukkan username: §e" + player.getName() + " §7di halaman vote.\n"
-                    + "§a3. Hadiah 3x Keys & Rp 1.000 otomatis masuk tanpa perlu verifikasi manual!";
+                    + "§a3. Hadiah 3x Keys & Rp 1.000 otomatis masuk setelah vote berhasil.";
 
             builder.getClass().getMethod("content", String.class).invoke(builder, content);
 
             // Buttons
-            builder.getClass().getMethod("button", String.class).invoke(builder, "🗳 Vote di Minecraft-MP");
-            builder.getClass().getMethod("button", String.class).invoke(builder, "🌐 Buka Portal Web & Streak");
-            builder.getClass().getMethod("button", String.class).invoke(builder, "🎁 Informasi Imbalan");
-            builder.getClass().getMethod("button", String.class).invoke(builder, "✕ Tutup");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Vote di Minecraft-MP");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Buka Portal Web & Streak");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Informasi Hadiah");
+            builder.getClass().getMethod("button", String.class).invoke(builder, "Tutup");
 
             Class<?> responseClass = Class.forName("org.geysermc.cumulus.response.SimpleFormResponse");
             java.lang.reflect.InvocationHandler validHandler = (proxy, method, args) -> {
@@ -240,17 +240,17 @@ public class BedrockFormAdapter {
                         Bukkit.getScheduler().runTask(plugin, () -> {
                             if (clickedId == 0) {
                                 // Direct Vote Link
-                                player.sendMessage("§6[APEXSIONS VOTE] §fTautan voting Minecraft-MP: §b" + directVoteUrl);
+                                player.sendMessage("§6Apexsions §8· §fTautan voting Minecraft-MP: §b" + directVoteUrl);
                                 player.sendMessage("§7Username untuk voting: §e" + player.getName());
-                                player.sendMessage("§7Imbalan: §e3x Vote Keys §f+ §aRp 1.000§7.");
+                                player.sendMessage("§7Hadiah: §e3x Vote Keys §f+ §aRp 1.000§7.");
                             } else if (clickedId == 1) {
                                 // Portal Web Link
-                                player.sendMessage("§6[APEXSIONS VOTE] §fPortal Web Bilik Suara: §b" + webPortalUrl);
-                                player.sendMessage("§7Cek ranking voter, histori vote, dan streak harian peradaban Anda.");
+                                player.sendMessage("§6Apexsions §8· §fPortal Web Vote: §b" + webPortalUrl);
+                                player.sendMessage("§7Cek peringkat voter, riwayat vote, dan streak harianmu.");
                             } else if (clickedId == 2) {
                                 // Info message
-                                player.sendMessage("§6[APEXSIONS VOTE] §eImbalan Suara Sah: §f3x Kunci Peti Vote + Rp 1.000 saldo peradaban.");
-                                player.sendMessage("§7Auto-Reward: Hadiah otomatis masuk begitu Anda selesai memberikan suara!");
+                                player.sendMessage("§6Apexsions §8· §eHadiah Vote: §f3x Vote Keys + Rp 1.000.");
+                                player.sendMessage("§7Hadiah otomatis masuk begitu kamu selesai voting.");
                             }
                         });
                     }

@@ -144,6 +144,14 @@ public interface ApexsionsCoreAPI {
     }
 
     /**
+     * Returns true when the given Java player has successfully loaded the custom Apexsions resource pack.
+     * Always returns false for Bedrock players or clients without the pack.
+     */
+    default boolean hasCustomResourcePack(@NotNull UUID uuid) {
+        return false;
+    }
+
+    /**
      * Retrieves clean decoupled PlayerChatProfile DTO for chat formatting, hover tooltips, and tablists.
      */
     @NotNull

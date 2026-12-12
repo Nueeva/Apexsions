@@ -39,71 +39,71 @@ public class CosmeticsManager implements Listener {
     }
 
     private void registerDefaultCosmetics() {
-        // ════════════════ HEAD AURAS (Interval: 3 ticks) ════════════════
+        // --- HEAD AURAS (Interval: 3 ticks) ---
         registerCosmetic(new CosmeticItem("zenith_halo", CosmeticType.AURA,
-                "<gradient:#ffe900:#f39c12><bold>👑 Zenithar Sun Halo</bold></gradient>",
+                "<gradient:#ffe900:#f39c12><bold>Zenithar Sun Halo</bold></gradient>",
                 "Cincin cahaya surya keemasan berputar di atas kepala.",
                 Material.GLOWSTONE, Particle.END_ROD, new KingdomCondition("ZENITHAR", 10), 3));
 
         registerCosmetic(new CosmeticItem("sol_flame", CosmeticType.AURA,
-                "<gradient:#ff4d4d:#c0392b><bold>🔥 Solterra Flame Crown</bold></gradient>",
+                "<gradient:#ff4d4d:#c0392b><bold>Solterra Flame Crown</bold></gradient>",
                 "Mahkota api abadi yang menyala gagah perkasa.",
                 Material.BLAZE_POWDER, Particle.FLAME, new KingdomCondition("SOLTERRA", 10), 3));
 
         registerCosmetic(new CosmeticItem("sylva_blossom", CosmeticType.AURA,
-                "<gradient:#87ceeb:#2ecc71><bold>🌸 Sylvamoor Petal Breeze</bold></gradient>",
+                "<gradient:#87ceeb:#2ecc71><bold>Sylvamoor Petal Breeze</bold></gradient>",
                 "Pusaran kelopak bunga sakura dan angin segar alam.",
                 Material.CHERRY_LEAVES, Particle.CHERRY_LEAVES, new KingdomCondition("SYLVAMOOR", 10), 3));
 
         registerCosmetic(new CosmeticItem("void_orbit", CosmeticType.AURA,
-                "<gradient:#9b59b6:#34495e><bold>🌌 Void Star Orbit</bold></gradient>",
+                "<gradient:#9b59b6:#34495e><bold>Void Star Orbit</bold></gradient>",
                 "Partikel bintang kehampaan berputar di sekitar kepalamu.",
                 Material.ENDER_EYE, Particle.PORTAL, new LevelCondition(35), 3));
 
         registerCosmetic(new CosmeticItem("celestial_halo", CosmeticType.AURA,
-                "<gradient:#00dfd8:#007adf><bold>⚡ Celestial Spark Halo</bold></gradient>",
+                "<gradient:#00dfd8:#007adf><bold>Celestial Spark Halo</bold></gradient>",
                 "Lingkaran petir kosmik surgawi berenergi tinggi.",
                 Material.BEACON, Particle.ELECTRIC_SPARK, new LevelCondition(60), 3));
 
-        // ════════════════ FOOTSTEP TRAILS (Interval: 2 ticks) ════════════════
+        // --- FOOTSTEP TRAILS (Interval: 2 ticks) ---
         registerCosmetic(new CosmeticItem("flame_step", CosmeticType.TRAIL,
-                "<gradient:#ff9f43:#ee5253><bold>🔥 Jejak Api Berkobar</bold></gradient>",
+                "<gradient:#ff9f43:#ee5253><bold>Jejak Api Berkobar</bold></gradient>",
                 "Meninggalkan jejak bara api setiap kali melangkah.",
                 Material.FIRE_CHARGE, Particle.FLAME, new LevelCondition(15), 2));
 
         registerCosmetic(new CosmeticItem("cherry_step", CosmeticType.TRAIL,
-                "<gradient:#ff9ff3:#f368e0><bold>🌸 Jejak Kelopak Sakura</bold></gradient>",
+                "<gradient:#ff9ff3:#f368e0><bold>Jejak Kelopak Sakura</bold></gradient>",
                 "Guguran daun bunga sakura yang elok di setiap jejak langkah.",
                 Material.CHERRY_SAPLING, Particle.CHERRY_LEAVES, new LevelCondition(20), 2));
 
         registerCosmetic(new CosmeticItem("rune_step", CosmeticType.TRAIL,
-                "<gradient:#54a0ff:#5f27cd><bold>✨ Jejak Runic Mystic</bold></gradient>",
+                "<gradient:#54a0ff:#5f27cd><bold>Jejak Runic Mystic</bold></gradient>",
                 "Huruf rune sihir kuno terpancar di lantai saat berlari.",
                 Material.ENCHANTING_TABLE, Particle.ENCHANT, new LevelCondition(30), 2));
 
         registerCosmetic(new CosmeticItem("spark_step", CosmeticType.TRAIL,
-                "<gradient:#feca57:#ff9f43><bold>⚡ Jejak Listrik Kilat</bold></gradient>",
+                "<gradient:#feca57:#ff9f43><bold>Jejak Listrik Kilat</bold></gradient>",
                 "Percikan kilat statis berkecepatan tinggi di kakimu.",
                 Material.LIGHTNING_ROD, Particle.ELECTRIC_SPARK, new LevelCondition(45), 2));
 
         registerCosmetic(new CosmeticItem("gold_step", CosmeticType.TRAIL,
-                "<gradient:#ffeaa7:#fdcb6e><bold>💰 Jejak Kilau Emas VIP</bold></gradient>",
+                "<gradient:#ffeaa7:#fdcb6e><bold>Jejak Kilau Emas VIP</bold></gradient>",
                 "Partikel debu emas bertaburan mengikuti pergerakanmu.",
                 Material.GOLD_BLOCK, Particle.WAX_ON, new PermissionCondition(Permissions.COSMETICS_VIP, "Rank VIP / Donatur"), 2));
 
-        // ════════════════ KILL EFFECTS ════════════════
+        // --- KILL EFFECTS ---
         registerCosmetic(new CosmeticItem("lightning_kill", CosmeticType.KILL_EFFECT,
-                "<gradient:#00d2d3:#54a0ff><bold>⚡ Sambaran Petir Kosmetik</bold></gradient>",
+                "<gradient:#00d2d3:#54a0ff><bold>Sambaran Petir Kosmetik</bold></gradient>",
                 "Petir kosmik menyambar lokasi musuh yang kamu kalahkan.",
                 Material.NETHERITE_SWORD, Particle.ELECTRIC_SPARK, new LevelCondition(25), 1));
 
         registerCosmetic(new CosmeticItem("confetti_kill", CosmeticType.KILL_EFFECT,
-                "<gradient:#ff9ff3:#feca57><bold>🎉 Ledakan Kembang Api Emas</bold></gradient>",
+                "<gradient:#ff9ff3:#feca57><bold>Ledakan Kembang Api Emas</bold></gradient>",
                 "Ledakan konfeti kembang api emas meriah saat eliminasi musuh.",
                 Material.FIREWORK_ROCKET, Particle.TOTEM_OF_UNDYING, new LevelCondition(50), 1));
 
         registerCosmetic(new CosmeticItem("blood_kill", CosmeticType.KILL_EFFECT,
-                "<gradient:#ee5253:#c0392b><bold>🩸 Kabut Darah Ksatria</bold></gradient>",
+                "<gradient:#ee5253:#c0392b><bold>Kabut Darah Ksatria</bold></gradient>",
                 "Kabut darah merah pekat meletup saat musuh tersungkur.",
                 Material.REDSTONE, Particle.CRIMSON_SPORE, new LevelCondition(70), 1));
     }

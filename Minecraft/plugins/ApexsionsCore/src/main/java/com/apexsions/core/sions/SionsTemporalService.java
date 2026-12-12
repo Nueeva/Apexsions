@@ -166,8 +166,8 @@ public class SionsTemporalService {
             timeStr = sec + " Detik";
         }
 
-        String chatMsg = "<dark_purple>✦ [TERRA INTERDICTA]</dark_purple> <yellow>Segel waktu kuno bergetar! Wilayah anomali ini akan mengalami rekonstruksi temporal dalam <aqua><bold>" + timeStr + "</bold></aqua>.</yellow>";
-        String actionMsg = "<gradient:#8e44ad:#d4af37>⏳ Rekonstruksi Temporal Sions: <yellow><bold>" + timeStr + "</bold></yellow></gradient>";
+        String chatMsg = "<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <yellow>Wilayah Terra Interdicta akan dipulihkan dalam <aqua><bold>" + timeStr + "</bold></aqua>.</yellow>";
+        String actionMsg = "<#f5c542>Rekonstruksi Sions</#f5c542> <dark_gray>·</dark_gray> <yellow><bold>" + timeStr + "</bold></yellow>";
 
         boolean serverWide = plugin.getConfig().getBoolean("sions-temporal.broadcast-server", false);
 

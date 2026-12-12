@@ -125,17 +125,13 @@ public class CustomInputTextGUI {
         ensureListener(plugin);
         pendingChatFallbacks.put(player.getUniqueId(), new ChatFallbackSession(plugin, onInput, onCancel));
 
-        player.sendMessage(Component.empty());
-        player.sendMessage(mm.deserialize("<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>"));
-        player.sendMessage(mm.deserialize("<yellow><b>" + (title != null ? title : "INPUT") + "</b></yellow>"));
-        player.sendMessage(mm.deserialize("<gray>" + (prompt != null ? prompt : "Silakan ketik jawaban Anda di chat:") + "</gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>" + (title != null ? title : "Input") + "</#f5c542> <dark_gray>·</dark_gray> <gray>" + (prompt != null ? prompt : "Ketik jawabanmu di chat:") + "</gray>"));
         if (defaultText != null && !defaultText.isBlank()) {
             player.sendMessage(mm.deserialize("<dark_gray>Default: " + defaultText + "</dark_gray>"));
         }
-        Component cancelBtn = mm.deserialize("<red><b>[BATALKAN INPUT]</b></red>")
+        Component cancelBtn = mm.deserialize("<red>[Batal]</red>")
                 .clickEvent(ClickEvent.runCommand("/apexsionscancelinput"));
         player.sendMessage(cancelBtn);
-        player.sendMessage(mm.deserialize("<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>"));
     }
 
     private static synchronized void ensureListener(Plugin plugin) {

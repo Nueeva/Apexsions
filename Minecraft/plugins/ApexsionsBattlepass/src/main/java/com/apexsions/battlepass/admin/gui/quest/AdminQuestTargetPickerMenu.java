@@ -52,7 +52,7 @@ public class AdminQuestTargetPickerMenu extends Gui {
 
         // Slot 10 is ALWAYS "ANY / SEMUA (Bebas)"
         setButton(10, new GuiButton(new ItemBuilder(Material.NETHER_STAR)
-                .name("&e&l[★] SEMUA / APA SAJA (BEBAS)")
+                .name("&e&lSemua / Apa Saja (Bebas)")
                 .lore(List.of(
                         "&7Pemain dapat menyelesaikan quest menggunakan",
                         "&7target apa pun yang sesuai tipe objektif.",

@@ -99,13 +99,13 @@ public class ContainerCommand implements CommandExecutor, TabCompleter {
             return;
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
-        player.sendMessage(mm.deserialize("<gradient:#2ecc71:#27ae60><bold>TAS DIRAPIKAN!</bold></gradient> <gray>" + count + " tumpukan item di tas disusun & digabung." + (includeHotbar ? " <gold>(Termasuk hotbar)</gold>" : "") + "</gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <green>Tas dirapikan.</green> <gray>" + count + " tumpuk item disusun & digabung." + (includeHotbar ? " <gold>(Termasuk hotbar)</gold>" : "") + "</gray>"));
     }
 
     private void sortChest(Player player) {
         Inventory container = manager.resolveTargetContainer(player);
         if (container == null) {
-            player.sendMessage(mm.deserialize("<yellow>Tidak ada peti/tong terbuka atau di depan Anda. Buka atau arahkan pandangan ke peti terlebih dahulu.</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <yellow>Tidak ada peti/tong terbuka di depanmu. Buka atau arahkan pandangan ke peti terlebih dahulu.</yellow>"));
             return;
         }
         sortContainerInventory(player, container);
@@ -114,35 +114,35 @@ public class ContainerCommand implements CommandExecutor, TabCompleter {
     private void sortContainerInventory(Player player, Inventory container) {
         int count = manager.sort(container);
         if (count < 0) {
-            player.sendMessage(mm.deserialize("<gray>Peti sudah kosong.</gray>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <gray>Peti sudah kosong.</gray>"));
             return;
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
-        player.sendMessage(mm.deserialize("<gradient:#2ecc71:#27ae60><bold>PETI DIRAPIKAN!</bold></gradient> <gray>" + count + " jenis item disusun & digabung.</gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <green>Peti dirapikan.</green> <gray>" + count + " jenis item disusun & digabung.</gray>"));
     }
 
     private void handleDeposit(Player player) {
         if (!player.hasPermission(Permissions.CONTAINER_USE)) {
-            player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk menyetor item.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk menyetor item.</red>"));
             return;
         }
         if (!manager.isDepositEnabled()) {
-            player.sendMessage(mm.deserialize("<red>Fitur setor cepat sedang dinonaktifkan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <red>Fitur setor cepat sedang dinonaktifkan.</red>"));
             return;
         }
         Inventory container = manager.resolveTargetContainer(player);
         if (container == null) {
-            player.sendMessage(mm.deserialize("<yellow>Buka atau arahkan pandangan ke peti/tong terlebih dahulu, lalu gunakan <gold>/deposit</gold>.</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <yellow>Buka atau arahkan pandangan ke peti terlebih dahulu, lalu jalankan <white>/deposit</white>.</yellow>"));
             return;
         }
         int moved = manager.quickDeposit(player, container);
         if (moved <= 0) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<yellow>Tidak ada item yang cocok untuk disetor ke peti ini.</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <yellow>Tidak ada item yang cocok untuk disetor ke peti ini.</yellow>"));
             return;
         }
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<gradient:#2ecc71:#27ae60><bold>SETOR CEPAT!</bold></gradient> <gray>" + moved + " tumpuk item dipindahkan ke peti.</gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Inventory</#f5c542> <dark_gray>·</dark_gray> <green>Setor cepat selesai.</green> <gray>" + moved + " tumpuk item dipindahkan ke peti.</gray>"));
     }
 
     @Override

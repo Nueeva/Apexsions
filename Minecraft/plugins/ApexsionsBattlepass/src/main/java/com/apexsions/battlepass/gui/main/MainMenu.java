@@ -49,7 +49,7 @@ public class MainMenu extends Gui {
         List<String> bpInfoLore = new ArrayList<>();
         bpInfoLore.add("&7Nama: &f" + player.getName());
         bpInfoLore.add("&7Uang: &eRp. " + String.format("%,.0f", rupiahBal).replace(',', '.'));
-        bpInfoLore.add("&7Battle Coins: &e" + String.format("%,.0f", coinsBal).replace(',', '.') + " 🪙");
+        bpInfoLore.add("&7Battle Coins: &e" + String.format("%,.0f", coinsBal).replace(',', '.') + " BC");
         bpInfoLore.add("&7Jenis Pass: &b" + String.join(", ", effectivePasses).toUpperCase());
         bpInfoLore.add(" ");
         int maxLevel = plugin.getRewardManager().getMaxLevel();
@@ -57,8 +57,8 @@ public class MainMenu extends Gui {
         bpInfoLore.add("&7Level: &e" + data.getLevel() + " &8/ &f" + maxLevel + (isMax ? " &6[MAX]" : ""));
         if (isMax) {
             int xpPerCoin = plugin.getConfig().getInt("battlepass.max-level-overflow.xp-per-coin", 10);
-            bpInfoLore.add("&7Exp Berlebih: &a" + data.getXp() + " &8/ &e" + xpPerCoin + " XP &7(➔ +1 🪙)");
-            bpInfoLore.add("&7Progress: &6MAX LEVEL &8(&e" + data.getXp() + "/" + xpPerCoin + " XP ➔ +1 🪙&8)");
+            bpInfoLore.add("&7Exp Berlebih: &a" + data.getXp() + " &8/ &e" + xpPerCoin + " XP &7(+1 BC)");
+            bpInfoLore.add("&7Progress: &6MAX LEVEL &8(&e" + data.getXp() + "/" + xpPerCoin + " XP = +1 BC&8)");
         } else {
             bpInfoLore.add("&7Exp: &a" + data.getXp() + " &8/ &f" + reqXp + " XP");
             bpInfoLore.add("&7Progress: " + xpBar);

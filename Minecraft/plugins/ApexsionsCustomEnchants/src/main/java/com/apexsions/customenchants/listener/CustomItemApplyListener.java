@@ -86,7 +86,7 @@ public class CustomItemApplyListener implements Listener {
             }
 
             player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.5f);
-            player.sendMessage(mm.deserialize("<green>✨ Magic Dust berhasil meningkatkan Success Rate buku sebesar <gold>+" + rate + "%</gold>!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Magic Dust meningkatkan peluang sukses buku sebesar <#f5c542>+" + rate + "%</#f5c542>.</green>"));
             player.updateInventory();
             return;
         }
@@ -118,7 +118,7 @@ public class CustomItemApplyListener implements Listener {
             }
 
             player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_DIAMOND, 1.0f, 1.2f);
-            player.sendMessage(mm.deserialize("<aqua>🛡 White Scroll berhasil diterapkan! Itemmu terlindungi dari 1x kehancuran sihir.</aqua>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <aqua>White Scroll diterapkan. Item terlindungi dari 1x risiko kehancuran sihir.</aqua>"));
             player.updateInventory();
             return;
         }
@@ -157,7 +157,7 @@ public class CustomItemApplyListener implements Listener {
                 }
 
                 player.playSound(player.getLocation(), Sound.ENTITY_ENDER_EYE_DEATH, 1.0f, 1.0f);
-                player.sendMessage(mm.deserialize("<dark_gray>📜 Black Scroll berhasil mengekstrak sihir <gold>" + ench.getDisplayName() + "</gold> menjadi buku 100% Success!</dark_gray>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <gray>Black Scroll mengekstrak sihir <#f5c542>" + ench.getDisplayName() + "</#f5c542> menjadi buku 100% sukses.</gray>"));
                 player.updateInventory();
                 return;
             }
@@ -181,7 +181,7 @@ public class CustomItemApplyListener implements Listener {
             if (!plugin.getEnchantLimitManager().canApplyEnchant(player, equipItem, enchant)) {
                 int limit = plugin.getEnchantLimitManager().getPlayerEnchantLimit(player);
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                player.sendMessage(mm.deserialize("<red><bold>✖ BATAS MAKSIMAL TERCAPAI!</bold> Item ini sudah mencapai batas maksimal sihirmu (<gold>" + limit + " custom enchant</gold>)!</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Batas maksimal tercapai. Item ini sudah mencapai batas <#f5c542>" + limit + " custom enchant</#f5c542>.</red>"));
                 return;
             }
 
@@ -221,7 +221,7 @@ public class CustomItemApplyListener implements Listener {
                 }
 
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green><bold>✓ BERHASIL!</bold> Sihir <gold>" + enchant.getDisplayName() + " " + CustomEnchant.toRoman(targetLevel) + "</gold> berhasil meresap ke dalam item!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Sihir <#f5c542>" + enchant.getDisplayName() + " " + CustomEnchant.toRoman(targetLevel) + "</#f5c542> berhasil dipasang ke item.</green>"));
                 awardCoreXp(player, enchant, targetLevel);
             } else {
                 // FAILED!
@@ -244,7 +244,7 @@ public class CustomItemApplyListener implements Listener {
                         }
 
                         player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1.0f, 1.0f);
-                        player.sendMessage(mm.deserialize("<aqua><bold>🛡 WHITE SCROLL AKTIF!</bold> Itemmu terlindungi dari kehancuran, namun White Scroll telah terpakai!</aqua>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <aqua>White Scroll aktif. Itemmu selamat dari kehancuran, namun scroll telah terpakai.</aqua>"));
                     } else {
                         // Destroyed
                         if (cursorIsBook) {
@@ -253,11 +253,11 @@ public class CustomItemApplyListener implements Listener {
                             event.getView().setCursor(new ItemStack(Material.AIR));
                         }
                         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 0.8f);
-                        player.sendMessage(mm.deserialize("<red><bold>☠ HANCUR!</bold> Energi sihir tidak terkendali dan item hancur berkeping-keping!</red>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Penempaan gagal dan item hancur oleh energi sihir.</red>"));
                     }
                 } else {
                     player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BREAK, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red><bold>✖ GAGAL!</bold> Penempaan sihir gagal, tetapi itemmu selamat dari kehancuran.</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Penempaan sihir gagal, tetapi itemmu tetap selamat.</red>"));
                 }
             }
             player.updateInventory();
@@ -289,7 +289,7 @@ public class CustomItemApplyListener implements Listener {
                 }
             }
             player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.2f);
-            player.sendMessage(mm.deserialize("<green>✨ Kamu membuka Mystery Dust dan menemukan item sihir!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Kamu membuka Mystery Dust dan menemukan item sihir.</green>"));
             player.updateInventory();
         }
     }

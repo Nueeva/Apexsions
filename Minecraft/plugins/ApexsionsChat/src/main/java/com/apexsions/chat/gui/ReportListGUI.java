@@ -26,8 +26,8 @@ public class ReportListGUI extends BaseChatGUI {
     public ReportListGUI(ApexsionsChatPlugin plugin, int page) {
         this.plugin = plugin;
         this.page = Math.max(1, page);
-        String titleStr = plugin.getConfigManager().getReportsConfig().getString("reports.gui.title", "<dark_gray>🛡️ Staff Report Inbox</dark_gray>");
-        this.inventory = Bukkit.createInventory(this, 45, miniMessage.deserialize(titleStr + " <gray>(Page " + this.page + ")</gray>"));
+        String titleStr = plugin.getConfigManager().getReportsConfig().getString("reports.gui.title", "<dark_gray>Kotak Laporan Staf</dark_gray>");
+        this.inventory = Bukkit.createInventory(this, 45, miniMessage.deserialize(titleStr + " <gray>(Hal. " + this.page + ")</gray>"));
     }
 
     public void loadAndOpen(Player player) {
@@ -64,15 +64,15 @@ public class ReportListGUI extends BaseChatGUI {
 
         // Navigation Buttons
         if (page > 1) {
-            inventory.setItem(36, createNavButton("<yellow>◀ Previous Page</yellow>", Material.ARROW));
+            inventory.setItem(36, createNavButton("<yellow>Halaman Sebelumnya</yellow>", Material.ARROW));
         }
-        inventory.setItem(38, createNavButton("<gradient:#3498db:#2980b9><bold>⬅ Kembali ke Admin Hub</bold></gradient>", Material.ARROW));
+        inventory.setItem(38, createNavButton("<aqua>Kembali ke Admin Hub</aqua>", Material.ARROW));
         if (reports.size() >= 21) {
-            inventory.setItem(44, createNavButton("<yellow>Next Page ▶</yellow>", Material.ARROW));
+            inventory.setItem(44, createNavButton("<yellow>Halaman Berikutnya</yellow>", Material.ARROW));
         }
 
         // Close Button
-        inventory.setItem(40, createNavButton("<red>Close</red>", Material.BARRIER));
+        inventory.setItem(40, createNavButton("<red>Tutup</red>", Material.BARRIER));
     }
 
     private ItemStack createReportCard(Report report) {
@@ -87,15 +87,15 @@ public class ReportListGUI extends BaseChatGUI {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(miniMessage.deserialize("<gold><bold>Report #" + report.getReportId() + "</bold></gold> <gray>(" + report.getStatus().name() + ")</gray>"));
+            meta.displayName(miniMessage.deserialize("<gold><bold>Laporan #" + report.getReportId() + "</bold></gold> <gray>(" + report.getStatus().name() + ")</gray>"));
             List<Component> lore = new ArrayList<>();
-            lore.add(miniMessage.deserialize("<gray>Reporter: <white>" + report.getReporterName() + "</white></gray>"));
-            lore.add(miniMessage.deserialize("<gray>Reported Player: <red><bold>" + report.getReportedName() + "</bold></red></gray>"));
-            lore.add(miniMessage.deserialize("<gray>Reason: <yellow>" + report.getReason() + "</yellow></gray>"));
-            lore.add(miniMessage.deserialize("<gray>World: <white>" + report.getWorld() + "</white></gray>"));
-            lore.add(miniMessage.deserialize("<gray>Date: <white>" + dtf.format(report.getTimestamp()) + "</white></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Pelapor: <white>" + miniMessage.escapeTags(report.getReporterName()) + "</white></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Terlapor: <red><bold>" + miniMessage.escapeTags(report.getReportedName()) + "</bold></red></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Alasan: <yellow>" + miniMessage.escapeTags(report.getReason()) + "</yellow></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Dunia: <white>" + report.getWorld() + "</white></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Tanggal: <white>" + dtf.format(report.getTimestamp()) + "</white></gray>"));
             lore.add(Component.empty());
-            lore.add(miniMessage.deserialize("<yellow>⚡ Click to review details & take action</yellow>"));
+            lore.add(miniMessage.deserialize("<yellow>Klik untuk meninjau & menindaklanjuti</yellow>"));
             meta.lore(lore);
             item.setItemMeta(meta);
         }

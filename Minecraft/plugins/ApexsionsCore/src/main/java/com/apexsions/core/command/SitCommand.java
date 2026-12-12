@@ -35,26 +35,26 @@ public class SitCommand implements CommandExecutor, TabCompleter {
         if (args.length >= 1 && sender.hasPermission(Permissions.POSE_ADMIN)) {
             Player target = Bukkit.getPlayer(args[0]);
             if (target == null || !target.isOnline()) {
-                sender.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[0] + "</yellow> tidak ditemukan atau sedang offline.</red>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[0]) + "</white> tidak ditemukan atau sedang offline.</red>"));
                 return true;
             }
             if (poseManager.isSitting(target)) {
                 poseManager.standUp(target, true);
-                sender.sendMessage(mm.deserialize("<green>✔ <yellow>" + target.getName() + "</yellow> telah diberdirikan.</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green><white>" + mm.escapeTags(target.getName()) + "</white> diberdirikan.</green>"));
             } else {
                 poseManager.sit(target, null, false);
-                sender.sendMessage(mm.deserialize("<green>✔ <yellow>" + target.getName() + "</yellow> telah didudukkan.</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <green><white>" + mm.escapeTags(target.getName()) + "</white> didudukkan.</green>"));
             }
             return true;
         }
 
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(mm.deserialize("<red>❌ Perintah ini hanya dapat dijalankan oleh pemain.</red>"));
+            sender.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Perintah ini hanya bisa dijalankan oleh pemain.</red>"));
             return true;
         }
 
         if (!player.hasPermission(Permissions.POSE_SIT)) {
-            player.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk menggunakan perintah ini.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk perintah ini.</red>"));
             return true;
         }
 

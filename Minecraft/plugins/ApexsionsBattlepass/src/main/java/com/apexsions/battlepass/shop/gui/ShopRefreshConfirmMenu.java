@@ -40,13 +40,13 @@ public class ShopRefreshConfirmMenu extends Gui {
 
         // 1. Refresh Details Card (Slot 13)
         setButton(13, new GuiButton(new ItemBuilder(Material.COMPASS)
-                .name("&e&lRINCIAN REFRESH SHOP")
+                .name("&e&lRincian Refresh Shop")
                 .lore(List.of(
                         "&7Kategori: &f" + categoryName,
-                        "&7Biaya Refresh: &e" + cost + " 🪙",
+                        "&7Biaya Refresh: &e" + cost + " BC",
                         " ",
-                        "&7Saldo Saat Ini: &e" + currentCoins + " 🪙",
-                        "&7Sisa Setelah Refresh: " + (canAfford ? "&a" + remainingCoins + " 🪙" : "&cSaldo Kurang!"),
+                        "&7Saldo Saat Ini: &e" + currentCoins + " BC",
+                        "&7Sisa Setelah Refresh: " + (canAfford ? "&a" + remainingCoins + " BC" : "&cSaldo Kurang"),
                         "&7Refresh Hari Ini: &b" + data.getDailyRefreshCount() + " kali",
                         " ",
                         "&7Merotasi daftar item shop secara acak",
@@ -57,22 +57,22 @@ public class ShopRefreshConfirmMenu extends Gui {
         // 2. Confirm Button (Slot 29)
         if (canAfford) {
             setButton(29, new GuiButton(new ItemBuilder(Material.LIME_CONCRETE)
-                    .name("&a&l[✔] YA, REFRESH SEKARANG")
+                    .name("&a&lYa, Refresh Sekarang")
                     .lore(List.of(
-                            "&7Potong &e" + cost + " 🪙",
-                            "&7dan dapatkan rotasi item baru!",
+                            "&7Potong &e" + cost + " BC",
+                            "&7dan dapatkan rotasi item baru.",
                             " ",
-                            "&eKlik untuk konfirmasi refresh >"
+                            "&eKlik untuk konfirmasi refresh"
                     ))
                     .build(), event -> {
                 ShopRefreshService.RefreshResult result = plugin.getShopRefreshService().executeRefresh(player, category);
                 switch (result) {
                     case SUCCESS -> {
-                        player.sendMessage("§aBerhasil merefresh katalog §e" + categoryName + " §aseharga §e" + cost + " 🪙§a!");
+                        player.sendMessage("§6Battlepass §8· §aBerhasil refresh katalog §e" + categoryName + " §aseharga §e" + cost + " BC§a.");
                         shopMenu.open();
                     }
                     case INSUFFICIENT_FUNDS -> {
-                        player.sendMessage("§cSaldo Battle Coins Anda tidak cukup untuk refresh! Butuh §e" + cost + " 🪙");
+                        player.sendMessage("§6Battlepass §8· §cSaldo Battle Coins tidak cukup untuk refresh. Butuh §e" + cost + " BC§c.");
                         shopMenu.open();
                     }
                     case ON_COOLDOWN -> {
@@ -93,26 +93,26 @@ public class ShopRefreshConfirmMenu extends Gui {
             }));
         } else {
             setButton(29, new GuiButton(new ItemBuilder(Material.GRAY_CONCRETE)
-                    .name("&c&l[✖] SALDO TIDAK CUKUP")
+                    .name("&c&lSaldo Tidak Cukup")
                     .lore(List.of(
-                            "&7Anda membutuhkan &e" + cost + " Battle Coins",
+                            "&7Kamu membutuhkan &e" + cost + " Battle Coins",
                             "&7untuk melakukan refresh pada kategori ini.",
                             " ",
-                            "&cKumpulkan coins dari Quest BattlePass!"
+                            "&cKumpulkan koin dari Quest BattlePass."
                     ))
                     .build(), event -> {
-                player.sendMessage("§cSaldo Battle Coins Anda tidak cukup untuk refresh! Butuh §e" + cost + " Battle Coins");
+                player.sendMessage("§6Battlepass §8· §cSaldo Battle Coins tidak cukup untuk refresh. Butuh §e" + cost + " Battle Coins§c.");
             }));
         }
 
         // 3. Cancel Button (Slot 33)
         setButton(33, new GuiButton(new ItemBuilder(Material.RED_CONCRETE)
-                .name("&c&l[✖] BATALKAN")
+                .name("&c&lBatalkan")
                 .lore(List.of(
                         "&7Batalkan proses refresh dan",
                         "&7kembali ke menu shop sebelumnya.",
                         " ",
-                        "&eKlik untuk kembali >"
+                        "&eKlik untuk kembali"
                 ))
                 .build(), event -> {
             shopMenu.open();

@@ -63,7 +63,7 @@ public final class ItemLevelRequirement {
      * Returns the styled Adventure Component for the level requirement lore line.
      */
     public static @NotNull Component formatLevelLore(int level) {
-        return mm.deserialize("<gradient:#f39c12:#e67e22><bold>🎖 SYARAT PENGGUNAAN: </bold></gradient><yellow>Level </yellow><gold><bold>" + level + "+</bold></gold>");
+        return mm.deserialize("<#f5c542><bold>SYARAT PENGGUNAAN:</bold></#f5c542> <white>Level " + level + "+</white>");
     }
 
     /**
@@ -226,8 +226,8 @@ public final class ItemLevelRequirement {
         int playerLevel = getPlayerCoreLevel(player);
 
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.9f, 1.0f);
-        player.sendActionBar(mm.deserialize("<red><bold>✖ BUTUH LEVEL " + requiredLevel + "+</bold></red> <dark_gray>•</dark_gray> <gray>Levelmu saat ini: <gold>" + playerLevel + "</gold></gray>"));
-        player.sendMessage(mm.deserialize("<red>⛔ Kamu belum memenuhi syarat level! Butuh <gold><bold>Level " + requiredLevel + "+</bold></gold> di <gradient:#c0392b:#8e1b1b><bold>Apexsions</bold></gradient> untuk memakai <yellow>" + itemNoun + "</yellow> (Levelmu: <gold>Lv. " + playerLevel + "</gold>).</red>"));
+        player.sendActionBar(mm.deserialize("<red><bold>Butuh Level " + requiredLevel + "+</bold></red> <dark_gray>·</dark_gray> <gray>Levelmu saat ini: <#f5c542>" + playerLevel + "</#f5c542></gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu belum memenuhi syarat level. Butuh <#f5c542><bold>Level " + requiredLevel + "+</bold></#f5c542> untuk memakai <white>" + itemNoun + "</white> <gray>(Levelmu: Lv. " + playerLevel + ")</gray>.</red>"));
     }
 
     /**

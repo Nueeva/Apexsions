@@ -66,7 +66,7 @@ public class AdminPlayerDetailMenu extends Gui {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (!plugin.isEnabled() || !player.isOnline()) return;
                 if (ex != null || data == null) {
-                    player.sendMessage("§cError loading player data: " + (ex != null ? ex.getMessage() : "not found"));
+                    player.sendMessage("§cGagal memuat data pemain: " + (ex != null ? ex.getMessage() : "tidak ditemukan"));
                     // Only navigate back if the player is still looking at this (loading) menu.
                     if (player.getOpenInventory().getTopInventory() == inventory && parent != null) {
                         parent.open();
@@ -93,7 +93,7 @@ public class AdminPlayerDetailMenu extends Gui {
 
         // 1. Target Profile Card (Slot 13)
         setButton(13, new GuiButton(new ItemBuilder(Material.PLAYER_HEAD)
-                .name("&e&lPROFIL: " + targetName + " " + (isOnline ? "&a● Online" : "&7○ Offline"))
+                .name("&e&lProfil: " + targetName + " " + (isOnline ? "&aOnline" : "&7Offline"))
                 .lore(List.of(
                         "&7UUID: &8" + targetUuid,
                         " ",
@@ -158,13 +158,13 @@ public class AdminPlayerDetailMenu extends Gui {
                 .lore(List.of(
                         "&7Tambahkan saldo Battle Coins pemain.",
                         " ",
-                        "&a[Klik Kiri] &7+50 🪙",
-                        "&e[Klik Kanan] &7+250 🪙"
+                        "&a[Klik Kiri] &7+50 BC",
+                        "&e[Klik Kanan] &7+250 BC"
                 ))
                 .build(), event -> {
             int amount = (event.getClick() == ClickType.RIGHT) ? 250 : 50;
             plugin.getCurrencyService().addCurrency(targetUuid, amount);
-            player.sendMessage("§aBerhasil menambahkan §e" + amount + " 🪙 §ake §e" + targetName);
+            player.sendMessage("§6Battlepass §8· §aBerhasil menambahkan §e" + amount + " BC §ake §e" + targetName);
             open();
         }));
 
@@ -174,13 +174,13 @@ public class AdminPlayerDetailMenu extends Gui {
                 .lore(List.of(
                         "&7Kurangkan saldo Battle Coins pemain.",
                         " ",
-                        "&c[Klik Kiri] &7-50 🪙",
-                        "&4[Klik Kanan] &7-250 🪙"
+                        "&c[Klik Kiri] &7-50 BC",
+                        "&4[Klik Kanan] &7-250 BC"
                 ))
                 .build(), event -> {
             int amount = (event.getClick() == ClickType.RIGHT) ? 250 : 50;
             plugin.getCurrencyService().removeCurrency(targetUuid, amount);
-            player.sendMessage("§cBerhasil mengurangi §e" + amount + " 🪙 §cdari §e" + targetName);
+            player.sendMessage("§6Battlepass §8· §cBerhasil mengurangi §e" + amount + " BC §cdari §e" + targetName);
             open();
         }));
 

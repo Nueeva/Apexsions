@@ -32,7 +32,7 @@ public class BattlePassSetTierGUI implements InventoryHolder {
     public BattlePassSetTierGUI(ApexsionsCorePlugin plugin, Player admin) {
         this.plugin = plugin;
         this.admin = admin;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f1c40f:#3498db><bold>⭐ SET TIER BATTLEPASS PEMAIN ⭐</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Atur Tier BattlePass</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -46,7 +46,7 @@ public class BattlePassSetTierGUI implements InventoryHolder {
         slotPlayerMap.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<aqua>✦</aqua>");
+        ItemStack decorPane = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Border
         for (int i = 0; i < 54; i++) {
@@ -63,16 +63,16 @@ public class BattlePassSetTierGUI implements InventoryHolder {
         ItemStack header = new ItemStack(Material.EXPERIENCE_BOTTLE);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#f1c40f:#3498db><bold>⭐ KELOLA TIER LEVEL PEMAIN ⭐</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Kelola Tier Level Pemain</bold></#f5c542>"));
             hMeta.lore(List.of(
-                    mm.deserialize("<gray>Klik pada pemain di bawah untuk mengubah level Tier BP:</gray>"),
+                    mm.deserialize("<gray>Klik pemain di bawah untuk mengubah Tier BP:</gray>"),
                     Component.empty(),
-                    mm.deserialize("<green>▶ [Klik Kiri]</green> <yellow><bold>+1 Tier</bold></yellow>"),
-                    mm.deserialize("<red>▶ [Klik Kanan]</red> <yellow><bold>-1 Tier</bold></yellow>"),
-                    mm.deserialize("<gold>▶ [Shift + Klik Kiri]</gold> <gold><bold>+5 Tier</bold></gold>"),
-                    mm.deserialize("<light_purple>▶ [Shift + Klik Kanan]</light_purple> <aqua><bold>Setel Level Manual</bold></aqua>"),
+                    mm.deserialize("<green>Klik Kiri</green> <dark_gray>·</dark_gray> <white>+1 Tier</white>"),
+                    mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>-1 Tier</white>"),
+                    mm.deserialize("<#f5c542>Shift + Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>+5 Tier</white>"),
+                    mm.deserialize("<light_purple>Shift + Klik Kanan</light_purple> <dark_gray>·</dark_gray> <aqua>Atur Level Manual</aqua>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>Pemain online saat ini: <aqua>" + Bukkit.getOnlinePlayers().size() + " pemain</aqua></yellow>")
+                    mm.deserialize("<gray>Pemain online saat ini: <aqua>" + Bukkit.getOnlinePlayers().size() + " pemain</aqua></gray>")
             ));
             header.setItemMeta(hMeta);
         }
@@ -82,11 +82,11 @@ public class BattlePassSetTierGUI implements InventoryHolder {
         ItemStack manualItem = new ItemStack(Material.NAME_TAG);
         ItemMeta mMeta = manualItem.getItemMeta();
         if (mMeta != null) {
-            mMeta.displayName(mm.deserialize("<aqua><bold>✏️ ATUR TIER PEMAIN OFFLINE</bold></aqua>"));
+            mMeta.displayName(mm.deserialize("<aqua><bold>Atur Tier Pemain Offline</bold></aqua>"));
             mMeta.lore(List.of(
-                    mm.deserialize("<gray>Atur level tier pemain offline via chat.</gray>"),
+                    mm.deserialize("<gray>Atur level tier pemain offline lewat chat.</gray>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>▶ Klik untuk input teks <nama> <level></yellow>")
+                    mm.deserialize("<#f5c542>Klik untuk input <nama> <level>.</#f5c542>")
             ));
             manualItem.setItemMeta(mMeta);
         }
@@ -124,10 +124,10 @@ public class BattlePassSetTierGUI implements InventoryHolder {
                         mm.deserialize("<gray>Pass Aktif: " + passBadge + "</gray>"),
                         mm.deserialize("<gray>Tier Saat Ini: <gold><bold>Tier " + bpTier + "</bold></gold></gray>"),
                         Component.empty(),
-                        mm.deserialize("<green>▶ [Klik Kiri] +1 Tier</green>"),
-                        mm.deserialize("<red>▶ [Klik Kanan] -1 Tier</red>"),
-                        mm.deserialize("<gold>▶ [Shift + Klik Kiri] +5 Tier</gold>"),
-                        mm.deserialize("<light_purple>▶ [Shift + Klik Kanan] Setel Manual</light_purple>")
+                        mm.deserialize("<green>Klik Kiri</green> <dark_gray>·</dark_gray> <white>+1 Tier</white>"),
+                        mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>-1 Tier</white>"),
+                        mm.deserialize("<#f5c542>Shift + Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>+5 Tier</white>"),
+                        mm.deserialize("<light_purple>Shift + Klik Kanan</light_purple> <dark_gray>·</dark_gray> <white>Atur Manual</white>")
                 ));
                 skull.setItemMeta(sm);
             }
@@ -139,7 +139,7 @@ public class BattlePassSetTierGUI implements InventoryHolder {
             ItemStack prev = new ItemStack(Material.ARROW);
             ItemMeta pMeta = prev.getItemMeta();
             if (pMeta != null) {
-                pMeta.displayName(mm.deserialize("<yellow><bold>◀ Halaman Sebelumnya (" + page + ")</bold></yellow>"));
+                pMeta.displayName(mm.deserialize("<#f5c542><bold>Halaman Sebelumnya (" + page + ")</bold></#f5c542>"));
                 prev.setItemMeta(pMeta);
             }
             inventory.setItem(45, prev);
@@ -149,7 +149,7 @@ public class BattlePassSetTierGUI implements InventoryHolder {
             ItemStack next = new ItemStack(Material.ARROW);
             ItemMeta nMeta = next.getItemMeta();
             if (nMeta != null) {
-                nMeta.displayName(mm.deserialize("<yellow><bold>Halaman Berikutnya (" + (page + 2) + ") ▶</bold></yellow>"));
+                nMeta.displayName(mm.deserialize("<#f5c542><bold>Halaman Berikutnya (" + (page + 2) + ")</bold></#f5c542>"));
                 next.setItemMeta(nMeta);
             }
             inventory.setItem(53, next);
@@ -159,7 +159,7 @@ public class BattlePassSetTierGUI implements InventoryHolder {
         ItemStack back = new ItemStack(Material.OAK_DOOR);
         ItemMeta bMeta = back.getItemMeta();
         if (bMeta != null) {
-            bMeta.displayName(mm.deserialize("<red><bold>◀ KEMBALI KE PANEL BATTLEPASS</bold></red>"));
+            bMeta.displayName(mm.deserialize("<gray><bold>Kembali ke Panel BattlePass</bold></gray>"));
             bMeta.lore(List.of(mm.deserialize("<gray>Kembali ke menu kontrol BattlePass.</gray>")));
             back.setItemMeta(bMeta);
         }

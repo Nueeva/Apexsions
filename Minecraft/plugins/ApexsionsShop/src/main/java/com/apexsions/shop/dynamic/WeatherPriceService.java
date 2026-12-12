@@ -73,9 +73,9 @@ public class WeatherPriceService {
     public String getWeatherDescription(World world) {
         WeatherType weather = getCurrentWeather(world);
         return switch (weather) {
-            case CLEAR -> "<yellow>☀ Cerah / Kemarau (Bonus Panen +10%)</yellow>";
-            case RAIN -> "<aqua>🌧 Hujan Subur</aqua>";
-            case THUNDER -> "<dark_purple>⚡ Badai Petir (Bonus Drop Monster +15%)</dark_purple>";
+            case CLEAR -> "<yellow>Cerah / Kemarau (Bonus Panen +10%)</yellow>";
+            case RAIN -> "<aqua>Hujan Subur</aqua>";
+            case THUNDER -> "<dark_purple>Badai Petir (Bonus Drop Monster +15%)</dark_purple>";
         };
     }
 }

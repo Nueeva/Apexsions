@@ -74,12 +74,12 @@ public class ShopPlaceholderExpansion extends PlaceholderExpansion {
                 if (plugin.getWeatherPriceService() != null && world != null) {
                     WeatherPriceService.WeatherType wt = plugin.getWeatherPriceService().getCurrentWeather(world);
                     return switch (wt) {
-                        case CLEAR -> "☀ Cerah";
-                        case RAIN -> "🌧 Hujan";
-                        case THUNDER -> "⚡ Badai Petir";
+                        case CLEAR -> "Cerah";
+                        case RAIN -> "Hujan";
+                        case THUNDER -> "Badai Petir";
                     };
                 }
-                return "☀ Cerah";
+                return "Cerah";
             }
             default -> {
                 return null;

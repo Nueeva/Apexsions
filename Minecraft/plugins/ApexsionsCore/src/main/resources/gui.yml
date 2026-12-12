@@ -7,7 +7,7 @@ kingdom-select:
   size: 45
 
 kingdom-navigation:
-  title: "<dark_gray><bold>⚔ MENU KERAJAAN ⚔</bold></dark_gray>"
+  title: "<dark_gray><bold>Menu Kerajaan</bold></dark_gray>"
   size: 27
 
 kingdom-profile:

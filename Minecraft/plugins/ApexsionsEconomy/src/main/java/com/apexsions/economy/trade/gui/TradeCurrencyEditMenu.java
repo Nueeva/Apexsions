@@ -51,12 +51,12 @@ public class TradeCurrencyEditMenu extends Gui {
 
         // 2. Change / Re-select Currency & Amount (Slot 11)
         setButton(11, new GuiButton(new ItemBuilder(Material.ANVIL)
-                .name("&e&l[✏] UBAH JUMLAH / MATA UANG")
+                .name("&e&lUbah Jumlah / Mata Uang")
                 .lore(List.of(
                         "&7Pilih kembali mata uang dan masukkan",
                         "&7nominal baru untuk tawaran ini.",
                         " ",
-                        "&eKlik untuk mengubah >"
+                        "&eKlik untuk mengubah"
                 ))
                 .build(), event -> {
             navigatingAway = true;
@@ -66,12 +66,12 @@ public class TradeCurrencyEditMenu extends Gui {
 
         // 3. Remove Money Offer (Slot 15)
         setButton(15, new GuiButton(new ItemBuilder(Material.LAVA_BUCKET)
-                .name("&c&l[✖] HAPUS TAWARAN SALDO")
+                .name("&c&lHapus Tawaran Saldo")
                 .lore(List.of(
-                        "&7Batalkan penawaran saldo/diamond 💎 ini.",
+                        "&7Batalkan penawaran saldo atau diamond ini.",
                         "&7Status konfirmasi akan direset.",
                         " ",
-                        "&cKlik untuk menghapus tawaran >"
+                        "&cKlik untuk menghapus tawaran"
                 ))
                 .build(), event -> {
             navigatingAway = true;

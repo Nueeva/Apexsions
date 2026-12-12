@@ -122,22 +122,22 @@ public class DeathCoordinateManager {
             record = getLatestDeathRecord(player.getUniqueId());
         }
         if (record == null) {
-            player.sendMessage(mm.deserialize("<red>❌ Belum ada catatan kematian yang terekam untuk Anda.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Belum ada catatan kematian yang terekam untukmu.</red>"));
             return false;
         }
 
         Location loc = record.toLocation();
         if (loc == null || loc.getWorld() == null) {
-            player.sendMessage(mm.deserialize("<red>❌ Dunia tempat kematian (" + record.worldName() + ") tidak ditemukan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Dunia lokasi kematian (<white>" + record.worldName() + "</white>) tidak ditemukan.</red>"));
             return false;
         }
 
         if (!player.getWorld().getName().equalsIgnoreCase(record.worldName())) {
-            player.sendMessage(mm.deserialize("<gold>⚠ Perhatian:</gold> <gray>Titik kematian berada di dimensi <yellow>" + record.getDimensionDisplay() + "</yellow>, sedangkan Anda saat ini berada di <yellow>" + player.getWorld().getName() + "</yellow>.</gray>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <yellow>Lokasi berada di <white>" + record.getDimensionDisplay() + "</white>, sedangkan kamu di <white>" + player.getWorld().getName() + "</white>.</yellow>"));
         }
 
         player.setCompassTarget(loc);
-        player.sendMessage(mm.deserialize("<gradient:#2ecc71:#27ae60><bold>🧭 KOMPAS DIARAHKAN!</bold></gradient> <gray>Jarum kompas Anda kini mengarah ke titik kematian: <gold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</gold>.</gray>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <green>Kompas diarahkan ke titik kematian: <gold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</gold>.</green>"));
         return true;
     }
 
@@ -147,7 +147,7 @@ public class DeathCoordinateManager {
     public void sendSelfDeathNotification(@NotNull Player player) {
         DeathRecord record = getLatestDeathRecord(player.getUniqueId());
         if (record == null) {
-            player.sendMessage(mm.deserialize("<red>❌ Belum ada catatan lokasi kematian yang ditemukan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Belum ada catatan lokasi kematian.</red>"));
             return;
         }
 
@@ -155,37 +155,26 @@ public class DeathCoordinateManager {
         String distStr = distance >= 0 ? String.format(java.util.Locale.ROOT, "%,.1f", distance) + " blok" : "Dimensi Berbeda (" + record.getDimensionDisplay() + ")";
         String blueMapUrl = generateBlueMapUrl(record);
 
-        Component header = mm.deserialize("<dark_gray>══════════════════════════════════════════════════</dark_gray>");
-        Component title = mm.deserialize("<gradient:#e74c3c:#c0392b><bold>☠ KOORDINAT LOKASI KEMATIAN ANDA</bold></gradient>");
-        Component worldLine = mm.deserialize("<gray>Dimensi   :</gray> <yellow>" + record.getDimensionDisplay() + "</yellow>");
-        Component coordLine = mm.deserialize("<gray>Koordinat :</gray> <gold><bold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</bold></gold>");
-        Component distLine = mm.deserialize("<gray>Jarak     :</gray> <aqua>" + distStr + "</aqua>");
-        Component timeLine = mm.deserialize("<gray>Waktu     :</gray> <white>" + record.getTimeAgoFormatted() + "</white>");
-        Component causeLine = mm.deserialize("<gray>Penyebab  :</gray> <red>" + (record.deathCause() != null ? record.deathCause() : "Tidak diketahui") + "</red>");
+        Component title = mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <white>Lokasi Kematian Terakhir</white>");
+        Component worldLine = mm.deserialize("<gray>Dimensi:</gray> <yellow>" + record.getDimensionDisplay() + "</yellow> <dark_gray>·</dark_gray> <gray>Koordinat:</gray> <gold><bold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</bold></gold>");
+        Component distLine = mm.deserialize("<gray>Jarak:</gray> <aqua>" + distStr + "</aqua> <dark_gray>·</dark_gray> <gray>Waktu:</gray> <white>" + record.getTimeAgoFormatted() + "</white>");
+        Component causeLine = mm.deserialize("<gray>Penyebab:</gray> <red>" + (record.deathCause() != null ? mm.escapeTags(record.deathCause()) : "Tidak diketahui") + "</red>");
 
-        Component btnCompass = mm.deserialize("<gold><bold>[🧭 SET ARAH KOMPAS]</bold></gold>")
+        Component btnCompass = mm.deserialize("<gold>[Arahkan Kompas]</gold>")
                 .clickEvent(ClickEvent.runCommand("/deathcoords compass"))
-                .hoverEvent(HoverEvent.showText(mm.deserialize("<yellow>Klik untuk mengarahkan jarum kompasmu ke koordinat ini</yellow>")));
+                .hoverEvent(HoverEvent.showText(mm.deserialize("<yellow>Arahkan jarum kompasmu ke koordinat ini</yellow>")));
 
-        Component btnMap = mm.deserialize("<blue><bold>[🗺 BUKA PETA 3D]</bold></blue>")
+        Component btnMap = mm.deserialize("<aqua>[Buka Peta 3D]</aqua>")
                 .clickEvent(ClickEvent.openUrl(blueMapUrl))
-                .hoverEvent(HoverEvent.showText(mm.deserialize("<aqua>Buka visualisasi satelit BlueMap di browser: <white>" + blueMapUrl + "</white></aqua>")));
+                .hoverEvent(HoverEvent.showText(mm.deserialize("<aqua>Buka BlueMap di browser: <white>" + blueMapUrl + "</white></aqua>")));
 
-        Component actions = Component.text(" ").append(btnCompass).append(Component.text("   ")).append(btnMap);
-        Component footer = mm.deserialize("<dark_gray>══════════════════════════════════════════════════</dark_gray>");
+        Component actions = Component.text(" ").append(btnCompass).append(Component.text("  ")).append(btnMap);
 
-        player.sendMessage(Component.empty());
-        player.sendMessage(header);
         player.sendMessage(title);
         player.sendMessage(worldLine);
-        player.sendMessage(coordLine);
         player.sendMessage(distLine);
-        player.sendMessage(timeLine);
         player.sendMessage(causeLine);
-        player.sendMessage(Component.empty());
         player.sendMessage(actions);
-        player.sendMessage(footer);
-        player.sendMessage(Component.empty());
     }
 
     /**
@@ -196,7 +185,7 @@ public class DeathCoordinateManager {
         String targetName = target.getName() != null ? target.getName() : target.getUniqueId().toString();
 
         if (record == null) {
-            admin.sendMessage(mm.deserialize("<red>❌ Tidak ada data kematian yang terekam untuk pemain <yellow>" + targetName + "</yellow>.</red>"));
+            admin.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Tidak ada data kematian untuk <white>" + mm.escapeTags(targetName) + "</white>.</red>"));
             return;
         }
 
@@ -204,41 +193,30 @@ public class DeathCoordinateManager {
         String distStr = distance >= 0 ? String.format(java.util.Locale.ROOT, "%,.1f", distance) + " blok" : "Dimensi Berbeda (" + record.getDimensionDisplay() + ")";
         String blueMapUrl = generateBlueMapUrl(record);
 
-        Component header = mm.deserialize("<dark_gray>══════════════════════════════════════════════════</dark_gray>");
-        Component title = mm.deserialize("<gradient:#e74c3c:#c0392b><bold>☠ INSPEKSI KOORDINAT KEMATIAN: " + targetName + "</bold></gradient>");
-        Component worldLine = mm.deserialize("<gray>Dimensi   :</gray> <yellow>" + record.getDimensionDisplay() + "</yellow>");
-        Component coordLine = mm.deserialize("<gray>Koordinat :</gray> <gold><bold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</bold></gold>");
-        Component distLine = mm.deserialize("<gray>Jarak     :</gray> <aqua>" + distStr + "</aqua>");
-        Component timeLine = mm.deserialize("<gray>Waktu     :</gray> <white>" + record.getTimeAgoFormatted() + "</white>");
-        Component causeLine = mm.deserialize("<gray>Penyebab  :</gray> <red>" + (record.deathCause() != null ? record.deathCause() : "Tidak diketahui") + "</red>");
+        Component title = mm.deserialize("<#f5c542>Inspeksi Kematian</#f5c542> <dark_gray>·</dark_gray> <white>" + mm.escapeTags(targetName) + "</white>");
+        Component worldLine = mm.deserialize("<gray>Dimensi:</gray> <yellow>" + record.getDimensionDisplay() + "</yellow> <dark_gray>·</dark_gray> <gray>Koordinat:</gray> <gold><bold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</bold></gold>");
+        Component distLine = mm.deserialize("<gray>Jarak:</gray> <aqua>" + distStr + "</aqua> <dark_gray>·</dark_gray> <gray>Waktu:</gray> <white>" + record.getTimeAgoFormatted() + "</white>");
+        Component causeLine = mm.deserialize("<gray>Penyebab:</gray> <red>" + (record.deathCause() != null ? mm.escapeTags(record.deathCause()) : "Tidak diketahui") + "</red>");
 
-        Component btnTp = mm.deserialize("<red><bold>[🚀 TELEPORT ADMIN]</bold></red>")
+        Component btnTp = mm.deserialize("<red>[Teleport Admin]</red>")
                 .clickEvent(ClickEvent.runCommand("/deathcoords tp " + targetName))
-                .hoverEvent(HoverEvent.showText(mm.deserialize("<red>Bypass teleportasi admin langsung ke koordinat kematian " + targetName + "</red>")));
+                .hoverEvent(HoverEvent.showText(mm.deserialize("<red>Teleport ke koordinat kematian " + mm.escapeTags(targetName) + "</red>")));
 
-        Component btnCompass = mm.deserialize("<gold><bold>[🧭 SET KOMPAS]</bold></gold>")
+        Component btnCompass = mm.deserialize("<gold>[Arahkan Kompas]</gold>")
                 .clickEvent(ClickEvent.runCommand("/deathcoords compass " + targetName))
-                .hoverEvent(HoverEvent.showText(mm.deserialize("<yellow>Arahkan kompas admin ke titik ini</yellow>")));
+                .hoverEvent(HoverEvent.showText(mm.deserialize("<yellow>Arahkan kompas ke titik ini</yellow>")));
 
-        Component btnMap = mm.deserialize("<blue><bold>[🗺 BUKA PETA 3D]</bold></blue>")
+        Component btnMap = mm.deserialize("<aqua>[Buka Peta 3D]</aqua>")
                 .clickEvent(ClickEvent.openUrl(blueMapUrl))
-                .hoverEvent(HoverEvent.showText(mm.deserialize("<aqua>Buka satelit 3D BlueMap: <white>" + blueMapUrl + "</white></aqua>")));
+                .hoverEvent(HoverEvent.showText(mm.deserialize("<aqua>Buka BlueMap 3D: <white>" + blueMapUrl + "</white></aqua>")));
 
         Component actions = Component.text(" ").append(btnTp).append(Component.text("  ")).append(btnCompass).append(Component.text("  ")).append(btnMap);
-        Component footer = mm.deserialize("<dark_gray>══════════════════════════════════════════════════</dark_gray>");
 
-        admin.sendMessage(Component.empty());
-        admin.sendMessage(header);
         admin.sendMessage(title);
         admin.sendMessage(worldLine);
-        admin.sendMessage(coordLine);
         admin.sendMessage(distLine);
-        admin.sendMessage(timeLine);
         admin.sendMessage(causeLine);
-        admin.sendMessage(Component.empty());
         admin.sendMessage(actions);
-        admin.sendMessage(footer);
-        admin.sendMessage(Component.empty());
     }
 
     /**

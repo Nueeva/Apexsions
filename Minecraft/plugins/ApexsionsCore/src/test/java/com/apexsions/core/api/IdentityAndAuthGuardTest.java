@@ -46,16 +46,16 @@ class IdentityAndAuthGuardTest {
     }
 
     @Test
-    @DisplayName("Nameplate lines show Title of Kingdom + Level on Line 1 and Rank + Name on Line 2 without staff duplication")
+    @DisplayName("Nameplate lines show Level upfront + Title of Kingdom on Line 1 and Rank + Name on Line 2 without staff duplication")
     void formatsNameplateLines() {
         String playerLine1 = IdentityFormatter.formatNameplateLine1MiniMessage("Warrior", "ZENITHAR", "Zenithar", 42, false);
-        assertEquals("<#f5c542>Warrior of Zenithar</#f5c542> <dark_gray>·</dark_gray> <gray>Lv. 42</gray>", playerLine1);
+        assertEquals("<#f5c542>Lv. 42</#f5c542> <#94a3b8>·</#94a3b8> <#f5c542>Warrior of Zenithar</#f5c542>", playerLine1);
 
         String staffLine1 = IdentityFormatter.formatNameplateLine1MiniMessage("Novice", "AETHERION", "Aetherion", 100, false);
-        assertEquals("<#38bdf8>Conclave of Aetherion</#38bdf8> <dark_gray>·</dark_gray> <gray>Lv. 100</gray>", staffLine1);
+        assertEquals("<#f5c542>Lv. 100</#f5c542> <#94a3b8>·</#94a3b8> <#38bdf8>Conclave of Aetherion</#38bdf8>", staffLine1);
 
         String rankPrefix = IdentityFormatter.formatNameplateRankPrefixMiniMessage("sions");
-        assertEquals("<#22d3ee>Sions</#22d3ee> <dark_gray>·</dark_gray> ", rankPrefix);
+        assertEquals("<#22d3ee><bold>Sions</bold></#22d3ee> <#94a3b8>·</#94a3b8> ", rankPrefix);
     }
 
     @Test

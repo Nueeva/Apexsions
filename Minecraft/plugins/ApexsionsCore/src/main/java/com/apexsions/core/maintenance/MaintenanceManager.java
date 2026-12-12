@@ -56,7 +56,7 @@ public class MaintenanceManager implements Listener {
         plugin.getLogger().log(Level.INFO, "[Maintenance] Maintenance Mode ACTIVATED: " + this.reason);
         
         // Broadcast in-game notification to online players
-        Component alert = miniMessage.deserialize("<gradient:#e74c3c:#c0392b><bold>✦ APEXSIONS MAINTENANCE MODE ✦</bold></gradient>\n<yellow>Server telah beralih ke mode pemeliharaan: <white>" + this.reason + "</white></yellow>");
+        Component alert = miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Server masuk mode pemeliharaan:</red> <white>" + miniMessage.escapeTags(this.reason) + "</white>");
         Bukkit.broadcast(alert);
     }
 
@@ -64,7 +64,7 @@ public class MaintenanceManager implements Listener {
         this.active = false;
         plugin.getLogger().log(Level.INFO, "[Maintenance] Maintenance Mode DEACTIVATED. Server accessible to all players.");
 
-        Component alert = miniMessage.deserialize("<gradient:#2ecc71:#27ae60><bold>✦ APEXSIONS REALM TERBUKA ✦</bold></gradient>\n<green>Mode pemeliharaan telah dinonaktifkan. Selamat datang kembali!</green>");
+        Component alert = miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Mode pemeliharaan dinonaktifkan. Server kembali terbuka.</green>");
         Bukkit.broadcast(alert);
     }
 
@@ -87,10 +87,10 @@ public class MaintenanceManager implements Listener {
         }
 
         Component kickNotice = miniMessage.deserialize(
-                "<gradient:#e74c3c:#c0392b><bold>✦ APEXSIONS MAINTENANCE ✦</bold></gradient>\n\n" +
-                "<yellow>" + message + "</yellow>\n\n" +
-                "<gray>Alasan: <white>" + reason + "</white></gray>\n" +
-                "<dark_gray>Server sedang dalam pemeliharaan teknis. Pantau info resmi di web.apexsions.com</dark_gray>"
+                "<#f5c542><bold>Apexsions</bold></#f5c542> <dark_gray>·</dark_gray> <red>Pemeliharaan Server</red>\n\n" +
+                "<white>" + miniMessage.escapeTags(message) + "</white>\n\n" +
+                "<gray>Alasan: <yellow>" + miniMessage.escapeTags(reason) + "</yellow></gray>\n" +
+                "<dark_gray>Pantau info resmi di web.apexsions.com</dark_gray>"
         );
 
         event.disallow(PlayerLoginEvent.Result.KICK_OTHER, kickNotice);

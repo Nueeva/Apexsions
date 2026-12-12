@@ -42,7 +42,7 @@ public class ConclaveNavigationGUI implements Listener, InventoryHolder {
     public ConclaveNavigationGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.viewingPlayer = player;
-        this.inventory = Bukkit.createInventory(this, 27, mm.deserialize("<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE PORTAL ✦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 27, mm.deserialize("<aqua><bold>Portal Aetherion Conclave</bold></aqua>"));
         buildGUI(player);
     }
 
@@ -66,7 +66,7 @@ public class ConclaveNavigationGUI implements Listener, InventoryHolder {
         inventory.clear();
 
         ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack cyanDecor = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<aqua>✦</aqua>");
+        ItemStack cyanDecor = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, border);
@@ -77,67 +77,66 @@ public class ConclaveNavigationGUI implements Listener, InventoryHolder {
         inventory.setItem(18, cyanDecor);
         inventory.setItem(26, cyanDecor);
 
-        // Header Slot 4: Aether Citadel / Spawn Lobby
+        // Header Slot 4: Spawn Lobby
         inventory.setItem(4, createItem(Material.BEACON,
-                "<gradient:#00f2fe:#4facfe><bold>🏛 THE AETHER CITADEL / LOBBY 🏛</bold></gradient>",
+                "<aqua><bold>Lobby Utama</bold></aqua>",
                 List.of(
-                        "<gray>Pusat dimensi atas pengawas semesta.</gray>",
-                        "<dark_gray>•</dark_gray> <white>Titik pusat perjumpaan antardimensi</white>",
+                        "<gray>Titik pusat pertemuan pemain Apexsions.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk Teleportasi ke Lobby Utama</yellow>"
+                        "<yellow>Klik untuk teleportasi ke Lobby Utama</yellow>"
                 )));
 
         // Slot 10: Zenithar Capital Citadel
         inventory.setItem(10, createItem(Material.GOLD_BLOCK,
-                "<gradient:#f1c40f:#e67e22><bold>👑 IBUKOTA ZENITHAR</bold></gradient>",
+                "<#f5c542><bold>Ibukota Zenithar</bold></#f5c542>",
                 List.of(
                         "<gray>Solarium Spire Citadel (Timur / Zenith)</gray>",
                         "<gray>Pusat dinasti bangsawan & kavaleri cakrawala.</gray>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Teleportasi ke Ibukota</yellow>",
-                        "<aqua>▶ [Klik Kanan] Random Teleport (RTP) di Zenithar</aqua>"
+                        "<yellow>Klik Kiri <dark_gray>·</dark_gray> Teleportasi ke Ibukota</yellow>",
+                        "<aqua>Klik Kanan <dark_gray>·</dark_gray> Random Teleport (RTP) di Zenithar</aqua>"
                 )));
 
         // Slot 12: Solterra Bastion
         inventory.setItem(12, createItem(Material.REDSTONE_BLOCK,
-                "<gradient:#e74c3c:#c0392b><bold>🔥 IBUKOTA SOLTERRA</bold></gradient>",
+                "<red><bold>Ibukota Solterra</bold></red>",
                 List.of(
                         "<gray>Ignis Bastion Fortress (Selatan / Magma)</gray>",
-                        "<gray>Markas magician tempur & tentara cadas.</gray>",
+                        "<gray>Markas penyihir tempur & pasukan cadas.</gray>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Teleportasi ke Ibukota</yellow>",
-                        "<aqua>▶ [Klik Kanan] Random Teleport (RTP) di Solterra</aqua>"
+                        "<yellow>Klik Kiri <dark_gray>·</dark_gray> Teleportasi ke Ibukota</yellow>",
+                        "<aqua>Klik Kanan <dark_gray>·</dark_gray> Random Teleport (RTP) di Solterra</aqua>"
                 )));
 
         // Slot 14: Sylvamoor Eldergrove
         inventory.setItem(14, createItem(Material.EMERALD_BLOCK,
-                "<gradient:#2ecc71:#27ae60><bold>🌿 IBUKOTA SYLVAMOOR</bold></gradient>",
+                "<green><bold>Ibukota Sylvamoor</bold></green>",
                 List.of(
                         "<gray>Eldergrove Sanctuary (Barat / Rimba)</gray>",
-                        "<gray>Pusat peradaban petani & pejuang kanopi.</gray>",
+                        "<gray>Pusat peradaban petani & penjaga rimba.</gray>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Teleportasi ke Ibukota</yellow>",
-                        "<aqua>▶ [Klik Kanan] Random Teleport (RTP) di Sylvamoor</aqua>"
+                        "<yellow>Klik Kiri <dark_gray>·</dark_gray> Teleportasi ke Ibukota</yellow>",
+                        "<aqua>Klik Kanan <dark_gray>·</dark_gray> Random Teleport (RTP) di Sylvamoor</aqua>"
                 )));
 
         // Slot 16: Terra Interdicta (Ancient Sions Ruins)
         inventory.setItem(16, createItem(Material.CRYING_OBSIDIAN,
-                "<gradient:#8e44ad:#9b59b6><bold>🌌 TERRA INTERDICTA</bold></gradient>",
+                "<light_purple><bold>Terra Interdicta</bold></light_purple>",
                 List.of(
                         "<gray>Reruntuhan Kuno Sions (Zona Bahaya Terlarang)</gray>",
                         "<gray>Pusat anomali temporal & peninggalan kuno.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk Teleportasi ke Sions</yellow>"
+                        "<yellow>Klik untuk teleportasi ke Sions</yellow>"
                 )));
 
         // Slot 19: Smart Kingdom RTP Dispatcher
         inventory.setItem(19, createItem(Material.COMPASS,
-                "<gradient:#3498db:#2980b9><bold>🧭 SMART KINGDOM RTP</bold></gradient>",
+                "<aqua><bold>Smart Kingdom RTP</bold></aqua>",
                 List.of(
-                        "<gray>Teleportasi acak di teritori tempat Anda berdiri,</gray>",
-                        "<gray>atau acak di wilayah kerajaan mortal.</gray>",
+                        "<gray>Teleportasi acak di teritori tempat kamu berdiri,</gray>",
+                        "<gray>atau acak di wilayah kerajaan pemain.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk RTP Cerdas</yellow>"
+                        "<yellow>Klik untuk RTP Cerdas</yellow>"
                 )));
 
         // Slot 22: Mortal Incarnation / Emulation Mode
@@ -145,26 +144,26 @@ public class ConclaveNavigationGUI implements Listener, InventoryHolder {
                 ? plugin.getMortalEmulationManager().getEmulatedKingdom(player.getUniqueId()).orElse("NONE")
                 : "NONE";
         String statusDisplay = emulated.equalsIgnoreCase("NONE")
-                ? "<aqua>Murni Aetherion (Upper Realm)</aqua>"
-                : "<gold><bold>" + emulated + "</bold></gold> <gray>(Mode Penyamaran)</gray>";
+                ? "<aqua>Murni Aetherion (Staf)</aqua>"
+                : "<gold><bold>" + emulated + "</bold></gold> <gray>(Mode Simulasi)</gray>";
 
         inventory.setItem(22, createItem(Material.PLAYER_HEAD,
-                "<gradient:#9b59b6:#3498db><bold>🎭 SIMULASI WARGA FANA</bold></gradient>",
+                "<light_purple><bold>Simulasi Warga Kerajaan</bold></light_purple>",
                 List.of(
                         "<gray>Status Saat Ini: " + statusDisplay + "</gray>",
-                        "<gray>Uji mekanik, buff/debuff, & toko dari kacamata fana.</gray>",
+                        "<gray>Uji mekanik, buff/debuff, dan toko dari sudut pandang warga.</gray>",
                         "",
-                        "<yellow>▶ [Klik Kiri] Siklus Kerajaan (Zenithar ➔ Solterra ➔ Sylvamoor)</yellow>",
-                        "<red>▶ [Klik Kanan] Matikan Mode Simulasi (Kembali ke Aetherion)</red>"
+                        "<yellow>Klik Kiri <dark_gray>·</dark_gray> Ganti Kerajaan (Zenithar / Solterra / Sylvamoor)</yellow>",
+                        "<red>Klik Kanan <dark_gray>·</dark_gray> Matikan Simulasi (Kembali ke Aetherion)</red>"
                 )));
 
         // Slot 25: Master Admin Hub
         inventory.setItem(25, createItem(Material.NETHER_STAR,
-                "<gradient:#e74c3c:#f39c12><bold>⚙ MASTER ADMIN HUB</bold></gradient>",
+                "<#f5c542><bold>Master Admin Hub</bold></#f5c542>",
                 List.of(
-                        "<gray>Buka panel kontrol administrasi sentral.</gray>",
+                        "<gray>Buka panel kontrol administrasi pusat.</gray>",
                         "",
-                        "<yellow>▶ Klik untuk Membuka /admin</yellow>"
+                        "<yellow>Klik untuk membuka /admin</yellow>"
                 )));
     }
 
@@ -207,10 +206,10 @@ public class ConclaveNavigationGUI implements Listener, InventoryHolder {
                 Location lobby = gui.plugin.getConfigManager().getLobbyLocation();
                 if (lobby != null) {
                     player.teleportAsync(lobby);
-                    player.sendMessage(gui.mm.deserialize("<green>✓ Berhasil teleportasi ke <aqua>The Aether Citadel / Spawn Lobby</aqua>!</green>"));
+                    player.sendMessage(gui.mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil teleportasi ke <white>Lobby</white>.</green>"));
                     player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.2f);
                 } else {
-                    player.sendMessage(gui.mm.deserialize("<red>✕ Titik spawn lobby belum diatur! Gunakan /ac setlobby.</red>"));
+                    player.sendMessage(gui.mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Titik spawn Lobby belum diatur. Gunakan <white>/ac setlobby</white>.</red>"));
                 }
                 return;
             }
@@ -288,7 +287,7 @@ public class ConclaveNavigationGUI implements Listener, InventoryHolder {
         if (rOpt.isPresent()) {
             plugin.getRegionTeleportService().teleport(player, rOpt.get());
         } else {
-            player.sendMessage(mm.deserialize("<red>✕ Kerajaan " + kingdomKey + " tidak ditemukan atau spawn belum diatur! Gunakan /ac setspawn " + kingdomKey + "</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan <white>" + kingdomKey + "</white> tidak ditemukan atau spawn belum diatur. Gunakan <white>/ac setspawn " + kingdomKey + "</white>.</red>"));
         }
     }
 }

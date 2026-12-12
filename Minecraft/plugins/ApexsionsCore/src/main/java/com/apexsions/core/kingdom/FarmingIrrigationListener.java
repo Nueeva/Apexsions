@@ -73,7 +73,7 @@ public class FarmingIrrigationListener implements Listener {
                         && ageable.getAge() < ageable.getMaximumAge();
 
                 if (farmData.getMoisture() >= 7 && !hasGrowingCrop) {
-                    player.sendActionBar(mm.deserialize("<yellow>💧 Lahan pertanian ini sudah sangat basah dan lembap!</yellow>"));
+                    player.sendActionBar(mm.deserialize("<yellow>Lahan pertanian ini sudah cukup basah dan lembap.</yellow>"));
                     player.playSound(targetFarmland.getLocation(), Sound.BLOCK_NOTE_BLOCK_SNARE, 0.5f, 1.5f);
                     return;
                 }
@@ -116,7 +116,7 @@ public class FarmingIrrigationListener implements Listener {
                     }
                 }
 
-                player.sendActionBar(mm.deserialize("<aqua>💧 Lahan pertanian berhasil disiram hingga subur dan basah!</aqua>"));
+                player.sendActionBar(mm.deserialize("<aqua>Lahan pertanian berhasil disiram hingga subur dan basah.</aqua>"));
                 return;
             }
         }
@@ -140,7 +140,7 @@ public class FarmingIrrigationListener implements Listener {
                 Location loc = targetFarmland.getLocation().add(0.5, 1.0, 0.5);
                 targetFarmland.getWorld().spawnParticle(Particle.SPLASH, loc, 35, 1.0, 0.2, 1.0, 0.1);
                 player.playSound(loc, Sound.ITEM_BUCKET_EMPTY, 0.8f, 1.2f);
-                player.sendActionBar(mm.deserialize("<aqua>🌊 " + watered + " blok lahan pertanian berhasil disiram dengan ember air!</aqua>"));
+                player.sendActionBar(mm.deserialize("<aqua>" + watered + " blok lahan pertanian berhasil disiram dengan ember air.</aqua>"));
                 return;
             }
         }
@@ -154,7 +154,7 @@ public class FarmingIrrigationListener implements Listener {
                     if (clickedBlock.getType() == Material.FARMLAND && isNearWater(clickedBlock)) {
                         hydrateFarmland(clickedBlock);
                         clickedBlock.getWorld().spawnParticle(Particle.SPLASH, clickedBlock.getLocation().add(0.5, 1.0, 0.5), 8, 0.2, 0.1, 0.2, 0.05);
-                        player.sendActionBar(mm.deserialize("<blue>💧 Tanah langsung menyerap kelembapan dari sumber air terdekat!</blue>"));
+                        player.sendActionBar(mm.deserialize("<aqua>Tanah langsung menyerap kelembapan dari sumber air terdekat.</aqua>"));
                     }
                 }, 1L);
             }

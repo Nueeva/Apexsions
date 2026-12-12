@@ -60,18 +60,18 @@ public class DeathCoordsCommand implements CommandExecutor, TabCompleter {
 
             // Staff setting compass to someone else's death
             if (!hasStaffPermission(player)) {
-                player.sendMessage(mm.deserialize("<red>❌ Anda tidak memiliki izin untuk mengarahkan kompas ke koordinat pemain lain.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk mengarahkan kompas ke pemain lain.</red>"));
                 return true;
             }
 
             OfflinePlayer target = PlayerResolver.resolveOffline(args[1]);
             if (target == null || target.getUniqueId() == null) {
-                player.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[1] + "</yellow> tidak ditemukan.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[1]) + "</white> tidak ditemukan.</red>"));
                 return true;
             }
             DeathRecord record = manager.getLatestDeathRecord(target.getUniqueId());
             if (record == null) {
-                player.sendMessage(mm.deserialize("<red>❌ Tidak ada data kematian yang terekam untuk pemain <yellow>" + args[1] + "</yellow>.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Belum ada data kematian untuk <white>" + mm.escapeTags(args[1]) + "</white>.</red>"));
                 return true;
             }
 
@@ -82,37 +82,37 @@ public class DeathCoordsCommand implements CommandExecutor, TabCompleter {
         // 3. /deathcoords tp <player> (Admin / Staff Teleport)
         if (sub.equals("tp")) {
             if (!hasStaffPermission(player)) {
-                player.sendMessage(mm.deserialize("<red>❌ Fitur teleportasi titik kematian hanya dapat diakses oleh Staff & Admin.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi ke titik kematian hanya untuk staf.</red>"));
                 return true;
             }
 
             if (args.length < 2) {
-                player.sendMessage(mm.deserialize("<red>Gunakan: <yellow>/deathcoords tp <pemain></yellow></red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/deathcoords tp <pemain></white></gray>"));
                 return true;
             }
 
             OfflinePlayer target = PlayerResolver.resolveOffline(args[1]);
             if (target == null || target.getUniqueId() == null) {
-                player.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[1] + "</yellow> tidak ditemukan.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[1]) + "</white> tidak ditemukan.</red>"));
                 return true;
             }
             DeathRecord record = manager.getLatestDeathRecord(target.getUniqueId());
             if (record == null) {
-                player.sendMessage(mm.deserialize("<red>❌ Tidak ada data kematian yang terekam untuk pemain <yellow>" + args[1] + "</yellow>.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Belum ada data kematian untuk <white>" + mm.escapeTags(args[1]) + "</white>.</red>"));
                 return true;
             }
 
             Location loc = record.toLocation();
             if (loc == null || loc.getWorld() == null) {
-                player.sendMessage(mm.deserialize("<red>❌ Dunia tempat kematian (" + record.worldName() + ") tidak dapat dimuat.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Dunia lokasi kematian (<white>" + record.worldName() + "</white>) tidak dapat dimuat.</red>"));
                 return true;
             }
 
             player.teleportAsync(loc).thenAccept(success -> {
                 if (success) {
-                    player.sendMessage(mm.deserialize("<gradient:#e74c3c:#c0392b><bold>🚀 TELEPORT ADMIN!</bold></gradient> <gray>Tiba di lokasi kematian <yellow>" + (target.getName() != null ? target.getName() : args[1]) + "</yellow> (<gold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</gold>).</gray>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <green>Dipindahkan ke lokasi kematian <white>" + mm.escapeTags(target.getName() != null ? target.getName() : args[1]) + "</white> (<gold>X: " + (int) record.x() + ", Y: " + (int) record.y() + ", Z: " + (int) record.z() + "</gold>).</green>"));
                 } else {
-                    player.sendMessage(mm.deserialize("<red>❌ Gagal melakukan teleportasi ke lokasi tujuan.</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Gagal teleportasi ke lokasi kematian.</red>"));
                 }
             });
             return true;
@@ -120,13 +120,13 @@ public class DeathCoordsCommand implements CommandExecutor, TabCompleter {
 
         // 4. /deathcoords <player> -> Staff inspecting another player's death
         if (!hasStaffPermission(player)) {
-            player.sendMessage(mm.deserialize("<red>❌ Anda hanya dapat memeriksa koordinat kematian diri sendiri.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Kamu hanya dapat melihat koordinat kematian milikmu sendiri.</red>"));
             return true;
         }
 
         OfflinePlayer target = PlayerResolver.resolveOffline(args[0]);
         if (target == null || target.getUniqueId() == null) {
-            player.sendMessage(mm.deserialize("<red>❌ Pemain <yellow>" + args[0] + "</yellow> tidak ditemukan.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white>" + mm.escapeTags(args[0]) + "</white> tidak ditemukan.</red>"));
             return true;
         }
         manager.sendAdminDeathNotification(player, target);

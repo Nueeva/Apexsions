@@ -45,14 +45,14 @@ public class KingdomProfileGUI implements Listener {
 
         PlayerData data = dataOpt.get();
         KingdomProfileHolder holder = new KingdomProfileHolder();
-        String titleStr = plugin.getConfigManager().getGuiConfig().getString("kingdom-profile.title", "<dark_gray><bold>👑 PROFIL & STATISTIK KERAJAAN 👑</bold></dark_gray>");
+        String titleStr = plugin.getConfigManager().getGuiConfig().getString("kingdom-profile.title", "<dark_gray><bold>Profil & Statistik Kerajaan</bold></dark_gray>");
         Component title = miniMessage.deserialize(titleStr);
         Inventory inv = Bukkit.createInventory(holder, 45, title);
         holder.setInventory(inv);
 
         // 1. Decorative borders
         ItemStack border = createItem(Material.GRAY_STAINED_GLASS_PANE, "<gray> </gray>");
-        ItemStack cyanAccent = createItem(Material.CYAN_STAINED_GLASS_PANE, "<dark_aqua>⚔</dark_aqua>");
+        ItemStack cyanAccent = createItem(Material.CYAN_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 45; i++) {
             if (i < 9 || i >= 36 || i % 9 == 0 || i % 9 == 8) {
@@ -81,7 +81,7 @@ public class KingdomProfileGUI implements Listener {
             isStaff = false;
         }
         String kingdomDisplay = regionOpt.map(Region::getDisplayName).orElse(
-                isStaff ? "<gradient:#00f2fe:#4facfe><bold>✦ Aetherion (Conclave) ✦</bold></gradient>" : "<gray>Belum Memilih</gray>"
+                isStaff ? "<aqua><bold>Aetherion (Conclave)</bold></aqua>" : "<gray>Belum Memilih</gray>"
         );
 
         ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
@@ -97,16 +97,16 @@ public class KingdomProfileGUI implements Listener {
             lore.add(miniMessage.deserialize("<gray>Kerajaan: " + kingdomDisplay + "</gray>"));
 
             com.apexsions.core.level.stat.PlayerProgressionStats stats = com.apexsions.core.level.stat.PlayerStatCalculator.calculate(level);
-            lore.add(miniMessage.deserialize("<dark_gray>--------------------------------</dark_gray>"));
-            lore.add(miniMessage.deserialize("<gradient:#f1c40f:#e67e22><bold>⚔ STATISTIK TEMPUR PROGRESI</bold></gradient>"));
-            lore.add(miniMessage.deserialize("<gray>❤ Max Health : <green>" + stats.getTotalMaxHealth() + " HP</green> <dark_gray>(+" + stats.healthBonus() + " dari Level)</dark_gray></gray>"));
-            lore.add(miniMessage.deserialize("<gray>🗡 Base Attack: <red>+" + stats.attackBonus() + "</red> <dark_gray>(Bonus Fisik)</dark_gray></gray>"));
-            lore.add(miniMessage.deserialize("<gray>🏹 PvE Mastery: <aqua>" + stats.getFormattedPveDamagePercent() + " Dmg</aqua> <gray>•</gray> <blue>" + stats.getFormattedPveResistancePercent() + " Resis</blue></gray>"));
-            lore.add(miniMessage.deserialize("<gray>⚖ PvP Profile: <yellow>Fair-Play Normalized</yellow> <dark_gray>(Cap +4 HP / +0.8 Atk)</dark_gray></gray>"));
-            lore.add(miniMessage.deserialize("<dark_gray>--------------------------------</dark_gray>"));
+            lore.add(Component.empty());
+            lore.add(miniMessage.deserialize("<#f5c542><bold>Statistik Progresi</bold></#f5c542>"));
+            lore.add(miniMessage.deserialize("<gray>Max Health: <green>" + stats.getTotalMaxHealth() + " HP</green> <dark_gray>(+" + stats.healthBonus() + " dari Level)</dark_gray></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Base Attack: <red>+" + stats.attackBonus() + "</red> <dark_gray>(Bonus Fisik)</dark_gray></gray>"));
+            lore.add(miniMessage.deserialize("<gray>PvE Mastery: <aqua>" + stats.getFormattedPveDamagePercent() + " Dmg</aqua> <dark_gray>·</dark_gray> <aqua>" + stats.getFormattedPveResistancePercent() + " Resis</aqua></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Profil PvP: <white>Seimbang</white> <dark_gray>(Batas +4 HP / +0.8 Atk)</dark_gray></gray>"));
+            lore.add(Component.empty());
 
             if (unclaimedCount > 0) {
-                lore.add(miniMessage.deserialize("<green>⚡ " + unclaimedCount + " Hadiah Siap Diambil</green>"));
+                lore.add(miniMessage.deserialize("<green>" + unclaimedCount + " Hadiah Siap Diambil</green>"));
             } else {
                 lore.add(miniMessage.deserialize("<gray>Hadiah: <green>Sudah Diambil</green></gray>"));
             }
@@ -129,11 +129,11 @@ public class KingdomProfileGUI implements Listener {
         // 3. Slot 20: Kingdom Card
         if (isStaff && regionOpt.isEmpty()) {
             ItemStack conclaveItem = createItem(Material.BEACON,
-                    "<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient>",
-                    "<gray>Dimensi Asal: <aqua>The Aether Citadel (Aetherion)</aqua></gray>",
-                    "<gray>Status: <gold>Dewan Pengawas Kosmik Transenden</gold></gray>",
-                    "<gray>Otoritas: <yellow>Menjaga Keseimbangan Semesta Apexsions</yellow></gray>",
-                    "<dark_gray>Tidak terikat faksi fana (Zenithar/Solterra/Sylvamoor).</dark_gray>");
+                    "<aqua><bold>Aetherion Conclave</bold></aqua>",
+                    "<gray>Wilayah: <aqua>Aetherion</aqua></gray>",
+                    "<gray>Status: <#f5c542>Dewan Pengawas Staf</#f5c542></gray>",
+                    "<gray>Peran: <white>Menjaga keseimbangan Apexsions</white></gray>",
+                    "<dark_gray>Tidak terikat faksi kerajaan pemain.</dark_gray>");
             inv.setItem(20, conclaveItem);
         } else if (regionOpt.isPresent()) {
             Region reg = regionOpt.get();
@@ -166,7 +166,7 @@ public class KingdomProfileGUI implements Listener {
             List<Component> rLore = new ArrayList<>();
             rLore.add(miniMessage.deserialize("<gray>Hadiah Level 1–100</gray>"));
             if (unclaimedCount > 0) {
-                rLore.add(miniMessage.deserialize("<green><bold>⚡ " + unclaimedCount + " Hadiah Menunggumu!</bold></green>"));
+                rLore.add(miniMessage.deserialize("<green><bold>" + unclaimedCount + " Hadiah Menunggumu</bold></green>"));
                 rMeta.addEnchant(Enchantment.UNBREAKING, 1, true);
                 rMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             } else {
@@ -240,7 +240,7 @@ public class KingdomProfileGUI implements Listener {
             if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
                 player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
                 player.sendMessage(miniMessage.deserialize(
-                        "<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient> <dark_gray>➔</dark_gray> <aqua>Sebagai pengawas dimensi atas Aetherion, Anda tidak terikat oleh kerajaan fana manapun.</aqua>"
+                        "<aqua><bold>Aetherion</bold></aqua> <dark_gray>·</dark_gray> <gray>Sebagai staf Conclave, kamu tidak terikat pada kerajaan pemain.</gray>"
                 ));
                 return;
             }

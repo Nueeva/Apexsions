@@ -30,7 +30,7 @@ public class ChatAdminSubGUI implements InventoryHolder {
     public ChatAdminSubGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#3498db:#2980b9><bold>💬 APEXSIONS CHAT CONTROLS 💬</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<aqua><bold>Kontrol ApexsionsChat</bold></aqua>"));
         buildGUI();
     }
 
@@ -43,7 +43,7 @@ public class ChatAdminSubGUI implements InventoryHolder {
         inventory.clear();
 
         ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decor = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<aqua>✦</aqua>");
+        ItemStack decor = createGlass(Material.CYAN_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -59,44 +59,44 @@ public class ChatAdminSubGUI implements InventoryHolder {
         ItemStack header = new ItemStack(Material.WRITABLE_BOOK);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#3498db:#9b59b6><bold>💬 PUSAT MODERASI & CHAT APEXSIONS 💬</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<aqua><bold>Pusat Moderasi & Chat Apexsions</bold></aqua>"));
             hMeta.lore(List.of(
                     mm.deserialize("<gray>Plugin:</gray> <aqua>ApexsionsChat v1.0.0</aqua>"),
-                    mm.deserialize("<gray>Saluran:</gray> <yellow>Global, Kingdom, Local, Staff</yellow>"),
-                    mm.deserialize("<gray>Filter:</gray> <green>● 3-Layer Moderation Engine Active</green>"),
+                    mm.deserialize("<gray>Saluran:</gray> <white>Global, Kingdom, Local, Staff</white>"),
+                    mm.deserialize("<gray>Filter:</gray> <green>Moderasi 3 Lapis Aktif</green>"),
                     Component.empty(),
-                    mm.deserialize("<yellow>Pilih kontrol obrolan di bawah.</yellow>")
+                    mm.deserialize("<gray>Pilih kontrol obrolan di bawah.</gray>")
             ));
             header.setItemMeta(hMeta);
         }
         inventory.setItem(4, header);
 
         // Slot 20: Open Staff Reports GUI (/reports)
-        inventory.setItem(20, createActionItem(Material.BOOK, "<gradient:#e74c3c:#f39c12><bold>📋 STAFF REPORTS INBOX</bold></gradient>",
-                List.of("<gray>Buka daftar tiket laporan pemain.</gray>", "<yellow>▶ Klik untuk buka GUI Laporan</yellow>")));
+        inventory.setItem(20, createActionItem(Material.BOOK, "<red><bold>Kotak Masuk Laporan</bold></red>",
+                List.of("<gray>Buka daftar tiket laporan pemain.</gray>", "<#f5c542>Klik untuk membuka menu laporan.</#f5c542>")));
 
         // Slot 21: Toggle Global Mute
-        inventory.setItem(21, createActionItem(Material.BELL, "<gold><bold>🔇 TOGGLE GLOBAL MUTE</bold></gold>",
-                List.of("<gray>Kunci atau buka seluruh saluran chat publik.</gray>", "<yellow>▶ Klik untuk toggle mute server</yellow>")));
+        inventory.setItem(21, createActionItem(Material.BELL, "<#f5c542><bold>Ubah Mute Global</bold></#f5c542>",
+                List.of("<gray>Kunci atau buka seluruh saluran chat publik.</gray>", "<#f5c542>Klik untuk mengubah status mute.</#f5c542>")));
 
         // Slot 22: Clear Global Chat
-        inventory.setItem(22, createActionItem(Material.BUCKET, "<gradient:#e67e22:#d35400><bold>🧹 BERSIHKAN OBROLAN GLOBAL</bold></gradient>",
-                List.of("<gray>Bersihkan riwayat obrolan layar seluruh pemain.</gray>", "<yellow>▶ Klik untuk bersihkan chat</yellow>")));
+        inventory.setItem(22, createActionItem(Material.BUCKET, "<#f5c542><bold>Bersihkan Obrolan Global</bold></#f5c542>",
+                List.of("<gray>Bersihkan riwayat obrolan di layar semua pemain.</gray>", "<#f5c542>Klik untuk membersihkan chat.</#f5c542>")));
 
         // Slot 23: Broadcast Global Announcement (GUI Input)
-        inventory.setItem(23, createActionItem(Material.OAK_SIGN, "<yellow><bold>📢 SIARKAN PENGUMUMAN (BROADCAST)</bold></yellow>",
-                List.of("<gray>Kirim pengumuman resmi ke seluruh server.</gray>", "<yellow>▶ Klik untuk input teks via GUI</yellow>")));
+        inventory.setItem(23, createActionItem(Material.OAK_SIGN, "<#f5c542><bold>Siarkan Pengumuman</bold></#f5c542>",
+                List.of("<gray>Kirim pengumuman resmi ke seluruh server.</gray>", "<#f5c542>Klik untuk input pesan.</#f5c542>")));
 
         // Slot 24: Start Chat Game
-        inventory.setItem(24, createActionItem(Material.FIREWORK_ROCKET, "<gradient:#2ecc71:#27ae60><bold>🎯 MULAI CHAT MINI-GAME</bold></gradient>",
-                List.of("<gray>Picu event mini-game tebak kata / matematika.</gray>", "<yellow>▶ Klik untuk mulai chat game</yellow>")));
+        inventory.setItem(24, createActionItem(Material.FIREWORK_ROCKET, "<green><bold>Mulai Chat Mini-Game</bold></green>",
+                List.of("<gray>Picu event tebak kata atau matematika di chat.</gray>", "<#f5c542>Klik untuk memulai chat game.</#f5c542>")));
 
         // Slot 31: Reload Chat Plugin
-        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<gradient:#e74c3c:#c0392b><bold>🔄 RELOAD APEXSIONS CHAT</bold></gradient>",
-                List.of("<gray>Muat ulang channels, filter kata, dan pesan chat.</gray>", "<yellow>▶ Klik untuk reload</yellow>")));
+        inventory.setItem(31, createActionItem(Material.REDSTONE_BLOCK, "<red><bold>Muat Ulang ApexsionsChat</bold></red>",
+                List.of("<gray>Muat ulang saluran, filter kata, dan pesan chat.</gray>", "<#f5c542>Klik untuk memuat ulang.</#f5c542>")));
 
         // Slot 49: Back Button
-        ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<red><bold>◀ KEMBALI KE MASTER ADMIN HUB</bold></red>",
+        ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
                 List.of("<gray>Kembali ke menu utama panel administrasi.</gray>"));
         inventory.setItem(49, backBtn);
     }
@@ -125,7 +125,7 @@ public class ChatAdminSubGUI implements InventoryHolder {
 
         if (slot == 22) { // Clear Chat
             player.performCommand("apexsionschat clear");
-            player.sendMessage(mm.deserialize("<green>✓ Obrolan global berhasil dibersihkan!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Chat</#f5c542> <dark_gray>·</dark_gray> <green>Obrolan global berhasil dibersihkan.</green>"));
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.5f);
             return;
         }
@@ -134,7 +134,7 @@ public class ChatAdminSubGUI implements InventoryHolder {
             plugin.getAdminChatInputManager().startSession(player,
                     "Ketik pesan pengumuman yang ingin disiarkan ke seluruh server:",
                     broadcastText -> {
-                        Bukkit.broadcast(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>📢 PENGUMUMAN RESMI 📢</bold></gradient>\n<white>" + broadcastText + "</white>"));
+                        Bukkit.broadcast(mm.deserialize("<#f5c542><bold>Pengumuman</bold></#f5c542> <dark_gray>·</dark_gray> <white>" + broadcastText + "</white>"));
                         for (Player online : Bukkit.getOnlinePlayers()) {
                             online.playSound(online.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
                         }
@@ -147,14 +147,14 @@ public class ChatAdminSubGUI implements InventoryHolder {
 
         if (slot == 24) { // Start Chat Game
             player.performCommand("apexsionschat game start");
-            player.sendMessage(mm.deserialize("<green>✓ Event chat mini-game dimulai!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Chat</#f5c542> <dark_gray>·</dark_gray> <green>Event chat mini-game dimulai.</green>"));
             player.playSound(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 0.8f, 1.2f);
             return;
         }
 
         if (slot == 31) { // Reload
             player.performCommand("apexsionschat reload");
-            player.sendMessage(mm.deserialize("<green>✓ ApexsionsChat berhasil dimuat ulang!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Chat</#f5c542> <dark_gray>·</dark_gray> <green>ApexsionsChat berhasil dimuat ulang.</green>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.5f);
         }
     }

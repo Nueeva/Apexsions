@@ -41,7 +41,7 @@ public class KitAdminListGUI implements InventoryHolder {
     public KitAdminListGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ ADMIN KIT MANAGEMENT ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Admin Kit Management</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -56,7 +56,7 @@ public class KitAdminListGUI implements InventoryHolder {
 
         // 1. Borders & Background
         ItemStack border = createItem(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>", null);
-        ItemStack cornerDecor = createItem(Material.RED_STAINED_GLASS_PANE, "<gold>✦</gold>", null);
+        ItemStack cornerDecor = createItem(Material.RED_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>", null);
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -75,7 +75,7 @@ public class KitAdminListGUI implements InventoryHolder {
         if (page < 0) page = 0;
 
         // 2. Header Slot 4: Admin Hub Status
-        ItemStack header = createItem(Material.NETHER_STAR, "<gradient:#e74c3c:#f39c12><bold>👑 DIREKTORI KITS SERVER 👑</bold></gradient>", List.of(
+        ItemStack header = createItem(Material.NETHER_STAR, "<#f5c542><bold>Direktori Kit Server</bold></#f5c542>", List.of(
                 "<gray>Total Kits Terdaftar:</gray> <yellow>" + totalKits + " Kits</yellow>",
                 "<gray>Halaman:</gray> <gold>" + (page + 1) + " / " + maxPages + "</gold>",
                 "<gray>Hak Akses:</gray> <red>Administrator Master</red>",
@@ -109,16 +109,16 @@ public class KitAdminListGUI implements InventoryHolder {
             if (kit.getSetBonus() != null) {
                 KitArmorSetBonus bonus = kit.getSetBonus();
                 lore.add("");
-                lore.add("<gradient:#f1c40f:#e67e22><bold>✦ Set Bonus (" + bonus.getRequiredPieces() + " Set):</bold></gradient>");
-                lore.add("<dark_gray>•</dark_gray> <gray>Efek:</gray> <yellow>" + bonus.getStatType().formatValue(bonus.getValue()) + " " + bonus.getStatType().getDisplayName() + "</yellow>");
+                lore.add("<#f5c542><bold>Set Bonus (" + bonus.getRequiredPieces() + " Set):</bold></#f5c542>");
+                lore.add("<dark_gray>·</dark_gray> <gray>Efek:</gray> <yellow>" + bonus.getStatType().formatValue(bonus.getValue()) + " " + bonus.getStatType().getDisplayName() + "</yellow>");
             }
 
             lore.add("");
             lore.add("<gold><bold>Aksi Administrator:</bold></gold>");
-            lore.add("<yellow>▶ [Klik Kiri] Edit Kit (Buka Kit Builder)</yellow>");
-            lore.add("<green>▶ [Klik Kanan] Test Give Kit ke Tas Sendiri</green>");
-            lore.add("<aqua>▶ [Tekan Q / Drop] Reset Cooldown Kit untuk Diri</aqua>");
-            lore.add("<red>▶ [Shift + Klik Kanan] Hapus Kit Permanen</red>");
+            lore.add("<yellow>Klik Kiri <dark_gray>·</dark_gray> Edit Kit (Buka Kit Builder)</yellow>");
+            lore.add("<green>Klik Kanan <dark_gray>·</dark_gray> Test Give Kit ke Inventori</green>");
+            lore.add("<aqua>Tekan Q / Drop <dark_gray>·</dark_gray> Reset Cooldown Kit Sendiri</aqua>");
+            lore.add("<red>Shift + Klik Kanan <dark_gray>·</dark_gray> Hapus Kit Permanen</red>");
 
             ItemStack kitCard = createItem(kit.getDisplayIcon(), kit.getDisplayName(), lore);
             inventory.setItem(slot, kitCard);
@@ -126,41 +126,41 @@ public class KitAdminListGUI implements InventoryHolder {
 
         // 4. Action Controls on Bottom Bar
         // Slot 46: Create New Kit
-        ItemStack createBtn = createItem(Material.EMERALD_BLOCK, "<gradient:#2ecc71:#27ae60><bold>➕ BUAT KIT BARU</bold></gradient>", List.of(
-                "<gray>Buka Interactive Kit Creator untuk merancang</gray>",
+        ItemStack createBtn = createItem(Material.EMERALD_BLOCK, "<green><bold>Buat Kit Baru</bold></green>", List.of(
+                "<gray>Buka Kit Creator untuk merancang</gray>",
                 "<gray>kit baru dengan drag & drop armor dan item ekstra.</gray>",
                 "",
-                "<yellow>▶ Klik untuk buka Kit Creator!</yellow>"
+                "<yellow>Klik untuk membuka Kit Creator</yellow>"
         ));
         inventory.setItem(46, createBtn);
 
         // Slot 48: Previous Page (if applicable)
         if (page > 0) {
-            ItemStack prevBtn = createItem(Material.ARROW, "<yellow><bold>◀ HALAMAN SEBELUMNYA</bold></yellow>", List.of(
+            ItemStack prevBtn = createItem(Material.ARROW, "<yellow><bold>Halaman Sebelumnya</bold></yellow>", List.of(
                     "<gray>Beralih ke halaman " + page + ".</gray>"
             ));
             inventory.setItem(48, prevBtn);
         }
 
         // Slot 49: Back to Core Admin Hub
-        ItemStack backBtn = createItem(Material.OAK_DOOR, "<red><bold>◀ KEMBALI KE ADMIN HUB</bold></red>", List.of(
+        ItemStack backBtn = createItem(Material.OAK_DOOR, "<red><bold>Kembali ke Admin Hub</bold></red>", List.of(
                 "<gray>Kembali ke menu kontrol Apexsions Core.</gray>"
         ));
         inventory.setItem(49, backBtn);
 
         // Slot 50: Next Page (if applicable)
         if (page + 1 < maxPages) {
-            ItemStack nextBtn = createItem(Material.ARROW, "<yellow><bold>HALAMAN BERIKUTNYA ▶</bold></yellow>", List.of(
+            ItemStack nextBtn = createItem(Material.ARROW, "<yellow><bold>Halaman Berikutnya</bold></yellow>", List.of(
                     "<gray>Beralih ke halaman " + (page + 2) + ".</gray>"
             ));
             inventory.setItem(50, nextBtn);
         }
 
         // Slot 52: Reload Kits from Disk
-        ItemStack reloadBtn = createItem(Material.REDSTONE, "<gradient:#f39c12:#e67e22><bold>🔄 MUAT ULANG KITS (RELOAD)</bold></gradient>", List.of(
+        ItemStack reloadBtn = createItem(Material.REDSTONE, "<#f5c542><bold>Muat Ulang Kit (Reload)</bold></#f5c542>", List.of(
                 "<gray>Baca ulang file kits.yml dan cooldowns.yml dari disk.</gray>",
                 "",
-                "<yellow>▶ Klik untuk reload!</yellow>"
+                "<yellow>Klik untuk muat ulang</yellow>"
         ));
         inventory.setItem(52, reloadBtn);
     }
@@ -223,7 +223,7 @@ public class KitAdminListGUI implements InventoryHolder {
         if (slot == 52) {
             plugin.getKitManager().loadKits();
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
-            player.sendMessage(mm.deserialize("<green>✓ Berhasil memuat ulang seluruh kit dari kits.yml!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memuat ulang seluruh kit dari kits.yml.</green>"));
             buildGUI();
             return;
         }
@@ -237,10 +237,10 @@ public class KitAdminListGUI implements InventoryHolder {
             if (click == ClickType.SHIFT_RIGHT) {
                 if (plugin.getKitManager().deleteKit(kit.getId())) {
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<green>✓ Kit <gold>'" + kit.getId() + "'</gold> berhasil dihapus permanen!</green>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Kit <gold>'" + kit.getId() + "'</gold> berhasil dihapus permanen.</green>"));
                     buildGUI();
                 } else {
-                    player.sendMessage(mm.deserialize("<red>Gagal menghapus kit '" + kit.getId() + "'!</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <red>Gagal menghapus kit '" + kit.getId() + "'.</red>"));
                 }
                 return;
             }
@@ -249,7 +249,7 @@ public class KitAdminListGUI implements InventoryHolder {
             if (click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
                 plugin.getKitManager().resetCooldown(player.getUniqueId(), kit.getId());
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
-                player.sendMessage(mm.deserialize("<aqua>✓ Cooldown kit <gold>'" + kit.getId() + "'</gold> untuk dirimu berhasil di-reset!</aqua>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <aqua>Cooldown kit <gold>'" + kit.getId() + "'</gold> untuk dirimu berhasil direset.</aqua>"));
                 return;
             }
 
@@ -257,7 +257,7 @@ public class KitAdminListGUI implements InventoryHolder {
             if (click == ClickType.RIGHT) {
                 plugin.getKitManager().giveKitDirect(player, kit);
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green>✓ Berhasil memberikan kit <gold>'" + kit.getId() + "'</gold> ke tasmu (Test Mode)!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memberikan kit <gold>'" + kit.getId() + "'</gold> ke inventorimu (Mode Uji).</green>"));
                 return;
             }
 

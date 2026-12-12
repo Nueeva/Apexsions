@@ -40,7 +40,7 @@ public class AdminLevelRewardListGUI implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.page = Math.max(1, Math.min(page, MAX_PAGES));
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#c0392b:#e74c3c><bold>⚙ EDITOR HADIAH LEVEL - HAL " + this.page + " ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Editor Hadiah Level - Hal " + this.page + "</bold></#f5c542>"));
         build();
     }
 
@@ -55,9 +55,9 @@ public class AdminLevelRewardListGUI implements InventoryHolder {
         }
 
         // Header Info (Slot 4)
-        ItemStack header = createItem(Material.NETHER_STAR, "<gradient:#f1c40f:#e67e22><bold>★ KELOLA HADIAH LEVEL (DRAG & DROP) ★</bold></gradient>", List.of(
-                mm.deserialize("<gray>Pilih level untuk mengedit hadiah item fisik & perintah.</gray>"),
-                mm.deserialize("<gray>Sistem drag-and-drop memungkinkan admin memasukkan item langsung!</gray>")
+        ItemStack header = createItem(Material.NETHER_STAR, "<#f5c542><bold>Kelola Hadiah Level (Drag & Drop)</bold></#f5c542>", List.of(
+                mm.deserialize("<gray>Pilih level untuk mengedit hadiah item dan perintah.</gray>"),
+                mm.deserialize("<gray>Kamu bisa memasukkan item hadiah langsung lewat drag-and-drop.</gray>")
         ));
         inventory.setItem(4, header);
 
@@ -78,15 +78,15 @@ public class AdminLevelRewardListGUI implements InventoryHolder {
             Material icon = isMilestone ? Material.ENDER_CHEST : (itemCount > 0 ? Material.CHEST : Material.EXPERIENCE_BOTTLE);
 
             List<Component> lore = new ArrayList<>();
-            lore.add(mm.deserialize("<gray>Required XP: <yellow>" + (reqXp == Long.MAX_VALUE ? "MAX" : reqXp + " XP") + "</yellow></gray>"));
-            lore.add(mm.deserialize("<gray>Tipe: " + (isMilestone ? "<gold>★ Milestone</gold>" : "<aqua>Reguler</aqua>") + "</gray>"));
+            lore.add(mm.deserialize("<gray>XP Dibutuhkan: <white>" + (reqXp == Long.MAX_VALUE ? "MAX" : reqXp + " XP") + "</white></gray>"));
+            lore.add(mm.deserialize("<gray>Tipe: " + (isMilestone ? "<#f5c542>Milestone</#f5c542>" : "<aqua>Reguler</aqua>") + "</gray>"));
             lore.add(mm.deserialize("<gray>Hadiah Item Fisik: <green>" + itemCount + " Item</green></gray>"));
             lore.add(mm.deserialize("<gray>Hadiah Perintah: <light_purple>" + cmdCount + " Command</light_purple></gray>"));
             lore.add(mm.deserialize(""));
-            lore.add(mm.deserialize("<yellow><bold>» KLIK UNTUK BUKA EDITOR LEVEL «</bold></yellow>"));
+            lore.add(mm.deserialize("<#f5c542>Klik untuk membuka editor level.</#f5c542>"));
 
             String title = isMilestone
-                    ? "<gold><bold>★ LEVEL " + level + " (MILESTONE) ★</bold></gold>"
+                    ? "<#f5c542><bold>Level " + level + " (Milestone)</bold></#f5c542>"
                     : "<aqua><bold>Level " + level + "</bold></aqua>";
 
             inventory.setItem(CENTER_SLOTS[slotIdx++], createItem(icon, title, lore));
@@ -94,31 +94,31 @@ public class AdminLevelRewardListGUI implements InventoryHolder {
 
         // Navigation (Row 5)
         // Slot 45: Back to Admin Hub
-        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ KEMBALI KE ADMIN HUB</bold></gradient>", List.of(
-                mm.deserialize("<gray>Kembali ke panel Master Admin.</gray>")
+        inventory.setItem(45, createItem(Material.ARROW, "<gray><bold>Kembali ke Admin Hub</bold></gray>", List.of(
+                mm.deserialize("<gray>Kembali ke panel Core Admin.</gray>")
         )));
 
         // Slot 47: Prev
         if (page > 1) {
-            inventory.setItem(47, createItem(Material.ARROW, "<yellow>« Halaman " + (page - 1) + "</yellow>", List.of(
+            inventory.setItem(47, createItem(Material.ARROW, "<#f5c542>Halaman " + (page - 1) + "</#f5c542>", List.of(
                     mm.deserialize("<gray>Buka halaman sebelumnya.</gray>")
             )));
         }
 
         // Slot 49: Page indicator
-        inventory.setItem(49, createItem(Material.BOOK, "<gold><bold>Halaman " + page + " / " + MAX_PAGES + "</bold></gold>", List.of(
+        inventory.setItem(49, createItem(Material.BOOK, "<#f5c542><bold>Halaman " + page + " / " + MAX_PAGES + "</bold></#f5c542>", List.of(
                 mm.deserialize("<gray>Level " + startLevel + " - " + endLevel + "</gray>")
         )));
 
         // Slot 51: Next
         if (page < MAX_PAGES) {
-            inventory.setItem(51, createItem(Material.ARROW, "<yellow>Halaman " + (page + 1) + " »</yellow>", List.of(
+            inventory.setItem(51, createItem(Material.ARROW, "<#f5c542>Halaman " + (page + 1) + "</#f5c542>", List.of(
                     mm.deserialize("<gray>Buka halaman selanjutnya.</gray>")
             )));
         }
 
         // Slot 53: Close
-        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>", List.of(
+        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>", List.of(
                 mm.deserialize("<gray>Tutup menu.</gray>")
         )));
     }

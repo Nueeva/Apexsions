@@ -57,7 +57,7 @@ public class KingdomNavigationGUI implements Listener {
 
         if (targetRegion == null) {
             if (data == null || !data.hasRegion()) {
-                player.sendMessage(miniMessage.deserialize("<gradient:#f39c12:#f1c40f><bold>APEXSIONS REALM</bold></gradient> <dark_gray>»</dark_gray> <yellow>Anda belum memilih kerajaan! Membuka menu pemilihan kerajaan...</yellow>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu belum memilih kerajaan. Membuka menu pemilihan kerajaan...</yellow>"));
                 plugin.getRegionSelectionGUI().open(player);
                 return;
             }
@@ -72,7 +72,7 @@ public class KingdomNavigationGUI implements Listener {
 
         Region region = targetRegion;
         KingdomNavHolder holder = new KingdomNavHolder();
-        String titleStr = plugin.getConfigManager().getGuiConfig().getString("kingdom-navigation.title", "<dark_gray><bold>⚔ MENU KERAJAAN ⚔</bold></dark_gray>");
+        String titleStr = plugin.getConfigManager().getGuiConfig().getString("kingdom-navigation.title", "<dark_gray><bold>Menu Kerajaan</bold></dark_gray>");
         Component title = miniMessage.deserialize(titleStr);
         Inventory inv = Bukkit.createInventory(holder, 27, title);
         holder.setInventory(inv);
@@ -88,7 +88,7 @@ public class KingdomNavigationGUI implements Listener {
 
         ItemStack darkGlass = createItem(Material.GRAY_STAINED_GLASS_PANE, "<gray> </gray>");
         ItemStack blackGlass = createItem(Material.BLACK_STAINED_GLASS_PANE, "<gray> </gray>");
-        ItemStack accentGlass = createItem(accentMat, "<gold>⚜</gold>");
+        ItemStack accentGlass = createItem(accentMat, "<gray> </gray>");
 
         // Fill background
         for (int i = 0; i < 27; i++) {
@@ -117,7 +117,7 @@ public class KingdomNavigationGUI implements Listener {
         }
 
         ItemStack capitalBtn = createItemWithGlow(Material.LODESTONE,
-                "<gradient:#ffeaa7:#f39c12><bold>🏰 BALIK KE IBUKOTA</bold></gradient>",
+                "<#f5c542><bold>Balik ke Ibukota</bold></#f5c542>",
                 "<gray>Ibukota: <gold><bold>" + region.getDisplayName() + "</bold></gold></gray>",
                 "<gray>Dunia: <white>" + region.getWorldName() + "</white></gray>",
                 coordsStr,
@@ -125,7 +125,7 @@ public class KingdomNavigationGUI implements Listener {
                 "<gray>Teleportasi instan dan aman langsung</gray>",
                 "<gray>ke titik spawn pusat istana kerajaanmu.</gray>",
                 "",
-                "<green>▶ Klik untuk pulang ke Ibukota!</green>");
+                "<green>Klik untuk pulang ke Ibukota</green>");
         inv.setItem(11, capitalBtn);
 
         // 3. Slot 13: Profil & Status Kerajaan
@@ -133,7 +133,7 @@ public class KingdomNavigationGUI implements Listener {
         SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
         if (skullMeta != null) {
             skullMeta.setOwningPlayer(player);
-            skullMeta.displayName(miniMessage.deserialize("<gradient:#ffd700:#ffa502><bold>👑 STATUS KERAJAAN</bold></gradient>"));
+            skullMeta.displayName(miniMessage.deserialize("<#f5c542><bold>Status Kerajaan</bold></#f5c542>"));
             List<Component> lore = new ArrayList<>();
             lore.add(miniMessage.deserialize("<gray>Warga: <white>" + player.getName() + "</white></gray>"));
             lore.add(miniMessage.deserialize("<gray>Kerajaan: <gold><bold>" + region.getDisplayName() + "</bold></gold></gray>"));
@@ -145,7 +145,7 @@ public class KingdomNavigationGUI implements Listener {
             boolean isWar = plugin.getWarManager() != null && plugin.getWarManager().isWarActiveInTerritory(region);
             lore.add(miniMessage.deserialize("<gray>Status Wilayah: " + (isWar ? "<red><bold>SEDANG PERANG</bold></red>" : "<green>Damai</green>") + "</gray>"));
             lore.add(Component.empty());
-            lore.add(miniMessage.deserialize("<yellow>» Klik untuk buka Profil & Statistik lengkap</yellow>"));
+            lore.add(miniMessage.deserialize("<yellow>Klik untuk buka profil & statistik lengkap</yellow>"));
             skullMeta.lore(lore);
             skull.setItemMeta(skullMeta);
         }
@@ -153,19 +153,19 @@ public class KingdomNavigationGUI implements Listener {
 
         // 4. Slot 15: Random Teleport (RTP)
         ItemStack rtpBtn = createItemWithGlow(Material.COMPASS,
-                "<gradient:#3498db:#9b59b6><bold>🎲 RANDOM TELEPORT (RTP)</bold></gradient>",
+                "<aqua><bold>Random Teleport (RTP)</bold></aqua>",
                 "<gray>Teleportasi acak ke lokasi alam liar</gray>",
                 "<gray>di dalam teritorial <gold>" + region.getDisplayName() + "</gold>.</gray>",
                 "",
                 "<gray>Area Diizinkan: <white>Wilayah Kerajaan & Lobby</white></gray>",
                 "<gray>Keamanan: <aqua>Pencarian Blok Aman & Asinkron</aqua></gray>",
                 "",
-                "<light_purple>▶ Klik untuk menjelajah secara acak!</light_purple>");
+                "<light_purple>Klik untuk menjelajah secara acak</light_purple>");
         inv.setItem(15, rtpBtn);
 
         // 5. Slot 22: Tombol Tutup
         ItemStack closeBtn = createItem(Material.BARRIER,
-                "<red><bold>✖ Tutup</bold></red>",
+                "<red><bold>Tutup</bold></red>",
                 "<gray>Klik untuk menutup menu.</gray>");
         inv.setItem(22, closeBtn);
 
@@ -221,13 +221,13 @@ public class KingdomNavigationGUI implements Listener {
             // Combat tag check
             if (plugin.getCombatTagService() != null && plugin.getCombatTagService().isCombatTagged(player.getUniqueId())) {
                 long remaining = plugin.getCombatTagService().getRemainingSeconds(player.getUniqueId());
-                player.sendMessage(miniMessage.deserialize("<red>⚔ Kamu sedang dalam mode tempur (Combat Tag: <yellow>" + remaining + "s</yellow>)! Teleportasi diblokir.</red>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Kamu sedang dalam mode tempur (Combat Tag: <yellow>" + remaining + "d</yellow>). Teleportasi diblokir.</red>"));
                 return;
             }
 
             // War check
             if (plugin.getWarManager() != null && plugin.getWarManager().isWarActiveInTerritory(region)) {
-                player.sendMessage(miniMessage.deserialize("<dark_red>⚔ Wilayah kerajaan sedang dalam keadaan PERANG (WAR)! Teleportasi dinonaktifkan sementara.</dark_red>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Wilayah kerajaan sedang dalam status perang. Teleportasi dinonaktifkan sementara.</red>"));
                 return;
             }
 

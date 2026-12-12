@@ -31,7 +31,7 @@ public class KitUserGUI implements InventoryHolder {
     public KitUserGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f1c40f:#e67e22><bold>📦 APEXSIONS KITS PERADABAN 📦</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Katalog Kit Apexsions</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -53,7 +53,7 @@ public class KitUserGUI implements InventoryHolder {
 
         // Header slot 4: User Profile & Rank Info
         String pRank = plugin.getLuckPermsHook().getPlayerRankKey(player);
-        ItemStack header = createItem(Material.NETHER_STAR, "<gradient:#f1c40f:#e67e22><bold>👑 STATUS KITS KAMU 👑</bold></gradient>", List.of(
+        ItemStack header = createItem(Material.NETHER_STAR, "<#f5c542><bold>Status Kit Kamu</bold></#f5c542>", List.of(
                 "<gray>Pemain:</gray> <white>" + player.getName() + "</white>",
                 "<gray>Rank Kamu:</gray> <gold>" + pRank.toUpperCase() + "</gold>",
                 "",
@@ -85,23 +85,23 @@ public class KitUserGUI implements InventoryHolder {
             if (kit.getSetBonus() != null) {
                 KitArmorSetBonus bonus = kit.getSetBonus();
                 lore.add("");
-                lore.add("<gradient:#f1c40f:#e67e22><bold>✦ Armor Set Bonus:</bold></gradient>");
-                lore.add("<dark_gray>•</dark_gray> <gray>Efek (" + bonus.getRequiredPieces() + " Set):</gray> <yellow>" + bonus.getStatType().formatValue(bonus.getValue()) + " " + bonus.getStatType().getDisplayName() + "</yellow>");
+                lore.add("<#f5c542><bold>Armor Set Bonus:</bold></#f5c542>");
+                lore.add("<dark_gray>·</dark_gray> <gray>Efek (" + bonus.getRequiredPieces() + " Set):</gray> <yellow>" + bonus.getStatType().formatValue(bonus.getValue()) + " " + bonus.getStatType().getDisplayName() + "</yellow>");
             }
 
             lore.add("");
             if (canClaim) {
-                lore.add("<green><bold>● SIAP DIKLAIM!</bold></green>");
+                lore.add("<green><bold>Siap Diklaim</bold></green>");
             } else if (cd > 0) {
-                lore.add("<red><bold>⏳ COOLDOWN:</bold> " + plugin.getKitManager().formatRemainingCooldown(cd) + "</red>");
+                lore.add("<red><bold>Cooldown:</bold> " + plugin.getKitManager().formatRemainingCooldown(cd) + "</red>");
             } else {
-                lore.add("<red><bold>✖ TERKUNCI:</bold> Memerlukan rank " + kit.getRequiredRank().toUpperCase() + "</red>");
+                lore.add("<red><bold>Terkunci:</bold> Memerlukan rank " + kit.getRequiredRank().toUpperCase() + "</red>");
             }
 
             lore.add("");
-            lore.add("<yellow>▶ [Klik Kiri] Intip Isi Kit</yellow>");
+            lore.add("<yellow>Klik Kiri <dark_gray>·</dark_gray> Intip Isi Kit</yellow>");
             if (canClaim) {
-                lore.add("<green>▶ [Klik Kanan] Klaim Sekarang</green>");
+                lore.add("<green>Klik Kanan <dark_gray>·</dark_gray> Klaim Sekarang</green>");
             }
 
             ItemStack kitItem = createItem(kit.getDisplayIcon(), kit.getDisplayName(), lore);
@@ -109,11 +109,11 @@ public class KitUserGUI implements InventoryHolder {
         }
 
         // Slot 49: Close
-        ItemStack close = createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>", List.of("<gray>Tutup menu kits.</gray>"));
+        ItemStack close = createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>", List.of("<gray>Tutup menu kit.</gray>"));
         inventory.setItem(49, close);
 
         // Aesthetic Corner Accents
-        ItemStack goldAccent = createItem(Material.YELLOW_STAINED_GLASS_PANE, "<gold>✦</gold>", null);
+        ItemStack goldAccent = createItem(Material.YELLOW_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>", null);
         inventory.setItem(46, goldAccent);
         inventory.setItem(52, goldAccent);
     }

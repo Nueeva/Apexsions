@@ -34,7 +34,7 @@ public class AdminHubManager {
 
             @Override
             public Component getDisplayName() {
-                return mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 APEXSIONS CORE</bold></gradient>");
+                return mm.deserialize("<#f5c542><bold>ApexsionsCore</bold></#f5c542>");
             }
 
             @Override
@@ -44,12 +44,12 @@ public class AdminHubManager {
             public List<Component> getDescription(Player player) {
                 return List.of(
                         mm.deserialize("<gray>Kontrol sentral kerajaan, perang, dan navigasi:</gray>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Warp Manager & Penobatan Raja</yellow>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Kingdom War & Teritori</yellow>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Region Spawns & Lobby</yellow>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Kingdom RTP System</yellow>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Manajemen Warp & Penobatan Raja</yellow>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Perang Kerajaan & Teritori</yellow>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Spawn Kerajaan & Lobby</yellow>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Sistem RTP Kerajaan</yellow>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk membuka Panel Core!</yellow>")
+                        mm.deserialize("<yellow>Klik untuk membuka Panel Core</yellow>")
                 );
             }
 
@@ -72,7 +72,7 @@ public class AdminHubManager {
 
             @Override
             public Component getDisplayName() {
-                return mm.deserialize("<gradient:#3498db:#9b59b6><bold>👤 PLAYER MANAGER</bold></gradient>");
+                return mm.deserialize("<aqua><bold>Manajemen Pemain</bold></aqua>");
             }
 
             @Override
@@ -82,13 +82,13 @@ public class AdminHubManager {
             public List<Component> getDescription(Player player) {
                 return List.of(
                         mm.deserialize("<gray>Akses penuh data pemain & moderasi:</gray>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Daftar Pemain Online & Filter</aqua>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Edit Saldo Rupiah & Diamond</aqua>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Edit Level & XP Progresi</aqua>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Ganti Kerajaan & Sanksi (Mute/Kick/Ban)</aqua>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Teleport & Live Inv Viewer</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Daftar Pemain Online & Filter</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Edit Saldo Rupiah & Diamond</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Edit Level & XP Progresi</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Ganti Kerajaan & Sanksi (Mute/Kick/Ban)</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Teleport & Inspeksi Inventory</aqua>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk membuka Player Manager!</yellow>")
+                        mm.deserialize("<yellow>Klik untuk membuka Manajemen Pemain</yellow>")
                 );
             }
 
@@ -111,7 +111,7 @@ public class AdminHubManager {
 
             @Override
             public Component getDisplayName() {
-                return mm.deserialize("<gradient:#3498db:#2980b9><bold>💬 APEXSIONS CHAT</bold></gradient>");
+                return mm.deserialize("<#38bdf8><bold>ApexsionsChat</bold></#38bdf8>");
             }
 
             @Override
@@ -121,12 +121,12 @@ public class AdminHubManager {
             public List<Component> getDescription(Player player) {
                 return List.of(
                         mm.deserialize("<gray>Manajemen obrolan & moderasi staf:</gray>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Staff Reports Inbox (/reports)</aqua>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Global Mute & Clear Chat</aqua>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Server Broadcast Announcement</aqua>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <aqua>Trigger Chat Mini-Game</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Kotak Laporan Staf (/reports)</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Bisu Global & Bersihkan Chat</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Pengumuman Broadcast Server</aqua>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <aqua>Picu Mini-Game Chat</aqua>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk membuka Panel Chat!</yellow>")
+                        mm.deserialize("<yellow>Klik untuk membuka Panel Chat</yellow>")
                 );
             }
 
@@ -149,7 +149,7 @@ public class AdminHubManager {
 
             @Override
             public Component getDisplayName() {
-                return mm.deserialize("<gradient:#2ecc71:#27ae60><bold>💰 APEXSIONS ECONOMY</bold></gradient>");
+                return mm.deserialize("<green><bold>ApexsionsEconomy</bold></green>");
             }
 
             @Override
@@ -158,13 +158,13 @@ public class AdminHubManager {
             @Override
             public List<Component> getDescription(Player player) {
                 return List.of(
-                        mm.deserialize("<gray>Multi-Currency, Bank & Lelang:</gray>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <green>Transfer Saldo Rupiah & Diamond</green>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <green>Pasar Lelang Global (/ah)</green>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <green>Bersihkan Lelang Expired</green>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <green>Top Saldo Terkaya Server</green>"),
+                        mm.deserialize("<gray>Multi-mata uang, bank & lelang:</gray>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <green>Transfer Saldo Rupiah & Diamond</green>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <green>Pasar Lelang Global (/ah)</green>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <green>Bersihkan Lelang Kedaluwarsa</green>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <green>Top Saldo Terkaya Server</green>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk membuka Panel Ekonomi!</yellow>")
+                        mm.deserialize("<yellow>Klik untuk membuka Panel Ekonomi</yellow>")
                 );
             }
 
@@ -187,7 +187,7 @@ public class AdminHubManager {
 
             @Override
             public Component getDisplayName() {
-                return mm.deserialize("<gradient:#9b59b6:#8e44ad><bold>📜 APEXSIONS BATTLEPASS</bold></gradient>");
+                return mm.deserialize("<light_purple><bold>ApexsionsBattlepass</bold></light_purple>");
             }
 
             @Override
@@ -196,13 +196,13 @@ public class AdminHubManager {
             @Override
             public List<Component> getDescription(Player player) {
                 return List.of(
-                        mm.deserialize("<gray>Progresi musim & quest harian/mingguan:</gray>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <light_purple>Berikan Premium Pass ke Pemain</light_purple>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <light_purple>Reset Quest Harian / Mingguan</light_purple>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <light_purple>Force Rotasi Toko BattlePass</light_purple>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <light_purple>Set Tier BP Pemain</light_purple>"),
+                        mm.deserialize("<gray>Progresi musim & misi harian/mingguan:</gray>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <light_purple>Berikan Pass Premium ke Pemain</light_purple>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <light_purple>Reset Misi Harian & Mingguan</light_purple>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <light_purple>Rotasi Paksa Toko BattlePass</light_purple>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <light_purple>Atur Tier BattlePass Pemain</light_purple>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk membuka Panel BattlePass!</yellow>")
+                        mm.deserialize("<yellow>Klik untuk membuka Panel BattlePass</yellow>")
                 );
             }
 
@@ -225,7 +225,7 @@ public class AdminHubManager {
 
             @Override
             public Component getDisplayName() {
-                return mm.deserialize("<gradient:#e67e22:#d35400><bold>🛒 APEXSIONS SHOP</bold></gradient>");
+                return mm.deserialize("<gold><bold>ApexsionsShop</bold></gold>");
             }
 
             @Override
@@ -235,12 +235,12 @@ public class AdminHubManager {
             public List<Component> getDescription(Player player) {
                 return List.of(
                         mm.deserialize("<gray>Pasar dinamis & komoditas kerajaan:</gray>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <gold>Inspeksi Toko Utama (/shop)</gold>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <gold>Status Mob Drops Langka (Sell-Only)</gold>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <gold>Picu Market Boom / Resesi</gold>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <gold>Reset Fluktuasi Harga Dinamis</gold>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <gold>Inspeksi Toko Utama (/shop)</gold>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <gold>Status Mob Drop Langka (Khusus Jual)</gold>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <gold>Picu Market Boom atau Resesi</gold>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <gold>Reset Fluktuasi Harga Dinamis</gold>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk membuka Panel Shop!</yellow>")
+                        mm.deserialize("<yellow>Klik untuk membuka Panel Shop</yellow>")
                 );
             }
 
@@ -263,7 +263,7 @@ public class AdminHubManager {
 
             @Override
             public Component getDisplayName() {
-                return mm.deserialize("<gradient:#e67e22:#f39c12><bold>🖼️ APEXSIONS MEDIA</bold></gradient>");
+                return mm.deserialize("<#f5c542><bold>ApexsionsMedia</bold></#f5c542>");
             }
 
             @Override
@@ -272,13 +272,13 @@ public class AdminHubManager {
             @Override
             public List<Component> getDescription(Player player) {
                 return List.of(
-                        mm.deserialize("<gray>Display visual banner & holografi:</gray>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Buat Banner Interaktif Baru</yellow>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Daftar Banner Aktif</yellow>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Atur Aksi Tautan Klik URL</yellow>"),
-                        mm.deserialize("<dark_gray>•</dark_gray> <yellow>Toggle Raytrace Hover Glow</yellow>"),
+                        mm.deserialize("<gray>Banner peta interaktif & media:</gray>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Buat Banner Interaktif Baru</yellow>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Daftar Banner Aktif</yellow>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Atur Aksi Tautan Klik URL</yellow>"),
+                        mm.deserialize("<dark_gray>·</dark_gray> <yellow>Ubah Raytrace Hover Glow</yellow>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk membuka Panel Media!</yellow>")
+                        mm.deserialize("<yellow>Klik untuk membuka Panel Media</yellow>")
                 );
             }
 

@@ -85,7 +85,7 @@ public class MobStackListener implements Listener {
         if (stackManager.isKillAllOnSneak() && killer != null && killer.isSneaking()) {
             stackManager.dropRemainingLootAndExp(entity, count - 1, event);
             killer.sendActionBar(mm.deserialize(
-                    "<gold>⚡ Slayed entire stack of <yellow>[x" + count + "]</yellow> <white>" + stackManager.formatTypeName(entity.getType()) + "</white>!</gold>"));
+                    "<#f5c542>Stack Mob</#f5c542> <dark_gray>·</dark_gray> <gray>Seluruh stack dikalahkan</gray> <yellow>[x" + count + "]</yellow> <white>" + stackManager.formatTypeName(entity.getType()) + "</white>"));
             return;
         }
 

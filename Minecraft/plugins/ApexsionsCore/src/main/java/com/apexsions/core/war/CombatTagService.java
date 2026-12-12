@@ -77,7 +77,7 @@ public class CombatTagService implements Listener {
         combatTags.put(player.getUniqueId(), System.currentTimeMillis() + COMBAT_DURATION_MS);
 
         if (!wasTagged) {
-            player.sendMessage(miniMessage.deserialize("<red>⚔ <bold>MODE TEMPUR!</bold> Kamu dalam combat tag selama <yellow>15 detik</yellow>. Seluruh fitur teleportasi dinonaktifkan!</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Tempur</#f5c542> <dark_gray>·</dark_gray> <red>Kamu sedang dalam combat tag selama <yellow>15 detik</yellow>. Seluruh fitur teleportasi dinonaktifkan.</red>"));
         }
     }
 
@@ -108,7 +108,7 @@ public class CombatTagService implements Listener {
         if (isCombatTagged(player.getUniqueId())) {
             // Combat log punishment if needed: kill player or log warning
             player.setHealth(0.0);
-            Bukkit.broadcast(miniMessage.deserialize("<red>☠ <yellow>" + player.getName() + "</yellow> keluar dari server saat dalam pertempuran (Combat Log)!</red>"));
+            Bukkit.broadcast(miniMessage.deserialize("<#f5c542>Tempur</#f5c542> <dark_gray>·</dark_gray> <red><yellow>" + player.getName() + "</yellow> keluar dari server saat dalam pertempuran (Combat Log).</red>"));
             combatTags.remove(player.getUniqueId());
         }
     }

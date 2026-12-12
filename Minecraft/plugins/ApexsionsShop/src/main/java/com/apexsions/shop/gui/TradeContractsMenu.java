@@ -33,7 +33,7 @@ public class TradeContractsMenu extends ShopGui {
                 : "12j 00m";
 
         setButton(4, new ShopGuiButton(new ShopItemBuilder(Material.WRITABLE_BOOK)
-                .name("<gradient:#f1c40f:#e67e22><bold>📜 DEWAN EKSPOR TIGA KERAJAAN</bold></gradient>")
+                .name("<#f5c542><bold>Dewan Ekspor Tiga Kerajaan</bold></#f5c542>")
                 .lore(List.of(
                         "<gray>Penuhi pesanan pasokan resmi dari para penguasa</gray>",
                         "<gray>untuk meraih imbalan Rupiah berlimpah dan reputasi kerajaan.</gray>",
@@ -68,14 +68,13 @@ public class TradeContractsMenu extends ShopGui {
             }
 
             List<String> lore = new ArrayList<>();
-            lore.add("<dark_gray>────────────────────────</dark_gray>");
             lore.add("<gray>Kerajaan Pemesan:</gray> <bold>" + contract.getKingdomDisplayName() + "</bold>");
             lore.add("<gray>Tuntutan:</gray> <white>" + contract.getLore() + "</white>");
-            lore.add("<dark_gray>────────────────────────</dark_gray>");
+            lore.add(" ");
             lore.add("<gray>Komoditas Dibutuhkan:</gray> <yellow>" + contract.getRequiredAmount() + "x " + formatMaterialName(contract.getRequiredMaterial()) + "</yellow>");
             lore.add("<gray>Imbalan Rupiah:</gray> <green><bold>" + plugin.getEconomyHook().format(contract.getRewardRupiah()) + "</bold></green>");
             lore.add("<gray>Imbalan Reputasi:</gray> <gold><bold>+" + contract.getRewardKingdomXp() + " XP Kerajaan</bold></gold>");
-            lore.add("<dark_gray>────────────────────────</dark_gray>");
+            lore.add(" ");
 
             // Progress bar
             int percent = (int) Math.min(100, Math.floor(((double) progress / contract.getRequiredAmount()) * 100));
@@ -84,13 +83,13 @@ public class TradeContractsMenu extends ShopGui {
             lore.add(" ");
 
             if (isCompleted) {
-                lore.add("<green><bold>✔ KONTRAK SELESAI (SUDAH DICLAIM)</bold></green>");
+                lore.add("<green><bold>Kontrak Selesai (Sudah Diklaim)</bold></green>");
                 lore.add("<dark_gray>Tunggu periode berikutnya untuk kontrak baru.</dark_gray>");
             } else if (playerHas > 0) {
                 int canDeposit = Math.min(playerHas, contract.getRequiredAmount() - progress);
-                lore.add("<gradient:#2ecc71:#27ae60><bold>▶ KLIK UNTUK SETOR " + canDeposit + " ITEM SEKARANG</bold></gradient>");
+                lore.add("<green><bold>Klik untuk setor " + canDeposit + " item sekarang</bold></green>");
             } else {
-                lore.add("<red><bold>✘ ITEM TIDAK MENCUKUPI DI INVENTORI</bold></red>");
+                lore.add("<red><bold>Item Tidak Mencukupi di Inventori</bold></red>");
                 lore.add("<dark_gray>Kumpulkan item yang diminta lalu kembali ke menu ini.</dark_gray>");
             }
 

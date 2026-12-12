@@ -68,9 +68,9 @@ public class SionsContainerLockListener implements Listener {
 
             String keyFormattedName = tier.getDefaultFormattedName();
             if (consumed && service.isConsumeKeyOnUse()) {
-                player.sendMessage(miniMessage.deserialize("<green>🔓 Segel kuno terbuka! 1 " + keyFormattedName + " <green>telah dikonsumsi.</green>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Segel kuno terbuka. 1 </green>" + keyFormattedName + " <green>telah digunakan.</green>"));
             } else {
-                player.sendMessage(miniMessage.deserialize("<green>🔓 Segel kuno terbuka dengan " + keyFormattedName + " <green>Anda!</green>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <green>Segel kuno terbuka dengan </green>" + keyFormattedName + "<green>.</green>"));
             }
 
             // Roll custom enchants loot reward
@@ -83,8 +83,8 @@ public class SionsContainerLockListener implements Listener {
         player.playSound(block.getLocation(), Sound.BLOCK_CHEST_LOCKED, 1.0f, 0.8f);
         player.spawnParticle(Particle.ENCHANT, block.getLocation().clone().add(0.5, 0.8, 0.5), 15, 0.3, 0.3, 0.3, 0.1);
         player.sendMessage(miniMessage.deserialize(
-                "<red>🔒 <gradient:#8e44ad:#9b59b6><bold>Segel Kuno Sions [" + tier.getDisplayName() + "]:</bold></gradient> <gray>Peti ini terkunci oleh sihir peradaban purba! Dibutuhkan </gray>" +
-                tier.getDefaultFormattedName() + " <gray>untuk membukanya.</gray></red>"
+                "<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Peti <light_purple>[" + tier.getDisplayName() + "]</light_purple> terkunci oleh segel kuno. Dibutuhkan </red>" +
+                tier.getDefaultFormattedName() + " <red>untuk membukanya.</red>"
         ));
     }
 
@@ -105,7 +105,7 @@ public class SionsContainerLockListener implements Listener {
 
         event.setCancelled(true);
         player.playSound(block.getLocation(), Sound.BLOCK_CHEST_LOCKED, 1.0f, 0.6f);
-        player.sendMessage(miniMessage.deserialize("<red>🔒 Anda tidak dapat menghancurkan peti relik Terra Interdicta (Sions)!</red>"));
+        player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak dapat menghancurkan peti relik di Terra Interdicta.</red>"));
     }
 
     private void grantContainerCustomEnchantLoot(Player player, SionsKeyTier tier, Location loc) {
@@ -157,7 +157,7 @@ public class SionsContainerLockListener implements Listener {
             final String finalReward = rewardName;
             Bukkit.getScheduler().runTask(Bukkit.getPluginManager().getPlugin("ApexsionsCore"), () -> {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);
-                player.sendMessage(miniMessage.deserialize("<gold>✨ Khazanah Kuno: </gold><gray>Anda menemukan </gray>" + finalReward + "<gray> dari dalam peti!</gray>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Sions</#f5c542> <dark_gray>·</dark_gray> <gray>Kamu menemukan </gray>" + finalReward + "<gray> dari dalam peti.</gray>"));
                 player.playSound(loc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.4f);
             });
         }

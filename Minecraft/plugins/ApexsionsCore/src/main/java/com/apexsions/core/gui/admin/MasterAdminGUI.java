@@ -34,7 +34,7 @@ public class MasterAdminGUI implements InventoryHolder {
     public MasterAdminGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ APEXSIONS MASTER ADMIN HUB ⚙</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Apexsions Admin Hub</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -47,7 +47,7 @@ public class MasterAdminGUI implements InventoryHolder {
         inventory.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<gold>✦</gold>");
+        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Fill border
         for (int i = 0; i < 54; i++) {
@@ -69,143 +69,142 @@ public class MasterAdminGUI implements InventoryHolder {
         // Header Slot 8: Reload All Plugins Suite
         inventory.setItem(8, createReloadAllItem());
 
-        // ════════════════ 7 CORE MODULES MATRIX (Slots 19 to 25) ════════════════
         // 1. Slot 19: ApexsionsCore
         inventory.setItem(19, createModuleItem(Material.NETHER_STAR,
-                "<gradient:#f1c40f:#e67e22><bold>👑 APEXSIONS CORE</bold></gradient>",
+                "<#f5c542><bold>ApexsionsCore</bold></#f5c542>",
                 List.of(
-                        "<gray>Kontrol sentral kerajaan & navigasi:</gray>",
-                        "<dark_gray>•</dark_gray> <yellow>Warp Manager & Penobatan Raja</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Kingdom War & Teritori</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Spawn Lobby & Realm Spawns</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Kingdom RTP System</yellow>",
+                        "<gray>Kontrol sentral kerajaan dan navigasi:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Warp Manager dan Penobatan Raja</white>",
+                        "<dark_gray>·</dark_gray> <white>Kingdom War dan Teritori</white>",
+                        "<dark_gray>·</dark_gray> <white>Lobby dan Spawn Kerajaan</white>",
+                        "<dark_gray>·</dark_gray> <white>Sistem Kingdom RTP</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Panel Core!</yellow>"
+                        "<#f5c542>Klik untuk membuka Panel Core.</#f5c542>"
                 )));
 
         // 2. Slot 20: Player Management & Inspector
         inventory.setItem(20, createModuleItem(Material.PLAYER_HEAD,
-                "<gradient:#3498db:#9b59b6><bold>👤 PLAYER MANAGER & INSPECTOR</bold></gradient>",
+                "<aqua><bold>Manajer & Inspeksi Pemain</bold></aqua>",
                 List.of(
-                        "<gray>Akses penuh data pemain & moderasi:</gray>",
-                        "<dark_gray>•</dark_gray> <aqua>Daftar Pemain Online & Offline</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Edit Saldo Rupiah & Diamond 💎 Langsung</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Edit Level Karakter & XP Progresi</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Ganti Kerajaan & Sanksi (Mute/Kick/Ban)</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Teleport & Live Inventory Viewer</aqua>",
+                        "<gray>Akses penuh data pemain dan moderasi:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Daftar Pemain Online dan Offline</white>",
+                        "<dark_gray>·</dark_gray> <white>Ubah Saldo Rupiah dan Diamond</white>",
+                        "<dark_gray>·</dark_gray> <white>Ubah Level Karakter dan XP</white>",
+                        "<dark_gray>·</dark_gray> <white>Ganti Kerajaan dan Sanksi (Mute/Kick/Ban)</white>",
+                        "<dark_gray>·</dark_gray> <white>Teleport dan Lihat Inventori Live</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Player Manager!</yellow>"
+                        "<#f5c542>Klik untuk membuka Player Manager.</#f5c542>"
                 )));
 
         // 3. Slot 21: ApexsionsChat
         inventory.setItem(21, createModuleItem(Material.WRITABLE_BOOK,
-                "<gradient:#3498db:#2980b9><bold>💬 APEXSIONS CHAT</bold></gradient>",
+                "<aqua><bold>ApexsionsChat</bold></aqua>",
                 List.of(
-                        "<gray>Manajemen obrolan & moderasi staf:</gray>",
-                        "<dark_gray>•</dark_gray> <aqua>Staff Reports Inbox (/reports)</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Global Mute & Clear Chat</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Server Broadcast Announcement</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Trigger Chat Mini-Game</aqua>",
+                        "<gray>Manajemen obrolan dan moderasi staf:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Kotak Masuk Laporan (/reports)</white>",
+                        "<dark_gray>·</dark_gray> <white>Mute Global dan Bersihkan Chat</white>",
+                        "<dark_gray>·</dark_gray> <white>Siaran Pengumuman Server</white>",
+                        "<dark_gray>·</dark_gray> <white>Mulai Mini-Game Chat</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Panel Chat!</yellow>"
+                        "<#f5c542>Klik untuk membuka Panel Chat.</#f5c542>"
                 )));
 
         // 4. Slot 22: ApexsionsEconomy
         inventory.setItem(22, createModuleItem(Material.EMERALD,
-                "<gradient:#2ecc71:#27ae60><bold>💰 APEXSIONS ECONOMY</bold></gradient>",
+                "<green><bold>ApexsionsEconomy</bold></green>",
                 List.of(
-                        "<gray>Multi-Currency, Bank & Lelang:</gray>",
-                        "<dark_gray>•</dark_gray> <green>Transfer Saldo Rupiah & Diamond 💎</green>",
-                        "<dark_gray>•</dark_gray> <green>Pasar Lelang Global (/ah)</green>",
-                        "<dark_gray>•</dark_gray> <green>Bersihkan Lelang Expired</green>",
-                        "<dark_gray>•</dark_gray> <green>Top Saldo Terkaya Server</green>",
+                        "<gray>Multi-Currency, Bank, dan Lelang:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Transfer Saldo Rupiah dan Diamond</white>",
+                        "<dark_gray>·</dark_gray> <white>Pasar Lelang Global (/ah)</white>",
+                        "<dark_gray>·</dark_gray> <white>Bersihkan Lelang Kedaluwarsa</white>",
+                        "<dark_gray>·</dark_gray> <white>Peringkat Saldo Terkaya</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Panel Ekonomi!</yellow>"
+                        "<#f5c542>Klik untuk membuka Panel Ekonomi.</#f5c542>"
                 )));
 
         // 5. Slot 23: ApexsionsBattlepass
         inventory.setItem(23, createModuleItem(Material.ENCHANTED_BOOK,
-                "<gradient:#9b59b6:#3498db><bold>📜 APEXSIONS BATTLEPASS</bold></gradient>",
+                "<light_purple><bold>ApexsionsBattlepass</bold></light_purple>",
                 List.of(
-                        "<gray>Progresi musim & quest harian/mingguan:</gray>",
-                        "<dark_gray>•</dark_gray> <light_purple>Berikan Premium Pass ke Pemain</light_purple>",
-                        "<dark_gray>•</dark_gray> <light_purple>Reset Quest Harian / Mingguan</light_purple>",
-                        "<dark_gray>•</dark_gray> <light_purple>Force Rotasi Toko BattlePass</light_purple>",
-                        "<dark_gray>•</dark_gray> <light_purple>Set Tier BP Pemain</light_purple>",
+                        "<gray>Progresi musim dan quest harian/mingguan:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Berikan Pass Premium ke Pemain</white>",
+                        "<dark_gray>·</dark_gray> <white>Reset Quest Harian / Mingguan</white>",
+                        "<dark_gray>·</dark_gray> <white>Paksa Rotasi Toko BattlePass</white>",
+                        "<dark_gray>·</dark_gray> <white>Atur Tier BattlePass Pemain</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Panel BattlePass!</yellow>"
+                        "<#f5c542>Klik untuk membuka Panel BattlePass.</#f5c542>"
                 )));
 
         // 6. Slot 24: ApexsionsShop
         inventory.setItem(24, createModuleItem(Material.CHEST,
-                "<gradient:#e67e22:#d35400><bold>🛒 APEXSIONS SHOP</bold></gradient>",
+                "<#f5c542><bold>ApexsionsShop</bold></#f5c542>",
                 List.of(
-                        "<gray>Pasar dinamis & komoditas kerajaan:</gray>",
-                        "<dark_gray>•</dark_gray> <gold>Inspeksi Toko Utama (/shop)</gold>",
-                        "<dark_gray>•</dark_gray> <gold>Status Mob Drops Langka (Sell-Only)</gold>",
-                        "<dark_gray>•</dark_gray> <gold>Picu Market Boom / Resesi</gold>",
-                        "<dark_gray>•</dark_gray> <gold>Reset Fluktuasi Harga Dinamis</gold>",
+                        "<gray>Pasar dinamis dan komoditas kerajaan:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Inspeksi Toko Utama (/shop)</white>",
+                        "<dark_gray>·</dark_gray> <white>Status Mob Drops Langka (Sell-Only)</white>",
+                        "<dark_gray>·</dark_gray> <white>Picu Market Boom / Resesi</white>",
+                        "<dark_gray>·</dark_gray> <white>Reset Fluktuasi Harga Dinamis</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Panel Shop!</yellow>"
+                        "<#f5c542>Klik untuk membuka Panel Shop.</#f5c542>"
                 )));
 
         // 7. Slot 25: ApexsionsMedia
         inventory.setItem(25, createModuleItem(Material.PAINTING,
-                "<gradient:#e67e22:#f39c12><bold>🖼 APEXSIONS MEDIA</bold></gradient>",
+                "<#f5c542><bold>ApexsionsMedia</bold></#f5c542>",
                 List.of(
-                        "<gray>Display visual banner & holografi:</gray>",
-                        "<dark_gray>•</dark_gray> <yellow>Buat Banner Interaktif Baru</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Daftar Banner Aktif</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Atur Aksi Tautan Klik URL</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Toggle Raytrace Hover Glow</yellow>",
+                        "<gray>Tampilan banner map dan tautan interaktif:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Buat Banner Interaktif Baru</white>",
+                        "<dark_gray>·</dark_gray> <white>Daftar Banner Aktif</white>",
+                        "<dark_gray>·</dark_gray> <white>Atur Tautan Klik URL</white>",
+                        "<dark_gray>·</dark_gray> <white>Aktif/Nonaktif Hover Glow</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Panel Media!</yellow>"
+                        "<#f5c542>Klik untuk membuka Panel Media.</#f5c542>"
                 )));
 
         // 8. Slot 30: ApexsionsCustomEnchants (/ace)
         inventory.setItem(30, createModuleItem(Material.ENCHANTED_BOOK,
-                "<gradient:#9b59b6:#e74c3c><bold>⚡ APEXSIONS CUSTOM ENCHANTS</bold></gradient>",
+                "<light_purple><bold>ApexsionsCustomEnchants</bold></light_purple>",
                 List.of(
-                        "<gray>Kontrol sihir, tier pricing & custom items:</gray>",
-                        "<dark_gray>•</dark_gray> <yellow>Katalog Enchants (/ace enchants)</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Admin Item Creator (/ace create)</yellow>",
-                        "<dark_gray>•</dark_gray> <yellow>Atur Harga Tier (Rupiah/Diamond 💎)</yellow>",
+                        "<gray>Kontrol sihir, harga tier, dan item kustom:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Katalog Enchants (/ace enchants)</white>",
+                        "<dark_gray>·</dark_gray> <white>Item Creator (/ace create)</white>",
+                        "<dark_gray>·</dark_gray> <white>Atur Harga Tier (Rupiah / Diamond)</white>",
                         "",
-                        "<yellow>▶ Klik untuk buka Panel Custom Enchants!</yellow>"
+                        "<#f5c542>Klik untuk membuka Panel Custom Enchants.</#f5c542>"
                 )));
 
         // 9. Slot 32: ApexsionsCrates (/crate & /crateshop)
         inventory.setItem(32, createModuleItem(Material.CHEST,
-                "<gradient:#f39c12:#e74c3c><bold>🎁 APEXSIONS CRATES</bold></gradient>",
+                "<#f5c542><bold>ApexsionsCrates</bold></#f5c542>",
                 List.of(
-                        "<gray>Kelola Crate Mystery Box & Toko Kunci:</gray>",
-                        "<dark_gray>•</dark_gray> <gold>In-Game Crate Editor & Hadiah</gold>",
-                        "<dark_gray>•</dark_gray> <gold>Atur Toko Crate Key (/crateshop admin)</gold>",
-                        "<dark_gray>•</dark_gray> <gold>Kunci Fisik & Virtual, Milestones</gold>",
+                        "<gray>Kelola Crate dan Toko Kunci:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Editor Crate dan Hadiah In-Game</white>",
+                        "<dark_gray>·</dark_gray> <white>Atur Toko Kunci Crate (/crateshop admin)</white>",
+                        "<dark_gray>·</dark_gray> <white>Kunci Fisik/Virtual dan Milestones</white>",
                         "",
-                        "<yellow>▶ Klik Kiri: Buka Crate In-Game Editor</yellow>",
-                        "<gold>▶ Klik Kanan: Buka Crate Key Shop Admin</gold>"
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Buka Editor Crate</white>",
+                        "<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Buka Admin Toko Kunci</white>"
                 )));
 
         // 10. Slot 31: ApexsionsFishing (/fish admin & /fish creator)
         inventory.setItem(31, createModuleItem(Material.FISHING_ROD,
-                "<gradient:#00c6ff:#0072ff><bold>🎣 APEXSIONS FISHING</bold></gradient>",
+                "<aqua><bold>ApexsionsFishing</bold></aqua>",
                 List.of(
-                        "<gray>AFK Fishing, Brankas & Rod Creator:</gray>",
-                        "<dark_gray>•</dark_gray> <aqua>Master Admin Fishing Hub (/fish admin)</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Dedicated Rod Creator (/fish creator)</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Inspeksi Brankas & Harga 30 Halaman</aqua>",
-                        "<dark_gray>•</dark_gray> <aqua>Toko Pancingan & Jual Ikan Dinamis</aqua>",
+                        "<gray>AFK Fishing, Brankas, dan Rod Creator:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Panel Admin Fishing (/fish admin)</white>",
+                        "<dark_gray>·</dark_gray> <white>Rod Creator (/fish creator)</white>",
+                        "<dark_gray>·</dark_gray> <white>Inspeksi Brankas dan Harga Ikan</white>",
+                        "<dark_gray>·</dark_gray> <white>Toko Pancingan dan Pasar Ikan</white>",
                         "",
-                        "<yellow>▶ Klik Kiri: Buka Fishing Admin Hub</yellow>",
-                        "<gold>▶ Klik Kanan: Buka Rod Creator</gold>"
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Buka Panel Admin Fishing</white>",
+                        "<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Buka Rod Creator</white>"
                 )));
 
         // Bottom Row Slot 49: Close
         ItemStack closeBtn = new ItemStack(Material.BARRIER);
         ItemMeta closeMeta = closeBtn.getItemMeta();
         if (closeMeta != null) {
-            closeMeta.displayName(mm.deserialize("<red><bold>✖ TUTUP DASHBOARD</bold></red>"));
+            closeMeta.displayName(mm.deserialize("<red><bold>Tutup</bold></red>"));
             closeMeta.lore(List.of(mm.deserialize("<gray>Keluar dari panel administrasi.</gray>")));
             closeBtn.setItemMeta(closeMeta);
         }
@@ -217,11 +216,11 @@ public class MasterAdminGUI implements InventoryHolder {
         SkullMeta meta = (SkullMeta) item.getItemMeta();
         if (meta != null) {
             meta.setOwningPlayer(player);
-            meta.displayName(mm.deserialize("<gradient:#3498db:#9b59b6><bold>👑 PROFIL ADMINISTRATOR</bold></gradient>"));
+            meta.displayName(mm.deserialize("<aqua><bold>Profil Administrator</bold></aqua>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Nama:</gray> <white>" + player.getName() + "</white>"));
-            lore.add(mm.deserialize("<gray>Mode:</gray> <green>Full Master Access (OP)</green>"));
-            lore.add(mm.deserialize("<gray>Level:</gray> <gold>" + plugin.getPlayerDataService().getCached(player.getUniqueId()).map(d -> String.valueOf(d.getLevel())).orElse("1") + "</gold>"));
+            lore.add(mm.deserialize("<gray>Mode:</gray> <green>Akses Penuh (OP)</green>"));
+            lore.add(mm.deserialize("<gray>Level:</gray> <#f5c542>" + plugin.getPlayerDataService().getCached(player.getUniqueId()).map(d -> String.valueOf(d.getLevel())).orElse("1") + "</#f5c542>"));
             meta.lore(lore);
             item.setItemMeta(meta);
         }
@@ -232,7 +231,7 @@ public class MasterAdminGUI implements InventoryHolder {
         ItemStack item = new ItemStack(Material.BEACON);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>✦ STATUS SERVER APEXSIONS ✦</bold></gradient>"));
+            meta.displayName(mm.deserialize("<#f5c542><bold>Status Server Apexsions</bold></#f5c542>"));
             List<Component> lore = new ArrayList<>();
 
             // Memory Info
@@ -241,13 +240,13 @@ public class MasterAdminGUI implements InventoryHolder {
             long usedMB = heap.getUsed() / (1024 * 1024);
             long maxMB = heap.getMax() / (1024 * 1024);
 
-            lore.add(mm.deserialize("<gray>Memory RAM:</gray> <yellow>" + usedMB + " MB</yellow> <dark_gray>/</dark_gray> <gold>" + maxMB + " MB</gold>"));
+            lore.add(mm.deserialize("<gray>Memori RAM:</gray> <white>" + usedMB + " MB</white> <dark_gray>/</dark_gray> <#f5c542>" + maxMB + " MB</#f5c542>"));
             int totalOnline = Bukkit.getOnlinePlayers().size();
             int vanishedCount = plugin.getVanishManager() != null ? plugin.getVanishManager().getVanishedCount() : 0;
             String onlineTxt = totalOnline + (vanishedCount > 0 ? " <gray>(" + (totalOnline - vanishedCount) + " Publik + " + vanishedCount + " Vanished)</gray>" : "");
             lore.add(mm.deserialize("<gray>Pemain Online:</gray> <green><bold>" + onlineTxt + "</bold></green>"));
-            lore.add(mm.deserialize("<gray>Status War:</gray> " + (plugin.getWarManager().isWarActive() ? "<red><bold>⚔ PERANG AKTIF</bold></red>" : "<green>Damai</green>")));
-            lore.add(mm.deserialize("<gray>Server Suite:</gray> <green>● 8/8 Plugin Terintegrasi</green>"));
+            lore.add(mm.deserialize("<gray>Status Perang:</gray> " + (plugin.getWarManager().isWarActive() ? "<red><bold>Aktif</bold></red>" : "<green>Damai</green>")));
+            lore.add(mm.deserialize("<gray>Suite Plugin:</gray> <green>9/9 Plugin Terintegrasi</green>"));
             meta.lore(lore);
             item.setItemMeta(meta);
         }
@@ -258,13 +257,13 @@ public class MasterAdminGUI implements InventoryHolder {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚡ RELOAD ALL PLUGINS ⚡</bold></gradient>"));
+            meta.displayName(mm.deserialize("<red><bold>Muat Ulang Semua Plugin</bold></red>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Muat ulang seluruh plugin ekosistem:</gray>"));
-            lore.add(mm.deserialize("<dark_gray>•</dark_gray> <white>ApexsionsCore, Chat, Economy, Crates</white>"));
-            lore.add(mm.deserialize("<dark_gray>•</dark_gray> <white>ApexsionsBattlepass, Shop, Media, CustomEnchants</white>"));
+            lore.add(mm.deserialize("<dark_gray>·</dark_gray> <white>ApexsionsCore, Chat, Economy, Crates</white>"));
+            lore.add(mm.deserialize("<dark_gray>·</dark_gray> <white>ApexsionsBattlepass, Shop, Media, CustomEnchants, Fishing</white>"));
             lore.add(mm.deserialize(""));
-            lore.add(mm.deserialize("<yellow>▶ Klik untuk reload semua konfigurasi!</yellow>"));
+            lore.add(mm.deserialize("<#f5c542>Klik untuk memuat ulang semua konfigurasi.</#f5c542>"));
             meta.lore(lore);
             item.setItemMeta(meta);
         }
@@ -317,10 +316,8 @@ public class MasterAdminGUI implements InventoryHolder {
             player.performCommand("crate reload");
             player.performCommand("ace reload");
             player.performCommand("fish reload");
-            player.sendMessage(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>═════════════════════════════════════════════════</bold></gradient>"));
-            player.sendMessage(mm.deserialize("<green><bold>✓ SELURUH PLUGIN APEXSIONS SUITE BERHASIL DIMUAT ULANG!</bold></green>"));
-            player.sendMessage(mm.deserialize("<gray>ApexsionsCore, Chat, Economy, Crates, Battlepass, Shop, Media, CustomEnchants, Fishing</gray>"));
-            player.sendMessage(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>═════════════════════════════════════════════════</bold></gradient>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Seluruh plugin Apexsions berhasil dimuat ulang.</green>"));
+            player.sendMessage(mm.deserialize("<gray>Core, Chat, Economy, Crates, Battlepass, Shop, Media, CustomEnchants, Fishing</gray>"));
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
             return;
         }

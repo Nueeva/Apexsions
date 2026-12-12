@@ -141,7 +141,7 @@ public class MediaAdminGUI implements InventoryHolder {
             plugin.reloadConfig();
             plugin.getBannerManager().reload();
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.2f);
-            player.sendMessage(mm.deserialize("<green>✓ Seluruh banner dan konfigurasi Media berhasil dimuat ulang!</green>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <green>Seluruh banner dan konfigurasi Media berhasil dimuat ulang.</green>"));
             build();
             return;
         }
@@ -158,7 +158,7 @@ public class MediaAdminGUI implements InventoryHolder {
                 if (e.isShiftClick() && e.isRightClick()) {
                     plugin.getBannerManager().deleteBanner(banner.getId());
                     player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>✖ Banner <gold>" + banner.getId() + "</gold> berhasil dihapus!</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <red>Banner <gold>" + mm.escapeTags(banner.getId()) + "</gold> dihapus.</red>"));
                     build();
                 } else {
                     var world = Bukkit.getWorld(banner.getWorldName());
@@ -166,7 +166,7 @@ public class MediaAdminGUI implements InventoryHolder {
                         var loc = new org.bukkit.Location(world, banner.getX() + 0.5, banner.getY(), banner.getZ() + 0.5);
                         player.teleport(loc);
                         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.2f);
-                        player.sendMessage(mm.deserialize("<green>⚡ Berhasil teleport ke banner <gold>" + banner.getId() + "</gold>!</green>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <green>Dipindahkan ke banner <gold>" + mm.escapeTags(banner.getId()) + "</gold>.</green>"));
                         player.closeInventory();
                     }
                 }

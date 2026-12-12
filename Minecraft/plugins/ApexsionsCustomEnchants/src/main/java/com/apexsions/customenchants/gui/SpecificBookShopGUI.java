@@ -43,7 +43,7 @@ public class SpecificBookShopGUI implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.categoryFilter = categoryFilter != null ? categoryFilter.toUpperCase() : "ALL";
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#9b59b6:#3498db><bold>📚 TOKO SIHIR (" + this.categoryFilter + ") 📚</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Toko Sihir (" + this.categoryFilter + ")</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -116,7 +116,7 @@ public class SpecificBookShopGUI implements InventoryHolder {
             EnchantmentGroup grp = enchant.getGroup();
             double specificPrice = grp.getCost() * multiplier;
             String formattedCost = grp.getCurrency().equalsIgnoreCase("diamond")
-                    ? (long) specificPrice + " 💎"
+                    ? (long) specificPrice + " Diamond"
                     : "Rp " + String.format("%,d", (long) specificPrice).replace(',', '.');
 
             ItemStack star = new ItemStack(Material.FIREWORK_STAR);
@@ -141,7 +141,7 @@ public class SpecificBookShopGUI implements InventoryHolder {
                 lore.add(mm.deserialize("<gray>Harga Beli Langsung:</gray> <gold><bold>" + formattedCost + "</bold></gold>"));
                 lore.add(mm.deserialize("<dark_gray>(3x lipat harga gacha acak tier)</dark_gray>"));
                 lore.add(Component.empty());
-                lore.add(mm.deserialize("<yellow>▶ Klik untuk membeli buku sihir ini!</yellow>"));
+                lore.add(mm.deserialize("<#f5c542>Klik untuk membeli buku sihir ini.</#f5c542>"));
 
                 meta.lore(lore);
                 meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
@@ -161,30 +161,30 @@ public class SpecificBookShopGUI implements InventoryHolder {
         }
 
         // Slot 45: Back to Category Selector
-        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ PILIH KATEGORI ITEM</bold></gradient>", List.of(
+        inventory.setItem(45, createItem(Material.ARROW, "<gray><bold>Pilih Kategori Item</bold></gray>", List.of(
                 mm.deserialize("<gray>Kembali untuk memilih jenis armor/tools lain.</gray>")
         ), false));
 
         // Slot 48: Prev Page
         if (page > 1) {
-            inventory.setItem(48, createItem(Material.ARROW, "<yellow><bold>◀ Halaman " + (page - 1) + "</bold></yellow>", null, false));
+            inventory.setItem(48, createItem(Material.ARROW, "<#f5c542><bold>Halaman " + (page - 1) + "</bold></#f5c542>", null, false));
         }
 
         // Slot 49: Info Status
-        inventory.setItem(49, createItem(Material.BOOK, "<gold><bold>Katalog Toko Sihir</bold></gold>", List.of(
-                mm.deserialize("<gray>Kategori: <yellow>" + categoryFilter + "</yellow></gray>"),
+        inventory.setItem(49, createItem(Material.BOOK, "<#f5c542><bold>Katalog Toko Sihir</bold></#f5c542>", List.of(
+                mm.deserialize("<gray>Kategori: <white>" + categoryFilter + "</white></gray>"),
                 mm.deserialize("<gray>Rarity: <aqua>" + rarityFilter + "</aqua></gray>"),
                 mm.deserialize("<gray>Ditemukan: <green>" + filtered.size() + " Sihir</green></gray>"),
-                mm.deserialize("<gray>Halaman: <gold>" + page + " / " + totalPages + "</gold></gray>")
+                mm.deserialize("<gray>Halaman: <#f5c542>" + page + " / " + totalPages + "</#f5c542></gray>")
         ), false));
 
         // Slot 50: Next Page
         if (page < totalPages) {
-            inventory.setItem(50, createItem(Material.ARROW, "<yellow><bold>Halaman " + (page + 1) + " ▶</bold></yellow>", null, false));
+            inventory.setItem(50, createItem(Material.ARROW, "<#f5c542><bold>Halaman " + (page + 1) + "</bold></#f5c542>", null, false));
         }
 
         // Slot 53: Close
-        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>✖ TUTUP</bold></red>", null, false));
+        inventory.setItem(53, createItem(Material.BARRIER, "<red><bold>Tutup</bold></red>", null, false));
     }
 
     private boolean matchesCategory(String target, String category) {
@@ -208,8 +208,8 @@ public class SpecificBookShopGUI implements InventoryHolder {
 
     private void addRarityTab(int slot, String filterKey, String displayName, Material mat) {
         boolean isCurrent = rarityFilter.equalsIgnoreCase(filterKey);
-        inventory.setItem(slot, createItem(mat, displayName + (isCurrent ? " <green>[AKTIF]</green>" : ""), List.of(
-                mm.deserialize(isCurrent ? "<green>● Filter ini sedang aktif.</green>" : "<yellow>▶ Klik untuk menyaring tier " + filterKey + "</yellow>")
+        inventory.setItem(slot, createItem(mat, displayName + (isCurrent ? " <green>[Aktif]</green>" : ""), List.of(
+                mm.deserialize(isCurrent ? "<green>Filter ini sedang aktif.</green>" : "<#f5c542>Klik untuk menyaring tier " + filterKey + ".</#f5c542>")
         ), isCurrent));
     }
 
@@ -285,7 +285,7 @@ public class SpecificBookShopGUI implements InventoryHolder {
 
             if (diaCount < price) {
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                player.sendMessage(mm.deserialize("<red>Diamond kamu tidak mencukupi! Butuh <gold>" + (long) price + " 💎</gold>.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Diamond kamu belum mencukupi. Butuh <aqua>" + (long) price + " Diamond</aqua>.</red>"));
                 return;
             }
 
@@ -323,7 +323,7 @@ public class SpecificBookShopGUI implements InventoryHolder {
         }
 
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<green>✓ Berhasil membeli buku sihir spesifik <gold>" + enchant.getDisplayName() + " I</gold>!</green>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil membeli buku sihir <#f5c542>" + enchant.getDisplayName() + " I</#f5c542>.</green>"));
     }
 
     private ItemStack createItem(Material mat, String name, List<Component> lore, boolean glow) {

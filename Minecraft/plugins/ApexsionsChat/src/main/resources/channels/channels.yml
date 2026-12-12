@@ -8,23 +8,23 @@ default-channel: "global"
 channels:
   global:
     name: "Global"
-    prefix: "<dark_gray>[<color:#38bdf8>G</color>]</dark_gray>"
+    prefix: "<#64748b>[<color:#38bdf8>G</color>]</#64748b>"
     permission: "apexsionschat.channel.global"
-    format: "{identity} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <white>{message}</white>"
+    format: "{rank} {identity} <#64748b>·</#64748b> {player} <#94a3b8>»</#94a3b8> {message}"
     kingdom-filtering: false
 
   kingdom:
     name: "Kingdom"
-    prefix: "<dark_gray>[<gold>K</gold>]</dark_gray>"
+    prefix: "<#64748b>[<gold>K</gold>]</#64748b>"
     permission: "apexsionschat.channel.kingdom"
-    format: "{channel_prefix} {identity} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <color:#fde68a>{message}</color>"
+    format: "{channel_prefix} {rank} {identity} <#64748b>·</#64748b> {player} <#94a3b8>»</#94a3b8> <color:#fde68a>{message}</color>"
     kingdom-filtering: true
 
   staff:
     name: "Staff"
-    prefix: "<dark_gray>[<red>S</red>]</dark_gray>"
+    prefix: "<#64748b>[<red>S</red>]</#64748b>"
     permission: "apexsionschat.channel.staff"
-    format: "{channel_prefix} {rank} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <color:#fecaca>{message}</color>"
+    format: "{channel_prefix} {rank} <#64748b>·</#64748b> {player} <#94a3b8>»</#94a3b8> <color:#fecaca>{message}</color>"
     kingdom-filtering: false
 
 # Kingdom chat tags matching ApexsionsCore single palette

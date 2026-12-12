@@ -45,7 +45,7 @@ public class ItemModifierGUI implements InventoryHolder {
         this.item = item;
         this.sourceSlot = sourceSlot;
         this.creatorGUI = creatorGUI;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>🛠 EDIT ITEM & ENCHANTS 🛠</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Edit Item & Enchants</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -87,61 +87,61 @@ public class ItemModifierGUI implements InventoryHolder {
         // Slot 19: Custom Enchants Picker
         Map<CustomEnchant, Integer> activeCE = plugin.getEnchantmentRegistry().getEnchantsOnItem(item);
         inventory.setItem(19, createItem(Material.FIREWORK_STAR,
-                "<gradient:#9b59b6:#e74c3c><bold>🔮 KELOLA CUSTOM ENCHANTS</bold></gradient>",
+                "<light_purple><bold>Kelola Custom Enchants</bold></light_purple>",
                 List.of(
                         mm.deserialize("<gray>Buka katalog 182 Custom Enchantments</gray>"),
-                        mm.deserialize("<gray>dengan visual Firework Star sesuai rarity!</gray>"),
+                        mm.deserialize("<gray>dengan ikon sesuai tingkat rarity.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<gray>Sihir aktif saat ini: <gold>" + activeCE.size() + " Custom Enchants</gold></gray>"),
+                        mm.deserialize("<gray>Sihir aktif saat ini: <#f5c542>" + activeCE.size() + " Custom Enchants</#f5c542></gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk memilih Custom Enchants via GUI</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk memilih Custom Enchants.</#f5c542>")
                 ), true));
 
         // Slot 20: Minimum Level Requirement Picker
         int minLevel = com.apexsions.customenchants.items.ItemLevelRequirement.getRequiredLevel(item);
         inventory.setItem(20, createItem(Material.EXPERIENCE_BOTTLE,
-                "<gradient:#f39c12:#e67e22><bold>🎖 ATUR SYARAT MINIMAL LEVEL</bold></gradient>",
+                "<#f5c542><bold>Atur Syarat Minimal Level</bold></#f5c542>",
                 List.of(
-                        mm.deserialize("<gray>Tentukan batas level pemain di <gold>ApexsionsCore</gold></gray>"),
-                        mm.deserialize("<gray>agar dapat mengenakan atau memakai item ini.</gray>"),
+                        mm.deserialize("<gray>Tentukan batas level pemain di <#f5c542>Apexsions</#f5c542></gray>"),
+                        mm.deserialize("<gray>agar dapat memakai item ini.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<gray>Status saat ini: " + (minLevel > 0 ? "<gold><bold>Level " + minLevel + "+</bold></gold>" : "<green>Bebas Dipakai</green>") + "</gray>"),
+                        mm.deserialize("<gray>Status saat ini: " + (minLevel > 0 ? "<#f5c542><bold>Level " + minLevel + "+</bold></#f5c542>" : "<green>Bebas Dipakai</green>") + "</gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk mengatur syarat level item ini</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk mengatur syarat level.</#f5c542>")
                 ), minLevel > 0));
 
         // Slot 21: Vanilla Enchants Picker
         int activeVanilla = item.getEnchantments().size();
         inventory.setItem(21, createItem(Material.ENCHANTED_BOOK,
-                "<gradient:#f1c40f:#e67e22><bold>📜 KELOLA VANILLA ENCHANTS</bold></gradient>",
+                "<#f5c542><bold>Kelola Vanilla Enchants</bold></#f5c542>",
                 List.of(
                         mm.deserialize("<gray>Buka katalog sihir Vanilla (Sharpness, Protection, dll)</gray>"),
-                        mm.deserialize("<gray>dan tentukan levelnya melalui tombol GUI!</gray>"),
+                        mm.deserialize("<gray>dan tentukan levelnya lewat menu.</gray>"),
                         Component.empty(),
                         mm.deserialize("<gray>Enchant vanilla aktif: <aqua>" + activeVanilla + " Enchants</aqua></gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk memilih Vanilla Enchants via GUI</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk memilih Vanilla Enchants.</#f5c542>")
                 ), false));
 
         // Slot 22: Rename Item via GUI
         inventory.setItem(22, createItem(Material.NAME_TAG,
-                "<gradient:#f1c40f:#e67e22><bold>🏷 UBAH NAMA ITEM</bold></gradient>",
+                "<#f5c542><bold>Ubah Nama Item</bold></#f5c542>",
                 List.of(
-                        mm.deserialize("<gray>Ubah nama item ini secara spesifik.</gray>"),
+                        mm.deserialize("<gray>Ubah nama tampilan item ini secara spesifik.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk ubah nama baru via GUI!</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk mengubah nama item.</#f5c542>")
                 ), false));
 
         // Slot 23: Tool Set Bonus Picker (Armor Set Bonus is configured in its own dedicated GUI)
         boolean isTool = AdminItemCreatorGUI.isToolOrWeapon(item);
         if (isTool) {
             inventory.setItem(23, createItem(Material.NETHERITE_SWORD,
-                    "<gradient:#3498db:#e67e22><bold>⚔ PENGATURAN TOOL SET BONUS</bold></gradient>",
+                    "<aqua><bold>Pengaturan Tool Set Bonus</bold></aqua>",
                     List.of(
-                            mm.deserialize("<gray>Atur bonus atribut & sinergi unik item ini</gray>"),
-                            mm.deserialize("<gray>yang aktif bila memakai set armor yang cocok!</gray>"),
+                            mm.deserialize("<gray>Atur bonus atribut dan sinergi item ini</gray>"),
+                            mm.deserialize("<gray>yang aktif saat memakai set armor terkait.</gray>"),
                             Component.empty(),
-                            mm.deserialize("<yellow>▶ Klik untuk mengatur Tool Set Bonus</yellow>")
+                            mm.deserialize("<#f5c542>Klik untuk mengatur Tool Set Bonus.</#f5c542>")
                     ), true));
         } else {
             inventory.setItem(23, createItem(Material.GRAY_STAINED_GLASS_PANE, " ", List.of(), false));
@@ -150,27 +150,27 @@ public class ItemModifierGUI implements InventoryHolder {
         // Slot 24: Selective Enchant Remover
         int totalActive = activeCE.size() + activeVanilla;
         inventory.setItem(24, createItem(Material.SHEARS,
-                "<gradient:#e74c3c:#c0392b><bold>✂ HAPUS ENCHANT TERTENTU</bold></gradient>",
+                "<red><bold>Hapus Enchant Tertentu</bold></red>",
                 List.of(
                         mm.deserialize("<gray>Lepas sihir atau enchant satu per satu</gray>"),
-                        mm.deserialize("<gray>tanpa perlu me-reset seluruh enchant item!</gray>"),
+                        mm.deserialize("<gray>tanpa mereset semua enchant di item.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<gray>Sihir aktif saat ini: <gold>" + totalActive + " Enchant</gold></gray>"),
+                        mm.deserialize("<gray>Sihir aktif saat ini: <#f5c542>" + totalActive + " Enchant</#f5c542></gray>"),
                         Component.empty(),
-                        mm.deserialize(totalActive > 0 ? "<yellow>▶ Klik untuk memilih sihir yang ingin dilepas</yellow>" : "<dark_gray>Tidak ada enchant untuk dihapus.</dark_gray>")
+                        mm.deserialize(totalActive > 0 ? "<#f5c542>Klik untuk memilih sihir yang ingin dilepas.</#f5c542>" : "<dark_gray>Tidak ada enchant untuk dihapus.</dark_gray>")
                 ), totalActive > 0));
 
         // Slot 25: Reset / Clear Enchants
         inventory.setItem(25, createItem(Material.CAULDRON,
-                "<red><bold>🗑 RESET SEMUA ENCHANT</bold></red>",
+                "<red><bold>Reset Semua Enchant</bold></red>",
                 List.of(
                         mm.deserialize("<gray>Hapus seluruh custom enchants dan vanilla enchants dari item ini.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<red>▶ Klik untuk me-reset item</red>")
+                        mm.deserialize("<red>Klik untuk mereset item.</red>")
                 ), false));
 
         // Slot 45: Back
-        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ SELESAI & KEMBALI KE ITEM CREATOR</bold></gradient>", List.of(
+        inventory.setItem(45, createItem(Material.ARROW, "<gray><bold>Selesai & Kembali</bold></gray>", List.of(
                 mm.deserialize("<gray>Simpan perubahan item dan kembali ke creator.</gray>")
         ), false));
     }
@@ -234,7 +234,7 @@ public class ItemModifierGUI implements InventoryHolder {
                             meta.displayName(ColorUtil.parse(newName));
                             item.setItemMeta(meta);
                             if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, item);
-                            player.sendMessage(mm.deserialize("<green>✓ Nama item berhasil diubah!</green>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nama item berhasil diubah.</green>"));
                         }
                         this.open();
                     },

@@ -30,7 +30,7 @@ public class RankAnimationManager {
     // Cache to prevent duplicate scoreboard team updates when prefix hasn't visually changed
     private final Map<UUID, String> lastPrefixCache = new ConcurrentHashMap<>();
 
-    // ════════════════ 9 OFFICIAL RANK GRADIENT WAVE FRAMES (8 Frames Each) ════════════════
+    // --- 9 OFFICIAL RANK GRADIENT WAVE FRAMES (8 Frames Each) ---
 
     // 1. ANCESTOR (Weight 100 - Owner Tier): Blood Ruby & Dark Crimson Flame
     private static final List<String[]> ANCESTOR_FRAMES = List.of(
@@ -217,43 +217,43 @@ public class RankAnimationManager {
         return switch (rankKey.toLowerCase().trim()) {
             case "ancestor", "owner" -> {
                 String[] c = ANCESTOR_FRAMES.get(currentFrame % ANCESTOR_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[👑 ANCESTOR]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[ANCESTOR]</bold></gradient> ";
             }
             case "architect" -> {
                 String[] c = ARCHITECT_FRAMES.get(currentFrame % ARCHITECT_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[📐 ARCHITECT]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[ARCHITECT]</bold></gradient> ";
             }
             case "overseer" -> {
                 String[] c = OVERSEER_FRAMES.get(currentFrame % OVERSEER_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[👁 OVERSEER]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[OVERSEER]</bold></gradient> ";
             }
             case "warden", "admin", "headadmin" -> {
                 String[] c = WARDEN_FRAMES.get(currentFrame % WARDEN_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[🛡 WARDEN]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[WARDEN]</bold></gradient> ";
             }
             case "herald", "mod", "moderator" -> {
                 String[] c = HERALD_FRAMES.get(currentFrame % HERALD_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[📜 HERALD]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[HERALD]</bold></gradient> ";
             }
             case "sions" -> {
                 String[] c = SIONS_FRAMES.get(currentFrame % SIONS_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[✦ SIONS]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[SIONS]</bold></gradient> ";
             }
             case "emperor" -> {
                 String[] c = EMPEROR_FRAMES.get(currentFrame % EMPEROR_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[⚔ EMPEROR]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[EMPEROR]</bold></gradient> ";
             }
             case "sovereign" -> {
                 String[] c = SOVEREIGN_FRAMES.get(currentFrame % SOVEREIGN_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[⚜ SOVEREIGN]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[SOVEREIGN]</bold></gradient> ";
             }
             case "archon" -> {
                 String[] c = ARCHON_FRAMES.get(currentFrame % ARCHON_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[💎 ARCHON]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[ARCHON]</bold></gradient> ";
             }
             case "ascendant" -> {
                 String[] c = ASCENDANT_FRAMES.get(currentFrame % ASCENDANT_FRAMES.size());
-                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[☘ ASCENDANT]</bold></gradient> ";
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[ASCENDANT]</bold></gradient> ";
             }
             default -> {
                 String[] c = WANDERER_FRAMES.get(currentFrame % WANDERER_FRAMES.size());

@@ -57,27 +57,27 @@ public class TerritoryListener implements Listener {
 
                 switch (region.getKey()) {
                     case "ZENITHAR":
-                        message = "<yellow><bold>⚑ Territory: </bold><gold>Kingdom of Zenithar</gold></yellow> <gray>(Celestial Realm)</gray>";
+                        message = "<#f5c542><bold>Wilayah</bold></#f5c542> <dark_gray>·</dark_gray> <gold>Kerajaan Zenithar</gold>";
                         break;
                     case "SOLTERRA":
-                        message = "<red><bold>⚑ Territory: </bold><dark_red>Kingdom of Solterra</dark_red></red> <gray>(Crimson Empire)</gray>";
+                        message = "<red><bold>Wilayah</bold></red> <dark_gray>·</dark_gray> <dark_red>Kerajaan Solterra</dark_red>";
                         break;
                     case "SYLVAMOOR":
-                        message = "<aqua><bold>⚑ Territory: </bold><blue>Kingdom of Sylvamoor</blue></aqua> <gray>(Azure Realm)</gray>";
+                        message = "<green><bold>Wilayah</bold></green> <dark_gray>·</dark_gray> <aqua>Kerajaan Sylvamoor</aqua>";
                         break;
                     case "SIONS":
-                        message = "<dark_red><bold>☠ Teritori Terlarang: </bold><gradient:#8e44ad:#9b59b6><bold>TERRA INTERDICTA</bold></gradient></dark_red> <gray>(Reruntuhan Kuno Sions • Zona Anomali)</gray>";
+                        message = "<red><bold>Zona Terlarang</bold></red> <dark_gray>·</dark_gray> <light_purple><bold>Terra Interdicta</bold></light_purple> <dark_gray>(</dark_gray><gray>Sions</gray><dark_gray>)</dark_gray>";
                         sound = Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE;
                         break;
                     default:
-                        message = "<gold><bold>⚑ Territory: </bold>" + region.getDisplayName() + "</gold>";
+                        message = "<#f5c542><bold>Wilayah</bold></#f5c542> <dark_gray>·</dark_gray> " + region.getDisplayName();
                         break;
                 }
 
                 player.sendActionBar(miniMessage.deserialize(message));
                 player.playSound(player.getLocation(), sound, 0.5f, 1.2f);
             } else if (!previousKey.equalsIgnoreCase("WILDERNESS")) {
-                player.sendActionBar(miniMessage.deserialize("<gray><bold>⚑ Territory: </bold>Wilderness (Neutral Zone)</gray>"));
+                player.sendActionBar(miniMessage.deserialize("<gray><bold>Wilayah</bold></gray> <dark_gray>·</dark_gray> <white>Alam Liar</white>"));
             }
         }
     }

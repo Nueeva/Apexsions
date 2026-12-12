@@ -48,7 +48,7 @@ public class VanillaEnchantPickerGUI implements InventoryHolder {
         this.item = item;
         this.returnGUI = returnGUI;
         this.onUpdate = onUpdate;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#f1c40f:#e67e22><bold>📜 PILIH VANILLA ENCHANT 📜</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Pilih Vanilla Enchant</bold></#f5c542>"));
 
         for (Enchantment e : Registry.ENCHANTMENT) {
             if (!e.getKey().getNamespace().equalsIgnoreCase("minecraft")) continue;
@@ -119,12 +119,12 @@ public class VanillaEnchantPickerGUI implements InventoryHolder {
                 lore.add(mm.deserialize("<gray>Level Maks Sistem: <gold>XX (20)</gold></gray>"));
                 lore.add(Component.empty());
                 if (isAttached) {
-                    lore.add(mm.deserialize("<green><bold>● Terpasang: Level " + CustomEnchant.toRoman(currentLvl) + "</bold></green>"));
-                    lore.add(mm.deserialize("<yellow>▶ Klik Kiri: Ubah Tingkat / Level</yellow>"));
-                    lore.add(mm.deserialize("<red>▶ Klik Kanan: Langsung Hapus Enchant Ini</red>"));
+                    lore.add(mm.deserialize("<green><bold>Terpasang: Level " + CustomEnchant.toRoman(currentLvl) + "</bold></green>"));
+                    lore.add(mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Ubah tingkat / level</white>"));
+                    lore.add(mm.deserialize("<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Hapus enchant ini</white>"));
                 } else {
-                    lore.add(mm.deserialize("<dark_gray>● Belum terpasang pada item.</dark_gray>"));
-                    lore.add(mm.deserialize("<yellow>▶ Klik untuk memilih tingkat enchant via GUI!</yellow>"));
+                    lore.add(mm.deserialize("<dark_gray>Belum terpasang pada item.</dark_gray>"));
+                    lore.add(mm.deserialize("<#f5c542>Klik untuk memilih tingkat enchant.</#f5c542>"));
                 }
                 meta.lore(lore);
                 book.setItemMeta(meta);
@@ -142,23 +142,23 @@ public class VanillaEnchantPickerGUI implements InventoryHolder {
         }
 
         // Slot 45: Back
-        inventory.setItem(45, createItem(Material.ARROW, "<gradient:#3498db:#2980b9><bold>⬅ KEMBALI</bold></gradient>", List.of(
+        inventory.setItem(45, createItem(Material.ARROW, "<gray><bold>Kembali</bold></gray>", List.of(
                 mm.deserialize("<gray>Kembali ke menu edit item.</gray>")
         )));
 
         // Slot 48: Prev
         if (page > 1) {
-            inventory.setItem(48, createItem(Material.SPECTRAL_ARROW, "<yellow><bold>⬅ Halaman Sebelumnya (" + (page - 1) + ")</bold></yellow>", null));
+            inventory.setItem(48, createItem(Material.SPECTRAL_ARROW, "<#f5c542><bold>Halaman Sebelumnya (" + (page - 1) + ")</bold></#f5c542>", null));
         }
 
         // Slot 49: Page indicator
-        inventory.setItem(49, createItem(Material.COMPASS, "<gold><bold>Halaman " + page + " / " + totalPages + "</bold></gold>", List.of(
-                mm.deserialize("<gray>Total Enchant Vanilla: <yellow>" + allEnchants.size() + "</yellow></gray>")
+        inventory.setItem(49, createItem(Material.COMPASS, "<#f5c542><bold>Halaman " + page + " / " + totalPages + "</bold></#f5c542>", List.of(
+                mm.deserialize("<gray>Total Enchant Vanilla: <white>" + allEnchants.size() + "</white></gray>")
         )));
 
         // Slot 50: Next
         if (page < totalPages) {
-            inventory.setItem(50, createItem(Material.SPECTRAL_ARROW, "<yellow><bold>Halaman Berikutnya (" + (page + 1) + ") ➡</bold></yellow>", null));
+            inventory.setItem(50, createItem(Material.SPECTRAL_ARROW, "<#f5c542><bold>Halaman Berikutnya (" + (page + 1) + ")</bold></#f5c542>", null));
         }
     }
 

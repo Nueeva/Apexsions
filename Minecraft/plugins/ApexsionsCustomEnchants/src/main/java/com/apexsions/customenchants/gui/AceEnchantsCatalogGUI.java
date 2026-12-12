@@ -134,12 +134,12 @@ public class AceEnchantsCatalogGUI implements InventoryHolder {
                 List<Component> lore = new ArrayList<>();
                 lore.add(mm.deserialize("<yellow><bold>x</bold></yellow> <gray>" + enchant.getDescription() + "</gray>"));
                 lore.add(Component.empty());
-                lore.add(mm.deserialize("<gold><bold>x</bold></gold> <gray>Enchant Type:</gray> <yellow>" + enchant.getAppliesTo() + "</yellow>"));
-                lore.add(mm.deserialize("<gold><bold>x</bold></gold> <gray>Applies to:</gray> <yellow>" + enchant.getAppliesTo() + "</yellow>"));
-                lore.add(mm.deserialize("<gold><bold>x</bold></gold> <gray>Levels:</gray> <yellow>I - " + CustomEnchant.toRoman(enchant.getMaxLevel()) + " (" + enchant.getMaxLevel() + ")</yellow>"));
-                lore.add(mm.deserialize("<gold><bold>x</bold></gold> <gray>Tier Group:</gray> " + grp.getDisplayName()));
+                lore.add(mm.deserialize("<#f5c542>·</#f5c542> <gray>Tipe:</gray> <white>" + enchant.getAppliesTo() + "</white>"));
+                lore.add(mm.deserialize("<#f5c542>·</#f5c542> <gray>Berlaku untuk:</gray> <white>" + enchant.getAppliesTo() + "</white>"));
+                lore.add(mm.deserialize("<#f5c542>·</#f5c542> <gray>Level:</gray> <#f5c542>I - " + CustomEnchant.toRoman(enchant.getMaxLevel()) + " (" + enchant.getMaxLevel() + ")</#f5c542>"));
+                lore.add(mm.deserialize("<#f5c542>·</#f5c542> <gray>Tier:</gray> " + grp.getDisplayName()));
                 lore.add(Component.empty());
-                lore.add(mm.deserialize("<dark_gray>>> </dark_gray><gold>Click</gold> <gray>to</gray> <yellow>Access Books</yellow>"));
+                lore.add(mm.deserialize("<#f5c542>Klik untuk membuka daftar buku.</#f5c542>"));
                 meta.lore(lore);
                 item.setItemMeta(meta);
             }
@@ -154,9 +154,9 @@ public class AceEnchantsCatalogGUI implements InventoryHolder {
 
         // --- Bottom Navigation & Filter Bar ---
         // Slot 45: Dekorasi Info
-        inventory.setItem(45, createItem(Material.NETHER_STAR, "<gradient:#9b59b6:#3498db><bold>⚡ APEXSIONS ENCHANTS</bold></gradient>", List.of(
-                "<gray>Database 182 Custom Enchantments</gray>",
-                "<gray>Identik 100% dengan AdvancedEnchantments.</gray>"
+        inventory.setItem(45, createItem(Material.NETHER_STAR, "<#f5c542><bold>Apexsions Enchants</bold></#f5c542>", List.of(
+                "<gray>Katalog 182 Custom Enchantments</gray>",
+                "<gray>Filter berdasarkan rarity, kategori, atau pencarian.</gray>"
         )));
 
         // Slot 46: Filter Rarity
@@ -176,9 +176,9 @@ public class AceEnchantsCatalogGUI implements InventoryHolder {
                 rLore.add(mm.deserialize((active ? "<green><bold>▶ " + r + " [AKTIF]</bold></green>" : "<dark_gray>  " + r + "</dark_gray>")));
             }
             rLore.add(Component.empty());
-            rLore.add(mm.deserialize("<yellow>● Left-Click: Tier berikutnya ▶</yellow>"));
-            rLore.add(mm.deserialize("<yellow>● Right-Click: ◀ Tier sebelumnya</yellow>"));
-            rLore.add(mm.deserialize("<red>● Shift-Click: Reset ke Semua Tier</red>"));
+            rLore.add(mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Tier berikutnya</white>"));
+            rLore.add(mm.deserialize("<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Tier sebelumnya</white>"));
+            rLore.add(mm.deserialize("<red>Shift + Klik</red> <dark_gray>·</dark_gray> <white>Reset ke Semua Tier</white>"));
             rMeta.lore(rLore);
             rarityItem.setItemMeta(rMeta);
         }
@@ -195,9 +195,9 @@ public class AceEnchantsCatalogGUI implements InventoryHolder {
                 cLore.add(mm.deserialize((active ? "<green><bold>▶ " + c + " [AKTIF]</bold></green>" : "<dark_gray>  " + c + "</dark_gray>")));
             }
             cLore.add(Component.empty());
-            cLore.add(mm.deserialize("<yellow>● Left-Click: Kategori berikutnya ▶</yellow>"));
-            cLore.add(mm.deserialize("<yellow>● Right-Click: ◀ Kategori sebelumnya</yellow>"));
-            cLore.add(mm.deserialize("<red>● Shift-Click: Reset ke Semua Kategori</red>"));
+            cLore.add(mm.deserialize("<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Kategori berikutnya</white>"));
+            cLore.add(mm.deserialize("<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Kategori sebelumnya</white>"));
+            cLore.add(mm.deserialize("<red>Shift + Klik</red> <dark_gray>·</dark_gray> <white>Reset ke Semua Kategori</white>"));
             cMeta.lore(cLore);
             catItem.setItemMeta(cMeta);
         }
@@ -205,32 +205,32 @@ public class AceEnchantsCatalogGUI implements InventoryHolder {
 
         // Slot 48: Previous Page
         if (page > 1) {
-            inventory.setItem(48, createItem(Material.BOOK, "<dark_gray>«</dark_gray> <gold>Halaman Sebelumnya (" + (page - 1) + ")</gold>", null));
+            inventory.setItem(48, createItem(Material.BOOK, "<#f5c542>Halaman Sebelumnya (" + (page - 1) + ")</#f5c542>", null));
         }
 
         // Slot 49: Close
-        inventory.setItem(49, createItem(Material.ANVIL, "<red><bold>✖ Tutup Halaman</bold></red>", null));
+        inventory.setItem(49, createItem(Material.ANVIL, "<red><bold>Tutup</bold></red>", null));
 
         // Slot 50: Next Page
         if (endIndex < filteredList.size()) {
-            inventory.setItem(50, createItem(Material.BOOK, "<dark_gray>>></dark_gray> <gold>Halaman Berikutnya (" + (page + 1) + ")</gold>", null));
+            inventory.setItem(50, createItem(Material.BOOK, "<#f5c542>Halaman Berikutnya (" + (page + 1) + ")</#f5c542>", null));
         }
 
         // Slot 51: Info Statistik
-        inventory.setItem(51, createItem(Material.CHEST, "<gold><bold>Informasi Filter & Statistik</bold></gold>", List.of(
-                "<gray>Total Keseluruhan: <yellow>182 Sihir</yellow></gray>",
+        inventory.setItem(51, createItem(Material.CHEST, "<#f5c542><bold>Informasi Filter & Statistik</bold></#f5c542>", List.of(
+                "<gray>Total Keseluruhan: <white>182 Sihir</white></gray>",
                 "<gray>Ditemukan (Filter): <green>" + filteredList.size() + " Sihir</green></gray>",
                 "<gray>Halaman: <aqua>" + page + " / " + totalPages + "</aqua></gray>"
         )));
 
         // Slot 52: Pencarian / Reset Filter
-        inventory.setItem(52, createItem(Material.NAME_TAG, "<gold><bold>Pencarian & Reset Filter</bold></gold>", List.of(
-                "<gray>Rarity: <yellow>" + rarityFilter + "</yellow></gray>",
-                "<gray>Kategori: <yellow>" + categoryFilter + "</yellow></gray>",
-                "<gray>Pencarian: <yellow>" + (searchFilter != null ? searchFilter : "Tidak Ada") + "</yellow></gray>",
+        inventory.setItem(52, createItem(Material.NAME_TAG, "<#f5c542><bold>Pencarian & Reset Filter</bold></#f5c542>", List.of(
+                "<gray>Rarity: <white>" + rarityFilter + "</white></gray>",
+                "<gray>Kategori: <white>" + categoryFilter + "</white></gray>",
+                "<gray>Pencarian: <white>" + (searchFilter != null ? searchFilter : "Tidak Ada") + "</white></gray>",
                 Component.empty(),
-                "<green>▶ Left-Click untuk Reset Semua Filter</green>",
-                "<yellow>▶ Right-Click untuk Cari via GUI</yellow>"
+                "<green>Klik Kiri</green> <dark_gray>·</dark_gray> <white>Reset semua filter</white>",
+                "<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Cari via dialog</white>"
         )));
     }
 

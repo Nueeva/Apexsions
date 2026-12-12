@@ -208,6 +208,7 @@ ranks:
       - "apexsions.customenchants.limit.default"
       - "apexsions.fishing.use"
       - "apexsions.fishing.vault"
+      - "apexsions.fishing.area"
       - "apexsions.chat"
       - "apexsions.profile"
       - "apexsions.leaderboard"

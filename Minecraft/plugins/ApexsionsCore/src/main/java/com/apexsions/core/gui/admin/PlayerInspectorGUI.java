@@ -39,7 +39,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
         this.plugin = plugin;
         this.admin = admin;
         this.target = target;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>👑 PLAYER INSPECTOR: " + target.getName() + "</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Inspeksi Pemain:</bold></#f5c542> <white>" + target.getName() + "</white>"));
         buildGUI();
     }
 
@@ -57,7 +57,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
         inventory.clear();
 
         ItemStack borderPane = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<gold>✦</gold>");
+        ItemStack decorPane = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         // Border
         for (int i = 0; i < 54; i++) {
@@ -73,92 +73,92 @@ public class PlayerInspectorGUI implements InventoryHolder {
         // Header Slot 4: Player Full Info Skull
         inventory.setItem(4, createPlayerSummarySkull());
 
-        // ════════════════ ROW 2: ECONOMIC MODIFIERS (Slots 10..16) ════════════════
+        // Row 2: Economic Modifiers (Slots 10..16)
         inventory.setItem(10, createActionItem(Material.RED_DYE, "<red><bold>- Rp 100.000</bold></red>",
-                List.of("<gray>Kurangi saldo target sebesar <red>Rp 100.000</red>.</gray>", "<yellow>▶ Klik untuk kurangi</yellow>")));
+                List.of("<gray>Kurangi saldo target sebesar <red>Rp 100.000</red>.</gray>", "<#f5c542>Klik untuk mengurangi.</#f5c542>")));
         inventory.setItem(11, createActionItem(Material.ORANGE_DYE, "<red><bold>- Rp 10.000</bold></red>",
-                List.of("<gray>Kurangi saldo target sebesar <red>Rp 10.000</red>.</gray>", "<yellow>▶ Klik untuk kurangi</yellow>")));
+                List.of("<gray>Kurangi saldo target sebesar <red>Rp 10.000</red>.</gray>", "<#f5c542>Klik untuk mengurangi.</#f5c542>")));
         inventory.setItem(12, createActionItem(Material.LIME_DYE, "<green><bold>+ Rp 10.000</bold></green>",
-                List.of("<gray>Tambah saldo target sebesar <green>Rp 10.000</green>.</gray>", "<yellow>▶ Klik untuk tambah</yellow>")));
+                List.of("<gray>Tambah saldo target sebesar <green>Rp 10.000</green>.</gray>", "<#f5c542>Klik untuk menambah.</#f5c542>")));
         inventory.setItem(13, createActionItem(Material.EMERALD, "<green><bold>+ Rp 100.000</bold></green>",
-                List.of("<gray>Tambah saldo target sebesar <green>Rp 100.000</green>.</gray>", "<yellow>▶ Klik untuk tambah</yellow>")));
-        inventory.setItem(14, createActionItem(Material.GOLD_BLOCK, "<gold><bold>+ Rp 1.000.000</bold></gold>",
-                List.of("<gray>Tambah saldo target sebesar <gold>Rp 1.000.000</gold>.</gray>", "<yellow>▶ Klik untuk tambah</yellow>")));
-        inventory.setItem(15, createActionItem(Material.RAW_GOLD, "<yellow><bold>💰 SET SALDO RUPIAH</bold></yellow>",
-                List.of("<gray>Tentukan nominal saldo Rupiah target secara bebas.</gray>", "<yellow>▶ Klik untuk input nominal via GUI</yellow>")));
-        inventory.setItem(16, createActionItem(Material.DIAMOND, "<aqua><bold>💎 ATUR SALDO DIAMOND 💎</bold></aqua>",
-                List.of("<gray>Berikan atau kurangi saldo Diamond 💎 pemain.</gray>", "<yellow>▶ Klik untuk input nominal via GUI</yellow>")));
+                List.of("<gray>Tambah saldo target sebesar <green>Rp 100.000</green>.</gray>", "<#f5c542>Klik untuk menambah.</#f5c542>")));
+        inventory.setItem(14, createActionItem(Material.GOLD_BLOCK, "<#f5c542><bold>+ Rp 1.000.000</bold></#f5c542>",
+                List.of("<gray>Tambah saldo target sebesar <#f5c542>Rp 1.000.000</#f5c542>.</gray>", "<#f5c542>Klik untuk menambah.</#f5c542>")));
+        inventory.setItem(15, createActionItem(Material.RAW_GOLD, "<#f5c542><bold>Atur Saldo Rupiah</bold></#f5c542>",
+                List.of("<gray>Tentukan nominal saldo Rupiah target secara bebas.</gray>", "<#f5c542>Klik untuk input nominal.</#f5c542>")));
+        inventory.setItem(16, createActionItem(Material.DIAMOND, "<aqua><bold>Atur Saldo Diamond</bold></aqua>",
+                List.of("<gray>Berikan atau kurangi saldo Diamond pemain.</gray>", "<#f5c542>Klik untuk input nominal.</#f5c542>")));
 
-        // ════════════════ ROW 3: PROGRESSION, KINGDOM & MONARCH (Slots 19..26) ════════════════
+        // Row 3: Progression, Kingdom & Monarch (Slots 19..26)
         inventory.setItem(19, createActionItem(Material.REDSTONE, "<red><bold>-1 Level</bold></red>",
-                List.of("<gray>Turunkan 1 Level Karakter pemain.</gray>", "<yellow>▶ Klik untuk kurangi level</yellow>")));
+                List.of("<gray>Turunkan 1 Level Karakter pemain.</gray>", "<#f5c542>Klik untuk mengurangi level.</#f5c542>")));
         inventory.setItem(20, createActionItem(Material.GLOWSTONE_DUST, "<green><bold>+1 Level</bold></green>",
-                List.of("<gray>Naikkan 1 Level Karakter pemain secara instan.</gray>", "<yellow>▶ Klik untuk naikkan level</yellow>")));
+                List.of("<gray>Naikkan 1 Level Karakter pemain secara instan.</gray>", "<#f5c542>Klik untuk menaikkan level.</#f5c542>")));
         inventory.setItem(21, createActionItem(Material.EXPERIENCE_BOTTLE, "<aqua><bold>+ 1.000 XP</bold></aqua>",
-                List.of("<gray>Beri 1.000 Progression XP.</gray>", "<yellow>▶ Klik untuk tambah XP</yellow>")));
-        inventory.setItem(22, createActionItem(Material.NETHER_STAR, "<gold><bold>👑 SET LEVEL BEBAS</bold></gold>",
-                List.of("<gray>Atur Level Karakter target (1 - 100).</gray>", "<yellow>▶ Klik untuk input angka level via GUI</yellow>")));
-        inventory.setItem(23, createActionItem(Material.GOLD_INGOT, "<gold><bold>⚜ PINDAH KE ZENITHAR</bold></gold>",
-                List.of("<gray>Ubah afiliasi kerajaan menjadi <gradient:#ffe900:#f39c12><bold>Zenithar</bold></gradient>.</gray>",
-                        "<yellow>▶ Klik Kiri untuk tetapkan kerajaan</yellow>",
-                        "<red>▶ Klik Kanan untuk reset (Belum Memilih)</red>")));
-        inventory.setItem(24, createActionItem(Material.BLAZE_POWDER, "<red><bold>⚜ PINDAH KE SOLTERRA</bold></red>",
-                List.of("<gray>Ubah afiliasi kerajaan menjadi <gradient:#ff4d4d:#c0392b><bold>Solterra</bold></gradient>.</gray>",
-                        "<yellow>▶ Klik Kiri untuk tetapkan kerajaan</yellow>",
-                        "<red>▶ Klik Kanan untuk reset (Belum Memilih)</red>")));
-        inventory.setItem(25, createActionItem(Material.LILY_PAD, "<green><bold>⚜ PINDAH KE SYLVAMOOR</bold></green>",
-                List.of("<gray>Ubah afiliasi kerajaan menjadi <gradient:#87ceeb:#3498db><bold>Sylvamoor</bold></gradient>.</gray>",
-                        "<yellow>▶ Klik Kiri untuk tetapkan kerajaan</yellow>",
-                        "<red>▶ Klik Kanan untuk reset (Belum Memilih)</red>")));
+                List.of("<gray>Beri 1.000 Progression XP.</gray>", "<#f5c542>Klik untuk menambah XP.</#f5c542>")));
+        inventory.setItem(22, createActionItem(Material.NETHER_STAR, "<#f5c542><bold>Atur Level Bebas</bold></#f5c542>",
+                List.of("<gray>Atur Level Karakter target (1 - 100).</gray>", "<#f5c542>Klik untuk input angka level.</#f5c542>")));
+        inventory.setItem(23, createActionItem(Material.GOLD_INGOT, "<#f5c542><bold>Pindah ke Zenithar</bold></#f5c542>",
+                List.of("<gray>Ubah kerajaan menjadi <#f5c542><bold>Zenithar</bold></#f5c542>.</gray>",
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Tetapkan kerajaan</white>",
+                        "<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Reset (belum memilih)</white>")));
+        inventory.setItem(24, createActionItem(Material.BLAZE_POWDER, "<red><bold>Pindah ke Solterra</bold></red>",
+                List.of("<gray>Ubah kerajaan menjadi <red><bold>Solterra</bold></red>.</gray>",
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Tetapkan kerajaan</white>",
+                        "<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Reset (belum memilih)</white>")));
+        inventory.setItem(25, createActionItem(Material.LILY_PAD, "<green><bold>Pindah ke Sylvamoor</bold></green>",
+                List.of("<gray>Ubah kerajaan menjadi <green><bold>Sylvamoor</bold></green>.</gray>",
+                        "<#f5c542>Klik Kiri</#f5c542> <dark_gray>·</dark_gray> <white>Tetapkan kerajaan</white>",
+                        "<red>Klik Kanan</red> <dark_gray>·</dark_gray> <white>Reset (belum memilih)</white>")));
 
         String pKingdom = plugin.getApi().getPlayerRegionKey(target.getUniqueId());
         String kingName = plugin.getConfigManager().getKingdomKing(pKingdom);
         boolean isMonarch = kingName != null && kingName.equalsIgnoreCase(target.getName());
 
         inventory.setItem(26, createActionItem(Material.DRAGON_HEAD,
-                isMonarch ? "<gradient:#e74c3c:#c0392b><bold>👑 CABUT STATUS RAJA</bold></gradient>" : "<gradient:#f1c40f:#e67e22><bold>👑 ANGKAT MENJADI RAJA</bold></gradient>",
+                isMonarch ? "<red><bold>Cabut Status Raja</bold></red>" : "<#f5c542><bold>Angkat Menjadi Raja</bold></#f5c542>",
                 List.of(
-                        "<gray>Status Saat Ini: " + (isMonarch ? "<yellow><bold>Raja Kerajaan (" + pKingdom + ")</bold></yellow>" : "<white>Rakyat Biasa</white>") + "</gray>",
+                        "<gray>Status Saat Ini: " + (isMonarch ? "<#f5c542><bold>Raja Kerajaan (" + pKingdom + ")</bold></#f5c542>" : "<white>Rakyat Biasa</white>") + "</gray>",
                         "<gray>Memberikan hak veto, takhta, dan gelar kehormatan.</gray>",
-                        "<yellow>▶ Klik untuk toggle status Raja</yellow>"
+                        "<#f5c542>Klik untuk ubah status Raja.</#f5c542>"
                 )));
 
-        // ════════════════ ROW 4: MODERATION & UTILITIES (Slots 28..34) ════════════════
-        inventory.setItem(28, createActionItem(Material.ENDER_PEARL, "<aqua><bold>🚀 TELEPORT KE PEMAIN</bold></aqua>",
-                List.of("<gray>Teleportasikan dirimu ke posisi pemain ini.</gray>", "<yellow>▶ Klik untuk teleport</yellow>")));
-        inventory.setItem(29, createActionItem(Material.CHORUS_FRUIT, "<light_purple><bold>🧲 TARIK PEMAIN KE SINI</bold></light_purple>",
-                List.of("<gray>Teleportasikan pemain ini ke posisimu.</gray>", "<yellow>▶ Klik untuk menarik pemain</yellow>")));
-        inventory.setItem(30, createActionItem(Material.CHEST, "<yellow><bold>🎒 LIHAT INVENTORI (LIVE)</bold></yellow>",
-                List.of("<gray>Buka dan inspeksi inventori live pemain.</gray>", "<yellow>▶ Klik untuk membuka inventori</yellow>")));
-        inventory.setItem(31, createActionItem(Material.ENDER_CHEST, "<dark_purple><bold>📦 BUKA ENDER CHEST</bold></dark_purple>",
-                List.of("<gray>Buka dan inspeksi EnderChest pemain.</gray>", "<yellow>▶ Klik untuk membuka EnderChest</yellow>")));
-        inventory.setItem(32, createActionItem(Material.GOLDEN_APPLE, "<green><bold>💖 HEAL & FEED</bold></green>",
-                List.of("<gray>Pulihkan seluruh darah, lapar, dan hilangkan debuff.</gray>", "<yellow>▶ Klik untuk pulihkan</yellow>")));
-        inventory.setItem(33, createActionItem(Material.COMPASS, "<light_purple><bold>🎮 GAMEMODE: " + target.getGameMode().name() + "</bold></light_purple>",
-                List.of("<gray>Ubah GameMode pemain (Survival, Creative, Adventure, Spectator).</gray>", "<yellow>▶ Klik untuk ganti GameMode</yellow>")));
-        inventory.setItem(34, createActionItem(Material.IRON_BOOTS, "<red><bold>👢 KICK PEMAIN</bold></red>",
-                List.of("<gray>Keluarkan pemain dari server secara paksa.</gray>", "<yellow>▶ Klik untuk kick</yellow>")));
+        // Row 4: Moderation & Utilities (Slots 28..35)
+        inventory.setItem(28, createActionItem(Material.ENDER_PEARL, "<aqua><bold>Teleport ke Pemain</bold></aqua>",
+                List.of("<gray>Teleportasikan dirimu ke posisi pemain ini.</gray>", "<#f5c542>Klik untuk teleport.</#f5c542>")));
+        inventory.setItem(29, createActionItem(Material.CHORUS_FRUIT, "<light_purple><bold>Tarik Pemain ke Sini</bold></light_purple>",
+                List.of("<gray>Teleportasikan pemain ini ke posisimu.</gray>", "<#f5c542>Klik untuk menarik pemain.</#f5c542>")));
+        inventory.setItem(30, createActionItem(Material.CHEST, "<#f5c542><bold>Lihat Inventori (Live)</bold></#f5c542>",
+                List.of("<gray>Buka dan inspeksi inventori live pemain.</gray>", "<#f5c542>Klik untuk membuka inventori.</#f5c542>")));
+        inventory.setItem(31, createActionItem(Material.ENDER_CHEST, "<dark_purple><bold>Buka Ender Chest</bold></dark_purple>",
+                List.of("<gray>Buka dan inspeksi EnderChest pemain.</gray>", "<#f5c542>Klik untuk membuka EnderChest.</#f5c542>")));
+        inventory.setItem(32, createActionItem(Material.GOLDEN_APPLE, "<green><bold>Pulihkan (Heal & Feed)</bold></green>",
+                List.of("<gray>Pulihkan darah, lapar, dan hilangkan debuff.</gray>", "<#f5c542>Klik untuk memulihkan.</#f5c542>")));
+        inventory.setItem(33, createActionItem(Material.COMPASS, "<light_purple><bold>GameMode: " + target.getGameMode().name() + "</bold></light_purple>",
+                List.of("<gray>Ubah GameMode pemain (Survival, Creative, Adventure, Spectator).</gray>", "<#f5c542>Klik untuk ganti GameMode.</#f5c542>")));
+        inventory.setItem(34, createActionItem(Material.IRON_BOOTS, "<red><bold>Kick Pemain</bold></red>",
+                List.of("<gray>Keluarkan pemain dari server.</gray>", "<#f5c542>Klik untuk kick.</#f5c542>")));
 
         boolean isTargetVanished = plugin.getVanishManager() != null && plugin.getVanishManager().isVanished(target);
         inventory.setItem(35, createActionItem(Material.ENDER_EYE,
-                isTargetVanished ? "<red><bold>👻 VANISH: AKTIF</bold></red>" : "<green><bold>👁️ VANISH: NONAKTIF</bold></green>",
+                isTargetVanished ? "<red><bold>Vanish: Aktif</bold></red>" : "<green><bold>Vanish: Nonaktif</bold></green>",
                 List.of(
                         "<gray>Status: " + (isTargetVanished ? "<red><bold>Tak terlihat (Vanished)</bold></red>" : "<green><bold>Terlihat (Visible)</bold></green>") + "</gray>",
-                        "<gray>Hilangkan pemain dari dunia dan TAB list.</gray>",
-                        "<yellow>▶ Klik untuk toggle Vanish</yellow>"
+                        "<gray>Sembunyikan pemain dari dunia dan daftar TAB.</gray>",
+                        "<#f5c542>Klik untuk ubah mode Vanish.</#f5c542>"
                 )));
 
         // Slot 38: BattlePass Quick Control
         String bpBadge = BattlePassGivePassGUI.resolvePlayerPassBadge(target.getUniqueId());
         int bpTier = BattlePassGivePassGUI.resolvePlayerTier(target.getUniqueId());
-        inventory.setItem(38, createActionItem(Material.ENCHANTED_BOOK, "<gradient:#9b59b6:#8e44ad><bold>🎫 KONTROL BATTLEPASS</bold></gradient>",
+        inventory.setItem(38, createActionItem(Material.ENCHANTED_BOOK, "<light_purple><bold>Kontrol BattlePass</bold></light_purple>",
                 List.of(
                         "<gray>Pass Aktif: " + bpBadge + "</gray>",
-                        "<gray>BattlePass Tier: <yellow>Tier " + bpTier + "</yellow></gray>",
-                        "<dark_gray>--------------------------------</dark_gray>",
-                        "<green>▶ Klik Kiri:</green> <gray>Berikan SIO PASS</gray>",
-                        "<light_purple>▶ Klik Kanan:</light_purple> <gray>Berikan EXSIO PASS</gray>",
-                        "<aqua>▶ Shift + Klik:</aqua> <gray>Naikkan +1 Tier BP</gray>"
+                        "<gray>BattlePass Tier: <#f5c542>Tier " + bpTier + "</#f5c542></gray>",
+                        "",
+                        "<green>Klik Kiri</green> <dark_gray>·</dark_gray> <gray>Berikan Sio Pass</gray>",
+                        "<light_purple>Klik Kanan</light_purple> <dark_gray>·</dark_gray> <gray>Berikan Exsio Pass</gray>",
+                        "<aqua>Shift + Klik</aqua> <dark_gray>·</dark_gray> <gray>Naikkan +1 Tier BP</gray>"
                 )));
 
         // Slot 39: Last Death Coordinates & Teleport
@@ -169,41 +169,41 @@ public class PlayerInspectorGUI implements InventoryHolder {
         if (deathRec != null) {
             double dist = deathRec.getDistance(admin.getLocation());
             String dStr = dist >= 0 ? String.format(java.util.Locale.ROOT, "%,.1f", dist) + " blok" : "Dimensi Berbeda (" + deathRec.getDimensionDisplay() + ")";
-            deathLore.add("<gray>Dimensi: <yellow>" + deathRec.getDimensionDisplay() + "</yellow></gray>");
-            deathLore.add("<gray>Koordinat: <gold><bold>X: " + (int) deathRec.x() + ", Y: " + (int) deathRec.y() + ", Z: " + (int) deathRec.z() + "</bold></gold></gray>");
+            deathLore.add("<gray>Dimensi: <white>" + deathRec.getDimensionDisplay() + "</white></gray>");
+            deathLore.add("<gray>Koordinat: <#f5c542><bold>X: " + (int) deathRec.x() + ", Y: " + (int) deathRec.y() + ", Z: " + (int) deathRec.z() + "</bold></#f5c542></gray>");
             deathLore.add("<gray>Jarak: <aqua>" + dStr + "</aqua></gray>");
             deathLore.add("<gray>Waktu: <white>" + deathRec.getTimeAgoFormatted() + "</white></gray>");
             deathLore.add("<gray>Penyebab: <red>" + (deathRec.deathCause() != null ? deathRec.deathCause() : "Tidak diketahui") + "</red></gray>");
-            deathLore.add("<dark_gray>--------------------------------</dark_gray>");
-            deathLore.add("<green>▶ Klik Kiri:</green> <gray>Cetak info lengkap ke chat</gray>");
-            deathLore.add("<red>▶ Klik Kanan / Shift:</red> <gray>Teleport admin ke lokasi kematian</gray>");
+            deathLore.add("");
+            deathLore.add("<green>Klik Kiri</green> <dark_gray>·</dark_gray> <gray>Cetak info lengkap ke chat</gray>");
+            deathLore.add("<red>Klik Kanan / Shift</red> <dark_gray>·</dark_gray> <gray>Teleport admin ke lokasi kematian</gray>");
         } else {
             deathLore.add("<gray>Pemain ini belum memiliki catatan kematian.</gray>");
         }
-        inventory.setItem(39, createActionItem(Material.RECOVERY_COMPASS, "<gradient:#e74c3c:#c0392b><bold>☠ TITIK KEMATIAN TERAKHIR</bold></gradient>", deathLore));
+        inventory.setItem(39, createActionItem(Material.RECOVERY_COMPASS, "<red><bold>Titik Kematian Terakhir</bold></red>", deathLore));
 
         // Slot 41: Player Pose & Emotes Control
         String currentPose = plugin.getPoseManager() != null
                 ? plugin.getPoseManager().getActivePose(target).getDisplayName()
                 : "Berdiri";
         boolean isSitting = plugin.getPoseManager() != null && plugin.getPoseManager().isSitting(target);
-        inventory.setItem(41, createActionItem(Material.OAK_STAIRS, "<gradient:#f39c12:#d35400><bold>🎭 KONTROL POSE & EMOTE</bold></gradient>",
+        inventory.setItem(41, createActionItem(Material.OAK_STAIRS, "<#f5c542><bold>Kontrol Pose & Emote</bold></#f5c542>",
                 List.of(
-                        "<gray>Pose Saat Ini: <yellow>" + currentPose + "</yellow></gray>",
-                        "<gray>Status Duduk: <white>" + (isSitting ? "<green>Sedang Duduk</green>" : "<gray>Tidak</gray>") + "</white></gray>",
-                        "<dark_gray>--------------------------------</dark_gray>",
-                        "<green>▶ Klik Kiri:</green> <gray>Dudukkan / berdirikan target (/sit)</gray>",
-                        "<aqua>▶ Klik Kanan:</aqua> <gray>Buat target merangkak (/crawl)</gray>",
-                        "<light_purple>▶ Shift + Klik Kiri:</light_purple> <gray>Buat target tiduran (/lay)</gray>",
-                        "<red>▶ Shift + Klik Kanan:</red> <gray>Paksa berdiri / batalkan pose (/pose stand)</gray>"
+                        "<gray>Pose Saat Ini: <white>" + currentPose + "</white></gray>",
+                        "<gray>Status Duduk: " + (isSitting ? "<green>Sedang Duduk</green>" : "<gray>Tidak</gray>") + "</gray>",
+                        "",
+                        "<green>Klik Kiri</green> <dark_gray>·</dark_gray> <gray>Dudukkan / berdirikan target (/sit)</gray>",
+                        "<aqua>Klik Kanan</aqua> <dark_gray>·</dark_gray> <gray>Buat target merangkak (/crawl)</gray>",
+                        "<light_purple>Shift + Klik Kiri</light_purple> <dark_gray>·</dark_gray> <gray>Buat target tiduran (/lay)</gray>",
+                        "<red>Shift + Klik Kanan</red> <dark_gray>·</dark_gray> <gray>Paksa berdiri (/pose stand)</gray>"
                 )));
 
         // Bottom Navigation (Slots 40, 49)
-        ItemStack backList = createActionItem(Material.ARROW, "<yellow><bold>◀ KEMBALI KE DAFTAR PEMAIN</bold></yellow>",
-                List.of("<gray>Kembali ke daftar seluruh pemain online.</gray>"));
+        ItemStack backList = createActionItem(Material.ARROW, "<#f5c542><bold>Kembali ke Daftar Pemain</bold></#f5c542>",
+                List.of("<gray>Kembali ke daftar pemain online.</gray>"));
         inventory.setItem(40, backList);
 
-        ItemStack backHub = createActionItem(Material.OAK_DOOR, "<red><bold>◀ KEMBALI KE MASTER ADMIN HUB</bold></red>",
+        ItemStack backHub = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
                 List.of("<gray>Kembali ke menu utama panel administrasi.</gray>"));
         inventory.setItem(49, backHub);
     }
@@ -213,7 +213,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
         SkullMeta sm = (SkullMeta) skull.getItemMeta();
         if (sm != null) {
             sm.setOwningPlayer(target);
-            sm.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 PROFIL LENGKAP: " + target.getName() + "</bold></gradient>"));
+            sm.displayName(mm.deserialize("<#f5c542><bold>Profil:</bold></#f5c542> <white>" + target.getName() + "</white>"));
 
             PlayerData data = plugin.getPlayerDataService().getCached(target.getUniqueId()).orElse(null);
             int level = data != null ? data.getLevel() : 1;
@@ -238,7 +238,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
             lore.add(mm.deserialize("<gray>Level Karakter:</gray> <yellow>Lv. " + level + "</yellow> <gray>(" + title + ")</gray>"));
             lore.add(mm.deserialize("<gray>Progress XP:</gray> <aqua>" + xp + " / " + (reqXp == Long.MAX_VALUE ? "MAX" : reqXp) + " XP</aqua>"));
             lore.add(mm.deserialize("<gray>Saldo Rupiah:</gray> <green><bold>Rp " + String.format("%,.0f", balance) + "</bold></green>"));
-            lore.add(mm.deserialize("<gray>Saldo Diamond 💎:</gray> <aqua><bold>" + String.format("%,.0f", diaBal) + " 💎</bold></aqua>"));
+            lore.add(mm.deserialize("<gray>Saldo Diamond:</gray> <aqua><bold>" + String.format("%,.0f", diaBal) + " Diamond</bold></aqua>"));
             lore.add(mm.deserialize("<gray>Darah / Lapar:</gray> <red>" + (int) target.getHealth() + "/" + (int) target.getMaxHealth() + " HP</red> <gray>•</gray> <gold>" + target.getFoodLevel() + "/20</gold>"));
             lore.add(mm.deserialize("<gray>GameMode:</gray> <white>" + target.getGameMode().name() + "</white> <gray>• Ping:</gray> <green>" + target.getPing() + "ms</green>"));
             lore.add(mm.deserialize("<gray>Lokasi:</gray> <white>" + target.getWorld().getName() + " (" + target.getLocation().getBlockX() + ", " + target.getLocation().getBlockY() + ", " + target.getLocation().getBlockZ() + ")</white>"));
@@ -260,7 +260,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
             return;
         }
 
-        // ════════════════ ECONOMIC ACTIONS ════════════════
+        // Economic Actions
         if (slot == 10) { // -100k
             modifyBalance(-100000);
             return;
@@ -304,7 +304,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
         }
         if (slot == 16) { // Set Diamond Custom
             plugin.getAdminChatInputManager().startSession(admin,
-                    "Ketik jumlah Diamond 💎 yang ingin diberikan ke " + target.getName() + " (contoh: 50):",
+                    "Ketik jumlah Diamond yang ingin diberikan ke " + target.getName() + " (contoh: 50):",
                     input -> {
                         try {
                             double dia = Double.parseDouble(input.replaceAll("[^0-9.-]", ""));
@@ -318,12 +318,12 @@ public class PlayerInspectorGUI implements InventoryHolder {
                                         addedEco = true;
                                     }
                                 } catch (Throwable ignored) {}
-                                admin.sendMessage(mm.deserialize("<green>✓ Berhasil memberikan <aqua>" + String.format("%,.0f", dia) + " 💎</aqua> ke " + target.getName() + "!</green>"));
-                                target.sendMessage(mm.deserialize("<green>✓ Kamu menerima <aqua>" + String.format("%,.0f", dia) + " 💎</aqua> dari Administrator!</green>"));
+                                admin.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Memberikan <aqua>" + String.format("%,.0f", dia) + " Diamond</aqua> ke <white>" + target.getName() + "</white>.</green>"));
+                                target.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Kamu menerima <aqua>" + String.format("%,.0f", dia) + " Diamond</aqua> dari Administrator.</green>"));
                             }
                             admin.playSound(admin.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
                         } catch (Exception e) {
-                            admin.sendMessage(mm.deserialize("<red>Jumlah Diamond 💎 tidak valid!</red>"));
+                            admin.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Jumlah Diamond tidak valid.</red>"));
                         }
                         open();
                     },
@@ -332,7 +332,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
             return;
         }
 
-        // ════════════════ PROGRESSION, KINGDOM & MONARCH ════════════════
+        // Progression, Kingdom & Monarch
         if (slot == 19) { // -1 Level
             int currentLvl = plugin.getLevelManager().getLevel(target.getUniqueId());
             plugin.getLevelManager().setLevel(target.getUniqueId(), Math.max(1, currentLvl - 1));
@@ -396,7 +396,7 @@ public class PlayerInspectorGUI implements InventoryHolder {
             return;
         }
 
-        // ════════════════ MODERATION & UTILITIES ════════════════
+        // Moderation & Utilities
         if (slot == 28) { // TP to Player
             admin.teleport(target.getLocation());
             admin.sendMessage(mm.deserialize("<green>✓ Teleportasi ke <yellow>" + target.getName() + "</yellow> berhasil!</green>"));
@@ -539,12 +539,12 @@ public class PlayerInspectorGUI implements InventoryHolder {
                 plugin.getTitleManager().equipTitle(target, t);
             });
             Bukkit.broadcast(mm.deserialize(
-                    "<gradient:#f1c40f:#e67e22><bold>👑 PENOBATAN RAJA</bold></gradient> <dark_gray>➔</dark_gray> <white><bold>"
-                    + target.getName() + "</bold></white> <gray>resmi dinobatkan sebagai Raja Kerajaan </gray><gold>" + pKingdom + "</gold><gray>!</gray>"
+                    "<#f5c542><bold>Penobatan Raja</bold></#f5c542> <dark_gray>·</dark_gray> <white><bold>"
+                    + target.getName() + "</bold></white> <gray>resmi dinobatkan sebagai Raja Kerajaan </gray><#f5c542>" + pKingdom + "</#f5c542><gray>.</gray>"
             ));
             target.showTitle(net.kyori.adventure.title.Title.title(
-                    mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 PENOBATAN RAJA 👑</bold></gradient>"),
-                    mm.deserialize("<yellow>Kamu resmi menjadi Raja Kerajaan <gold>" + pKingdom + "</gold>!</yellow>"),
+                    mm.deserialize("<#f5c542><bold>Penobatan Raja</bold></#f5c542>"),
+                    mm.deserialize("<gray>Kamu resmi menjadi Raja Kerajaan <#f5c542>" + pKingdom + "</#f5c542>.</gray>"),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300), java.time.Duration.ofMillis(3000), java.time.Duration.ofMillis(800))
             ));
             target.playSound(target.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
@@ -652,8 +652,8 @@ public class PlayerInspectorGUI implements InventoryHolder {
         }
         String oldK = plugin.getApi().getPlayerRegionKey(target.getUniqueId());
         plugin.getPlayerDataService().updateRegion(target.getUniqueId(), region.getId());
-        admin.sendMessage(mm.deserialize("<green>✓ Kerajaan " + target.getName() + " berhasil diubah menjadi <gold>" + region.getDisplayName() + "</gold>!</green>"));
-        target.sendMessage(mm.deserialize("<gold><bold>👑 STATUS KERAJAAN:</bold> Afiliasi kerajaanmu telah disetel menjadi <yellow>" + region.getDisplayName() + "</yellow> oleh administrator!</gold>"));
+        admin.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green>Kerajaan <white>" + target.getName() + "</white> diubah menjadi <#f5c542>" + region.getDisplayName() + "</#f5c542>.</green>"));
+        target.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Afiliasi kerajaanmu diatur menjadi <#f5c542>" + region.getDisplayName() + "</#f5c542> oleh administrator.</gray>"));
         admin.playSound(admin.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
 
         if (plugin.getWebBridgeService() != null) {

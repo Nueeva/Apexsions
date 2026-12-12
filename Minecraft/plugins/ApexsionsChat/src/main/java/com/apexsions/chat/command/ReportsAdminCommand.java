@@ -26,12 +26,12 @@ public class ReportsAdminCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only in-game players can open the reports GUI.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya bisa dijalankan oleh pemain di dalam game.</red>"));
             return true;
         }
 
         if (!player.hasPermission("apexsionschat.staff.reports")) {
-            player.sendMessage(miniMessage.deserialize("<red>You do not have permission to view staff reports.</red>"));
+            player.sendMessage(miniMessage.deserialize("<red>Kamu tidak memiliki izin untuk membuka daftar laporan staf.</red>"));
             return true;
         }
 

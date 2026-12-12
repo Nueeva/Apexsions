@@ -52,11 +52,11 @@ public class PayMenu extends Gui {
 
         if (diamond != null) {
             setButton(3, new GuiButton(new ItemBuilder(Material.DIAMOND)
-                    .name((selectedCurrency == diamond ? "&b&l[✔] " : "&7") + "Transfer Diamond 💎")
+                    .name((selectedCurrency == diamond ? "&b&l[Aktif] " : "&7") + "Transfer Diamond")
                     .lore(List.of(
                             "&7Saldo Anda: &e" + NumberFormatUtil.format(plugin.getCurrencyService().getBalance(player.getUniqueId(), "diamond"), diamond),
                             " ",
-                            "&eKlik untuk memilih mata uang ini >"
+                            "&eKlik untuk memilih mata uang ini"
                     ))
                     .build(), event -> {
                 this.selectedCurrency = diamond;
@@ -66,7 +66,7 @@ public class PayMenu extends Gui {
 
         // 2. Custom Player Search Button (Slot 6)
         setButton(6, new GuiButton(new ItemBuilder(Material.NAME_TAG)
-                .name("&e&l[🔍] KETIK NAMA PLAYER")
+                .name("&e&lKetik Nama Pemain")
                 .lore(List.of(
                         "&7Kirim ke pemain online dengan mengetik nama.",
                         " ",

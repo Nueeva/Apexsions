@@ -110,9 +110,9 @@ public class BattlePassLeaderboardMenu extends Gui {
             OfflinePlayer op = Bukkit.getOfflinePlayer(entry.getUuid());
             String statusText = entry.isOnline() ? "&aOnline" : "&7Offline";
             String rankPrefix = switch (entry.getRank()) {
-                case 1 -> "&e&l🥇 #1 ";
-                case 2 -> "&f&l🥈 #2 ";
-                case 3 -> "&6&l🥉 #3 ";
+                case 1 -> "&e&l#1 ";
+                case 2 -> "&f&l#2 ";
+                case 3 -> "&6&l#3 ";
                 default -> "&7#" + entry.getRank() + " ";
             };
 

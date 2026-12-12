@@ -81,13 +81,13 @@ public class ItemEditDialogFlow {
         desc.append("<dark_gray>Pilih menu konfigurasi di bawah:</dark_gray>");
 
         List<DialogButtonData> buttons = new ArrayList<>();
-        buttons.add(new DialogButtonData("<purple><bold>🔮 KELOLA CUSTOM ENCHANTS</bold></purple>", "Buka katalog 182 Custom Enchantments",
+        buttons.add(new DialogButtonData("<light_purple><bold>Kelola Custom Enchants</bold></light_purple>", "Buka katalog 182 Custom Enchantments",
                 () -> openCustomEnchants(plugin, player, item, sourceSlot, creatorGUI, "ALL", 1)));
 
-        buttons.add(new DialogButtonData("<yellow><bold>📜 KELOLA VANILLA ENCHANTS</bold></yellow>", "Buka katalog sihir Vanilla Minecraft",
+        buttons.add(new DialogButtonData("<#f5c542><bold>Kelola Vanilla Enchants</bold></#f5c542>", "Buka katalog sihir Vanilla Minecraft",
                 () -> openVanillaEnchants(plugin, player, item, sourceSlot, creatorGUI, 1)));
 
-        buttons.add(new DialogButtonData("<gold><bold>🏷 UBAH NAMA ITEM</bold></gold>", "Ubah nama item via GUI Dialog",
+        buttons.add(new DialogButtonData("<#f5c542><bold>Ubah Nama Item</bold></#f5c542>", "Ubah nama item via dialog",
                 () -> plugin.getItemRenameManager().startSession(
                         player,
                         "Masukkan nama baru untuk item ini (bisa menggunakan & atau MiniMessage):",
@@ -97,17 +97,17 @@ public class ItemEditDialogFlow {
                                 meta.displayName(ColorUtil.parse(newName));
                                 item.setItemMeta(meta);
                                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, item);
-                                player.sendMessage(mm.deserialize("<green>✓ Nama item berhasil diubah!</green>"));
+                                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nama item berhasil diubah.</green>"));
                             }
                             openRoot(plugin, player, item, sourceSlot, creatorGUI);
                         },
                         () -> openRoot(plugin, player, item, sourceSlot, creatorGUI)
                 )));
 
-        String levelLabel = reqLevel > 0 ? "LV. " + reqLevel + "+" : "TIDAK ADA";
+        String levelLabel = reqLevel > 0 ? "Lv. " + reqLevel + "+" : "Bebas";
         buttons.add(new DialogButtonData(
-                "<gradient:#f39c12:#e67e22><bold>🎖 SYARAT LEVEL: " + levelLabel + "</bold></gradient>",
-                "Atur minimal level ApexsionsCore agar bisa memakai item ini (" + (reqLevel > 0 ? "Aktif: Lv. " + reqLevel : "Bebas") + ")",
+                "<#f5c542><bold>Syarat Level: " + levelLabel + "</bold></#f5c542>",
+                "Atur minimal level Apexsions agar bisa memakai item ini (" + (reqLevel > 0 ? "Aktif: Lv. " + reqLevel : "Bebas") + ")",
                 () -> openLevelRequirementDialog(plugin, player, item, sourceSlot, creatorGUI)
         ));
 
@@ -117,12 +117,12 @@ public class ItemEditDialogFlow {
                 String setName = (creatorGUI.getGlobalSetName() != null && !creatorGUI.getGlobalSetName().isBlank()) 
                         ? ColorUtil.toPlainText(creatorGUI.getGlobalSetName()) 
                         : "Set Armor";
-                buttons.add(new DialogButtonData("<aqua><bold>⚔ ATUR TOOL SET BONUS</bold></aqua>", "Atur sinergi atribut tool dengan " + setName,
+                buttons.add(new DialogButtonData("<aqua><bold>Atur Tool Set Bonus</bold></aqua>", "Atur sinergi atribut tool dengan " + setName,
                         () -> openToolBonus(plugin, player, item, sourceSlot, creatorGUI)));
             } else {
-                buttons.add(new DialogButtonData("<gray><italic>⚔ TOOL SET BONUS (NONAKTIF)</italic></gray>", "Aktifkan Bonus Set Armor di menu utama terlebih dahulu!", () -> {
+                buttons.add(new DialogButtonData("<gray><italic>Tool Set Bonus (Nonaktif)</italic></gray>", "Aktifkan Bonus Set Armor di menu utama terlebih dahulu.", () -> {
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    player.sendMessage(mm.deserialize("<red>⚠ Bonus Set Armor belum dinyalakan! Silakan atur dan aktifkan Bonus Set Armor terlebih dahulu di tombol Set Bonus (Slot 15) pada Creator Utama.</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Bonus Set Armor belum aktif. Silakan atur di tombol Set Bonus (Slot 15) pada Creator Utama.</red>"));
                     openRoot(plugin, player, item, sourceSlot, creatorGUI);
                 }));
             }
@@ -130,14 +130,14 @@ public class ItemEditDialogFlow {
 
         int totalActive = activeCE.size() + activeVanilla;
         if (totalActive > 0) {
-            buttons.add(new DialogButtonData("<red><bold>✂ HAPUS ENCHANT TERTENTU</bold></red>", "Lepas sihir satu per satu (" + totalActive + " aktif)",
+            buttons.add(new DialogButtonData("<red><bold>Hapus Enchant Tertentu</bold></red>", "Lepas sihir satu per satu (" + totalActive + " aktif)",
                     () -> openRemoveEnchants(plugin, player, item, sourceSlot, creatorGUI)));
         }
 
-        buttons.add(new DialogButtonData("<red><bold>🗑 RESET SEMUA ENCHANT</bold></red>", "Hapus seluruh sihir dari item",
+        buttons.add(new DialogButtonData("<red><bold>Reset Semua Enchant</bold></red>", "Hapus seluruh sihir dari item",
                 () -> openResetConfirm(plugin, player, item, sourceSlot, creatorGUI)));
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE ITEM CREATOR</bold></gray>", "Simpan dan kembali ke creator utama", () -> {
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Item Creator</bold></gray>", "Simpan dan kembali ke creator utama", () -> {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             if (creatorGUI != null) {
                 creatorGUI.updateItem(sourceSlot, item);
@@ -149,7 +149,7 @@ public class ItemEditDialogFlow {
                 plugin,
                 player,
                 item,
-                "<gradient:#e74c3c:#f39c12><bold>🛠 EDIT ITEM & ENCHANTS 🛠</bold></gradient>",
+                "<#f5c542><bold>Edit Item & Enchants</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -196,17 +196,17 @@ public class ItemEditDialogFlow {
 
         // Tier Cycle Filter Button
         buttons.add(new DialogButtonData(
-                "<yellow>⚡ FILTER: <gold>" + tierDisplayName + "</gold></yellow>",
+                "<#f5c542>Filter: <white>" + tierDisplayName + "</white></#f5c542>",
                 "Klik untuk beralih filter tier berikutnya (" + nextTier + ")",
                 () -> openCustomEnchants(plugin, player, item, sourceSlot, creatorGUI, nextTier, 1)
         ));
 
         // Quick Toggle: View attached or view all
         if (tierFilter.equalsIgnoreCase("ATTACHED")) {
-            buttons.add(new DialogButtonData("<aqua>🔍 TAMPILKAN SEMUA SIHIR</aqua>", "Tampilkan seluruh sihir yang cocok untuk item",
+            buttons.add(new DialogButtonData("<aqua>Tampilkan Semua Sihir</aqua>", "Tampilkan seluruh sihir yang cocok untuk item",
                     () -> openCustomEnchants(plugin, player, item, sourceSlot, creatorGUI, "ALL", 1)));
         } else {
-            buttons.add(new DialogButtonData("<green>✔ LIHAT SIHIR TERPASANG SAJA</green>", "Saring hanya sihir yang sedang aktif pada item",
+            buttons.add(new DialogButtonData("<green>Lihat Sihir Terpasang</green>", "Saring hanya sihir yang sedang aktif pada item",
                     () -> openCustomEnchants(plugin, player, item, sourceSlot, creatorGUI, "ATTACHED", 1)));
         }
 
@@ -223,10 +223,10 @@ public class ItemEditDialogFlow {
             String colorTag = "<color:" + groupColor + ">";
             String closeTag = "</color>";
             String label = curLvl > 0
-                    ? "<green>✔ </green>" + colorTag + "<bold>" + ce.getDisplayName() + "</bold>" + closeTag + " <gold>Lv." + CustomEnchant.toRoman(curLvl) + "</gold>"
-                    : colorTag + "✦ <bold>" + ce.getDisplayName() + "</bold>" + closeTag;
-            String tooltip = "Tier: " + (ce.getGroup() != null ? ce.getGroup().getDisplayName() : "Unknown") + " | Max: " + ce.getMaxLevel()
-                    + "\n" + ce.getDescription() + "\n▶ Klik untuk mengatur level";
+                    ? "<green>[Aktif] </green>" + colorTag + "<bold>" + ce.getDisplayName() + "</bold>" + closeTag + " <#f5c542>Lv." + CustomEnchant.toRoman(curLvl) + "</#f5c542>"
+                    : colorTag + "<bold>" + ce.getDisplayName() + "</bold>" + closeTag;
+            String tooltip = "Tier: " + (ce.getGroup() != null ? ce.getGroup().getDisplayName() : "Unknown") + " | Maks: " + ce.getMaxLevel()
+                    + "\n" + ce.getDescription() + "\nKlik untuk mengatur level";
 
             buttons.add(new DialogButtonData(label, tooltip,
                     () -> openCustomEnchantLevel(plugin, player, item, sourceSlot, creatorGUI, ce, tierFilter, p)));
@@ -234,25 +234,25 @@ public class ItemEditDialogFlow {
 
         // Pagination buttons
         if (p > 1) {
-            buttons.add(new DialogButtonData("<yellow>⬅ Hal. Sebelumnya (" + (p - 1) + ")</yellow>", "Ke halaman sebelumnya",
+            buttons.add(new DialogButtonData("<#f5c542>Halaman Sebelumnya (" + (p - 1) + ")</#f5c542>", "Ke halaman sebelumnya",
                     () -> openCustomEnchants(plugin, player, item, sourceSlot, creatorGUI, tierFilter, p - 1)));
         }
         if (p < totalPages) {
-            buttons.add(new DialogButtonData("<yellow>Hal. Berikutnya (" + (p + 1) + ") ➡</yellow>", "Ke halaman berikutnya",
+            buttons.add(new DialogButtonData("<#f5c542>Halaman Berikutnya (" + (p + 1) + ")</#f5c542>", "Ke halaman berikutnya",
                     () -> openCustomEnchants(plugin, player, item, sourceSlot, creatorGUI, tierFilter, p + 1)));
         }
 
-        String desc = "<gray>Ditemukan <gold>" + filtered.size() + " sihir</gold> (Halaman <yellow>" + p + "/" + totalPages + "</yellow>).\n"
+        String desc = "<gray>Ditemukan <#f5c542>" + filtered.size() + " sihir</#f5c542> (Halaman <white>" + p + "/" + totalPages + "</white>).\n"
                 + "Klik sihir di bawah untuk memasang atau mengubah tingkat levelnya:</gray>";
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE MENU EDIT ITEM</bold></gray>", "Kembali ke menu edit item utama",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Edit Item</bold></gray>", "Kembali ke menu edit item utama",
                 () -> openRoot(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#9b59b6:#e74c3c><bold>🔮 KATALOG CUSTOM ENCHANTS 🔮</bold></gradient>",
+                "<light_purple><bold>Katalog Custom Enchants</bold></light_purple>",
                 desc,
                 buttons,
                 exitBtn,
@@ -297,7 +297,7 @@ public class ItemEditDialogFlow {
             final int selectedLevel = lvl;
             boolean isCurrent = (curLvl == selectedLevel);
             String label = isCurrent
-                    ? "<green><bold>✔ Level " + CustomEnchant.toRoman(lvl) + " (" + lvl + ")</bold></green>"
+                    ? "<green><bold>[Aktif] Level " + CustomEnchant.toRoman(lvl) + " (" + lvl + ")</bold></green>"
                     : colorTag + "<bold>Level " + CustomEnchant.toRoman(lvl) + " (" + lvl + ")</bold>" + closeTag;
             String tooltip = isCurrent ? "Level ini sedang aktif pada item" : "Pasang sihir ini pada Level " + lvl;
 
@@ -305,29 +305,29 @@ public class ItemEditDialogFlow {
                 ItemStack updated = plugin.getEnchantmentRegistry().applyEnchant(item, ce, selectedLevel);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, updated);
                 player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green>✓ Berhasil memasang sihir <gold>" + ce.getDisplayName() + " " + CustomEnchant.toRoman(selectedLevel) + "</gold>!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memasang <#f5c542>" + ce.getDisplayName() + " " + CustomEnchant.toRoman(selectedLevel) + "</#f5c542>.</green>"));
                 openCustomEnchants(plugin, player, updated, sourceSlot, creatorGUI, prevTier, prevPage);
             }));
         }
 
         if (curLvl > 0) {
-            buttons.add(new DialogButtonData("<red><bold>❌ HAPUS SIHIR INI</bold></red>", "Lepas sihir ini dari item", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Hapus Sihir Ini</bold></red>", "Lepas sihir ini dari item", () -> {
                 ItemStack updated = plugin.getEnchantmentRegistry().removeEnchant(item, ce);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, updated);
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
-                player.sendMessage(mm.deserialize("<yellow>Sihir <gold>" + ce.getDisplayName() + "</gold> berhasil dilepas!</yellow>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <gray>Sihir <#f5c542>" + ce.getDisplayName() + "</#f5c542> berhasil dilepas.</gray>"));
                 openCustomEnchants(plugin, player, updated, sourceSlot, creatorGUI, prevTier, prevPage);
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE DAFTAR SIHIR</bold></gray>", "Kembali ke katalog custom enchants",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Daftar Sihir</bold></gray>", "Kembali ke katalog custom enchants",
                 () -> openCustomEnchants(plugin, player, item, sourceSlot, creatorGUI, prevTier, prevPage));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                colorTag + "<bold>🔮 ATUR LEVEL: " + ce.getDisplayName().toUpperCase() + "</bold>" + closeTag,
+                colorTag + "<bold>Atur Level: " + ce.getDisplayName() + "</bold>" + closeTag,
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -357,37 +357,37 @@ public class ItemEditDialogFlow {
             int curLvl = item.getEnchantmentLevel(ve);
             String name = getVanillaName(ve);
             String label = curLvl > 0
-                    ? "<green>✔ " + name + " <gold>" + CustomEnchant.toRoman(curLvl) + " (" + curLvl + ")</gold></green>"
-                    : "<yellow>✦ " + name + "</yellow>";
+                    ? "<green>[Aktif] " + name + " <#f5c542>" + CustomEnchant.toRoman(curLvl) + " (" + curLvl + ")</#f5c542></green>"
+                    : "<#f5c542>" + name + "</#f5c542>";
             String tooltip = "Level Maks Vanilla: " + CustomEnchant.toRoman(ve.getMaxLevel()) + " (" + ve.getMaxLevel() + ")\n"
                     + "Pilihan Level: I s/d XX (Level 1 - 20)\n"
                     + (curLvl > 0 ? "Status: Level " + CustomEnchant.toRoman(curLvl) + " (" + curLvl + ") aktif\n" : "")
-                    + "▶ Klik untuk memilih level";
+                    + "Klik untuk memilih level";
 
             buttons.add(new DialogButtonData(label, tooltip,
                     () -> openVanillaEnchantLevel(plugin, player, item, sourceSlot, creatorGUI, ve, p)));
         }
 
         if (p > 1) {
-            buttons.add(new DialogButtonData("<yellow>⬅ Hal. Sebelumnya (" + (p - 1) + ")</yellow>", "Ke halaman sebelumnya",
+            buttons.add(new DialogButtonData("<#f5c542>Halaman Sebelumnya (" + (p - 1) + ")</#f5c542>", "Ke halaman sebelumnya",
                     () -> openVanillaEnchants(plugin, player, item, sourceSlot, creatorGUI, p - 1)));
         }
         if (p < totalPages) {
-            buttons.add(new DialogButtonData("<yellow>Hal. Berikutnya (" + (p + 1) + ") ➡</yellow>", "Ke halaman berikutnya",
+            buttons.add(new DialogButtonData("<#f5c542>Halaman Berikutnya (" + (p + 1) + ")</#f5c542>", "Ke halaman berikutnya",
                     () -> openVanillaEnchants(plugin, player, item, sourceSlot, creatorGUI, p + 1)));
         }
 
-        String desc = "<gray>Ditemukan <gold>" + available.size() + " sihir Vanilla</gold> (Halaman <yellow>" + p + "/" + totalPages + "</yellow>).\n"
+        String desc = "<gray>Ditemukan <#f5c542>" + available.size() + " sihir Vanilla</#f5c542> (Halaman <white>" + p + "/" + totalPages + "</white>).\n"
                 + "Pilih sihir di bawah untuk memasang atau mengubah tingkat levelnya (Level I s/d XX):</gray>";
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE MENU EDIT ITEM</bold></gray>", "Kembali ke menu edit item utama",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Edit Item</bold></gray>", "Kembali ke menu edit item utama",
                 () -> openRoot(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#f1c40f:#e67e22><bold>📜 KATALOG VANILLA ENCHANTS 📜</bold></gradient>",
+                "<#f5c542><bold>Katalog Vanilla Enchants</bold></#f5c542>",
                 desc,
                 buttons,
                 exitBtn,
@@ -420,8 +420,8 @@ public class ItemEditDialogFlow {
             boolean isCurrent = (curLvl == selectedLevel);
             String roman = CustomEnchant.toRoman(lvl);
             String label = isCurrent
-                    ? "<green><bold>✔ Level " + roman + " (" + lvl + ")</bold></green>"
-                    : "<gold><bold>Level " + roman + " (" + lvl + ")</bold></gold>";
+                    ? "<green><bold>[Aktif] Level " + roman + " (" + lvl + ")</bold></green>"
+                    : "<#f5c542><bold>Level " + roman + " (" + lvl + ")</bold></#f5c542>";
             String tooltip = isCurrent ? "Level " + roman + " (" + lvl + ") sedang aktif" : "Pasang enchant ini pada Level " + roman + " (" + lvl + ")";
 
             buttons.add(new DialogButtonData(label, tooltip, () -> {
@@ -429,30 +429,30 @@ public class ItemEditDialogFlow {
                 ItemStack updated = plugin.getEnchantmentRegistry().updateLoreAndGlint(item);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, updated);
                 player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.2f);
-                player.sendMessage(mm.deserialize("<green>✓ Berhasil memasang enchant <gold>" + name + " " + roman + " (" + selectedLevel + ")</gold>!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memasang <#f5c542>" + name + " " + roman + " (" + selectedLevel + ")</#f5c542>.</green>"));
                 openVanillaEnchants(plugin, player, updated, sourceSlot, creatorGUI, prevPage);
             }));
         }
 
         if (curLvl > 0) {
-            buttons.add(new DialogButtonData("<red><bold>❌ HAPUS ENCHANT INI</bold></red>", "Lepas enchant ini dari item", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Hapus Enchant Ini</bold></red>", "Lepas enchant ini dari item", () -> {
                 item.removeEnchantment(ve);
                 ItemStack updated = plugin.getEnchantmentRegistry().updateLoreAndGlint(item);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, updated);
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
-                player.sendMessage(mm.deserialize("<yellow>Enchant <gold>" + name + "</gold> berhasil dilepas!</yellow>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <gray>Enchant <#f5c542>" + name + "</#f5c542> berhasil dilepas.</gray>"));
                 openVanillaEnchants(plugin, player, updated, sourceSlot, creatorGUI, prevPage);
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE DAFTAR VANILLA</bold></gray>", "Kembali ke katalog vanilla enchants",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Daftar Vanilla</bold></gray>", "Kembali ke katalog vanilla enchants",
                 () -> openVanillaEnchants(plugin, player, item, sourceSlot, creatorGUI, prevPage));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#f1c40f:#e67e22><bold>📜 ATUR LEVEL: " + name.toUpperCase() + " (I - XX)</bold></gradient>",
+                "<#f5c542><bold>Atur Level: " + name + " (I - XX)</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -479,7 +479,7 @@ public class ItemEditDialogFlow {
             String groupColor = (ce.getGroup() != null && ce.getGroup().getColor() != null && !ce.getGroup().getColor().isBlank())
                     ? ce.getGroup().getColor()
                     : "#f1c40f";
-            String label = "<red>✂ [Custom] </red><color:" + groupColor + "><bold>" + ce.getDisplayName() + "</bold></color> <gold>" + CustomEnchant.toRoman(lvl) + "</gold>";
+            String label = "<red>[Custom] </red><color:" + groupColor + "><bold>" + ce.getDisplayName() + "</bold></color> <#f5c542>" + CustomEnchant.toRoman(lvl) + "</#f5c542>";
             String tooltip = "Klik untuk menghapus sihir " + ce.getDisplayName() + " dari item";
 
             buttons.add(new DialogButtonData(label, tooltip, () -> {
@@ -495,7 +495,7 @@ public class ItemEditDialogFlow {
             Enchantment ve = entry.getKey();
             int lvl = entry.getValue();
             String name = getVanillaName(ve);
-            String label = "<red>✂ [Vanilla] </red><yellow>" + name + " " + CustomEnchant.toRoman(lvl) + " (" + lvl + ")</yellow>";
+            String label = "<red>[Vanilla] </red><#f5c542>" + name + " " + CustomEnchant.toRoman(lvl) + " (" + lvl + ")</#f5c542>";
             String tooltip = "Klik untuk menghapus enchant " + name + " " + CustomEnchant.toRoman(lvl) + " (" + lvl + ") dari item";
 
             buttons.add(new DialogButtonData(label, tooltip, () -> {
@@ -513,14 +513,14 @@ public class ItemEditDialogFlow {
                 ? "<gray>Klik salah satu sihir di bawah untuk melepasnya dari item:</gray>"
                 : "<gray>Tidak ada sihir atau enchant yang terpasang pada item ini.</gray>";
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ SELESAI & KEMBALI KE EDIT ITEM</bold></gray>", "Kembali ke menu edit item utama",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Selesai & Kembali</bold></gray>", "Kembali ke menu edit item utama",
                 () -> openRoot(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#e74c3c:#c0392b><bold>✂ HAPUS ENCHANT TERTENTU ✂</bold></gradient>",
+                "<red><bold>Hapus Enchant Tertentu</bold></red>",
                 desc,
                 buttons,
                 exitBtn,
@@ -562,7 +562,7 @@ public class ItemEditDialogFlow {
 
         List<DialogButtonData> buttons = new ArrayList<>();
 
-        buttons.add(new DialogButtonData("<gold><bold>🏷 UBAH NAMA SET ARMOR</bold></gold>", "Ubah nama set dan otomatis terapkan ke seluruh item", () -> {
+        buttons.add(new DialogButtonData("<#f5c542><bold>Ubah Nama Set Armor</bold></#f5c542>", "Ubah nama set dan otomatis terapkan ke seluruh item", () -> {
             plugin.getItemRenameManager().startSession(
                     player,
                     "Masukkan nama dasar / prefix untuk seluruh set (contoh: &6&lPaladin atau <gradient:#e74c3c:#f39c12>Shadow</gradient>):",
@@ -574,25 +574,25 @@ public class ItemEditDialogFlow {
             );
         }));
 
-        buttons.add(new DialogButtonData("<blue><bold>🛡 ATUR EFEK 2-PIECE (HALF SET)</bold></blue>", "Konfigurasi persentase stat untuk 2 potong armor",
+        buttons.add(new DialogButtonData("<aqua><bold>Atur Efek 2-Piece (Half Set)</bold></aqua>", "Konfigurasi persentase stat untuk 2 potong armor",
                 () -> openGlobalArmorPieceConfig(plugin, player, creatorGUI, 2)));
 
-        buttons.add(new DialogButtonData("<purple><bold>👑 ATUR EFEK 4-PIECE (FULL SET)</bold></purple>", "Konfigurasi persentase stat untuk 4 potong armor",
+        buttons.add(new DialogButtonData("<light_purple><bold>Atur Efek 4-Piece (Full Set)</bold></light_purple>", "Konfigurasi persentase stat untuk 4 potong armor",
                 () -> openGlobalArmorPieceConfig(plugin, player, creatorGUI, 4)));
 
         if (!set2Stats.isEmpty() || !set4Stats.isEmpty()) {
-            buttons.add(new DialogButtonData("<red><bold>✖ HAPUS SELURUH SET BONUS</bold></red>", "Hapus seluruh efek 2-piece dan 4-piece", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Hapus Semua Set Bonus</bold></red>", "Hapus seluruh efek 2-piece dan 4-piece", () -> {
                 creatorGUI.getGlobalSet2Stats().clear();
                 creatorGUI.getGlobalSet4Stats().clear();
                 creatorGUI.setSetBonusConfigured(false);
                 creatorGUI.removeFullsetBonusFromAll();
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
-                player.sendMessage(mm.deserialize("<yellow>Seluruh set bonus berhasil dihapus!</yellow>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <gray>Seluruh set bonus berhasil dihapus.</gray>"));
                 openGlobalArmorSetBonus(plugin, player, creatorGUI);
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ SELESAI & KEMBALI KE ITEM CREATOR</bold></gray>", "Simpan dan kembali ke creator utama", () -> {
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Selesai & Kembali</bold></gray>", "Simpan dan kembali ke creator utama", () -> {
             creatorGUI.setSetBonusConfigured(!creatorGUI.getGlobalSet2Stats().isEmpty() || !creatorGUI.getGlobalSet4Stats().isEmpty());
             if (creatorGUI.isSetBonusConfigured()) {
                 creatorGUI.checkAndApplyFullsetBonus();
@@ -604,7 +604,7 @@ public class ItemEditDialogFlow {
                 plugin,
                 player,
                 ref,
-                "<gradient:#e74c3c:#f39c12><bold>🛡 PENGATURAN ARMOR SET BONUS 🛡</bold></gradient>",
+                "<#f5c542><bold>Pengaturan Armor Set Bonus</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -658,7 +658,7 @@ public class ItemEditDialogFlow {
         }
 
         if (!pieceStats.isEmpty()) {
-            buttons.add(new DialogButtonData("<red><bold>✖ KOSONGKAN EFEK " + pieceCount + "-PIECE</bold></red>", "Hapus seluruh efek pada tier ini", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Kosongkan Efek " + pieceCount + "-Piece</bold></red>", "Hapus seluruh efek pada tier ini", () -> {
                 pieceStats.clear();
                 creatorGUI.setSetBonusConfigured(!creatorGUI.getGlobalSet2Stats().isEmpty() || !creatorGUI.getGlobalSet4Stats().isEmpty());
                 creatorGUI.checkAndApplyFullsetBonus();
@@ -667,14 +667,14 @@ public class ItemEditDialogFlow {
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE PENGATURAN SET BONUS</bold></gray>", "Kembali ke menu set bonus",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Set Bonus</bold></gray>", "Kembali ke menu set bonus",
                 () -> openGlobalArmorSetBonus(plugin, player, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 ref,
-                "<gradient:#3498db:#2ecc71><bold>🛡 ATUR " + pieceCount + "-PIECE STATS 🛡</bold></gradient>",
+                "<aqua><bold>Atur Stat " + pieceCount + "-Piece</bold></aqua>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -738,7 +738,7 @@ public class ItemEditDialogFlow {
         }
 
         // Custom manual input via Dialog / Chat
-        buttons.add(new DialogButtonData("<yellow><bold>✏ SET NILAI SENDIRI (MANUAL)</bold></yellow>", "Ketik nilai persentase atau angka sendiri secara bebas", () -> {
+        buttons.add(new DialogButtonData("<#f5c542><bold>Atur Nilai Manual</bold></#f5c542>", "Ketik nilai persentase atau angka sendiri secara bebas", () -> {
             plugin.getItemRenameManager().startSession(
                     player,
                     "Masukkan nilai angka/persentase untuk " + statType.getDisplayName() + " (contoh: 15 atau 22.5):",
@@ -749,10 +749,10 @@ public class ItemEditDialogFlow {
                                 pieceStats.put(statType, customVal);
                                 creatorGUI.setSetBonusConfigured(true);
                                 creatorGUI.checkAndApplyFullsetBonus();
-                                player.sendMessage(mm.deserialize("<green>✓ Nilai stat <gold>" + statType.getDisplayName() + "</gold> berhasil diatur ke <gold>" + statType.formatValue(customVal) + "</gold>!</green>"));
+                                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nilai stat <#f5c542>" + statType.getDisplayName() + "</#f5c542> diatur ke <white>" + statType.formatValue(customVal) + "</white>.</green>"));
                             }
                         } catch (Exception e) {
-                            player.sendMessage(mm.deserialize("<red>Format angka tidak valid! Harap masukkan angka yang valid.</red>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Format angka tidak valid. Masukkan angka yang benar.</red>"));
                         }
                         openGlobalArmorPieceConfig(plugin, player, creatorGUI, pieceCount);
                     },
@@ -761,7 +761,7 @@ public class ItemEditDialogFlow {
         }));
 
         if (currentVal != null) {
-            buttons.add(new DialogButtonData("<red><bold>❌ NONAKTIFKAN STAT INI</bold></red>", "Hapus efek stat ini", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Nonaktifkan Stat Ini</bold></red>", "Hapus efek stat ini", () -> {
                 pieceStats.remove(statType);
                 creatorGUI.checkAndApplyFullsetBonus();
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
@@ -769,14 +769,14 @@ public class ItemEditDialogFlow {
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI</bold></gray>", "Kembali ke daftar stat",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali</bold></gray>", "Kembali ke daftar stat",
                 () -> openGlobalArmorPieceConfig(plugin, player, creatorGUI, pieceCount));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 ref,
-                "<gradient:#f1c40f:#e67e22><bold>⚙ ATUR STAT: " + statType.getDisplayName().toUpperCase() + "</bold></gradient>",
+                "<#f5c542><bold>Atur Stat: " + statType.getDisplayName() + "</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -805,7 +805,7 @@ public class ItemEditDialogFlow {
 
         List<DialogButtonData> buttons = new ArrayList<>();
 
-        buttons.add(new DialogButtonData("<gold><bold>🏷 UBAH NAMA SET ARMOR</bold></gold>", "Ubah nama set yang mengikat bonus armor ini", () -> {
+        buttons.add(new DialogButtonData("<#f5c542><bold>Ubah Nama Set Armor</bold></#f5c542>", "Ubah nama set yang mengikat bonus armor ini", () -> {
             plugin.getItemRenameManager().startSession(
                     player,
                     "Masukkan nama Set Armor (contoh: Paladin, Overlord, Shadow):",
@@ -813,39 +813,39 @@ public class ItemEditDialogFlow {
                         String cleanName = (newName != null && !newName.isBlank()) ? newName.trim() : "Apexsions";
                         saveArmorSetBonusToItem(item, cleanName, set2Stats, set4Stats);
                         if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, item);
-                        player.sendMessage(mm.deserialize("<green>✓ Nama Set Armor diubah menjadi </green>")
+                        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nama Set Armor diubah menjadi </green>")
                                 .append(ColorUtil.parse(cleanName))
-                                .append(mm.deserialize("<green>!</green>")));
+                                .append(mm.deserialize("<green>.</green>")));
                         openArmorSetBonus(plugin, player, item, sourceSlot, creatorGUI);
                     },
                     () -> openArmorSetBonus(plugin, player, item, sourceSlot, creatorGUI)
             );
         }));
 
-        buttons.add(new DialogButtonData("<blue><bold>🛡 ATUR EFEK 2-PIECE (HALF SET)</bold></blue>", "Konfigurasi persentase stat untuk 2 potong armor",
+        buttons.add(new DialogButtonData("<aqua><bold>Atur Efek 2-Piece (Half Set)</bold></aqua>", "Konfigurasi persentase stat untuk 2 potong armor",
                 () -> openArmorPieceConfig(plugin, player, item, sourceSlot, creatorGUI, 2)));
 
-        buttons.add(new DialogButtonData("<purple><bold>👑 ATUR EFEK 4-PIECE (FULL SET)</bold></purple>", "Konfigurasi persentase stat untuk 4 potong armor",
+        buttons.add(new DialogButtonData("<light_purple><bold>Atur Efek 4-Piece (Full Set)</bold></light_purple>", "Konfigurasi persentase stat untuk 4 potong armor",
                 () -> openArmorPieceConfig(plugin, player, item, sourceSlot, creatorGUI, 4)));
 
         if (!set2Stats.isEmpty() || !set4Stats.isEmpty()) {
-            buttons.add(new DialogButtonData("<red><bold>✖ HAPUS SELURUH SET BONUS</bold></red>", "Hapus seluruh efek 2-piece dan 4-piece dari armor ini", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Hapus Semua Set Bonus</bold></red>", "Hapus seluruh efek 2-piece dan 4-piece dari armor ini", () -> {
                 removeArmorSetBonusFromItem(item);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, item);
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
-                player.sendMessage(mm.deserialize("<yellow>Seluruh set bonus berhasil dihapus dari item!</yellow>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <gray>Seluruh set bonus berhasil dihapus dari item.</gray>"));
                 openArmorSetBonus(plugin, player, item, sourceSlot, creatorGUI);
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ SELESAI & KEMBALI KE EDIT ITEM</bold></gray>", "Simpan dan kembali ke menu edit item",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Selesai & Kembali</bold></gray>", "Simpan dan kembali ke menu edit item",
                 () -> openRoot(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#e74c3c:#f39c12><bold>🛡 PENGATURAN ARMOR SET BONUS 🛡</bold></gradient>",
+                "<#f5c542><bold>Pengaturan Armor Set Bonus</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -891,7 +891,7 @@ public class ItemEditDialogFlow {
         }
 
         if (!pieceStats.isEmpty()) {
-            buttons.add(new DialogButtonData("<red><bold>✖ KOSONGKAN EFEK " + pieceCount + "-PIECE</bold></red>", "Hapus seluruh efek pada tier ini", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Kosongkan Efek " + pieceCount + "-Piece</bold></red>", "Hapus seluruh efek pada tier ini", () -> {
                 pieceStats.clear();
                 saveArmorPieceStats(item, setName, pieceCount, pieceStats, creatorGUI);
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
@@ -899,14 +899,14 @@ public class ItemEditDialogFlow {
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE PENGATURAN SET BONUS</bold></gray>", "Kembali ke menu set bonus",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Set Bonus</bold></gray>", "Kembali ke menu set bonus",
                 () -> openArmorSetBonus(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#3498db:#2ecc71><bold>🛡 ATUR " + pieceCount + "-PIECE STATS 🛡</bold></gradient>",
+                "<aqua><bold>Atur Stat " + pieceCount + "-Piece</bold></aqua>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -960,7 +960,7 @@ public class ItemEditDialogFlow {
         }
 
         // Custom manual input via Dialog / Chat
-        buttons.add(new DialogButtonData("<yellow><bold>✏ SET NILAI SENDIRI (MANUAL)</bold></yellow>", "Ketik nilai persentase atau angka sendiri secara bebas", () -> {
+        buttons.add(new DialogButtonData("<#f5c542><bold>Atur Nilai Manual</bold></#f5c542>", "Ketik nilai persentase atau angka sendiri secara bebas", () -> {
             plugin.getItemRenameManager().startSession(
                     player,
                     "Masukkan angka persentase/nilai (contoh: 15 atau 22.5):",
@@ -970,10 +970,10 @@ public class ItemEditDialogFlow {
                             if (customVal > 0) {
                                 pieceStats.put(statType, customVal);
                                 saveArmorPieceStats(item, setName, pieceCount, pieceStats, creatorGUI);
-                                player.sendMessage(mm.deserialize("<green>✓ Nilai stat diatur ke: <gold>" + statType.formatValue(customVal) + "</gold>!</green>"));
+                                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nilai stat diatur ke <white>" + statType.formatValue(customVal) + "</white>.</green>"));
                             }
                         } catch (Exception e) {
-                            player.sendMessage(mm.deserialize("<red>Angka tidak valid! Harap masukkan angka yang benar.</red>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Angka tidak valid. Masukkan angka yang benar.</red>"));
                         }
                         openArmorPieceConfig(plugin, player, item, sourceSlot, creatorGUI, pieceCount);
                     },
@@ -982,7 +982,7 @@ public class ItemEditDialogFlow {
         }));
 
         if (currentVal != null) {
-            buttons.add(new DialogButtonData("<red><bold>❌ NONAKTIFKAN STAT INI</bold></red>", "Hapus efek stat ini", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Nonaktifkan Stat Ini</bold></red>", "Hapus efek stat ini", () -> {
                 pieceStats.remove(statType);
                 saveArmorPieceStats(item, setName, pieceCount, pieceStats, creatorGUI);
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
@@ -990,14 +990,14 @@ public class ItemEditDialogFlow {
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI</bold></gray>", "Kembali ke daftar stat",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali</bold></gray>", "Kembali ke daftar stat",
                 () -> openArmorPieceConfig(plugin, player, item, sourceSlot, creatorGUI, pieceCount));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#f1c40f:#e67e22><bold>⚙ ATUR STAT: " + statType.getDisplayName().toUpperCase() + "</bold></gradient>",
+                "<#f5c542><bold>Atur Stat: " + statType.getDisplayName() + "</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -1041,7 +1041,7 @@ public class ItemEditDialogFlow {
         }
 
         if (!activeStats.isEmpty()) {
-            buttons.add(new DialogButtonData("<red><bold>✖ HAPUS SELURUH BONUS TOOL</bold></red>", "Hapus seluruh atribut bonus dari senjata/alat ini", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Hapus Semua Bonus Tool</bold></red>", "Hapus seluruh atribut bonus dari senjata/alat ini", () -> {
                 removeToolBonusFromItem(item);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, item);
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 1.0f, 0.8f);
@@ -1049,14 +1049,14 @@ public class ItemEditDialogFlow {
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ SELESAI & KEMBALI KE EDIT ITEM</bold></gray>", "Simpan dan kembali ke menu edit item",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Selesai & Kembali</bold></gray>", "Simpan dan kembali ke menu edit item",
                 () -> openRoot(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#3498db:#e67e22><bold>⚔ PENGATURAN TOOL SET BONUS ⚔</bold></gradient>",
+                "<#f5c542><bold>Pengaturan Tool Set Bonus</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -1133,7 +1133,7 @@ public class ItemEditDialogFlow {
                 }));
             }
 
-            buttons.add(new DialogButtonData("<yellow><bold>✏ KETIK NILAI MANUAL</bold></yellow>", "Ketik nilai numerik secara spesifik", () -> {
+            buttons.add(new DialogButtonData("<#f5c542><bold>Ketik Nilai Manual</bold></#f5c542>", "Ketik nilai numerik secara spesifik", () -> {
                 plugin.getItemRenameManager().startSession(
                         player,
                         "Masukkan angka untuk " + tst.getDisplayName() + " (contoh: 15.5):",
@@ -1144,7 +1144,7 @@ public class ItemEditDialogFlow {
                                     activeStats.put(tst, val);
                                     saveToolBonusToItem(item, setId, setName, activeStats);
                                     if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, item);
-                                    player.sendMessage(mm.deserialize("<green>✓ Nilai diatur ke: <gold>" + tst.formatValue(val) + "</gold>!</green>"));
+                                    player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Nilai diatur ke <white>" + tst.formatValue(val) + "</white>.</green>"));
                                 }
                             } catch (Exception ignored) {}
                             openToolBonus(plugin, player, item, sourceSlot, creatorGUI);
@@ -1155,7 +1155,7 @@ public class ItemEditDialogFlow {
         }
 
         if (curVal != null && curVal > 0) {
-            buttons.add(new DialogButtonData("<red><bold>❌ NONAKTIFKAN ATRIBUT INI</bold></red>", "Hapus atribut ini", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Nonaktifkan Atribut Ini</bold></red>", "Hapus atribut ini", () -> {
                 activeStats.remove(tst);
                 saveToolBonusToItem(item, setId, setName, activeStats);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, item);
@@ -1164,14 +1164,14 @@ public class ItemEditDialogFlow {
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI</bold></gray>", "Kembali ke pengaturan tool bonus",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali</bold></gray>", "Kembali ke pengaturan tool bonus",
                 () -> openToolBonus(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<gradient:#f1c40f:#e67e22><bold>⚙ ATUR: " + tst.getDisplayName().toUpperCase() + "</bold></gradient>",
+                "<#f5c542><bold>Atur: " + tst.getDisplayName() + "</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,
@@ -1190,7 +1190,7 @@ public class ItemEditDialogFlow {
         String desc = "<gray>Apakah kamu yakin ingin menghapus <red><bold>SELURUH</bold></red> custom enchants dan vanilla enchants dari item ini?</gray>";
 
         List<DialogButtonData> buttons = new ArrayList<>();
-        buttons.add(new DialogButtonData("<red><bold>✔ YA, RESET SELURUH ENCHANT</bold></red>", "Hapus seluruh sihir dari item ini sekarang", () -> {
+        buttons.add(new DialogButtonData("<red><bold>Ya, Reset Semua Enchant</bold></red>", "Hapus seluruh sihir dari item ini sekarang", () -> {
             ItemStack current = item;
             for (CustomEnchant ce : plugin.getEnchantmentRegistry().getAllEnchantments()) {
                 current = plugin.getEnchantmentRegistry().removeEnchant(current, ce);
@@ -1201,18 +1201,18 @@ public class ItemEditDialogFlow {
             ItemStack finalItem = plugin.getEnchantmentRegistry().updateLoreAndGlint(current);
             if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, finalItem);
             player.playSound(player.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 1.0f, 1.0f);
-            player.sendMessage(mm.deserialize("<yellow>Seluruh enchantment berhasil dihapus dari item!</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <gray>Seluruh enchantment berhasil dihapus dari item.</gray>"));
             openRoot(plugin, player, finalItem, sourceSlot, creatorGUI);
         }));
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ BATALKAN & KEMBALI</bold></gray>", "Batalkan dan kembali ke menu edit item",
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Batalkan & Kembali</bold></gray>", "Batalkan dan kembali ke menu edit item",
                 () -> openRoot(plugin, player, item, sourceSlot, creatorGUI));
 
         NativeDialogAdapter.showMultiActionDialog(
                 plugin,
                 player,
                 item,
-                "<red><bold>🗑 KONFIRMASI RESET ENCHANT</bold></red>",
+                "<red><bold>Konfirmasi Reset Enchant</bold></red>",
                 desc,
                 buttons,
                 exitBtn,
@@ -1397,7 +1397,7 @@ public class ItemEditDialogFlow {
 
         List<Component> setLines = new ArrayList<>();
         Component setComp = (!cleanName.isBlank()) ? ColorUtil.parse(cleanName) : mm.deserialize("<yellow>APEXSIONS</yellow>");
-        setLines.add(mm.deserialize("<gold><bold>★ SET BONUS: </bold></gold>").append(setComp).append(mm.deserialize("<gold><bold> ★</bold></gold>")));
+        setLines.add(mm.deserialize("<#f5c542><bold>SET BONUS:</bold></#f5c542> ").append(setComp));
         if (!set2Stats.isEmpty()) {
             setLines.add(mm.deserialize("<gray>Syarat: <yellow>2 Pieces (Half Set)</yellow></gray>"));
             for (Map.Entry<KitStatType, Double> e : set2Stats.entrySet()) {
@@ -1475,7 +1475,7 @@ public class ItemEditDialogFlow {
         String headerTitle = AdminItemCreatorGUI.isWeapon(item) ? "WEAPON SET BONUS" : "TOOL SET BONUS";
         Component setComp = (!setName.isBlank()) ? ColorUtil.parse(setName) : mm.deserialize("<gradient:#e74c3c:#f39c12><bold>CUSTOM</bold></gradient>");
         List<Component> setLines = new ArrayList<>();
-        setLines.add(mm.deserialize("<gradient:#e74c3c:#f39c12><bold>★ " + headerTitle + ": </bold></gradient>").append(setComp).append(mm.deserialize("<gradient:#e74c3c:#f39c12><bold> ★</bold></gradient>")));
+        setLines.add(mm.deserialize("<#f5c542><bold>" + headerTitle + ":</bold></#f5c542> ").append(setComp));
         setLines.add(mm.deserialize("<gray>Syarat: Memakai Set Armor </gray>").append(!setName.isBlank() ? ColorUtil.parse(setName) : mm.deserialize("<gold>Terkait</gold>")));
         for (Map.Entry<ToolStatType, Double> e : activeStats.entrySet()) {
             setLines.add(mm.deserialize("<gray>  ● Efek: <aqua>" + e.getKey().getDisplayName() + " " + e.getKey().formatValue(e.getValue()) + "</aqua></gray>"));
@@ -1515,21 +1515,21 @@ public class ItemEditDialogFlow {
         int[] presets = {5, 10, 20, 30, 50, 75, 100};
         for (int lvl : presets) {
             boolean isCur = (currentLevel == lvl);
-            String prefix = isCur ? "<green>✓ </green>" : "";
+            String prefix = isCur ? "<green>[Aktif] </green>" : "";
             buttons.add(new DialogButtonData(
-                    prefix + "<gold><bold>🎖 LEVEL " + lvl + "+</bold></gold>",
+                    prefix + "<#f5c542><bold>Level " + lvl + "+</bold></#f5c542>",
                     "Tetapkan syarat minimal ke Level " + lvl,
                     () -> {
                         ItemStack updated = ItemLevelRequirement.setRequiredLevel(item, lvl);
                         if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, updated);
                         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.3f);
-                        player.sendMessage(mm.deserialize("<green>✓ Syarat level berhasil diatur ke <gold><bold>Level " + lvl + "+</bold></gold>!</green>"));
+                        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Syarat level diatur ke <#f5c542><bold>Level " + lvl + "+</bold></#f5c542>.</green>"));
                         openRoot(plugin, player, updated, sourceSlot, creatorGUI);
                     }
             ));
         }
 
-        buttons.add(new DialogButtonData("<aqua><bold>✍ KETIK LEVEL MANUAL (1 - 100)</bold></aqua>", "Masukkan angka level spesifik", () -> {
+        buttons.add(new DialogButtonData("<aqua><bold>Ketik Level Manual (1 - 100)</bold></aqua>", "Masukkan angka level spesifik", () -> {
             EnchantsInputManager.openInput(
                     plugin,
                     player,
@@ -1544,10 +1544,10 @@ public class ItemEditDialogFlow {
                             ItemStack updated = ItemLevelRequirement.setRequiredLevel(item, parsed);
                             if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, updated);
                             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.3f);
-                            player.sendMessage(mm.deserialize("<green>✓ Syarat level berhasil diatur ke <gold><bold>Level " + parsed + "+</bold></gold>!</green>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Syarat level diatur ke <#f5c542><bold>Level " + parsed + "+</bold></#f5c542>.</green>"));
                             openRoot(plugin, player, updated, sourceSlot, creatorGUI);
                         } catch (NumberFormatException e) {
-                            player.sendMessage(mm.deserialize("<red>Angka tidak valid! Masukkan angka antara 1 dan 100.</red>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Angka tidak valid. Masukkan angka antara 1 dan 100.</red>"));
                             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
                             openLevelRequirementDialog(plugin, player, item, sourceSlot, creatorGUI);
                         }
@@ -1557,16 +1557,16 @@ public class ItemEditDialogFlow {
         }));
 
         if (currentLevel > 0) {
-            buttons.add(new DialogButtonData("<red><bold>❌ HAPUS SYARAT LEVEL</bold></red>", "Hapus batasan level (bebas dipakai)", () -> {
+            buttons.add(new DialogButtonData("<red><bold>Hapus Syarat Level</bold></red>", "Hapus batasan level (bebas dipakai)", () -> {
                 ItemStack updated = ItemLevelRequirement.setRequiredLevel(item, 0);
                 if (creatorGUI != null) creatorGUI.updateItem(sourceSlot, updated);
                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8f, 1.2f);
-                player.sendMessage(mm.deserialize("<yellow>✓ Syarat level dihapus! Item kini bebas digunakan.</yellow>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Syarat level dihapus. Item kini bebas digunakan.</green>"));
                 openRoot(plugin, player, updated, sourceSlot, creatorGUI);
             }));
         }
 
-        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>⬅ KEMBALI KE MENU ITEM</bold></gray>", "Kembali tanpa mengubah level", () -> {
+        DialogButtonData exitBtn = new DialogButtonData("<gray><bold>Kembali ke Menu Item</bold></gray>", "Kembali tanpa mengubah level", () -> {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             openRoot(plugin, player, item, sourceSlot, creatorGUI);
         });
@@ -1575,7 +1575,7 @@ public class ItemEditDialogFlow {
                 plugin,
                 player,
                 item,
-                "<gradient:#f39c12:#e67e22><bold>🎖 ATUR SYARAT LEVEL PENGGUNAAN 🎖</bold></gradient>",
+                "<#f5c542><bold>Atur Syarat Level Penggunaan</bold></#f5c542>",
                 desc.toString(),
                 buttons,
                 exitBtn,

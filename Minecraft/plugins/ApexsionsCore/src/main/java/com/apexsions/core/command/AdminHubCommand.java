@@ -35,12 +35,12 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(mm.deserialize("<red>Perintah /admingui hanya dapat digunakan oleh pemain di dalam game!</red>"));
+            sender.sendMessage(mm.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Perintah /admingui hanya dapat digunakan oleh pemain di dalam game.</red>"));
             return true;
         }
 
         if (!player.hasPermission(Permissions.ADMIN_GUI) && !player.hasPermission(Permissions.ADMIN) && !player.isOp()) {
-            player.sendMessage(mm.deserialize("<red>🔒 Kamu tidak memiliki hak akses untuk membuka Master Admin Hub!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki hak akses untuk membuka Master Admin Hub.</red>"));
             return true;
         }
 
@@ -62,7 +62,7 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
                     new PlayerInspectorGUI(plugin, player, target).open();
                     return true;
                 } else {
-                    player.sendMessage(mm.deserialize("<red>Pemain '" + args[1] + "' tidak ditemukan atau sedang offline.</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain '" + args[1] + "' tidak ditemukan atau sedang offline.</red>"));
                     return true;
                 }
             } else {
@@ -77,7 +77,7 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
             if (player.hasPermission(module.getPermission()) || player.isOp() || player.hasPermission(Permissions.ADMIN)) {
                 module.open(player);
             } else {
-                player.sendMessage(mm.deserialize("<red>🔒 Kamu tidak memiliki izin <yellow>" + module.getPermission() + "</yellow> untuk membuka modul ini!</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin <yellow>" + module.getPermission() + "</yellow> untuk membuka modul ini.</red>"));
             }
         } else {
             plugin.getAdminHubManager().openHub(player);

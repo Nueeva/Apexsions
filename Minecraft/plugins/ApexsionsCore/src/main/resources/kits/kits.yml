@@ -4,7 +4,7 @@
 
 kits:
   wanderer:
-    display-name: "<gradient:#bdc3c7:#7f8c8d><bold>📦 KIT WANDERER</bold></gradient>"
+    display-name: "<gradient:#bdc3c7:#7f8c8d><bold>Kit Wanderer</bold></gradient>"
     required-rank: "wanderer"
     cooldown: 86400
     icon: "LEATHER_CHESTPLATE"
@@ -45,7 +45,7 @@ kits:
       required-pieces: 4
 
   ascendant:
-    display-name: "<gradient:#11998e:#38ef7d><bold>☘ KIT ASCENDANT</bold></gradient>"
+    display-name: "<gradient:#11998e:#38ef7d><bold>Kit Ascendant</bold></gradient>"
     required-rank: "ascendant"
     cooldown: 86400
     icon: "IRON_CHESTPLATE"
@@ -90,7 +90,7 @@ kits:
       required-pieces: 4
 
   archon:
-    display-name: "<gradient:#00c6ff:#0072ff><bold>💎 KIT ARCHON</bold></gradient>"
+    display-name: "<gradient:#00c6ff:#0072ff><bold>Kit Archon</bold></gradient>"
     required-rank: "archon"
     cooldown: 86400
     icon: "DIAMOND_CHESTPLATE"
@@ -135,7 +135,7 @@ kits:
       required-pieces: 4
 
   sovereign:
-    display-name: "<gradient:#f39c12:#f1c40f><bold>⚜ KIT SOVEREIGN</bold></gradient>"
+    display-name: "<gradient:#f39c12:#f1c40f><bold>Kit Sovereign</bold></gradient>"
     required-rank: "sovereign"
     cooldown: 86400
     icon: "GOLDEN_CHESTPLATE"
@@ -180,7 +180,7 @@ kits:
       required-pieces: 4
 
   emperor:
-    display-name: "<gradient:#e52d27:#b31217><bold>⚔ KIT EMPEROR</bold></gradient>"
+    display-name: "<gradient:#e52d27:#b31217><bold>Kit Emperor</bold></gradient>"
     required-rank: "emperor"
     cooldown: 86400
     icon: "NETHERITE_CHESTPLATE"
@@ -224,7 +224,7 @@ kits:
       required-pieces: 4
 
   sions:
-    display-name: "<gradient:#00FFFF:#FFD700><bold>✦ KIT SIONS ✦</bold></gradient>"
+    display-name: "<gradient:#00FFFF:#FFD700><bold>Kit Sions</bold></gradient>"
     required-rank: "sions"
     cooldown: 86400
     icon: "NETHERITE_CHESTPLATE"

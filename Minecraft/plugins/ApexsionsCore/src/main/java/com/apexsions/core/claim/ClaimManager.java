@@ -417,7 +417,7 @@ public class ClaimManager {
                     if (autoDebited) {
                         Player owner = Bukkit.getPlayer(ownerId);
                         if (owner != null && owner.isOnline()) {
-                            owner.sendMessage(mm.deserialize("<gray><i>[Pajak Wilayah]</i> Saldo brankas chunk <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold> habis. Pajak harian <yellow>Rp" + String.format("%,.0f", effectiveRate) + "</yellow> otomatis dipotong dari dompet pribadi Anda.</gray>"));
+                            owner.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gray>Saldo brankas chunk <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold> habis. Pajak harian <yellow>Rp" + String.format("%,.0f", effectiveRate) + "</yellow> otomatis dipotong dari dompet pribadimu.</gray>"));
                         }
                     }
 
@@ -436,7 +436,7 @@ public class ClaimManager {
                         // Notify online owner
                         Player owner = Bukkit.getPlayer(ownerId);
                         if (owner != null && owner.isOnline()) {
-                            owner.sendMessage(mm.deserialize("<red><b>⚠ [PAJAK WILAYAH]</b> Saldo brankas dan dompet Anda tidak cukup untuk membayar sewa di <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold>! Masa tenggang <b>72 jam</b> dimulai sebelum tanah disita.</red>"));
+                            owner.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Saldo brankas dan dompetmu tidak cukup untuk membayar sewa di <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold>. Masa tenggang <b>72 jam</b> dimulai sebelum tanah disita.</red>"));
                             owner.playSound(owner.getLocation(), Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 1.0f, 0.6f);
                         }
                     } else if (claim.isGracePeriodExpired()) {
@@ -446,7 +446,7 @@ public class ClaimManager {
                                 forceUnclaimChunk(claim.getWorld(), claim.getChunkX(), claim.getChunkZ());
                                 Player owner = Bukkit.getPlayer(ownerId);
                                 if (owner != null && owner.isOnline()) {
-                                    owner.sendMessage(mm.deserialize("<dark_red><b>✖ [PENYITAAN TANAH]</b> Masa tenggang klaim Anda di <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold> telah berakhir! Tanah telah disita dan kembali menjadi alam liar.</dark_red>"));
+                                    owner.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Masa tenggang klaim di <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold> telah berakhir. Tanah disita dan kembali menjadi alam liar.</red>"));
                                     owner.playSound(owner.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 1.0f);
                                 }
                             });
@@ -477,18 +477,18 @@ public class ClaimManager {
 
     public ClaimResult depositBank(Player player, double amount) {
         if (amount <= 0) {
-            return new ClaimResult(false, "<red>✖ Jumlah nominal deposit harus lebih besar dari 0!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Jumlah nominal deposit harus lebih besar dari 0.</red>");
         }
 
         List<ClaimChunk> playerClaims = getClaimsByOwner(player.getUniqueId());
         if (playerClaims.isEmpty()) {
-            return new ClaimResult(false, "<yellow>⚠ Anda belum memiliki klaim tanah apapun.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu belum memiliki klaim tanah.</yellow>");
         }
 
         if (plugin.getVaultHook() != null && plugin.getVaultHook().hasEconomy()) {
             double balance = plugin.getVaultHook().getBalance(player);
             if (balance < amount) {
-                return new ClaimResult(false, "<red>✖ Saldo dompet Anda tidak cukup! Memiliki: <gold>Rp" + String.format("%,.0f", balance) + "</gold>.</red>");
+                return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Saldo dompetmu tidak cukup. Saldo saat ini: <gold>Rp" + String.format("%,.0f", balance) + "</gold>.</red>");
             }
             plugin.getVaultHook().withdraw(player, amount);
         }
@@ -505,17 +505,17 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
-        return new ClaimResult(true, "<green>✔ Berhasil menyetor <gold>Rp" + String.format("%,.0f", amount) + "</gold> ke Brankas Wilayah! Terbagi ke <yellow>" + playerClaims.size() + "</yellow> chunk tanah Anda.</green>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menyetor <gold>Rp" + String.format("%,.0f", amount) + "</gold> ke Brankas Wilayah (terbagi ke <yellow>" + playerClaims.size() + "</yellow> chunk).</green>");
     }
 
     public ClaimResult withdrawBank(Player player, double amount) {
         if (amount <= 0) {
-            return new ClaimResult(false, "<red>✖ Jumlah penarikan harus lebih besar dari 0!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Jumlah penarikan harus lebih besar dari 0.</red>");
         }
 
         List<ClaimChunk> playerClaims = getClaimsByOwner(player.getUniqueId());
         if (playerClaims.isEmpty()) {
-            return new ClaimResult(false, "<yellow>⚠ Anda tidak memiliki klaim tanah.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu tidak memiliki klaim tanah.</yellow>");
         }
 
         double totalVaulted = 0.0;
@@ -524,7 +524,7 @@ public class ClaimManager {
         }
 
         if (totalVaulted < amount) {
-            return new ClaimResult(false, "<red>✖ Total saldo brankas klaim Anda tidak mencukupi! Tersedia: <gold>Rp" + String.format("%,.0f", totalVaulted) + "</gold>.</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Total saldo brankas klaim tidak mencukupi. Tersedia: <gold>Rp" + String.format("%,.0f", totalVaulted) + "</gold>.</red>");
         }
 
         double perChunk = amount / playerClaims.size();
@@ -542,7 +542,7 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.2f);
-        return new ClaimResult(true, "<green>✔ Berhasil menarik <gold>Rp" + String.format("%,.0f", amount) + "</gold> dari Brankas Wilayah ke dompet Anda.</green>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menarik <gold>Rp" + String.format("%,.0f", amount) + "</gold> dari Brankas Wilayah ke dompetmu.</green>");
     }
 
     // --- Access Control & Granular Permissions ---
@@ -753,7 +753,7 @@ public class ClaimManager {
 
         // Warn owner if their own claim is delinquent
         if (claim.isOwner(player.getUniqueId()) && claim.isInGracePeriod()) {
-            player.sendMessage(mm.deserialize("<red><b>⚠ [PAJAK TERHUTANG]</b> Wilayah ini berada dalam <b>Masa Tenggang</b>! Segera setor via <yellow>/claim deposit</yellow>.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Wilayah ini sedang dalam <b>Masa Tenggang</b> pajak. Segera setor via <yellow>/claim deposit</yellow>.</red>"));
         }
     }
 
@@ -765,7 +765,7 @@ public class ClaimManager {
             String nameDisplay = (claim.getName() != null && !claim.getName().isBlank())
                     ? " <white>\"" + claim.getName() + "\"</white>"
                     : "";
-            player.sendActionBar(mm.deserialize("<gray>Meninggalkan wilayah <gold>" + claim.getOwnerName() + nameDisplay + "</gold> ➔ <green>Alam Liar</green></gray>"));
+            player.sendActionBar(mm.deserialize("<gray>Meninggalkan wilayah <gold>" + claim.getOwnerName() + nameDisplay + "</gold> <dark_gray>·</dark_gray> <green>Alam Liar</green></gray>"));
         }
         // Subtle click sound on wilderness return
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.35f, 1.0f);
@@ -778,23 +778,23 @@ public class ClaimManager {
         String worldName = chunk.getWorld().getName();
 
         if (disabledWorlds.contains(worldName.toLowerCase())) {
-            return new ClaimResult(false, "<red>✖ Wilayah dunia ini dilindungi dan tidak dapat diklaim!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Wilayah dunia ini dilindungi dan tidak dapat diklaim.</red>");
         }
 
         String key = ClaimChunk.buildChunkKey(worldName, chunk.getX(), chunk.getZ());
         if (claims.containsKey(key)) {
             ClaimChunk existing = claims.get(key);
             if (existing.isOwner(player.getUniqueId())) {
-                return new ClaimResult(false, "<yellow>⚠ Anda sudah memiliki tanah ini!</yellow>");
+                return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu sudah memiliki tanah ini.</yellow>");
             } else {
-                return new ClaimResult(false, "<red>✖ Tanah ini sudah diklaim oleh <gold>" + existing.getOwnerName() + "</gold>!</red>");
+                return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Tanah ini sudah diklaim oleh <gold>" + existing.getOwnerName() + "</gold>.</red>");
             }
         }
 
         int currentClaims = getClaimCount(player.getUniqueId());
         int maxClaims = getMaxClaims(player);
         if (maxClaims != Integer.MAX_VALUE && currentClaims >= maxClaims) {
-            return new ClaimResult(false, "<red>✖ Kuota klaim Anda sudah penuh (<gold>" + currentClaims + "/" + maxClaims + "</gold> chunks)! Tingkatkan kasta atau rank untuk mendapatkan lebih banyak tanah.</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kuota klaim sudah penuh (<gold>" + currentClaims + "/" + maxClaims + "</gold> chunk). Tingkatkan level atau rank untuk menambah kuota.</red>");
         }
 
         // Determine player's Kingdom
@@ -826,10 +826,10 @@ public class ClaimManager {
             if (plugin.getVaultHook() != null && plugin.getVaultHook().hasEconomy()) {
                 double balance = plugin.getVaultHook().getBalance(player);
                 if (balance < costToPay) {
-                    return new ClaimResult(false, "<red>✖ Saldo dompet Anda tidak cukup untuk mengklaim wilayah ini! Biaya klaim: <gold>Rp" + String.format("%,.0f", costToPay) + "</gold> (Saldo Anda: <yellow>Rp" + String.format("%,.0f", balance) + "</yellow>).</red>");
+                    return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Saldo dompetmu tidak cukup untuk mengklaim wilayah ini. Biaya: <gold>Rp" + String.format("%,.0f", costToPay) + "</gold> (Saldo: <yellow>Rp" + String.format("%,.0f", balance) + "</yellow>).</red>");
                 }
                 if (!plugin.getVaultHook().withdraw(player, costToPay)) {
-                    return new ClaimResult(false, "<red>✖ Gagal memproses transaksi biaya klaim dari dompet Anda.</red>");
+                    return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Gagal memproses transaksi biaya klaim dari dompetmu.</red>");
                 }
                 charged = true;
 
@@ -861,9 +861,9 @@ public class ClaimManager {
                 : "";
         String taxNotice = initialRate > 0
                 ? "Pajak upkeep: <gold>Rp" + String.format("%,.0f", initialRate) + "/hari</gold>. Setor cadangan via <yellow>/claim deposit</yellow>."
-                : "<aqua>Wilayah Dewan Aetherion (Upper Dimension — Bebas Biaya Upkeep).</aqua>";
+                : "<aqua>Wilayah Dewan Aetherion (Bebas Biaya Upkeep).</aqua>";
 
-        return new ClaimResult(true, "<green>✔ Berhasil mengklaim tanah di chunk <gold>[" + chunk.getX() + ", " + chunk.getZ() + "]</gold>! " + purchaseNotice + "Kuota terpakai: <gold>" + (currentClaims + 1) + "/" + maxStr + "</gold>. " + taxNotice + "</green>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil mengklaim chunk <gold>[" + chunk.getX() + ", " + chunk.getZ() + "]</gold>. " + purchaseNotice + "Kuota: <gold>" + (currentClaims + 1) + "/" + maxStr + "</gold>. " + taxNotice + "</green>");
     }
 
     public ClaimResult unclaimCurrentChunk(Player player) {
@@ -872,11 +872,11 @@ public class ClaimManager {
 
         ClaimChunk claim = claims.get(key);
         if (claim == null) {
-            return new ClaimResult(false, "<yellow>⚠ Tanah di chunk ini tidak diklaim oleh siapapun.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Tanah di chunk ini belum diklaim siapa pun.</yellow>");
         }
 
         if (!claim.isOwner(player.getUniqueId()) && !player.isOp() && !player.hasPermission(Permissions.ADMIN)) {
-            return new ClaimResult(false, "<red>✖ Anda bukan pemilik tanah ini! Dimiliki oleh <gold>" + claim.getOwnerName() + "</gold>.</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu bukan pemilik tanah ini (dimiliki oleh <gold>" + claim.getOwnerName() + "</gold>).</red>");
         }
 
         claims.remove(key);
@@ -886,18 +886,18 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.6f, 1.0f);
-        return new ClaimResult(true, "<gold>✔ Berhasil melepas klaim tanah pada chunk [" + chunk.getX() + ", " + chunk.getZ() + "].</gold>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gold>Berhasil melepas klaim chunk [" + chunk.getX() + ", " + chunk.getZ() + "].</gold>");
     }
 
     public ClaimResult unclaimChunk(Player player, String worldName, int chunkX, int chunkZ) {
         String key = ClaimChunk.buildChunkKey(worldName, chunkX, chunkZ);
         ClaimChunk claim = claims.get(key);
         if (claim == null) {
-            return new ClaimResult(false, "<yellow>⚠ Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] tidak diklaim oleh siapapun.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] belum diklaim.</yellow>");
         }
 
         if (!claim.isOwner(player.getUniqueId()) && !player.isOp() && !player.hasPermission(Permissions.ADMIN)) {
-            return new ClaimResult(false, "<red>✖ Anda bukan pemilik tanah ini! Dimiliki oleh <gold>" + claim.getOwnerName() + "</gold>.</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu bukan pemilik tanah ini (dimiliki oleh <gold>" + claim.getOwnerName() + "</gold>).</red>");
         }
 
         claims.remove(key);
@@ -907,18 +907,18 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.6f, 1.0f);
-        return new ClaimResult(true, "<gold>✔ Berhasil melepas klaim tanah pada chunk [" + chunkX + ", " + chunkZ + "] di dunia " + worldName + ".</gold>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gold>Berhasil melepas klaim chunk [" + chunkX + ", " + chunkZ + "] di dunia " + worldName + ".</gold>");
     }
 
     public ClaimResult setClaimName(Player player, String worldName, int chunkX, int chunkZ, String newName) {
         String key = ClaimChunk.buildChunkKey(worldName, chunkX, chunkZ);
         ClaimChunk claim = claims.get(key);
         if (claim == null) {
-            return new ClaimResult(false, "<yellow>⚠ Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] tidak diklaim.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] belum diklaim.</yellow>");
         }
 
         if (!claim.isOwner(player.getUniqueId()) && !player.isOp() && !player.hasPermission(Permissions.ADMIN)) {
-            return new ClaimResult(false, "<red>✖ Anda bukan pemilik tanah ini!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu bukan pemilik tanah ini.</red>");
         }
 
         if (newName == null || newName.isBlank() || newName.equalsIgnoreCase("clear") || newName.equalsIgnoreCase("reset")) {
@@ -927,13 +927,13 @@ public class ClaimManager {
             if (plugin.getWebBridgeService() != null) {
                 plugin.getWebBridgeService().syncClaimsAsync(getAllClaims());
             }
-            return new ClaimResult(true, "<green>✔ Berhasil menghapus nama label petak [" + chunkX + ", " + chunkZ + "].</green>");
+            return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menghapus nama label petak [" + chunkX + ", " + chunkZ + "].</green>");
         }
 
         String cleaned = newName.trim();
         cleaned = cleaned.replace("<", "").replace(">", "").replace("\"", "").replace("'", "");
         if (cleaned.length() < 2 || cleaned.length() > 24) {
-            return new ClaimResult(false, "<red>✖ Nama petak harus berukuran antara 2 hingga 24 karakter!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Nama petak harus terdiri dari 2 hingga 24 karakter.</red>");
         }
 
         claim.setName(cleaned);
@@ -943,7 +943,7 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.6f, 1.3f);
-        return new ClaimResult(true, "<green>✔ Berhasil menamai petak [" + chunkX + ", " + chunkZ + "] menjadi: <gold>\"" + cleaned + "\"</gold>!</green>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menamai petak [" + chunkX + ", " + chunkZ + "] menjadi <gold>\"" + cleaned + "\"</gold>.</green>");
     }
 
     public ClaimResult setClaimNameCurrentChunk(Player player, String newName) {
@@ -955,11 +955,11 @@ public class ClaimManager {
         String key = ClaimChunk.buildChunkKey(worldName, chunkX, chunkZ);
         ClaimChunk claim = claims.get(key);
         if (claim == null) {
-            return new ClaimResult(false, "<yellow>⚠ Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] tidak diklaim.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] belum diklaim.</yellow>");
         }
 
         if (!claim.isOwner(player.getUniqueId()) && !player.isOp() && !player.hasPermission(Permissions.ADMIN)) {
-            return new ClaimResult(false, "<red>✖ Anda bukan pemilik tanah ini!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu bukan pemilik tanah ini.</red>");
         }
 
         claim.setOutpost(outpost);
@@ -970,10 +970,10 @@ public class ClaimManager {
 
         if (outpost) {
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.2f);
-            return new ClaimResult(true, "<green>✔ Berhasil menetapkan petak <gold>[" + chunkX + ", " + chunkZ + "]</gold> sebagai <b><gradient:#ffd700:#ff8c00>[POS DEPAN / OUTPOST]</gradient></b>! Pajak harian mendapat diskon 50%.</green>");
+            return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Petak <gold>[" + chunkX + ", " + chunkZ + "]</gold> ditetapkan sebagai <b><gold>Pos Depan (Outpost)</gold></b>. Pajak harian didiskon 50%.</green>");
         } else {
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.6f, 1.0f);
-            return new ClaimResult(true, "<gold>✔ Berhasil mencabut status Outpost dari petak [" + chunkX + ", " + chunkZ + "].</gold>");
+            return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gold>Status Outpost pada petak [" + chunkX + ", " + chunkZ + "] telah dicabut.</gold>");
         }
     }
 
@@ -1030,21 +1030,21 @@ public class ClaimManager {
 
     public ClaimResult purchaseFreehold(Player player, String worldName, int chunkX, int chunkZ) {
         if (!freeholdEnabled) {
-            return new ClaimResult(false, "<red>✖ Sistem Sertifikat Hak Milik (Freehold) sedang dinonaktifkan oleh administrator.</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Sistem Sertifikat Hak Milik (Freehold) sedang dinonaktifkan.</red>");
         }
 
         String key = ClaimChunk.buildChunkKey(worldName, chunkX, chunkZ);
         ClaimChunk claim = claims.get(key);
         if (claim == null) {
-            return new ClaimResult(false, "<yellow>⚠ Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] tidak diklaim oleh siapapun.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Wilayah pada chunk [" + chunkX + ", " + chunkZ + "] belum diklaim.</yellow>");
         }
 
         if (!claim.isOwner(player.getUniqueId()) && !player.isOp() && !player.hasPermission(Permissions.ADMIN)) {
-            return new ClaimResult(false, "<red>✖ Anda bukan pemilik tanah ini! Dimiliki oleh <gold>" + claim.getOwnerName() + "</gold>.</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu bukan pemilik tanah ini (dimiliki oleh <gold>" + claim.getOwnerName() + "</gold>).</red>");
         }
 
         if (claim.isFreehold()) {
-            return new ClaimResult(false, "<yellow>⚠ Tanah ini sudah berstatus Sertifikat Hak Milik Permanen (Freehold Bebas Pajak)!</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Tanah ini sudah berstatus Sertifikat Hak Milik Permanen (Freehold).</yellow>");
         }
 
         double cost = calculateFreeholdCost(player.getUniqueId());
@@ -1054,10 +1054,10 @@ public class ClaimManager {
             if (plugin.getVaultHook() != null && plugin.getVaultHook().hasEconomy()) {
                 double balance = plugin.getVaultHook().getBalance(player);
                 if (balance < cost) {
-                    return new ClaimResult(false, "<red>✖ Saldo dompet Anda tidak cukup untuk membeli Sertifikat Hak Milik (Petak ke-" + freeholdIndex + ")! Biaya: <gold>Rp" + String.format("%,.0f", cost) + "</gold> (Saldo Anda: <yellow>Rp" + String.format("%,.0f", balance) + "</yellow>).</red>");
+                    return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Saldo dompet tidak cukup untuk membeli Sertifikat Hak Milik (Petak ke-" + freeholdIndex + "). Biaya: <gold>Rp" + String.format("%,.0f", cost) + "</gold> (Saldo: <yellow>Rp" + String.format("%,.0f", balance) + "</yellow>).</red>");
                 }
                 if (!plugin.getVaultHook().withdraw(player, cost)) {
-                    return new ClaimResult(false, "<red>✖ Gagal memproses transaksi pembayaran Sertifikat Hak Milik.</red>");
+                    return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Gagal memproses transaksi pembayaran Sertifikat Hak Milik.</red>");
                 }
                 charged = true;
 
@@ -1077,16 +1077,16 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.1f);
-        String feeMsg = charged ? "Investasi Hak Milik ke-" + freeholdIndex + " (Rp" + String.format("%,.0f", cost) + ") disetor." : "Gratis (Staff/Upper Dimension).";
-        return new ClaimResult(true, "<gradient:#ffe259:#ffa751><bold>👑 SERTIFIKAT HAK MILIK RESMI DITERBITKAN!</bold></gradient>\n" +
-                "<gray>Chunk <gold>[" + chunkX + ", " + chunkZ + "]</gold> kini sah berstatus <b>Hak Milik Permanen (Freehold ke-" + freeholdIndex + ")</b> Anda.</gray>\n" +
-                "<green>✔ BEBAS PAJAK HARIAN SELAMANYA (Rp 0/hari).</green>\n" +
-                "<dark_gray>💡 " + feeMsg + " Tanah aman selama Anda aktif login (batas cuti: " + freeholdInactivityTimeoutDays + " hari).</dark_gray>");
+        String feeMsg = charged ? "Investasi Hak Milik ke-" + freeholdIndex + " (Rp" + String.format("%,.0f", cost) + ") disetor." : "Gratis (Staf).";
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green><bold>Sertifikat Hak Milik Diterbitkan</bold></green>\n" +
+                "<gray>Chunk <gold>[" + chunkX + ", " + chunkZ + "]</gold> kini berstatus <b>Hak Milik Permanen (Freehold ke-" + freeholdIndex + ")</b>.</gray>\n" +
+                "<green>Bebas pajak harian selamanya (Rp 0/hari).</green>\n" +
+                "<dark_gray>" + feeMsg + " Tanah aman selama aktif login (batas tidak aktif: " + freeholdInactivityTimeoutDays + " hari).</dark_gray>");
     }
 
     public ClaimResult purchaseFreeholdAll(Player player) {
         if (!freeholdEnabled) {
-            return new ClaimResult(false, "<red>✖ Sistem Sertifikat Hak Milik (Freehold) sedang dinonaktifkan oleh administrator.</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Sistem Sertifikat Hak Milik (Freehold) sedang dinonaktifkan.</red>");
         }
 
         List<ClaimChunk> playerClaims = getClaimsByOwner(player.getUniqueId());
@@ -1098,7 +1098,7 @@ public class ClaimManager {
         }
 
         if (toUpgrade.isEmpty()) {
-            return new ClaimResult(false, "<yellow>⚠ Seluruh petak tanah Anda sudah berstatus Hak Milik Permanen (Freehold)!</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Seluruh petak tanahmu sudah berstatus Hak Milik Permanen (Freehold).</yellow>");
         }
 
         double totalCost = calculateTotalFreeholdCost(player.getUniqueId(), toUpgrade.size());
@@ -1107,10 +1107,10 @@ public class ClaimManager {
             if (plugin.getVaultHook() != null && plugin.getVaultHook().hasEconomy()) {
                 double balance = plugin.getVaultHook().getBalance(player);
                 if (balance < totalCost) {
-                    return new ClaimResult(false, "<red>✖ Saldo dompet Anda tidak cukup untuk upgrade " + toUpgrade.size() + " petak tanah! Total Biaya Progresif: <gold>Rp" + String.format("%,.0f", totalCost) + "</gold> (Saldo Anda: <yellow>Rp" + String.format("%,.0f", balance) + "</yellow>).</red>");
+                    return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Saldo dompet tidak cukup untuk upgrade " + toUpgrade.size() + " petak tanah. Total biaya: <gold>Rp" + String.format("%,.0f", totalCost) + "</gold> (Saldo: <yellow>Rp" + String.format("%,.0f", balance) + "</yellow>).</red>");
                 }
                 if (!plugin.getVaultHook().withdraw(player, totalCost)) {
-                    return new ClaimResult(false, "<red>✖ Gagal memproses transaksi upgrade masal.</red>");
+                    return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Gagal memproses transaksi upgrade massal.</red>");
                 }
                 charged = true;
             }
@@ -1136,20 +1136,20 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
-        return new ClaimResult(true, "<gradient:#ffe259:#ffa751><bold>👑 SERTIFIKAT HAK MILIK MASAL RESMI TERBIT!</bold></gradient>\n" +
-                "<green>✔ Sebanyak <gold>" + toUpgrade.size() + " petak tanah</gold> berhasil di-upgrade ke <b>Hak Milik Permanen (Freehold)</b>!</green>\n" +
-                "<gray>Total investasi progresif: <gold>Rp" + String.format("%,.0f", totalCost) + "</gold>. Bebas pajak harian selamanya (Rp 0/hari)!</gray>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green><bold>Sertifikat Hak Milik Massal Diterbitkan</bold></green>\n" +
+                "<green>Sebanyak <gold>" + toUpgrade.size() + " petak tanah</gold> di-upgrade ke <b>Hak Milik Permanen (Freehold)</b>.</green>\n" +
+                "<gray>Total biaya: <gold>Rp" + String.format("%,.0f", totalCost) + "</gold>. Bebas pajak harian selamanya (Rp 0/hari).</gray>");
     }
 
     public ClaimResult claimRadius(Player player, int radius) {
         if (radius < 1 || radius > 2) {
-            return new ClaimResult(false, "<yellow>Penggunaan: /claim radius <1|2> (Radius 1 = 3x3 petak, Radius 2 = 5x5 petak)</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Penggunaan: /claim radius <1|2> (Radius 1 = 3x3 petak, Radius 2 = 5x5 petak).</yellow>");
         }
 
         Chunk center = player.getLocation().getChunk();
         String worldName = center.getWorld().getName();
         if (disabledWorlds.contains(worldName.toLowerCase())) {
-            return new ClaimResult(false, "<red>✖ Wilayah dunia ini dilindungi dan tidak dapat diklaim!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Wilayah dunia ini dilindungi dan tidak dapat diklaim.</red>");
         }
 
         int currentClaims = getClaimCount(player.getUniqueId());
@@ -1157,7 +1157,7 @@ public class ClaimManager {
         int quotaLeft = (maxClaims == Integer.MAX_VALUE) ? Integer.MAX_VALUE : (maxClaims - currentClaims);
 
         if (quotaLeft <= 0) {
-            return new ClaimResult(false, "<red>✖ Kuota klaim Anda sudah penuh (<gold>" + currentClaims + "/" + (maxClaims == Integer.MAX_VALUE ? "∞" : maxClaims) + "</gold> chunks)!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kuota klaim sudah penuh (<gold>" + currentClaims + "/" + (maxClaims == Integer.MAX_VALUE ? "∞" : maxClaims) + "</gold> chunk).</red>");
         }
 
         // Determine player's Kingdom
@@ -1209,7 +1209,7 @@ public class ClaimManager {
         }
 
         if (claimedCount == 0) {
-            return new ClaimResult(false, "<yellow>⚠ Tidak ada petak baru yang dapat diklaim di radius ini (semua sudah diklaim atau kuota penuh).</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Tidak ada petak baru yang dapat diklaim di radius ini (sudah diklaim atau kuota penuh).</yellow>");
         }
 
         if (plugin.getWebBridgeService() != null) {
@@ -1221,14 +1221,14 @@ public class ClaimManager {
 
         String maxStr = maxClaims == Integer.MAX_VALUE ? "∞" : String.valueOf(maxClaims);
         int newTotal = currentClaims + claimedCount;
-        return new ClaimResult(true, "<green>✔ Berhasil mengklaim <gold>" + claimedCount + " petak tanah</gold> sekaligus dalam radius " + radius + "! (" + skippedCount + " dilewati). Total teritori Anda: <gold>" + newTotal + "/" + maxStr + "</gold>.</green>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil mengklaim <gold>" + claimedCount + " petak tanah</gold> dalam radius " + radius + " (" + skippedCount + " dilewati). Total: <gold>" + newTotal + "/" + maxStr + "</gold>.</green>");
     }
 
     public boolean teleportToClaim(Player player, ClaimChunk claim) {
         if (player == null || claim == null) return false;
         World world = Bukkit.getWorld(claim.getWorld());
         if (world == null) {
-            player.sendMessage(mm.deserialize("<red>✖ Dunia " + claim.getWorld() + " tidak ditemukan atau sedang offline.</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Dunia " + claim.getWorld() + " tidak ditemukan atau sedang offline.</red>"));
             return false;
         }
 
@@ -1241,7 +1241,7 @@ public class ClaimManager {
         Location target = new Location(world, blockX + 0.5, highestY + 1.0, blockZ + 0.5);
         player.teleportAsync(target).thenAccept(success -> {
             if (success) {
-                player.sendMessage(mm.deserialize("<green>✨ Berhasil teleportasi ke wilayah tanah Anda di <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold> (" + claim.getWorld() + ")!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil teleportasi ke wilayah tanahmu di <gold>[" + claim.getChunkX() + ", " + claim.getChunkZ() + "]</gold> (" + claim.getWorld() + ").</green>"));
                 player.playSound(player.getLocation(), Sound.ITEM_CHORUS_FRUIT_TELEPORT, 0.8f, 1.2f);
             }
         });
@@ -1251,7 +1251,7 @@ public class ClaimManager {
     public ClaimResult unclaimAll(Player player) {
         List<ClaimChunk> list = getClaimsByOwner(player.getUniqueId());
         if (list.isEmpty()) {
-            return new ClaimResult(false, "<yellow>⚠ Anda belum memiliki klaim tanah.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu belum memiliki klaim tanah.</yellow>");
         }
 
         for (ClaimChunk c : list) {
@@ -1263,7 +1263,7 @@ public class ClaimManager {
         }
 
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 0.8f);
-        return new ClaimResult(true, "<gold>✔ Berhasil melepas seluruh <yellow>" + list.size() + "</yellow> klaim tanah Anda.</gold>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gold>Berhasil melepas seluruh <yellow>" + list.size() + "</yellow> klaim tanahmu.</gold>");
     }
 
     public boolean forceUnclaimChunk(String world, int chunkX, int chunkZ) {
@@ -1301,7 +1301,7 @@ public class ClaimManager {
     public ClaimResult setRole(Player owner, UUID targetId, String targetName, ClaimRole role) {
         List<ClaimChunk> ownerClaims = getClaimsByOwner(owner.getUniqueId());
         if (ownerClaims.isEmpty()) {
-            return new ClaimResult(false, "<yellow>⚠ Anda belum memiliki wilayah klaim.</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu belum memiliki wilayah klaim.</yellow>");
         }
 
         for (ClaimChunk c : ownerClaims) {
@@ -1314,20 +1314,20 @@ public class ClaimManager {
         }
 
         if (role == null || role == ClaimRole.VISITOR) {
-            return new ClaimResult(true, "<gold>✔ Izin warga <yellow>" + targetName + "</yellow> telah dicabut dari seluruh wilayah klaim Anda.</gold>");
+            return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gold>Izin <yellow>" + targetName + "</yellow> telah dicabut dari seluruh wilayah klaimmu.</gold>");
         } else {
-            return new ClaimResult(true, "<green>✔ Pemain <gold>" + targetName + "</gold> kini memiliki peran " + role.getBadge() + " di seluruh wilayah klaim Anda.</green>");
+            return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Pemain <gold>" + targetName + "</gold> kini memiliki peran " + role.getBadge() + " di seluruh wilayah klaimmu.</green>");
         }
     }
 
     public ClaimResult setFlag(Player player, String flagKey, String value) {
         Optional<ClaimChunk> claimOpt = getClaimAt(player.getLocation());
         if (claimOpt.isEmpty()) {
-            return new ClaimResult(false, "<yellow>⚠ Berdirilah di dalam petak klaim Anda untuk mengubah pengaturan flag!</yellow>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Berdirilah di dalam petak klaimmu untuk mengubah pengaturan flag.</yellow>");
         }
         ClaimChunk claim = claimOpt.get();
         if (!claim.isOwner(player.getUniqueId()) && !claim.getRole(player.getUniqueId()).isAtLeast(ClaimRole.MANAGER) && !player.isOp()) {
-            return new ClaimResult(false, "<red>✖ Anda memerlukan peran minimal <gradient:#00c6ff:#0072ff>Pengelola (Manager)</gradient> untuk mengubah flag wilayah!</red>");
+            return new ClaimResult(false, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu memerlukan peran minimal <aqua>Pengelola (Manager)</aqua> untuk mengubah flag wilayah.</red>");
         }
 
         claim.setFlag(flagKey, value);
@@ -1337,7 +1337,7 @@ public class ClaimManager {
             plugin.getWebBridgeService().syncClaimsAsync(getAllClaims());
         }
 
-        return new ClaimResult(true, "<green>✔ Flag <gold>" + flagKey + "</gold> wilayah ini telah diatur ke: <yellow>" + value + "</yellow>.</green>");
+        return new ClaimResult(true, "<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Flag <gold>" + flagKey + "</gold> wilayah ini diatur ke <yellow>" + value + "</yellow>.</green>");
     }
 
     public ClaimResult trustPlayer(Player owner, UUID targetId, String targetName) {

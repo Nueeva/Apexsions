@@ -150,6 +150,11 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
     }
 
     @Override
+    public boolean hasCustomResourcePack(@NotNull UUID uuid) {
+        return plugin.getResourcePackTracker() != null && plugin.getResourcePackTracker().hasLoadedPack(uuid);
+    }
+
+    @Override
     public @NotNull String getUnifiedTitleOfKingdom(@NotNull UUID uuid) {
         PlayerData data = plugin.getPlayerDataService().getCached(uuid).orElse(null);
         org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(uuid);

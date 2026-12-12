@@ -77,27 +77,25 @@ public class RewardsMenu extends Gui {
         boolean hasExsio = plugin.getPassManager().canAccessRewardTier(data.getPasses(), "exsio");
         boolean hasSio = plugin.getPassManager().canAccessRewardTier(data.getPasses(), "sio");
 
-        // ══════════════════════════════════════════════════════════════════════
         // 1. ROW 1: Top Bar & Season Info (Slots 0 to 8)
-        // ══════════════════════════════════════════════════════════════════════
         String ownedPassTitle = hasExsio ? "&d&lExsio Pass (Tertinggi)" : (hasSio ? "&6&lSio Pass (Berbayar)" : "&f&lCitizen Pass (Gratis)");
         setButton(0, new GuiButton(new ItemBuilder(hasExsio ? Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE : (hasSio ? Material.GOLD_BLOCK : Material.BOOK))
-                .name("&6&lSTATUS PASS KAMU")
+                .name("&6&lStatus Pass Kamu")
                 .lore(List.of(
                         "&7Pass Aktif: " + ownedPassTitle,
                         "&7Citizen Pass: &aDimiliki (Gratis)",
-                        "&7Sio Pass: " + (hasSio ? "&aDimiliki ✓" : "&cBelum Dimiliki ✖"),
-                        "&7Exsio Pass: " + (hasExsio ? "&aDimiliki ✓" : "&cBelum Dimiliki ✖")
+                        "&7Sio Pass: " + (hasSio ? "&aDimiliki" : "&cBelum Dimiliki"),
+                        "&7Exsio Pass: " + (hasExsio ? "&aDimiliki" : "&cBelum Dimiliki")
                 ))
                 .build()));
 
         // Season Countdown Banner (Slot 4)
         setButton(4, new GuiButton(new ItemBuilder(Material.CLOCK)
-                .name("&e&lSEASON: &6&l" + plugin.getSeasonManager().getCurrentSeason().getName())
+                .name("&e&lSeason: &6&l" + plugin.getSeasonManager().getCurrentSeason().getName())
                 .lore(List.of(
                         "&7Sisa Waktu Season: &e" + seasonTimeLeft,
                         "&7Maksimum Level: &b" + maxLevel,
-                        "&7Capai level " + maxLevel + " untuk seluruh reward!"
+                        "&7Capai level " + maxLevel + " untuk seluruh hadiah."
                 ))
                 .build()));
 
@@ -107,7 +105,7 @@ public class RewardsMenu extends Gui {
         statsLore.add("&7Level: &e" + data.getLevel() + " &8/ &f" + maxLevel + (isMax ? " &6[MAX]" : ""));
         if (isMax) {
             int xpPerCoin = plugin.getConfig().getInt("battlepass.max-level-overflow.xp-per-coin", 10);
-            statsLore.add("&7XP Berlebih: &a" + data.getXp() + " &8/ &e" + xpPerCoin + " XP &8(➔ +1 🪙)");
+            statsLore.add("&7XP Berlebih: &a" + data.getXp() + " &8/ &e" + xpPerCoin + " XP &8(+1 Battle Coin)");
         } else {
             statsLore.add("&7XP: &a" + data.getXp() + " &8/ &f" + reqXp);
         }
@@ -119,34 +117,32 @@ public class RewardsMenu extends Gui {
                 .lore(statsLore)
                 .build()));
 
-        // ══════════════════════════════════════════════════════════════════════
         // 2. ROW LABELS (Column 0: Slots 9, 18, 27, 36)
-        // ══════════════════════════════════════════════════════════════════════
         // Baris ke-2: Exsio Pass Label (Slot 9)
         setButton(9, new GuiButton(new ItemBuilder(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                .name("&d&l[✦] EXSIO PASS")
+                .name("&d&lExsio Pass")
                 .lore(List.of(
                         "&7Pass Berbayar Tertinggi",
-                        "&7Akses reward prestise paling langka!",
+                        "&7Akses hadiah prestise paling langka.",
                         " ",
-                        "&7Status: " + (hasExsio ? "&a&lDIMILIKI ✓" : "&c&lBELUM DIMILIKI 🔒")
+                        "&7Status: " + (hasExsio ? "&a&lDimiliki" : "&c&lBelum Dimiliki")
                 ))
                 .build()));
 
         // Baris ke-3: Sio Pass Label (Slot 18)
         setButton(18, new GuiButton(new ItemBuilder(Material.GOLD_BLOCK)
-                .name("&6&l[★] SIO PASS")
+                .name("&6&lSio Pass")
                 .lore(List.of(
                         "&7Pass Berbayar",
-                        "&7Akses reward berlimpah Sio & Citizen!",
+                        "&7Akses hadiah Sio & Citizen.",
                         " ",
-                        "&7Status: " + (hasSio ? "&a&lDIMILIKI ✓" : "&c&lBELUM DIMILIKI 🔒")
+                        "&7Status: " + (hasSio ? "&a&lDimiliki" : "&c&lBelum Dimiliki")
                 ))
                 .build()));
 
         // Baris ke-4: Progress Level Label (Slot 27)
         setButton(27, new GuiButton(new ItemBuilder(Material.COMPASS)
-                .name("&b&l[◆] PROGRESS LEVEL")
+                .name("&b&lProgres Level")
                 .lore(List.of(
                         "&7Level Karakter: &e" + data.getLevel() + " &8/ &f" + maxLevel,
                         "&7XP Saat Ini: &a" + data.getXp() + " &8/ &f" + reqXp,
@@ -157,18 +153,16 @@ public class RewardsMenu extends Gui {
 
         // Baris ke-5: Citizen Pass Label (Slot 36)
         setButton(36, new GuiButton(new ItemBuilder(Material.CHEST)
-                .name("&f&l[✿] CITIZEN PASS")
+                .name("&f&lCitizen Pass")
                 .lore(List.of(
-                        "&7Pass Gratis Semua Warga",
-                        "&7Dapat diklaim langsung tanpa biaya!",
+                        "&7Pass Gratis Semua Pemain",
+                        "&7Dapat diklaim langsung tanpa biaya.",
                         " ",
-                        "&7Status: &a&lDIMILIKI (GRATIS) ✓"
+                        "&7Status: &a&lDimiliki (Gratis)"
                 ))
                 .build()));
 
-        // ══════════════════════════════════════════════════════════════════════
         // 3. HORIZONTAL 8-LEVEL COLUMNS (Slots 10-17, 19-26, 28-35, 37-44)
-        // ══════════════════════════════════════════════════════════════════════
         int startLevel = (validPage - 1) * LEVELS_PER_PAGE + 1;
 
         for (int i = 0; i < LEVELS_PER_PAGE; i++) {
@@ -200,13 +194,11 @@ public class RewardsMenu extends Gui {
             setButton(slotCitizen, createRewardButton(data, level, "citizen"));
         }
 
-        // ══════════════════════════════════════════════════════════════════════
         // 4. ROW 6: Navigation & Claim All (Slots 45 to 53)
-        // ══════════════════════════════════════════════════════════════════════
         setButton(45, new BackButton(this, parent));
 
         if (validPage > 1) {
-            setButton(48, new GuiButton(new ItemBuilder(Material.ARROW).name("&e◀ Halaman " + (validPage - 1)).build(), event -> {
+            setButton(48, new GuiButton(new ItemBuilder(Material.ARROW).name("&eHalaman " + (validPage - 1)).build(), event -> {
                 new RewardsMenu(plugin, player, parent, validPage - 1).open();
             }));
         }
@@ -220,7 +212,7 @@ public class RewardsMenu extends Gui {
                 .build()));
 
         if (validPage < maxPages) {
-            setButton(50, new GuiButton(new ItemBuilder(Material.ARROW).name("&eHalaman " + (validPage + 1) + " ▶").build(), event -> {
+            setButton(50, new GuiButton(new ItemBuilder(Material.ARROW).name("&eHalaman " + (validPage + 1)).build(), event -> {
                 new RewardsMenu(plugin, player, parent, validPage + 1).open();
             }));
         }
@@ -229,17 +221,17 @@ public class RewardsMenu extends Gui {
         int unclaimedCount = countUnclaimed(data, maxLevel);
         if (unclaimedCount > 0) {
             setButton(53, new GuiButton(new ItemBuilder(Material.HOPPER)
-                    .name("&a&l[✔] KLAIM SEMUA HADIAH (" + unclaimedCount + ")")
+                    .name("&a&lKlaim Semua Hadiah (" + unclaimedCount + ")")
                     .lore(List.of(
                             "&7Klaim seluruh hadiah yang sudah terbuka",
                             "&7secara otomatis sekaligus.",
                             " ",
-                            "&e▶ Klik untuk klaim semua sekarang!"
+                            "&eKlik untuk klaim semua sekarang"
                     ))
                     .build(), event -> {
                 int claimed = claimAll(data, maxLevel);
                 if (claimed > 0) {
-                    player.sendMessage("§aBerhasil mengklaim §e" + claimed + " §ahadiah BattlePass!");
+                    player.sendMessage("§aBerhasil mengklaim §e" + claimed + " §ahadiah BattlePass.");
                     player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
                     open();
                 }
@@ -257,14 +249,14 @@ public class RewardsMenu extends Gui {
             // Level Selesai
             Material mat = isMilestone ? Material.BEACON : Material.LIME_STAINED_GLASS_PANE;
             String name = isMilestone
-                    ? "&b&l★ LEVEL SPESIAL " + level + " &a(Selesai ✓) ★"
-                    : "&a&lLevel " + level + " &7(Selesai ✓)";
+                    ? "&b&lLevel Spesial " + level + " &a(Selesai)"
+                    : "&a&lLevel " + level + " &7(Selesai)";
             ItemBuilder builder = new ItemBuilder(mat)
                     .name(name)
                     .lore(List.of(
                             "&7XP Diperlukan: &a" + reqXp + " XP",
                             " ",
-                            "&a✔ Level ini telah selesai dicapai!"
+                            "&aLevel ini sudah tercapai."
                     ));
             if (isMilestone) builder.glow();
             return new GuiButton(builder.build());
@@ -273,15 +265,15 @@ public class RewardsMenu extends Gui {
             int remaining = Math.max(0, reqXp - data.getXp());
             Material mat = isMilestone ? Material.SEA_LANTERN : Material.YELLOW_STAINED_GLASS_PANE;
             String name = isMilestone
-                    ? "&e&l★ LEVEL SPESIAL " + level + " &e(Sedang Dituju ⏳) ★"
-                    : "&e&lLevel " + level + " &7(Sedang Berjalan ⏳)";
+                    ? "&e&lLevel Spesial " + level + " &e(Sedang Dituju)"
+                    : "&e&lLevel " + level + " &7(Sedang Berjalan)";
             ItemBuilder builder = new ItemBuilder(mat)
                     .name(name)
                     .lore(List.of(
                             "&7Progres XP: &e" + data.getXp() + " &8/ &f" + reqXp + " XP",
-                            "&7Kurang: &c" + remaining + " XP &7lagi untuk naik level!",
+                            "&7Kurang: &c" + remaining + " XP &7lagi untuk naik level.",
                             " ",
-                            "&eSelesaikan misi untuk mendapatkan XP!"
+                            "&eSelesaikan misi untuk mendapatkan XP."
                     ));
             if (isMilestone) builder.glow();
             return new GuiButton(builder.build());
@@ -289,8 +281,8 @@ public class RewardsMenu extends Gui {
             // Terkunci
             Material mat = isMilestone ? Material.AMETHYST_CLUSTER : Material.GRAY_STAINED_GLASS_PANE;
             String name = isMilestone
-                    ? "&d&l★ LEVEL SPESIAL " + level + " &c(Terkunci 🔒) ★"
-                    : "&7&lLevel " + level + " &c(Terkunci 🔒)";
+                    ? "&d&lLevel Spesial " + level + " &c(Terkunci)"
+                    : "&7&lLevel " + level + " &c(Terkunci)";
             return new GuiButton(new ItemBuilder(mat)
                     .name(name)
                     .lore(List.of(
@@ -357,17 +349,17 @@ public class RewardsMenu extends Gui {
         lore.add(" ");
 
         String passPrefix = switch (com.apexsions.battlepass.pass.PassManager.normalizePassId(passId)) {
-            case "exsio" -> "&d&l👑 [EXSIO]";
-            case "sio" -> "&6&l★ [SIO]";
-            default -> "&e&l✦ [CITIZEN]";
+            case "exsio" -> "&d&l[EXSIO]";
+            case "sio" -> "&6&l[SIO]";
+            default -> "&e&l[CITIZEN]";
         };
 
         switch (state) {
             case CLAIMED -> {
-                lore.add("&a✔ SUDAH DIKLAIM");
+                lore.add("&aSudah Diklaim");
                 String title = isMilestone
-                        ? "&a[DIKLAIM] " + passPrefix + " &6★ HADIAH SPESIAL LV." + level + " ★"
-                        : "&a[DIKLAIM] &f" + passName + " &8- Level " + level;
+                        ? "&a[Diklaim] " + passPrefix + " &6Hadiah Spesial Lv." + level
+                        : "&a[Diklaim] &f" + passName + " &8- Level " + level;
                 ItemBuilder builder = new ItemBuilder(displayMat)
                         .name(title)
                         .lore(lore)
@@ -375,13 +367,13 @@ public class RewardsMenu extends Gui {
                 return new GuiButton(builder.build(), null);
             }
             case LOCKED_PASS -> {
-                lore.add("&c🔒 TERKUNCI — BUTUH " + passName + " PASS");
-                lore.add("&7Beli atau miliki " + passName + " untuk membuka hadiah!");
+                lore.add("&cTerkunci — Butuh " + passName + " Pass");
+                lore.add("&7Miliki " + passName + " untuk membuka hadiah ini.");
                 lore.add(" ");
-                lore.add(isSpecial ? "&6👑 Klik untuk melihat Preview Istimewa!" : "&b▶ Klik untuk melihat Preview Hadiah!");
+                lore.add(isSpecial ? "&6Klik untuk melihat pratinjau istimewa" : "&bKlik untuk melihat pratinjau hadiah");
                 String title = isMilestone
-                        ? "&c[TERKUNCI] " + passPrefix + " &6★ HADIAH SPESIAL LV." + level + " ★"
-                        : "&c[TERKUNCI] &f" + passName + " &8- Level " + level;
+                        ? "&c[Terkunci] " + passPrefix + " &6Hadiah Spesial Lv." + level
+                        : "&c[Terkunci] &f" + passName + " &8- Level " + level;
                 ItemBuilder builder = new ItemBuilder(displayMat)
                         .name(title)
                         .lore(lore)
@@ -397,13 +389,13 @@ public class RewardsMenu extends Gui {
                 });
             }
             case LOCKED_LEVEL -> {
-                lore.add("&c🔒 TERKUNCI — LEVEL BELUM TERCAPAI");
+                lore.add("&cTerkunci — Level Belum Tercapai");
                 lore.add("&7Raih Level " + level + " untuk membuka hadiah ini.");
                 lore.add(" ");
-                lore.add(isSpecial ? "&6👑 Klik untuk melihat Preview Istimewa!" : "&b▶ Klik untuk melihat Preview Hadiah!");
+                lore.add(isSpecial ? "&6Klik untuk melihat pratinjau istimewa" : "&bKlik untuk melihat pratinjau hadiah");
                 String title = isMilestone
-                        ? "&c[TERKUNCI] " + passPrefix + " &6★ HADIAH SPESIAL LV." + level + " ★"
-                        : "&c[TERKUNCI] &f" + passName + " &8- Level " + level;
+                        ? "&c[Terkunci] " + passPrefix + " &6Hadiah Spesial Lv." + level
+                        : "&c[Terkunci] &f" + passName + " &8- Level " + level;
                 ItemBuilder builder = new ItemBuilder(displayMat)
                         .name(title)
                         .lore(lore)
@@ -419,10 +411,10 @@ public class RewardsMenu extends Gui {
                 });
             }
             case CLAIMABLE -> {
-                lore.add("&a&l[KLIK UNTUK KLAIM HADIAH SEKARANG]");
+                lore.add("&a&lKlik untuk klaim hadiah");
                 String title = isMilestone
-                        ? "&6&l★ [BISA DIKLAIM] " + passPrefix + " HADIAH SPESIAL LV." + level + " ★"
-                        : "&a&l[BISA DIKLAIM] &f" + passName + " &8- Level " + level;
+                        ? "&6&l[Bisa Diklaim] " + passPrefix + " Hadiah Spesial Lv." + level
+                        : "&a&l[Bisa Diklaim] &f" + passName + " &8- Level " + level;
                 ItemBuilder builder = new ItemBuilder(displayMat)
                         .name(title)
                         .lore(lore)

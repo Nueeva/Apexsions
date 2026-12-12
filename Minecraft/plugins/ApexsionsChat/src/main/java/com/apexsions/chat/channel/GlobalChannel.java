@@ -37,7 +37,7 @@ public class GlobalChannel implements ChatChannel {
     public String getFormat() {
         FileConfiguration config = plugin.getConfigManager().getChannelsConfig();
         return config.getString("channels.global.format",
-                "{identity} <dark_gray>·</dark_gray> <white>{player}</white> <dark_gray>›</dark_gray> <white>{message}</white>");
+                "{rank} {identity} <#64748b>·</#64748b> {player} <#94a3b8>»</#94a3b8> {message}");
     }
 
     @Override

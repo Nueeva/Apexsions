@@ -238,21 +238,20 @@ public class BanCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        sender.sendMessage(mm.deserialize("<gold>━━━ Info Sanksi: <yellow>" + ban.getPlayerName() + "</yellow> ━━━</gold>"));
-        sender.sendMessage(mm.deserialize("<gray>Alasan:</gray> <white>" + ban.getReason() + "</white>"));
-        sender.sendMessage(mm.deserialize("<gray>Oleh:</gray> <gold>" + ban.getBannedBy() + "</gold>"));
-        sender.sendMessage(mm.deserialize("<gray>Tipe:</gray> <aqua>" + ban.getBanType() + "</aqua>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>Sanksi</#f5c542> <dark_gray>·</dark_gray> <white>" + mm.escapeTags(ban.getPlayerName()) + "</white>"));
+        sender.sendMessage(mm.deserialize("<gray>Alasan:</gray> <white>" + mm.escapeTags(ban.getReason()) + "</white>"));
+        sender.sendMessage(mm.deserialize("<gray>Oleh:</gray> <gold>" + mm.escapeTags(ban.getBannedBy()) + "</gold> <dark_gray>·</dark_gray> <gray>Tipe:</gray> <aqua>" + ban.getBanType() + "</aqua>"));
         sender.sendMessage(mm.deserialize("<gray>Sisa Waktu:</gray> <red>" + ban.getTimeRemainingFormatted() + "</red>"));
     }
 
     private void handleBanList(CommandSender sender, String[] args) {
         Map<UUID, BanRecord> bans = banManager.getActiveBans();
         if (bans.isEmpty()) {
-            sender.sendMessage(mm.deserialize("<green>[Apexsions] Tidak ada pemain yang sedang di-ban aktif saat ini.</green>"));
+            sender.sendMessage(mm.deserialize("<#f5c542>Sanksi</#f5c542> <dark_gray>·</dark_gray> <green>Tidak ada pemain yang sedang di-ban saat ini.</green>"));
             return;
         }
 
-        sender.sendMessage(mm.deserialize("<gold>━━━ Daftar Sanksi Ban Aktif (" + bans.size() + ") ━━━</gold>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>Sanksi</#f5c542> <dark_gray>·</dark_gray> <white>Daftar Ban Aktif (" + bans.size() + ")</white>"));
         int shown = 0;
         for (BanRecord b : bans.values()) {
             if (b.isActive()) {

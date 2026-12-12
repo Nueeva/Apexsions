@@ -25,8 +25,8 @@ public class MailListGUI extends BaseChatGUI {
     public MailListGUI(ApexsionsChatPlugin plugin, int page) {
         this.plugin = plugin;
         this.page = Math.max(1, page);
-        String titleStr = plugin.getConfigManager().getMailConfig().getString("mail.gui.title", "<dark_gray>📬 Your Mailbox</dark_gray>");
-        this.inventory = Bukkit.createInventory(this, 45, miniMessage.deserialize(titleStr + " <gray>(Page " + this.page + ")</gray>"));
+        String titleStr = plugin.getConfigManager().getMailConfig().getString("mail.gui.title", "<dark_gray>Kotak Surat</dark_gray>");
+        this.inventory = Bukkit.createInventory(this, 45, miniMessage.deserialize(titleStr + " <gray>(Hal. " + this.page + ")</gray>"));
     }
 
     public void loadAndOpen(Player player) {
@@ -63,14 +63,14 @@ public class MailListGUI extends BaseChatGUI {
 
         // Navigation Buttons
         if (page > 1) {
-            inventory.setItem(36, createNavButton("<yellow>◀ Previous Page</yellow>", Material.ARROW));
+            inventory.setItem(36, createNavButton("<yellow>Halaman Sebelumnya</yellow>", Material.ARROW));
         }
         if (mailList.size() >= 21) {
-            inventory.setItem(44, createNavButton("<yellow>Next Page ▶</yellow>", Material.ARROW));
+            inventory.setItem(44, createNavButton("<yellow>Halaman Berikutnya</yellow>", Material.ARROW));
         }
 
         // Close Button
-        inventory.setItem(40, createNavButton("<red>Close</red>", Material.BARRIER));
+        inventory.setItem(40, createNavButton("<red>Tutup</red>", Material.BARRIER));
     }
 
     private ItemStack createMailItem(Mail mail) {
@@ -78,13 +78,13 @@ public class MailListGUI extends BaseChatGUI {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            String readStatus = mail.isRead() ? "<gray>[Read]</gray>" : "<green><bold>[NEW]</bold></green>";
-            meta.displayName(miniMessage.deserialize(readStatus + " <gold>" + mail.getSubject() + "</gold>"));
+            String readStatus = mail.isRead() ? "<gray>[Dibaca]</gray>" : "<green><bold>[Baru]</bold></green>";
+            meta.displayName(miniMessage.deserialize(readStatus + " <gold>" + miniMessage.escapeTags(mail.getSubject()) + "</gold>"));
             List<Component> lore = new ArrayList<>();
-            lore.add(miniMessage.deserialize("<gray>From: <yellow>" + mail.getSenderName() + "</yellow></gray>"));
-            lore.add(miniMessage.deserialize("<gray>Date: <white>" + dtf.format(mail.getCreatedAt()) + "</white></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Dari: <yellow>" + miniMessage.escapeTags(mail.getSenderName()) + "</yellow></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Tanggal: <white>" + dtf.format(mail.getCreatedAt()) + "</white></gray>"));
             lore.add(Component.empty());
-            lore.add(miniMessage.deserialize("<yellow>⚡ Click to view message</yellow>"));
+            lore.add(miniMessage.deserialize("<yellow>Klik untuk membaca pesan</yellow>"));
             meta.lore(lore);
             item.setItemMeta(meta);
         }

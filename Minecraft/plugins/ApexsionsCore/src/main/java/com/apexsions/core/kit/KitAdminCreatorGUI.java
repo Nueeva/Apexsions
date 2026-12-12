@@ -81,7 +81,7 @@ public class KitAdminCreatorGUI implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.kitId = existingKit != null ? existingKit.getId() : "kit_" + (System.currentTimeMillis() % 10000);
-        this.displayName = existingKit != null ? existingKit.getDisplayName() : "<gradient:#f1c40f:#e67e22><bold>📦 " + kitId.toUpperCase() + "</bold></gradient>";
+        this.displayName = existingKit != null ? existingKit.getDisplayName() : "<#f5c542><bold>" + kitId.toUpperCase() + "</bold></#f5c542>";
 
         if (existingKit != null) {
             this.requiredRank = existingKit.getRequiredRank();
@@ -109,7 +109,7 @@ public class KitAdminCreatorGUI implements InventoryHolder {
             }
         }
 
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ ADMIN KIT BUILDER: " + kitId.toUpperCase() + "</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Admin Kit Builder: " + kitId.toUpperCase() + "</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -132,11 +132,11 @@ public class KitAdminCreatorGUI implements InventoryHolder {
         }
 
         // Header slot 0: Info Guide
-        inventory.setItem(0, createControlItem(Material.BOOK, "<gold><bold>📜 PANDUAN KIT BUILDER</bold></gold>", List.of(
+        inventory.setItem(0, createControlItem(Material.BOOK, "<#f5c542><bold>Panduan Kit Builder</bold></#f5c542>", List.of(
                 "<gray>Aturan Penempatan Item:</gray>",
                 "<yellow>1. Slot Armor Atas:</yellow> <white>Maksimal 1 full set (Helm, Baju, Celana, Sepatu).</white>",
-                "<yellow>2. Slot Bawah:</yellow> <aqua>Item ekstra untuk diberikan kepada player.</aqua>",
-                "<yellow>3. Ubah Jumlah Item:</yellow> <green>Klik item ekstra stackable untuk ubah via GUI!</green>"
+                "<yellow>2. Slot Bawah:</yellow> <aqua>Item ekstra untuk diberikan kepada pemain.</aqua>",
+                "<yellow>3. Ubah Jumlah Item:</yellow> <green>Klik item ekstra stackable untuk ubah via GUI.</green>"
         )));
 
         // Header slot 4: Kit ID & Name
@@ -146,35 +146,35 @@ public class KitAdminCreatorGUI implements InventoryHolder {
         )));
 
         // Header slot 8: Required Rank Selector
-        inventory.setItem(8, createControlItem(Material.PLAYER_HEAD, "<gradient:#3498db:#2ecc71><bold>👑 RANK MINIMAL</bold></gradient>", List.of(
+        inventory.setItem(8, createControlItem(Material.PLAYER_HEAD, "<aqua><bold>Rank Minimal</bold></aqua>", List.of(
                 "<gray>Pangkat yang berhak klaim:</gray>",
                 "<gold><bold>" + requiredRank.toUpperCase() + "</bold></gold>",
                 "",
-                "<yellow>▶ Klik untuk ganti rank!</yellow>"
+                "<yellow>Klik untuk ganti rank</yellow>"
         )));
 
         // Render Armor Slots (10..13)
-        renderArmorSlot(SLOT_HELMET, Material.IRON_HELMET, "🪖 HELMET KOSONG", "Letakkan Helmet di slot ini");
-        renderArmorSlot(SLOT_CHESTPLATE, Material.IRON_CHESTPLATE, "🛡 CHESTPLATE KOSONG", "Letakkan Chestplate/Elytra di slot ini");
-        renderArmorSlot(SLOT_LEGGINGS, Material.IRON_LEGGINGS, "👖 LEGGINGS KOSONG", "Letakkan Leggings di slot ini");
-        renderArmorSlot(SLOT_BOOTS, Material.IRON_BOOTS, "👢 BOOTS KOSONG", "Letakkan Boots di slot ini");
+        renderArmorSlot(SLOT_HELMET, Material.IRON_HELMET, "Helmet Kosong", "Letakkan Helmet di slot ini");
+        renderArmorSlot(SLOT_CHESTPLATE, Material.IRON_CHESTPLATE, "Chestplate Kosong", "Letakkan Chestplate/Elytra di slot ini");
+        renderArmorSlot(SLOT_LEGGINGS, Material.IRON_LEGGINGS, "Leggings Kosong", "Letakkan Leggings di slot ini");
+        renderArmorSlot(SLOT_BOOTS, Material.IRON_BOOTS, "Boots Kosong", "Letakkan Boots di slot ini");
 
         // Fullset Status Indicator (Slot 15)
         boolean fullset = isFullsetComplete();
         List<String> statusLore = new ArrayList<>();
-        statusLore.add("<gray>Status Set Bonus:</gray> " + (setBonusEnabled ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NON-AKTIF</bold></red>"));
+        statusLore.add("<gray>Status Set Bonus:</gray> " + (setBonusEnabled ? "<green><bold>Aktif</bold></green>" : "<red><bold>Nonaktif</bold></red>"));
         statusLore.add("<gray>Tipe Efek:</gray> <yellow>" + statType.getDisplayName() + "</yellow>");
         statusLore.add("<gray>Nilai Bonus:</gray> <gold>" + statType.formatValue(statValue) + "</gold>");
-        statusLore.add("<gray>Syarat:</gray> <aqua>" + requiredPieces + " Pieces</aqua>");
+        statusLore.add("<gray>Syarat:</gray> <aqua>" + requiredPieces + " Potong</aqua>");
         statusLore.add("");
         if (fullset) {
-            statusLore.add("<green><bold>✓ FULLSET ARMOR TERDETEKSI</bold></green>");
+            statusLore.add("<green><bold>Fullset Armor Terdeteksi</bold></green>");
         } else {
-            statusLore.add("<red><bold>⚠ BELUM FULLSET (Kurang armor)</bold></red>");
+            statusLore.add("<red><bold>Belum Fullset (Kurang armor)</bold></red>");
         }
 
         ItemStack statusIcon = createControlItem(fullset ? Material.EMERALD : Material.REDSTONE,
-                fullset ? "<green><bold>[✓ FULLSET TERDETEKSI]</bold></green>" : "<red><bold>[⚠ BELUM FULLSET]</bold></red>",
+                fullset ? "<green><bold>Fullset Terdeteksi</bold></green>" : "<red><bold>Belum Fullset</bold></red>",
                 statusLore);
         inventory.setItem(SLOT_SET_STATUS, statusIcon);
 
@@ -187,35 +187,35 @@ public class KitAdminCreatorGUI implements InventoryHolder {
         // Bottom Controls
         // Slot 45: Cooldown Selector
         long h = cooldownSeconds / 3600;
-        inventory.setItem(45, createControlItem(Material.CLOCK, "<gradient:#f39c12:#f1c40f><bold>⏳ COOLDOWN KIT</bold></gradient>", List.of(
+        inventory.setItem(45, createControlItem(Material.CLOCK, "<#f5c542><bold>Cooldown Kit</bold></#f5c542>", List.of(
                 "<gray>Waktu tunggu klaim:</gray>",
                 "<yellow><bold>" + (h >= 24 ? (h / 24) + " Hari" : h + " Jam") + "</bold></yellow>",
                 "",
-                "<yellow>▶ Klik untuk ubah durasi cooldown!</yellow>"
+                "<yellow>Klik untuk ubah durasi cooldown</yellow>"
         )));
 
         // Slot 47: Set Bonus Toggle / Stat
-        inventory.setItem(47, createControlItem(Material.ENCHANTED_BOOK, "<gradient:#9b59b6:#e74c3c><bold>✦ SET BONUS STAT</bold></gradient>", List.of(
-                "<gray>Status:</gray> " + (setBonusEnabled ? "<green>AKTIF</green>" : "<red>NON-AKTIF</red>"),
+        inventory.setItem(47, createControlItem(Material.ENCHANTED_BOOK, "<light_purple><bold>Set Bonus Stat</bold></light_purple>", List.of(
+                "<gray>Status:</gray> " + (setBonusEnabled ? "<green>Aktif</green>" : "<red>Nonaktif</red>"),
                 "<gray>Tipe:</gray> <yellow>" + statType.getDisplayName() + "</yellow>",
                 "<gray>Nilai:</gray> <gold>" + statType.formatValue(statValue) + "</gold>",
                 "",
-                "<yellow>▶ Klik Kiri: Ganti Tipe Stat</yellow>",
-                "<aqua>▶ Shift + Klik Kiri: Ubah Nilai (+5%)</aqua>",
-                "<red>▶ Klik Kanan: Toggle Aktif/Non-aktif</red>"
+                "<yellow>Klik Kiri <dark_gray>·</dark_gray> Ganti Tipe Stat</yellow>",
+                "<aqua>Shift + Klik Kiri <dark_gray>·</dark_gray> Ubah Nilai (+5%)</aqua>",
+                "<red>Klik Kanan <dark_gray>·</dark_gray> Aktifkan / Nonaktifkan</red>"
         )));
 
         // Slot 49: Batal / Kembalikan Semua
-        inventory.setItem(49, createControlItem(Material.BARRIER, "<red><bold>✖ BATAL & KEMBALIKAN ITEM</bold></red>", List.of(
-                "<gray>Tutup menu dan kembalikan seluruh item ke tasmu.</gray>"
+        inventory.setItem(49, createControlItem(Material.BARRIER, "<red><bold>Batal & Kembalikan Item</bold></red>", List.of(
+                "<gray>Tutup menu dan kembalikan seluruh item ke inventorimu.</gray>"
         )));
 
         // Slot 53: Simpan Kit
-        inventory.setItem(53, createControlItem(Material.EMERALD_BLOCK, "<gradient:#2ecc71:#27ae60><bold>✔ SIMPAN & DAFTARKAN KIT</bold></gradient>", List.of(
+        inventory.setItem(53, createControlItem(Material.EMERALD_BLOCK, "<green><bold>Simpan & Daftarkan Kit</bold></green>", List.of(
                 "<gray>Validasi kelengkapan armor & item,</gray>",
-                "<gray>lalu simpan langsung ke sistem kits.</gray>",
+                "<gray>lalu simpan langsung ke sistem kit.</gray>",
                 "",
-                "<green>▶ Klik untuk simpan kit!</green>"
+                "<green>Klik untuk simpan kit</green>"
         )));
     }
 
@@ -225,7 +225,7 @@ public class KitAdminCreatorGUI implements InventoryHolder {
             inventory.setItem(slot, is);
         } else {
             inventory.setItem(slot, createControlItem(previewMat, "<gold><bold>" + title + "</bold></gold>", List.of(
-                    "<yellow>▶ " + guide + "</yellow>",
+                    "<yellow>" + guide + "</yellow>",
                     "<gray>Hanya menerima 1 potong armor yang sesuai (Maks 1 Set).</gray>"
             )));
         }
@@ -236,9 +236,9 @@ public class KitAdminCreatorGUI implements InventoryHolder {
             ItemStack is = placedItems.get(slot);
             inventory.setItem(slot, is);
         } else {
-            inventory.setItem(slot, createControlItem(Material.CHEST, "<aqua><bold>📦 ITEM EKSTRA #" + index + "</bold></aqua>", List.of(
-                    "<yellow>▶ Seret item/alat/senjata tambahan ke sini.</yellow>",
-                    "<gray>Klik item yang ditaruh untuk mengubah jumlahnya via GUI!</gray>"
+            inventory.setItem(slot, createControlItem(Material.CHEST, "<aqua><bold>Item Ekstra #" + index + "</bold></aqua>", List.of(
+                    "<yellow>Seret item, alat, atau senjata tambahan ke sini.</yellow>",
+                    "<gray>Klik item yang ditaruh untuk mengubah jumlahnya via GUI.</gray>"
             )));
         }
     }
@@ -427,7 +427,7 @@ public class KitAdminCreatorGUI implements InventoryHolder {
                         amount -> {
                             this.isNavigatingSubGUI = false;
                             placed.setAmount(amount);
-                            player.sendMessage(mm.deserialize("<green>✓ Berhasil mengubah jumlah item menjadi <gold>" + amount + "</gold>!</green>"));
+                            player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil mengubah jumlah item menjadi <gold>" + amount + "</gold>.</green>"));
                             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f);
                             open();
                         },
@@ -523,7 +523,7 @@ public class KitAdminCreatorGUI implements InventoryHolder {
         this.isNavigatingSubGUI = true;
         player.closeInventory();
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<green><bold>✓ SUKSES!</bold> Kit <gold>" + kitId + "</gold> berhasil disimpan & didaftarkan ke server!</green>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Kit <gold>" + kitId + "</gold> berhasil disimpan dan didaftarkan ke server.</green>"));
         new KitAdminListGUI(plugin, player).open();
     }
 

@@ -15,7 +15,7 @@ import java.util.List;
 public class WeeklyPeriodMenu extends Gui {
 
     public WeeklyPeriodMenu(ApexsionsBattlepass plugin, Player player, Gui parent) {
-        super(plugin, player, "&8[ &e&lWEEKLY QUEST PERIODS &8]", 36, parent);
+        super(plugin, player, "&8[ &e&lPeriode Misi Mingguan &8]", 36, parent);
     }
 
     @Override
@@ -47,23 +47,23 @@ public class WeeklyPeriodMenu extends Gui {
 
             if (status == QuestStatus.ACTIVE) {
                 mat = Material.LIME_DYE;
-                statusTag = "&a[✔ AKTIF]";
+                statusTag = "&a[Aktif]";
                 lore = List.of(
                         "&7Periode: &fHari ke-" + ((w - 1) * 7 + 1) + " - " + (w * 7),
                         "&7Sisa Waktu: &e" + timeLeft,
                         " ",
-                        "&e&lKLIK UNTUK MEMBUKA DAFTAR QUEST >"
+                        "&eKlik untuk membuka daftar misi"
                 );
             } else if (status == QuestStatus.EXPIRED) {
                 mat = Material.GRAY_DYE;
-                statusTag = "&c[🔒 EXPIRED]";
+                statusTag = "&c[Berakhir]";
                 lore = List.of(
                         "&7Periode minggu ini telah berlalu.",
-                        "&cQuest pada minggu ini tidak dapat lagi dikerjakan."
+                        "&cMisi pada minggu ini sudah tidak bisa dikerjakan."
                 );
             } else {
                 mat = Material.RED_DYE;
-                statusTag = "&7[🔒 UPCOMING]";
+                statusTag = "&7[Mendatang]";
                 lore = List.of(
                         "&7Periode minggu ini belum dimulai.",
                         "&7Tunggu hingga minggu ini aktif."
@@ -96,20 +96,20 @@ public class WeeklyPeriodMenu extends Gui {
 
             if (status == QuestStatus.ACTIVE) {
                 mat = Material.NETHER_STAR;
-                statusTag = "&6[★ SPECIAL WEEK AKTIF]";
+                statusTag = "&6[Aktif]";
                 lore = List.of(
-                        "&7Periode ekstra: &f" + extraDays + " hari sebelum akhir bulan!",
+                        "&7Periode ekstra: &f" + extraDays + " hari sebelum akhir bulan.",
                         "&7Sisa Waktu: &e" + timeLeft,
                         " ",
-                        "&e&lKLIK UNTUK MEMBUKA SPECIAL QUESTS >"
+                        "&eKlik untuk membuka misi spesial"
                 );
             } else if (status == QuestStatus.EXPIRED) {
                 mat = Material.GRAY_DYE;
-                statusTag = "&c[🔒 SPECIAL WEEK BERAKHIR]";
+                statusTag = "&c[Berakhir]";
                 lore = List.of("&7Periode Special Week bulan ini sudah berlalu.");
             } else {
                 mat = Material.BARRIER;
-                statusTag = "&7[🔒 SPECIAL WEEK UPCOMING]";
+                statusTag = "&7[Mendatang]";
                 lore = List.of(
                         "&7Aktif otomatis setelah Week 4 berakhir.",
                         "&7Durasi: &f" + extraDays + " hari menuju awal bulan baru."

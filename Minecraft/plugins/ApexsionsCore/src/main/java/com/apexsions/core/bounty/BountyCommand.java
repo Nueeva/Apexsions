@@ -169,16 +169,14 @@ public class BountyCommand implements CommandExecutor, TabCompleter {
 
     private void sendList(Player player) {
         List<TargetBounty> list = manager.getTopTargets(manager.getListLimit());
-        player.sendMessage(Component.empty());
-        player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════════</dark_gray>"));
-        player.sendMessage(mm.deserialize("<gradient:#e74c3c:#c0392b><bold>☠ PAPAN BURONAN AKTIF</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <white>Papan Buronan Aktif</white>"));
         if (list.isEmpty()) {
-            player.sendMessage(mm.deserialize("<gray>Belum ada bounty aktif. Pasang dengan <yellow>/bounty add <pemain> <jumlah></yellow>.</gray>"));
+            player.sendMessage(mm.deserialize("<gray>Belum ada bounty aktif. Pasang dengan <white>/bounty add <pemain> <jumlah></white>.</gray>"));
         } else {
             int rank = 1;
             for (TargetBounty tb : list) {
                 Component line = mm.deserialize("<yellow>#" + rank + "</yellow> <white>" + tb.getTargetName()
-                        + "</white> <dark_gray>|</dark_gray> <gold>" + manager.format(tb.total())
+                        + "</white> <dark_gray>·</dark_gray> <gold>" + manager.format(tb.total())
                         + "</gold> <gray>(" + tb.size() + " pemburu)</gray>");
                 line = line.hoverEvent(HoverEvent.showText(mm.deserialize("<yellow>Klik untuk lihat rincian bounty "
                         + tb.getTargetName() + "</yellow>")))
@@ -187,27 +185,21 @@ public class BountyCommand implements CommandExecutor, TabCompleter {
                 rank++;
             }
         }
-        player.sendMessage(mm.deserialize("<gray>Gunakan <yellow>/bounty add <pemain> <jumlah></yellow> untuk memasang hadiah kepala.</gray>"));
-        player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════════</dark_gray>"));
-        player.sendMessage(Component.empty());
+        player.sendMessage(mm.deserialize("<gray>Gunakan <white>/bounty add <pemain> <jumlah></white> untuk memasang hadiah kepala.</gray>"));
     }
 
     private void sendCheck(Player player, OfflinePlayer target) {
         TargetBounty tb = manager.getBounty(target.getUniqueId());
         String name = target.getName() != null ? target.getName() : target.getUniqueId().toString();
-        player.sendMessage(Component.empty());
-        player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════════</dark_gray>"));
-        player.sendMessage(mm.deserialize("<gradient:#e74c3c:#c0392b><bold>☠ BOUNTY: " + name + "</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <white>" + name + "</white>"));
         if (tb == null || tb.total() <= 0) {
             player.sendMessage(mm.deserialize("<gray>Tidak ada bounty aktif untuk pemain ini.</gray>"));
         } else {
             player.sendMessage(mm.deserialize("<gray>Total hadiah:</gray> <gold><bold>" + manager.format(tb.total()) + "</bold></gold>"));
             for (TargetBounty.Contributor c : tb.contributors()) {
-                player.sendMessage(mm.deserialize("<gray>  • </gray><white>" + c.name() + "</white> <dark_gray>-</dark_gray> <gold>" + manager.format(c.amount()) + "</gold>"));
+                player.sendMessage(mm.deserialize("<gray> · </gray><white>" + c.name() + "</white> <dark_gray>-</dark_gray> <gold>" + manager.format(c.amount()) + "</gold>"));
             }
         }
-        player.sendMessage(mm.deserialize("<dark_gray>══════════════════════════════════</dark_gray>"));
-        player.sendMessage(Component.empty());
     }
 
     private boolean hasAdmin(Player player) {

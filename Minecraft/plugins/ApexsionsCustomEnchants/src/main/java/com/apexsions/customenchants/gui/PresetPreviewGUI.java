@@ -81,7 +81,7 @@ public class PresetPreviewGUI implements InventoryHolder {
             inventory.setItem(i, grayBorder);
         }
         inventory.setItem(22, createItem(Material.CYAN_STAINED_GLASS_PANE,
-                "<gradient:#3498db:#00cec9><bold>⚔ DAFTAR SENJATA & TOOLS ⚔</bold></gradient>",
+                "<aqua><bold>Daftar Senjata & Tools</bold></aqua>",
                 List.of(mm.deserialize("<gray>Klik item di bawah untuk mengambil satuan,</gray>"),
                         mm.deserialize("<gray>atau gunakan tombol di bawah untuk mengambil semua.</gray>")),
                 false));
@@ -161,38 +161,38 @@ public class PresetPreviewGUI implements InventoryHolder {
         // 6. Bottom Controls (Row 5)
         // Slot 45: Balik ke Menu Awal
         inventory.setItem(45, createItem(Material.ARROW,
-                "<gradient:#3498db:#2980b9><bold>⬅ BALIK KE MENU AWAL</bold></gradient>",
+                "<gray><bold>Kembali ke Menu Awal</bold></gray>",
                 List.of(
                         mm.deserialize("<gray>Kembali ke daftar seluruh preset tersimpan.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<yellow>▶ Klik untuk kembali ke menu awal</yellow>")
+                        mm.deserialize("<#f5c542>Klik untuk kembali ke menu awal.</#f5c542>")
                 ), false));
 
         // Slot 47: Hapus Preset
         inventory.setItem(47, createItem(Material.RED_CONCRETE,
-                "<red><bold>🗑 HAPUS PRESET INI</bold></red>",
+                "<red><bold>Hapus Preset Ini</bold></red>",
                 List.of(
-                        mm.deserialize("<gray>Hapus preset </gray><gold>" + preset.id() + "</gold><gray> secara permanen.</gray>"),
+                        mm.deserialize("<gray>Hapus preset </gray><#f5c542>" + preset.id() + "</#f5c542><gray> secara permanen.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<red><bold>▶ Shift + Klik Kanan untuk konfirmasi hapus!</bold></red>")
+                        mm.deserialize("<red><bold>Shift + Klik Kanan untuk konfirmasi hapus.</bold></red>")
                 ), false));
 
         // Slot 49: Ambil Seluruh Set Item
         int totalItems = preset.armorPieces().size() + preset.toolPieces().size();
         inventory.setItem(49, createItem(Material.EMERALD_BLOCK,
-                "<gradient:#2ecc71:#27ae60><bold>✔ AMBIL SELURUH SET ITEM</bold></gradient>",
+                "<green><bold>Ambil Seluruh Set Item</bold></green>",
                 List.of(
                         mm.deserialize("<gray>Klaim seluruh perlengkapan armor dan tools</gray>"),
                         mm.deserialize("<gray>ke dalam inventaris tas karaktermu.</gray>"),
                         Component.empty(),
-                        mm.deserialize("<gold>● Total Komponen: <yellow>" + totalItems + " Item</yellow></gold>"),
+                        mm.deserialize("<#f5c542>Total Komponen: <white>" + totalItems + " Item</white></#f5c542>"),
                         Component.empty(),
-                        mm.deserialize("<green><bold>▶ Klik untuk mengambil seluruh item!</bold></green>")
+                        mm.deserialize("<green><bold>Klik untuk mengambil seluruh item.</bold></green>")
                 ), true));
 
         // Slot 53: Tutup
         inventory.setItem(53, createItem(Material.BARRIER,
-                "<red><bold>✖ TUTUP</bold></red>",
+                "<red><bold>Tutup</bold></red>",
                 List.of(mm.deserialize("<gray>Tutup menu pratinjau preset.</gray>")),
                 false));
     }
@@ -265,7 +265,7 @@ public class PresetPreviewGUI implements InventoryHolder {
 
         Material iconMat = hasBonus ? Material.NETHER_STAR : Material.SHIELD;
         inventory.setItem(15, createItem(iconMat,
-                hasBonus ? "<gold><bold>🛡 INFO ARMOR SET BONUS</bold></gold>" : "<gray><bold>🛡 INFO SET ARMOR</bold></gray>",
+                hasBonus ? "<#f5c542><bold>Info Armor Set Bonus</bold></#f5c542>" : "<gray><bold>Info Set Armor</bold></gray>",
                 lore,
                 hasBonus));
     }
@@ -340,9 +340,9 @@ public class PresetPreviewGUI implements InventoryHolder {
                 Component itemName = (toGive.hasItemMeta() && toGive.getItemMeta().hasDisplayName())
                         ? toGive.getItemMeta().displayName()
                         : Component.text(toGive.getType().name());
-                player.sendMessage(mm.deserialize("<green>✓ Mengambil 1x </green>")
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Mengambil 1x </green>")
                         .append(itemName)
-                        .append(mm.deserialize("<green> ke inventarismu!</green>")));
+                        .append(mm.deserialize("<green> ke inventarismu.</green>")));
             }
         }
     }
@@ -377,9 +377,9 @@ public class PresetPreviewGUI implements InventoryHolder {
         }
 
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<green><bold>✓ BERHASIL!</bold> Mengambil seluruh <yellow>" + totalGiven + " item</yellow> dari preset </green>")
+        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Mengambil seluruh <#f5c542>" + totalGiven + " item</#f5c542> dari preset </green>")
                 .append(ColorUtil.parse(preset.displayName()))
-                .append(mm.deserialize("<green>!</green>")));
+                .append(mm.deserialize("<green>.</green>")));
     }
 
     private ItemStack createGlass(Material mat, String name) {

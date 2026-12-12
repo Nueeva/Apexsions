@@ -29,10 +29,25 @@ public class ChatFormatter {
     }
 
     public Component format(Player player, ChatChannel channel, String rawMessage) {
-        return format(player, channel, rawMessage, null);
+        return formatForViewer(player, channel, rawMessage, null, false);
     }
 
     public Component format(Player player, ChatChannel channel, String rawMessage, ItemStack heldItemSnapshot) {
+        return formatForViewer(player, channel, rawMessage, heldItemSnapshot, false);
+    }
+
+    /**
+     * Renders a chat message tailored to whether the viewing client has the custom Apexsions-RP
+     * resource pack loaded. Java clients with the pack see pixel-art rank/channel badges;
+     * Bedrock, console, Discord bridges, and pack-less clients receive styled MiniMessage pills.
+     */
+    public Component formatForViewer(
+            Player player,
+            ChatChannel channel,
+            String rawMessage,
+            ItemStack heldItemSnapshot,
+            boolean viewerHasPack
+    ) {
         UUID uuid = player.getUniqueId();
 
         boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
@@ -42,7 +57,8 @@ public class ChatFormatter {
                 ? profile.activeTitle()
                 : (profile != null ? profile.levelTitle() : "Wanderer");
         String rankKey = resolveRankKey(player, uuid, coreAvailable);
-        String rankBadge = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
+        String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
+        String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack);
         int level = profile != null ? profile.level() : 1;
         String regionKey = profile != null ? profile.kingdomKey() : "NONE";
         if (regionKey.equalsIgnoreCase("NONE") && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
@@ -50,7 +66,14 @@ public class ChatFormatter {
         }
         String kingdomTag = getKingdomTag(regionKey);
 
-        String identityFormatted = coreAvailable
+        String chatIdentityFormatted = IdentityFormatter.formatChatIdentityMiniMessage(
+                rawTitle,
+                regionKey,
+                profile != null ? profile.kingdomDisplayName() : null,
+                rankKey,
+                profile != null && profile.isMonarch()
+        );
+        String hoverIdentityFormatted = coreAvailable
                 ? plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(uuid)
                 : IdentityFormatter.formatTitleOfKingdomMiniMessage(
                         rawTitle,
@@ -60,8 +83,14 @@ public class ChatFormatter {
                         profile != null && profile.isMonarch()
                 );
 
-        Component playerComponent = buildInteractivePlayerComponent(player, profile, rankKey, identityFormatted);
-        Component messageComponent = buildMessageComponent(player, rawMessage, heldItemSnapshot);
+        Component playerComponent = buildInteractivePlayerComponent(player, profile, rankKey, hoverIdentityFormatted);
+        Component rawMessageComponent = buildMessageComponent(player, rawMessage, heldItemSnapshot);
+        Component styledMessageComponent = "global".equalsIgnoreCase(channel.getId())
+                ? miniMessage.deserialize(
+                        "<" + IdentityFormatter.getChatMessageColorHex(rankKey) + "><msg></" + IdentityFormatter.getChatMessageColorHex(rankKey) + ">",
+                        Placeholder.component("msg", rawMessageComponent)
+                )
+                : rawMessageComponent;
 
         String template = channel.getFormat()
                 .replace("{channel_prefix}", "<channel_prefix>")
@@ -76,15 +105,15 @@ public class ChatFormatter {
 
         return miniMessage.deserialize(
                 template,
-                Placeholder.parsed("channel_prefix", channel.getPrefix()),
+                Placeholder.parsed("channel_prefix", channelPrefix),
                 Placeholder.parsed("channel_name", channel.getName()),
-                Placeholder.parsed("identity", identityFormatted),
+                Placeholder.parsed("identity", chatIdentityFormatted),
                 Placeholder.unparsed("level", String.valueOf(level)),
                 Placeholder.parsed("title", rawTitle),
                 Placeholder.parsed("rank", rankBadge),
                 Placeholder.parsed("kingdom", kingdomTag),
                 Placeholder.component("player", playerComponent),
-                Placeholder.component("message", messageComponent)
+                Placeholder.component("message", styledMessageComponent)
         );
     }
 
@@ -116,6 +145,17 @@ public class ChatFormatter {
                 ? plugin.getNicknameService().getFormattedNickname(player)
                 : Component.text(player.getName());
 
+        Component styledNameComponent;
+        if (hasNick) {
+            styledNameComponent = baseNameComponent;
+        } else {
+            String[] nameTags = IdentityFormatter.getChatPlayerNameTags(rankKey);
+            styledNameComponent = miniMessage.deserialize(
+                    nameTags[0] + "<pname>" + nameTags[1],
+                    Placeholder.unparsed("pname", pName)
+            );
+        }
+
         String headerLine = hasNick
                 ? "<white><bold><player_name></bold></white> <dark_gray>(~<nick_name>)</dark_gray>\n"
                 : "<white><bold><player_name></bold></white>\n";
@@ -140,7 +180,7 @@ public class ChatFormatter {
                 Placeholder.unparsed("ping", String.valueOf(ping))
         );
 
-        return baseNameComponent
+        return styledNameComponent
                 .hoverEvent(HoverEvent.showText(hoverComponent))
                 .clickEvent(ClickEvent.runCommand("/channel profile " + player.getName()));
     }
@@ -156,7 +196,7 @@ public class ChatFormatter {
 
         List<String> itemKeywords = plugin.getConfigManager().getMainConfig().getStringList("item-showcase.keywords");
         ItemStack mainHand = heldItemSnapshot;
-        if (mainHand == null && org.bukkit.Bukkit.isPrimaryThread()) {
+        if (mainHand == null && org.bukkit.Bukkit.getServer() != null && org.bukkit.Bukkit.isPrimaryThread()) {
             mainHand = player.getInventory().getItemInMainHand();
         } else if (mainHand == null) {
             // Only inspect main-hand item when message actually contains an item keyword

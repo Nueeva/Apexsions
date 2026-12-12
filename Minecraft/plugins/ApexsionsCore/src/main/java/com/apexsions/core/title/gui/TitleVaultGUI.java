@@ -32,7 +32,7 @@ public class TitleVaultGUI implements InventoryHolder {
     public TitleVaultGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gradient:#9b59b6:#3498db><bold>🏷️ KOLEKSI GELAR KEHORMATAN 🏷️</bold></gradient>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Koleksi Gelar Kehormatan</bold></#f5c542>"));
         buildGUI();
     }
 
@@ -46,7 +46,7 @@ public class TitleVaultGUI implements InventoryHolder {
         slotTitleMap.clear();
 
         ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
-        ItemStack decor = createGlass(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>✦</light_purple>");
+        ItemStack decor = createGlass(Material.PURPLE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -65,7 +65,7 @@ public class TitleVaultGUI implements InventoryHolder {
         ItemStack header = new ItemStack(Material.NAME_TAG);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>👑 STATUS GELAR AKTIFMU 👑</bold></gradient>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Status Gelar Aktif</bold></#f5c542>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Gelar Terpasang:</gray> " + activeTitle));
             lore.add(mm.deserialize("<gray>Gelar akan tampil di samping namamu di chat dan di atas kepala!</gray>"));
@@ -110,13 +110,13 @@ public class TitleVaultGUI implements InventoryHolder {
 
                 lore.add(Component.empty());
                 if (equipped) {
-                    lore.add(mm.deserialize("<green><bold>✔ SEDANG TERPASANG</bold></green>"));
-                    lore.add(mm.deserialize("<yellow>▶ Klik untuk melepas gelar ini</yellow>"));
+                    lore.add(mm.deserialize("<green><bold>Sedang Terpasang</bold></green>"));
+                    lore.add(mm.deserialize("<yellow>Klik untuk melepas gelar ini</yellow>"));
                 } else if (unlocked) {
-                    lore.add(mm.deserialize("<aqua><bold>★ TERBUKA (UNLOCKED)</bold></aqua>"));
-                    lore.add(mm.deserialize("<yellow>▶ Klik untuk memasang gelar ini!</yellow>"));
+                    lore.add(mm.deserialize("<aqua><bold>Terbuka</bold></aqua>"));
+                    lore.add(mm.deserialize("<yellow>Klik untuk memasang gelar ini</yellow>"));
                 } else {
-                    lore.add(mm.deserialize("<red><bold>🔒 TERKUNCI</bold></red>"));
+                    lore.add(mm.deserialize("<red><bold>Terkunci</bold></red>"));
                     lore.add(mm.deserialize("<gray>Tingkatkan level atau penuhi syarat di atas.</gray>"));
                 }
 
@@ -130,7 +130,7 @@ public class TitleVaultGUI implements InventoryHolder {
         ItemStack closeItem = new ItemStack(Material.OAK_DOOR);
         ItemMeta cMeta = closeItem.getItemMeta();
         if (cMeta != null) {
-            cMeta.displayName(mm.deserialize("<red><bold>◀ TUTUP VAULT</bold></red>"));
+            cMeta.displayName(mm.deserialize("<red><bold>Tutup Vault</bold></red>"));
             closeItem.setItemMeta(cMeta);
         }
         inventory.setItem(49, closeItem);
@@ -151,7 +151,7 @@ public class TitleVaultGUI implements InventoryHolder {
             boolean unlocked = plugin.getTitleManager().isTitleUnlocked(player, title);
 
             if (!unlocked) {
-                player.sendMessage(mm.deserialize("<red>🔒 Gelar ini masih terkunci! Anda memerlukan permission <yellow>" + title.getPermission() + "</yellow> atau memenuhi syarat di atas.</red>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Gelar</#f5c542> <dark_gray>·</dark_gray> <red>Gelar ini masih terkunci. Kamu memerlukan izin <yellow>" + title.getPermission() + "</yellow> atau memenuhi syaratnya.</red>"));
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
                 return;
             }
@@ -160,12 +160,12 @@ public class TitleVaultGUI implements InventoryHolder {
             if (data != null && title.getDisplayName().equalsIgnoreCase(data.getActiveTitle())) {
                 // Unequip
                 plugin.getTitleManager().unequipTitle(player);
-                player.sendMessage(mm.deserialize("<yellow>Gelar kehormatan berhasil dilepas.</yellow>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Gelar</#f5c542> <dark_gray>·</dark_gray> <yellow>Gelar kehormatan berhasil dilepas.</yellow>"));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 1.2f);
             } else {
                 // Equip
                 plugin.getTitleManager().equipTitle(player, title);
-                player.sendMessage(mm.deserialize("<green>✓ Kamu sekarang menggunakan gelar </green>" + title.getDisplayName() + "<green>!</green>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Gelar</#f5c542> <dark_gray>·</dark_gray> <green>Kamu sekarang menggunakan gelar </green>" + title.getDisplayName() + "<green>.</green>"));
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.4f);
             }
             buildGUI();

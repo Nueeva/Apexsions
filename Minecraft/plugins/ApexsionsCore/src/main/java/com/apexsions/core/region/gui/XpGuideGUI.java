@@ -48,7 +48,7 @@ public class XpGuideGUI implements Listener {
 
         // Decorative borders
         ItemStack border = createItem(Material.GRAY_STAINED_GLASS_PANE, "<gray> </gray>");
-        ItemStack cyanAccent = createItem(Material.CYAN_STAINED_GLASS_PANE, "<dark_aqua>⚔</dark_aqua>");
+        ItemStack cyanAccent = createItem(Material.CYAN_STAINED_GLASS_PANE, "<gray> </gray>");
 
         for (int i = 0; i < 45; i++) {
             if (i < 9 || i >= 36 || i % 9 == 0 || i % 9 == 8) {
@@ -161,7 +161,7 @@ public class XpGuideGUI implements Listener {
 
         // Borders
         ItemStack border = createItem(Material.GRAY_STAINED_GLASS_PANE, "<gray> </gray>");
-        ItemStack cyanBorder = createItem(Material.CYAN_STAINED_GLASS_PANE, "<dark_aqua>⚔</dark_aqua>");
+        ItemStack cyanBorder = createItem(Material.CYAN_STAINED_GLASS_PANE, "<gray> </gray>");
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
@@ -192,7 +192,7 @@ public class XpGuideGUI implements Listener {
 
         // Navigation Footer
         if (safePage > 1) {
-            inv.setItem(47, createItem(Material.ARROW, "<yellow>« Prev</yellow>", "<gray>Halaman sebelumnya.</gray>"));
+            inv.setItem(47, createItem(Material.ARROW, "<yellow>Sebelumnya</yellow>", "<gray>Halaman sebelumnya.</gray>"));
         }
 
         inv.setItem(48, createItem(Material.NETHER_STAR, "<aqua><bold>Profil</bold></aqua>", "<gray>Kembali ke profil.</gray>"));
@@ -208,7 +208,7 @@ public class XpGuideGUI implements Listener {
         inv.setItem(50, createItem(Material.CHEST, "<gold><bold>Hadiah</bold></gold>", "<gray>Buka menu hadiah level.</gray>"));
 
         if (safePage < totalPages) {
-            inv.setItem(51, createItem(Material.ARROW, "<yellow>Next »</yellow>", "<gray>Halaman selanjutnya.</gray>"));
+            inv.setItem(51, createItem(Material.ARROW, "<yellow>Berikutnya</yellow>", "<gray>Halaman selanjutnya.</gray>"));
         }
 
         player.openInventory(inv);

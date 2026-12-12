@@ -7,6 +7,7 @@ import com.apexsions.core.player.PlayerData;
 import com.apexsions.core.region.Region;
 import com.apexsions.core.util.PlayerResolver;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
@@ -34,7 +35,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!sender.hasPermission(Permissions.ADMIN)) {
-            sender.sendMessage(miniMessage.deserialize("<red>You do not have permission to use ApexsionsCore admin commands.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk perintah admin ini.</red>"));
             return true;
         }
 
@@ -61,7 +62,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                     plugin.getWebBridgeService().reload();
                     plugin.getWebBridgeService().syncAllStoredPlayersAsync();
                 }
-                sender.sendMessage(miniMessage.deserialize("<green>ApexsionsCore modular configs, WebBridge, LuckPerms ranks, BlueMap markers, and Level Rewards reloaded successfully!</green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Konfigurasi Core, WebBridge, rank LuckPerms, penanda BlueMap, dan Hadiah Level berhasil dimuat ulang.</green>"));
                 break;
 
             case "war":
@@ -70,7 +71,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
             case "setlevel":
                 if (args.length < 3) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac setlevel <player> <level></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac setlevel <pemain> <level></white></gray>"));
                     return true;
                 }
                 handleSetLevel(sender, args[1], args[2]);
@@ -78,7 +79,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
             case "addxp":
                 if (args.length < 3) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac addxp <player> <amount></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac addxp <pemain> <jumlah></white></gray>"));
                     return true;
                 }
                 handleAddXp(sender, args[1], args[2]);
@@ -87,7 +88,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "setregion":
             case "setkingdom":
                 if (args.length < 3) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac setkingdom <player> <ZENITHAR|SOLTERRA|SYLVAMOOR></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac setkingdom <pemain> <ZENITHAR|SOLTERRA|SYLVAMOOR></white></gray>"));
                     return true;
                 }
                 handleSetRegion(sender, args[1], args[2]);
@@ -96,7 +97,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "resetregion":
             case "resetkingdom":
                 if (args.length < 2) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac resetkingdom <player></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac resetkingdom <pemain></white></gray>"));
                     return true;
                 }
                 handleResetRegion(sender, args[1]);
@@ -104,54 +105,56 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
             case "sync":
                 if (args.length < 2) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac sync <player></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac sync <pemain></white></gray>"));
                     return true;
                 }
                 Player targetToSync = Bukkit.getPlayerExact(args[1]);
                 if (targetToSync == null) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Player <yellow>" + args[1] + "</yellow> is not online.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> sedang offline.</red>",
+                            Placeholder.unparsed("target", args[1])));
                     return true;
                 }
                 if (plugin.getWebBridgeService() != null) {
                     plugin.getWebBridgeService().syncPlayerAsync(targetToSync);
-                    sender.sendMessage(miniMessage.deserialize("<green>Sync request dispatched for <yellow>" + targetToSync.getName() + "</yellow> to web portal.</green>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>WebBridge</#f5c542> <dark_gray>·</dark_gray> <green>Sinkronisasi data <white><target></white> ke portal web telah dikirim.</green>",
+                            Placeholder.unparsed("target", targetToSync.getName())));
                 } else {
-                    sender.sendMessage(miniMessage.deserialize("<red>WebBridge service is unavailable.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>WebBridge</#f5c542> <dark_gray>·</dark_gray> <red>Layanan WebBridge sedang tidak tersedia.</red>"));
                 }
                 break;
 
             case "syncall":
                 if (plugin.getWebBridgeService() != null) {
-                    sender.sendMessage(miniMessage.deserialize("<gold>[WebBridge] Memulai sinkronisasi seluruh data pemain (online & offline) ke web platform...</gold>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>WebBridge</#f5c542> <dark_gray>·</dark_gray> <gray>Memulai sinkronisasi seluruh data pemain ke portal web...</gray>"));
                     plugin.getWebBridgeService().syncAllStoredPlayersAsync().thenAccept(count -> {
-                        sender.sendMessage(miniMessage.deserialize("<green>[WebBridge] Berhasil menyinkronkan <yellow>" + count + "</yellow> pemain ke web portal!</green>"));
+                        sender.sendMessage(miniMessage.deserialize("<#f5c542>WebBridge</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil menyinkronkan <white>" + count + "</white> pemain ke portal web.</green>"));
                     });
                 } else {
-                    sender.sendMessage(miniMessage.deserialize("<red>WebBridge service is unavailable.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>WebBridge</#f5c542> <dark_gray>·</dark_gray> <red>Layanan WebBridge sedang tidak tersedia.</red>"));
                 }
                 break;
 
             case "setlobby":
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Only players can set the lobby location.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Hanya pemain yang dapat mengatur lokasi Lobby.</red>"));
                     return true;
                 }
                 plugin.getConfigManager().setLobbyLocation(player.getLocation());
-                sender.sendMessage(miniMessage.deserialize("<green>Lobby location updated to world <yellow>" + player.getWorld().getName() + "</yellow> at (" + 
-                        String.format("%.1f", player.getLocation().getX()) + ", " + 
-                        String.format("%.1f", player.getLocation().getY()) + ", " + 
-                        String.format("%.1f", player.getLocation().getZ()) + ")!</green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Lokasi Lobby diperbarui di dunia <white>" + player.getWorld().getName() + "</white> (<gray>" +
+                        String.format("%.1f", player.getLocation().getX()) + ", " +
+                        String.format("%.1f", player.getLocation().getY()) + ", " +
+                        String.format("%.1f", player.getLocation().getZ()) + "</gray>).</green>"));
                 break;
 
             case "setspawn":
             case "setcapital":
             case "setkingdomspawn":
                 if (!(sender instanceof Player pSpawn)) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Only players can set kingdom capital spawn location.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Hanya pemain yang dapat mengatur spawn ibukota kerajaan.</red>"));
                     return true;
                 }
                 if (args.length < 2) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac setspawn <ZENITHAR|SOLTERRA|SYLVAMOOR></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac setspawn <ZENITHAR|SOLTERRA|SYLVAMOOR></white></gray>"));
                     return true;
                 }
                 handleSetSpawn(pSpawn, args[1]);
@@ -159,7 +162,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
             case "info":
                 if (args.length < 2) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac info <player></red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac info <pemain></white></gray>"));
                     return true;
                 }
                 handleInfo(sender, args[1]);
@@ -168,7 +171,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "rewards":
             case "reward":
                 if (!(sender instanceof Player p)) {
-                    sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya dapat digunakan oleh pemain in-game.</red>"));
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Perintah ini hanya dapat dijalankan oleh pemain.</red>"));
                     return true;
                 }
                 p.openInventory(new com.apexsions.core.gui.admin.AdminLevelRewardListGUI(plugin, p, 1).getInventory());
@@ -206,17 +209,17 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleWar(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(miniMessage.deserialize("<yellow>War Commands:</yellow>"));
-            sender.sendMessage(miniMessage.deserialize("<gold>/ac war start <Kingdom1> <Kingdom2> [durasi_menit]</gold>"));
-            sender.sendMessage(miniMessage.deserialize("<gold>/ac war stop</gold>"));
-            sender.sendMessage(miniMessage.deserialize("<gold>/ac war status</gold>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Perang</#f5c542> <dark_gray>·</dark_gray> <white>Perintah Manajemen Perang</white>"));
+            sender.sendMessage(miniMessage.deserialize("<gold>/ac war start <Kerajaan1> <Kerajaan2> [durasi_menit]</gold> <gray>- Mulai perang</gray>"));
+            sender.sendMessage(miniMessage.deserialize("<gold>/ac war stop</gold> <gray>- Hentikan perang aktif</gray>"));
+            sender.sendMessage(miniMessage.deserialize("<gold>/ac war status</gold> <gray>- Cek status perang</gray>"));
             return;
         }
 
         String action = args[1].toLowerCase();
         if (action.equals("start")) {
             if (args.length < 4) {
-                sender.sendMessage(miniMessage.deserialize("<red>Usage: /ac war start <Kingdom1> <Kingdom2> [durasi_menit]</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Perang</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac war start <Kerajaan1> <Kerajaan2> [durasi_menit]</white></gray>"));
                 return;
             }
 
@@ -273,11 +276,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         try {
             newLevel = Integer.parseInt(levelStr);
             if (newLevel < 1 || newLevel > 100) {
-                sender.sendMessage(miniMessage.deserialize("<red>Level must be between 1 and 100.</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Level harus berada di antara 1 sampai 100.</red>"));
                 return;
             }
         } catch (NumberFormatException e) {
-            sender.sendMessage(miniMessage.deserialize("<red>Invalid level number.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Angka level tidak valid.</red>"));
             return;
         }
 
@@ -288,8 +291,9 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 long reqXp = plugin.getLevelFormula().getXpForLevel(newLevel);
                 data.setXp(reqXp);
                 plugin.getPlayerDataService().save(data);
-                sender.sendMessage(miniMessage.deserialize("<green>Set level of " + target.getName() + " to " + newLevel + ".</green>"));
-                target.sendMessage(miniMessage.deserialize("<green>Your level has been set to " + newLevel + " by an administrator.</green>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Level <white><target></white> diubah menjadi <gold>" + newLevel + "</gold>.</green>",
+                        Placeholder.unparsed("target", target.getName())));
+                target.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Levelmu telah diatur menjadi <gold>" + newLevel + "</gold> oleh admin.</green>"));
             });
             return;
         }
@@ -297,7 +301,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         // Support offline player via asynchronous persistence
         org.bukkit.OfflinePlayer offline = PlayerResolver.resolveOffline(playerName);
         if (offline == null || offline.getUniqueId() == null) {
-            sender.sendMessage(miniMessage.deserialize("<red>Player '" + playerName + "' not found.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> tidak ditemukan.</red>",
+                    Placeholder.unparsed("target", playerName)));
             return;
         }
 
@@ -307,9 +312,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             long reqXp = plugin.getLevelFormula().getXpForLevel(newLevel);
             data.setXp(reqXp);
             plugin.getPlayerDataService().save(data);
-            sender.sendMessage(miniMessage.deserialize("<green>Set level of " + targetName + " (offline) to " + newLevel + ".</green>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Level <white><target></white> (offline) diubah menjadi <gold>" + newLevel + "</gold>.</green>",
+                    Placeholder.unparsed("target", targetName)));
         }).exceptionally(ex -> {
-            sender.sendMessage(miniMessage.deserialize("<red>Failed to set level for offline player: " + ex.getMessage() + "</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Gagal mengatur level pemain offline: <msg></red>",
+                    Placeholder.unparsed("msg", String.valueOf(ex.getMessage()))));
             return null;
         });
     }
@@ -319,25 +326,27 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         try {
             amount = Long.parseLong(amountStr);
             if (amount <= 0) {
-                sender.sendMessage(miniMessage.deserialize("<red>Amount must be greater than 0.</red>"));
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Jumlah XP harus lebih dari 0.</red>"));
                 return;
             }
         } catch (NumberFormatException e) {
-            sender.sendMessage(miniMessage.deserialize("<red>Invalid XP amount.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Jumlah XP tidak valid.</red>"));
             return;
         }
 
         Player target = PlayerResolver.resolveOnline(playerName);
         if (target != null) {
             plugin.getXpService().awardXp(target.getUniqueId(), amount, XpSource.ADMIN);
-            sender.sendMessage(miniMessage.deserialize("<green>Added " + amount + " XP to " + target.getName() + ".</green>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Menambahkan <gold>" + amount + " XP</gold> ke <white><target></white>.</green>",
+                    Placeholder.unparsed("target", target.getName())));
             return;
         }
 
         // Support offline player via asynchronous persistence
         org.bukkit.OfflinePlayer offline = PlayerResolver.resolveOffline(playerName);
         if (offline == null || offline.getUniqueId() == null) {
-            sender.sendMessage(miniMessage.deserialize("<red>Player '" + playerName + "' not found.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> tidak ditemukan.</red>",
+                    Placeholder.unparsed("target", playerName)));
             return;
         }
 
@@ -347,9 +356,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             data.setXp(newXp);
             plugin.getLevelManager().reconcileLevel(data, null);
             plugin.getPlayerDataService().save(data);
-            sender.sendMessage(miniMessage.deserialize("<green>Added " + amount + " XP to " + targetName + " (offline).</green>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Menambahkan <gold>" + amount + " XP</gold> ke <white><target></white> (offline).</green>",
+                    Placeholder.unparsed("target", targetName)));
         }).exceptionally(ex -> {
-            sender.sendMessage(miniMessage.deserialize("<red>Failed to award XP to offline player: " + ex.getMessage() + "</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Gagal menambahkan XP pemain offline: <msg></red>",
+                    Placeholder.unparsed("msg", String.valueOf(ex.getMessage()))));
             return null;
         });
     }
@@ -357,72 +368,77 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     private void handleSetRegion(CommandSender sender, String playerName, String regionKey) {
         Player target = PlayerResolver.resolveOnline(playerName);
         if (target == null) {
-            sender.sendMessage(miniMessage.deserialize("<red>Player not found or offline.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain tidak ditemukan atau sedang offline.</red>"));
             return;
         }
 
         if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(target)) {
-            sender.sendMessage(miniMessage.deserialize("<red>✕ Gagal: " + target.getName() + " adalah entitas The Aetherial Conclave (Dimensi Atas Aetherion)! Staff pengawas kosmik tidak dapat didaftarkan ke kerajaan mortal manapun.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red><white><target></white> adalah staf Aetherion Conclave dan tidak dapat dimasukkan ke kerajaan pemain.</red>",
+                    Placeholder.unparsed("target", target.getName())));
             return;
         }
 
         String key = regionKey.toUpperCase(Locale.ROOT);
         if (key.equals("SIONS")) {
-            sender.sendMessage(miniMessage.deserialize("<red>SIONS adalah wilayah reruntuhan kuno terlarang (Terra Interdicta), bukan faksi fana yang dapat dihuni! Pilih: ZENITHAR, SOLTERRA, atau SYLVAMOOR.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>SIONS adalah zona terlarang (Terra Interdicta), bukan kerajaan pemain. Pilih: ZENITHAR, SOLTERRA, atau SYLVAMOOR.</red>"));
             return;
         }
 
         if (!plugin.getRegionManager().isPlayableKingdom(key)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Kerajaan '" + regionKey + "' tidak valid! Pilihan resmi: ZENITHAR, SOLTERRA, SYLVAMOOR.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan <white><kingdom></white> tidak valid. Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR.</red>",
+                    Placeholder.unparsed("kingdom", regionKey)));
             return;
         }
 
         Optional<Region> regionOpt = plugin.getRegionManager().getRegion(key);
         if (regionOpt.isEmpty()) {
-            sender.sendMessage(miniMessage.deserialize("<red>Kingdom '" + regionKey + "' does not exist in registry.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan <white><kingdom></white> tidak ditemukan di sistem.</red>",
+                    Placeholder.unparsed("kingdom", regionKey)));
             return;
         }
 
         Region region = regionOpt.get();
         plugin.getPlayerDataService().updateRegion(target.getUniqueId(), region.getId());
-        sender.sendMessage(miniMessage.deserialize("<green>Set kingdom of " + target.getName() + " to " + region.getKey() + ".</green>"));
-        target.sendMessage(miniMessage.deserialize("<green>Your allegiance has been transferred to " + region.getDisplayName() + " by an administrator.</green>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Kerajaan <white><target></white> diubah menjadi <gold>" + region.getKey() + "</gold>.</green>",
+                Placeholder.unparsed("target", target.getName())));
+        target.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green>Afiliasi kerajaanmu dipindahkan ke <gold>" + region.getDisplayName() + "</gold> oleh admin.</green>"));
     }
 
     private void handleResetRegion(CommandSender sender, String playerName) {
         Player target = PlayerResolver.resolveOnline(playerName);
         if (target == null) {
-            sender.sendMessage(miniMessage.deserialize("<red>Player not found or offline.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain tidak ditemukan atau sedang offline.</red>"));
             return;
         }
 
         plugin.getPlayerDataService().updateRegion(target.getUniqueId(), null);
         boolean isStaff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(target);
         if (isStaff) {
-            sender.sendMessage(miniMessage.deserialize("<green>Reset status kerajaan " + target.getName() + " kembali ke asal dimensi Aetherion.</green>"));
-            target.sendMessage(miniMessage.deserialize("<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient> <aqua>Afiliasi kerajaan Anda telah dibersihkan kembali ke entitas kosmik Aetherion.</aqua>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Status kerajaan <white><target></white> dikembalikan ke Aetherion Conclave.</green>",
+                    Placeholder.unparsed("target", target.getName())));
+            target.sendMessage(miniMessage.deserialize("<aqua>Aetherion</aqua> <dark_gray>·</dark_gray> <gray>Afiliasi kerajaanmu telah direset kembali ke Aetherion Conclave.</gray>"));
         } else {
-            sender.sendMessage(miniMessage.deserialize("<green>Reset kingdom allegiance of " + target.getName() + ".</green>"));
-            target.sendMessage(miniMessage.deserialize("<yellow>Your kingdom allegiance has been reset by an administrator. You may choose again using <gold>/kingdom choose</gold>.</yellow>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Afiliasi kerajaan <white><target></white> berhasil direset.</green>",
+                    Placeholder.unparsed("target", target.getName())));
+            target.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Afiliasi kerajaanmu direset oleh admin. Pilih ulang lewat <white>/kingdom choose</white>.</gray>"));
         }
     }
 
     private void handleInfo(CommandSender sender, String playerName) {
         Player target = PlayerResolver.resolveOnline(playerName);
         if (target == null) {
-            sender.sendMessage(miniMessage.deserialize("<red>Player not found or offline.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain tidak ditemukan atau sedang offline.</red>"));
             return;
         }
 
         plugin.getPlayerDataService().getCached(target.getUniqueId()).ifPresentOrElse(data -> {
-            sender.sendMessage(miniMessage.deserialize("<gold>--- Player Info: " + target.getName() + " ---</gold>"));
-            sender.sendMessage(miniMessage.deserialize("<gray>Level: <yellow>" + data.getLevel() + "</yellow></gray>"));
-            sender.sendMessage(miniMessage.deserialize("<gray>XP: <yellow>" + data.getXp() + "</yellow></gray>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Profil Pemain</#f5c542> <dark_gray>·</dark_gray> <white><target></white>",
+                    Placeholder.unparsed("target", target.getName())));
+            sender.sendMessage(miniMessage.deserialize("<gray>Level: <gold>" + data.getLevel() + "</gold> <dark_gray>·</dark_gray> XP: <white>" + data.getXp() + "</white></gray>"));
             String regionName = data.getRegionId() != null ?
-                    plugin.getRegionManager().getRegion(data.getRegionId()).map(Region::getKey).orElse("Unknown") : "None";
-            sender.sendMessage(miniMessage.deserialize("<gray>Kingdom: <yellow>" + regionName + "</yellow></gray>"));
-            sender.sendMessage(miniMessage.deserialize("<gray>Claimed Rewards: <yellow>" + data.getClaimedRewards().size() + "</yellow></gray>"));
-        }, () -> sender.sendMessage(miniMessage.deserialize("<red>No cached data found for player.</red>")));
+                    plugin.getRegionManager().getRegion(data.getRegionId()).map(Region::getKey).orElse("Tidak Diketahui") : "Belum Memilih";
+            sender.sendMessage(miniMessage.deserialize("<gray>Kerajaan: <gold>" + regionName + "</gold> <dark_gray>·</dark_gray> Hadiah Diklaim: <white>" + data.getClaimedRewards().size() + "</white></gray>"));
+        }, () -> sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Data profil pemain belum tersimpan di cache.</red>")));
     }
 
     private void handleSetSpawn(Player player, String kingdomKey) {
@@ -464,31 +480,31 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         plugin.getConfigManager().setKingdomCapitalCoordinates(key, coordStr);
 
         player.playSound(loc, org.bukkit.Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.2f);
-        player.sendMessage(miniMessage.deserialize("<green>✓ Titik spawn ibukota kerajaan <yellow><bold>" + region.getDisplayName() + "</bold></yellow> berhasil disetel ke world <aqua>" + loc.getWorld().getName() + "</aqua> pada koordinat <gold>(" + 
-                String.format("%.1f", loc.getX()) + ", " + 
-                String.format("%.1f", loc.getY()) + ", " + 
-                String.format("%.1f", loc.getZ()) + ")</gold>!</green>"));
+        player.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Spawn ibukota <gold>" + region.getDisplayName() + "</gold> disetel di <aqua>" + loc.getWorld().getName() + "</aqua> (<white>" +
+                String.format("%.1f", loc.getX()) + ", " +
+                String.format("%.1f", loc.getY()) + ", " +
+                String.format("%.1f", loc.getZ()) + "</white>).</green>"));
     }
 
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage(miniMessage.deserialize("<gold><bold>=== ApexsionsCore Admin Commands ===</bold></gold>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac reload</yellow> <gray>- Reload all modular configs & markers</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac war <start|stop|status></yellow> <gray>- Manage kingdom wars</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac setlevel <player> <level></yellow> <gray>- Set player level (1-100)</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac addxp <player> <amount></yellow> <gray>- Grant progression XP</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac setkingdom <player> <kingdomKey></yellow> <gray>- Transfer player kingdom (Zenithar, Solterra, Sylvamoor)</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac resetkingdom <player></yellow> <gray>- Reset player kingdom allegiance</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac setlobby</yellow> <gray>- Set lobby spawn to your current location/world</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac setspawn <kingdom></yellow> <gray>- Set kingdom capital spawn to your current location</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac spawn <kingdom|lobby></yellow> <gray>- Direct teleport to capital/lobby</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac rtp [kingdom]</yellow> <gray>- Trigger smart or targeted kingdom RTP</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac emulate <kingdom|off></yellow> <gray>- Toggle mortal kingdom emulation</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<yellow>/ac info <player></yellow> <gray>- Inspect player progression data</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>Perintah Admin Core</white>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac reload</gold> <gray>- Muat ulang konfigurasi & penanda peta</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac war <start|stop|status></gold> <gray>- Kelola perang kerajaan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac setlevel <pemain> <level></gold> <gray>- Atur level pemain (1-100)</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac addxp <pemain> <jumlah></gold> <gray>- Tambah XP progresi</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac setkingdom <pemain> <kerajaan></gold> <gray>- Pindahkan kerajaan pemain</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac resetkingdom <pemain></gold> <gray>- Reset afiliasi kerajaan pemain</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac setlobby</gold> <gray>- Atur titik spawn Lobby di posisimu</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac setspawn <kerajaan></gold> <gray>- Atur titik spawn ibukota kerajaan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac spawn <kerajaan|lobby></gold> <gray>- Teleport langsung ke ibukota atau Lobby</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac rtp [kerajaan]</gold> <gray>- Teleport acak ke wilayah kerajaan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac emulate <kerajaan|off></gold> <gray>- Aktifkan atau matikan emulasi kerajaan</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac info <pemain></gold> <gray>- Periksa data progresi pemain</gray>"));
     }
 
     private void handleAdminSpawn(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only in-game players can use /ac spawn.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Hanya pemain yang dapat menggunakan /ac spawn.</red>"));
             return;
         }
 
@@ -497,7 +513,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 plugin.getConclaveNavigationGUI().open(player);
                 return;
             }
-            player.sendMessage(miniMessage.deserialize("<red>Usage: /ac spawn <ZENITHAR|SOLTERRA|SYLVAMOOR|SIONS|LOBBY></red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac spawn <ZENITHAR|SOLTERRA|SYLVAMOOR|SIONS|LOBBY></white></gray>"));
             return;
         }
 
@@ -506,10 +522,10 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             org.bukkit.Location lobby = plugin.getConfigManager().getLobbyLocation();
             if (lobby != null) {
                 player.teleportAsync(lobby);
-                player.sendMessage(miniMessage.deserialize("<green>✓ Teleportasi admin berhasil ke <aqua>The Aether Citadel / Spawn Lobby</aqua>!</green>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Dipindahkan ke <white>Lobby</white>.</green>"));
                 player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.2f);
             } else {
-                player.sendMessage(miniMessage.deserialize("<red>✕ Titik spawn lobby belum diatur! Gunakan /ac setlobby.</red>"));
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Titik spawn Lobby belum diatur. Gunakan <white>/ac setlobby</white>.</red>"));
             }
             return;
         }
@@ -518,13 +534,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         if (rOpt.isPresent()) {
             plugin.getRegionTeleportService().teleport(player, rOpt.get());
         } else {
-            player.sendMessage(miniMessage.deserialize("<red>Kerajaan <yellow>" + args[1] + "</yellow> tidak valid! Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR, SIONS, LOBBY</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Kerajaan <white><target></white> tidak valid. Pilihan: ZENITHAR, SOLTERRA, SYLVAMOOR, SIONS, LOBBY.</red>",
+                    Placeholder.unparsed("target", args[1])));
         }
     }
 
     private void handleAdminRtp(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only in-game players can use /ac rtp.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Hanya pemain yang dapat menggunakan /ac rtp.</red>"));
             return;
         }
 
@@ -537,19 +554,19 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleAdminEmulate(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(miniMessage.deserialize("<red>Only in-game players can use /ac emulate.</red>"));
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Hanya pemain yang dapat menggunakan /ac emulate.</red>"));
             return;
         }
 
         if (plugin.getMortalEmulationManager() == null) {
-            player.sendMessage(miniMessage.deserialize("<red>Sistem Mortal Emulation belum aktif.</red>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Sistem emulasi kerajaan belum aktif.</red>"));
             return;
         }
 
         if (args.length < 2) {
             String current = plugin.getMortalEmulationManager().getEmulatedKingdom(player.getUniqueId()).orElse("NONE");
-            player.sendMessage(miniMessage.deserialize("<yellow>Mode Emulasi Mortal saat ini: <gold>" + current + "</gold></yellow>"));
-            player.sendMessage(miniMessage.deserialize("<yellow>Penggunaan: /ac emulate <ZENITHAR|SOLTERRA|SYLVAMOOR|OFF></yellow>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Mode emulasi saat ini: <gold>" + current + "</gold></gray>"));
+            player.sendMessage(miniMessage.deserialize("<gray>Penggunaan: <white>/ac emulate <ZENITHAR|SOLTERRA|SYLVAMOOR|OFF></white></gray>"));
             return;
         }
 

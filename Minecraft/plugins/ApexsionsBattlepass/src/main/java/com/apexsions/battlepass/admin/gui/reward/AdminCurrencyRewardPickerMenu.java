@@ -40,25 +40,25 @@ public class AdminCurrencyRewardPickerMenu extends Gui {
 
         // 1. Battle Coins (Slot 20)
         setButton(20, new GuiButton(new ItemBuilder(Material.GOLD_INGOT)
-                .name("&e&l[🪙] BATTLE COINS")
+                .name("&e&lBattle Coins")
                 .lore(List.of(
                         "&7Mata uang eksklusif BattlePass.",
-                        "&7Nominal Awal: &e100 🪙",
+                        "&7Nominal Awal: &e100 Battle Coins",
                         " ",
-                        "&aKlik untuk langsung menambahkan >"
+                        "&aKlik untuk menambahkan"
                 ))
                 .build(), event -> {
-            addCurrencyReward("battle_coins", Material.GOLD_INGOT, "100 🪙");
+            addCurrencyReward("battle_coins", Material.GOLD_INGOT, "100 Battle Coins");
         }));
 
         // 2. Rupiah (Slot 22)
         setButton(22, new GuiButton(new ItemBuilder(Material.EMERALD)
-                .name("&a&l[💵] RUPIAH (Rp.)")
+                .name("&a&lRupiah (Rp.)")
                 .lore(List.of(
                         "&7Mata uang Rupiah ekonomi server.",
                         "&7Nominal Awal: &eRp. 100",
                         " ",
-                        "&aKlik untuk langsung menambahkan >"
+                        "&aKlik untuk menambahkan"
                 ))
                 .build(), event -> {
             addCurrencyReward("rupiah", Material.EMERALD, "Rp. 100");
@@ -66,15 +66,15 @@ public class AdminCurrencyRewardPickerMenu extends Gui {
 
         // 3. Diamond (Slot 24)
         setButton(24, new GuiButton(new ItemBuilder(Material.DIAMOND)
-                .name("&b&l[💎] DIAMOND")
+                .name("&b&lDiamond")
                 .lore(List.of(
                         "&7Mata uang Diamond ekonomi server.",
-                        "&7Nominal Awal: &e100 💎",
+                        "&7Nominal Awal: &e100 Diamond",
                         " ",
-                        "&aKlik untuk langsung menambahkan >"
+                        "&aKlik untuk menambahkan"
                 ))
                 .build(), event -> {
-            addCurrencyReward("diamond", Material.DIAMOND, "100 💎");
+            addCurrencyReward("diamond", Material.DIAMOND, "100 Diamond");
         }));
 
         // Navigation
@@ -87,9 +87,9 @@ public class AdminCurrencyRewardPickerMenu extends Gui {
         if (currencyId.equalsIgnoreCase("rupiah")) {
             name = "Rp. 100";
         } else if (currencyId.equalsIgnoreCase("diamond")) {
-            name = "100 💎";
+            name = "100 Diamond";
         } else {
-            name = "100 🪙";
+            name = "100 Battle Coins";
         }
         RewardItem ri = new RewardItem(RewardType.CURRENCY, icon, 100, name, List.of(), null, null, currencyId.toLowerCase());
         plugin.getRewardManager().addReward(level, passId, ri);

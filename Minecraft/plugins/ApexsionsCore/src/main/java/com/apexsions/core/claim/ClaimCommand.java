@@ -5,6 +5,7 @@ import com.apexsions.core.api.Permissions;
 import com.apexsions.core.claim.gui.ClaimGUI;
 import com.apexsions.core.util.PlayerResolver;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.OfflinePlayer;
@@ -112,7 +113,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
         // Admin subcommands for Console and In-game Staff
         if (args.length > 0 && args[0].equalsIgnoreCase("admin")) {
             if (!sender.hasPermission(Permissions.ADMIN) && !sender.isOp()) {
-                sender.sendMessage(mm.deserialize("<red>✖ Anda tidak memiliki izin untuk administrasi klaim tanah.</red>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk administrasi klaim.</red>"));
                 return true;
             }
             handleAdminSubcommand(sender, args);
@@ -121,11 +122,11 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
 
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission(Permissions.ADMIN) && !sender.isOp()) {
-                sender.sendMessage(mm.deserialize("<red>✖ Anda tidak memiliki izin untuk memuat ulang claims.</red>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk memuat ulang konfigurasi klaim.</red>"));
                 return true;
             }
             claimManager.loadConfig();
-            sender.sendMessage(mm.deserialize("<green>✔ Konfigurasi claims.yml berhasil dimuat ulang.</green>"));
+            sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Konfigurasi claims.yml berhasil dimuat ulang.</green>"));
             return true;
         }
 
@@ -247,7 +248,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
 
     private void handleBorder(Player player) {
         getClaimManager().showChunkBoundary(player, player.getLocation().getChunk());
-        player.sendMessage(mm.deserialize("<gold>✨ <b>[BATAS WILAYAH]</b> Memancarkan 4 tiang suar sudut dan dinding energi 16x16 di sekeliling Anda!</gold>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gray>Menampilkan batas wilayah 16x16 di sekitarmu.</gray>"));
     }
 
     private void handleOutpost(Player player, String[] args) {
@@ -309,7 +310,8 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
     private void handleRole(Player player, String targetName, String roleStr) {
         OfflinePlayer target = PlayerResolver.resolveOffline(targetName);
         if (target == null || target.getUniqueId() == null) {
-            player.sendMessage(mm.deserialize("<red>Pemain '" + targetName + "' tidak ditemukan!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> tidak ditemukan.</red>",
+                    Placeholder.unparsed("target", targetName)));
             return;
         }
         String resolvedName = target.getName() != null ? target.getName() : targetName;
@@ -321,7 +323,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
     private void handleBankInfo(Player player) {
         List<ClaimChunk> claims = claimManager.getClaimsByOwner(player.getUniqueId());
         if (claims.isEmpty()) {
-            player.sendMessage(mm.deserialize("<yellow>⚠ Anda belum memiliki wilayah klaim tanah.</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu belum memiliki wilayah klaim tanah.</yellow>"));
             return;
         }
 
@@ -342,22 +344,22 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
 
         double daysRemaining = dailyTaxTotal > 0 ? (totalVaulted / dailyTaxTotal) : 999.0;
 
-        player.sendMessage(mm.deserialize("<gradient:#ffd700:#ffa500><bold>━━━━━━━━━━━━━ [ BRANKAS PAJAK WILAYAH ] ━━━━━━━━━━━━━</bold></gradient>"));
-        player.sendMessage(mm.deserialize("<gray>Total Wilayah: </gray><gold>" + claims.size() + " chunks</gold>"));
-        player.sendMessage(mm.deserialize("<gray>Tarif Pajak: </gray><yellow>Rp" + String.format("%,.0f", perChunkTax) + "/chunk/hari</yellow> (Progresif)"));
-        player.sendMessage(mm.deserialize("<gray>Total Tagihan: </gray><red>Rp" + String.format("%,.0f", dailyTaxTotal) + "/hari</red> (50% Kas Kerajaan)"));
-        player.sendMessage(mm.deserialize("<gray>Saldo Brankas: </gray><green><b>Rp" + String.format("%,.0f", totalVaulted) + "</b></green>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <white>Brankas Pajak Wilayah</white>"));
+        player.sendMessage(mm.deserialize("<gray>Total Wilayah: </gray><gold>" + claims.size() + " chunk</gold>"));
+        player.sendMessage(mm.deserialize("<gray>Tarif Pajak: </gray><yellow>Rp" + String.format("%,.0f", perChunkTax) + "/chunk/hari</yellow> <dark_gray>(Progresif)</dark_gray>"));
+        player.sendMessage(mm.deserialize("<gray>Total Tagihan: </gray><red>Rp" + String.format("%,.0f", dailyTaxTotal) + "/hari</red> <dark_gray>(50% Kas Kerajaan)</dark_gray>"));
+        player.sendMessage(mm.deserialize("<gray>Saldo Brankas: </gray><green><bold>Rp" + String.format("%,.0f", totalVaulted) + "</bold></green>"));
         player.sendMessage(mm.deserialize("<gray>Estimasi Bertahan: </gray><aqua>" + String.format("%.1f", daysRemaining) + " hari</aqua>"));
 
         if (anyInGrace) {
             long remainingMs = minGraceTime - System.currentTimeMillis();
             long hours = Math.max(0, remainingMs / (3600 * 1000L));
-            player.sendMessage(mm.deserialize("<dark_red><b>⚠ STATUS: MENUNGGAK PAJAK!</b> Sisa waktu masa tenggang: <b>" + hours + " jam</b> sebelum penyitaan!</dark_red>"));
+            player.sendMessage(mm.deserialize("<red><bold>Menunggak Pajak</bold> <dark_gray>·</dark_gray> Sisa masa tenggang <white>" + hours + " jam</white> sebelum penyitaan.</red>"));
         } else {
-            player.sendMessage(mm.deserialize("<green>✔ Status Pembayaran: <b>LUNAS & AKTIF</b></green>"));
+            player.sendMessage(mm.deserialize("<gray>Status: </gray><green>Lunas & Aktif</green>"));
         }
-        player.sendMessage(mm.deserialize("<gray>Setor saldo: <yellow>/claim deposit <nominal></yellow> • Tarik: <yellow>/claim withdraw <nominal></yellow></gray>"));
-        player.sendMessage(mm.deserialize("<dark_gray><i>💡 Auto-Debet Aktif: Jika saldo brankas kosong, biaya sewa otomatis dipotong dari dompet pribadi (/bal).</i></dark_gray>"));
+        player.sendMessage(mm.deserialize("<gray>Setor: <white>/claim deposit <nominal></white> <dark_gray>·</dark_gray> Tarik: <white>/claim withdraw <nominal></white></gray>"));
+        player.sendMessage(mm.deserialize("<dark_gray>Auto-debet aktif: jika saldo brankas kosong, biaya ditarik otomatis dari saldo pribadi.</dark_gray>"));
     }
 
     private void handleAdminSubcommand(CommandSender sender, String[] args) {
@@ -379,39 +381,41 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                     int cz = Integer.parseInt(args[4]);
                     boolean ok = claimManager.forceUnclaimChunk(world, cx, cz);
                     if (ok) {
-                        sender.sendMessage(mm.deserialize("<green>✔ Berhasil melepas klaim tanah chunk [" + cx + ", " + cz + "] di dunia " + world + ".</green>"));
+                        sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Klaim chunk [" + cx + ", " + cz + "] di dunia <white><world></white> berhasil dilepas.</green>",
+                                Placeholder.unparsed("world", world)));
                     } else {
-                        sender.sendMessage(mm.deserialize("<yellow>⚠ Tidak ada klaim aktif pada chunk tersebut.</yellow>"));
+                        sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Tidak ada klaim aktif pada chunk tersebut.</yellow>"));
                     }
                 } catch (NumberFormatException e) {
-                    sender.sendMessage(mm.deserialize("<red>Koordinat chunk harus berupa angka integer.</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Koordinat chunk harus berupa angka bulat.</red>"));
                 }
             }
             case "unclaimall" -> {
                 if (args.length < 3) {
-                    sender.sendMessage(mm.deserialize("<yellow>Penggunaan: /claim admin unclaimall <nama_pemain></yellow>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/claim admin unclaimall <nama_pemain></white></gray>"));
                     return;
                 }
                 String target = args[2];
                 OfflinePlayer off = Bukkit.getOfflinePlayer(target);
                 int count = claimManager.forceUnclaimAll(off.getUniqueId());
-                sender.sendMessage(mm.deserialize("<green>✔ Berhasil melepas seluruh (" + count + ") klaim tanah milik " + target + ".</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil melepas <gold>" + count + "</gold> klaim milik <white><target></white>.</green>",
+                        Placeholder.unparsed("target", target)));
             }
             case "sync" -> {
                 if (plugin.getWebBridgeService() != null) {
                     plugin.getWebBridgeService().syncClaimsAsync(claimManager.getAllClaims());
-                    sender.sendMessage(mm.deserialize("<green>✔ Sinkronisasi seluruh klaim tanah (" + claimManager.getAllClaims().size() + ") ke Web Platform sedang dikirim...</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Sinkronisasi <gold>" + claimManager.getAllClaims().size() + "</gold> klaim ke portal web dikirim.</green>"));
                 } else {
-                    sender.sendMessage(mm.deserialize("<red>WebBridgeService tidak aktif.</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Layanan WebBridge tidak aktif.</red>"));
                 }
             }
             case "collecttax" -> {
                 claimManager.processTaxCollectionCycle();
-                sender.sendMessage(mm.deserialize("<green>✔ Siklus penagihan pajak dan pemeriksaan masa tenggang wilayah berhasil dieksekusi.</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Siklus penagihan pajak dan pemeriksaan masa tenggang selesai dijalankan.</green>"));
             }
             case "deposit" -> {
                 if (args.length < 4) {
-                    sender.sendMessage(mm.deserialize("<yellow>Penggunaan: /claim admin deposit <nama_pemain> <nominal></yellow>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/claim admin deposit <nama_pemain> <nominal></white></gray>"));
                     return;
                 }
                 String targetName = args[2];
@@ -420,7 +424,8 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                     OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
                     List<ClaimChunk> targetClaims = claimManager.getClaimsByOwner(target.getUniqueId());
                     if (targetClaims.isEmpty()) {
-                        sender.sendMessage(mm.deserialize("<yellow>⚠ Pemain " + targetName + " tidak memiliki klaim tanah.</yellow>"));
+                        sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Pemain <white><target></white> tidak memiliki klaim tanah.</yellow>",
+                                Placeholder.unparsed("target", targetName)));
                         return;
                     }
                     double perChunk = amount / targetClaims.size();
@@ -431,12 +436,13 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                     if (plugin.getWebBridgeService() != null) {
                         plugin.getWebBridgeService().syncClaimsAsync(claimManager.getAllClaims());
                     }
-                    sender.sendMessage(mm.deserialize("<green>✔ Berhasil menyuntikkan saldo deposit Rp" + String.format("%,.0f", amount) + " ke brankas klaim " + targetName + ".</green>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Saldo Rp" + String.format("%,.0f", amount) + " ditambahkan ke brankas klaim <white><target></white>.</green>",
+                            Placeholder.unparsed("target", targetName)));
                 } catch (NumberFormatException e) {
-                    sender.sendMessage(mm.deserialize("<red>Nominal harus berupa angka valid!</red>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Nominal harus berupa angka valid.</red>"));
                 }
             }
-            default -> sender.sendMessage(mm.deserialize("<red>Aksi admin klaim tidak valid. Pilihan: unclaim, unclaimall, sync, collecttax, deposit.</red>"));
+            default -> sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Aksi admin klaim tidak valid. Pilihan: unclaim, unclaimall, sync, collecttax, deposit.</red>"));
         }
     }
 
@@ -444,18 +450,18 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
         Chunk chunk = player.getLocation().getChunk();
         Optional<ClaimChunk> claimOpt = claimManager.getClaimAt(player.getLocation());
 
-        player.sendMessage(mm.deserialize("<gradient:#d4af37:#f39c12><bold>━━━━━━━━━━━━━━━ [ KEDAULATAN TANAH ] ━━━━━━━━━━━━━━━</bold></gradient>"));
-        player.sendMessage(mm.deserialize("<gray>Dunia: </gray><white>" + chunk.getWorld().getName() + "</white> <gray>• Chunk: </gray><gold>[" + chunk.getX() + ", " + chunk.getZ() + "]</gold>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <white>Info Wilayah</white>"));
+        player.sendMessage(mm.deserialize("<gray>Dunia: </gray><white>" + chunk.getWorld().getName() + "</white> <dark_gray>·</dark_gray> <gray>Chunk: </gray><gold>[" + chunk.getX() + ", " + chunk.getZ() + "]</gold>"));
 
         if (claimOpt.isPresent()) {
             ClaimChunk c = claimOpt.get();
-            player.sendMessage(mm.deserialize("<gray>Pemilik Tanah: </gray><gold><bold>" + c.getOwnerName() + "</bold></gold>"));
+            player.sendMessage(mm.deserialize("<gray>Pemilik: </gray><gold><bold>" + c.getOwnerName() + "</bold></gold>"));
             player.sendMessage(mm.deserialize("<gray>Status: </gray>" + c.getStatus().getBadge()));
-            player.sendMessage(mm.deserialize("<gray>Saldo Chunk: </gray><green>Rp" + String.format("%,.0f", c.getBankBalance()) + "</green> • Pajak: <yellow>Rp" + String.format("%,.0f", c.getDailyUpkeep()) + "/hari</yellow>"));
+            player.sendMessage(mm.deserialize("<gray>Saldo: </gray><green>Rp" + String.format("%,.0f", c.getBankBalance()) + "</green> <dark_gray>·</dark_gray> <gray>Pajak: </gray><yellow>Rp" + String.format("%,.0f", c.getDailyUpkeep()) + "/hari</yellow>"));
 
             var roles = c.getMemberRoles();
             if (roles.isEmpty()) {
-                player.sendMessage(mm.deserialize("<gray>Warga Terdaftar: </gray><dark_gray>Tidak ada</dark_gray>"));
+                player.sendMessage(mm.deserialize("<gray>Anggota: </gray><dark_gray>Tidak ada</dark_gray>"));
             } else {
                 List<String> roleDisplays = new ArrayList<>();
                 for (var entry : roles.entrySet()) {
@@ -463,20 +469,20 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                     String name = op.getName() != null ? op.getName() : entry.getKey().toString().substring(0, 8);
                     roleDisplays.add(name + " (" + entry.getValue().name() + ")");
                 }
-                player.sendMessage(mm.deserialize("<gray>Warga: </gray><aqua>" + String.join(", ", roleDisplays) + "</aqua>"));
+                player.sendMessage(mm.deserialize("<gray>Anggota: </gray><aqua>" + String.join(", ", roleDisplays) + "</aqua>"));
             }
 
-            player.sendMessage(mm.deserialize("<gray>Flags: </gray><yellow>PvP=" + c.getFlag("pvp", "false") + ", MobSpawn=" + c.getFlag("mob_spawn", "false") + ", Api=" + c.getFlag("fire_spread", "false") + "</yellow>"));
+            player.sendMessage(mm.deserialize("<gray>Aturan: </gray><yellow>PvP=" + c.getFlag("pvp", "false") + ", MobSpawn=" + c.getFlag("mob_spawn", "false") + ", Api=" + c.getFlag("fire_spread", "false") + "</yellow>"));
         } else {
-            player.sendMessage(mm.deserialize("<gray>Status Wilayah: </gray><green>Alam Liar (Belum Diklaim)</green>"));
-            player.sendMessage(mm.deserialize("<gray>Ketik <yellow>/claim</yellow> untuk mengamankan tanah ini.</gray>"));
+            player.sendMessage(mm.deserialize("<gray>Status: </gray><green>Alam Liar (Belum Diklaim)</green>"));
+            player.sendMessage(mm.deserialize("<gray>Ketik <white>/claim</white> untuk mengamankan petak ini.</gray>"));
         }
     }
 
     private void handleHome(Player player, String[] args) {
         List<ClaimChunk> claims = getClaimManager().getClaimsByOwner(player.getUniqueId());
         if (claims.isEmpty()) {
-            player.sendMessage(mm.deserialize("<yellow>⚠ Anda belum memiliki wilayah klaim tanah. Ketik <gold>/claim</gold> di tempat yang ingin Anda amankan.</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu belum memiliki wilayah klaim. Ketik <white>/claim</white> di lokasi pilihanmu.</yellow>"));
             return;
         }
 
@@ -490,7 +496,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                     getClaimManager().teleportToClaim(player, target.get());
                     return;
                 } else {
-                    player.sendMessage(mm.deserialize("<red>✖ Anda tidak memiliki klaim pada chunk [" + cx + ", " + cz + "].</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki klaim di chunk [" + cx + ", " + cz + "].</red>"));
                     return;
                 }
             } catch (NumberFormatException ignored) {}
@@ -504,7 +510,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                 if (requested >= 1 && requested <= claims.size()) {
                     index = requested - 1;
                 } else {
-                    player.sendMessage(mm.deserialize("<yellow>Pilihan petak tidak valid. Masukkan nomor antara 1 sampai " + claims.size() + ".</yellow>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Pilihan petak tidak valid. Masukkan angka 1 sampai " + claims.size() + ".</yellow>"));
                     return;
                 }
             } catch (NumberFormatException ignored) {}
@@ -522,26 +528,27 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
         // Open visual Bedrock touch-friendly territory list
         getClaimGUI().openTerritoryList(player, 0);
 
-        player.sendMessage(mm.deserialize("<gradient:#ffd700:#ffa500><bold>━━━━━━━━ [ SENTRAL WILAYAH ANDA (" + list.size() + "/" + maxStr + ") ] ━━━━━━━━</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <white>Daftar Wilayah (" + list.size() + "/" + maxStr + ")</white>"));
         if (list.isEmpty()) {
-            player.sendMessage(mm.deserialize("<gray>Anda belum memiliki petak tanah satupun. Berdirilah di tempat pilihan Anda dan ketik <yellow>/claim</yellow>.</gray>"));
+            player.sendMessage(mm.deserialize("<gray>Kamu belum memiliki petak klaim. Ketik <white>/claim</white> di lokasi pilihanmu.</gray>"));
             return;
         }
 
         for (int i = 0; i < list.size(); i++) {
             ClaimChunk c = list.get(i);
-            String status = c.isInGracePeriod() ? "<red>[MENUNGGAK]</red>" : "<green>[AMAN]</green>";
-            player.sendMessage(mm.deserialize("<gold>#" + (i + 1) + " </gold><yellow>[" + c.getChunkX() + ", " + c.getChunkZ() + "]</yellow> <gray>(" + c.getWorld() + ")</gray> " + status + " <gray>Rp" + String.format("%,.0f", c.getBankBalance()) + "</gray> " +
-                    "<click:run_command:'/claim home " + (i + 1) + "'><hover:show_text:'<green>Klik untuk Teleport ke sini</green>'><aqua><u>[Teleport]</u></aqua></hover></click> " +
-                    "<click:run_command:'/claim unclaim " + c.getChunkX() + " " + c.getChunkZ() + " " + c.getWorld() + "'><hover:show_text:'<red>Klik untuk Melepas Klaim ini</red>'><red><u>[Lepas]</u></red></hover></click>"));
+            String status = c.isInGracePeriod() ? "<red>[Menunggak]</red>" : "<green>[Aman]</green>";
+            player.sendMessage(mm.deserialize("<gold>#" + (i + 1) + " </gold><white>[" + c.getChunkX() + ", " + c.getChunkZ() + "]</white> <gray>(" + c.getWorld() + ")</gray> " + status + " <gray>Rp" + String.format("%,.0f", c.getBankBalance()) + "</gray> " +
+                    "<click:run_command:'/claim home " + (i + 1) + "'><hover:show_text:'<green>Klik untuk teleport ke sini</green>'><aqua>[Teleport]</aqua></hover></click> " +
+                    "<click:run_command:'/claim unclaim " + c.getChunkX() + " " + c.getChunkZ() + " " + c.getWorld() + "'><hover:show_text:'<red>Klik untuk melepas klaim ini</red>'><red>[Lepas]</red></hover></click>"));
         }
-        player.sendMessage(mm.deserialize("<dark_gray><i>💡 Tips Bedrock: Menu visual layar sentuh telah dibuka otomatis. Anda juga bisa ketik /claim home untuk langsung pulang.</i></dark_gray>"));
+        player.sendMessage(mm.deserialize("<dark_gray>Menu daftar wilayah juga sudah dibuka. Ketik /claim home untuk pulang langsung.</dark_gray>"));
     }
 
     private void handleTrust(Player player, String targetName) {
         OfflinePlayer target = PlayerResolver.resolveOffline(targetName);
         if (target == null || target.getUniqueId() == null) {
-            player.sendMessage(mm.deserialize("<red>Pemain '" + targetName + "' tidak ditemukan!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> tidak ditemukan.</red>",
+                    Placeholder.unparsed("target", targetName)));
             return;
         }
         String resolvedName = target.getName() != null ? target.getName() : targetName;
@@ -552,7 +559,8 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
     private void handleUntrust(Player player, String targetName) {
         OfflinePlayer target = PlayerResolver.resolveOffline(targetName);
         if (target == null || target.getUniqueId() == null) {
-            player.sendMessage(mm.deserialize("<red>Pemain '" + targetName + "' tidak ditemukan!</red>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> tidak ditemukan.</red>",
+                    Placeholder.unparsed("target", targetName)));
             return;
         }
         String resolvedName = target.getName() != null ? target.getName() : targetName;
@@ -561,7 +569,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(Player player) {
-        player.sendMessage(mm.deserialize("<gradient:#ffd700:#ffa500><bold>Bantuan Kedaulatan Wilayah (Land Claim):</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <white>Bantuan Perintah Klaim Tanah</white>"));
         player.sendMessage(mm.deserialize("<yellow>/claim</yellow> <gray>- Klaim chunk 16x16 tempat Anda berdiri saat ini</gray>"));
         player.sendMessage(mm.deserialize("<yellow>/claim home [nomor]</yellow> <gray>- Pulang ke tanah klaim Anda (Bedrock friendly)</gray>"));
         player.sendMessage(mm.deserialize("<yellow>/claim tp <chunkX> <chunkZ></yellow> <gray>- Teleportasi ke koordinat petak tertentu</gray>"));

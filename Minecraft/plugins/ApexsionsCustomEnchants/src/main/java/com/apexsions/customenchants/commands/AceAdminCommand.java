@@ -201,18 +201,16 @@ public class AceAdminCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender, String label) {
-        sender.sendMessage(mm.deserialize("<dark_gray>----------------------------------------</dark_gray>"));
-        sender.sendMessage(mm.deserialize("<gradient:#e74c3c:#f39c12><bold>⚙ APEXSIONS CUSTOM ENCHANTS ADMIN HELP ⚙</bold></gradient>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + "</yellow> <dark_gray>»</dark_gray> <gray>Buka Central Admin GUI Hub</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " enchants [page/filter]</yellow> <dark_gray>»</dark_gray> <gray>Katalog Custom Enchants (Replika /ae admin)</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " create</yellow> <dark_gray>»</dark_gray> <gray>Interactive Item & Armor Set Creator GUI</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " presets</yellow> <dark_gray>»</dark_gray> <gray>Buka GUI Preset Armor & Tool Sets tersimpan</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " pricing</yellow> <dark_gray>»</dark_gray> <gray>Atur Harga Tier, Mata Uang, & Odds Gacha</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " givebook <player> <enchant> <lvl> [suc] [des]</yellow> <dark_gray>»</dark_gray> <gray>Berikan buku enchant</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " givedust <player> <mystery|magic> [rate]</yellow> <dark_gray>»</dark_gray> <gray>Berikan Magic/Mystery Dust</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " givescroll <player> <white|black></yellow> <dark_gray>»</dark_gray> <gray>Berikan Protection/Extraction Scroll</gray>"));
-        sender.sendMessage(mm.deserialize("<yellow>/" + label + " reload</yellow> <dark_gray>»</dark_gray> <gray>Reload seluruh konfigurasi plugin</gray>"));
-        sender.sendMessage(mm.deserialize("<dark_gray>----------------------------------------</dark_gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542><bold>Apexsions Custom Enchants</bold></#f5c542> <dark_gray>·</dark_gray> <gray>Bantuan Admin</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + "</#f5c542> <dark_gray>·</dark_gray> <gray>Buka panel admin Custom Enchants</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " enchants [page/filter]</#f5c542> <dark_gray>·</dark_gray> <gray>Katalog Custom Enchants</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " create</#f5c542> <dark_gray>·</dark_gray> <gray>Menu Item & Armor Set Creator</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " presets</#f5c542> <dark_gray>·</dark_gray> <gray>Menu Preset Armor & Tool Sets tersimpan</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " pricing</#f5c542> <dark_gray>·</dark_gray> <gray>Atur harga tier, mata uang, dan peluang gacha</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " givebook <player> <enchant> <lvl> [suc] [des]</#f5c542> <dark_gray>·</dark_gray> <gray>Berikan buku enchant</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " givedust <player> <mystery|magic> [rate]</#f5c542> <dark_gray>·</dark_gray> <gray>Berikan Magic/Mystery Dust</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " givescroll <player> <white|black></#f5c542> <dark_gray>·</dark_gray> <gray>Berikan Protection/Extraction Scroll</gray>"));
+        sender.sendMessage(mm.deserialize("<#f5c542>/" + label + " reload</#f5c542> <dark_gray>·</dark_gray> <gray>Muat ulang seluruh konfigurasi plugin</gray>"));
     }
 
     @Override

@@ -38,8 +38,18 @@ settings:
   broadcasts:
     secret-catch: true
 
+# Lokasi warp /fishingarea (diatur via /fishingarea set atau /fishingarea set <x> <y> <z> [world])
+fishing-area:
+  enabled: false
+  world: "world"
+  x: 0.0
+  y: 64.0
+  z: 0.0
+  yaw: 0.0
+  pitch: 0.0
+
 messages:
-  prefix: "<#38bdf8>Apexsions Fishing</#38bdf8> <dark_gray>›</dark_gray> "
+  prefix: "<#38bdf8>Apexsions Fishing</#38bdf8> <#94a3b8>»</#94a3b8> "
   no-permission: "<red>Anda tidak memiliki izin untuk menjalankan perintah ini.</red>"
   level-too-low: "<red>Level belum mencukupi. Anda membutuhkan minimal <yellow>Level %d</yellow> untuk menggunakan pancingan ini.</red>"
   vault-not-unlocked: "<red>Halaman brankas ini belum terbuka. Beli ekspansi di <yellow>/fish vaultshop</yellow>.</red>"

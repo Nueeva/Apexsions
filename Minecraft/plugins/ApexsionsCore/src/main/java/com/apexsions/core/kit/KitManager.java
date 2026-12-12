@@ -98,7 +98,7 @@ public class KitManager {
             FileConfiguration cfg = YamlConfiguration.loadConfiguration(kitsFile);
 
             // Default Wanderer Kit
-            cfg.set("kits.wanderer.display-name", "<gradient:#f1c40f:#e67e22><bold>📦 KIT WANDERER</bold></gradient>");
+            cfg.set("kits.wanderer.display-name", "<#f5c542><bold>Kit Wanderer</bold></#f5c542>");
             cfg.set("kits.wanderer.required-rank", "wanderer");
             cfg.set("kits.wanderer.cooldown", 86400); // 24 hours
             cfg.set("kits.wanderer.icon", "LEATHER_CHESTPLATE");
@@ -325,7 +325,7 @@ public class KitManager {
 
         // 5. Feedback
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<green><bold>✓ BERHASIL!</bold> Kamu telah mengklaim kit <gold>" + kit.getDisplayName() + "</gold>!</green>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <green>Kamu berhasil mengklaim kit <gold>" + kit.getDisplayName() + "</gold>.</green>"));
         return true;
     }
 
@@ -374,9 +374,9 @@ public class KitManager {
             // Format Lore for Set Bonus
             List<Component> lore = meta.hasLore() && meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>✦ SET BONUS: [</bold></gradient>")
+            lore.add(mm.deserialize("<#f5c542><bold>SET BONUS: [</bold></#f5c542>")
                     .append(ColorUtil.parse(bonus.getSetName()))
-                    .append(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>] ✦</bold></gradient>")));
+                    .append(mm.deserialize("<#f5c542><bold>]</bold></#f5c542>")));
             lore.add(mm.deserialize("<gray>Efek (" + bonus.getRequiredPieces() + " Set): <yellow>" + bonus.getStatType().formatValue(bonus.getValue()) + " " + bonus.getStatType().getDisplayName() + "</yellow></gray>"));
             meta.lore(lore);
         }
@@ -400,9 +400,9 @@ public class KitManager {
 
         List<Component> lore = meta.hasLore() && meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
         lore.add(Component.empty());
-        lore.add(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>✦ SET BONUS: [</bold></gradient>")
+        lore.add(mm.deserialize("<#f5c542><bold>SET BONUS: [</bold></#f5c542>")
                 .append(ColorUtil.parse(setName))
-                .append(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>] ✦</bold></gradient>")));
+                .append(mm.deserialize("<#f5c542><bold>]</bold></#f5c542>")));
         lore.add(mm.deserialize("<gray>Efek (" + requiredPieces + " Set): <yellow>" + statType.formatValue(value) + " " + statType.getDisplayName() + "</yellow></gray>"));
         meta.lore(lore);
 
@@ -416,7 +416,7 @@ public class KitManager {
             for (ItemStack drop : leftover.values()) {
                 player.getWorld().dropItemNaturally(player.getLocation(), drop);
             }
-            player.sendMessage(mm.deserialize("<yellow>⚠️ Sebagian item kit dijatuhkan di kakimu karena tas penuh!</yellow>"));
+            player.sendMessage(mm.deserialize("<#f5c542>Kit</#f5c542> <dark_gray>·</dark_gray> <yellow>Sebagian item kit dijatuhkan di kakimu karena inventori penuh.</yellow>"));
         }
     }
 

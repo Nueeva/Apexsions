@@ -37,7 +37,7 @@ public class ScrollManager {
         ItemMeta meta = scroll.getItemMeta();
         if (meta == null) return scroll;
 
-        meta.displayName(mm.deserialize("<white><bold>🛡 WHITE SCROLL 🛡</bold></white>"));
+        meta.displayName(mm.deserialize("<white><bold>White Scroll</bold></white>"));
         List<Component> lore = new ArrayList<>();
         lore.add(mm.deserialize("<gray>Perlindungan mutlak dari kehancuran sihir.</gray>"));
         lore.add(Component.empty());
@@ -55,7 +55,7 @@ public class ScrollManager {
         ItemMeta meta = scroll.getItemMeta();
         if (meta == null) return scroll;
 
-        meta.displayName(mm.deserialize("<dark_gray><bold>📜 BLACK SCROLL 📜</bold></dark_gray>"));
+        meta.displayName(mm.deserialize("<dark_gray><bold>Black Scroll</bold></dark_gray>"));
         List<Component> lore = new ArrayList<>();
         lore.add(mm.deserialize("<gray>Ekstraksi sihir murni tanpa risiko.</gray>"));
         lore.add(Component.empty());
@@ -108,7 +108,7 @@ public class ScrollManager {
         meta.getPersistentDataContainer().set(keyItemProtected, PersistentDataType.BYTE, (byte) 1);
 
         List<Component> lore = meta.hasLore() && meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-        lore.add(mm.deserialize("<white><bold>🛡 DILINDUNGI WHITE SCROLL</bold></white>"));
+        lore.add(mm.deserialize("<white><bold>DILINDUNGI WHITE SCROLL</bold></white>"));
         meta.lore(lore);
 
         out.setItemMeta(meta);

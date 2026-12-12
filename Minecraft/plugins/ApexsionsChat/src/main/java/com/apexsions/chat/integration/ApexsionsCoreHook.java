@@ -156,6 +156,16 @@ public class ApexsionsCoreHook {
         }
     }
 
+    public boolean hasCustomResourcePack(UUID uuid) {
+        if (!isAvailable() || uuid == null) return false;
+        try {
+            ApexsionsCoreAPI api = CoreBridge.getApi();
+            return api != null && api.hasCustomResourcePack(uuid);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     public boolean isPlayerVanished(UUID uuid) {
         if (!isAvailable() || uuid == null) return false;
         try {

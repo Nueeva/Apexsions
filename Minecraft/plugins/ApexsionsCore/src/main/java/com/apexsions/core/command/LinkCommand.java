@@ -46,9 +46,9 @@ public class LinkCommand implements CommandExecutor, TabCompleter {
 
         // 2. Argument check
         if (args.length < 1) {
-            player.sendMessage(miniMessage.deserialize("<gradient:#c0392b:#8e1b1b><bold>APEXSIONS LINK</bold></gradient> <dark_gray>»</dark_gray> <gray>Buka website portal kami untuk mendapatkan PIN 6 digit:</gray>"));
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <gray>Buka portal web untuk mendapatkan PIN 6 digit:</gray>"));
             player.sendMessage(miniMessage.deserialize("  <gold><click:open_url:'https://web.apexsions.com/link'><u>https://web.apexsions.com/link</u></click></gold>"));
-            player.sendMessage(miniMessage.deserialize("  <gray>Lalu jalankan: <yellow>/link <PIN_6_DIGIT></yellow></gray>"));
+            player.sendMessage(miniMessage.deserialize("  <gray>Lalu jalankan: <white>/link <PIN_6_DIGIT></white></gray>"));
             return true;
         }
 
@@ -86,17 +86,17 @@ public class LinkCommand implements CommandExecutor, TabCompleter {
 
                         if (xpReward > 0 && plugin.getLevelManager() != null) {
                             plugin.getLevelManager().addXp(player.getUniqueId(), xpReward, XpSource.COMMAND);
-                            player.sendMessage(miniMessage.deserialize("<aqua>✦ Hadiah Penautan: <gold>+" + xpReward + " Kingdom EXP</gold></aqua>"));
+                            player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <aqua>Hadiah penautan: <gold>+" + xpReward + " XP</gold></aqua>"));
                         }
 
                         if (coinsReward > 0 && plugin.getVaultHook() != null && plugin.getVaultHook().hasEconomy()) {
                             plugin.getVaultHook().deposit(player, coinsReward);
-                            player.sendMessage(miniMessage.deserialize("<aqua>✦ Hadiah Penautan: <gold>+Rp " + String.format("%,.0f", coinsReward) + " Koin</gold></aqua>"));
+                            player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <aqua>Hadiah penautan: <gold>+Rp " + String.format("%,.0f", coinsReward) + "</gold></aqua>"));
                         }
 
                         boolean broadcast = plugin.getConfig().getBoolean("web-bridge.link-rewards.broadcast", true);
                         if (broadcast) {
-                            Bukkit.broadcast(miniMessage.deserialize("<gradient:#c0392b:#8e1b1b><b>APEXSIONS</b></gradient> <dark_gray>»</dark_gray> <yellow>" + player.getName() + "</yellow> <gray>telah menautkan akunnya ke portal web resmi!</gray>"));
+                            Bukkit.broadcast(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>" + miniMessage.escapeTags(player.getName()) + "</white> <gray>telah menautkan akunnya ke portal web.</gray>"));
                         }
                     }
 

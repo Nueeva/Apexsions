@@ -26,7 +26,7 @@ public class ApexsionsCratesAdminModule implements AdminModule {
 
     @Override
     public Component getDisplayName() {
-        return mm.deserialize("<gradient:#f39c12:#e74c3c><bold>🎁 APEXSIONS CRATES</bold></gradient>");
+        return mm.deserialize("<#f5c542><bold>Apexsions Crates</bold></#f5c542>");
     }
 
     @Override
@@ -37,8 +37,8 @@ public class ApexsionsCratesAdminModule implements AdminModule {
     @Override
     public List<Component> getDescription(Player player) {
         return List.of(
-                mm.deserialize("<gray>Kelola Crate, Kunci, Milestones & Editor.</gray>"),
-                mm.deserialize("<yellow>▶ Klik untuk membuka Editor Crate Interaktif</yellow>")
+                mm.deserialize("<gray>Kelola crate, kunci, milestone, dan editor.</gray>"),
+                mm.deserialize("<#f5c542>Klik untuk membuka Editor Crate.</#f5c542>")
         );
     }
 

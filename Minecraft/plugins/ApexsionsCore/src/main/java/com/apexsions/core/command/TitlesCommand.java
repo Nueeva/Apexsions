@@ -73,8 +73,8 @@ public class TitlesCommand implements CommandExecutor, TabCompleter {
 
                 TitleItem title = titleOpt.get();
                 plugin.getTitleManager().equipTitle(target, title);
-                target.sendMessage(mm.deserialize("<green>✓ Gelar kehormatan Anda telah diperbarui menjadi </green>" + title.getDisplayName() + "<green>!</green>"));
-                sender.sendMessage(mm.deserialize("<green>Berhasil memasangkan gelar " + title.getDisplayName() + " ke pemain " + target.getName() + ".</green>"));
+                target.sendMessage(mm.deserialize("<#f5c542>Gelar</#f5c542> <dark_gray>·</dark_gray> <green>Gelarmu diperbarui menjadi </green>" + title.getDisplayName() + "<green>.</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Gelar</#f5c542> <dark_gray>·</dark_gray> <green>Memasangkan gelar " + title.getDisplayName() + " ke <white>" + mm.escapeTags(target.getName()) + "</white>.</green>"));
 
                 if (plugin.getWebBridgeService() != null) {
                     plugin.getWebBridgeService().syncPlayerAsync(target);
@@ -132,8 +132,8 @@ public class TitlesCommand implements CommandExecutor, TabCompleter {
                 PlayerData pData = plugin.getPlayerDataService().getCached(target.getUniqueId()).orElse(null);
                 if (pData != null) {
                     pData.getUnlockedTitles().add(titleId);
-                    sender.sendMessage(mm.deserialize("<green>Gelar '" + titleId + "' berhasil dibuka untuk " + target.getName() + ".</green>"));
-                    target.sendMessage(mm.deserialize("<aqua>✦ Anda telah membuka gelar kehormatan baru: <gold>" + titleId + "</gold>!</aqua>"));
+                    sender.sendMessage(mm.deserialize("<#f5c542>Gelar</#f5c542> <dark_gray>·</dark_gray> <green>Gelar <white>" + mm.escapeTags(titleId) + "</white> dibuka untuk <white>" + mm.escapeTags(target.getName()) + "</white>.</green>"));
+                    target.sendMessage(mm.deserialize("<#f5c542>Gelar</#f5c542> <dark_gray>·</dark_gray> <aqua>Kamu membuka gelar baru: <gold>" + mm.escapeTags(titleId) + "</gold>.</aqua>"));
                     if (plugin.getWebBridgeService() != null) {
                         plugin.getWebBridgeService().syncPlayerAsync(target);
                     }

@@ -4,6 +4,7 @@ import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.api.IdentityFormatter;
 import com.apexsions.core.player.PlayerData;
 import com.apexsions.core.region.Region;
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -82,19 +83,19 @@ public class NameplateManager implements Listener {
     }
 
     public long getFollowTicks() {
-        return Math.max(1L, plugin.getConfig().getLong("nameplate.follow-ticks", 2L));
+        return Math.max(1L, plugin.getConfig().getLong("nameplate.follow-ticks", 1L));
     }
 
     public double getYOffset() {
-        return plugin.getConfig().getDouble("nameplate.y-offset", 0.22);
+        return plugin.getConfig().getDouble("nameplate.y-offset", 0.18);
     }
 
     public float getScale() {
-        return (float) Math.max(0.5, Math.min(2.0, plugin.getConfig().getDouble("nameplate.scale", 0.92)));
+        return (float) Math.max(0.5, Math.min(2.0, plugin.getConfig().getDouble("nameplate.scale", 0.78)));
     }
 
     public int getBackgroundAlpha() {
-        return Math.max(0, Math.min(255, plugin.getConfig().getInt("nameplate.background-alpha", 105)));
+        return Math.max(0, Math.min(255, plugin.getConfig().getInt("nameplate.background-alpha", 0)));
     }
 
     public float getViewRange() {
@@ -118,10 +119,21 @@ public class NameplateManager implements Listener {
             return;
         }
         long followTicks = getFollowTicks();
-        followTask = Bukkit.getScheduler().runTaskTimer(plugin, this::syncAllPositions, followTicks, followTicks);
+        // When followTicks == 1, ServerTickEndEvent drives syncAllPositions() right after movement
+        // physics are applied in the same tick, eliminating the 1-tick scheduler trailing delay.
+        if (followTicks > 1L) {
+            followTask = Bukkit.getScheduler().runTaskTimer(plugin, this::syncAllPositions, followTicks, followTicks);
+        }
         refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshAll, 40L, getRefreshTicks());
         for (Player player : Bukkit.getOnlinePlayers()) {
             attach(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onServerTickEnd(@NotNull ServerTickEndEvent event) {
+        if (followTask == null && isEnabled()) {
+            syncAllPositions();
         }
     }
 
@@ -305,11 +317,22 @@ public class NameplateManager implements Listener {
             td.getPersistentDataContainer().set(NAMEPLATE_KEY, PersistentDataType.BYTE, (byte) 1);
         });
         displays.put(uuid, display);
-        // A player never sees their own vanilla nametag; match that.
-        player.hideEntity(plugin, display);
         updateText(player, display, true);
         syncVisibility(player, display);
         applySneakStyle(display, player.isSneaking());
+        // Schedule a 1-tick deferred self-hide guard in case entity tracking adds the player
+        // after initial spawn on Paper 26.x.
+        scheduleDeferredSelfHide(player, display);
+    }
+
+    private void scheduleDeferredSelfHide(@NotNull Player player, @NotNull TextDisplay display) {
+        if (plugin.isEnabled() && Bukkit.getServer() != null) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && display.isValid()) {
+                    player.hideEntity(plugin, display);
+                }
+            }, 1L);
+        }
     }
 
     public void detach(@NotNull UUID uuid) {
@@ -406,6 +429,9 @@ public class NameplateManager implements Listener {
                 && (plugin.getVanishManager() == null
                     || !plugin.getVanishManager().isVanished(player.getUniqueId()));
         display.setVisibleByDefault(show);
+        if (show) {
+            player.hideEntity(plugin, display);
+        }
     }
 
     private void applySneakStyle(@NotNull TextDisplay display, boolean sneaking) {

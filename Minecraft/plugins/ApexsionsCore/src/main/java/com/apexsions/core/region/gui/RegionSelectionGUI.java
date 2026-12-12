@@ -40,15 +40,14 @@ public class RegionSelectionGUI implements Listener {
     public void open(Player player) {
         if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
             player.sendMessage(miniMessage.deserialize(
-                    "<gradient:#00f2fe:#4facfe><bold>✦ THE AETHERIAL CONCLAVE ✦</bold></gradient>\n" +
-                    "<aqua>Sebagai entitas transenden dari dimensi <bold>Aetherion</bold>, Anda mengawasi keseimbangan kosmik alam semesta dan tidak dapat terikat sumpah setia kepada kerajaan bangsa fana (Zenithar, Solterra, Sylvamoor)!</aqua>"
+                    "<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <aqua>Sebagai anggota <bold>Aetherion Conclave</bold>, kamu tidak dapat terikat sumpah kerajaan pemain.</aqua>"
             ));
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
             return;
         }
 
         RegionSelectHolder holder = new RegionSelectHolder();
-        String titleStr = plugin.getConfigManager().getGuiConfig().getString("kingdom-select.title", "<dark_gray><bold>⚔ PILIH KERAJAAN APEXSIONS ⚔</bold></dark_gray>");
+        String titleStr = plugin.getConfigManager().getGuiConfig().getString("kingdom-select.title", "<dark_gray><bold>Pilih Kerajaan Apexsions</bold></dark_gray>");
         int size = plugin.getConfigManager().getGuiConfig().getInt("kingdom-select.size", 45);
         if (size % 9 != 0 || size < 27) size = 45;
 
@@ -110,13 +109,13 @@ public class RegionSelectionGUI implements Listener {
                     boolean isCurrent = currentRegionId != null && currentRegionId.equals(region.getId());
                     lore.add(Component.empty());
                     if (isCurrent) {
-                        lore.add(miniMessage.deserialize("<green><bold>✔ Warga Resmi</bold></green>"));
+                        lore.add(miniMessage.deserialize("<green><bold>Warga Resmi</bold></green>"));
                         meta.addEnchant(Enchantment.UNBREAKING, 1, true);
                         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
                     } else if (currentRegionId != null) {
-                        lore.add(miniMessage.deserialize("<red><bold>🔒 Terkunci</bold></red>"));
+                        lore.add(miniMessage.deserialize("<red><bold>Terkunci</bold></red>"));
                     } else {
-                        lore.add(miniMessage.deserialize("<gold><bold>» Klik untuk Memilih</bold></gold>"));
+                        lore.add(miniMessage.deserialize("<#f5c542><bold>Klik untuk Memilih</bold></#f5c542>"));
                     }
 
                     meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);

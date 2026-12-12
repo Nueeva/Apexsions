@@ -36,7 +36,7 @@ public class MagicDustManager {
         ItemMeta meta = dust.getItemMeta();
         if (meta == null) return dust;
 
-        meta.displayName(mm.deserialize("<gradient:#9b59b6:#3498db><bold>✦ MYSTERY DUST ✦</bold></gradient>"));
+        meta.displayName(mm.deserialize("<light_purple><bold>Mystery Dust</bold></light_purple>"));
         List<Component> lore = new ArrayList<>();
         lore.add(mm.deserialize("<gray>Debu sihir misterius berkilau.</gray>"));
         lore.add(mm.deserialize("<yellow>Klik Kanan</yellow> <gray>untuk membuka isinya:</gray>"));
@@ -55,7 +55,7 @@ public class MagicDustManager {
         ItemMeta meta = dust.getItemMeta();
         if (meta == null) return dust;
 
-        meta.displayName(mm.deserialize("<gradient:#f1c40f:#e67e22><bold>✨ MAGIC DUST (+" + rate + "%) ✨</bold></gradient>"));
+        meta.displayName(mm.deserialize("<#f5c542><bold>Magic Dust (+" + rate + "%)</bold></#f5c542>"));
         List<Component> lore = new ArrayList<>();
         lore.add(mm.deserialize("<green>● +" + rate + "% Success Rate Booster</green>"));
         lore.add(Component.empty());
@@ -73,7 +73,7 @@ public class MagicDustManager {
         ItemMeta meta = dust.getItemMeta();
         if (meta == null) return dust;
 
-        meta.displayName(mm.deserialize("<dark_gray><bold>✖ FAILED SECRET DUST ✖</bold></dark_gray>"));
+        meta.displayName(mm.deserialize("<dark_gray><bold>Failed Secret Dust</bold></dark_gray>"));
         List<Component> lore = new ArrayList<>();
         lore.add(mm.deserialize("<red>Debu sihir ini telah kehilangan kekuatannya.</red>"));
         meta.lore(lore);
