@@ -92,7 +92,7 @@ public class FishingAreaCommand implements CommandExecutor, TabCompleter {
             return;
         }
         plugin.setFishingAreaLocation(loc);
-        player.playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 0.85f, 1.3f);
+        playSuccessSound(player, loc);
         sendSetConfirmation(player, loc);
     }
 
@@ -188,9 +188,18 @@ public class FishingAreaCommand implements CommandExecutor, TabCompleter {
         Location targetLoc = new Location(targetWorld, x, y, z, yaw, pitch);
         plugin.setFishingAreaLocation(targetLoc);
         if (playerSender != null) {
-            playerSender.playSound(playerSender.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.85f, 1.3f);
+            playSuccessSound(playerSender, playerSender.getLocation());
         }
         sendSetConfirmation(sender, targetLoc);
+    }
+
+    private void playSuccessSound(@NotNull Player player, @NotNull Location loc) {
+        if (Bukkit.getServer() == null) {
+            return;
+        }
+        try {
+            player.playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 0.85f, 1.3f);
+        } catch (Throwable ignored) {}
     }
 
     private void handleInfo(@NotNull CommandSender sender) {
