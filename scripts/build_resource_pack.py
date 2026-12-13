@@ -31,6 +31,7 @@ import math
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 import zipfile
@@ -39,51 +40,54 @@ from typing import Dict, List, Tuple
 
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import model_3d_builder as m3d
+
 RGBA = Tuple[int, int, int, int]
 
 # ==============================================================================
-# 1. CRISP 3x5 / 4x5 UPPERCASE PIXEL FONT (Hand-crafted for 1:1 legibility)
+# 1. CHUNKY BOLD 5x7 / 6x7 UPPERCASE PIXEL FONT (2px stems, ultra-legible!)
 # ==============================================================================
 PIXEL_FONT: Dict[str, List[str]] = {
-    "A": [".#.", "#.#", "###", "#.#", "#.#"],
-    "B": ["##.", "#.#", "##.", "#.#", "##."],
-    "C": [".##", "#..", "#..", "#..", ".##"],
-    "D": ["##.", "#.#", "#.#", "#.#", "##."],
-    "E": ["###", "#..", "##.", "#..", "###"],
-    "F": ["###", "#..", "##.", "#..", "#.."],
-    "G": [".##", "#..", "#.#", "#.#", ".##"],
-    "H": ["#.#", "#.#", "###", "#.#", "#.#"],
-    "I": ["###", ".#.", ".#.", ".#.", "###"],
-    "J": ["..#", "..#", "..#", "#.#", ".#."],
-    "K": ["#.#", "#.#", "##.", "#.#", "#.#"],
-    "L": ["#..", "#..", "#..", "#..", "###"],
-    "M": ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
-    "N": ["#..#", "##.#", "#.##", "#..#", "#..#"],
-    "O": [".#.", "#.#", "#.#", "#.#", ".#."],
-    "P": ["##.", "#.#", "##.", "#..", "#.."],
-    "Q": [".#.", "#.#", "#.#", "#.#", ".##"],
-    "R": ["##.", "#.#", "##.", "#.#", "#.#"],
-    "S": [".##", "#..", ".#.", "..#", "##."],
-    "T": ["###", ".#.", ".#.", ".#.", ".#."],
-    "U": ["#.#", "#.#", "#.#", "#.#", ".#."],
-    "V": ["#.#", "#.#", "#.#", ".#.", ".#."],
-    "W": ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
-    "X": ["#.#", "#.#", ".#.", "#.#", "#.#"],
-    "Y": ["#.#", "#.#", ".#.", ".#.", ".#."],
-    "Z": ["###", "..#", ".#.", "#..", "###"],
-    "0": [".#.", "#.#", "#.#", "#.#", ".#."],
-    "1": [".#.", "##.", ".#.", ".#.", "###"],
-    "2": ["##.", "..#", ".#.", "#..", "###"],
-    "3": ["##.", "..#", ".#.", "..#", "##."],
-    "4": ["#.#", "#.#", "###", "..#", "..#"],
-    "5": ["###", "#..", "##.", "..#", "##."],
-    "6": [".##", "#..", "##.", "#.#", ".#."],
-    "7": ["###", "..#", ".#.", ".#.", ".#."],
-    "8": [".#.", "#.#", ".#.", "#.#", ".#."],
-    "9": [".#.", "#.#", ".##", "..#", "##."],
-    " ": ["..", "..", "..", "..", ".."],
-    "-": ["...", "...", "###", "...", "..."],
-    ".": ["...", "...", "...", "...", ".#."],
+    "A": [".####.", "##..##", "##..##", "######", "##..##", "##..##", "##..##"],
+    "B": ["####.", "##.##", "##.##", "####.", "##.##", "##.##", "####."],
+    "C": [".####", "##...", "##...", "##...", "##...", "##...", ".####"],
+    "D": ["####.", "##.##", "##.##", "##.##", "##.##", "##.##", "####."],
+    "E": ["#####", "##...", "##...", "####.", "##...", "##...", "#####"],
+    "F": ["#####", "##...", "##...", "####.", "##...", "##...", "##..."],
+    "G": [".#####", "##....", "##....", "##.###", "##..##", "##..##", ".#####"],
+    "H": ["##..##", "##..##", "##..##", "######", "##..##", "##..##", "##..##"],
+    "I": ["####", ".##.", ".##.", ".##.", ".##.", ".##.", "####"],
+    "J": ["...##", "...##", "...##", "...##", "##.##", "##.##", ".###."],
+    "K": ["##..##", "##.##.", "####..", "###...", "####..", "##.##.", "##..##"],
+    "L": ["##...", "##...", "##...", "##...", "##...", "##...", "#####"],
+    "M": ["##...##", "###.###", "#######", "##.#.##", "##...##", "##...##", "##...##"],
+    "N": ["##..##", "###.##", "######", "##.###", "##..##", "##..##", "##..##"],
+    "O": [".####.", "##..##", "##..##", "##..##", "##..##", "##..##", ".####."],
+    "P": ["####.", "##.##", "##.##", "####.", "##...", "##...", "##..."],
+    "Q": [".####.", "##..##", "##..##", "##..##", "##.###", ".####.", "....##"],
+    "R": ["####..", "##.##.", "##.##.", "####..", "##.##.", "##..##", "##..##"],
+    "S": [".####", "##...", "##...", ".###.", "...##", "...##", "####."],
+    "T": ["######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##.."],
+    "U": ["##..##", "##..##", "##..##", "##..##", "##..##", "##..##", ".####."],
+    "V": ["##..##", "##..##", "##..##", "##..##", ".####.", ".####.", "..##.."],
+    "W": ["##...##", "##...##", "##...##", "##.#.##", "#######", "###.###", "##...##"],
+    "X": ["##..##", ".####.", "..##..", "..##..", "..##..", ".####.", "##..##"],
+    "Y": ["##..##", "##..##", ".####.", "..##..", "..##..", "..##..", "..##.."],
+    "Z": ["#####", "...##", "..##.", ".##..", "##...", "##...", "#####"],
+    "0": [".####.", "##..##", "##..##", "##..##", "##..##", "##..##", ".####."],
+    "1": ["..##.", "####.", "..##.", "..##.", "..##.", "..##.", "#####"],
+    "2": [".####.", "##..##", "....##", "..###.", ".##...", "##....", "######"],
+    "3": ["#####.", "....##", "..###.", "....##", "....##", "##..##", ".####."],
+    "4": ["##..##", "##..##", "##..##", "######", "....##", "....##", "....##"],
+    "5": ["######", "##....", "#####.", "....##", "....##", "##..##", ".####."],
+    "6": [".####.", "##....", "#####.", "##..##", "##..##", "##..##", ".####."],
+    "7": ["######", "....##", "...##.", "..##..", "..##..", "..##..", "..##.."],
+    "8": [".####.", "##..##", "##..##", ".####.", "##..##", "##..##", ".####."],
+    "9": [".####.", "##..##", "##..##", ".#####", "....##", "....##", ".####."],
+    " ": ["...", "...", "...", "...", "...", "...", "..."],
+    "-": ["....", "....", "....", "####", "....", "....", "...."],
+    ".": ["...", "...", "...", "...", "...", "##.", "##."],
 }
 
 # 7x7 Hand-crafted micro-icons for Royal Civilization Pixel-Craft badges
@@ -259,81 +263,78 @@ def make_rank_badge(
     muted: bool = False,
 ) -> Image.Image:
     """
-    Generates an 11px-tall Royal Civilization Pixel-Craft badge pill.
-    Rendered at height=9, ascent=8 in Minecraft default font for ultra-crisp UI alignment.
+    Generates a crisp 2x-retina (22px tall -> height: 11, ascent: 9) bold pixel-craft badge.
+    Every letter stem is 2 UI pixels wide with high-contrast dark slate body so rank tags
+    read sharply at any GUI scale in Chat, Scoreboard, and Join/Quit messages.
     """
     primary = hex_rgba(primary_hex)
     accent = hex_rgba(accent_hex)
     text_w = measure_text(label)
-    icon_space = 9 if icon_key else 0
-    pad_l = 3
-    pad_r = 3
+    icon_space = 10 if icon_key else 0
+    pad_l = 4
+    pad_r = 4
     w = pad_l + icon_space + text_w + pad_r
     h = 11
 
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = img.load()
 
-    bg_top = darken(primary, 0.24) if not muted else hex_rgba("#1e293b")
-    bg_bot = darken(primary, 0.14) if not muted else hex_rgba("#0f172a")
-    border_outer = darken(primary, 0.45) if not muted else hex_rgba("#334155")
-    bevel_top = lighten(accent, 0.30) if ornate else lighten(primary, 0.22)
-    bevel_bot = darken(primary, 0.30)
+    # Deep high-contrast charcoal slate body so chunky bright text pops cleanly
+    bg_top = blend(hex_rgba("#0d121f"), darken(primary, 0.25), 0.38 if not muted else 0.12)
+    bg_bot = blend(hex_rgba("#060912"), darken(primary, 0.18), 0.28 if not muted else 0.08)
+    border_outer = primary if not muted else hex_rgba("#475569")
+    bevel_top = lighten(accent, 0.35) if ornate else lighten(primary, 0.25)
+    bevel_bot = darken(primary, 0.45) if not muted else hex_rgba("#1e293b")
 
     for y in range(h):
         for x in range(w):
-            # Rounded 1px outer corners
             if (x == 0 or x == w - 1) and (y == 0 or y == h - 1):
                 continue
             is_border = (x == 0 or x == w - 1 or y == 0 or y == h - 1)
             if is_border:
                 if y == 0:
-                    # Subtle gold/bright shimmer on top border for ornate tiers
                     t = abs((x / max(1, w - 1)) - 0.5) * 2.0
-                    px[x, y] = blend(bevel_top, border_outer, 0.55 if ornate else 0.72) if t < 0.75 else border_outer
+                    px[x, y] = blend(bevel_top, border_outer, 0.35 if ornate else 0.65) if t < 0.78 else border_outer
                 elif y == h - 1:
-                    px[x, y] = darken(border_outer, 0.75)
+                    px[x, y] = darken(border_outer, 0.65)
                 else:
-                    px[x, y] = border_outer
+                    px[x, y] = darken(border_outer, 0.85)
             else:
-                # Inner body with subtle vertical gradient + 1px inner top bevel
                 if y == 1:
-                    px[x, y] = blend(bg_top, bevel_top, 0.32 if ornate else 0.18)
+                    px[x, y] = blend(bg_top, bevel_top, 0.28 if ornate else 0.15)
                 elif y == h - 2:
-                    px[x, y] = blend(bg_bot, bevel_bot, 0.35)
+                    px[x, y] = blend(bg_bot, bevel_bot, 0.30)
                 else:
                     t = (y - 1) / max(1, h - 3)
                     px[x, y] = blend(bg_top, bg_bot, t)
 
-    # Ornate corner glint pixels for high tiers (Sions, Emperor, Sovereign, Staff)
     if ornate:
-        glint = lighten(accent, 0.45)
+        glint = lighten(accent, 0.48)
         px[1, 1] = glint
         px[w - 2, 1] = glint
-        px[1, h - 2] = darken(accent, 0.75)
-        px[w - 2, h - 2] = darken(accent, 0.75)
+        px[1, h - 2] = darken(accent, 0.70)
+        px[w - 2, h - 2] = darken(accent, 0.70)
 
-    # Draw micro-icon
     text_x = pad_l
     if icon_key:
         draw_micro_icon(
             img,
-            x=pad_l,
+            x=pad_l - 1,
             y=2,
             icon_key=icon_key,
-            primary=primary,
-            highlight=lighten(accent, 0.35),
-            shade=darken(primary, 0.45),
+            primary=lighten(primary, 0.15),
+            highlight=lighten(accent, 0.42),
+            shade=darken(primary, 0.50),
         )
         text_x += icon_space
 
-    # Draw crisp uppercase pixel text with 1px dark drop shadow
-    fg = hex_rgba("#f8fafc") if not muted else hex_rgba("#cbd5e1")
-    if ornate and not muted:
-        fg = blend(hex_rgba("#ffffff"), lighten(accent, 0.55), 0.18)
-    shadow = (6, 8, 14, 240)
-    draw_pixel_text(img, text_x, 3, label, fg, shadow)
-    return img
+    # Crisp pure-white uppercase 5x7 bold glyphs with dark drop shadow
+    fg = hex_rgba("#ffffff") if not muted else hex_rgba("#e2e8f0")
+    shadow = (4, 6, 12, 250)
+    draw_pixel_text(img, text_x, 2, label, fg, shadow)
+
+    # Upscale 2x nearest-neighbor so height=11 renders razor-sharp 2x retina pixel craft
+    return img.resize((w * 2, h * 2), resample=Image.NEAREST)
 
 
 def make_kingdom_emblem(kind: str, primary_hex: str, accent_hex: str) -> Image.Image:
@@ -487,8 +488,8 @@ def make_hud_icon(kind: str) -> Image.Image:
 
 
 def make_gui_banner(title: str, accent_hex: str) -> Image.Image:
-    """144x15px sleek Royal Civilization GUI title banner glyph."""
-    w, h = 144, 15
+    """168x15px crisp Royal Civilization GUI title banner glyph with 5x7 bold letters."""
+    w, h = 168, 15
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = img.load()
     accent = hex_rgba(accent_hex)
@@ -510,15 +511,14 @@ def make_gui_banner(title: str, accent_hex: str) -> Image.Image:
             else:
                 px[x, y] = blend(bg_t, bg_b, y / h)
 
-    # Gold diamond end-caps
     for cx in (6, w - 7):
         px[cx, 7] = lighten(gold, 0.4)
         for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
             px[cx + dx, 7 + dy] = accent
 
     tw = measure_text(title)
-    draw_pixel_text(img, (w - tw) // 2, 5, title, hex_rgba("#fef3c7"), hex_rgba("#090b10"))
-    return img
+    draw_pixel_text(img, (w - tw) // 2, 4, title, hex_rgba("#fef3c7"), hex_rgba("#090b10"))
+    return img.resize((w * 2, h * 2), resample=Image.NEAREST)
 
 
 # ==============================================================================
@@ -820,18 +820,21 @@ GUI_SPECS = [
 ]
 
 ROD_SPECS = [
-    (1001, "rod_standard_autocatch", "#38bdf8", "#1e3a8a", "#bae6fd"),
-    (1002, "rod_lucky_autocatch",    "#f5c542", "#b45309", "#fef08a"),
-    (1003, "rod_abyssal",            "#0ea5e9", "#0f172a", "#22d3ee"),
-    (1004, "rod_sovereign",          "#eab308", "#7f1d1d", "#ef4444"),
-    (1005, "rod_bamboo",             "#84cc16", "#3f6212", "#d9f99d"),
+    # (cmd, tex_name, style, primary_shaft, belly_metal, fin_crystal, accent_wrap, glow)
+    (1001, "rod_standard_autocatch", "steady",  "#8b5a2b", "#d97706", "#38bdf8", "#1e3a8a", "#bae6fd"),
+    (1002, "rod_lucky_autocatch",    "lucky",   "#991b1b", "#f5c542", "#22c55e", "#78350f", "#fef08a"),
+    (1003, "rod_trident",            "trident", "#0f766e", "#f59e0b", "#22d3ee", "#134e4a", "#67e8f9"),
+    (1004, "rod_of_the_depths",      "depths",  "#1e1b4b", "#94a3b8", "#c084fc", "#4c1d95", "#e879f9"),
+    (1005, "rod_destiny",            "destiny", "#e2e8f0", "#facc15", "#38bdf8", "#1e293b", "#fef9c3"),
+    (1006, "rod_heavens",            "heavens", "#e0f2fe", "#f5c542", "#38bdf8", "#0284c7", "#ffffff"),
 ]
 
 BAIT_SPECS = [
-    ("string",           2001, "bait_starter",      "#4ade80", "#bbf7d0", "lure"),
-    ("glow_berries",     2002, "bait_standard",     "#38bdf8", "#bae6fd", "lure"),
-    ("prismarine_shard", 2003, "bait_expert",       "#f59e0b", "#fef08a", "shard"),
-    ("heart_of_the_sea", 2004, "bait_ocean_master", "#c084fc", "#e9d5ff", "orb"),
+    # (vanilla_mat, cmd, tex_name, style, primary, glow, accent)
+    ("string",           2001, "bait_starter",      "crate", "#b45309", "#f43f5e", "#92400e"),
+    ("glow_berries",     2002, "bait_standard",     "jar",   "#0284c7", "#38bdf8", "#bae6fd"),
+    ("prismarine_shard", 2003, "bait_expert",       "shard", "#0d9488", "#f5c542", "#5eead4"),
+    ("heart_of_the_sea", 2004, "bait_ocean_master", "orb",   "#3b0764", "#e879f9", "#a855f7"),
 ]
 
 FISH_SPECS = [
@@ -904,7 +907,7 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
 
     preview_items: List[Tuple[str, Image.Image]] = []
 
-    # 1. Rank Badges
+    # 1. Rank Badges (2x crisp canvas mapped to height=11, ascent=9 for readable 2px bold stems)
     for key, ch, label, p_hex, a_hex, icon, ornate, muted in RANK_SPECS:
         img = make_rank_badge(label, p_hex, a_hex, icon, ornate=ornate, muted=muted)
         tex_rel = f"apexsions:font/rank_{key}.png"
@@ -912,8 +915,8 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         font_providers.append({
             "type": "bitmap",
             "file": tex_rel,
-            "ascent": 8,
-            "height": 9,
+            "ascent": 9,
+            "height": 11,
             "chars": [ch],
         })
         preview_items.append((f"rank_{key}", img))
@@ -926,8 +929,8 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         font_providers.append({
             "type": "bitmap",
             "file": tex_rel,
-            "ascent": 8,
-            "height": 9,
+            "ascent": 9,
+            "height": 10,
             "chars": [ch],
         })
         preview_items.append((f"kingdom_{key}", img))
@@ -940,8 +943,8 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         font_providers.append({
             "type": "bitmap",
             "file": tex_rel,
-            "ascent": 8,
-            "height": 9,
+            "ascent": 9,
+            "height": 11,
             "chars": [ch],
         })
         preview_items.append((f"channel_{key}", img))
@@ -978,23 +981,20 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
     files["assets/minecraft/font/default.json"] = font_json
     files["assets/apexsions/font/default.json"] = font_json
 
-    # 6. Custom Item Models & Textures
-    # 6a. Fishing Rods (normal + cast)
+    # 6. Custom 3D Item Models & 64x64 UV Textures
+    # 6a. 6 Roblox Fisch-Inspired 3D Fishing Rods (idle + cast)
     rod_entries_modern = []
     rod_overrides_legacy = []
-    for cmd, name, s_hex, w_hex, g_hex in ROD_SPECS:
-        img_idle = make_fishing_rod_tex(s_hex, w_hex, g_hex, cast=False)
-        img_cast = make_fishing_rod_tex(s_hex, w_hex, g_hex, cast=True)
-        files[f"assets/apexsions/textures/item/{name}.png"] = img_to_png_bytes(img_idle)
-        files[f"assets/apexsions/textures/item/{name}_cast.png"] = img_to_png_bytes(img_cast)
-        files[f"assets/apexsions/models/item/{name}.json"] = json.dumps({
-            "parent": "minecraft:item/handheld_rod",
-            "textures": {"layer0": f"apexsions:item/{name}"},
-        }, indent=2).encode("utf-8")
-        files[f"assets/apexsions/models/item/{name}_cast.json"] = json.dumps({
-            "parent": "minecraft:item/handheld_rod",
-            "textures": {"layer0": f"apexsions:item/{name}_cast"},
-        }, indent=2).encode("utf-8")
+    for cmd, name, style, s_hex, metal_hex, crys_hex, w_hex, glow_hex in ROD_SPECS:
+        atlas_bytes = m3d.build_atlas(name, s_hex, metal_hex, crys_hex, w_hex, glow_hex)
+        files[f"assets/apexsions/textures/item/{name}.png"] = atlas_bytes
+        files[f"assets/apexsions/textures/item/{name}_cast.png"] = atlas_bytes
+        files[f"assets/apexsions/models/item/{name}.json"] = json.dumps(
+            m3d.make_3d_rod_model(name, style, cast=False), indent=2
+        ).encode("utf-8")
+        files[f"assets/apexsions/models/item/{name}_cast.json"] = json.dumps(
+            m3d.make_3d_rod_model(name, style, cast=True), indent=2
+        ).encode("utf-8")
         rod_entries_modern.append({
             "threshold": cmd,
             "model": {
@@ -1006,7 +1006,7 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         })
         rod_overrides_legacy.append({"predicate": {"custom_model_data": cmd}, "model": f"apexsions:item/{name}"})
         rod_overrides_legacy.append({"predicate": {"custom_model_data": cmd, "cast": 1}, "model": f"apexsions:item/{name}_cast"})
-        preview_items.append((name, img_idle))
+        preview_items.append((name, Image.open(io.BytesIO(atlas_bytes))))
 
     files["assets/minecraft/items/fishing_rod.json"] = json.dumps({
         "model": {
@@ -1027,19 +1027,17 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         "overrides": [{"predicate": {"cast": 1}, "model": "minecraft:item/fishing_rod_cast"}] + rod_overrides_legacy,
     }, indent=2).encode("utf-8")
 
-    # Helper for standard flat generated items grouped by vanilla material
     by_material: Dict[str, List[Tuple[int, str]]] = {}
 
-    # 6b. Baits
-    for mat, cmd, name, m_hex, g_hex, shape in BAIT_SPECS:
-        img = make_bait_tex(m_hex, g_hex, shape)
-        files[f"assets/apexsions/textures/item/{name}.png"] = img_to_png_bytes(img)
-        files[f"assets/apexsions/models/item/{name}.json"] = json.dumps({
-            "parent": "minecraft:item/generated",
-            "textures": {"layer0": f"apexsions:item/{name}"},
-        }, indent=2).encode("utf-8")
+    # 6b. 3D Sculpted Baits
+    for mat, cmd, name, style, p_hex, g_hex, a_hex in BAIT_SPECS:
+        atlas_bytes = m3d.build_atlas(name, p_hex, "#fef3c7", g_hex, a_hex, g_hex)
+        files[f"assets/apexsions/textures/item/{name}.png"] = atlas_bytes
+        files[f"assets/apexsions/models/item/{name}.json"] = json.dumps(
+            m3d.make_3d_bait_model(name, style), indent=2
+        ).encode("utf-8")
         by_material.setdefault(mat, []).append((cmd, name))
-        preview_items.append((name, img))
+        preview_items.append((name, Image.open(io.BytesIO(atlas_bytes))))
 
     # 6c. Fish
     for mat, cmd, name, b_hex, f_hex, a_hex in FISH_SPECS:
@@ -1127,19 +1125,23 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
     raw_zip = out_zip.read_bytes()
     sha1 = hashlib.sha1(raw_zip).hexdigest()
 
-    # Optional 4x crisp sprite-sheet preview
+    # Optional crisp sprite-sheet preview
     if preview_png is not None:
-        scale = 4
-        sheet = Image.new("RGBA", (920, 740), hex_rgba("#0d1117"))
+        sheet = Image.new("RGBA", (1100, 1200), hex_rgba("#0d1117"))
         y_cursor = 14
         x_cursor = 14
         row_h = 0
         for name, im in preview_items:
+            scale = 2 if im.height >= 20 else 4
             sw, sh = im.width * scale, im.height * scale
             if x_cursor + sw + 16 > sheet.width:
                 x_cursor = 14
                 y_cursor += row_h + 14
                 row_h = 0
+            if y_cursor + sh + 16 > sheet.height:
+                new_sheet = Image.new("RGBA", (sheet.width, y_cursor + sh + 32), hex_rgba("#0d1117"))
+                new_sheet.paste(sheet, (0, 0))
+                sheet = new_sheet
             zoomed = im.resize((sw, sh), resample=Image.NEAREST)
             sheet.paste(zoomed, (x_cursor, y_cursor), zoomed)
             x_cursor += sw + 14

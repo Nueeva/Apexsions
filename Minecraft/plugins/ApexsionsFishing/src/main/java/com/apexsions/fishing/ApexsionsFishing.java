@@ -13,6 +13,7 @@ import com.apexsions.fishing.listener.RodLevelRestrictionListener;
 import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingMinigameService;
 import com.apexsions.fishing.service.FishingZoneManager;
 import com.apexsions.fishing.service.LootGenerator;
 import com.apexsions.fishing.service.ShopConfigManager;
@@ -46,6 +47,7 @@ public class ApexsionsFishing extends JavaPlugin {
     private LootGenerator lootGenerator;
     private VaultStorageManager vaultStorageManager;
     private AFKFishingService afkFishingService;
+    private FishingMinigameService minigameService;
     private FishingZoneManager zoneManager;
     private ShopConfigManager shopConfigManager;
 
@@ -72,6 +74,7 @@ public class ApexsionsFishing extends JavaPlugin {
         this.lootGenerator = new LootGenerator(this);
         this.vaultStorageManager = new VaultStorageManager(this);
         this.afkFishingService = new AFKFishingService(this);
+        this.minigameService = new FishingMinigameService(this);
 
         // Start lightweight main-thread trackers & async leaderboard refresh
         this.zoneManager.startZoneTracker();
@@ -121,6 +124,11 @@ public class ApexsionsFishing extends JavaPlugin {
                 afkFishingService.cancelAllTasks();
             }
         });
+        safeShutdown("FishingMinigameService", () -> {
+            if (minigameService != null) {
+                minigameService.cancelAllSessions();
+            }
+        });
         safeShutdown("FishingInputGUI", FishingInputGUI::clearAllSessions);
         safeShutdown("FishingZoneManager", () -> {
             if (zoneManager != null) {
@@ -162,6 +170,10 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public AFKFishingService getAfkFishingService() {
         return afkFishingService;
+    }
+
+    public FishingMinigameService getMinigameService() {
+        return minigameService;
     }
 
     public FishingZoneManager getZoneManager() {

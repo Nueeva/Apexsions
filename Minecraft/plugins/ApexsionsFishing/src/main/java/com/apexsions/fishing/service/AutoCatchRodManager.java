@@ -40,6 +40,9 @@ public class AutoCatchRodManager {
     public final NamespacedKey keyOrigin;
     public final NamespacedKey keyMinLevel;
     public final NamespacedKey keyRodId;
+    public final NamespacedKey keyControl;
+    public final NamespacedKey keyResilience;
+    public final NamespacedKey keyPassive;
 
     private final Map<String, FishingRodData> rodCatalog = new LinkedHashMap<>();
 
@@ -51,6 +54,9 @@ public class AutoCatchRodManager {
         this.keyCatchSpeed = new NamespacedKey(plugin, "catch_speed");
         this.keyOrigin = new NamespacedKey(plugin, "origin");
         this.keyRodId = new NamespacedKey(plugin, "rod_id");
+        this.keyControl = new NamespacedKey(plugin, "rod_control");
+        this.keyResilience = new NamespacedKey(plugin, "rod_resilience");
+        this.keyPassive = new NamespacedKey(plugin, "rod_passive");
         // Global apexsions:min_level key aligned with ApexsionsCore & ApexsionsCustomEnchants
         this.keyMinLevel = new NamespacedKey("apexsions", "min_level");
         reload();
@@ -77,6 +83,9 @@ public class AutoCatchRodManager {
                 double priceDiamond = sec.getDouble(key + ".price-diamond", 0.0);
                 boolean unbreak = sec.getBoolean(key + ".unbreakable", false);
                 int cmd = sec.getInt(key + ".custom-model-data", 0);
+                double control = sec.getDouble(key + ".control", 0.0);
+                double resilience = sec.getDouble(key + ".resilience", 0.0);
+                String passive = sec.getString(key + ".passive", "NONE");
                 List<String> desc = sec.getStringList(key + ".description");
 
                 Map<Enchantment, Integer> enchants = new LinkedHashMap<>();
@@ -93,7 +102,8 @@ public class AutoCatchRodManager {
 
                 FishingRodData data = new FishingRodData(
                         key, name, auto, luck, weight, speed, minLvl,
-                        priceRupiah, priceDiamond, unbreak, cmd, desc, enchants
+                        priceRupiah, priceDiamond, unbreak, cmd, desc, enchants,
+                        control, resilience, passive
                 );
                 rodCatalog.put(key.toLowerCase(Locale.ROOT), data);
             }
@@ -138,6 +148,9 @@ public class AutoCatchRodManager {
         cfg.set(path + "price-diamond", data.getPriceDiamond());
         cfg.set(path + "unbreakable", data.isUnbreakable());
         cfg.set(path + "custom-model-data", data.getCustomModelData());
+        cfg.set(path + "control", data.getControl());
+        cfg.set(path + "resilience", data.getResilience());
+        cfg.set(path + "passive", data.getPassive());
         cfg.set(path + "description", data.getDescription());
 
         cfg.set(path + "enchants", null);
@@ -198,9 +211,45 @@ public class AutoCatchRodManager {
         return Math.max(0.0, meta.getPersistentDataContainer().getOrDefault(keyWeightBonus, PersistentDataType.DOUBLE, 0.0));
     }
 
+    public double getControl(@Nullable ItemStack item) {
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return 0.0;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return 0.0;
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        if (pdc.has(keyControl, PersistentDataType.DOUBLE)) {
+            return pdc.getOrDefault(keyControl, PersistentDataType.DOUBLE, 0.0);
+        }
+        FishingRodData data = getRodData(pdc.get(keyRodId, PersistentDataType.STRING));
+        return data != null ? data.getControl() : 0.0;
+    }
+
+    public double getResilience(@Nullable ItemStack item) {
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return 0.0;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return 0.0;
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        if (pdc.has(keyResilience, PersistentDataType.DOUBLE)) {
+            return pdc.getOrDefault(keyResilience, PersistentDataType.DOUBLE, 0.0);
+        }
+        FishingRodData data = getRodData(pdc.get(keyRodId, PersistentDataType.STRING));
+        return data != null ? data.getResilience() : 0.0;
+    }
+
+    public @NotNull String getPassive(@Nullable ItemStack item) {
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return "NONE";
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return "NONE";
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        if (pdc.has(keyPassive, PersistentDataType.STRING)) {
+            return pdc.getOrDefault(keyPassive, PersistentDataType.STRING, "NONE");
+        }
+        FishingRodData data = getRodData(pdc.get(keyRodId, PersistentDataType.STRING));
+        return data != null ? data.getPassive() : "NONE";
+    }
+
     public int getCatchSpeed(@Nullable ItemStack item) {
         int defaultDelay = plugin.getDefaultCatchDelaySeconds();
-        if (!isAutoCatchRod(item)) return defaultDelay;
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return defaultDelay;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return defaultDelay;
         int val = meta.getPersistentDataContainer().getOrDefault(keyCatchSpeed, PersistentDataType.INTEGER, defaultDelay);
@@ -230,6 +279,9 @@ public class AutoCatchRodManager {
         pdc.set(keyCatchSpeed, PersistentDataType.INTEGER, data.getCatchSpeedSeconds());
         pdc.set(keyOrigin, PersistentDataType.STRING, "official_shop");
         pdc.set(keyRodId, PersistentDataType.STRING, data.getId());
+        pdc.set(keyControl, PersistentDataType.DOUBLE, data.getControl());
+        pdc.set(keyResilience, PersistentDataType.DOUBLE, data.getResilience());
+        pdc.set(keyPassive, PersistentDataType.STRING, data.getPassive());
 
         if (data.getMinLevel() > 0) {
             pdc.set(keyMinLevel, PersistentDataType.INTEGER, data.getMinLevel());
@@ -263,20 +315,35 @@ public class AutoCatchRodManager {
 
         lore.add(mm.deserialize("<#38bdf8><bold>Spesifikasi Pancingan</bold></#38bdf8>"));
         if (data.isAutoCatch()) {
-            lore.add(mm.deserialize("<gray>- Mode:</gray> <green>Auto-Catch</green>"));
+            lore.add(mm.deserialize("<gray>- Mode:</gray> <green>Auto-Catch / Manual Fisch</green>"));
             lore.add(mm.deserialize("<gray>- Jeda Tarikan:</gray> <aqua>" + data.getCatchSpeedSeconds() + " detik</aqua>"));
         } else {
-            lore.add(mm.deserialize("<gray>- Mode:</gray> <white>Manual</white>"));
+            lore.add(mm.deserialize("<gray>- Mode:</gray> <aqua>Manual Fisch Minigame</aqua>"));
         }
 
         if (data.getLuckBonus() > 0) {
             int luckPct = (int) Math.round(data.getLuckBonus() * 100);
-            lore.add(mm.deserialize("<gray>- Bonus Keberuntungan:</gray> <yellow>+" + luckPct + "%</yellow>"));
+            lore.add(mm.deserialize("<gray>- Keberuntungan:</gray> <yellow>+" + luckPct + "%</yellow>"));
         }
 
         if (data.getWeightBonus() > 0) {
             int wPct = (int) Math.round(data.getWeightBonus() * 100);
-            lore.add(mm.deserialize("<gray>- Bonus Bobot Ikan:</gray> <gold>+" + wPct + "%</gold>"));
+            lore.add(mm.deserialize("<gray>- Bobot Ikan:</gray> <gold>+" + wPct + "%</gold>"));
+        }
+
+        if (data.getControl() != 0.0) {
+            int cPct = (int) Math.round(data.getControl() * 100);
+            lore.add(mm.deserialize("<gray>- Control Bar:</gray> <aqua>" + (cPct >= 0 ? "+" : "") + cPct + "%</aqua>"));
+        }
+
+        if (data.getResilience() != 0.0) {
+            int rPct = (int) Math.round(data.getResilience() * 100);
+            lore.add(mm.deserialize("<gray>- Resilience:</gray> <green>" + (rPct >= 0 ? "+" : "") + rPct + "%</green>"));
+        }
+
+        String passiveLbl = data.getPassiveDisplayLabel();
+        if (!passiveLbl.isEmpty()) {
+            lore.add(mm.deserialize("<gray>- Pasif:</gray> " + passiveLbl));
         }
 
         if (data.isUnbreakable()) {

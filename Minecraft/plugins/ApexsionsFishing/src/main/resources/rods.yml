@@ -4,31 +4,121 @@
 
 rods:
   standard_autocatch:
-    display-name: "<#38bdf8><bold>Pancingan Auto-Catch</bold></#38bdf8>"
+    display-name: "<#38bdf8><bold>Steady Craft Rod</bold></#38bdf8>"
     auto-catch: true
     luck-bonus: 0.0
     weight-bonus: 0.0
-    catch-speed-seconds: 20
+    catch-speed-seconds: 18
+    control: 0.10
+    resilience: 0.10
+    passive: "NONE"
     min-level: 1
     price-rupiah: 25000
     price-diamond: 50
     unbreakable: true
     custom-model-data: 1001
     description:
-      - "<gray>Pancingan otomatis untuk AFK fishing berkelanjutan.</gray>"
-      - "<gray>Memerlukan saldo kuota umpan virtual (/fish bait).</gray>"
+      - "<gray>Pancingan seimbang yang mendukung Auto-Catch dan Mode Manual.</gray>"
+      - "<gray>Memerlukan saldo kuota umpan virtual saat Auto-Catch (/fish bait).</gray>"
 
   lucky_autocatch:
-    display-name: "<gold><bold>Pancingan Auto-Catch Beruntung</bold></gold>"
+    display-name: "<gold><bold>Fortune Gilded Rod</bold></gold>"
     auto-catch: true
     luck-bonus: 0.25
     weight-bonus: 0.20
-    catch-speed-seconds: 15
+    catch-speed-seconds: 14
+    control: 0.08
+    resilience: 0.15
+    passive: "NONE"
     min-level: 15
     price-rupiah: 95000
     price-diamond: 180
     unbreakable: true
     custom-model-data: 1002
     description:
-      - "<gray>Pancingan otomatis kelas lanjut dengan tarikan lebih cepat.</gray>"
+      - "<gray>Pancingan otomatis kelas lanjut dengan tarikan cepat dan reel emas.</gray>"
       - "<gray>Meningkatkan peluang ikan langka (+25%) dan bobot (+20%).</gray>"
+
+  trident_rod:
+    display-name: "<aqua><bold>Trident Rod</bold></aqua>"
+    auto-catch: false
+    luck-bonus: 0.45
+    weight-bonus: 0.25
+    catch-speed-seconds: 12
+    control: 0.08
+    resilience: 0.10
+    passive: "ATLANTEAN_SLASH"
+    min-level: 10
+    price-rupiah: 160000
+    price-diamond: 300
+    unbreakable: true
+    custom-model-data: 1003
+    enchants:
+      lure: 1
+      luck_of_the_sea: 2
+    description:
+      - "<gray>Trisula kuno bergaya Fisch untuk pemburu tangkapan cepat.</gray>"
+      - "<aqua>Pasif Atlantean Slash:</aqua> <white>tebasan ikan +12% progres instan.</white>"
+
+  rod_of_the_depths:
+    display-name: "<light_purple><bold>Rod of the Depths</bold></light_purple>"
+    auto-catch: false
+    luck-bonus: 0.55
+    weight-bonus: 0.40
+    catch-speed-seconds: 11
+    control: 0.14
+    resilience: 0.15
+    passive: "SHADOW_ECHO"
+    min-level: 25
+    price-rupiah: 380000
+    price-diamond: 700
+    unbreakable: true
+    custom-model-data: 1004
+    enchants:
+      lure: 2
+      luck_of_the_sea: 2
+    description:
+      - "<gray>Tongkat obsidian palung laut dengan kristal arwah melayang.</gray>"
+      - "<light_purple>Pasif Shadow Entity:</light_purple> <white>bonus ikan ekstra tiap 3 tangkapan.</white>"
+
+  destiny_rod:
+    display-name: "<#f5c542><bold>Destiny Rod</bold></#f5c542>"
+    auto-catch: false
+    luck-bonus: 0.80
+    weight-bonus: 0.30
+    catch-speed-seconds: 13
+    control: 0.20
+    resilience: 0.10
+    passive: "SHINY_PRISM"
+    min-level: 35
+    price-rupiah: 520000
+    price-diamond: 950
+    unbreakable: true
+    custom-model-data: 1005
+    enchants:
+      lure: 2
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Pancingan bersayap putih dengan cincin halo emas di atas gagang.</gray>"
+      - "<#f5c542>Pasif Destiny Prism:</#f5c542> <white>peluang mutasi Berkilau (+25% harga jual).</white>"
+
+  heavens_rod:
+    display-name: "<white><bold>Heaven's Rod</bold></white>"
+    auto-catch: false
+    luck-bonus: 1.10
+    weight-bonus: 0.55
+    catch-speed-seconds: 12
+    control: 0.25
+    resilience: 0.25
+    passive: "HEAVENLY_BLESSING"
+    min-level: 50
+    price-rupiah: 950000
+    price-diamond: 1650
+    unbreakable: true
+    custom-model-data: 1006
+    enchants:
+      lure: 3
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Relik kristal puncak gletser dengan bar kontrol paling lebar.</gray>"
+      - "<white>Pasif Heavenly Blessing:</white> <gold>progres minigame cepat & mutasi Surgawi 2x.</gold>"

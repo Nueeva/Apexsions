@@ -20,6 +20,12 @@ settings:
     # Wajib berada di dalam Zona Memancing resmi untuk AFK Fishing (false = bebas di mana saja)
     require-zone: false
 
+  # Minigame aktif bergaya Fisch saat mode manual (Shake + Balance Bar + Pasif Rod)
+  active-minigame:
+    enabled: true
+    shake-tick-reduction: 24
+    allow-junk-instant-catch: true
+
   # Pengaturan Area / Zona Memancing (Integrasi WorldEdit)
   zones:
     # Tampilkan notifikasi action bar saat melempar kail di dalam zona

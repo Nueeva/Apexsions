@@ -23,18 +23,29 @@ public class FishingRodData {
     private int customModelData;
     private List<String> description;
     private Map<Enchantment, Integer> enchants;
+    private double control;
+    private double resilience;
+    private String passive;
 
     public FishingRodData(String id, String displayName, boolean autoCatch, double luckBonus, double weightBonus,
                           int catchSpeedSeconds, int minLevel, double priceRupiah, double priceDiamond,
                           boolean unbreakable, int customModelData, List<String> description) {
         this(id, displayName, autoCatch, luckBonus, weightBonus, catchSpeedSeconds, minLevel,
-                priceRupiah, priceDiamond, unbreakable, customModelData, description, Map.of());
+                priceRupiah, priceDiamond, unbreakable, customModelData, description, Map.of(), 0.0, 0.0, "NONE");
     }
 
     public FishingRodData(String id, String displayName, boolean autoCatch, double luckBonus, double weightBonus,
                           int catchSpeedSeconds, int minLevel, double priceRupiah, double priceDiamond,
                           boolean unbreakable, int customModelData, List<String> description,
                           Map<Enchantment, Integer> enchants) {
+        this(id, displayName, autoCatch, luckBonus, weightBonus, catchSpeedSeconds, minLevel,
+                priceRupiah, priceDiamond, unbreakable, customModelData, description, enchants, 0.0, 0.0, "NONE");
+    }
+
+    public FishingRodData(String id, String displayName, boolean autoCatch, double luckBonus, double weightBonus,
+                          int catchSpeedSeconds, int minLevel, double priceRupiah, double priceDiamond,
+                          boolean unbreakable, int customModelData, List<String> description,
+                          Map<Enchantment, Integer> enchants, double control, double resilience, String passive) {
         this.id = id;
         this.displayName = displayName;
         this.autoCatch = autoCatch;
@@ -48,6 +59,9 @@ public class FishingRodData {
         this.customModelData = Math.max(0, customModelData);
         this.description = description != null ? new ArrayList<>(description) : new ArrayList<>();
         this.enchants = enchants != null ? new LinkedHashMap<>(enchants) : new LinkedHashMap<>();
+        this.control = Math.max(-0.15, Math.min(0.45, control));
+        this.resilience = Math.max(-0.20, Math.min(0.60, resilience));
+        this.passive = passive != null && !passive.isBlank() ? passive.trim().toUpperCase(java.util.Locale.ROOT) : "NONE";
     }
 
     public String getId() {
@@ -148,5 +162,39 @@ public class FishingRodData {
 
     public void setEnchants(Map<Enchantment, Integer> enchants) {
         this.enchants = enchants != null ? new LinkedHashMap<>(enchants) : new LinkedHashMap<>();
+    }
+
+    public double getControl() {
+        return control;
+    }
+
+    public void setControl(double control) {
+        this.control = Math.max(-0.15, Math.min(0.45, control));
+    }
+
+    public double getResilience() {
+        return resilience;
+    }
+
+    public void setResilience(double resilience) {
+        this.resilience = Math.max(-0.20, Math.min(0.60, resilience));
+    }
+
+    public String getPassive() {
+        return passive;
+    }
+
+    public void setPassive(String passive) {
+        this.passive = passive != null && !passive.isBlank() ? passive.trim().toUpperCase(java.util.Locale.ROOT) : "NONE";
+    }
+
+    public String getPassiveDisplayLabel() {
+        return switch (passive) {
+            case "ATLANTEAN_SLASH" -> "<aqua>Atlantean Slash</aqua> <dark_gray>(Tebas +12% progres)</dark_gray>";
+            case "SHADOW_ECHO" -> "<light_purple>Shadow Entity</light_purple> <dark_gray>(Bonus ikan tiap 3 tangkapan)</dark_gray>";
+            case "SHINY_PRISM" -> "<#f5c542>Destiny Prism</#f5c542> <dark_gray>(Peluang Berkilau +25% harga)</dark_gray>";
+            case "HEAVENLY_BLESSING" -> "<white>Heavenly Blessing</white> <dark_gray>(Progres cepat & mutasi 2x)</dark_gray>";
+            default -> "";
+        };
     }
 }

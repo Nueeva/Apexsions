@@ -76,13 +76,13 @@ public class RodShopGUI implements InventoryHolder {
         inventory.setItem(4, createGuiItem(Material.NETHER_STAR,
                 "<#38bdf8><bold>Katalog Pancingan Resmi</bold></#38bdf8>",
                 List.of(
-                        "<gray>Pancingan resmi Apexsions mendukung Auto-Catch</gray>",
-                        "<gray>dan dapat di-enchant melalui Anvil.</gray>",
+                        "<gray>Pancingan resmi bergaya Fisch dengan skill pasif,</gray>",
+                        "<gray>dukungan Auto-Catch, dan upgrade Anvil.</gray>",
                         "",
                         "<gray>Mode bayar aktif:</gray> " + (diamondMode ? "<aqua><bold>Diamond</bold></aqua>" : "<gold><bold>Rupiah</bold></gold>")
                 )));
 
-        int[] displaySlots = {11, 15, 12, 14, 13, 10, 16};
+        int[] displaySlots = {10, 11, 12, 13, 14, 15, 16};
         int index = 0;
 
         for (FishingRodData rod : plugin.getRodManager().getAllRods()) {

@@ -467,6 +467,26 @@ public class LootGenerator {
         return pdc.getOrDefault(keyFishWeight, PersistentDataType.DOUBLE, 0.0);
     }
 
+    public void applyCatchMutation(@NotNull ItemStack item, @NotNull String label, @NotNull String hex, double priceMultiplier) {
+        if (item.getType().isAir() || priceMultiplier <= 1.0) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        double currentPrice = pdc.getOrDefault(keyFishPrice, PersistentDataType.DOUBLE, 0.0);
+        if (currentPrice <= 0.0) return;
+        long boostedPrice = Math.max(1L, Math.round(currentPrice * priceMultiplier));
+        pdc.set(keyFishPrice, PersistentDataType.DOUBLE, (double) boostedPrice);
+
+        List<Component> lore = meta.hasLore() && meta.lore() != null
+                ? new ArrayList<>(meta.lore())
+                : new ArrayList<>();
+        lore.add(mm.deserialize("<gray>Mutasi:</gray> <" + hex + "><bold>" + label + "</bold></" + hex + "> <dark_gray>("
+                + String.format(Locale.US, "%.2gx", priceMultiplier) + ")</dark_gray>"));
+        lore.add(mm.deserialize("<gold>Harga Baru:</gold> <yellow><bold>Rp " + String.format("%,d", boostedPrice) + "</bold></yellow>"));
+        meta.lore(lore);
+        item.setItemMeta(meta);
+    }
+
     public List<FishingLootItem> getFishTable() {
         return Collections.unmodifiableList(fishTable);
     }

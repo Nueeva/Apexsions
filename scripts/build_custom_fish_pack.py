@@ -12,13 +12,40 @@ import argparse
 import hashlib
 import io
 import json
+import sys
 import zipfile
 from pathlib import Path
 from typing import Dict, List, Tuple
 
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import model_3d_builder as m3d
+
 RGBA = Tuple[int, int, int, int]
+
+# Rich 3D Archetype & Palette mapping for all 18 Custom Non-Vanilla Fish Species
+# tex_name -> (archetype, primary, belly, fin, accent, glow, eye, hand_scale)
+FISH_3D_SPECS: Dict[str, Tuple[str, str, str, str, str, str, str, float]] = {
+    "fish_river_gudgeon":       ("reef",          "#84a98c", "#f1f5f9", "#64748b", "#d9f99d", "#bef264", "#fef08a", 0.95),
+    "fish_pond_carp":           ("royal_koi",     "#d97706", "#fef3c7", "#f97316", "#fbbf24", "#fde047", "#ffffff", 1.05),
+    "fish_swamp_catfish":       ("catfish",       "#57534e", "#d6d3d1", "#78716c", "#44403c", "#facc15", "#ef4444", 1.15),
+    "fish_moonlight_anchovy":   ("reef",          "#60a5fa", "#f8fafc", "#93c5fd", "#2563eb", "#e0f2fe", "#ffffff", 0.85),
+    "fish_crimson_snapper":     ("royal_koi",     "#dc2626", "#fecdd3", "#fb7185", "#ef4444", "#fde047", "#fef08a", 1.15),
+    "fish_coral_mandarin":      ("reef",          "#0284c7", "#bae6fd", "#f97316", "#facc15", "#22d3ee", "#ffffff", 0.95),
+    "fish_spined_porcupine":     ("puffer",        "#16a34a", "#ecfccb", "#4ade80", "#eab308", "#bef264", "#fef08a", 1.05),
+    "fish_lake_bass":           ("royal_koi",     "#65a30d", "#ecfccb", "#3f6212", "#84cc16", "#d9f99d", "#fef08a", 1.20),
+    "fish_bluefin_tuna":        ("swordfish",     "#1e3a8a", "#e2e8f0", "#38bdf8", "#0284c7", "#7dd3fc", "#ffffff", 1.50),
+    "fish_golden_stingray":     ("ray",           "#ca8a04", "#fef9c3", "#f59e0b", "#713f12", "#fde047", "#ffffff", 1.55),
+    "fish_abyssal_lantern":     ("lantern",       "#0e7490", "#164e63", "#06b6d4", "#1e3a8a", "#67e8f9", "#a5f3fc", 1.65),
+    "fish_swordfish":           ("swordfish",     "#0369a1", "#e0f2fe", "#22d3ee", "#0c4a6e", "#facc15", "#ffffff", 1.90),
+    "fish_ancient_arapaima":    ("swordfish",     "#7f1d1d", "#f5d0c5", "#ef4444", "#f59e0b", "#fca5a5", "#fde047", 2.00),
+    "fish_crystal_dragonet":    ("dragonet",      "#7e22ce", "#e9d5ff", "#a855f7", "#38bdf8", "#e879f9", "#67e8f9", 1.85),
+    "fish_megalodon_pup":       ("shark",         "#334155", "#f1f5f9", "#475569", "#1e293b", "#f43f5e", "#ef4444", 2.45),
+    "fish_kraken_tentacle":     ("kraken",        "#4c1d95", "#cbd5e1", "#7c3aed", "#be123c", "#f472b6", "#fde047", 2.45),
+    "fish_leviathan_core":      ("leviathan",     "#4c1d95", "#e2e8f0", "#9333ea", "#ec4899", "#fde047", "#38bdf8", 2.60),
+    "fish_aetherion_koi":       ("celestial_koi", "#0284c7", "#ffffff", "#f472b6", "#facc15", "#fde047", "#67e8f9", 2.40),
+}
 
 
 def hex_rgba(h: str) -> RGBA:
@@ -459,26 +486,19 @@ def build_fish_pack(in_rp: Path, out_rp: Path, preview_png: Path | None = None) 
         if cmd in seen_cmds:
             raise ValueError(f"Duplicate custom model data: {cmd}")
         seen_cmds.add(cmd)
-        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-        px = img.load()
-        assert len(grid) == 16, f"{tex_name} rows={len(grid)}"
-        for y, row in enumerate(grid):
-            assert len(row) == 16, f"{tex_name} row {y} len={len(row)}"
-            for x, ch_k in enumerate(row):
-                if ch_k != ".":
-                    px[x, y] = hex_rgba(pal[ch_k])
-        files[f"assets/apexsions/textures/item/{tex_name}.png"] = img_to_png_bytes(img)
-        files[f"assets/apexsions/models/item/{tex_name}.json"] = json.dumps({
-            "parent": "minecraft:item/generated",
-            "textures": {"layer0": f"apexsions:item/{tex_name}"},
-        }, indent=2).encode("utf-8")
+        arch, p_hex, b_hex, f_hex, a_hex, g_hex, e_hex, h_scale = FISH_3D_SPECS[tex_name]
+        atlas_bytes = m3d.build_atlas(tex_name, p_hex, b_hex, f_hex, a_hex, g_hex, e_hex)
+        model_doc = m3d.make_3d_fish_model(tex_name, arch, h_scale)
+        files[f"assets/apexsions/textures/item/{tex_name}.png"] = atlas_bytes
+        files[f"assets/apexsions/models/item/{tex_name}.json"] = json.dumps(model_doc, indent=2).encode("utf-8")
         by_material.setdefault(mat, []).append((cmd, tex_name))
 
         col = idx % cols_n
         row = idx // cols_n
         ox, oy = col * cw, row * ch
         d.rectangle([ox + 3, oy + 3, ox + cw - 4, oy + ch - 4], outline=(62, 74, 98, 255), fill=(28, 34, 48, 255))
-        big = img.resize((64, 64), Image.NEAREST)
+        atlas_im = Image.open(io.BytesIO(atlas_bytes))
+        big = atlas_im.resize((64, 64), Image.NEAREST)
         prev.paste(big, (ox + (cw - 64) // 2, oy + 6), big)
         d.text((ox + 8, oy + 76), f"{cmd} {tex_name[5:21]}", fill=(230, 238, 250, 255))
 

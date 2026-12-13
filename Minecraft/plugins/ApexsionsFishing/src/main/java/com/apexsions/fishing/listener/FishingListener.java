@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.CraftItemEvent;
@@ -22,12 +23,14 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,6 +81,7 @@ public class FishingListener implements Listener {
                     }
                     plugin.getAfkFishingService().registerCast(player, event.getHook(), rod);
                 } else if (event.getHook() != null) {
+                    plugin.getMinigameService().registerManualHook(player, event.getHook(), rod);
                     FishingZone zone = plugin.getZoneManager().getZoneAt(event.getHook().getLocation());
                     if (zone == null) {
                         zone = plugin.getZoneManager().getZoneAt(player.getLocation());
@@ -88,7 +92,9 @@ public class FishingListener implements Listener {
                                 .append(mm.deserialize(" <dark_gray>|</dark_gray> <yellow>Rate x" + zone.getRateMultiplier()
                                         + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>")));
                     } else if (isAutoRod && !autoEnabled) {
-                        player.sendActionBar(mm.deserialize("<gray>Auto-Catch: <red>NONAKTIF</red> <dark_gray>|</dark_gray> Mode Manual (<yellow>/autofish</yellow>)</gray>"));
+                        player.sendActionBar(mm.deserialize("<gray>Auto-Catch: <red>NONAKTIF</red> <dark_gray>|</dark_gray> <aqua>Klik Kiri / Shift: Shake</aqua></gray>"));
+                    } else if (plugin.getMinigameService().isEnabled()) {
+                        player.sendActionBar(mm.deserialize("<aqua>Fisch:</aqua> <gray>Klik Kiri / Shift untuk <yellow>Shake</yellow> agar cepat menyambar!</gray>"));
                     }
                 }
             }
@@ -98,13 +104,21 @@ public class FishingListener implements Listener {
                         && plugin.getAfkFishingService().isAutoFishingEnabled(player)
                         && event.getHook() != null) {
                     plugin.getAfkFishingService().triggerBiteCatch(player, event.getHook(), rod);
+                } else if (event.getHook() != null && plugin.getMinigameService().isEnabled()) {
+                    plugin.getMinigameService().clearManualHook(player.getUniqueId());
+                    player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.85f, 1.4f);
+                    player.sendActionBar(mm.deserialize("<gold><bold>! SAMBAR !</bold></gold> <white>Klik Kanan sekarang untuk Reel Minigame!</white>"));
                 }
             }
 
-            case REEL_IN, IN_GROUND, FAILED_ATTEMPT -> plugin.getAfkFishingService().cancelCast(player);
+            case REEL_IN, IN_GROUND, FAILED_ATTEMPT -> {
+                plugin.getAfkFishingService().cancelCast(player);
+                plugin.getMinigameService().clearManualHook(player.getUniqueId());
+            }
 
             case CAUGHT_FISH -> {
                 plugin.getAfkFishingService().cancelCast(player);
+                plugin.getMinigameService().clearManualHook(player.getUniqueId());
                 if (event.getCaught() instanceof Item caughtEntity) {
                     FishingZone zone = plugin.getZoneManager().getZoneAt(caughtEntity.getLocation());
                     if (zone == null) {
@@ -115,6 +129,17 @@ public class FishingListener implements Listener {
                         event.setCancelled(true);
                         caughtEntity.remove();
                         player.sendMessage(plugin.prefixedMessage("<red>Tangkapan gagal: tabel loot memancing kosong. Hubungi admin server.</red>"));
+                        return;
+                    }
+                    boolean skipJunkMinigame = plugin.getMinigameService().allowJunkInstantCatch()
+                            && res.lootItem.getCatchType() == CatchType.JUNK;
+                    if (plugin.getMinigameService().isEnabled() && !skipJunkMinigame) {
+                        event.setCancelled(true);
+                        caughtEntity.remove();
+                        if (event.getHook() != null && event.getHook().isValid()) {
+                            event.getHook().remove();
+                        }
+                        plugin.getMinigameService().startMinigame(player, rod, zone, res);
                         return;
                     }
                     caughtEntity.setItemStack(res.item);
@@ -218,29 +243,64 @@ public class FishingListener implements Listener {
         }
     }
 
-    // AFK fishing cancellation guards
+    // Fisch Shake & Active Minigame pull handlers (Java click/sneak + Bedrock tap/crouch)
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onPlayerInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        if (plugin.getMinigameService().hasActiveMinigame(player.getUniqueId())) {
+            event.setCancelled(true);
+            event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+            plugin.getMinigameService().triggerPull(player);
+            return;
+        }
+        Action action = event.getAction();
+        if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
+            plugin.getMinigameService().tryShake(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlayerToggleSneak(PlayerToggleSneakEvent event) {
+        if (event.isSneaking()) {
+            plugin.getMinigameService().tryShake(event.getPlayer());
+        }
+    }
+
+    // AFK fishing & active minigame cancellation guards
 
     @EventHandler
     public void onItemHeldChange(PlayerItemHeldEvent event) {
-        plugin.getAfkFishingService().cancelCast(event.getPlayer());
+        Player player = event.getPlayer();
+        plugin.getAfkFishingService().cancelCast(player);
+        plugin.getMinigameService().clearManualHook(player.getUniqueId());
+        plugin.getMinigameService().cancelSession(player.getUniqueId(), "<red>Tali terlepas! Joran diganti saat reel.</red>");
     }
 
     @EventHandler
     public void onSwapHand(PlayerSwapHandItemsEvent event) {
-        plugin.getAfkFishingService().cancelCast(event.getPlayer());
+        Player player = event.getPlayer();
+        plugin.getAfkFishingService().cancelCast(player);
+        plugin.getMinigameService().clearManualHook(player.getUniqueId());
+        plugin.getMinigameService().cancelSession(player.getUniqueId(), "<red>Tali terlepas! Tangan joran ditukar.</red>");
     }
 
     @EventHandler
     public void onDropItem(PlayerDropItemEvent event) {
         if (event.getItemDrop().getItemStack().getType() == Material.FISHING_ROD) {
-            plugin.getAfkFishingService().cancelCast(event.getPlayer());
+            Player player = event.getPlayer();
+            plugin.getAfkFishingService().cancelCast(player);
+            plugin.getMinigameService().clearManualHook(player.getUniqueId());
+            plugin.getMinigameService().cancelSession(player.getUniqueId(), "<red>Tali terlepas! Joran dijatuhkan.</red>");
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (!plugin.getAfkFishingService().hasActiveSession(player.getUniqueId())) return;
+        boolean hasAfk = plugin.getAfkFishingService().hasActiveSession(player.getUniqueId());
+        boolean hasMini = plugin.getMinigameService().hasActiveMinigame(player.getUniqueId());
+        if (!hasAfk && !hasMini) return;
 
         int heldSlot = player.getInventory().getHeldItemSlot();
         boolean touchesRod = (event.getCurrentItem() != null && event.getCurrentItem().getType() == Material.FISHING_ROD)
@@ -253,30 +313,42 @@ public class FishingListener implements Listener {
 
         if (touchesRod) {
             plugin.getAfkFishingService().cancelCast(player);
+            plugin.getMinigameService().cancelSession(player.getUniqueId(), "<red>Tali terlepas saat memindahkan joran.</red>");
         }
     }
 
     @EventHandler
     public void onTeleport(PlayerTeleportEvent event) {
-        plugin.getAfkFishingService().cancelCast(event.getPlayer());
-        plugin.getZoneManager().updatePlayerZone(event.getPlayer());
+        Player player = event.getPlayer();
+        plugin.getAfkFishingService().cancelCast(player);
+        plugin.getMinigameService().clearManualHook(player.getUniqueId());
+        plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
+        plugin.getZoneManager().updatePlayerZone(player);
     }
 
     @EventHandler
     public void onChangedWorld(PlayerChangedWorldEvent event) {
-        plugin.getAfkFishingService().cancelCast(event.getPlayer());
-        plugin.getZoneManager().updatePlayerZone(event.getPlayer());
+        Player player = event.getPlayer();
+        plugin.getAfkFishingService().cancelCast(player);
+        plugin.getMinigameService().clearManualHook(player.getUniqueId());
+        plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
+        plugin.getZoneManager().updatePlayerZone(player);
     }
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        plugin.getAfkFishingService().cancelCast(event.getEntity());
+        Player player = event.getEntity();
+        plugin.getAfkFishingService().cancelCast(player);
+        plugin.getMinigameService().clearManualHook(player.getUniqueId());
+        plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         plugin.getAfkFishingService().cancelCast(player);
+        plugin.getMinigameService().clearManualHook(player.getUniqueId());
+        plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
         plugin.getZoneManager().clearPlayerZone(player.getUniqueId());
         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
     }
