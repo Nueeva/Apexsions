@@ -108,6 +108,9 @@ public class FishingJournalGUI implements InventoryHolder {
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
                     meta.displayName(mm.deserialize(species.getDisplayName()));
+                    if (species.getCustomModelData() > 0) {
+                        meta.setCustomModelData(species.getCustomModelData());
+                    }
                     List<Component> lore = new ArrayList<>();
                     lore.add(Component.empty());
                     lore.add(mm.deserialize("<gray>Kelangkaan:</gray> ").append(species.getRarity().getFormattedComponent()));
