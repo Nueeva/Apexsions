@@ -2,6 +2,7 @@ package com.apexsions.economy.integration;
 
 import com.apexsions.economy.ApexsionsEconomy;
 import com.apexsions.economy.currency.Currency;
+import com.apexsions.economy.util.NumberFormatUtil;
 import net.milkbowl.vault.economy.AbstractEconomy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
@@ -56,9 +57,9 @@ public class ApexsionsVaultEconomy extends AbstractEconomy {
     public String format(double amount) {
         Currency c = getRupiahCurrency();
         if (c != null) {
-            return c.isPrefix() ? c.getSymbol() + String.format("%,.0f", amount) : String.format("%,.0f", amount) + " " + c.getSymbol();
+            return NumberFormatUtil.formatFull(amount, c);
         }
-        return "Rp " + String.format("%,.0f", amount);
+        return "Rp. " + String.format("%,.0f", amount);
     }
 
     @Override

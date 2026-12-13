@@ -3,6 +3,7 @@ package com.apexsions.economy;
 import com.apexsions.core.gui.core.GuiClickListener;
 import com.apexsions.economy.command.AdminEconomyCommand;
 import com.apexsions.economy.command.AuctionCommand;
+import com.apexsions.economy.command.BaltopCommand;
 import com.apexsions.economy.command.EconomyCommand;
 import com.apexsions.economy.command.PayCommand;
 import com.apexsions.economy.currency.CurrencyRegistry;
@@ -120,6 +121,15 @@ public class ApexsionsEconomy extends JavaPlugin {
             ecoPlugin.setTabCompleter(ecoCmd);
         } else {
             registerDynamicCommand("economy", ecoCmd, java.util.List.of("eco", "uang", "bal"));
+        }
+
+        BaltopCommand baltopCmd = new BaltopCommand(this);
+        PluginCommand baltopPlugin = getCommand("baltop");
+        if (baltopPlugin != null) {
+            baltopPlugin.setExecutor(baltopCmd);
+            baltopPlugin.setTabCompleter(baltopCmd);
+        } else {
+            registerDynamicCommand("baltop", baltopCmd, java.util.List.of("balancetop", "topekonomi"));
         }
 
         PayCommand payCmd = new PayCommand(this);

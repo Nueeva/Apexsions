@@ -87,12 +87,12 @@ public class EconomyMainMenu extends Gui {
                 .name("&6&l[🏆] LEADERBOARD KEKAYAAN")
                 .lore(List.of(
                         "&7Lihat daftar pemain terkaya di server",
-                        "&7untuk Rupiah dan Diamond 💎.",
+                        "&7untuk Rupiah (Rp.) dan Diamond 💎.",
                         " ",
-                        "&6Klik untuk membuka peringkat >"
+                        "&6Tap / Klik untuk pilih mata uang >"
                 ))
                 .build(), event -> {
-            new EconomyLeaderboardMenu(plugin, player, "rupiah", this).open();
+            new BaltopSelectMenu(plugin, player, this).open();
         }));
 
         // 5. Auction House Button (Slot 25)

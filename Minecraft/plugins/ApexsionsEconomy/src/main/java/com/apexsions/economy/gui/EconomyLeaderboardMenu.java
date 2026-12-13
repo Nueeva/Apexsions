@@ -50,9 +50,9 @@ public class EconomyLeaderboardMenu extends Gui {
     }
 
     private static String currencyLabel(String currencyId) {
-        if ("diamond".equalsIgnoreCase(currencyId)) return "Diamond";
-        if ("rupiah".equalsIgnoreCase(currencyId)) return "Rupiah";
-        return currencyId != null ? currencyId.toUpperCase() : "Rupiah";
+        if ("diamond".equalsIgnoreCase(currencyId)) return "Diamond 💎";
+        if ("rupiah".equalsIgnoreCase(currencyId)) return "Rupiah (Rp.)";
+        return currencyId != null ? currencyId.toUpperCase() : "Rupiah (Rp.)";
     }
 
     @Override
@@ -86,15 +86,15 @@ public class EconomyLeaderboardMenu extends Gui {
 
         // Currency Tabs (Slots 1, 2)
         setButton(1, new GuiButton(new ItemBuilder(Material.EMERALD)
-                .miniName(currencyId.equals("rupiah") ? "<green><bold>Peringkat Rupiah (Aktif)</bold></green>" : "<green><bold>Peringkat Rupiah</bold></green>")
-                .miniLore(List.of("<gray>Peringkat kekayaan Rupiah (Top 100).</gray>", "", "<yellow>Klik untuk beralih</yellow>"))
+                .miniName(currencyId.equals("rupiah") ? "<green><bold>Top Rupiah (Rp.) [Aktif]</bold></green>" : "<green><bold>Top Rupiah (Rp.)</bold></green>")
+                .miniLore(List.of("<gray>Peringkat kekayaan Rupiah (Top 100).</gray>", "", "<yellow>Tap / Klik untuk beralih</yellow>"))
                 .build(), event -> {
             new EconomyLeaderboardMenu(plugin, player, "rupiah", parent, 1).open();
         }));
 
         setButton(2, new GuiButton(new ItemBuilder(Material.DIAMOND)
-                .miniName(currencyId.equals("diamond") ? "<aqua><bold>Peringkat Diamond (Aktif)</bold></aqua>" : "<aqua><bold>Peringkat Diamond</bold></aqua>")
-                .miniLore(List.of("<gray>Peringkat kekayaan Diamond (Top 100).</gray>", "", "<yellow>Klik untuk beralih</yellow>"))
+                .miniName(currencyId.equals("diamond") ? "<aqua><bold>Top Diamond 💎 [Aktif]</bold></aqua>" : "<aqua><bold>Top Diamond 💎</bold></aqua>")
+                .miniLore(List.of("<gray>Peringkat kekayaan Diamond 💎 (Top 100).</gray>", "", "<yellow>Tap / Klik untuk beralih</yellow>"))
                 .build(), event -> {
             new EconomyLeaderboardMenu(plugin, player, "diamond", parent, 1).open();
         }));
@@ -102,7 +102,7 @@ public class EconomyLeaderboardMenu extends Gui {
         // 2. Profil Kamu Card (Slot 4 - Player Head)
         List<Component> profileLore = new ArrayList<>();
         profileLore.add(MM.deserialize("<gray>Nama: <white><name></white></gray>", Placeholder.unparsed("name", player.getName())));
-        profileLore.add(MM.deserialize("<gray>Saldo: <yellow><bal></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.format(myBal, curr))));
+        profileLore.add(MM.deserialize("<gray>Saldo: <yellow><bal></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.formatFull(myBal, curr))));
         profileLore.add(MM.deserialize("<gray>Peringkat Anda: <yellow><rank></yellow></gray>", Placeholder.unparsed("rank", rankStr)));
         profileLore.add(MM.deserialize("<gray>Mata Uang: <white><curr></white></gray>", Placeholder.unparsed("curr", displayCurr)));
 
@@ -136,7 +136,7 @@ public class EconomyLeaderboardMenu extends Gui {
                     Placeholder.unparsed("name", name)
             );
             List<Component> headLore = List.of(
-                    MM.deserialize("<gray>Saldo: <yellow><bold><bal></bold></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.format(entry.getBalance(), curr))),
+                    MM.deserialize("<gray>Saldo: <yellow><bold><bal></bold></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.formatFull(entry.getBalance(), curr))),
                     MM.deserialize("<gray>Status: </gray>" + statusTag)
             );
 
@@ -150,7 +150,7 @@ public class EconomyLeaderboardMenu extends Gui {
         }
 
         // 4. Navigation Controls
-        setButton(45, new BackButton(this, parent));
+        setButton(45, new BackButton(this, parent != null ? parent : new BaltopSelectMenu(plugin, player)));
 
         if (validPage > 1) {
             setButton(47, new GuiButton(new ItemBuilder(Material.ARROW).miniName("<yellow>Top " + ((validPage - 1) * 10) + " (Sebelumnya)</yellow>").build(), event -> {
