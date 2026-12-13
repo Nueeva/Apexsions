@@ -263,17 +263,19 @@ def make_rank_badge(
     muted: bool = False,
 ) -> Image.Image:
     """
-    Generates a crisp 2x-retina (22px tall -> height: 11, ascent: 9) bold pixel-craft badge.
-    Every letter stem is 2 UI pixels wide with high-contrast dark slate body so rank tags
-    read sharply at any GUI scale in Chat, Scoreboard, and Join/Quit messages.
+    Generates a compact, line-aligned 2x-retina badge (22px -> height: 9, ascent: 8)
+    matching vanilla chat line height so consecutive lines never touch, plus an
+    invisible 2px right advance spacer so badges never collide with adjacent '[Lv.X]'.
     """
     primary = hex_rgba(primary_hex)
     accent = hex_rgba(accent_hex)
     text_w = measure_text(label)
-    icon_space = 10 if icon_key else 0
-    pad_l = 4
-    pad_r = 4
-    w = pad_l + icon_space + text_w + pad_r
+    icon_space = 9 if icon_key else 0
+    pad_l = 3
+    pad_r = 3
+    badge_w = pad_l + icon_space + text_w + pad_r
+    gap_px = 2
+    w = badge_w + gap_px
     h = 11
 
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -287,13 +289,13 @@ def make_rank_badge(
     bevel_bot = darken(primary, 0.45) if not muted else hex_rgba("#1e293b")
 
     for y in range(h):
-        for x in range(w):
-            if (x == 0 or x == w - 1) and (y == 0 or y == h - 1):
+        for x in range(badge_w):
+            if (x == 0 or x == badge_w - 1) and (y == 0 or y == h - 1):
                 continue
-            is_border = (x == 0 or x == w - 1 or y == 0 or y == h - 1)
+            is_border = (x == 0 or x == badge_w - 1 or y == 0 or y == h - 1)
             if is_border:
                 if y == 0:
-                    t = abs((x / max(1, w - 1)) - 0.5) * 2.0
+                    t = abs((x / max(1, badge_w - 1)) - 0.5) * 2.0
                     px[x, y] = blend(bevel_top, border_outer, 0.35 if ornate else 0.65) if t < 0.78 else border_outer
                 elif y == h - 1:
                     px[x, y] = darken(border_outer, 0.65)
@@ -311,9 +313,9 @@ def make_rank_badge(
     if ornate:
         glint = lighten(accent, 0.48)
         px[1, 1] = glint
-        px[w - 2, 1] = glint
+        px[badge_w - 2, 1] = glint
         px[1, h - 2] = darken(accent, 0.70)
-        px[w - 2, h - 2] = darken(accent, 0.70)
+        px[badge_w - 2, h - 2] = darken(accent, 0.70)
 
     text_x = pad_l
     if icon_key:
@@ -333,7 +335,10 @@ def make_rank_badge(
     shadow = (4, 6, 12, 250)
     draw_pixel_text(img, text_x, 2, label, fg, shadow)
 
-    # Upscale 2x nearest-neighbor so height=11 renders razor-sharp 2x retina pixel craft
+    # Tiny alpha=2 pixel on far-right bottom corner keeps BitmapProvider right gap intact without visible artifact
+    px[w - 1, h - 1] = (0, 0, 0, 2)
+
+    # Upscale 2x nearest-neighbor so bitmap renders razor-sharp at compact height=9
     return img.resize((w * 2, h * 2), resample=Image.NEAREST)
 
 
@@ -864,6 +869,48 @@ def img_to_png_bytes(img: Image.Image) -> bytes:
     return bio.getvalue()
 
 
+def make_fishing_hook_entity_tex() -> Image.Image:
+    """16x16 luminous golden-aqua custom bobber lure entity texture (replaces vanilla red-white bobber)."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    gold_hi = hex_rgba("#fef08a")
+    gold = hex_rgba("#f5c542")
+    aqua_hi = hex_rgba("#a5f3fc")
+    aqua = hex_rgba("#22d3ee")
+    cyan_mid = hex_rgba("#0284c7")
+    navy_rim = hex_rgba("#0f172a")
+    steel = hex_rgba("#e2e8f0")
+
+    # Golden top eyelet loop
+    for x in (7, 8):
+        px[x, 1] = gold
+        px[x, 2] = gold_hi
+
+    # Luminous Aqua-Gold Orb Bobber (y=3..10, x=4..11)
+    rows = [
+        (3, 6, 9, navy_rim, gold_hi),
+        (4, 5, 10, gold, aqua_hi),
+        (5, 4, 11, navy_rim, aqua),
+        (6, 4, 11, navy_rim, aqua),
+        (7, 4, 11, navy_rim, cyan_mid),
+        (8, 4, 11, navy_rim, gold),
+        (9, 5, 10, navy_rim, gold_hi),
+        (10, 6, 9, navy_rim, navy_rim),
+    ]
+    for y, x0, x1, edge_col, fill_col in rows:
+        for x in range(x0, x1 + 1):
+            is_edge = (x == x0 or x == x1 or y in (3, 10))
+            px[x, y] = edge_col if is_edge else fill_col
+    px[6, 5] = (255, 255, 255, 255)
+    px[6, 6] = aqua_hi
+
+    # Curved steel hook underneath
+    for x, y in [(7, 11), (8, 11), (8, 12), (8, 13), (7, 14), (6, 14), (5, 13), (5, 12)]:
+        px[x, y] = steel if y < 14 else gold_hi
+    px[5, 11] = aqua_hi
+    return img
+
+
 def make_pack_icon() -> Image.Image:
     """64x64 crisp Apexsions pack.png emblem."""
     img = Image.new("RGBA", (64, 64), hex_rgba("#0b0f19"))
@@ -907,7 +954,7 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
 
     preview_items: List[Tuple[str, Image.Image]] = []
 
-    # 1. Rank Badges (2x crisp canvas mapped to height=11, ascent=9 for readable 2px bold stems)
+    # 1. Rank Badges (compact height=9, ascent=8 aligns cleanly with 9px chat lines without touching)
     for key, ch, label, p_hex, a_hex, icon, ornate, muted in RANK_SPECS:
         img = make_rank_badge(label, p_hex, a_hex, icon, ornate=ornate, muted=muted)
         tex_rel = f"apexsions:font/rank_{key}.png"
@@ -915,8 +962,8 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         font_providers.append({
             "type": "bitmap",
             "file": tex_rel,
-            "ascent": 9,
-            "height": 11,
+            "ascent": 8,
+            "height": 9,
             "chars": [ch],
         })
         preview_items.append((f"rank_{key}", img))
@@ -1101,6 +1148,8 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         "ui.rank_up": {"sounds": [{"name": "apexsions:ui/ui_rank_up", "volume": 0.85}]},
         "ui.rare_catch": {"sounds": [{"name": "apexsions:ui/ui_rare_catch", "volume": 0.85}]},
     }, indent=2).encode("utf-8")
+
+    files["assets/minecraft/textures/entity/fishing_hook.png"] = img_to_png_bytes(make_fishing_hook_entity_tex())
 
     # 8. pack.mcmeta & pack.png (1.21.4 - 26.3+ dual compatibility)
     files["pack.mcmeta"] = json.dumps({

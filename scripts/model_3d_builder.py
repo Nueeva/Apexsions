@@ -409,83 +409,105 @@ def make_3d_fish_model(tex_name: str, archetype: str, hand_scale: float) -> dict
 
 
 # ==============================================================================
-# 6 ROBLOX FISCH-INSPIRED 3D FISHING RODS (Idle + Cast)
+# 6 ROBLOX FISCH-INSPIRED 3D FISHING RODS (Compact Uncropped First-Person Silhouettes)
 # ==============================================================================
 def make_3d_rod_model(tex_name: str, style: str, cast: bool = False) -> dict:
-    """Sculpts a 3D multi-part Blockbench-style Roblox Fisch fishing rod."""
+    """
+    Sculpts 6 unmistakable Roblox Fisch-inspired 3D fishing rods tightly framed within
+    y=0..16 so the ENTIRE rod, signature ornament, and cast tip stay visible on screen.
+    """
     els: List[dict] = []
 
-    # Lower Handle & Pommel (anchored around x=8, z=8, y=-1..6)
-    els.append(_box((7.0, -1.5, 7.0), (9.0, 0.0, 9.0), CELL_METAL))            # Pommel cap
-    els.append(_box((7.1, 0.0, 7.1), (8.9, 5.5, 8.9), CELL_WRAP))              # Braided handle grip
-    els.append(_box((6.9, 5.5, 6.9), (9.1, 6.8, 9.1), CELL_METAL))             # Foregrip collar
+    # Compact Handle & Pommel (y=0..4.5, anchored cleanly at hand grip)
+    els.append(_box((7.1, -0.4, 7.1), (8.9, 0.8, 8.9), CELL_METAL))            # Pommel cap
+    els.append(_box((7.2, 0.8, 7.2), (8.8, 4.4, 8.8), CELL_WRAP))              # Braided grip
+    els.append(_box((6.9, 4.4, 6.9), (9.1, 5.4, 9.1), CELL_METAL))             # Foregrip collar
 
-    # 3D Reel Housing protruding cleanly forward (-Z)
-    els.append(_box((6.8, 4.0, 5.0), (9.2, 6.4, 7.1), CELL_METAL))
-    els.append(_box((6.3, 4.4, 5.4), (9.7, 6.0, 6.7), CELL_CRYSTAL))           # Gem / spool drum
+    # Side-mounted 3D Reel Housing
+    els.append(_box((6.8, 3.2, 5.2), (9.2, 5.0, 7.2), CELL_METAL))
+    els.append(_box((6.3, 3.5, 5.5), (9.7, 4.7, 6.9), CELL_CRYSTAL))
 
-    # Tapered forward-curved arched Rod Shaft (3 articulated segments curving toward -Z)
-    els.append(_box((7.3, 6.6, 7.2), (8.7, 13.5, 8.6), CELL_WOOD, rot=(-22.5, "x", (8, 6.8, 7.9))))
-    els.append(_box((7.45, 12.2, 4.3), (8.55, 19.2, 5.5), CELL_WOOD, rot=(-22.5, "x", (8, 12.6, 5.0))))
-    els.append(_box((7.6, 17.8, 1.4), (8.4, 24.5, 2.3), CELL_METAL, rot=(-45.0, "x", (8, 18.2, 2.0))))
+    # Tapered Forward-Arched Shaft (compact y=5.2..15.2 so tip NEVER clips off screen!)
+    els.append(_box((7.35, 5.2, 7.35), (8.65, 10.2, 8.65), CELL_WOOD, rot=(-22.5, "x", (8, 5.4, 8.0))))
+    els.append(_box((7.5, 9.4, 5.0), (8.5, 14.2, 6.0), CELL_WOOD, rot=(-22.5, "x", (8, 9.6, 5.6))))
+    els.append(_box((7.65, 13.0, 2.8), (8.35, 16.5, 3.5), CELL_METAL, rot=(-45.0, "x", (8, 13.4, 3.2))))
 
-    # Eye line guides along shaft
-    els.append(_box((7.7, 11.2, 4.8), (8.3, 12.0, 5.8), CELL_METAL))
-    els.append(_box((7.75, 16.5, 1.8), (8.25, 17.3, 2.8), CELL_METAL))
+    # Eye guides along the curve
+    els.append(_box((7.7, 8.8, 5.4), (8.3, 9.5, 6.3), CELL_METAL))
+    els.append(_box((7.75, 12.6, 3.2), (8.25, 13.3, 4.1), CELL_METAL))
 
-    # Signature Fisch Style Ornament Sculptures!
+    # Signature Fisch Geometry placed cleanly in y=5..15 (100% visible in 1st-person + GUI!)
     if style == "trident":
-        # Atlantean Trident Rod: 3-pronged golden fork at upper shaft + gem collar
-        els.append(_box((6.4, 15.0, 1.6), (9.6, 16.2, 3.0), CELL_METAL, rot=(-22.5, "x", (8, 15.6, 2.3))))
-        els.append(_box((5.2, 15.4, 0.2), (6.4, 21.8, 1.6), CELL_METAL, rot=(-22.5, "x", (5.8, 15.6, 1.0))))
-        els.append(_box((9.6, 15.4, 0.2), (10.8, 21.8, 1.6), CELL_METAL, rot=(-22.5, "x", (10.2, 15.6, 1.0))))
-        els.append(_box((7.4, 15.2, 0.5), (8.6, 23.0, 1.7), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 15.6, 1.0))))
+        # Atlantean Trident Rod: wide royal-gold crossbar + 3 sweeping aquamarine trident prongs!
+        els.append(_box((3.8, 8.0, 5.2), (12.2, 9.2, 6.4), CELL_METAL, rot=(-22.5, "x", (8, 8.6, 5.8))))
+        els.append(_box((6.9, 7.8, 4.8), (9.1, 9.8, 6.8), CELL_CRYSTAL, shade_flag=False))
+        # Left, Center, Right sweeping Trident blades
+        els.append(_box((3.8, 9.0, 4.2), (5.0, 15.0, 5.4), CELL_METAL, rot=(-22.5, "x", (4.4, 9.0, 4.8))))
+        els.append(_box((11.0, 9.0, 4.2), (12.2, 15.0, 5.4), CELL_METAL, rot=(-22.5, "x", (11.6, 9.0, 4.8))))
+        els.append(_box((7.3, 9.2, 3.8), (8.7, 16.2, 5.0), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 9.2, 4.4))))
+        # Trident side barbs
+        els.append(_box((2.8, 12.0, 3.4), (4.0, 13.4, 4.4), CELL_CRYSTAL, rot=(22.5, "z", (4.0, 12.6, 3.9))))
+        els.append(_box((12.0, 12.0, 3.4), (13.2, 13.4, 4.4), CELL_CRYSTAL, rot=(-22.5, "z", (12.0, 12.6, 3.9))))
     elif style == "depths":
-        # Rod of the Depths: Curved obsidian bone horns embracing a floating purple Soul Crystal
-        els.append(_box((5.0, 11.0, 4.0), (6.5, 17.0, 5.6), CELL_WING, rot=(22.5, "z", (6.5, 11.5, 4.8))))
-        els.append(_box((9.5, 11.0, 4.0), (11.0, 17.0, 5.6), CELL_WING, rot=(-22.5, "z", (9.5, 11.5, 4.8))))
-        els.append(_box((6.8, 13.8, 3.2), (9.2, 16.4, 5.6), CELL_GLOW, shade_flag=False))
+        # Rod of the Depths: Abyssal spiky obsidian tail + curved bone ribs cradling a HUGE glowing purple Spirit Core!
+        els.append(_box((6.5, 4.2, 8.8), (9.5, 5.4, 10.2), CELL_DARK))
+        els.append(_box((4.4, 7.0, 5.0), (5.9, 13.0, 6.6), CELL_WING, rot=(22.5, "z", (5.8, 7.4, 5.8))))
+        els.append(_box((10.1, 7.0, 5.0), (11.6, 13.0, 6.6), CELL_WING, rot=(-22.5, "z", (10.2, 7.4, 5.8))))
+        els.append(_box((5.2, 12.2, 3.8), (6.8, 13.8, 5.4), CELL_WING, rot=(-22.5, "z", (6.0, 13.0, 4.6))))
+        els.append(_box((9.2, 12.2, 3.8), (10.8, 13.8, 5.4), CELL_WING, rot=(22.5, "z", (10.0, 13.0, 4.6))))
+        els.append(_box((6.4, 9.2, 3.8), (9.6, 12.4, 7.0), CELL_GLOW, shade_flag=False))
     elif style == "destiny":
-        # Destiny Rod: Ivory diamond handle + twin white Angel Wings + floating Golden Halo!
-        els.append(_box((2.2, 5.8, 7.3), (7.0, 10.5, 8.7), CELL_WING, rot=(22.5, "z", (7.0, 6.5, 8.0))))
-        els.append(_box((9.0, 5.8, 7.3), (13.8, 10.5, 8.7), CELL_WING, rot=(-22.5, "z", (9.0, 6.5, 8.0))))
-        # Golden Halo Ring circling mid-shaft
-        els.append(_box((5.2, 14.5, 2.2), (10.8, 15.4, 3.2), CELL_METAL, shade_flag=False))
-        els.append(_box((5.2, 14.5, 6.2), (10.8, 15.4, 7.2), CELL_METAL, shade_flag=False))
-        els.append(_box((5.2, 14.5, 3.2), (6.2, 15.4, 6.2), CELL_METAL, shade_flag=False))
-        els.append(_box((9.8, 14.5, 3.2), (10.8, 15.4, 6.2), CELL_METAL, shade_flag=False))
+        # Destiny Rod: Big feathered Angel Wings spreading horizontally + gleaming 24k Gold Halo ring in upper center!
+        els.append(_box((1.2, 5.2, 6.6), (7.0, 8.8, 8.0), CELL_WING, rot=(22.5, "z", (7.0, 6.0, 7.3))))
+        els.append(_box((9.0, 5.2, 6.6), (14.8, 8.8, 8.0), CELL_WING, rot=(-22.5, "z", (9.0, 6.0, 7.3))))
+        els.append(_box((2.4, 8.4, 6.0), (6.6, 10.4, 7.2), CELL_WING, rot=(22.5, "z", (6.6, 8.8, 6.6))))
+        els.append(_box((9.4, 8.4, 6.0), (13.6, 10.4, 7.2), CELL_WING, rot=(-22.5, "z", (9.4, 8.8, 6.6))))
+        # Golden Halo Ring cleanly encircling upper shaft (y=11.4..12.2)
+        els.append(_box((4.6, 11.4, 2.8), (11.4, 12.3, 3.8), CELL_METAL, shade_flag=False))
+        els.append(_box((4.6, 11.4, 7.2), (11.4, 12.3, 8.2), CELL_METAL, shade_flag=False))
+        els.append(_box((4.6, 11.4, 3.8), (5.6, 12.3, 7.2), CELL_METAL, shade_flag=False))
+        els.append(_box((10.4, 11.4, 3.8), (11.4, 12.3, 7.2), CELL_METAL, shade_flag=False))
     elif style == "heavens":
-        # Heaven's Rod: Alpine ice crossguard wings + glowing sky runes + crystal crown tip
-        els.append(_box((3.2, 6.5, 7.0), (7.2, 8.6, 9.0), CELL_CRYSTAL, rot=(22.5, "z", (7.0, 7.2, 8.0))))
-        els.append(_box((8.8, 6.5, 7.0), (12.8, 8.6, 9.0), CELL_CRYSTAL, rot=(-22.5, "z", (9.0, 7.2, 8.0))))
-        els.append(_box((7.1, 18.8, -0.5), (8.9, 21.8, 1.5), CELL_GLOW, shade_flag=False))
+        # Heaven's Rod: Celestial double frost-gold wings + diamond starburst crown + hanging glowing star orb!
+        els.append(_box((2.4, 5.4, 6.8), (7.2, 7.4, 8.6), CELL_CRYSTAL, rot=(22.5, "z", (7.0, 6.2, 7.7))))
+        els.append(_box((8.8, 5.4, 6.8), (13.6, 7.4, 8.6), CELL_CRYSTAL, rot=(-22.5, "z", (9.0, 6.2, 7.7))))
+        els.append(_box((4.8, 12.0, 3.4), (11.2, 13.0, 4.4), CELL_METAL, shade_flag=False))
+        els.append(_box((7.1, 13.2, 0.2), (8.9, 15.6, 2.0), CELL_GLOW, shade_flag=False))
+        els.append(_box((6.5, 13.8, 0.6), (9.5, 14.8, 1.6), CELL_CRYSTAL, shade_flag=False))
     elif style == "lucky":
-        # Fortune Gilded Rod: twin golden clover flanges + glowing emerald reel
-        els.append(_box((5.6, 6.2, 7.3), (10.4, 7.6, 8.7), CELL_METAL))
-        els.append(_box((7.3, 19.0, -0.4), (8.7, 20.4, 1.0), CELL_GLOW, shade_flag=False))
+        # Fortune Gilded Rod: Oversized 4-leaf Golden Clover emblem & twin coin flanges on mid-shaft!
+        els.append(_box((5.0, 6.6, 6.2), (11.0, 8.0, 7.6), CELL_METAL))
+        els.append(_box((5.2, 8.2, 5.0), (7.6, 10.6, 6.2), CELL_GLOW, shade_flag=False))
+        els.append(_box((8.4, 8.2, 5.0), (10.8, 10.6, 6.2), CELL_GLOW, shade_flag=False))
+        els.append(_box((6.6, 9.8, 4.4), (9.4, 12.2, 5.6), CELL_METAL))
+        els.append(_box((7.3, 13.4, 1.0), (8.7, 15.0, 2.4), CELL_GLOW, shade_flag=False))
     else:
-        # Steady Craft Rod: heavy brass gear wheel reel accent
-        els.append(_box((6.2, 4.2, 4.8), (6.8, 6.2, 7.0), CELL_METAL))
+        # Steady Craft Rod: Large spoked brass wheel reel attached on side of oak grip!
+        els.append(_box((5.0, 2.6, 4.6), (6.6, 6.0, 8.0), CELL_METAL))
+        els.append(_box((4.6, 3.6, 5.6), (5.2, 5.0, 7.0), CELL_CRYSTAL))
+        els.append(_box((7.3, 13.4, 1.2), (8.7, 14.4, 2.6), CELL_METAL))
 
-    # Hanging fishing line + 3D bobber lure when NOT cast
+    # Hanging line + bobber (idle) OR taut shimmering forward cast thread stub (cast)
     if not cast:
-        els.append(_box((7.85, 13.0, -3.2), (8.15, 22.0, -2.9), CELL_WING))       # Crisp white line
-        els.append(_box((7.1, 11.4, -3.9), (8.9, 13.0, -2.1), CELL_GLOW))         # Glowing bobber top
-        els.append(_box((7.2, 10.2, -3.8), (8.8, 11.4, -2.2), CELL_WING))         # Bobber base
-        els.append(_box((7.6, 9.2, -3.3), (8.4, 10.2, -2.7), CELL_METAL))         # Hook curve
+        els.append(_box((7.85, 8.8, -0.4), (8.15, 15.0, -0.1), CELL_WING))       # Hanging line
+        els.append(_box((7.1, 7.2, -1.1), (8.9, 8.8, 0.7), CELL_GLOW, shade_flag=False))  # Glowing top half
+        els.append(_box((7.2, 6.0, -1.0), (8.8, 7.2, 0.6), CELL_WING))           # White lower half
+        els.append(_box((7.6, 5.0, -0.5), (8.4, 6.0, 0.1), CELL_METAL))          # Gold hook
+    else:
+        els.append(_box((7.85, 13.8, -2.5), (8.15, 15.4, 1.2), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 14.8, 1.2))))
 
     doc = {
         "texture_size": [64, 64],
         "textures": {"0": f"apexsions:item/{tex_name}", "particle": f"apexsions:item/{tex_name}"},
         "elements": els,
         "display": {
-            "thirdperson_righthand": {"rotation": [42, 0, 0], "translation": [0, 2.5, 2.0], "scale": [0.95, 0.95, 0.95]},
-            "thirdperson_lefthand": {"rotation": [42, 0, 0], "translation": [0, 2.5, 2.0], "scale": [0.95, 0.95, 0.95]},
-            "firstperson_righthand": {"rotation": [30, -8, -4], "translation": [2.2, 1.8, 0.5], "scale": [0.85, 0.85, 0.85]},
-            "firstperson_lefthand": {"rotation": [30, 8, 4], "translation": [2.2, 1.8, 0.5], "scale": [0.85, 0.85, 0.85]},
-            "ground": {"rotation": [0, 0, 45], "translation": [0, 3.5, 0], "scale": [0.7, 0.7, 0.7]},
-            "gui": {"rotation": [28, 225, 0], "translation": [-1.0, -2.2, 0], "scale": [0.56, 0.56, 0.56]},
-            "fixed": {"rotation": [0, 90, 0], "translation": [0, -2.0, 0], "scale": [0.8, 0.8, 0.8]},
+            "thirdperson_righthand": {"rotation": [36, 0, 0], "translation": [0, 3.0, 1.5], "scale": [0.95, 0.95, 0.95]},
+            "thirdperson_lefthand": {"rotation": [36, 0, 0], "translation": [0, 3.0, 1.5], "scale": [0.95, 0.95, 0.95]},
+            "firstperson_righthand": {"rotation": [-12, -10, 12], "translation": [1.8, -0.2, -1.2], "scale": [0.60, 0.60, 0.60]},
+            "firstperson_lefthand": {"rotation": [-12, 10, -12], "translation": [1.8, -0.2, -1.2], "scale": [0.60, 0.60, 0.60]},
+            "ground": {"rotation": [0, 0, 45], "translation": [0, 3.5, 0], "scale": [0.75, 0.75, 0.75]},
+            "gui": {"rotation": [18, 225, -14], "translation": [0.2, -1.2, 0], "scale": [0.74, 0.74, 0.74]},
+            "fixed": {"rotation": [0, 90, 0], "translation": [0, -1.5, 0], "scale": [0.85, 0.85, 0.85]},
         },
     }
     return validate_model_json(doc)
