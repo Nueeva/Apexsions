@@ -11,31 +11,34 @@ loot:
     junk: 30.0
     treasure: 15.0
 
-  # 1. SPESIES IKAN (Tipe: FISH)
+  # 1. SPESIES IKAN KUSTOM (Tipe: FISH, 18 Spesies Eksklusif 2D)
   fishes:
-    # COMMON (Rp 60 - 110)
-    raw_cod:
+    # COMMON (Rp 65 - 110)
+    river_gudgeon:
       material: "COD"
-      display-name: "<white>Ikan Kod Atlantik</white>"
+      custom-model-data: 3009
+      display-name: "<white>Ikan Wader Perak</white>"
       rarity: "COMMON"
-      chance-weight: 35.0
-      min-weight: 0.5
-      max-weight: 3.5
-      base-price: 60
-      description: "Ikan kod konsumsi yang umum ditemui di perairan tenang."
+      chance-weight: 32.0
+      min-weight: 0.3
+      max-weight: 2.2
+      base-price: 65
+      description: "Ikan kecil bersisik perak yang lincah menyambar umpan di arus dangkal."
 
     pond_carp:
       material: "COD"
+      custom-model-data: 3010
       display-name: "<white>Ikan Karper Danau</white>"
       rarity: "COMMON"
       chance-weight: 25.0
       min-weight: 1.0
       max-weight: 5.0
       base-price: 85
-      description: "Ikan air tawar bersisik tebal yang sering hidup di danau dangkal."
+      description: "Ikan air tawar bersisik keemasan yang sering hidup di danau tenang."
 
     swamp_catfish:
       material: "COD"
+      custom-model-data: 3011
       display-name: "<white>Ikan Lele Rawa</white>"
       rarity: "COMMON"
       chance-weight: 20.0
@@ -44,49 +47,63 @@ loot:
       base-price: 110
       description: "Ikan berkumis panjang yang berdiam di dasar air berlumpur."
 
-    # UNCOMMON (Rp 180 - 350)
-    raw_salmon:
-      material: "SALMON"
-      display-name: "<green>Ikan Salmon Merah</green>"
-      rarity: "UNCOMMON"
-      chance-weight: 15.0
-      min-weight: 2.0
-      max-weight: 9.0
-      base-price: 180
-      description: "Ikan sungai lincah yang dikenal kuat melawan arus deras."
+    moonlight_anchovy:
+      material: "COD"
+      custom-model-data: 3012
+      display-name: "<white>Ikan Teri Bulan</white>"
+      rarity: "COMMON"
+      chance-weight: 18.0
+      min-weight: 0.2
+      max-weight: 1.5
+      base-price: 75
+      description: "Ikan ramping berkilau biru pucat yang aktif saat malam tiba."
 
-    tropical_fish:
+    # UNCOMMON (Rp 195 - 340)
+    crimson_snapper:
+      material: "SALMON"
+      custom-model-data: 3014
+      display-name: "<green>Kakap Merah Karang</green>"
+      rarity: "UNCOMMON"
+      chance-weight: 14.0
+      min-weight: 1.8
+      max-weight: 8.5
+      base-price: 195
+      description: "Ikan karang bertubuh merah delima dengan tarikan bertenaga."
+
+    coral_mandarin:
       material: "TROPICAL_FISH"
       custom-model-data: 3006
-      display-name: "<green>Ikan Badut Terumbu</green>"
+      display-name: "<green>Ikan Mandarin Karang</green>"
       rarity: "UNCOMMON"
-      chance-weight: 12.0
-      min-weight: 0.2
+      chance-weight: 13.0
+      min-weight: 0.3
       max-weight: 2.5
-      base-price: 220
-      description: "Ikan karang hias berwarna cerah di sekitar terumbu."
+      base-price: 210
+      description: "Ikan hias terumbu bercorak biru safir dan jingga menyala."
 
-    pufferfish:
+    spined_porcupinefish:
       material: "PUFFERFISH"
-      display-name: "<green>Ikan Buntal Karang</green>"
+      custom-model-data: 3013
+      display-name: "<green>Ikan Landak Laut</green>"
       rarity: "UNCOMMON"
       chance-weight: 10.0
-      min-weight: 0.5
-      max-weight: 3.0
-      base-price: 280
-      description: "Ikan berduri yang menggembung saat merasa terancam."
+      min-weight: 0.8
+      max-weight: 3.5
+      base-price: 270
+      description: "Ikan hijau giok berduri tajam yang hanya keluar di sekitar batu karang."
 
     lake_bass:
       material: "SALMON"
-      display-name: "<green>Ikan Bass Muara</green>"
+      custom-model-data: 3015
+      display-name: "<green>Ikan Baramundi Muara</green>"
       rarity: "UNCOMMON"
-      chance-weight: 8.0
+      chance-weight: 9.0
       min-weight: 3.5
       max-weight: 12.0
-      base-price: 350
-      description: "Predator muara dengan tarikan kuat saat menyambar umpan."
+      base-price: 340
+      description: "Predator muara belang lumut yang menyambar cepat ke permukaan."
 
-    # RARE (Rp 900 - 1,400)
+    # RARE (Rp 950 - 1,650)
     bluefin_tuna:
       material: "COD"
       custom-model-data: 3002
@@ -96,7 +113,7 @@ loot:
       min-weight: 15.0
       max-weight: 65.0
       base-price: 950
-      description: "Ikan laut lepas bernilai tinggi yang diburu pelaut berpengalaman."
+      description: "Ikan laut lepas bertubuh torpedo yang diburu pelaut berpengalaman."
 
     golden_stingray:
       material: "SALMON"
@@ -107,9 +124,20 @@ loot:
       min-weight: 10.0
       max-weight: 45.0
       base-price: 1350
-      description: "Pari karang dengan corak kuning keemasan di punggungnya."
+      description: "Pari karang bersayap lebar dengan corak emas dan ekor cambuk."
 
-    # EPIC (Rp 3,200 - 4,800)
+    abyssal_lantern:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3005
+      display-name: "<aqua><bold>Ikan Lentera Palung</bold></aqua>"
+      rarity: "RARE"
+      chance-weight: 2.8
+      min-weight: 6.0
+      max-weight: 28.0
+      base-price: 1650
+      description: "Penghuni laut dalam yang memancing mangsa dengan lentera sian bercahaya."
+
+    # EPIC (Rp 3,400 - 5,200)
     swordfish:
       material: "SALMON"
       custom-model-data: 3004
@@ -119,7 +147,7 @@ loot:
       min-weight: 40.0
       max-weight: 140.0
       base-price: 3400
-      description: "Perenang cepat bermoncong panjang yang menembus arus dalam."
+      description: "Perenang cepat bermoncong tombak yang menembus arus dalam."
 
     ancient_arapaima:
       material: "COD"
@@ -130,32 +158,43 @@ loot:
       min-weight: 60.0
       max-weight: 220.0
       base-price: 4600
-      description: "Ikan sungai berukuran besar yang jarang muncul ke permukaan."
+      description: "Ikan sungai purba bersisik zirah merah marun yang sangat langka."
 
-    # LEGENDARY (Rp 18,000 - 28,000)
+    crystal_dragonet:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3016
+      display-name: "<light_purple><bold>Ikan Naga Kristal</bold></light_purple>"
+      rarity: "EPIC"
+      chance-weight: 0.9
+      min-weight: 35.0
+      max-weight: 110.0
+      base-price: 5200
+      description: "Makhluk bersirip duri kecubung yang hanya muncul di air kaya mana."
+
+    # LEGENDARY (Rp 19,000 - 26,000)
     megalodon_pup:
       material: "COD"
-      custom-model-data: 3002
+      custom-model-data: 3017
       display-name: "<gold><bold>Megalodon Muda</bold></gold>"
       rarity: "LEGENDARY"
       chance-weight: 0.4
       min-weight: 150.0
       max-weight: 550.0
       base-price: 19000
-      description: "Hiu purba berukuran besar dari perairan dalam."
+      description: "Hiu purba bertaring tajam dengan sirip punggung menjulang."
 
     kraken_tentacle_fish:
       material: "SALMON"
-      custom-model-data: 3003
+      custom-model-data: 3018
       display-name: "<gold><bold>Ikan Bayangan Palung</bold></gold>"
       rarity: "LEGENDARY"
       chance-weight: 0.25
       min-weight: 200.0
       max-weight: 800.0
       base-price: 26000
-      description: "Spesies langka dari dasar palung laut yang gelap."
+      description: "Spesies bertentakel dari dasar palung laut terdalam."
 
-    # SECRET (Rp 150,000 - 250,000; maks ~Rp 350,000 saat bobot kritis)
+    # SECRET (Rp 160,000 - 200,000; maks ~Rp 350,000 saat bobot kritis)
     leviathan_essence:
       material: "HEART_OF_THE_SEA"
       custom-model-data: 3007
@@ -165,7 +204,7 @@ loot:
       min-weight: 500.0
       max-weight: 1600.0
       base-price: 160000
-      description: "Relik laut dalam yang hanya muncul sekali dalam ribuan lemparan."
+      description: "Relik ular laut purba yang melingkari inti mutiara samudra."
 
     celestial_aether_koi:
       material: "NAUTILUS_SHELL"
@@ -176,7 +215,7 @@ loot:
       min-weight: 600.0
       max-weight: 2000.0
       base-price: 200000
-      description: "Ikan koi berkilau perak biru yang langka di perairan Apexsions."
+      description: "Koi surgawi bermahkota halo emas yang membawa berkah Apexsions."
 
   # 2. SAMPAH LAUT (Tipe: JUNK)
   junk:
