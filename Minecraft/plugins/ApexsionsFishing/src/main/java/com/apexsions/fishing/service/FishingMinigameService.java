@@ -466,8 +466,12 @@ public class FishingMinigameService {
 
     public void cancelSession(@NotNull UUID uuid, @Nullable String reasonMiniMessage) {
         MinigameSession session = activeSessions.get(uuid);
+        if (session == null) {
+            removeSessionHandles(uuid, null, null);
+            return;
+        }
         Player player = Bukkit.getPlayer(uuid);
-        removeSessionHandles(uuid, player, session != null ? session.bossBar : null);
+        removeSessionHandles(uuid, player, session.bossBar);
         if (reasonMiniMessage != null && player != null && player.isOnline()) {
             player.sendActionBar(mm.deserialize(reasonMiniMessage));
         }

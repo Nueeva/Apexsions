@@ -1,12 +1,20 @@
 package com.apexsions.fishing;
 
+import com.apexsions.fishing.listener.FishingListener;
 import com.apexsions.fishing.model.FishRarity;
 import com.apexsions.fishing.model.FishingRodData;
+import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.FishingMinigameService;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -14,8 +22,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class FischMinigameAndRodsTest {
 
@@ -119,5 +130,46 @@ class FischMinigameAndRodsTest {
         assertEquals(0.08, trident.getControl(), 1e-6);
         assertEquals(0.12, trident.getResilience(), 1e-6);
         assertTrue(trident.getPassiveDisplayLabel().contains("Atlantean Slash"));
+    }
+
+    @Test
+    @DisplayName("cancelSession does not notify player when no active minigame session exists")
+    void cancelSessionDoesNotNotifyWhenIdle() {
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        UUID uuid = UUID.randomUUID();
+        Player player = mock(Player.class);
+        when(player.isOnline()).thenReturn(true);
+
+        FishingMinigameService minigame = new FishingMinigameService(plugin);
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getPlayer(uuid)).thenReturn(player);
+            minigame.cancelSession(uuid, "<red>Tali terlepas! Joran diganti saat reel.</red>");
+            verify(player, never()).sendActionBar(any(Component.class));
+        }
+    }
+
+    @Test
+    @DisplayName("Hotbar slot change and offhand swap do not trigger minigame cancel message when not fishing")
+    void hotbarAndSwapEventsDoNotNotifyWhenNotFishing() {
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        AFKFishingService afkService = mock(AFKFishingService.class);
+        FishingMinigameService minigame = new FishingMinigameService(plugin);
+
+        when(plugin.getAfkFishingService()).thenReturn(afkService);
+        when(plugin.getMinigameService()).thenReturn(minigame);
+        when(plugin.getBobberService()).thenReturn(null);
+
+        UUID uuid = UUID.randomUUID();
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(uuid);
+        when(player.isOnline()).thenReturn(true);
+
+        FishingListener listener = new FishingListener(plugin);
+        listener.onItemHeldChange(new PlayerItemHeldEvent(player, 0, 1));
+        listener.onSwapHand(new PlayerSwapHandItemsEvent(player, null, null));
+
+        verify(afkService, times(2)).cancelCast(player);
+        verify(player, never()).sendActionBar(any(Component.class));
+        verify(player, never()).sendMessage(any(Component.class));
     }
 }
