@@ -32,6 +32,7 @@ public class FishingZone {
     private double rarityMultiplier;
     private double weightMultiplier;
     private double xpMultiplier;
+    private double treasureMultiplier;
 
     public FishingZone(
             @NotNull String name,
@@ -44,6 +45,23 @@ public class FishingZone {
             double rarityMultiplier,
             double weightMultiplier,
             double xpMultiplier
+    ) {
+        this(name, displayName, worldName, x1, y1, z1, x2, y2, z2,
+                afkAllowed, rateMultiplier, rarityMultiplier, weightMultiplier, xpMultiplier, 1.0);
+    }
+
+    public FishingZone(
+            @NotNull String name,
+            @NotNull String displayName,
+            @NotNull String worldName,
+            int x1, int y1, int z1,
+            int x2, int y2, int z2,
+            boolean afkAllowed,
+            double rateMultiplier,
+            double rarityMultiplier,
+            double weightMultiplier,
+            double xpMultiplier,
+            double treasureMultiplier
     ) {
         this.name = name.toLowerCase();
         this.displayName = displayName;
@@ -59,6 +77,7 @@ public class FishingZone {
         this.rarityMultiplier = Math.max(1.0, rarityMultiplier);
         this.weightMultiplier = Math.max(1.0, weightMultiplier);
         this.xpMultiplier = Math.max(1.0, xpMultiplier);
+        this.treasureMultiplier = Math.max(1.0, treasureMultiplier);
     }
 
     public String getName() {
@@ -141,6 +160,14 @@ public class FishingZone {
         this.xpMultiplier = Math.max(1.0, xpMultiplier);
     }
 
+    public double getTreasureMultiplier() {
+        return treasureMultiplier;
+    }
+
+    public void setTreasureMultiplier(double treasureMultiplier) {
+        this.treasureMultiplier = Math.max(1.0, treasureMultiplier);
+    }
+
     public long getVolume() {
         return (long) (maxX - minX + 1) * (long) (maxY - minY + 1) * (long) (maxZ - minZ + 1);
     }
@@ -184,6 +211,7 @@ public class FishingZone {
         map.put("rarity-multiplier", rarityMultiplier);
         map.put("weight-multiplier", weightMultiplier);
         map.put("xp-multiplier", xpMultiplier);
+        map.put("treasure-multiplier", treasureMultiplier);
         return map;
     }
 
@@ -206,9 +234,10 @@ public class FishingZone {
             double rarityMultiplier = ((Number) map.getOrDefault("rarity-multiplier", 1.5)).doubleValue();
             double weightMultiplier = ((Number) map.getOrDefault("weight-multiplier", 1.2)).doubleValue();
             double xpMultiplier = ((Number) map.getOrDefault("xp-multiplier", 1.5)).doubleValue();
+            double treasureMultiplier = ((Number) map.getOrDefault("treasure-multiplier", 1.0)).doubleValue();
 
             return new FishingZone(name, displayName, world, minX, minY, minZ, maxX, maxY, maxZ,
-                    afkAllowed, rateMultiplier, rarityMultiplier, weightMultiplier, xpMultiplier);
+                    afkAllowed, rateMultiplier, rarityMultiplier, weightMultiplier, xpMultiplier, treasureMultiplier);
         } catch (Throwable t) {
             return null;
         }

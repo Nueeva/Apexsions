@@ -15,15 +15,23 @@ public class FishingLootItem {
     private final double basePrice;
     private final String description;
     private final int customModelData;
+    private final String preferredTime;
+    private final String preferredWeather;
 
     public FishingLootItem(String id, Material material, String displayName, FishRarity rarity, CatchType catchType,
                            double chanceWeight, double minWeight, double maxWeight, double basePrice, String description) {
-        this(id, material, displayName, rarity, catchType, chanceWeight, minWeight, maxWeight, basePrice, description, 0);
+        this(id, material, displayName, rarity, catchType, chanceWeight, minWeight, maxWeight, basePrice, description, 0, "ANY", "ANY");
     }
 
     public FishingLootItem(String id, Material material, String displayName, FishRarity rarity, CatchType catchType,
                            double chanceWeight, double minWeight, double maxWeight, double basePrice, String description,
                            int customModelData) {
+        this(id, material, displayName, rarity, catchType, chanceWeight, minWeight, maxWeight, basePrice, description, customModelData, "ANY", "ANY");
+    }
+
+    public FishingLootItem(String id, Material material, String displayName, FishRarity rarity, CatchType catchType,
+                           double chanceWeight, double minWeight, double maxWeight, double basePrice, String description,
+                           int customModelData, String preferredTime, String preferredWeather) {
         this.id = id;
         this.material = material != null ? material : Material.COD;
         this.displayName = displayName != null ? displayName : "<white>Hasil Pancingan</white>";
@@ -35,6 +43,8 @@ public class FishingLootItem {
         this.basePrice = basePrice;
         this.description = description != null ? description : "";
         this.customModelData = Math.max(0, customModelData);
+        this.preferredTime = preferredTime != null && !preferredTime.isBlank() ? preferredTime.trim().toUpperCase(java.util.Locale.ROOT) : "ANY";
+        this.preferredWeather = preferredWeather != null && !preferredWeather.isBlank() ? preferredWeather.trim().toUpperCase(java.util.Locale.ROOT) : "ANY";
     }
 
     public String getId() {
@@ -79,6 +89,14 @@ public class FishingLootItem {
 
     public int getCustomModelData() {
         return customModelData;
+    }
+
+    public String getPreferredTime() {
+        return preferredTime;
+    }
+
+    public String getPreferredWeather() {
+        return preferredWeather;
     }
 
     public boolean isFish() {

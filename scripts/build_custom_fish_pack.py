@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate 18 unique 16x16 2D pixel-art custom fish sprites and patch Apexsions-RP.zip.
+"""Generate 36 unique 3D custom fish models/atlases and patch Apexsions-RP.zip.
 
-Each fish species gets its own silhouette, custom palette, Java 1.21.4+/26.3
-range_dispatch item model, legacy CustomModelData override, and crisp PNG texture
+Each fish species gets its own 3D silhouette, custom palette, Java 1.21.4+/26.3
+range_dispatch item model, legacy CustomModelData override, and crisp 64x64 UV atlas
 while preserving all non-fish assets in the base Apexsions-RP.zip.
 """
 
@@ -24,7 +24,7 @@ import model_3d_builder as m3d
 
 RGBA = Tuple[int, int, int, int]
 
-# Rich 3D Archetype & Palette mapping for all 18 Custom Non-Vanilla Fish Species
+# Rich 3D Archetype & Palette mapping for all 36 Custom Non-Vanilla Fish Species
 # tex_name -> (archetype, primary, belly, fin, accent, glow, eye, hand_scale)
 FISH_3D_SPECS: Dict[str, Tuple[str, str, str, str, str, str, str, float]] = {
     "fish_river_gudgeon":       ("reef",          "#84a98c", "#f1f5f9", "#64748b", "#d9f99d", "#bef264", "#fef08a", 0.95),
@@ -45,6 +45,25 @@ FISH_3D_SPECS: Dict[str, Tuple[str, str, str, str, str, str, str, float]] = {
     "fish_kraken_tentacle":     ("kraken",        "#4c1d95", "#cbd5e1", "#7c3aed", "#be123c", "#f472b6", "#fde047", 2.45),
     "fish_leviathan_core":      ("leviathan",     "#4c1d95", "#e2e8f0", "#9333ea", "#ec4899", "#fde047", "#38bdf8", 2.60),
     "fish_aetherion_koi":       ("celestial_koi", "#0284c7", "#ffffff", "#f472b6", "#facc15", "#fde047", "#67e8f9", 2.40),
+    # === EXPANSION (3019..3036) ===
+    "fish_silver_milkfish":     ("reef",          "#cbd5e1", "#f8fafc", "#64748b", "#38bdf8", "#e2e8f0", "#fef08a", 1.15),
+    "fish_moss_gourami":        ("reef",          "#4d7c0f", "#bef264", "#365314", "#84cc16", "#ecfccb", "#fef08a", 1.20),
+    "fish_coastal_mackerel":    ("barracuda",     "#0284c7", "#e0f2fe", "#1e3a8a", "#38bdf8", "#bae6fd", "#ffffff", 1.20),
+    "fish_sand_mullet":         ("reef",          "#d6b081", "#fef3c7", "#92400e", "#f59e0b", "#fde68a", "#fef08a", 1.15),
+    "fish_golden_pomfret":      ("reef",          "#f59e0b", "#fef9c3", "#b45309", "#facc15", "#ffffff", "#ffffff", 1.35),
+    "fish_anemone_clownfish":   ("reef",          "#ea580c", "#ffffff", "#7c2d12", "#fb923c", "#ffedd5", "#fef08a", 1.10),
+    "fish_azure_stingray":      ("ray",           "#0369a1", "#bae6fd", "#0c4a6e", "#38bdf8", "#7dd3fc", "#ffffff", 1.70),
+    "fish_reef_squid":          ("squid",         "#db2777", "#fbcfe8", "#831843", "#f472b6", "#fdf2f8", "#fef08a", 1.45),
+    "fish_blacktip_reef_shark": ("shark",         "#64748b", "#f1f5f9", "#0f172a", "#334155", "#94a3b8", "#fef08a", 2.05),
+    "fish_lightning_barracuda": ("barracuda",     "#0ea5e9", "#e0f2fe", "#0369a1", "#facc15", "#fef08a", "#fde047", 1.90),
+    "fish_royal_kohaku_koi":    ("royal_koi",     "#f8fafc", "#ef4444", "#dc2626", "#f59e0b", "#fee2e2", "#fde047", 1.75),
+    "fish_abyssal_electric_eel":("eel",           "#1e1b4b", "#38bdf8", "#312e81", "#facc15", "#22d3ee", "#fde047", 2.15),
+    "fish_giant_napoleon_wrasse":("goliath",      "#0d9488", "#99f6e4", "#115e59", "#2dd4bf", "#5eead4", "#fef08a", 2.25),
+    "fish_ancient_coelacanth":  ("goliath",       "#1e3a8a", "#93c5fd", "#172554", "#60a5fa", "#dbeafe", "#67e8f9", 2.20),
+    "fish_ocean_hammerhead":    ("hammerhead",    "#334155", "#e2e8f0", "#0f172a", "#0284c7", "#38bdf8", "#fde047", 2.45),
+    "fish_crystal_narwhal":     ("narwhal",       "#0284c7", "#e0f2fe", "#0369a1", "#67e8f9", "#ffffff", "#67e8f9", 2.50),
+    "fish_solterra_sea_dragon": ("leviathan",     "#b91c1c", "#fde047", "#7f1d1d", "#f97316", "#fef08a", "#fde047", 2.55),
+    "fish_abyssal_kraken_king": ("squid",         "#3b0764", "#f472b6", "#1e1b4b", "#c084fc", "#f5c542", "#f5c542", 2.60),
 }
 
 
@@ -53,7 +72,7 @@ def hex_rgba(h: str) -> RGBA:
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
 
 
-# 18 Brand-New & Custom Non-Vanilla 16x16 2D Pixel-Art Fish Sprites
+# 36 Custom Non-Vanilla 3D Fish Species (CMD 3001..3036)
 # (vanilla_material, custom_model_data, texture_id, palette_dict, 16x16 grid)
 FISH_DEFS: List[Tuple[str, int, str, Dict[str, str], List[str]]] = [
     # === COMMON ===
@@ -445,6 +464,26 @@ FISH_DEFS: List[Tuple[str, int, str, Dict[str, str], List[str]]] = [
         "................",
         "................",
     ]),
+
+    # === 18 NEW EXPANSION SPECIES (CMD 3019..3036) ===
+    ("cod",            3019, "fish_silver_milkfish",       {"P": "#cbd5e1", "B": "#f8fafc", "F": "#64748b", "A": "#38bdf8", "G": "#e2e8f0"}, []),
+    ("cod",            3020, "fish_moss_gourami",          {"P": "#4d7c0f", "B": "#bef264", "F": "#365314", "A": "#84cc16", "G": "#ecfccb"}, []),
+    ("salmon",         3021, "fish_coastal_mackerel",      {"P": "#0284c7", "B": "#e0f2fe", "F": "#1e3a8a", "A": "#38bdf8", "G": "#bae6fd"}, []),
+    ("cod",            3022, "fish_sand_mullet",           {"P": "#d6b081", "B": "#fef3c7", "F": "#92400e", "A": "#f59e0b", "G": "#fde68a"}, []),
+    ("tropical_fish",  3023, "fish_golden_pomfret",        {"P": "#f59e0b", "B": "#fef9c3", "F": "#b45309", "A": "#facc15", "G": "#ffffff"}, []),
+    ("tropical_fish",  3024, "fish_anemone_clownfish",     {"P": "#ea580c", "B": "#ffffff", "F": "#7c2d12", "A": "#fb923c", "G": "#ffedd5"}, []),
+    ("salmon",         3025, "fish_azure_stingray",        {"P": "#0369a1", "B": "#bae6fd", "F": "#0c4a6e", "A": "#38bdf8", "G": "#7dd3fc"}, []),
+    ("tropical_fish",  3026, "fish_reef_squid",            {"P": "#db2777", "B": "#fbcfe8", "F": "#831843", "A": "#f472b6", "G": "#fdf2f8"}, []),
+    ("cod",            3027, "fish_blacktip_reef_shark",   {"P": "#64748b", "B": "#f1f5f9", "F": "#0f172a", "A": "#334155", "G": "#94a3b8"}, []),
+    ("salmon",         3028, "fish_lightning_barracuda",   {"P": "#0ea5e9", "B": "#e0f2fe", "F": "#0369a1", "A": "#facc15", "G": "#fef08a"}, []),
+    ("tropical_fish",  3029, "fish_royal_kohaku_koi",      {"P": "#f8fafc", "B": "#ef4444", "F": "#dc2626", "A": "#f59e0b", "G": "#fee2e2"}, []),
+    ("salmon",         3030, "fish_abyssal_electric_eel",  {"P": "#1e1b4b", "B": "#38bdf8", "F": "#312e81", "A": "#facc15", "G": "#22d3ee"}, []),
+    ("tropical_fish",  3031, "fish_giant_napoleon_wrasse", {"P": "#0d9488", "B": "#99f6e4", "F": "#115e59", "A": "#2dd4bf", "G": "#5eead4"}, []),
+    ("cod",            3032, "fish_ancient_coelacanth",    {"P": "#1e3a8a", "B": "#93c5fd", "F": "#172554", "A": "#60a5fa", "G": "#dbeafe"}, []),
+    ("cod",            3033, "fish_ocean_hammerhead",      {"P": "#334155", "B": "#e2e8f0", "F": "#0f172a", "A": "#0284c7", "G": "#38bdf8"}, []),
+    ("salmon",         3034, "fish_crystal_narwhal",       {"P": "#0284c7", "B": "#e0f2fe", "F": "#0369a1", "A": "#67e8f9", "G": "#ffffff"}, []),
+    ("tropical_fish",  3035, "fish_solterra_sea_dragon",   {"P": "#b91c1c", "B": "#fde047", "F": "#7f1d1d", "A": "#f97316", "G": "#fef08a"}, []),
+    ("nautilus_shell", 3036, "fish_abyssal_kraken_king",   {"P": "#3b0764", "B": "#f472b6", "F": "#1e1b4b", "A": "#c084fc", "G": "#f5c542"}, []),
 ]
 
 
@@ -474,7 +513,8 @@ def build_fish_pack(in_rp: Path, out_rp: Path, preview_png: Path | None = None) 
                     kept.append((int(e["threshold"]), m.split("/", 1)[1]))
         non_fish_entries[mat] = kept
 
-    cols_n, rows_n = 6, 3
+    cols_n = 6
+    rows_n = max(1, (len(FISH_DEFS) + cols_n - 1) // cols_n)
     cw, ch = 132, 96
     prev = Image.new("RGBA", (cols_n * cw, rows_n * ch), (18, 22, 32, 255))
     d = ImageDraw.Draw(prev)
@@ -508,6 +548,9 @@ def build_fish_pack(in_rp: Path, out_rp: Path, preview_png: Path | None = None) 
 
     for mat, entries in by_material.items():
         entries.sort(key=lambda x: x[0])
+        thresholds = [cmd for cmd, _ in entries]
+        if len(thresholds) != len(set(thresholds)):
+            raise ValueError(f"Duplicate CustomModelData threshold in {mat}: {thresholds}")
         files[f"assets/minecraft/items/{mat}.json"] = json.dumps({
             "model": {
                 "type": "minecraft:range_dispatch",
@@ -545,7 +588,7 @@ def build_fish_pack(in_rp: Path, out_rp: Path, preview_png: Path | None = None) 
 
 
 def main():
-    p = argparse.ArgumentParser(description="Build 18 custom 2D fish sprites into Apexsions-RP.zip")
+    p = argparse.ArgumentParser(description="Build 36 custom 3D fish models into Apexsions-RP.zip")
     p.add_argument("--in-rp", required=True)
     p.add_argument("--out-rp", required=True)
     p.add_argument("--preview", default=None)

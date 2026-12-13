@@ -39,7 +39,9 @@ public class FishingAdminHubGUI implements InventoryHolder {
     public static final int SLOT_AFK_SETTINGS = 15;
     public static final int SLOT_BAIT_SHOP = 16;
     public static final int SLOT_FISHING_ZONES = 20;
+    public static final int SLOT_SURGE_EVENT = 21;
     public static final int SLOT_RELOAD = 22;
+    public static final int SLOT_DERBY_EVENT = 23;
     public static final int SLOT_FISHING_AREA = 24;
     public static final int SLOT_CLOSE = 31;
 
@@ -139,6 +141,19 @@ public class FishingAdminHubGUI implements InventoryHolder {
                         "<yellow>Klik untuk membuka Pengelola Zona</yellow>"
                 )));
 
+        boolean surgeActive = plugin.getSurgeService() != null && plugin.getSurgeService().isActive();
+        inventory.setItem(SLOT_SURGE_EVENT, createGuiItem(
+                surgeActive ? Material.BEACON : Material.HEART_OF_THE_SEA,
+                "<aqua><bold>Global Fishing Surge</bold></aqua>",
+                List.of(
+                        "<gray>Status:</gray> " + (surgeActive ? "<green><bold>AKTIF</bold></green>" : "<red>Nonaktif</red>"),
+                        "<gray>Efek: <green>2x Luck</green>, <gold>1.5x Bobot</gold>, <light_purple>1.5x Buku</light_purple></gray>",
+                        "",
+                        surgeActive
+                                ? "<yellow>Klik untuk menghentikan Surge</yellow>"
+                                : "<yellow>Klik untuk mulai Surge 15 menit</yellow>"
+                )));
+
         inventory.setItem(SLOT_RELOAD, createGuiItem(Material.NETHER_STAR,
                 "<gold><bold>Muat Ulang Semua Konfigurasi</bold></gold>",
                 List.of(
@@ -148,15 +163,31 @@ public class FishingAdminHubGUI implements InventoryHolder {
                         "<yellow>Klik untuk reload sekarang</yellow>"
                 )));
 
+        boolean derbyActive = plugin.getDerbyService() != null && plugin.getDerbyService().isActive();
+        inventory.setItem(SLOT_DERBY_EVENT, createGuiItem(
+                derbyActive ? Material.GOLDEN_HELMET : Material.BELL,
+                "<gold><bold>Turnamen Fishing Derby</bold></gold>",
+                List.of(
+                        "<gray>Status:</gray> " + (derbyActive ? "<green><bold>SEDANG BERJALAN</bold></green>" : "<red>Nonaktif</red>"),
+                        "<gray>Lomba tangkapan Top-3 berhadiah Rupiah & Umpan.</gray>",
+                        "",
+                        derbyActive
+                                ? "<yellow>Klik untuk akhiri & bagikan hadiah</yellow>"
+                                : "<yellow>Klik untuk mulai Derby 10 menit</yellow>"
+                )));
+
         var areaLoc = plugin.getFishingAreaLocation();
         String areaText = (areaLoc != null && areaLoc.getWorld() != null)
                 ? areaLoc.getWorld().getName() + " (" + areaLoc.getBlockX() + ", " + areaLoc.getBlockY() + ", " + areaLoc.getBlockZ() + ")"
                 : "Belum diatur";
+        boolean areaBoost = plugin.getConfig().getBoolean("fishing-area.boost.enabled", true);
+        int areaRadius = plugin.getConfig().getInt("fishing-area.boost.radius", 45);
         inventory.setItem(SLOT_FISHING_AREA, createGuiItem(Material.COMPASS,
                 "<#38bdf8><bold>Lokasi Warp /fishingarea</bold></#38bdf8>",
                 List.of(
                         "<gray>Lokasi saat ini: <white>" + areaText + "</white></gray>",
-                        "<gray>Perintah chat: <white>/fishingarea set <x> <y> <z> [world]</white></gray>",
+                        "<gray>Boost Radius: " + (areaBoost ? "<green>Aktif (" + areaRadius + " blok)</green>" : "<red>Nonaktif</red>") + "</gray>",
+                        "<gray>Atur boost: <white>/fishingarea boost</white></gray>",
                         "",
                         "<yellow>Klik Kiri:</yellow> <white>Set di posisi Anda berdiri sekarang</white>",
                         "<aqua>Klik Kanan:</aqua> <white>Teleport ke lokasi Fishing Area</white>"
@@ -209,6 +240,28 @@ public class FishingAdminHubGUI implements InventoryHolder {
             case SLOT_FISHING_ZONES -> {
                 new FishingZoneListGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+            }
+            case SLOT_SURGE_EVENT -> {
+                if (plugin.getSurgeService() != null) {
+                    if (plugin.getSurgeService().isActive()) {
+                        plugin.getSurgeService().stopSurge(true);
+                    } else {
+                        plugin.getSurgeService().startSurge(15, player.getName());
+                    }
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.3f);
+                    render();
+                }
+            }
+            case SLOT_DERBY_EVENT -> {
+                if (plugin.getDerbyService() != null) {
+                    if (plugin.getDerbyService().isActive()) {
+                        plugin.getDerbyService().stopDerby(true);
+                    } else {
+                        plugin.getDerbyService().startDerby(10);
+                    }
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.2f);
+                    render();
+                }
             }
             case SLOT_RELOAD -> {
                 plugin.reloadConfig();

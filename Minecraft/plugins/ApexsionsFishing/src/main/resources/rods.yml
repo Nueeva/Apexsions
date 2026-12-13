@@ -6,6 +6,7 @@ rods:
   standard_autocatch:
     display-name: "<#38bdf8><bold>Steady Craft Rod</bold></#38bdf8>"
     auto-catch: true
+    auto-mode: "NATIVE"
     luck-bonus: 0.0
     weight-bonus: 0.0
     catch-speed-seconds: 18
@@ -24,6 +25,7 @@ rods:
   lucky_autocatch:
     display-name: "<gold><bold>Fortune Gilded Rod</bold></gold>"
     auto-catch: true
+    auto-mode: "NATIVE"
     luck-bonus: 0.25
     weight-bonus: 0.20
     catch-speed-seconds: 14
@@ -42,6 +44,8 @@ rods:
   trident_rod:
     display-name: "<aqua><bold>Trident Rod</bold></aqua>"
     auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.trident"
     luck-bonus: 0.45
     weight-bonus: 0.25
     catch-speed-seconds: 12
@@ -63,6 +67,8 @@ rods:
   rod_of_the_depths:
     display-name: "<light_purple><bold>Rod of the Depths</bold></light_purple>"
     auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.depths"
     luck-bonus: 0.55
     weight-bonus: 0.40
     catch-speed-seconds: 11
@@ -84,6 +90,7 @@ rods:
   destiny_rod:
     display-name: "<#f5c542><bold>Destiny Rod</bold></#f5c542>"
     auto-catch: false
+    auto-mode: "MANUAL_ONLY"
     luck-bonus: 0.80
     weight-bonus: 0.30
     catch-speed-seconds: 13
@@ -105,6 +112,7 @@ rods:
   heavens_rod:
     display-name: "<white><bold>Heaven's Rod</bold></white>"
     auto-catch: false
+    auto-mode: "MANUAL_ONLY"
     luck-bonus: 1.10
     weight-bonus: 0.55
     catch-speed-seconds: 12

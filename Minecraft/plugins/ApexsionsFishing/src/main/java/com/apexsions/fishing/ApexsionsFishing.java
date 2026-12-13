@@ -13,7 +13,11 @@ import com.apexsions.fishing.listener.RodLevelRestrictionListener;
 import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingBountyService;
+import com.apexsions.fishing.service.FishingDerbyService;
 import com.apexsions.fishing.service.FishingMinigameService;
+import com.apexsions.fishing.service.FishingSurgeService;
+import com.apexsions.fishing.service.FishingTutorialService;
 import com.apexsions.fishing.service.FishingZoneManager;
 import com.apexsions.fishing.service.LootGenerator;
 import com.apexsions.fishing.service.ShopConfigManager;
@@ -50,6 +54,10 @@ public class ApexsionsFishing extends JavaPlugin {
     private FishingMinigameService minigameService;
     private FishingZoneManager zoneManager;
     private ShopConfigManager shopConfigManager;
+    private FishingTutorialService tutorialService;
+    private FishingSurgeService surgeService;
+    private FishingBountyService bountyService;
+    private FishingDerbyService derbyService;
 
     public static ApexsionsFishing getInstance() {
         return instance;
@@ -75,10 +83,15 @@ public class ApexsionsFishing extends JavaPlugin {
         this.vaultStorageManager = new VaultStorageManager(this);
         this.afkFishingService = new AFKFishingService(this);
         this.minigameService = new FishingMinigameService(this);
+        this.tutorialService = new FishingTutorialService(this);
+        this.surgeService = new FishingSurgeService(this);
+        this.bountyService = new FishingBountyService(this);
+        this.derbyService = new FishingDerbyService(this);
 
         // Start lightweight main-thread trackers & async leaderboard refresh
         this.zoneManager.startZoneTracker();
         this.vaultStorageManager.startBackgroundTasks();
+        this.surgeService.startScheduler();
 
         // Register Listeners
         Bukkit.getPluginManager().registerEvents(new FishingListener(this), this);
@@ -130,6 +143,16 @@ public class ApexsionsFishing extends JavaPlugin {
             }
         });
         safeShutdown("FishingInputGUI", FishingInputGUI::clearAllSessions);
+        safeShutdown("FishingSurgeService", () -> {
+            if (surgeService != null) {
+                surgeService.shutdownSync();
+            }
+        });
+        safeShutdown("FishingDerbyService", () -> {
+            if (derbyService != null) {
+                derbyService.shutdownSync();
+            }
+        });
         safeShutdown("FishingZoneManager", () -> {
             if (zoneManager != null) {
                 zoneManager.stopZoneTracker();
@@ -182,6 +205,22 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public ShopConfigManager getShopConfigManager() {
         return shopConfigManager;
+    }
+
+    public FishingTutorialService getTutorialService() {
+        return tutorialService;
+    }
+
+    public FishingSurgeService getSurgeService() {
+        return surgeService;
+    }
+
+    public FishingBountyService getBountyService() {
+        return bountyService;
+    }
+
+    public FishingDerbyService getDerbyService() {
+        return derbyService;
     }
 
     public int getMaxVaultPages() {
@@ -279,6 +318,9 @@ public class ApexsionsFishing extends JavaPlugin {
                     if (Boolean.TRUE.equals(success) && player.isOnline()) {
                         player.playSound(target, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
                         player.sendMessage(prefixedMessage("<green>Selamat datang di <aqua><bold>Fishing Area</bold></aqua>!</green>"));
+                        if (tutorialService != null) {
+                            tutorialService.promptOnFirstFishingArea(player);
+                        }
                     }
                 });
                 return true;
@@ -288,6 +330,9 @@ public class ApexsionsFishing extends JavaPlugin {
         if (ok) {
             player.playSound(target, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
             player.sendMessage(prefixedMessage("<green>Selamat datang di <aqua><bold>Fishing Area</bold></aqua>!</green>"));
+            if (tutorialService != null) {
+                tutorialService.promptOnFirstFishingArea(player);
+            }
         }
         return ok;
     }

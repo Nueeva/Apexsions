@@ -26,6 +26,8 @@ public class FishingRodData {
     private double control;
     private double resilience;
     private String passive;
+    private AutoCatchMode autoMode;
+    private String autofishPermission;
 
     public FishingRodData(String id, String displayName, boolean autoCatch, double luckBonus, double weightBonus,
                           int catchSpeedSeconds, int minLevel, double priceRupiah, double priceDiamond,
@@ -46,9 +48,21 @@ public class FishingRodData {
                           int catchSpeedSeconds, int minLevel, double priceRupiah, double priceDiamond,
                           boolean unbreakable, int customModelData, List<String> description,
                           Map<Enchantment, Integer> enchants, double control, double resilience, String passive) {
+        this(id, displayName, autoCatch, luckBonus, weightBonus, catchSpeedSeconds, minLevel,
+                priceRupiah, priceDiamond, unbreakable, customModelData, description, enchants,
+                control, resilience, passive, autoCatch ? AutoCatchMode.NATIVE : AutoCatchMode.MANUAL_ONLY, "");
+    }
+
+    public FishingRodData(String id, String displayName, boolean autoCatch, double luckBonus, double weightBonus,
+                          int catchSpeedSeconds, int minLevel, double priceRupiah, double priceDiamond,
+                          boolean unbreakable, int customModelData, List<String> description,
+                          Map<Enchantment, Integer> enchants, double control, double resilience, String passive,
+                          AutoCatchMode autoMode, String autofishPermission) {
         this.id = id;
         this.displayName = displayName;
-        this.autoCatch = autoCatch;
+        this.autoMode = autoMode != null ? autoMode : (autoCatch ? AutoCatchMode.NATIVE : AutoCatchMode.MANUAL_ONLY);
+        this.autoCatch = this.autoMode == AutoCatchMode.NATIVE;
+        this.autofishPermission = autofishPermission != null ? autofishPermission.trim() : "";
         this.luckBonus = luckBonus;
         this.weightBonus = weightBonus;
         this.catchSpeedSeconds = catchSpeedSeconds > 0 ? catchSpeedSeconds : 20;
@@ -77,11 +91,29 @@ public class FishingRodData {
     }
 
     public boolean isAutoCatch() {
-        return autoCatch;
+        return autoMode == AutoCatchMode.NATIVE || autoCatch;
     }
 
     public void setAutoCatch(boolean autoCatch) {
         this.autoCatch = autoCatch;
+        this.autoMode = autoCatch ? AutoCatchMode.NATIVE : AutoCatchMode.MANUAL_ONLY;
+    }
+
+    public AutoCatchMode getAutoMode() {
+        return autoMode != null ? autoMode : (autoCatch ? AutoCatchMode.NATIVE : AutoCatchMode.MANUAL_ONLY);
+    }
+
+    public void setAutoMode(AutoCatchMode autoMode) {
+        this.autoMode = autoMode != null ? autoMode : AutoCatchMode.MANUAL_ONLY;
+        this.autoCatch = this.autoMode == AutoCatchMode.NATIVE;
+    }
+
+    public String getAutofishPermission() {
+        return autofishPermission != null ? autofishPermission : "";
+    }
+
+    public void setAutofishPermission(String autofishPermission) {
+        this.autofishPermission = autofishPermission != null ? autofishPermission.trim() : "";
     }
 
     public double getLuckBonus() {

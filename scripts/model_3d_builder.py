@@ -5,7 +5,7 @@ Generates vanilla Minecraft 1.21.4 - 26.3 valid Blockbench-style multi-cuboid
 JSON models + 64x64 pixel-art multi-tile UV textures for:
   - 6 Roblox Fisch-inspired 3D Custom Fishing Rods (idle + cast)
   - 4 3D Bait Lures & Tackle Crates
-  - 18 Distinct 3D Multi-Part Fish Models (with trophy hand scales)
+  - 36 Distinct 3D Multi-Part Fish Models (with trophy hand scales)
 """
 
 from __future__ import annotations
@@ -233,7 +233,7 @@ def validate_model_json(doc: dict):
 
 
 # ==============================================================================
-# 18 FISH ARCHETYPE BUILDERS (Multi-Part Sculpted 3D Voxel Geometries)
+# 36 FISH ARCHETYPE BUILDERS (Multi-Part Sculpted 3D Voxel Geometries)
 # ==============================================================================
 def _fish_display(hand_scale: float, hand_y: float = 2.0, gui_scale: float = 0.62) -> dict:
     return {
@@ -385,6 +385,139 @@ def make_3d_fish_model(tex_name: str, archetype: str, hand_scale: float) -> dict
         for tx, ty, tz in [(5.5, 12.8, 6.0), (9.5, 12.8, 9.5), (6.5, 2.2, 8.0), (9.5, 2.2, 6.0)]:
             els.append(_box((tx, ty, tz), (tx + 1.2, ty + 2.0, tz + 1.2), CELL_WING))
         gui_s = 0.65
+    elif archetype == "squid":
+        # Sculpted Cephalopod Mantle + Diamond Fins + 2 Large Glowing Eyes + 6 Trailing 3D Tentacles
+        # Tapered mantle apex -> sculpted bulging hood -> rim collar
+        els.append(_box((6.4, 7.6, -9.0), (9.6, 10.8, -5.5), CELL_DARK, {"up": CELL_STRIPE, "down": CELL_BELLY}))
+        els.append(_box((5.2, 6.6, -5.5), (10.8, 12.0, -0.5), CELL_SCALES, {"up": CELL_STRIPE, "down": CELL_BELLY}))
+        els.append(_box((4.4, 5.8, -0.5), (11.6, 12.6, 6.5), CELL_SCALES, {"up": CELL_STRIPE, "down": CELL_BELLY, "north": CELL_DARK}))
+        els.append(_box((4.0, 5.4, 6.0), (12.0, 12.2, 8.2), CELL_DARK, {"up": CELL_STRIPE, "down": CELL_BELLY}))
+        # Twin diamond arrow mantle fins near apex + luminous dorsal bioluminescence
+        els.append(_box((-0.5, 8.6, -6.5), (5.6, 9.8, -0.5), CELL_FIN, {"up": CELL_STRIPE}, rot=(22.5, "y", (5.4, 9.2, -5.0))))
+        els.append(_box((10.4, 8.6, -6.5), (16.5, 9.8, -0.5), CELL_FIN, {"up": CELL_STRIPE}, rot=(-22.5, "y", (10.6, 9.2, -5.0))))
+        els.append(_box((6.8, 12.4, -3.5), (9.2, 13.4, 4.5), CELL_GLOW, shade_flag=False))
+        # Head collar + beak mouth + 2 Large Glowing 3D Eyes
+        els.append(_box((4.8, 5.8, 8.0), (11.2, 11.4, 12.6), CELL_DARK, {"up": CELL_STRIPE, "down": CELL_BELLY}))
+        els.append(_box((6.8, 5.2, 11.5), (9.2, 6.8, 13.4), CELL_TEETH))
+        els.append(_box((3.4, 7.0, 8.6), (5.2, 10.6, 12.2), CELL_DARK, {"west": CELL_EYE}))
+        els.append(_box((3.0, 7.6, 9.2), (3.8, 10.0, 11.6), CELL_GLOW, {"west": CELL_EYE}, shade_flag=False))
+        els.append(_box((10.8, 7.0, 8.6), (12.6, 10.6, 12.2), CELL_DARK, {"east": CELL_EYE}))
+        els.append(_box((12.2, 7.6, 9.2), (13.0, 10.0, 11.6), CELL_GLOW, {"east": CELL_EYE}, shade_flag=False))
+        # 6 Trailing 3D Tentacles fanning in a 3D hexagonal bouquet (+ glowing hunting clubs)
+        els.append(_box((3.8, 7.4, 12.2), (5.4, 9.0, 25.0), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}, rot=(22.5, "y", (5.2, 8.2, 12.5))))
+        els.append(_box((10.6, 7.4, 12.2), (12.2, 9.0, 25.0), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}, rot=(-22.5, "y", (10.8, 8.2, 12.5))))
+        els.append(_box((5.6, 9.4, 12.2), (7.2, 11.0, 24.5), CELL_STRIPE, {"down": CELL_BELLY}, rot=(22.5, "x", (6.5, 10.2, 12.5))))
+        els.append(_box((8.8, 9.4, 12.2), (10.4, 11.0, 24.5), CELL_STRIPE, {"down": CELL_BELLY}, rot=(22.5, "x", (9.5, 10.2, 12.5))))
+        els.append(_box((5.6, 6.0, 12.2), (7.2, 7.6, 26.5), CELL_SCALES, {"down": CELL_GLOW, "up": CELL_STRIPE}, rot=(-22.5, "x", (6.5, 6.8, 12.5))))
+        els.append(_box((5.2, 5.6, 26.0), (7.6, 8.0, 29.5), CELL_GLOW, {"up": CELL_STRIPE}, rot=(-22.5, "x", (6.5, 6.8, 12.5)), shade_flag=False))
+        els.append(_box((8.8, 6.0, 12.2), (10.4, 7.6, 26.5), CELL_SCALES, {"down": CELL_GLOW, "up": CELL_STRIPE}, rot=(-22.5, "x", (9.5, 6.8, 12.5))))
+        els.append(_box((8.4, 5.6, 26.0), (10.8, 8.0, 29.5), CELL_GLOW, {"up": CELL_STRIPE}, rot=(-22.5, "x", (9.5, 6.8, 12.5)), shade_flag=False))
+        gui_s = 0.44
+    elif archetype == "hammerhead":
+        # Fierce Shark Body + Unmistakable Wide T-Shaped Cephalofoil Hammerhead Bar with Outer-Tip Eyes
+        els.append(_box((5.4, 7.2, -2.5), (10.6, 11.4, 3.5), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_DARK}))
+        els.append(_box((-4.0, 8.0, -6.8), (20.0, 10.6, -2.2), CELL_SCALES, {"up": CELL_DARK, "down": CELL_BELLY, "north": CELL_STRIPE}))
+        # Outer cephalofoil hammer tips with lateral eyes
+        els.append(_box((-5.6, 7.8, -6.4), (-3.8, 10.8, -2.6), CELL_DARK, {"west": CELL_EYE, "north": CELL_EYE, "down": CELL_BELLY}))
+        els.append(_box((-6.0, 8.4, -5.6), (-5.4, 10.2, -3.4), CELL_EYE, {"west": CELL_EYE}))
+        els.append(_box((19.8, 7.8, -6.4), (21.6, 10.8, -2.6), CELL_DARK, {"east": CELL_EYE, "north": CELL_EYE, "down": CELL_BELLY}))
+        els.append(_box((21.4, 8.4, -5.6), (22.0, 10.2, -3.4), CELL_EYE, {"east": CELL_EYE}))
+        # Underslung serrated jaw
+        els.append(_box((5.4, 6.2, -3.2), (10.6, 7.4, 2.8), CELL_TEETH))
+        els.append(_box((5.6, 4.4, -2.8), (10.4, 6.2, 3.0), CELL_BELLY, {"up": CELL_TEETH}, rot=(-22.5, "x", (8.0, 5.8, 2.8))))
+        # Muscular shark torso + tall sickle dorsal + sweeping pectorals + forked tail
+        els.append(_box((4.0, 5.6, 3.5), (12.0, 13.0, 11.5), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_DARK}))
+        els.append(_box((4.8, 6.4, 11.5), (11.2, 12.0, 17.5), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}))
+        els.append(_box((6.0, 7.4, 17.5), (10.0, 10.8, 22.5), CELL_DARK, {"down": CELL_BELLY}))
+        els.append(_box((7.4, 12.6, 5.0), (8.6, 21.8, 11.0), CELL_DARK, {"east": CELL_FIN, "west": CELL_FIN}, rot=(-22.5, "x", (8.0, 12.8, 7.5))))
+        els.append(_box((7.6, 11.4, 15.2), (8.4, 14.8, 18.0), CELL_FIN, rot=(-22.5, "x", (8.0, 11.8, 16.5))))
+        els.append(_box((-3.2, 5.6, 5.2), (4.4, 6.8, 10.6), CELL_FIN, {"up": CELL_DARK}, rot=(22.5, "z", (4.2, 6.2, 7.8))))
+        els.append(_box((11.6, 5.6, 5.2), (19.2, 6.8, 10.6), CELL_FIN, {"up": CELL_DARK}, rot=(-22.5, "z", (11.8, 6.2, 7.8))))
+        els.append(_box((7.3, 9.6, 21.0), (8.7, 19.2, 26.2), CELL_FIN, {"up": CELL_DARK}, rot=(-22.5, "x", (8.0, 10.0, 22.0))))
+        els.append(_box((7.4, 3.0, 21.0), (8.6, 8.8, 24.8), CELL_FIN, rot=(22.5, "x", (8.0, 8.5, 22.0))))
+        gui_s = 0.44
+    elif archetype == "narwhal":
+        # Sleek Glacial Whale Body + Long Spiraling Crystalline Horn Spear (-Z) + Horizontal Flukes
+        # Spiraling crystalline horn spear protruding forward
+        els.append(_box((7.0, 8.4, -3.5), (9.0, 10.4, -1.0), CELL_METAL, shade_flag=False))
+        els.append(_box((7.2, 8.6, -7.2), (8.8, 10.2, -3.2), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.35, 8.75, -10.8), (8.65, 10.05, -6.8), CELL_GLOW, {"north": CELL_CRYSTAL}, rot=(45.0, "z", (8.0, 9.4, -8.8)), shade_flag=False))
+        els.append(_box((7.5, 8.9, -13.6), (8.5, 9.9, -10.4), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.65, 9.05, -15.6), (8.35, 9.75, -13.2), CELL_GLOW, rot=(45.0, "z", (8.0, 9.4, -14.4)), shade_flag=False))
+        # Rounded whale melon head + smooth whale torso + frost dorsal ridge
+        els.append(_box((4.6, 6.2, -1.5), (11.4, 12.6, 5.2), CELL_SCALES, {"east": CELL_EYE, "west": CELL_EYE, "down": CELL_BELLY, "up": CELL_STRIPE}))
+        els.append(_box((5.2, 5.4, -1.2), (10.8, 6.6, 5.0), CELL_BELLY))
+        els.append(_box((3.8, 5.2, 5.2), (12.2, 13.4, 14.0), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}))
+        els.append(_box((7.2, 13.0, 7.0), (8.8, 14.4, 14.5), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((4.8, 6.0, 14.0), (11.2, 12.0, 20.0), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}))
+        els.append(_box((6.0, 7.0, 20.0), (10.0, 10.6, 25.0), CELL_DARK, {"down": CELL_BELLY}))
+        # Curved whale flippers + horizontal butterfly whale tail flukes
+        els.append(_box((0.0, 5.8, 5.8), (4.4, 7.0, 10.5), CELL_FIN, {"up": CELL_DARK}, rot=(22.5, "z", (4.2, 6.4, 8.0))))
+        els.append(_box((11.6, 5.8, 5.8), (16.0, 7.0, 10.5), CELL_FIN, {"up": CELL_DARK}, rot=(-22.5, "z", (11.8, 6.4, 8.0))))
+        els.append(_box((0.8, 8.0, 23.8), (8.0, 9.4, 29.4), CELL_FIN, {"up": CELL_CRYSTAL, "down": CELL_BELLY}, rot=(22.5, "y", (7.8, 8.7, 25.0))))
+        els.append(_box((8.0, 8.0, 23.8), (15.2, 9.4, 29.4), CELL_FIN, {"up": CELL_CRYSTAL, "down": CELL_BELLY}, rot=(-22.5, "y", (8.2, 8.7, 25.0))))
+        gui_s = 0.42
+    elif archetype == "eel":
+        # Elongated Undulating Glowing Electric Serpent Body with Dorsal Crackling Lightning Fins
+        els.append(_box((5.8, 7.2, -8.5), (10.2, 10.8, -1.5), CELL_DARK, {"east": CELL_EYE, "west": CELL_EYE, "up": CELL_STRIPE}))
+        els.append(_box((6.1, 5.5, -8.0), (9.9, 7.0, -2.0), CELL_BELLY, {"up": CELL_TEETH}, rot=(-22.5, "x", (8.0, 6.8, -2.2))))
+        els.append(_box((5.2, 7.8, -5.0), (5.9, 9.2, -1.5), CELL_GLOW, shade_flag=False))
+        els.append(_box((10.1, 7.8, -5.0), (10.8, 9.2, -1.5), CELL_GLOW, shade_flag=False))
+        # Sinusoidal undulating 5-coil electric serpent torso
+        els.append(_box((6.0, 6.8, -1.8), (10.4, 10.8, 4.4), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}, rot=(22.5, "y", (8.0, 8.8, 1.0))))
+        els.append(_box((5.0, 7.4, 4.0), (9.4, 11.4, 10.6), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_DARK}, rot=(-22.5, "y", (7.2, 9.4, 7.2))))
+        els.append(_box((6.6, 6.6, 10.2), (10.8, 10.4, 16.8), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}, rot=(22.5, "y", (8.6, 8.5, 13.5))))
+        els.append(_box((5.6, 7.2, 16.4), (9.4, 10.6, 22.8), CELL_DARK, {"down": CELL_BELLY, "up": CELL_STRIPE}, rot=(-22.5, "y", (7.5, 8.9, 19.6))))
+        els.append(_box((6.6, 7.5, 22.4), (9.2, 10.1, 29.8), CELL_FIN, {"up": CELL_GLOW}, rot=(22.5, "y", (7.9, 8.8, 25.0))))
+        # Crackling dorsal lightning fins + ventral electric ribbon + side spark arcs
+        els.append(_box((7.6, 10.6, -0.5), (8.4, 15.0, 3.5), CELL_GLOW, rot=(-22.5, "x", (8.0, 10.8, 1.5)), shade_flag=False))
+        els.append(_box((6.6, 11.2, 5.2), (7.4, 16.2, 9.6), CELL_GLOW, rot=(22.5, "x", (7.0, 11.4, 7.4)), shade_flag=False))
+        els.append(_box((8.2, 10.2, 11.4), (9.0, 15.2, 15.8), CELL_GLOW, rot=(-22.5, "x", (8.6, 10.4, 13.6)), shade_flag=False))
+        els.append(_box((7.0, 10.4, 17.5), (7.8, 14.4, 21.8), CELL_GLOW, rot=(22.5, "x", (7.4, 10.6, 19.6)), shade_flag=False))
+        els.append(_box((7.4, 4.6, 4.0), (8.6, 7.2, 15.5), CELL_FIN, {"down": CELL_GLOW}))
+        els.append(_box((7.5, 5.2, 15.5), (8.5, 7.6, 26.0), CELL_GLOW, shade_flag=False))
+        els.append(_box((3.4, 8.8, 6.2), (5.0, 10.0, 8.8), CELL_GLOW, rot=(45.0, "z", (4.2, 9.4, 7.5)), shade_flag=False))
+        els.append(_box((11.0, 8.0, 12.2), (12.6, 9.2, 14.8), CELL_GLOW, rot=(-45.0, "z", (11.8, 8.6, 13.5)), shade_flag=False))
+        gui_s = 0.43
+    elif archetype == "barracuda":
+        # Razor-Slender Predatory Pike/Barracuda with Jutting Underbite Jaw & Forked Swift Tail
+        els.append(_box((6.1, 8.0, -8.5), (9.9, 10.4, -1.5), CELL_SCALES, {"down": CELL_TEETH, "up": CELL_DARK}))
+        els.append(_box((6.3, 6.4, -10.2), (9.7, 7.9, -1.5), CELL_BELLY, {"up": CELL_TEETH}))
+        els.append(_box((5.6, 6.8, -1.5), (10.4, 11.2, 4.0), CELL_SCALES, {"east": CELL_EYE, "west": CELL_EYE, "down": CELL_BELLY, "up": CELL_DARK}))
+        els.append(_box((5.4, 6.6, 4.0), (10.6, 11.4, 13.0), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}))
+        els.append(_box((6.0, 7.2, 13.0), (10.0, 10.8, 20.5), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}))
+        els.append(_box((6.8, 7.9, 20.5), (9.2, 10.1, 24.5), CELL_DARK))
+        # Dual rear-set dorsal & anal fins + swept scythe pectorals + deeply forked swift V-tail
+        els.append(_box((7.6, 11.2, 6.5), (8.4, 14.4, 10.8), CELL_FIN, rot=(-22.5, "x", (8.0, 11.4, 8.5))))
+        els.append(_box((7.6, 10.6, 14.8), (8.4, 14.0, 19.2), CELL_FIN, {"up": CELL_GLOW}, rot=(-22.5, "x", (8.0, 10.8, 17.0))))
+        els.append(_box((7.6, 4.4, 14.8), (8.4, 7.4, 19.2), CELL_FIN, rot=(22.5, "x", (8.0, 7.2, 17.0))))
+        els.append(_box((1.8, 6.8, 4.8), (5.6, 7.7, 8.8), CELL_FIN, rot=(22.5, "z", (5.4, 7.2, 6.8))))
+        els.append(_box((10.4, 6.8, 4.8), (14.2, 7.7, 8.8), CELL_FIN, rot=(-22.5, "z", (10.6, 7.2, 6.8))))
+        els.append(_box((7.5, 9.2, 23.2), (8.5, 16.4, 28.4), CELL_FIN, {"up": CELL_GLOW}, rot=(-45.0, "x", (8.0, 9.5, 24.0))))
+        els.append(_box((7.5, 1.8, 23.2), (8.5, 8.8, 28.4), CELL_FIN, {"down": CELL_GLOW}, rot=(45.0, "x", (8.0, 8.5, 24.0))))
+        gui_s = 0.45
+    elif archetype == "goliath":
+        # Massive Chunky Royal Napoleon Wrasse / Ancient Coelacanth with Forehead Hump & Armored Lobe Fins
+        els.append(_box((4.4, 10.8, -5.2), (11.6, 15.8, 3.2), CELL_STRIPE, {"up": CELL_DARK, "north": CELL_STRIPE}))
+        els.append(_box((3.8, 5.2, -4.5), (12.2, 11.4, 3.8), CELL_SCALES, {"east": CELL_EYE, "west": CELL_EYE, "down": CELL_BELLY}))
+        els.append(_box((5.0, 5.8, -6.8), (11.0, 8.8, -4.4), CELL_BELLY, {"up": CELL_STRIPE, "north": CELL_DARK}))
+        els.append(_box((3.0, 3.8, 3.8), (13.0, 14.6, 13.0), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_DARK}))
+        els.append(_box((5.2, 14.2, 3.2), (10.8, 15.6, 12.2), CELL_DARK, {"up": CELL_STRIPE}))
+        els.append(_box((4.0, 4.8, 13.0), (12.0, 13.4, 19.5), CELL_SCALES, {"down": CELL_BELLY, "up": CELL_STRIPE}))
+        els.append(_box((5.4, 6.2, 19.5), (10.6, 11.8, 24.0), CELL_DARK, {"up": CELL_STRIPE, "down": CELL_BELLY}))
+        # Long royal dorsal crest + armored lobe pectorals + pelvic/anal lobes + 3-tier diphycercal tail
+        els.append(_box((7.2, 14.8, 5.5), (8.8, 19.4, 16.5), CELL_FIN, {"up": CELL_GLOW}, rot=(-22.5, "x", (8.0, 15.0, 10.0))))
+        els.append(_box((1.4, 6.0, 4.8), (3.4, 8.2, 8.2), CELL_DARK, rot=(22.5, "z", (3.2, 7.0, 6.5))))
+        els.append(_box((-2.2, 5.2, 5.0), (2.0, 8.4, 11.2), CELL_FIN, {"up": CELL_STRIPE}, rot=(22.5, "z", (3.2, 7.0, 6.5))))
+        els.append(_box((12.6, 6.0, 4.8), (14.6, 8.2, 8.2), CELL_DARK, rot=(-22.5, "z", (12.8, 7.0, 6.5))))
+        els.append(_box((14.0, 5.2, 5.0), (18.2, 8.4, 11.2), CELL_FIN, {"up": CELL_STRIPE}, rot=(-22.5, "z", (12.8, 7.0, 6.5))))
+        els.append(_box((4.2, 1.8, 9.5), (5.8, 4.6, 14.5), CELL_FIN, {"down": CELL_DARK}, rot=(22.5, "z", (5.0, 4.2, 12.0))))
+        els.append(_box((10.2, 1.8, 9.5), (11.8, 4.6, 14.5), CELL_FIN, {"down": CELL_DARK}, rot=(-22.5, "z", (11.0, 4.2, 12.0))))
+        els.append(_box((7.2, 2.2, 15.2), (8.8, 6.2, 20.4), CELL_FIN, rot=(22.5, "x", (8.0, 5.6, 17.5))))
+        els.append(_box((7.1, 9.2, 23.2), (8.9, 15.8, 29.0), CELL_FIN, {"up": CELL_STRIPE}, rot=(-22.5, "x", (8.0, 9.5, 24.0))))
+        els.append(_box((7.0, 7.4, 23.6), (9.0, 10.6, 30.2), CELL_STRIPE, {"east": CELL_GLOW, "west": CELL_GLOW}))
+        els.append(_box((7.1, 2.6, 23.2), (8.9, 8.8, 29.0), CELL_FIN, {"down": CELL_STRIPE}, rot=(22.5, "x", (8.0, 8.5, 24.0))))
+        gui_s = 0.44
     else:
         # Crisp multi-part Reef/River fish + optional catfish barbels
         els.append(_box((5.5, 6.0, 2.0), (10.5, 10.8, 6.5), CELL_SCALES, {"east": CELL_EYE, "west": CELL_EYE, "down": CELL_BELLY}))

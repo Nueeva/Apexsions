@@ -162,13 +162,77 @@ public class FishingZoneManager {
 
     @Nullable
     public FishingZone getZoneAt(@Nullable Location location) {
-        if (location == null) return null;
+        if (location == null || location.getWorld() == null) return null;
         for (FishingZone zone : zones.values()) {
             if (zone.contains(location)) {
                 return zone;
             }
         }
-        return null;
+        return getBuiltInFishingAreaZoneAt(location);
+    }
+
+    /**
+     * Automatic built-in boost zone centered around /fishingarea (no WorldEdit cuboid needed).
+     */
+    @Nullable
+    public FishingZone getBuiltInFishingAreaZoneAt(@Nullable Location location) {
+        if (location == null || location.getWorld() == null) return null;
+        if (!plugin.getConfig().getBoolean("fishing-area.boost.enabled", true)) return null;
+        Location center = plugin.getFishingAreaLocation();
+        if (center == null || center.getWorld() == null) return null;
+        if (!center.getWorld().getName().equalsIgnoreCase(location.getWorld().getName())) return null;
+
+        int radius = Math.max(5, plugin.getConfig().getInt("fishing-area.boost.radius", 45));
+        double dx = location.getX() - center.getX();
+        double dz = location.getZ() - center.getZ();
+        if ((dx * dx + dz * dz) > (double) radius * (double) radius) {
+            return null;
+        }
+        double rate = plugin.getConfig().getDouble("fishing-area.boost.rate-multiplier", 1.35);
+        double rarity = plugin.getConfig().getDouble("fishing-area.boost.rarity-multiplier", 1.50);
+        double weight = plugin.getConfig().getDouble("fishing-area.boost.weight-multiplier", 1.15);
+        double xp = plugin.getConfig().getDouble("fishing-area.boost.xp-multiplier", 1.40);
+        double treasure = plugin.getConfig().getDouble("fishing-area.boost.treasure-multiplier", 1.35);
+        boolean afk = plugin.getConfig().getBoolean("fishing-area.boost.afk-allowed", true);
+        int cx = center.getBlockX();
+        int cy = center.getBlockY();
+        int cz = center.getBlockZ();
+        return new FishingZone(
+                "fishingarea",
+                "<aqua><bold>Fishing Area</bold></aqua>",
+                center.getWorld().getName(),
+                cx - radius, cy - 32, cz - radius,
+                cx + radius, cy + 48, cz + radius,
+                afk, rate, rarity, weight, xp, treasure
+        );
+    }
+
+    /**
+     * Counts online anglers actively holding a fishing rod inside /fishingarea for Community Pond Aura.
+     */
+    public int countCommunityAnglersAt(@Nullable Location loc) {
+        if (loc == null || loc.getWorld() == null || Bukkit.getServer() == null) return 0;
+        FishingZone builtIn = getBuiltInFishingAreaZoneAt(loc);
+        if (builtIn == null) return 0;
+        int count = 0;
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (online.isDead()) continue;
+            if (getBuiltInFishingAreaZoneAt(online.getLocation()) == null) continue;
+            var main = online.getInventory().getItemInMainHand();
+            var off = online.getInventory().getItemInOffHand();
+            if (main.getType() == org.bukkit.Material.FISHING_ROD || off.getType() == org.bukkit.Material.FISHING_ROD) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public double getCommunityAuraBonus(@Nullable Location loc) {
+        int anglers = countCommunityAnglersAt(loc);
+        if (anglers <= 1) return 0.0;
+        double perExtra = Math.max(0.0, plugin.getConfig().getDouble("fishing-area.boost.community-aura-per-player", 0.05));
+        double maxAura = Math.max(0.0, plugin.getConfig().getDouble("fishing-area.boost.community-aura-max", 0.25));
+        return Math.min(maxAura, (anglers - 1) * perExtra);
     }
 
     public boolean isInZone(@Nullable Location location) {

@@ -4,7 +4,9 @@ import com.apexsions.economy.api.ApexsionsEconomyAPI;
 import com.apexsions.economy.api.ApexsionsEconomyProvider;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.profile.FishingProfileGUI;
+import com.apexsions.fishing.model.AutoCatchMode;
 import com.apexsions.fishing.model.FishingRodData;
+import com.apexsions.fishing.service.AutoCatchRodManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -95,6 +97,19 @@ public class RodShopGUI implements InventoryHolder {
             if (meta != null) {
                 List<Component> lore = meta.hasLore() ? new ArrayList<>(Objects.requireNonNull(meta.lore())) : new ArrayList<>();
                 lore.add(Component.empty());
+                if (rod.getAutoMode() == AutoCatchMode.NATIVE) {
+                    lore.add(mm.deserialize("<green>✓ Auto-Catch Umum (butuh kuota /fish bait)</green>"));
+                } else if (rod.getAutoMode() == AutoCatchMode.RANK_HYBRID) {
+                    boolean unlocked = plugin.getRodManager().canPlayerAutoCatch(player, preview);
+                    String rankLbl = AutoCatchRodManager.formatRequiredRankLabel(rod.getAutofishPermission());
+                    if (unlocked) {
+                        lore.add(mm.deserialize("<green>✓ Auto-Catch Hybrid terbuka oleh Rank Anda</green>"));
+                    } else {
+                        lore.add(mm.deserialize("<gold>★ Mode Manual Fisch</gold> <dark_gray>(Auto-Catch mulai Rank <yellow>" + rankLbl + "</yellow>)</dark_gray>"));
+                    }
+                } else {
+                    lore.add(mm.deserialize("<light_purple>◆ Prestige Eksklusif Manual Fisch Minigame</light_purple>"));
+                }
                 if (rod.getPriceRupiah() > 0) {
                     lore.add(mm.deserialize("<gray>Harga Rupiah:</gray> <gold><bold>Rp " + String.format("%,d", (long) rod.getPriceRupiah()) + "</bold></gold>"));
                 }

@@ -1,7 +1,11 @@
 package com.apexsions.fishing.model;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class PlayerFishingStats {
@@ -16,6 +20,10 @@ public class PlayerFishingStats {
     private int virtualBait = 0;
     private boolean autoFishingEnabled = true;
     private boolean preferDiamondCurrency = false;
+    private int pityCounter = 0;
+    private int comboStreak = 0;
+    private final Set<String> completedTutorials = new HashSet<>();
+    private final Set<String> claimedBounties = new HashSet<>();
 
     public PlayerFishingStats(UUID uuid) {
         this.uuid = uuid;
@@ -139,5 +147,69 @@ public class PlayerFishingStats {
 
     public void setPreferDiamondCurrency(boolean preferDiamondCurrency) {
         this.preferDiamondCurrency = preferDiamondCurrency;
+    }
+
+    public int getPityCounter() {
+        return pityCounter;
+    }
+
+    public void setPityCounter(int pityCounter) {
+        this.pityCounter = Math.max(0, pityCounter);
+    }
+
+    public void recordPityOutcome(FishRarity rarity) {
+        if (rarity == null || rarity.getTierOrder() <= 2) {
+            this.pityCounter = Math.min(100, this.pityCounter + 1);
+        } else {
+            this.pityCounter = 0;
+        }
+    }
+
+    public int getComboStreak() {
+        return comboStreak;
+    }
+
+    public int incrementComboStreak() {
+        this.comboStreak = Math.min(10, this.comboStreak + 1);
+        return this.comboStreak;
+    }
+
+    public void resetComboStreak() {
+        this.comboStreak = 0;
+    }
+
+    public boolean hasCompletedTutorial(String stepId) {
+        return stepId != null && completedTutorials.contains(stepId.toLowerCase(Locale.ROOT));
+    }
+
+    public boolean completeTutorial(String stepId) {
+        if (stepId == null || stepId.isBlank()) return false;
+        return completedTutorials.add(stepId.toLowerCase(Locale.ROOT));
+    }
+
+    public Set<String> getCompletedTutorials() {
+        return completedTutorials;
+    }
+
+    public boolean hasClaimedBounty(String claimKey) {
+        return claimKey != null && claimedBounties.contains(claimKey);
+    }
+
+    public void markBountyClaimed(String claimKey) {
+        if (claimKey != null && !claimKey.isBlank()) {
+            claimedBounties.add(claimKey);
+            if (claimedBounties.size() > 24) {
+                // Keep only recent keys to avoid unbounded growth
+                var it = claimedBounties.iterator();
+                while (claimedBounties.size() > 18 && it.hasNext()) {
+                    it.next();
+                    it.remove();
+                }
+            }
+        }
+    }
+
+    public Set<String> getClaimedBounties() {
+        return claimedBounties;
     }
 }

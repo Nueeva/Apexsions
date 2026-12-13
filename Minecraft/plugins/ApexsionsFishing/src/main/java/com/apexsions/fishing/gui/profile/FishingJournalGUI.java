@@ -32,13 +32,28 @@ public class FishingJournalGUI implements InventoryHolder {
     private final Player player;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
+    private int page;
 
     public static final int SLOT_HEADER = 4;
+    public static final int SLOT_PREV = 45;
     public static final int SLOT_BACK = 49;
+    public static final int SLOT_NEXT = 53;
+
+    private static final int[] CONTENT_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16,
+            19, 20, 21, 22, 23, 24, 25,
+            28, 29, 30, 31, 32, 33, 34,
+            37, 38, 39, 40, 41, 42, 43
+    };
 
     public FishingJournalGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
+        this(plugin, player, 0);
+    }
+
+    public FishingJournalGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player, int page) {
         this.plugin = plugin;
         this.player = player;
+        this.page = Math.max(0, page);
         this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<dark_aqua><bold>Jurnal Ikan (Fish-o-pedia)</bold></dark_aqua>"));
         render();
     }
@@ -74,28 +89,30 @@ public class FishingJournalGUI implements InventoryHolder {
         }
 
         int totalSpecies = speciesList.size();
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalSpecies / CONTENT_SLOTS.length));
+        if (this.page >= totalPages) {
+            this.page = totalPages - 1;
+        }
         int progressPct = totalSpecies > 0 ? (int) Math.round((double) discoveredCount / totalSpecies * 100.0) : 0;
 
         inventory.setItem(SLOT_HEADER, createGuiItem(Material.WRITABLE_BOOK,
                 "<#38bdf8><bold>Koleksi Spesies Ikan Apexsions</bold></#38bdf8>",
                 List.of(
                         "<gray>Progres penemuan: <gold><bold>" + discoveredCount + " / " + totalSpecies + " spesies (" + progressPct + "%)</bold></gold></gray>",
+                        "<gray>Halaman: <aqua>" + (this.page + 1) + " / " + totalPages + "</aqua></gray>",
                         "",
                         "<dark_gray>Tangkap seluruh spesies di perairan Apexsions</dark_gray>",
                         "<dark_gray>untuk melengkapi catatan jurnal Anda.</dark_gray>"
                 )));
 
-        int[] contentSlots = {
-                10, 11, 12, 13, 14, 15, 16,
-                19, 20, 21, 22, 23, 24, 25,
-                28, 29, 30, 31, 32, 33, 34,
-                37, 38, 39, 40, 41, 42, 43
-        };
+        int startIdx = this.page * CONTENT_SLOTS.length;
+        int endIdx = Math.min(totalSpecies, startIdx + CONTENT_SLOTS.length);
 
-        for (int i = 0; i < speciesList.size() && i < contentSlots.length; i++) {
-            int slot = contentSlots[i];
+        for (int i = startIdx; i < endIdx; i++) {
+            int slot = CONTENT_SLOTS[i - startIdx];
             FishingLootItem species = speciesList.get(i);
             boolean discovered = stats.hasDiscoveredSpecies(species.getId());
+            String conditionHint = buildConditionHint(species);
 
             if (discovered) {
                 double pb = stats.getPersonalBest(species.getId());
@@ -120,6 +137,9 @@ public class FishingJournalGUI implements InventoryHolder {
                             + " - " + String.format(Locale.US, "%.1f", species.getMaxWeight()) + " kg</white>"));
                     lore.add(mm.deserialize("<gray>Kisaran harga jual:</gray> <gold>Rp " + String.format("%,d", minSellPrice)
                             + " - Rp " + String.format("%,d", maxSellPrice) + "</gold>"));
+                    if (!conditionHint.isEmpty()) {
+                        lore.add(mm.deserialize("<gray>Bonus Kondisi:</gray> <aqua>" + conditionHint + "</aqua>"));
+                    }
                     if (!species.getDescription().isEmpty()) {
                         lore.add(Component.empty());
                         lore.add(mm.deserialize("<dark_gray>" + species.getDescription() + "</dark_gray>"));
@@ -138,6 +158,9 @@ public class FishingJournalGUI implements InventoryHolder {
                     lore.add(Component.empty());
                     lore.add(mm.deserialize("<gray>Kelangkaan:</gray> ").append(species.getRarity().getFormattedComponent()));
                     lore.add(mm.deserialize("<red>Status: Belum ditemukan</red>"));
+                    if (!conditionHint.isEmpty()) {
+                        lore.add(mm.deserialize("<gray>Petunjuk:</gray> <aqua>" + conditionHint + "</aqua>"));
+                    }
                     lore.add(Component.empty());
                     lore.add(mm.deserialize("<dark_gray>Pancing di perairan Apexsions untuk</dark_gray>"));
                     lore.add(mm.deserialize("<dark_gray>menemukan dan mencatat spesies ini.</dark_gray>"));
@@ -148,16 +171,55 @@ public class FishingJournalGUI implements InventoryHolder {
             }
         }
 
+        if (this.page > 0) {
+            inventory.setItem(SLOT_PREV, createGuiItem(Material.SPECTRAL_ARROW,
+                    "<aqua><bold>◀ Halaman Sebelumnya</bold></aqua>",
+                    List.of("<gray>Buka halaman " + this.page + " dari " + totalPages + ".</gray>")));
+        }
+        if (this.page + 1 < totalPages) {
+            inventory.setItem(SLOT_NEXT, createGuiItem(Material.SPECTRAL_ARROW,
+                    "<aqua><bold>Halaman Berikutnya ▶</bold></aqua>",
+                    List.of("<gray>Buka halaman " + (this.page + 2) + " dari " + totalPages + ".</gray>")));
+        }
+
         inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,
                 "<yellow><bold>Kembali ke Profil</bold></yellow>",
                 List.of("<gray>Klik untuk kembali ke profil memancing.</gray>")));
     }
 
+    private static String buildConditionHint(FishingLootItem species) {
+        List<String> parts = new ArrayList<>();
+        if ("NIGHT".equals(species.getPreferredTime())) {
+            parts.add("Malam Hari (1.6x)");
+        } else if ("DAY".equals(species.getPreferredTime())) {
+            parts.add("Siang Hari (1.35x)");
+        }
+        if ("RAIN".equals(species.getPreferredWeather())) {
+            parts.add("Hujan/Badai (1.5x)");
+        } else if ("STORM".equals(species.getPreferredWeather())) {
+            parts.add("Badai Petir (2.0x)");
+        }
+        return String.join(" · ", parts);
+    }
+
     public void handleClick(@NotNull InventoryClickEvent event) {
         event.setCancelled(true);
-        if (event.getRawSlot() == SLOT_BACK) {
+        int slot = event.getRawSlot();
+        if (slot == SLOT_BACK) {
             new FishingProfileGUI(plugin, player).open();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+        } else if (slot == SLOT_PREV && this.page > 0) {
+            this.page--;
+            render();
+            player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+        } else if (slot == SLOT_NEXT) {
+            int totalSpecies = plugin.getLootGenerator().getAllFishSpecies().size();
+            int totalPages = Math.max(1, (int) Math.ceil((double) totalSpecies / CONTENT_SLOTS.length));
+            if (this.page + 1 < totalPages) {
+                this.page++;
+                render();
+                player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.15f);
+            }
         }
     }
 

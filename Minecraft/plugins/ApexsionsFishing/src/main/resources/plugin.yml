@@ -42,6 +42,45 @@ permissions:
   apexsions.fishing.bypasslevel:
     description: Mengabaikan syarat minimal level penggunaan dan pembelian pancingan
     default: op
+  apexsions.fishing.autofish.trident:
+    description: Membuka Auto-Catch Hybrid pada Trident Rod (Rank Ascendant+)
+    default: op
+  apexsions.fishing.autofish.depths:
+    description: Membuka Auto-Catch Hybrid pada Rod of the Depths (Rank Archon+)
+    default: op
+  apexsions.fishing.autofish.hybrid:
+    description: Membuka seluruh joran kelas RANK_HYBRID untuk Auto-Catch
+    default: op
+  apexsions.fishing.autofish.bypass:
+    description: Override khusus untuk Auto-Catch pada joran MANUAL_ONLY (default false termasuk OP)
+    default: false
+  apexsions.fishing.bait.save.10:
+    description: Peluang 10% tidak mengurangi kuota umpan saat Auto-Catch (Ascendant)
+    default: false
+  apexsions.fishing.bait.save.20:
+    description: Peluang 20% tidak mengurangi kuota umpan saat Auto-Catch (Archon)
+    default: false
+  apexsions.fishing.bait.save.30:
+    description: Peluang 30% tidak mengurangi kuota umpan saat Auto-Catch (Sovereign)
+    default: false
+  apexsions.fishing.bait.save.40:
+    description: Peluang 40% tidak mengurangi kuota umpan saat Auto-Catch (Emperor)
+    default: false
+  apexsions.fishing.bait.save.50:
+    description: Peluang 50% tidak mengurangi kuota umpan saat Auto-Catch (Sions)
+    default: false
+  apexsions.fishing.speed.10:
+    description: Mempercepat jeda AFK Auto-Catch sebesar 10% (Archon)
+    default: false
+  apexsions.fishing.speed.15:
+    description: Mempercepat jeda AFK Auto-Catch sebesar 15% (Sovereign)
+    default: false
+  apexsions.fishing.speed.20:
+    description: Mempercepat jeda AFK Auto-Catch sebesar 20% (Emperor)
+    default: false
+  apexsions.fishing.speed.25:
+    description: Mempercepat jeda AFK Auto-Catch sebesar 25% (Sions)
+    default: false
   apexsions.fishing.admin:
-    description: Izin akses panel admin, zona memancing, dan pembuat pancingan
+    description: Izin akses panel admin, zona memancing, event surge/derby, dan pembuat pancingan
     default: op

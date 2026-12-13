@@ -72,7 +72,7 @@ const APX_I18N = {
         home_pillar2_title: '182 Custom Enchants',
         home_pillar2_desc: 'Tujuh tier sihir (/ce), bonus set armor, dan Smart PvP Normalizer berbasis skill.',
         home_pillar3_title: 'Fishing & Crates Pity',
-        home_pillar3_desc: 'Active Reel 6 kelangkaan, Fishing Vault 1.620 slot, dan peti hadiah dengan proteksi pity.',
+        home_pillar3_desc: '36 spesies ikan 3D, Minigame Fisch, Hybrid Auto-Fish, Fishing Vault 1.620 slot, dan peti hadiah pity.',
         home_cta_title: 'Petualanganmu dimulai di sini.',
         home_cta_sub: 'Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.3.',
         home_cta_ip_label: 'Salin alamat server (Java & Bedrock 26.3)',
@@ -1059,7 +1059,7 @@ const APX_I18N = {
         home_pillar2_title: '182 Custom Enchants',
         home_pillar2_desc: 'Seven enchantment tiers (/ce), armor set bonuses, and skill-first Smart PvP Normalizer.',
         home_pillar3_title: 'Fishing & Pity Crates',
-        home_pillar3_desc: 'Active Reel with 6 rarities, 1,620-slot Fishing Vault, and crates with guaranteed pity.',
+        home_pillar3_desc: '36 3D fish species, Fisch Minigame, Hybrid Auto-Fish, 1,620-slot Fishing Vault, and pity crates.',
         home_cta_title: 'Your next adventure starts here.',
         home_cta_sub: 'Pick your kingdom, claim territory, and trade across the realm on Paper 26.3.',
         home_cta_ip_label: 'Copy server address (Java & Bedrock 26.3)',
@@ -3612,7 +3612,7 @@ const WIKI_DATA = {
         '5': { id: 'Battlepass & Komunikasi', en: 'Battlepass & Communication', desc_id: 'Pelajari seluk-beluk battlepass & komunikasi, aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Understand 100-tier seasonal quest lines, EXP rotating shops, chat channels, and community reporting desk.' },
         '6': { id: 'Hierarki Kasta Resmi', en: 'Official Caste Hierarchy', desc_id: 'Pelajari seluk-beluk hierarki kasta resmi, aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Learn the 5-tier social structure, 11 official castes, and 10 spiritual sequence pathways.' },
         '7': { id: 'Peti Karun & Undian (Crates)', en: 'Crates & Mystery Lottery', desc_id: 'Pelajari seluk-beluk peti karun & undian (crates), aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Explore zero-lag virtual packet crates, persistent pity systems, dual-currency key shops, and guaranteed milestone rewards.' },
-        '8': { id: 'Ekosistem Bahari & Pemancingan', en: 'Marine Ecosystem & Fishing', desc_id: 'Pelajari seluk-beluk ekosistem bahari & pemancingan, aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Master active reel mechanics, WorldEdit AFK sanctuaries, 6-tier Gaussian weight scaling, fishing vaults, and top angler leaderboards.' },
+        '8': { id: 'Ekosistem Bahari & Pemancingan', en: 'Marine Ecosystem & Fishing', desc_id: 'Pelajari 36 spesies ikan 3D, Minigame Fisch, Hybrid Auto-Fish 3 kelas, Boost /fishingarea + Aura Komunitas, Pesanan Harian, Derby, dan Global Fishing Surge.', desc_en: 'Master 36 3D fish species, Fisch minigame, 3-class Hybrid Auto-Fish, /fishingarea Community Aura, Daily Bounties, Derby tournaments, Global Fishing Surge, and Fishing Vaults.' },
         '9': { id: 'Sistem Tempur RPG & Kedaulatan', en: 'RPG Combat & Realm Sovereignty', desc_id: 'Pelajari seluk-beluk sistem tempur RPG & kedaulatan, aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Discover the Smart PvP Normalizer, 6-tier monster scaling, single-player sleep engine, auto-login, and watchdog security architecture.' }
     },
     pages: {
@@ -4112,12 +4112,12 @@ const WIKI_DATA = {
 </ul>`,
 
         '24': `<h1>Apexsions Fishing: Active Reel, AFK Sanctuaries & Gaussian Weight Formula</h1>
-<p><strong>ApexsionsFishing</strong> introduces an authentic, immersive angling ecosystem merging active interactive reeling with safe, steady AFK sanctuaries, fish vault storage, and dynamic pricing algorithms.</p>
+<p><strong>ApexsionsFishing</strong> introduces an authentic, immersive angling ecosystem featuring <strong>36 custom 3D fish species</strong>, the interactive <strong>Fisch Minigame</strong> (Active Reel), <strong>3-class Hybrid Auto-Fish</strong>, <strong><code>/fishingarea</code> Boost + Community Aura</strong>, <strong>Daily Bounties (<code>/fish bounty</code>)</strong>, <strong>Derby Tournaments (<code>/fish derby</code>)</strong>, and <strong>Global Fishing Surge</strong>.</p>
 <hr>
-<h3>Active Reel vs WorldEdit-Integrated AFK Sanctuaries</h3>
+<h3>Fisch Minigame (Active Reel) vs <code>/fishingarea</code> Boost &amp; Community Aura</h3>
 <ol>
-<li><strong>Active Reel Mechanics:</strong> Players participate in a dynamic line-tension minigame upon a strike. Proper reaction speed yields double EXP and higher chances of landing record-breaking trophy fish.</li>
-<li><strong>AFK Fishing Sanctuaries:</strong> Designated WorldEdit cuboid water reserves where citizens can cast lines safely without mob aggression, accumulating catches directly into their personal inventory or vault.</li>
+<li><strong>Fisch Minigame (Active Reel):</strong> Players participate in an interactive line-tension minigame powered by rod Control &amp; Resilience stats. Keeping the catch bar locked yields faster reels, bonus EXP, rod passive triggers, and higher chances of trophy weights and rare mutations.</li>
+<li><strong><code>/fishingarea</code> Boost &amp; Community Aura:</strong> Teleport directly to the WorldEdit-protected sanctuary via <code>/fishingarea</code> to fish safely from mobs while activating Area Boost and stacking Community Aura luck bonuses whenever players fish together.</li>
 </ol>
 <hr>
 <h3>6-Tier Rarity &amp; Gaussian Weight Distribution</h3>
@@ -4147,11 +4147,21 @@ const WIKI_DATA = {
 <li><strong>Dual-Currency Page Unlocks (/fish vaultshop):</strong> Pages 2–5 unlocked with Rupiah; Pages 6–30 unlocked with Diamonds.</li>
 </ul>
 <hr>
-<h3>Custom Rods &amp; Virtual Bait Quota</h3>
+<h3>Custom Rods &amp; 3-Class Hybrid Auto-Fish (<code>/fish shop</code> &amp; <code>/autofish</code>)</h3>
 <ul>
-<li><strong>Auto-Catch Rods (/fish shop):</strong> Enchanted fishing rods capable of automatically hooking and landing catches without manual clicking.</li>
-<li><strong>Virtual Bait System (/fish bait):</strong> Store specialized baits digitally to multiply high-rarity catch probabilities without filling inventory slots.</li>
-<li><strong>Top Angler Leaderboard (/fish top):</strong> Real-time rankings honoring top fishermen, strictly enforcing the 6-layer staff exemption protocol.</li>
+<li><strong>36 3D Fish Species &amp; Fisch Minigame:</strong> All rods support all 36 custom 3D fish species and the interactive Fisch tension minigame for bonus progression, weight, and mutations.</li>
+<li><strong>Class 1 — Open Auto-Catch (All Players):</strong> <code>Steady Craft Rod</code> &amp; <code>Fortune Gilded Rod</code> support both Auto-Catch (<code>/autofish</code>) and Manual mode for every player using virtual bait quotas.</li>
+<li><strong>Class 2 — Hybrid Rank Unlocks:</strong> <code>Trident Rod</code> unlocks Auto-Catch at <strong>Ascendant</strong> (+10% Bait Save), and <code>Rod of the Depths</code> unlocks Auto-Catch at <strong>Archon</strong> (+20% Bait Save &amp; +10% AFK Speed). <strong>Sovereign</strong> (+30% / +15%), <strong>Emperor</strong> (+40% / +20%), and <strong>Sions</strong> (+50% / +25%) enjoy full Hybrid Auto-Fish perks.</li>
+<li><strong>Class 3 — Prestige Manual Fisch:</strong> <code>Destiny Rod</code> and <code>Heaven's Rod</code> remain pure active-skill Fisch rods with the widest control bars and signature mutation passives.</li>
+</ul>
+<hr>
+<h3><code>/fishingarea</code> Community Aura, Daily Bounties, Derby &amp; Global Fishing Surge</h3>
+<ul>
+<li><strong><code>/fishingarea</code> Boost &amp; Community Aura:</strong> Fishing together inside <code>/fishingarea</code> grants Area Boost and cooperative Community Aura luck bonuses for everyone present.</li>
+<li><strong>Daily Bounties (<code>/fish bounty</code>):</strong> Complete rotating daily species orders to earn bonus Rupiah, EXP, and angler progression.</li>
+<li><strong>Derby Tournaments (<code>/fish derby</code>):</strong> Compete in scheduled server fishing derbies for heaviest catch trophies, podium ranks, and exclusive rewards.</li>
+<li><strong>Global Fishing Surge:</strong> Non-P2W community booster (15m &amp; 30m Webstore packages) activating <strong>2x Luck</strong>, <strong>1.5x Weight</strong>, and <strong>1.5x Treasure/Book</strong> server-wide with global sponsor credit broadcast!</li>
+<li><strong>Virtual Bait System (<code>/fish bait</code>) &amp; Top Angler (<code>/fish top</code>):</strong> Store virtual baits cleanly without inventory clutter and climb the 6-layer staff-exempt Top Angler leaderboard.</li>
 </ul>`,
 
         '26': `<h1>RPG Combat System: Smart PvP Normalizer & 6-Tier Monster Ecosystem</h1>

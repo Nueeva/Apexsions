@@ -129,8 +129,10 @@ public class LootGenerator {
                 double price = Math.max(0.0, fishSec.getDouble(key + ".base-price", 60.0));
                 String desc = fishSec.getString(key + ".description", "");
                 int cmd = Math.max(0, fishSec.getInt(key + ".custom-model-data", 0));
+                String prefTime = fishSec.getString(key + ".preferred-time", "ANY");
+                String prefWeather = fishSec.getString(key + ".preferred-weather", "ANY");
 
-                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.FISH, weight, minW, maxW, price, desc, cmd);
+                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.FISH, weight, minW, maxW, price, desc, cmd, prefTime, prefWeather);
                 fishTable.add(item);
                 allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
@@ -204,23 +206,67 @@ public class LootGenerator {
         return generateCatch(player, rod, null);
     }
 
+    public static double calculateLotsTreasureMultiplier(int luckOfTheSeaLevel) {
+        return 1.0 + Math.max(0, Math.min(10, luckOfTheSeaLevel)) * 0.35;
+    }
+
+    public static double calculateLotsJunkFactor(int luckOfTheSeaLevel) {
+        return Math.max(0.25, 1.0 - Math.max(0, Math.min(10, luckOfTheSeaLevel)) * 0.20);
+    }
+
+    public static double calculatePityRareMultiplier(int pityCounter) {
+        if (pityCounter <= 15) return 1.0;
+        return 1.0 + Math.min(1.0, (pityCounter - 15) * 0.04);
+    }
+
+    public static double[] computeEffectiveCategoryWeights(double baseFish, double baseJunk, double baseTreasure,
+                                                           int lotsLevel, double luckBonus, double surgeTreasureMult) {
+        double safeLuck = Math.max(0.0, luckBonus);
+        double junkWeight = Math.max(3.0, baseJunk * calculateLotsJunkFactor(lotsLevel) * (1.0 - Math.min(0.70, safeLuck * 0.65)));
+        double treasureWeight = baseTreasure * calculateLotsTreasureMultiplier(lotsLevel) * (1.0 + safeLuck * 0.75) * Math.max(1.0, surgeTreasureMult);
+        double fishWeight = baseFish * (1.0 + safeLuck * 0.45);
+        return new double[]{fishWeight, junkWeight, treasureWeight};
+    }
+
     @Nullable
     public CatchResult generateCatch(@NotNull Player player, @Nullable ItemStack rod, @Nullable FishingZone zone) {
         double luckBonus = plugin.getRodManager().getLuckBonus(rod);
         double weightBonus = plugin.getRodManager().getWeightBonus(rod);
 
+        int lotsLevel = (rod != null && rod.getType() == Material.FISHING_ROD)
+                ? rod.getEnchantmentLevel(Enchantment.LUCK_OF_THE_SEA)
+                : 0;
+        if (lotsLevel > 0) {
+            luckBonus += lotsLevel * 0.06;
+        }
+
+        double communityAura = plugin.getZoneManager() != null
+                ? plugin.getZoneManager().getCommunityAuraBonus(player.getLocation())
+                : 0.0;
+        luckBonus += communityAura;
+
+        FishingSurgeService surge = plugin.getSurgeService();
+        boolean surgeActive = surge != null && surge.isActive();
+        double surgeLuckMult = surgeActive ? surge.getLuckMultiplier() : 1.0;
+        double surgeWeightMult = surgeActive ? surge.getWeightMultiplier() : 1.0;
+        double surgeTreasureMult = surgeActive ? surge.getTreasureMultiplier() : 1.0;
+        if (surgeLuckMult > 1.0) {
+            luckBonus += (surgeLuckMult - 1.0) * 0.45;
+        }
+
         if (zone != null && zone.getRarityMultiplier() > 1.0) {
             luckBonus += (zone.getRarityMultiplier() - 1.0) * 0.35;
         }
 
-        double junkWeight = Math.max(5.0, cfgWeightJunk * (1.0 - Math.min(0.75, luckBonus)));
-        double treasureWeight = cfgWeightTreasure * (1.0 + luckBonus * 1.5);
-        double fishWeight = cfgWeightFish * (1.0 + luckBonus * 0.5);
+        double[] catWeights = computeEffectiveCategoryWeights(cfgWeightFish, cfgWeightJunk, cfgWeightTreasure, lotsLevel, luckBonus, surgeTreasureMult);
+        double fishWeight = catWeights[0];
+        double junkWeight = catWeights[1];
+        double treasureWeight = catWeights[2];
 
         if (zone != null) {
             junkWeight = Math.max(2.0, junkWeight / Math.max(1.0, zone.getRarityMultiplier()));
             fishWeight *= zone.getRateMultiplier();
-            treasureWeight *= (1.0 + (zone.getRarityMultiplier() - 1.0) * 0.5);
+            treasureWeight *= zone.getTreasureMultiplier() * (1.0 + (zone.getRarityMultiplier() - 1.0) * 0.35);
         }
 
         double totalCatWeight = junkWeight + fishWeight + treasureWeight;
@@ -253,8 +299,25 @@ public class LootGenerator {
             return null;
         }
 
+        int pityCounter = plugin.getVaultStorage() != null
+                ? plugin.getVaultStorage().getStats(player.getUniqueId()).getPityCounter()
+                : 0;
+        double pityMult = calculatePityRareMultiplier(pityCounter);
+
+        boolean isNight = false;
+        boolean isRaining = false;
+        boolean isStorming = false;
+        if (player.getWorld() != null) {
+            long time = player.getWorld().getTime();
+            isNight = time >= 13000L && time <= 23000L;
+            isRaining = player.getWorld().hasStorm();
+            isStorming = player.getWorld().isThundering();
+        }
+
         double poolTotal = 0.0;
-        for (FishingLootItem item : pool) {
+        double[] weights = new double[pool.size()];
+        for (int i = 0; i < pool.size(); i++) {
+            FishingLootItem item = pool.get(i);
             double w = item.getChanceWeight();
             if (luckBonus > 0 && item.getRarity().getTierOrder() >= 3) {
                 w *= (1.0 + luckBonus * 2.0);
@@ -262,23 +325,26 @@ public class LootGenerator {
             if (zone != null && item.getRarity().getTierOrder() >= 3) {
                 w *= zone.getRarityMultiplier();
             }
+            if (item.isFish() && item.getRarity().getTierOrder() >= 3 && pityMult > 1.0) {
+                w *= pityMult;
+            }
+            if (item.isFish()) {
+                if ("NIGHT".equals(item.getPreferredTime()) && isNight) w *= 1.65;
+                else if ("DAY".equals(item.getPreferredTime()) && !isNight) w *= 1.35;
+                if ("STORM".equals(item.getPreferredWeather()) && isStorming) w *= 2.0;
+                else if ("RAIN".equals(item.getPreferredWeather()) && isRaining) w *= 1.75;
+            }
+            weights[i] = w;
             poolTotal += w;
         }
 
         double itemRoll = ThreadLocalRandom.current().nextDouble() * poolTotal;
         FishingLootItem chosen = pool.get(0);
         double current = 0.0;
-        for (FishingLootItem item : pool) {
-            double w = item.getChanceWeight();
-            if (luckBonus > 0 && item.getRarity().getTierOrder() >= 3) {
-                w *= (1.0 + luckBonus * 2.0);
-            }
-            if (zone != null && item.getRarity().getTierOrder() >= 3) {
-                w *= zone.getRarityMultiplier();
-            }
-            current += w;
+        for (int i = 0; i < pool.size(); i++) {
+            current += weights[i];
             if (itemRoll <= current) {
-                chosen = item;
+                chosen = pool.get(i);
                 break;
             }
         }
@@ -286,6 +352,21 @@ public class LootGenerator {
         boolean isSecret = chosen.getRarity() == FishRarity.SECRET;
         boolean isFish = chosen.isFish();
         double finalWeight = 0.0;
+
+        if (isFish && plugin.getVaultStorage() != null) {
+            plugin.getVaultStorage().getStats(player.getUniqueId()).recordPityOutcome(chosen.getRarity());
+        }
+
+        // Treasure ENCHANTED_BOOK has chance to roll a Custom Enchantment Book from ApexsionsCustomEnchants!
+        if (chosen.getCatchType() == CatchType.TREASURE && chosen.getMaterial() == Material.ENCHANTED_BOOK) {
+            double customBookChance = (lotsLevel >= 3 || zone != null || surgeActive) ? 0.25 : 0.15;
+            if (ThreadLocalRandom.current().nextDouble() < customBookChance) {
+                ItemStack customBook = tryGenerateCustomEnchantBook();
+                if (customBook != null) {
+                    return new CatchResult(customBook, chosen, 0.0, false, false);
+                }
+            }
+        }
 
         ItemStack stack = new ItemStack(chosen.getMaterial());
         ItemMeta meta = stack.getItemMeta();
@@ -319,6 +400,9 @@ public class LootGenerator {
                 }
                 if (zone != null && zone.getWeightMultiplier() > 1.0) {
                     generatedWeight *= zone.getWeightMultiplier();
+                }
+                if (surgeWeightMult > 1.0) {
+                    generatedWeight *= surgeWeightMult;
                 }
                 finalWeight = Math.round(generatedWeight * 100.0) / 100.0;
                 pdc.set(keyFishWeight, PersistentDataType.DOUBLE, finalWeight);
@@ -489,5 +573,42 @@ public class LootGenerator {
 
     public List<FishingLootItem> getFishTable() {
         return Collections.unmodifiableList(fishTable);
+    }
+
+    /**
+     * Soft-integration bridge to ApexsionsCustomEnchants for ocean treasure Custom Enchant Books.
+     * Uses reflection so ApexsionsFishing compiles & runs cleanly even without CustomEnchants installed.
+     */
+    private @Nullable ItemStack tryGenerateCustomEnchantBook() {
+        try {
+            if (org.bukkit.Bukkit.getServer() == null) return null;
+            var cePlugin = org.bukkit.Bukkit.getPluginManager().getPlugin("ApexsionsCustomEnchants");
+            if (cePlugin == null || !cePlugin.isEnabled()) return null;
+            Object registry = cePlugin.getClass().getMethod("getEnchantmentRegistry").invoke(cePlugin);
+            Object bookMgr = cePlugin.getClass().getMethod("getEnchantBookManager").invoke(cePlugin);
+            if (registry == null || bookMgr == null) return null;
+
+            @SuppressWarnings("unchecked")
+            java.util.Collection<?> all = (java.util.Collection<?>) registry.getClass().getMethod("getAllEnchantments").invoke(registry);
+            if (all == null || all.isEmpty()) return null;
+
+            List<Object> candidates = new ArrayList<>();
+            for (Object ench : all) {
+                boolean enchantable = (Boolean) ench.getClass().getMethod("isEnchantable").invoke(ench);
+                if (!enchantable) continue;
+                Object group = ench.getClass().getMethod("getGroup").invoke(ench);
+                String gId = group != null ? String.valueOf(group.getClass().getMethod("getId").invoke(group)).toUpperCase(Locale.ROOT) : "";
+                if (gId.equals("SIMPLE") || gId.equals("UNIQUE") || gId.equals("ELITE")) {
+                    candidates.add(ench);
+                }
+            }
+            if (candidates.isEmpty()) return null;
+            Object chosen = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+            var createMethod = bookMgr.getClass().getMethod("createBook", chosen.getClass(), int.class, int.class, int.class);
+            Object bookObj = createMethod.invoke(bookMgr, chosen, 1, 75, 15);
+            return (bookObj instanceof ItemStack is) ? is : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 }

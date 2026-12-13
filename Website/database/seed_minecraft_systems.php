@@ -106,6 +106,7 @@ $shopPackages = [
             "- **Cooldown RTP:** 2 Menit 15 Detik (`/rtp` / `/tpr`).\n" .
             "- **Bonus Jual Shop:** +3% Harga jual komoditas di Toko Kerajaan (`/shop`).\n" .
             "- **Bonus EXP Level:** +5% Pengganda kenaikan EXP Level Karakter.\n" .
+            "- **Hybrid Auto-Fish:** Buka Auto-Catch Trident Rod + 10% Hemat Umpan.\n" .
             "- **Masa Aktif:** 30 Hari (Berbatas Waktu).\n" .
             "- *Catatan:* Paket Trial tidak memperoleh Kit Permanen atau Uang Reward Satu Kali.",
         'position' => 1,
@@ -129,6 +130,7 @@ $shopPackages = [
             "- **Cooldown RTP:** 2 Menit 15 Detik (`/rtp` / `/tpr`).\n" .
             "- **Bonus Jual Shop:** +3% Harga jual komoditas di Toko Kerajaan (`/shop`).\n" .
             "- **Bonus EXP Level:** +5% Pengganda kenaikan EXP Level Karakter.\n" .
+            "- **Hybrid Auto-Fish:** Buka Auto-Catch Trident Rod + 10% Hemat Umpan.\n" .
             "- **Masa Aktif:** 120 Hari (4 Bulan Penuh / 1 Season).",
         'position' => 2,
         'image' => 'package-ascendant.jpg',
@@ -153,7 +155,8 @@ $shopPackages = [
             "- **Batas Custom Enchants:** Maksimal 5 Sihir Kustom per item.\n" .
             "- **Cooldown RTP:** 2 Menit 15 Detik (`/rtp` / `/tpr`).\n" .
             "- **Bonus Jual Shop:** +3% Harga jual komoditas di Toko Kerajaan (`/shop`).\n" .
-            "- **Bonus EXP Level:** +5% Pengganda kenaikan EXP Level Karakter.",
+            "- **Bonus EXP Level:** +5% Pengganda kenaikan EXP Level Karakter.\n" .
+            "- **Hybrid Auto-Fish:** Buka Auto-Catch Trident Rod + 10% Hemat Umpan.",
         'position' => 3,
         'image' => 'package-ascendant.jpg',
         'price' => 65000,
@@ -181,6 +184,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +8% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 1.2x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft` (Portable Workbench), `/enderchest` (`/ec`).\n" .
+            "- **Hybrid Auto-Fish:** Buka Auto-Catch Trident & Rod of the Depths + 20% Hemat Umpan + 10% Cepat AFK.\n" .
             "- **Masa Aktif:** 30 Hari.",
         'position' => 4,
         'image' => 'package-archon.jpg',
@@ -205,6 +209,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +8% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 1.2x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft`, `/enderchest`.\n" .
+            "- **Hybrid Auto-Fish:** Buka Auto-Catch Trident & Rod of the Depths + 20% Hemat Umpan + 10% Cepat AFK.\n" .
             "- **Masa Aktif:** 120 Hari (4 Bulan Penuh / 1 Season).",
         'position' => 5,
         'image' => 'package-archon.jpg',
@@ -231,7 +236,8 @@ $shopPackages = [
             "- **Bonus Jual Shop:** +5% Harga jual komoditas di Toko Kerajaan (`/shop`).\n" .
             "- **Bonus EXP Level:** +8% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 1.2x Multiplier Bunga Bank (`/bank`).\n" .
-            "- **Perintah Utilitas:** `/craft`, `/enderchest`.",
+            "- **Perintah Utilitas:** `/craft`, `/enderchest`.\n" .
+            "- **Hybrid Auto-Fish:** Buka Auto-Catch Trident & Rod of the Depths + 20% Hemat Umpan + 10% Cepat AFK.",
         'position' => 6,
         'image' => 'package-archon.jpg',
         'price' => 135000,
@@ -259,6 +265,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +10% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 1.5x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 30% Hemat Umpan + 15% Cepat AFK.\n" .
             "- **Masa Aktif:** 30 Hari.",
         'position' => 7,
         'image' => 'package-sovereign.jpg',
@@ -283,6 +290,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +10% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 1.5x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 30% Hemat Umpan + 15% Cepat AFK.\n" .
             "- **Masa Aktif:** 120 Hari (4 Bulan Penuh / 1 Season).",
         'position' => 8,
         'image' => 'package-sovereign.jpg',
@@ -310,7 +318,8 @@ $shopPackages = [
             "- **Bonus Jual Shop:** +8% Harga jual komoditas di Toko Kerajaan (`/shop`).\n" .
             "- **Bonus EXP Level:** +10% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 1.5x Multiplier Bunga Bank (`/bank`).\n" .
-            "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/enderchest`.",
+            "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 30% Hemat Umpan + 15% Cepat AFK.",
         'position' => 9,
         'image' => 'package-sovereign.jpg',
         'price' => 250000,
@@ -338,6 +347,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +14% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 2.0x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed` (Cooldown 5 Menit), `/hat`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 40% Hemat Umpan + 20% Cepat AFK.\n" .
             "- **Masa Aktif:** 30 Hari.",
         'position' => 10,
         'image' => 'package-emperor.jpg',
@@ -362,6 +372,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +14% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 2.0x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed`, `/hat`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 40% Hemat Umpan + 20% Cepat AFK.\n" .
             "- **Masa Aktif:** 120 Hari (4 Bulan Penuh / 1 Season).",
         'position' => 11,
         'image' => 'package-emperor.jpg',
@@ -392,7 +403,8 @@ $shopPackages = [
             "- **Bonus Jual Shop:** +12% Harga jual komoditas di Toko Kerajaan (`/shop`).\n" .
             "- **Bonus EXP Level:** +14% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 2.0x Multiplier Bunga Bank (`/bank`).\n" .
-            "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed` (Cooldown 5 Menit), `/hat`, `/enderchest`.",
+            "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed` (Cooldown 5 Menit), `/hat`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 40% Hemat Umpan + 20% Cepat AFK.",
         'position' => 12,
         'image' => 'package-emperor.jpg',
         'price' => 450000,
@@ -420,6 +432,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +20% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 3.0x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed` (Cooldown 3 Menit), `/hat`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 50% Hemat Umpan + 25% Cepat AFK.\n" .
             "- **Masa Aktif:** 30 Hari.",
         'position' => 13,
         'image' => 'package-sions.jpg',
@@ -444,6 +457,7 @@ $shopPackages = [
             "- **Bonus EXP Level:** +20% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 3.0x Multiplier Bunga Bank (`/bank`).\n" .
             "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed` (Cooldown 3 Menit), `/hat`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 50% Hemat Umpan + 25% Cepat AFK.\n" .
             "- **Masa Aktif:** 120 Hari (4 Bulan Penuh / 1 Season).",
         'position' => 14,
         'image' => 'package-sions.jpg',
@@ -474,7 +488,8 @@ $shopPackages = [
             "- **Bonus Jual Shop:** +17% Harga jual komoditas di Toko Kerajaan (`/shop`).\n" .
             "- **Bonus EXP Level:** +20% Pengganda kenaikan EXP Level Karakter.\n" .
             "- **Imbal Hasil Deposito Bank:** 3.0x Multiplier Bunga Bank (`/bank`).\n" .
-            "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed` (Cooldown 3 Menit), `/hat`, `/enderchest`.",
+            "- **Perintah Utilitas:** `/craft`, `/anvil`, `/smithing`, `/repair`, `/feed` (Cooldown 3 Menit), `/hat`, `/enderchest`.\n" .
+            "- **Pemancingan:** Hybrid Auto-Fish penuh + 50% Hemat Umpan + 25% Cepat AFK.",
         'position' => 15,
         'image' => 'package-sions.jpg',
         'price' => 800000,
@@ -668,6 +683,44 @@ $shopPackages = [
         'image' => null,
         'price' => 20000,
         'commands' => json_encode(['apexbooster give {player} eco 1.5 72h']),
+        'has_quantity' => false,
+        'is_enabled' => true,
+        'created_at' => $now,
+        'updated_at' => $now,
+    ],
+    [
+        'category_id' => 3,
+        'name' => 'Global Fishing Surge (15 Menit)',
+        'short_description' => 'Booster komunitas non-P2W! Aktifkan 2x Luck, 1.5x Weight, dan 1.5x Treasure/Book server-wide selama 15 menit.',
+        'description' => "### Global Fishing Surge — 15 Menit (Booster Komunitas Non-P2W)\n" .
+            "- **Efek Server-Wide:** Mengaktifkan **2x Luck**, **1.5x Weight**, dan **1.5x Treasure/Book** bagi **seluruh pemain online** di server Apexsions.\n" .
+            "- **Durasi Aktif:** 15 Menit penuh (otomatis memperpanjang durasi jika Surge sedang berjalan).\n" .
+            "- **Kredit Donatur:** Siaran pengumuman (*broadcast*) global menampilkan nama akunmu sebagai sponsor Surge komunitas.\n" .
+            "- **Adil & Non-P2W:** Semua warga — dari Wanderer hingga veteran — ikut menikmati pesta tangkapan ikan langka bersama.\n" .
+            "- **Aktivasi:** Otomatis aktif di dalam game via delivery daemon.",
+        'position' => 9,
+        'image' => null,
+        'price' => 15000,
+        'commands' => json_encode(['fish surge start 15 {player}']),
+        'has_quantity' => false,
+        'is_enabled' => true,
+        'created_at' => $now,
+        'updated_at' => $now,
+    ],
+    [
+        'category_id' => 3,
+        'name' => 'Global Fishing Surge (30 Menit)',
+        'short_description' => 'Booster komunitas non-P2W hemat! Aktifkan 2x Luck, 1.5x Weight, dan 1.5x Treasure/Book server-wide selama 30 menit.',
+        'description' => "### Global Fishing Surge — 30 Menit (Booster Komunitas Non-P2W)\n" .
+            "- **Efek Server-Wide:** Mengaktifkan **2x Luck**, **1.5x Weight**, dan **1.5x Treasure/Book** bagi **seluruh pemain online** di server Apexsions.\n" .
+            "- **Durasi Aktif:** 30 Menit penuh (lebih hemat dibanding paket 15 menit; durasi otomatis menumpuk bila Surge sedang berjalan).\n" .
+            "- **Kredit Donatur:** Siaran pengumuman (*broadcast*) global menampilkan nama akunmu sebagai sponsor Surge komunitas.\n" .
+            "- **Adil & Non-P2W:** Seluruh pemain di realm ikut merasakan panen ikan langka dan harta karun tanpa ketimpangan kompetitif.\n" .
+            "- **Aktivasi:** Otomatis aktif di dalam game via delivery daemon.",
+        'position' => 10,
+        'image' => null,
+        'price' => 25000,
+        'commands' => json_encode(['fish surge start 30 {player}']),
         'has_quantity' => false,
         'is_enabled' => true,
         'created_at' => $now,
@@ -984,12 +1037,16 @@ Seluruh perintah resmi terdaftar aktif dan aman di bawah 9 plugin modular ekosis
 
 ### 6. Ekosistem Bahari & Pemancingan (`ApexsionsFishing`)
 - `/fish` atau `/mancing` — Membuka Menu Utama Peradaban Memancing Apexsions.
+- `/fishingarea` — Teleport cepat ke zona pemancingan komunitas dengan Boost Area & Aura Komunitas.
+- `/autofish` — Menyalakan atau mematikan mode Hybrid Auto-Fish pada joran yang mendukung.
 - `/vault` atau `/fishvault` — Membuka Fishing Vault (brankas ikan khusus hingga 30 halaman).
-- `/fish shop` — Membuka Toko Joran Kustom & Joran Auto-Catch.
+- `/fish shop` — Membuka Toko Joran Kustom (Auto-Catch, Hybrid Unlock Rank, & Prestise Manual Fisch).
 - `/fish vaultshop` — Membuka Toko Pembelian & Peningkatan Halaman Brankas Ikan.
 - `/fish sell` — Membuka Antarmuka Penjualan Ikan & Fish Delivery Market.
+- `/fish bounty` — Melihat dan menyelesaikan Pesanan Harian ikan berhadiah Rupiah & EXP bonus.
+- `/fish derby` — Memantau status, peringkat, dan hadiah Turnamen Derby pemancingan server.
 - `/fish top` — Melihat Papan Peringkat Nelayan Terbaik (*Top Angler Leaderboard*).
-- `/fish journal` — Membuka ensiklopedia spesies ikan dan rekor berat tangkapan Anda.
+- `/fish journal` — Membuka ensiklopedia 36 spesies ikan 3D dan rekor berat tangkapan Anda.
 - `/fish bait` — Membuka Toko Kuota Umpan Virtual untuk memancing ikan langka.
 
 ---
@@ -2021,25 +2078,26 @@ MARKDOWN
     </div>
     <table class="fandom-infobox-table">
         <tr><td class="fandom-infobox-label">Modul Resmi</td><td class="fandom-infobox-value">ApexsionsFishing</td></tr>
-        <tr><td class="fandom-infobox-label">Tingkatan Rarity</td><td class="fandom-infobox-value">6 Kasta (Common s/d Secret)</td></tr>
+        <tr><td class="fandom-infobox-label">Katalog Spesies</td><td class="fandom-infobox-value">36 Spesies Ikan 3D (6 Kasta Rarity)</td></tr>
         <tr><td class="fandom-infobox-label">Distribusi Berat</td><td class="fandom-infobox-value">Kurva Gauss (0.5 kg s/d 2.000 kg)</td></tr>
-        <tr><td class="fandom-infobox-label">Mekanik Utama</td><td class="fandom-infobox-value">Active Reel &amp; AFK Fishing Zones</td></tr>
+        <tr><td class="fandom-infobox-label">Mekanik Utama</td><td class="fandom-infobox-value">Minigame Fisch &amp; Hybrid Auto-Fish 3 Kelas</td></tr>
+        <tr><td class="fandom-infobox-label">Zona &amp; Event</td><td class="fandom-infobox-value"><code>/fishingarea</code>, <code>/fish bounty</code>, <code>/fish derby</code>, Surge</td></tr>
         <tr><td class="fandom-infobox-label">Brankas Ikan</td><td class="fandom-infobox-value"><code>/vault</code> (Hingga 30 Halaman)</td></tr>
-        <tr><td class="fandom-infobox-label">Perintah Utama</td><td class="fandom-infobox-value"><code>/fish</code> atau <code>/mancing</code></td></tr>
+        <tr><td class="fandom-infobox-label">Perintah Utama</td><td class="fandom-infobox-value"><code>/fish</code>, <code>/mancing</code>, <code>/autofish</code></td></tr>
     </table>
 </div>
 
-`ApexsionsFishing` adalah modul peradaban memancing komprehensif yang dirancang untuk **Apexsions — The Peak Civilizations**. Modul ini memadukan mekanik memancing aktif (*Active Reel*) dengan sistem pemancingan santai (*AFK Fishing Zones*) berpenghasilan terukur, sistem penyimpanan brankas ikan khusus, pasar penjualan dual-currency, serta papan peringkat nelayan terbaik (*Top Angler*).
+`ApexsionsFishing` adalah modul peradaban memancing komprehensif yang dirancang untuk **Apexsions — The Peak Civilizations**. Modul ini menghadirkan **36 spesies ikan 3D** dengan mekanik **Minigame Fisch** (*Active Reel*), **Hybrid Auto-Fish 3 kelas**, **Boost `/fishingarea` + Aura Komunitas**, **Pesanan Harian (`/fish bounty`)**, **Turnamen Derby (`/fish derby`)**, **Global Fishing Surge**, brankas ikan khusus, serta papan peringkat nelayan terbaik (*Top Angler*).
 
 ---
 
-### Active Reel vs Zona AFK Fishing Terintegrasi WorldEdit
-1. **Active Reel Engine (Mancing Aktif):**
-   - Saat pelampung kail disambar ikan, pemain memasuki minigame tarikan senar aktif.
-   - Kecepatan refleks dan ketepatan tarikan memberikan peluang strike lebih cepat, perolehan XP ganda, serta potensi bobot ikan yang lebih besar.
-2. **AFK Fishing Sanctuary (Zona Pemancingan Santai):**
-   - Wilayah khusus perairan peradaban yang diproteksi menggunakan zona kuboid WorldEdit.
-   - Pemain dapat melempar kail dan bersantai tanpa khawatir diserang monster malam. Tangkapan ikan terakumulasi secara aman ke dalam inventaris atau brankas pancing.
+### Minigame Fisch (Active Reel) vs Boost `/fishingarea` + Aura Komunitas
+1. **Minigame Fisch (Active Reel Engine):**
+   - Saat pelampung kail disambar ikan, pemain memasuki minigame tarikan senar interaktif bergaya Fisch dengan indikator kontrol dan ketahanan joran (*Control* & *Resilience*).
+   - Ketepatan menjaga posisi tangkapan di zona hijau menghasilkan tarikan lebih cepat, bonus EXP, pemicu pasif joran, serta peluang bobot trofi dan mutasi langka lebih tinggi.
+2. **Boost `/fishingarea` & Aura Komunitas:**
+   - Gunakan `/fishingarea` untuk berpindah langsung ke zona pemancingan resmi berproteksi WorldEdit yang aman dari gangguan monster malam.
+   - Memancing di `/fishingarea` mengaktifkan **Boost Area** sekaligus **Aura Komunitas** — semakin ramai pemain memancing bersama di zona ini, bonus Luck dan peluang tangkapan bersama semakin meningkat!
 
 ---
 
@@ -2090,10 +2148,21 @@ Sebagai nelayan profesional di Apexsions, Anda dilengkapi fasilitas penyimpanan 
 
 ---
 
-### Toko Joran Kustom & Joran Auto-Catch (/fish shop)
-- Buka katalog joran dengan perintah `/fish shop`.
-- **Auto-Catch Rods:** Joran berteknologi sihir yang mampu menarik kail secara otomatis tanpa perlu klik manual saat ikan memakan umpan. Sangat ideal untuk sesi memancing santai!
-- **Statistik Joran:** Memberikan pengganda harga jual (*Sell Multiplier*), peluang ekstra mendapatkan ikan tier atas, dan durabilitas tahan banting.
+### Toko Joran Kustom & Hybrid Auto-Fish 3 Kelas (`/fish shop` & `/autofish`)
+- Buka katalog joran dengan perintah `/fish shop` dan aktifkan/matikan mode otomatis kapan saja lewat `/autofish`.
+- **36 Spesies Ikan 3D & Minigame Fisch:** Semua joran kompatibel dengan 36 spesies ikan 3D kustom serta minigame tarikan senar Fisch untuk bonus progres, bobot, dan mutasi.
+- **Hybrid Auto-Fish 3 Kelas (Adil & Terukur):**
+  1. **Kelas Auto-Catch Terbuka (Semua Pemain):** `Steady Craft Rod` & `Fortune Gilded Rod` langsung mendukung Auto-Catch dan Mode Manual untuk seluruh pemain (termasuk Wanderer) memakai kuota umpan virtual.
+  2. **Kelas Hybrid Unlock Rank:** `Trident Rod` membuka Auto-Catch mulai kasta **Ascendant** (+10% Hemat Umpan), sedangkan `Rod of the Depths` membuka Auto-Catch mulai kasta **Archon** (+20% Hemat Umpan & +10% Cepat AFK). Kasta **Sovereign** (+30% Hemat Umpan / +15% Cepat AFK), **Emperor** (+40% / +20%), dan **Sions** (+50% / +25%) menikmati Hybrid Auto-Fish penuh.
+  3. **Kelas Prestise Manual Fisch:** `Destiny Rod` dan `Heaven's Rod` berfokus pada permainan aktif Minigame Fisch dengan kontrol bar terlebar dan pasif mutasi khusus agar puncak performa tetap berbasis skill.
+
+---
+
+### Boost `/fishingarea` + Aura Komunitas, Pesanan Harian, Derby & Global Fishing Surge
+- **Boost `/fishingarea` & Aura Komunitas:** Memancing bersama di zona `/fishingarea` memicu Boost Area dan Aura Komunitas yang meningkatkan keberuntungan tangkapan bagi seluruh pemancing di lokasi.
+- **Pesanan Harian (`/fish bounty`):** Selesaikan kontrak pesanan spesies ikan harian untuk mengklaim hadiah bonus Rupiah, EXP, dan progres nelayan ekstra.
+- **Turnamen Derby (`/fish derby`):** Ikuti kompetisi pemancingan berkala untuk memperebutkan trofi tangkapan terberat, peringkat tertinggi, dan hadiah eksklusif.
+- **Global Fishing Surge:** Booster komunitas non-P2W (tersedia di Webstore dalam paket 15 Menit & 30 Menit) yang mengaktifkan **2x Luck**, **1.5x Weight**, dan **1.5x Treasure/Book** untuk **seluruh server** beserta siaran kredit nama sponsor!
 
 ---
 

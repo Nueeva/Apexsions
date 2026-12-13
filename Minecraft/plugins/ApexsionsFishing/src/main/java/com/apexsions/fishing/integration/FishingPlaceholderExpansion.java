@@ -4,6 +4,9 @@ import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.PlayerFishingStats;
 import com.apexsions.fishing.model.PlayerVaultData;
+import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingDerbyService;
+import com.apexsions.fishing.service.FishingSurgeService;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -122,6 +125,39 @@ public class FishingPlaceholderExpansion extends PlaceholderExpansion {
             case "zone_afk" -> {
                 FishingZone zone = resolveZoneThreadSafe(player);
                 yield (zone != null && zone.isAfkAllowed()) ? "true" : "false";
+            }
+
+            case "bait_save" -> {
+                Player online = player.isOnline() ? player.getPlayer() : null;
+                int pct = (int) Math.round(AutoCatchRodManager.resolveBaitSaveChance(online) * 100);
+                yield pct + "%";
+            }
+
+            case "autofish_speed" -> {
+                Player online = player.isOnline() ? player.getPlayer() : null;
+                int pct = (int) Math.round(AutoCatchRodManager.resolveAutofishSpeedBonus(online) * 100);
+                yield pct + "%";
+            }
+
+            case "autofish_tier" -> {
+                Player online = player.isOnline() ? player.getPlayer() : null;
+                yield AutoCatchRodManager.resolveAutofishTierSummary(online);
+            }
+
+            case "combo" ->
+                    String.valueOf(stats != null ? stats.getComboStreak() : 0);
+
+            case "pity" ->
+                    String.valueOf(stats != null ? stats.getPityCounter() : 0);
+
+            case "surge_active" -> {
+                FishingSurgeService surge = plugin.getSurgeService();
+                yield (surge != null && surge.isActive()) ? "true" : "false";
+            }
+
+            case "derby_active" -> {
+                FishingDerbyService derby = plugin.getDerbyService();
+                yield (derby != null && derby.isActive()) ? "true" : "false";
             }
 
             default -> null;

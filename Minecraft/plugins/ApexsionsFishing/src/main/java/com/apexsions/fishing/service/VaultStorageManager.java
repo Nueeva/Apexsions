@@ -74,7 +74,10 @@ public class VaultStorageManager {
             @Nullable Integer virtualBait,
             @Nullable Boolean autoFishingEnabled,
             @Nullable Boolean preferDiamondCurrency,
-            @Nullable Map<String, Double> personalBests
+            @Nullable Map<String, Double> personalBests,
+            @Nullable Integer pityCounter,
+            @Nullable Set<String> completedTutorials,
+            @Nullable Set<String> claimedBounties
     ) {}
 
     public VaultStorageManager(@NotNull ApexsionsFishing plugin) {
@@ -251,6 +254,13 @@ public class VaultStorageManager {
         stats.setVirtualBait(cfg.getInt("stats.virtual-bait", 0));
         stats.setAutoFishingEnabled(cfg.getBoolean("stats.auto-fishing-enabled", true));
         stats.setPreferDiamondCurrency(cfg.getBoolean("stats.prefer-diamond-currency", false));
+        stats.setPityCounter(cfg.getInt("stats.pity-counter", 0));
+        for (String t : cfg.getStringList("stats.completed-tutorials")) {
+            stats.completeTutorial(t);
+        }
+        for (String b : cfg.getStringList("stats.claimed-bounties")) {
+            stats.markBountyClaimed(b);
+        }
 
         ConfigurationSection pbSec = cfg.getConfigurationSection("stats.personal-bests");
         if (pbSec != null) {
@@ -332,6 +342,9 @@ public class VaultStorageManager {
         Boolean autoFishingEnabled = null;
         Boolean preferDiamondCurrency = null;
         Map<String, Double> personalBests = null;
+        Integer pityCounter = null;
+        Set<String> completedTutorials = null;
+        Set<String> claimedBounties = null;
         if (stats != null) {
             totalCaught = stats.getTotalFishCaught();
             totalWeight = stats.getTotalWeightCaught();
@@ -342,12 +355,16 @@ public class VaultStorageManager {
             autoFishingEnabled = stats.isAutoFishingEnabled();
             preferDiamondCurrency = stats.isPreferDiamondCurrency();
             personalBests = new LinkedHashMap<>(stats.getPersonalBestPerSpecies());
+            pityCounter = stats.getPityCounter();
+            completedTutorials = new HashSet<>(stats.getCompletedTutorials());
+            claimedBounties = new HashSet<>(stats.getClaimedBounties());
         }
 
         return new PlayerSaveSnapshot(
                 uuid, unlockedPages, pagesCopy,
                 totalCaught, totalWeight, heaviestWeight, heaviestName,
-                secretCatches, virtualBait, autoFishingEnabled, preferDiamondCurrency, personalBests
+                secretCatches, virtualBait, autoFishingEnabled, preferDiamondCurrency, personalBests,
+                pityCounter, completedTutorials, claimedBounties
         );
     }
 
@@ -385,6 +402,9 @@ public class VaultStorageManager {
                 cfg.set("stats.virtual-bait", snapshot.virtualBait());
                 cfg.set("stats.auto-fishing-enabled", snapshot.autoFishingEnabled());
                 cfg.set("stats.prefer-diamond-currency", snapshot.preferDiamondCurrency());
+                cfg.set("stats.pity-counter", snapshot.pityCounter() != null ? snapshot.pityCounter() : 0);
+                cfg.set("stats.completed-tutorials", snapshot.completedTutorials() != null ? new ArrayList<>(snapshot.completedTutorials()) : List.of());
+                cfg.set("stats.claimed-bounties", snapshot.claimedBounties() != null ? new ArrayList<>(snapshot.claimedBounties()) : List.of());
                 cfg.set("stats.personal-bests", null);
                 if (snapshot.personalBests() != null) {
                     for (Map.Entry<String, Double> pb : snapshot.personalBests().entrySet()) {

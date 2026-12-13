@@ -3,10 +3,14 @@ package com.apexsions.fishing.gui.profile;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.BaitShopGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
+import com.apexsions.fishing.gui.FishingBountyGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
 import com.apexsions.fishing.model.PlayerFishingStats;
 import com.apexsions.fishing.model.PlayerVaultData;
+import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingDerbyService;
+import com.apexsions.fishing.service.FishingSurgeService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -36,6 +40,8 @@ public class FishingProfileGUI implements InventoryHolder {
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
 
+    public static final int SLOT_BOUNTIES = 10;
+    public static final int SLOT_LIVE_EVENT = 12;
     public static final int SLOT_STATS = 13;
     public static final int SLOT_BAIT = 19;
     public static final int SLOT_VAULT = 20;
@@ -105,10 +111,57 @@ public class FishingProfileGUI implements InventoryHolder {
             lore.add(mm.deserialize("<gray>Kuota umpan virtual:</gray> <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " kuota</bold></gold>"));
             lore.add(mm.deserialize("<gray>Kapasitas brankas:</gray> <green><bold>" + Math.min(vaultData.getUnlockedPages(), maxPages)
                     + " / " + maxPages + " halaman</bold></green>"));
+            if (stats.getComboStreak() > 0) {
+                lore.add(mm.deserialize("<gray>Streak Manual:</gray> <gold><bold>" + stats.getComboStreak() + "x</bold></gold>"));
+            }
+            if (stats.getPityCounter() >= 10) {
+                lore.add(mm.deserialize("<gray>Pity Rare+:</gray> <light_purple>" + stats.getPityCounter() + " tangkapan</light_purple>"));
+            }
             sMeta.lore(lore);
             skull.setItemMeta(sMeta);
         }
         inventory.setItem(SLOT_STATS, skull);
+
+        // Slot 10: Daily Angler Bounties
+        int completedBounties = 0;
+        int totalBounties = 0;
+        if (plugin.getBountyService() != null) {
+            var bounties = plugin.getBountyService().getTodayBounties();
+            totalBounties = bounties.size();
+            for (var b : bounties) {
+                if (stats.hasClaimedBounty(b.claimKey())) completedBounties++;
+            }
+        }
+        inventory.setItem(SLOT_BOUNTIES, createGuiItem(Material.PAPER,
+                "<gold><bold>Pesanan Ikan Harian</bold></gold>",
+                List.of(
+                        "<gray>Setor ikan pesanan untuk hadiah</gray>",
+                        "<gold>Rupiah ~2.8x</gold>, <aqua>Core XP</aqua>, <gray>&</gray> <yellow>Umpan</yellow>.",
+                        "",
+                        "<gray>Progres hari ini:</gray> <green><bold>" + completedBounties + " / " + totalBounties + " selesai</bold></green>",
+                        "",
+                        "<yellow>Klik untuk buka Papan Pesanan (/fish bounty)</yellow>"
+                )));
+
+        // Slot 12: Live Surge & Derby Status
+        FishingSurgeService surge = plugin.getSurgeService();
+        FishingDerbyService derby = plugin.getDerbyService();
+        boolean surgeOn = surge != null && surge.isActive();
+        boolean derbyOn = derby != null && derby.isActive();
+        List<String> eventLore = new ArrayList<>();
+        eventLore.add("<gray>Global Fishing Surge:</gray> "
+                + (surgeOn ? "<aqua><bold>AKTIF (" + formatMinSec(surge.getRemainingSeconds()) + ")</bold></aqua>" : "<dark_gray>Belum aktif</dark_gray>"));
+        eventLore.add("<gray>Turnamen Derby:</gray> "
+                + (derbyOn ? "<gold><bold>AKTIF (" + formatMinSec(derby.getRemainingSeconds()) + ")</bold></gold>" : "<dark_gray>Belum aktif</dark_gray>"));
+        eventLore.add("");
+        eventLore.add("<gray>Surge memberi <green>2x Luck</green>, <gold>1.5x Bobot</gold>, <light_purple>1.5x Buku</light_purple></gray>");
+        eventLore.add("<gray>untuk seluruh pemancing di server.</gray>");
+        eventLore.add("");
+        eventLore.add("<yellow>Klik untuk cek klasemen Derby (/fish derby)</yellow>");
+        inventory.setItem(SLOT_LIVE_EVENT, createGuiItem(
+                (surgeOn || derbyOn) ? Material.NETHER_STAR : Material.CLOCK,
+                "<#38bdf8><bold>Event & Booster Global</bold></#38bdf8>",
+                eventLore));
 
         inventory.setItem(SLOT_BAIT, createGuiItem(Material.GLOW_BERRIES,
                 "<gold><bold>Toko Kuota Umpan</bold></gold>",
@@ -166,6 +219,9 @@ public class FishingProfileGUI implements InventoryHolder {
                 ), 3001));
 
         var areaLoc = plugin.getFishingAreaLocation();
+        boolean boostOn = plugin.getConfig().getBoolean("fishing-area.boost.enabled", true);
+        double boostRate = plugin.getConfig().getDouble("fishing-area.boost.rate-multiplier", 1.35);
+        double boostRarity = plugin.getConfig().getDouble("fishing-area.boost.rarity-multiplier", 1.50);
         inventory.setItem(SLOT_FISHING_AREA, createGuiItem(Material.COMPASS,
                 "<#38bdf8><bold>Teleport ke Fishing Area</bold></#38bdf8>",
                 areaLoc != null && areaLoc.getWorld() != null
@@ -173,6 +229,9 @@ public class FishingProfileGUI implements InventoryHolder {
                                 "<gray>Berpindah langsung ke area memancing resmi.</gray>",
                                 "<gray>Lokasi:</gray> <white>" + areaLoc.getWorld().getName()
                                         + " (" + areaLoc.getBlockX() + ", " + areaLoc.getBlockY() + ", " + areaLoc.getBlockZ() + ")</white>",
+                                boostOn
+                                        ? "<gray>Boost Kolam:</gray> <green>Rate x" + boostRate + "</green> <dark_gray>·</dark_gray> <gold>Rarity x" + boostRarity + "</gold> <dark_gray>+ Aura</dark_gray>"
+                                        : "<gray>Boost Kolam:</gray> <dark_gray>Nonaktif</dark_gray>",
                                 "",
                                 "<yellow>Klik untuk teleport (/fishingarea)</yellow>"
                         )
@@ -183,13 +242,16 @@ public class FishingProfileGUI implements InventoryHolder {
                         )));
 
         boolean autoOn = stats.isAutoFishingEnabled();
+        String hybridTier = AutoCatchRodManager.resolveAutofishTierSummary(player);
+        int baitSavePct = (int) Math.round(AutoCatchRodManager.resolveBaitSaveChance(player) * 100);
+        int speedPct = (int) Math.round(AutoCatchRodManager.resolveAutofishSpeedBonus(player) * 100);
         inventory.setItem(SLOT_AUTO_TOGGLE, createGuiItem(
                 autoOn ? Material.LIME_DYE : Material.GRAY_DYE,
                 "<#38bdf8><bold>Auto-Catch: " + (autoOn ? "<green>AKTIF</green>" : "<red>NONAKTIF</red>") + "</bold></#38bdf8>",
                 List.of(
-                        "<gray>Atur mode pancingan Auto-Catch Anda.</gray>",
-                        "<gray>Saat nonaktif, pancingan Auto-Catch</gray>",
-                        "<gray>berfungsi sebagai pancingan manual.</gray>",
+                        "<gray>Akses Hybrid:</gray> <gold>" + hybridTier + "</gold>",
+                        "<gray>Bonus Rank:</gray> <green>Hemat Umpan " + baitSavePct + "%</green> <dark_gray>·</dark_gray> <aqua>Cepat AFK +" + speedPct + "%</aqua>",
+                        "<gray>Saat nonaktif, pancingan memakai Minigame Manual.</gray>",
                         "",
                         "<gray>Command cepat:</gray> <yellow>/autofish</yellow>",
                         "<yellow>Tap / Klik untuk ganti status</yellow>"
@@ -205,6 +267,14 @@ public class FishingProfileGUI implements InventoryHolder {
         int slot = event.getRawSlot();
 
         switch (slot) {
+            case SLOT_BOUNTIES -> {
+                new FishingBountyGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+            }
+            case SLOT_LIVE_EVENT -> {
+                player.closeInventory();
+                player.performCommand("fish derby");
+            }
             case SLOT_BAIT -> {
                 new BaitShopGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
@@ -252,6 +322,10 @@ public class FishingProfileGUI implements InventoryHolder {
             }
             default -> {}
         }
+    }
+
+    private static String formatMinSec(long seconds) {
+        return String.format("%02d:%02d", Math.max(0L, seconds) / 60L, Math.max(0L, seconds) % 60L);
     }
 
     private ItemStack createGuiItem(Material mat, String name, List<String> lore) {

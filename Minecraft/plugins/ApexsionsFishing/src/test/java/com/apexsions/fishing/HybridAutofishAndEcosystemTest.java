@@ -1,0 +1,209 @@
+package com.apexsions.fishing;
+
+import com.apexsions.fishing.command.FishingAreaCommand;
+import com.apexsions.fishing.model.AutoCatchMode;
+import com.apexsions.fishing.model.CatchType;
+import com.apexsions.fishing.model.FishRarity;
+import com.apexsions.fishing.model.FishingLootItem;
+import com.apexsions.fishing.model.PlayerFishingStats;
+import com.apexsions.fishing.service.AFKFishingService;
+import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingBountyService;
+import com.apexsions.fishing.service.FishingDerbyService;
+import com.apexsions.fishing.service.LootGenerator;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+class HybridAutofishAndEcosystemTest {
+
+    @Test
+    @DisplayName("rods.yml defines 3-class Hybrid Auto-Fish modes and permissions accurately")
+    void rodsCatalogDeclaresHybridThreeClassModes() {
+        InputStream stream = getClass().getClassLoader().getResourceAsStream("rods.yml");
+        assertNotNull(stream, "rods.yml must exist on test classpath");
+        YamlConfiguration cfg = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        ConfigurationSection rods = cfg.getConfigurationSection("rods");
+        assertNotNull(rods);
+
+        assertEquals(AutoCatchMode.NATIVE, AutoCatchMode.fromConfig(rods.getString("standard_autocatch.auto-mode"), true));
+        assertEquals(AutoCatchMode.NATIVE, AutoCatchMode.fromConfig(rods.getString("lucky_autocatch.auto-mode"), true));
+
+        assertEquals(AutoCatchMode.RANK_HYBRID, AutoCatchMode.fromConfig(rods.getString("trident_rod.auto-mode"), false));
+        assertEquals("apexsions.fishing.autofish.trident", rods.getString("trident_rod.autofish-permission"));
+
+        assertEquals(AutoCatchMode.RANK_HYBRID, AutoCatchMode.fromConfig(rods.getString("rod_of_the_depths.auto-mode"), false));
+        assertEquals("apexsions.fishing.autofish.depths", rods.getString("rod_of_the_depths.autofish-permission"));
+
+        assertEquals(AutoCatchMode.MANUAL_ONLY, AutoCatchMode.fromConfig(rods.getString("destiny_rod.auto-mode"), false));
+        assertEquals(AutoCatchMode.MANUAL_ONLY, AutoCatchMode.fromConfig(rods.getString("heavens_rod.auto-mode"), false));
+    }
+
+    @Test
+    @DisplayName("plugin.yml protects MANUAL_ONLY bypass and tiered donator perks with default: false")
+    void pluginYmlDeclaresNonOpDefaultFalseForPerksAndBypass() {
+        InputStream stream = getClass().getClassLoader().getResourceAsStream("plugin.yml");
+        assertNotNull(stream);
+        YamlConfiguration cfg = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+
+        assertEquals("false", String.valueOf(cfg.get("permissions.apexsions.fishing.autofish.bypass.default")));
+        assertEquals("false", String.valueOf(cfg.get("permissions.apexsions.fishing.bait.save.50.default")));
+        assertEquals("false", String.valueOf(cfg.get("permissions.apexsions.fishing.speed.25.default")));
+        assertEquals("op", String.valueOf(cfg.get("permissions.apexsions.fishing.autofish.trident.default")));
+        assertEquals("op", String.valueOf(cfg.get("permissions.apexsions.fishing.autofish.depths.default")));
+    }
+
+    @Test
+    @DisplayName("Rank Bait Save, AFK Speed Bonus, and Tier Summary resolve highest unlocked tier")
+    void rankPerksResolveHighestTier() {
+        Player wanderer = mock(Player.class);
+        assertEquals(0.0, AutoCatchRodManager.resolveBaitSaveChance(wanderer), 1e-6);
+        assertEquals(0.0, AutoCatchRodManager.resolveAutofishSpeedBonus(wanderer), 1e-6);
+        assertTrue(AutoCatchRodManager.resolveAutofishTierSummary(wanderer).contains("F2P"));
+
+        Player ascendant = mock(Player.class);
+        when(ascendant.hasPermission("apexsions.fishing.autofish.trident")).thenReturn(true);
+        when(ascendant.hasPermission("apexsions.fishing.bait.save.10")).thenReturn(true);
+        assertEquals(0.10, AutoCatchRodManager.resolveBaitSaveChance(ascendant), 1e-6);
+        assertEquals(0.0, AutoCatchRodManager.resolveAutofishSpeedBonus(ascendant), 1e-6);
+        assertTrue(AutoCatchRodManager.resolveAutofishTierSummary(ascendant).contains("Trident"));
+
+        Player sions = mock(Player.class);
+        when(sions.hasPermission("apexsions.fishing.autofish.depths")).thenReturn(true);
+        when(sions.hasPermission("apexsions.fishing.bait.save.50")).thenReturn(true);
+        when(sions.hasPermission("apexsions.fishing.speed.25")).thenReturn(true);
+        assertEquals(0.50, AutoCatchRodManager.resolveBaitSaveChance(sions), 1e-6);
+        assertEquals(0.25, AutoCatchRodManager.resolveAutofishSpeedBonus(sions), 1e-6);
+        assertTrue(AutoCatchRodManager.resolveAutofishTierSummary(sions).contains("Penuh"));
+    }
+
+    @Test
+    @DisplayName("AFK effective delay scales with Lure, Rank Speed, Zone Rate, and Community Aura with >= 3s floor")
+    void afkDelayScalesAndRespectsSafetyFloor() {
+        int base = AFKFishingService.computeEffectiveAutoDelaySeconds(18, 0, 0.0, 1.0, 0.0);
+        assertEquals(18, base);
+
+        int withLureAndSions = AFKFishingService.computeEffectiveAutoDelaySeconds(14, 3, 0.25, 1.35, 0.25);
+        assertTrue(withLureAndSions < base, "Lure + Sions speed + Zone + Aura must accelerate auto delay");
+        assertTrue(withLureAndSions >= 3, "Delay must never drop below 3s safety floor");
+
+        int extremeClamp = AFKFishingService.computeEffectiveAutoDelaySeconds(4, 5, 0.50, 3.0, 0.25);
+        assertEquals(3, extremeClamp);
+    }
+
+    @Test
+    @DisplayName("Luck of the Sea III shrinks junk weight, boosts treasure/book odds, and Pity scales after 15 misses")
+    void luckOfTheSeaAndPityFormulasWorkAccurately() {
+        double[] base = LootGenerator.computeEffectiveCategoryWeights(55.0, 30.0, 15.0, 0, 0.0, 1.0);
+        double[] lots3 = LootGenerator.computeEffectiveCategoryWeights(55.0, 30.0, 15.0, 3, 0.18, 1.0);
+        double[] lots3Surge = LootGenerator.computeEffectiveCategoryWeights(55.0, 30.0, 15.0, 3, 0.18, 1.5);
+
+        assertTrue(lots3[1] < base[1], "Luck of the Sea III must reduce junk weight");
+        assertTrue(lots3[2] > base[2], "Luck of the Sea III must increase treasure/book weight");
+        assertTrue(lots3Surge[2] > lots3[2], "Surge treasure multiplier must boost treasure further");
+        assertTrue(lots3[1] >= 3.0, "Junk floor prevents division by zero or negative weights");
+
+        assertEquals(1.0, LootGenerator.calculatePityRareMultiplier(15), 1e-6);
+        assertTrue(LootGenerator.calculatePityRareMultiplier(25) > 1.35);
+        assertEquals(2.0, LootGenerator.calculatePityRareMultiplier(100), 1e-6);
+    }
+
+    @Test
+    @DisplayName("Derby points scale strictly with rarity and cap weight contribution")
+    void derbyScoringOrdersByRarity() {
+        int common = FishingDerbyService.calculateCatchPoints(FishRarity.COMMON, 2.0);
+        int rare = FishingDerbyService.calculateCatchPoints(FishRarity.RARE, 20.0);
+        int secret = FishingDerbyService.calculateCatchPoints(FishRarity.SECRET, 1500.0);
+        assertTrue(common < rare && rare < secret);
+        assertEquals(650 + 250, secret, "Weight bonus should cap cleanly at +250 pts");
+    }
+
+    @Test
+    @DisplayName("Daily Bounties generate 3 deterministic contracts per date across tiers")
+    void dailyBountiesDeterministicPerDate() {
+        List<FishingLootItem> pool = List.of(
+                new FishingLootItem("f_c1", Material.COD, "C1", FishRarity.COMMON, CatchType.FISH, 20, 1, 5, 80, "", 3009),
+                new FishingLootItem("f_u1", Material.SALMON, "U1", FishRarity.UNCOMMON, CatchType.FISH, 10, 2, 8, 250, "", 3014),
+                new FishingLootItem("f_r1", Material.COD, "R1", FishRarity.RARE, CatchType.FISH, 4, 15, 65, 1200, "", 3002),
+                new FishingLootItem("f_e1", Material.SALMON, "E1", FishRarity.EPIC, CatchType.FISH, 1, 40, 140, 4200, "", 3004)
+        );
+        LocalDate d1 = LocalDate.of(2026, 12, 13);
+        var b1a = FishingBountyService.generateBountiesForDate(d1, pool);
+        var b1b = FishingBountyService.generateBountiesForDate(d1, pool);
+
+        assertEquals(3, b1a.size());
+        assertEquals(b1a.get(0).claimKey(), b1b.get(0).claimKey());
+        assertEquals(b1a.get(1).targetFish().getId(), b1b.get(1).targetFish().getId());
+        assertTrue(b1a.get(1).minWeightKg() > 0.0, "Tier 2 Rare bounty requires minimum weight");
+        assertEquals("f_e1", b1a.get(2).targetFish().getId());
+    }
+
+    @Test
+    @DisplayName("PlayerFishingStats tracks contextual tutorials, pity counter, combo streak, and bounties")
+    void playerStatsTracksRetentionFields() {
+        PlayerFishingStats stats = new PlayerFishingStats(UUID.randomUUID());
+        assertTrue(stats.completeTutorial("first_cast"));
+        assertFalse(stats.completeTutorial("first_cast"), "Completed tutorial must never trigger twice");
+        assertTrue(stats.hasCompletedTutorial("first_cast"));
+
+        stats.recordPityOutcome(FishRarity.COMMON);
+        stats.recordPityOutcome(FishRarity.UNCOMMON);
+        assertEquals(2, stats.getPityCounter());
+        stats.recordPityOutcome(FishRarity.RARE);
+        assertEquals(0, stats.getPityCounter());
+
+        stats.incrementComboStreak();
+        stats.incrementComboStreak();
+        assertEquals(2, stats.getComboStreak());
+        stats.resetComboStreak();
+        assertEquals(0, stats.getComboStreak());
+
+        stats.markBountyClaimed("2026-12-13:0");
+        assertTrue(stats.hasClaimedBounty("2026-12-13:0"));
+    }
+
+    @Test
+    @DisplayName("/fishingarea boost updates radius and multipliers safely in config")
+    void fishingAreaBoostSubcommandsUpdateConfig() {
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        FileConfiguration cfg = new YamlConfiguration();
+        cfg.set("fishing-area.boost.enabled", true);
+        cfg.set("fishing-area.boost.radius", 45);
+        when(plugin.getConfig()).thenReturn(cfg);
+        when(plugin.prefixedMessage(anyString())).thenReturn(Component.text("msg"));
+
+        CommandSender admin = mock(CommandSender.class);
+        when(admin.hasPermission("apexsions.fishing.admin")).thenReturn(true);
+
+        FishingAreaCommand cmd = new FishingAreaCommand(plugin);
+        Command bukkitCmd = mock(Command.class);
+
+        assertTrue(cmd.onCommand(admin, bukkitCmd, "fishingarea", new String[]{"boost", "radius", "60"}));
+        assertEquals(60, cfg.getInt("fishing-area.boost.radius"));
+
+        assertTrue(cmd.onCommand(admin, bukkitCmd, "fishingarea", new String[]{"boost", "set", "rarity", "1.75"}));
+        assertEquals(1.75, cfg.getDouble("fishing-area.boost.rarity-multiplier"), 1e-6);
+
+        assertTrue(cmd.onCommand(admin, bukkitCmd, "fishingarea", new String[]{"boost", "toggle"}));
+        assertFalse(cfg.getBoolean("fishing-area.boost.enabled"));
+        verify(plugin, times(3)).saveConfig();
+    }
+}

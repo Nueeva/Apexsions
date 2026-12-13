@@ -57,6 +57,7 @@ public class FishingAreaCommand implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "set", "setloc", "setpos" -> handleSet(sender, args);
             case "sethere", "here", "disini" -> handleSetHere(sender);
+            case "boost", "bonus" -> handleBoost(sender, args);
             case "info", "lokasi", "status" -> handleInfo(sender);
             case "unset", "clear", "delete", "hapus" -> handleUnset(sender);
             case "help", "bantuan" -> sendUsage(sender);
@@ -219,6 +220,99 @@ public class FishingAreaCommand implements CommandExecutor, TabCompleter {
                         + ", Z: " + formatCoord(loc.getZ()) + "</white>",
                 Placeholder.unparsed("world", loc.getWorld().getName())
         ));
+        sendBoostInfo(sender);
+    }
+
+    private void handleBoost(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (args.length < 2 || args[1].equalsIgnoreCase("info") || args[1].equalsIgnoreCase("status")) {
+            sendBoostInfo(sender);
+            return;
+        }
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "toggle" -> {
+                boolean next = !plugin.getConfig().getBoolean("fishing-area.boost.enabled", true);
+                plugin.getConfig().set("fishing-area.boost.enabled", next);
+                plugin.saveConfig();
+                sender.sendMessage(plugin.prefixedMessage("<green>Boost radius <yellow>/fishingarea</yellow> sekarang: "
+                        + (next ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NONAKTIF</bold></red>") + ".</green>"));
+            }
+            case "radius" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: <white>/fishingarea boost radius <5-256></white></red>"));
+                    return;
+                }
+                try {
+                    int radius = Math.max(5, Math.min(256, Integer.parseInt(args[2])));
+                    plugin.getConfig().set("fishing-area.boost.radius", radius);
+                    plugin.saveConfig();
+                    sender.sendMessage(plugin.prefixedMessage("<green>Radius boost <yellow>/fishingarea</yellow> diatur ke <aqua>" + radius + " blok</aqua>.</green>"));
+                } catch (NumberFormatException e) {
+                    sender.sendMessage(plugin.prefixedMessage("<red>Radius harus berupa angka bulat (5-256).</red>"));
+                }
+            }
+            case "set" -> {
+                if (args.length < 4) {
+                    sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: <white>/fishingarea boost set <rate|rarity|weight|xp|treasure> <nilai></white></red>"));
+                    return;
+                }
+                String prop = args[2].toLowerCase(Locale.ROOT);
+                double val;
+                try {
+                    val = Double.parseDouble(args[3]);
+                    if (!Double.isFinite(val)) throw new NumberFormatException();
+                } catch (NumberFormatException e) {
+                    sender.sendMessage(plugin.prefixedMessage("<red>Nilai boost harus berupa angka desimal valid (mis. 1.5).</red>"));
+                    return;
+                }
+                double clamped = Math.max(1.0, Math.min(5.0, val));
+                String cfgKey = switch (prop) {
+                    case "rate" -> "fishing-area.boost.rate-multiplier";
+                    case "rarity", "luck" -> "fishing-area.boost.rarity-multiplier";
+                    case "weight" -> "fishing-area.boost.weight-multiplier";
+                    case "xp" -> "fishing-area.boost.xp-multiplier";
+                    case "treasure", "book" -> "fishing-area.boost.treasure-multiplier";
+                    default -> null;
+                };
+                if (cfgKey == null) {
+                    sender.sendMessage(plugin.prefixedMessage("<red>Properti tidak valid. Pilihan: <white>rate, rarity, weight, xp, treasure</white>.</red>"));
+                    return;
+                }
+                plugin.getConfig().set(cfgKey, clamped);
+                plugin.saveConfig();
+                sender.sendMessage(plugin.prefixedMessage("<green>Boost <yellow>" + prop + "</yellow> Fishing Area diubah menjadi <gold>x"
+                        + String.format(Locale.US, "%.2f", clamped) + "</gold>.</green>"));
+            }
+            default -> sender.sendMessage(plugin.prefixedMessage(
+                    "<red>Penggunaan: <white>/fishingarea boost <info|toggle|radius <n>|set <rate|rarity|weight|xp|treasure> <val>></white></red>"));
+        }
+    }
+
+    private void sendBoostInfo(@NotNull CommandSender sender) {
+        if (plugin.getConfig() == null) return;
+        boolean enabled = plugin.getConfig().getBoolean("fishing-area.boost.enabled", true);
+        int radius = plugin.getConfig().getInt("fishing-area.boost.radius", 45);
+        double rate = plugin.getConfig().getDouble("fishing-area.boost.rate-multiplier", 1.35);
+        double rarity = plugin.getConfig().getDouble("fishing-area.boost.rarity-multiplier", 1.50);
+        double weight = plugin.getConfig().getDouble("fishing-area.boost.weight-multiplier", 1.15);
+        double xp = plugin.getConfig().getDouble("fishing-area.boost.xp-multiplier", 1.40);
+        double treasure = plugin.getConfig().getDouble("fishing-area.boost.treasure-multiplier", 1.35);
+        int auraPer = (int) Math.round(plugin.getConfig().getDouble("fishing-area.boost.community-aura-per-player", 0.05) * 100);
+        int auraMax = (int) Math.round(plugin.getConfig().getDouble("fishing-area.boost.community-aura-max", 0.25) * 100);
+        sender.sendMessage(plugin.prefixedMessage(
+                "<gray>Boost Area:</gray> " + (enabled ? "<green><bold>AKTIF</bold></green>" : "<red>Nonaktif</red>")
+                        + " <dark_gray>(</dark_gray><aqua>Radius " + radius + " blok</aqua><dark_gray>)</dark_gray>"
+                        + "<newline><gray>Rate:</gray> <yellow>x" + rate + "</yellow>"
+                        + " <dark_gray>|</dark_gray> <gray>Rarity:</gray> <gold>x" + rarity + "</gold>"
+                        + " <dark_gray>|</dark_gray> <gray>Weight:</gray> <aqua>x" + weight + "</aqua>"
+                        + " <dark_gray>|</dark_gray> <gray>XP:</gray> <light_purple>x" + xp + "</light_purple>"
+                        + " <dark_gray>|</dark_gray> <gray>Buku/Harta:</gray> <green>x" + treasure + "</green>"
+                        + "<newline><gray>Aura Komunitas:</gray> <aqua>+" + auraPer + "%/pemancing</aqua> <gray>(maks +" + auraMax + "%)</gray>"
+        ));
     }
 
     private void handleUnset(@NotNull CommandSender sender) {
@@ -248,6 +342,7 @@ public class FishingAreaCommand implements CommandExecutor, TabCompleter {
         if (sender.hasPermission("apexsions.fishing.admin")) {
             sb.append("<newline><yellow>/fishingarea set</yellow> <gray>- Atur koordinat di tempat Anda berdiri</gray>")
                     .append("<newline><yellow>/fishingarea set <x> <y> <z> [world] [yaw] [pitch]</yellow> <gray>- Atur koordinat langsung via chat</gray>")
+                    .append("<newline><yellow>/fishingarea boost <info|toggle|radius|set></yellow> <gray>- Atur boost radius & Aura Komunitas</gray>")
                     .append("<newline><yellow>/fishingarea unset</yellow> <gray>- Hapus lokasi teleport area memancing</gray>");
         }
         sender.sendMessage(mm.deserialize(sb.toString()));
@@ -310,6 +405,7 @@ public class FishingAreaCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             List<String> opts = new ArrayList<>();
             opts.add("info");
+            opts.add("boost");
             if (isAdmin) {
                 opts.add("set");
                 opts.add("sethere");
@@ -318,6 +414,25 @@ public class FishingAreaCommand implements CommandExecutor, TabCompleter {
             }
             String pfx = args[0].toLowerCase(Locale.ROOT);
             return opts.stream().filter(s -> s.startsWith(pfx)).toList();
+        }
+        if (args[0].equalsIgnoreCase("boost") || args[0].equalsIgnoreCase("bonus")) {
+            if (args.length == 2) {
+                List<String> opts = new ArrayList<>();
+                opts.add("info");
+                if (isAdmin) {
+                    opts.add("toggle");
+                    opts.add("radius");
+                    opts.add("set");
+                }
+                return opts.stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (isAdmin && args.length == 3 && args[1].equalsIgnoreCase("set")) {
+                return List.of("rate", "rarity", "weight", "xp", "treasure")
+                        .stream().filter(s -> s.startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (isAdmin && args.length == 3 && args[1].equalsIgnoreCase("radius")) {
+                return List.of("30", "45", "60", "80").stream().filter(s -> s.startsWith(args[2])).toList();
+            }
         }
         if (isAdmin && (args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("setloc") || args[0].equalsIgnoreCase("setpos"))) {
             Player p = sender instanceof Player pl ? pl : null;

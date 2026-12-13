@@ -44,6 +44,18 @@ settings:
   broadcasts:
     secret-catch: true
 
+  # Tutorial Kontekstual (Just-in-Time): 1 tips singkat tepat saat pemain mencoba fitur pertama kali
+  contextual-tutorials: true
+
+  # Global Fishing Surge (Booster Komunitas Server-Wide & Webstore)
+  surge:
+    auto-enabled: true
+    auto-interval-minutes: 180
+    default-duration-minutes: 15
+    luck-multiplier: 2.0
+    weight-multiplier: 1.5
+    treasure-multiplier: 1.5
+
 # Lokasi warp /fishingarea (diatur via /fishingarea set atau /fishingarea set <x> <y> <z> [world])
 fishing-area:
   enabled: false
@@ -53,6 +65,18 @@ fishing-area:
   z: 0.0
   yaw: 0.0
   pitch: 0.0
+  # Boost otomatis radius kolam /fishingarea + Aura Komunitas saat memancing ramai-ramai
+  boost:
+    enabled: true
+    radius: 45
+    rate-multiplier: 1.35
+    rarity-multiplier: 1.50
+    weight-multiplier: 1.15
+    xp-multiplier: 1.40
+    treasure-multiplier: 1.35
+    afk-allowed: true
+    community-aura-per-player: 0.05
+    community-aura-max: 0.25
 
 messages:
   prefix: "<#38bdf8>Apexsions Fishing</#38bdf8> <#94a3b8>»</#94a3b8> "

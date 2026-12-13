@@ -3,6 +3,7 @@ package com.apexsions.fishing.command;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.BaitShopGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
+import com.apexsions.fishing.gui.FishingBountyGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
 import com.apexsions.fishing.gui.VaultShopGUI;
@@ -16,6 +17,8 @@ import com.apexsions.fishing.integration.WorldEditHook;
 import com.apexsions.fishing.model.FishingRodData;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.PlayerVaultData;
+import com.apexsions.fishing.service.FishingDerbyService;
+import com.apexsions.fishing.service.FishingSurgeService;
 import com.apexsions.fishing.util.PlayerResolver;
 import com.sk89q.worldedit.IncompleteRegionException;
 import net.kyori.adventure.text.Component;
@@ -83,7 +86,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // Console-capable admin subcommands: reload, give, bait give|set|take
+        // Console-capable admin & event subcommands: reload, give, bait give|set|take, surge, derby
         if (args.length > 0) {
             String sub = args[0].toLowerCase(Locale.ROOT);
             switch (sub) {
@@ -101,13 +104,21 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                         return true;
                     }
                 }
+                case "surge", "frenzy" -> {
+                    handleSurgeCommand(sender, args);
+                    return true;
+                }
+                case "derby", "lomba", "turnamen" -> {
+                    handleDerbyCommand(sender, args);
+                    return true;
+                }
                 default -> {}
             }
         }
 
         // Remaining subcommands require a Player sender (GUI/teleport/WorldEdit)
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.prefixedMessage("<yellow>Dari konsol gunakan: <white>/fish give <pemain> <rod_id></white>, <white>/fish bait <give|set|take> <pemain> <jumlah></white>, atau <white>/fish reload</white>.</yellow>"));
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Dari konsol gunakan: <white>/fish give <pemain> <rod_id></white>, <white>/fish bait <give|set|take> <pemain> <jumlah></white>, <white>/fish surge start <menit> [pemain]</white>, <white>/fish derby start [menit]</white>, atau <white>/fish reload</white>.</yellow>"));
             return true;
         }
 
@@ -166,6 +177,10 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             case "bait", "umpan" -> {
                 new BaitShopGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+            }
+            case "bounty", "bounties", "orders", "pesanan", "misi" -> {
+                new FishingBountyGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
             }
             case "toggle", "auto", "autofish", "afk" ->
                     handleToggleAutoFish(player, args.length >= 2 ? args[1] : null);
@@ -616,6 +631,122 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(plugin.configMessage("no-permission", "<red>Anda tidak memiliki izin untuk menjalankan perintah ini.</red>"));
     }
 
+    private void handleSurgeCommand(CommandSender sender, String[] args) {
+        FishingSurgeService surge = plugin.getSurgeService();
+        if (surge == null) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Layanan Global Fishing Surge belum siap.</red>"));
+            return;
+        }
+        if (args.length < 2 || args[1].equalsIgnoreCase("status") || args[1].equalsIgnoreCase("info")) {
+            if (surge.isActive()) {
+                long sec = surge.getRemainingSeconds();
+                String timeStr = String.format("%02d:%02d", sec / 60, sec % 60);
+                sender.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix()
+                                + "<aqua><bold>Global Fishing Surge AKTIF</bold></aqua> <dark_gray>·</dark_gray> <gray>Sisa:</gray> <yellow>"
+                                + timeStr + "</yellow> <dark_gray>·</dark_gray> <gray>Sponsor:</gray> <gold><who></gold>",
+                        Placeholder.unparsed("who", surge.getActivatedBy())
+                ));
+            } else {
+                sender.sendMessage(plugin.prefixedMessage("<gray>Global Fishing Surge sedang tidak aktif. Surge otomatis berjalan berkala atau dapat diaktifkan melalui Webstore Apexsions.</gray>"));
+            }
+            return;
+        }
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "start", "mulai" -> {
+                int minutes = 15;
+                if (args.length >= 3) {
+                    try {
+                        minutes = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        sender.sendMessage(plugin.prefixedMessage("<red>Durasi menit harus berupa angka bulat (1-180).</red>"));
+                        return;
+                    }
+                }
+                String activator = args.length >= 4 ? args[3] : (sender instanceof Player p ? p.getName() : "Server");
+                surge.startSurge(minutes, activator);
+                sender.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix() + "<green>Global Fishing Surge aktif selama <yellow>" + Math.max(1, Math.min(180, minutes))
+                                + " menit</yellow> (Sponsor: <gold><who></gold>).</green>",
+                        Placeholder.unparsed("who", activator)
+                ));
+            }
+            case "stop", "henti", "end" -> {
+                if (surge.stopSurge(true)) {
+                    sender.sendMessage(plugin.prefixedMessage("<yellow>Global Fishing Surge telah dihentikan.</yellow>"));
+                } else {
+                    sender.sendMessage(plugin.prefixedMessage("<gray>Tidak ada Global Fishing Surge yang sedang berjalan.</gray>"));
+                }
+            }
+            default -> sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: <white>/fish surge <start <menit> [pemain]|stop|status></white></red>"));
+        }
+    }
+
+    private void handleDerbyCommand(CommandSender sender, String[] args) {
+        FishingDerbyService derby = plugin.getDerbyService();
+        if (derby == null) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Layanan Turnamen Fishing Derby belum siap.</red>"));
+            return;
+        }
+        if (args.length < 2 || args[1].equalsIgnoreCase("status") || args[1].equalsIgnoreCase("top") || args[1].equalsIgnoreCase("info")) {
+            if (!derby.isActive()) {
+                sender.sendMessage(plugin.prefixedMessage("<gray>Turnamen Fishing Derby sedang tidak berlangsung.</gray>"));
+                return;
+            }
+            long sec = derby.getRemainingSeconds();
+            String timeStr = String.format("%02d:%02d", sec / 60, sec % 60);
+            sender.sendMessage(plugin.prefixedMessage("<gold><bold>Klasemen Fishing Derby</bold></gold> <dark_gray>·</dark_gray> <gray>Sisa waktu:</gray> <yellow>" + timeStr + "</yellow>"));
+            var top = derby.getTopStandings(5);
+            if (top.isEmpty()) {
+                sender.sendMessage(plugin.prefixedMessage("<gray>Belum ada peserta yang menangkap ikan.</gray>"));
+                return;
+            }
+            for (int i = 0; i < top.size(); i++) {
+                var s = top.get(i);
+                sender.sendMessage(mm.deserialize(
+                        "<gold>#" + (i + 1) + "</gold> <white><bold><name></bold></white> <dark_gray>·</dark_gray> <yellow>"
+                                + s.points() + " pts</yellow> <gray>(" + s.fishCount() + " ekor · Terberat "
+                                + String.format(Locale.US, "%.1f", s.bestWeight()) + " kg)</gray>",
+                        Placeholder.unparsed("name", s.playerName())
+                ));
+            }
+            return;
+        }
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "start", "mulai" -> {
+                int minutes = 10;
+                if (args.length >= 3) {
+                    try {
+                        minutes = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        sender.sendMessage(plugin.prefixedMessage("<red>Durasi menit harus berupa angka bulat (2-60).</red>"));
+                        return;
+                    }
+                }
+                derby.startDerby(minutes);
+                sender.sendMessage(plugin.prefixedMessage("<green>Turnamen Fishing Derby dimulai selama <yellow>" + Math.max(2, Math.min(60, minutes)) + " menit</yellow>.</green>"));
+            }
+            case "stop", "henti", "end" -> {
+                if (derby.stopDerby(true)) {
+                    sender.sendMessage(plugin.prefixedMessage("<yellow>Turnamen Fishing Derby diakhiri dan hadiah telah dibagikan.</yellow>"));
+                } else {
+                    sender.sendMessage(plugin.prefixedMessage("<gray>Tidak ada Turnamen Fishing Derby yang sedang berjalan.</gray>"));
+                }
+            }
+            default -> sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: <white>/fish derby <start [menit]|stop|status|top></white></red>"));
+        }
+    }
+
     private void handleToggleAutoFish(Player player, @Nullable String modeArg) {
         boolean next;
         if (modeArg != null && !modeArg.isBlank()) {
@@ -705,6 +836,9 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             list.add("top");
             list.add("journal");
             list.add("bait");
+            list.add("bounty");
+            list.add("derby");
+            list.add("surge");
             list.add("toggle");
             if (sender.hasPermission("apexsions.fishing.admin")) {
                 list.add("admin");
@@ -714,6 +848,40 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 list.add("reload");
             }
             return list.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        }
+
+        if (args[0].equalsIgnoreCase("surge") || args[0].equalsIgnoreCase("frenzy")) {
+            if (args.length == 2) {
+                List<String> subOpts = new ArrayList<>();
+                subOpts.add("status");
+                if (sender.hasPermission("apexsions.fishing.admin")) {
+                    subOpts.add("start");
+                    subOpts.add("stop");
+                }
+                return subOpts.stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("start") && sender.hasPermission("apexsions.fishing.admin")) {
+                return List.of("15", "30", "60").stream().filter(s -> s.startsWith(args[2])).toList();
+            }
+            if (args.length == 4 && args[1].equalsIgnoreCase("start") && sender.hasPermission("apexsions.fishing.admin")) {
+                return PlayerResolver.completePlayerNames(sender, args[3]);
+            }
+        }
+
+        if (args[0].equalsIgnoreCase("derby") || args[0].equalsIgnoreCase("lomba")) {
+            if (args.length == 2) {
+                List<String> subOpts = new ArrayList<>();
+                subOpts.add("status");
+                subOpts.add("top");
+                if (sender.hasPermission("apexsions.fishing.admin")) {
+                    subOpts.add("start");
+                    subOpts.add("stop");
+                }
+                return subOpts.stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("start") && sender.hasPermission("apexsions.fishing.admin")) {
+                return List.of("5", "10", "15", "20").stream().filter(s -> s.startsWith(args[2])).toList();
+            }
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("toggle") || args[0].equalsIgnoreCase("auto")

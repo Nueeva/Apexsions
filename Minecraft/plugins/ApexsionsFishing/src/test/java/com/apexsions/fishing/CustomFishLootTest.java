@@ -30,7 +30,7 @@ class CustomFishLootTest {
         assertNotNull(fishSec, "loot.fishes section must be present");
 
         Set<String> keys = fishSec.getKeys(false);
-        assertEquals(18, keys.size(), "Expected 18 custom fish species in loot.yml");
+        assertEquals(36, keys.size(), "Expected 36 custom 3D fish species in loot.yml (CMD 3001..3036)");
 
         Set<String> vanillaIds = Set.of("raw_cod", "raw_salmon", "tropical_fish", "pufferfish");
         Set<Integer> seenCmds = new HashSet<>();

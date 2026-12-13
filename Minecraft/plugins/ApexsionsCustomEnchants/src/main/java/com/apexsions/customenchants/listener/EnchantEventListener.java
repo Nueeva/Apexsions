@@ -945,9 +945,11 @@ public class EnchantEventListener implements Listener {
         }
         if (rod.getType() != Material.FISHING_ROD) return;
 
-        // 1. AutoReel (Automatically reels in when fish bites)
+        boolean fishingSuiteManaged = org.bukkit.Bukkit.getPluginManager().isPluginEnabled("ApexsionsFishing");
+
+        // 1. AutoReel (Defer to ApexsionsFishing Hybrid/Fisch pipeline when installed so it never bypasses Hybrid Auto-Fish!)
         int autoReelLvl = getEnchantLevel(rod, "autoreel");
-        if (autoReelLvl > 0 && event.getState() == PlayerFishEvent.State.BITE) {
+        if (!fishingSuiteManaged && autoReelLvl > 0 && event.getState() == PlayerFishEvent.State.BITE) {
             FishHook hook = event.getHook();
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (hook.isValid()) {
@@ -974,24 +976,26 @@ public class EnchantEventListener implements Listener {
             });
         }
 
-        // 2. Bait (Double drops on CAUGHT_FISH)
-        checkAndApply(rod, "bait", lvl -> {
-            if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH && event.getCaught() instanceof Item caughtItem) {
-                if (ThreadLocalRandom.current().nextInt(100) < 25 * lvl) {
-                    ItemStack duplicate = caughtItem.getItemStack().clone();
-                    player.getWorld().dropItemNaturally(caughtItem.getLocation(), duplicate);
-                    player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.5f);
-                    player.sendMessage(mm.deserialize("<#f5c542><bold>Bait Bonus!</bold></#f5c542> <gray>Hasil tangkapanmu berlipat ganda.</gray>"));
+        // 2. Bait (Double drops on CAUGHT_FISH — handled inside ApexsionsFishing minigame when enabled to avoid duplication)
+        if (!fishingSuiteManaged) {
+            checkAndApply(rod, "bait", lvl -> {
+                if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH && event.getCaught() instanceof Item caughtItem) {
+                    if (ThreadLocalRandom.current().nextInt(100) < 25 * lvl) {
+                        ItemStack duplicate = caughtItem.getItemStack().clone();
+                        player.getWorld().dropItemNaturally(caughtItem.getLocation(), duplicate);
+                        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.5f);
+                        player.sendMessage(mm.deserialize("<#f5c542><bold>Bait Bonus!</bold></#f5c542> <gray>Hasil tangkapanmu berlipat ganda.</gray>"));
+                    }
                 }
-            }
-        });
+            });
 
-        // 3. Hook (Extra EXP on CAUGHT_FISH)
-        checkAndApply(rod, "hook", lvl -> {
-            if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
-                event.setExpToDrop((int) (event.getExpToDrop() * (1.0 + (lvl * 0.75))));
-            }
-        });
+            // 3. Hook (Extra EXP on CAUGHT_FISH)
+            checkAndApply(rod, "hook", lvl -> {
+                if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
+                    event.setExpToDrop((int) (event.getExpToDrop() * (1.0 + (lvl * 0.75))));
+                }
+            });
+        }
 
         // 4. Lucky (Luck effect while fishing)
         checkAndApply(rod, "lucky", lvl -> {

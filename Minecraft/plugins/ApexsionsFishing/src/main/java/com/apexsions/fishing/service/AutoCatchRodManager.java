@@ -1,6 +1,7 @@
 package com.apexsions.fishing.service;
 
 import com.apexsions.fishing.ApexsionsFishing;
+import com.apexsions.fishing.model.AutoCatchMode;
 import com.apexsions.fishing.model.FishingRodData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -11,6 +12,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -43,6 +45,8 @@ public class AutoCatchRodManager {
     public final NamespacedKey keyControl;
     public final NamespacedKey keyResilience;
     public final NamespacedKey keyPassive;
+    public final NamespacedKey keyAutoMode;
+    public final NamespacedKey keyAutofishPerm;
 
     private final Map<String, FishingRodData> rodCatalog = new LinkedHashMap<>();
 
@@ -57,6 +61,8 @@ public class AutoCatchRodManager {
         this.keyControl = new NamespacedKey(plugin, "rod_control");
         this.keyResilience = new NamespacedKey(plugin, "rod_resilience");
         this.keyPassive = new NamespacedKey(plugin, "rod_passive");
+        this.keyAutoMode = new NamespacedKey(plugin, "auto_mode");
+        this.keyAutofishPerm = new NamespacedKey(plugin, "autofish_perm");
         // Global apexsions:min_level key aligned with ApexsionsCore & ApexsionsCustomEnchants
         this.keyMinLevel = new NamespacedKey("apexsions", "min_level");
         reload();
@@ -75,6 +81,8 @@ public class AutoCatchRodManager {
             for (String key : sec.getKeys(false)) {
                 String name = sec.getString(key + ".display-name", "<aqua>" + key + "</aqua>");
                 boolean auto = sec.getBoolean(key + ".auto-catch", true);
+                AutoCatchMode autoMode = AutoCatchMode.fromConfig(sec.getString(key + ".auto-mode", null), auto);
+                String autofishPerm = sec.getString(key + ".autofish-permission", "");
                 double luck = sec.getDouble(key + ".luck-bonus", 0.0);
                 double weight = sec.getDouble(key + ".weight-bonus", 0.0);
                 int speed = sec.getInt(key + ".catch-speed-seconds", defaultSpeed);
@@ -101,9 +109,9 @@ public class AutoCatchRodManager {
                 }
 
                 FishingRodData data = new FishingRodData(
-                        key, name, auto, luck, weight, speed, minLvl,
+                        key, name, autoMode == AutoCatchMode.NATIVE, luck, weight, speed, minLvl,
                         priceRupiah, priceDiamond, unbreak, cmd, desc, enchants,
-                        control, resilience, passive
+                        control, resilience, passive, autoMode, autofishPerm
                 );
                 rodCatalog.put(key.toLowerCase(Locale.ROOT), data);
             }
@@ -139,7 +147,11 @@ public class AutoCatchRodManager {
         FileConfiguration cfg = YamlConfiguration.loadConfiguration(file);
         String path = "rods." + data.getId() + ".";
         cfg.set(path + "display-name", data.getDisplayName());
-        cfg.set(path + "auto-catch", data.isAutoCatch());
+        cfg.set(path + "auto-catch", data.getAutoMode() == AutoCatchMode.NATIVE);
+        cfg.set(path + "auto-mode", data.getAutoMode().name());
+        if (!data.getAutofishPermission().isEmpty()) {
+            cfg.set(path + "autofish-permission", data.getAutofishPermission());
+        }
         cfg.set(path + "luck-bonus", data.getLuckBonus());
         cfg.set(path + "weight-bonus", data.getWeightBonus());
         cfg.set(path + "catch-speed-seconds", data.getCatchSpeedSeconds());
@@ -181,14 +193,99 @@ public class AutoCatchRodManager {
     }
 
     public boolean isAutoCatchRod(@Nullable ItemStack item) {
+        return getAutoMode(item) == AutoCatchMode.NATIVE;
+    }
+
+    public @NotNull AutoCatchMode getAutoMode(@Nullable ItemStack item) {
         if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) {
-            return false;
+            return AutoCatchMode.MANUAL_ONLY;
         }
         ItemMeta meta = item.getItemMeta();
-        if (meta == null) return false;
+        if (meta == null) return AutoCatchMode.MANUAL_ONLY;
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
-        return pdc.has(keyAutoCatch, PersistentDataType.BYTE)
+        String rodId = pdc.get(keyRodId, PersistentDataType.STRING);
+        FishingRodData catalog = getRodData(rodId);
+        if (catalog != null) {
+            return catalog.getAutoMode();
+        }
+        String storedMode = pdc.get(keyAutoMode, PersistentDataType.STRING);
+        boolean legacyAuto = pdc.has(keyAutoCatch, PersistentDataType.BYTE)
                 && pdc.getOrDefault(keyAutoCatch, PersistentDataType.BYTE, (byte) 0) == 1;
+        return AutoCatchMode.fromConfig(storedMode, legacyAuto);
+    }
+
+    public @NotNull String getAutofishPermission(@Nullable ItemStack item) {
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return "";
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return "";
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        String rodId = pdc.get(keyRodId, PersistentDataType.STRING);
+        FishingRodData catalog = getRodData(rodId);
+        if (catalog != null && !catalog.getAutofishPermission().isEmpty()) {
+            return catalog.getAutofishPermission();
+        }
+        return pdc.getOrDefault(keyAutofishPerm, PersistentDataType.STRING, "");
+    }
+
+    /**
+     * Evaluates Hybrid Auto-Fish policy for a specific player & rod:
+     * - NATIVE: allowed for all players
+     * - RANK_HYBRID: allowed when player has the rod's rank permission (or apexsions.fishing.autofish.hybrid)
+     * - MANUAL_ONLY: denied for everyone (including OP) unless explicitly granted apexsions.fishing.autofish.bypass
+     */
+    public boolean canPlayerAutoCatch(@Nullable Player player, @Nullable ItemStack rod) {
+        if (player == null || rod == null || rod.getType() != Material.FISHING_ROD) return false;
+        AutoCatchMode mode = getAutoMode(rod);
+        if (mode == AutoCatchMode.NATIVE) {
+            return true;
+        }
+        if (mode == AutoCatchMode.RANK_HYBRID) {
+            String reqPerm = getAutofishPermission(rod);
+            if (reqPerm.isEmpty()) {
+                return player.hasPermission("apexsions.fishing.autofish.hybrid");
+            }
+            return player.hasPermission(reqPerm) || player.hasPermission("apexsions.fishing.autofish.hybrid");
+        }
+        // MANUAL_ONLY (Destiny Rod, Heaven's Rod, Vanilla Rod) — strictly manual unless explicit non-default bypass
+        return player.hasPermission("apexsions.fishing.autofish.bypass");
+    }
+
+    public static double resolveBaitSaveChance(@Nullable Player player) {
+        if (player == null) return 0.0;
+        if (player.hasPermission("apexsions.fishing.bait.save.50")) return 0.50;
+        if (player.hasPermission("apexsions.fishing.bait.save.40")) return 0.40;
+        if (player.hasPermission("apexsions.fishing.bait.save.30")) return 0.30;
+        if (player.hasPermission("apexsions.fishing.bait.save.20")) return 0.20;
+        if (player.hasPermission("apexsions.fishing.bait.save.10")) return 0.10;
+        return 0.0;
+    }
+
+    public static double resolveAutofishSpeedBonus(@Nullable Player player) {
+        if (player == null) return 0.0;
+        if (player.hasPermission("apexsions.fishing.speed.25")) return 0.25;
+        if (player.hasPermission("apexsions.fishing.speed.20")) return 0.20;
+        if (player.hasPermission("apexsions.fishing.speed.15")) return 0.15;
+        if (player.hasPermission("apexsions.fishing.speed.10")) return 0.10;
+        return 0.0;
+    }
+
+    public static @NotNull String resolveAutofishTierSummary(@Nullable Player player) {
+        if (player == null) return "Standar (Joran Umum)";
+        if (player.hasPermission("apexsions.fishing.autofish.depths") || player.hasPermission("apexsions.fishing.autofish.hybrid")) {
+            return "Hybrid Penuh (Umum + Trident + Depths)";
+        }
+        if (player.hasPermission("apexsions.fishing.autofish.trident")) {
+            return "Hybrid Ascendant (Umum + Trident)";
+        }
+        return "Standar F2P (Steady & Fortune)";
+    }
+
+    public static @NotNull String formatRequiredRankLabel(@Nullable String perm) {
+        if (perm == null || perm.isBlank()) return "Ascendant+";
+        String low = perm.toLowerCase(Locale.ROOT);
+        if (low.contains("depths")) return "Archon+";
+        if (low.contains("trident")) return "Ascendant+";
+        return "Donator";
     }
 
     /**
@@ -271,8 +368,12 @@ public class AutoCatchRodManager {
         meta.displayName(mm.deserialize(data.getDisplayName()));
 
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
-        if (data.isAutoCatch()) {
+        if (data.getAutoMode() == AutoCatchMode.NATIVE) {
             pdc.set(keyAutoCatch, PersistentDataType.BYTE, (byte) 1);
+        }
+        pdc.set(keyAutoMode, PersistentDataType.STRING, data.getAutoMode().name());
+        if (!data.getAutofishPermission().isEmpty()) {
+            pdc.set(keyAutofishPerm, PersistentDataType.STRING, data.getAutofishPermission());
         }
         pdc.set(keyLuckBonus, PersistentDataType.DOUBLE, data.getLuckBonus());
         pdc.set(keyWeightBonus, PersistentDataType.DOUBLE, data.getWeightBonus());
@@ -314,11 +415,15 @@ public class AutoCatchRodManager {
         }
 
         lore.add(mm.deserialize("<#38bdf8><bold>Spesifikasi Pancingan</bold></#38bdf8>"));
-        if (data.isAutoCatch()) {
-            lore.add(mm.deserialize("<gray>- Mode:</gray> <green>Auto-Catch / Manual Fisch</green>"));
+        if (data.getAutoMode() == AutoCatchMode.NATIVE) {
+            lore.add(mm.deserialize("<gray>- Mode:</gray> <green>Auto-Catch Umum / Manual Fisch</green>"));
+            lore.add(mm.deserialize("<gray>- Jeda Tarikan:</gray> <aqua>" + data.getCatchSpeedSeconds() + " detik</aqua>"));
+        } else if (data.getAutoMode() == AutoCatchMode.RANK_HYBRID) {
+            String rankTag = formatRequiredRankLabel(data.getAutofishPermission());
+            lore.add(mm.deserialize("<gray>- Mode:</gray> <gold>Hybrid</gold> <dark_gray>(Auto mulai Rank <yellow>" + rankTag + "</yellow>)</dark_gray>"));
             lore.add(mm.deserialize("<gray>- Jeda Tarikan:</gray> <aqua>" + data.getCatchSpeedSeconds() + " detik</aqua>"));
         } else {
-            lore.add(mm.deserialize("<gray>- Mode:</gray> <aqua>Manual Fisch Minigame</aqua>"));
+            lore.add(mm.deserialize("<gray>- Mode:</gray> <light_purple>Eksklusif Manual Fisch Minigame</light_purple>"));
         }
 
         if (data.getLuckBonus() > 0) {
@@ -350,7 +455,7 @@ public class AutoCatchRodManager {
             lore.add(mm.deserialize("<gray>- Ketahanan:</gray> <aqua>Tidak Mudah Rusak</aqua>"));
         }
 
-        if (data.isAutoCatch()) {
+        if (data.getAutoMode() == AutoCatchMode.NATIVE || data.getAutoMode() == AutoCatchMode.RANK_HYBRID) {
             lore.add(Component.empty());
             lore.add(mm.deserialize("<gray>Toggle Auto-Catch:</gray> <yellow>/autofish</yellow> <dark_gray>|</dark_gray> <yellow>/fish toggle</yellow>"));
         }

@@ -70,11 +70,17 @@ public class FishingMinigameService {
         UUID uuid = player.getUniqueId();
         manualHooks.put(uuid, hook);
 
-        // Scale manual wait window by custom rod speed (so Trident / Destiny / Heaven rods feel snappier)
+        // Scale manual wait window by custom rod speed, vanilla Lure enchant, and Community Pond Aura
         int speedSec = plugin.getRodManager().getCatchSpeed(rod);
-        if (plugin.getRodManager().isCustomRod(rod) && speedSec > 0 && speedSec < 20) {
-            int maxWait = Math.max(50, speedSec * 20);
-            int minWait = Math.max(25, Math.min(maxWait - 10, (int) Math.round(maxWait * 0.55)));
+        int lureLvl = (rod != null && rod.getType() == Material.FISHING_ROD)
+                ? rod.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.LURE)
+                : 0;
+        double aura = plugin.getZoneManager() != null ? plugin.getZoneManager().getCommunityAuraBonus(player.getLocation()) : 0.0;
+        if (plugin.getRodManager().isCustomRod(rod) || lureLvl > 0 || aura > 0.0) {
+            double effectiveSec = Math.max(3.5, (speedSec > 0 ? speedSec : 20) - (lureLvl * 1.2));
+            effectiveSec = Math.max(3.0, effectiveSec * (1.0 - aura));
+            int maxWait = Math.max(40, (int) Math.round(effectiveSec * 20.0));
+            int minWait = Math.max(20, Math.min(maxWait - 10, (int) Math.round(maxWait * 0.55)));
             try {
                 hook.setMinWaitTime(minWait);
                 hook.setMaxWaitTime(maxWait);
@@ -146,6 +152,9 @@ public class FishingMinigameService {
                 "<aqua><bold>SHAKE!</bold></aqua> <gray>Sisa tunggu <yellow>"
                         + String.format(Locale.US, "%.1fs", nextWait / 20.0)
                         + "</yellow> <dark_gray>|</dark_gray> <white>Klik Kiri / Shift</white></gray>"));
+        if (plugin.getTutorialService() != null) {
+            plugin.getTutorialService().completeFirstShake(player);
+        }
         return true;
     }
 
@@ -171,6 +180,8 @@ public class FishingMinigameService {
         FishRarity rarity = pendingResult.lootItem.getRarity();
 
         double barHalfWidth = calculateBarHalfWidth(control, rarity);
+        int autoReelLvl = getCustomEnchantLevel(rod, "autoreel");
+        double startProgress = Math.min(0.48, 0.28 + Math.min(2, autoReelLvl) * 0.10);
         MinigamePhysicsState physics = new MinigamePhysicsState(
                 0.50,
                 0.0,
@@ -178,20 +189,24 @@ public class FishingMinigameService {
                 0.52,
                 0.58,
                 0.50,
-                0.28,
+                startProgress,
                 resilience,
                 rarity
         );
 
+        int startPct = (int) Math.round(startProgress * 100.0);
         BossBar bossBar = BossBar.bossBar(
                 mm.deserialize("<aqua><bold>Fisch Reel</bold></aqua> <dark_gray>|</dark_gray> "
-                        + pendingResult.lootItem.getDisplayName() + " <dark_gray>|</dark_gray> <yellow>28%</yellow>"),
-                0.28f,
+                        + pendingResult.lootItem.getDisplayName() + " <dark_gray>|</dark_gray> <yellow>" + startPct + "%</yellow>"),
+                (float) startProgress,
                 BossBar.Color.YELLOW,
                 BossBar.Overlay.NOTCHED_10
         );
         player.showBossBar(bossBar);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.85f, 1.25f);
+        if (plugin.getTutorialService() != null) {
+            plugin.getTutorialService().promptOnFirstMinigame(player);
+        }
 
         MinigameSession session = new MinigameSession(
                 player,
@@ -283,7 +298,8 @@ public class FishingMinigameService {
         if (outcome.status == StepStatus.CAUGHT) {
             completeCatch(player, session);
         } else if (outcome.status == StepStatus.LOST) {
-            cancelSession(uuid, "<red>Tali Putus!</red> <gray>Ikan berhasil meloloskan diri.</gray>");
+            plugin.getVaultStorage().getStats(uuid).resetComboStreak();
+            cancelSession(uuid, "<red>Tali Putus!</red> <gray>Ikan berhasil meloloskan diri (Combo direset).</gray>");
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 0.8f, 0.9f);
         }
     }
@@ -294,26 +310,55 @@ public class FishingMinigameService {
 
         LootGenerator.CatchResult res = session.result;
         applyPassiveEffect(player, session, res);
+
+        var stats = plugin.getVaultStorage().getStats(uuid);
+        int combo = stats.incrementComboStreak();
+        if (res.isFish && combo >= 2) {
+            double comboMult = 1.0 + Math.min(0.20, combo * 0.02);
+            plugin.getLootGenerator().applyCatchMutation(res.item, "Combo x" + combo, "#38bdf8", comboMult);
+        }
+
         deliverCatchItem(player, res.item);
 
+        // Synergy with ApexsionsCustomEnchants 'bait' enchant (double drop on manual reel win!)
+        int baitEnchLvl = getCustomEnchantLevel(session.rodSnapshot, "bait");
+        if (baitEnchLvl > 0 && ThreadLocalRandom.current().nextInt(100) < Math.min(60, 20 * baitEnchLvl)) {
+            deliverCatchItem(player, res.item.clone());
+            player.sendMessage(plugin.prefixedMessage("<#f5c542><bold>Enchant Bait!</bold></#f5c542> <gray>Tangkapan manualmu berlipat ganda.</gray>"));
+        }
+
+        String comboTag = combo >= 2 ? " <aqua>[Combo x" + combo + "]</aqua>" : "";
         if (res.isFish) {
-            plugin.getVaultStorage().getStats(uuid).recordCatch(
+            stats.recordCatch(
                     res.lootItem.getId(),
                     res.lootItem.getDisplayName(),
                     res.weightKg,
                     res.isSecret
             );
             plugin.getVaultStorage().savePlayerData(uuid);
+            if (plugin.getDerbyService() != null) {
+                plugin.getDerbyService().recordCatch(player, res.lootItem.getRarity(), res.weightKg);
+            }
             player.sendActionBar(mm.deserialize("<green><bold>TERTANGKAP!</bold></green> ")
                     .append(mm.deserialize(res.lootItem.getDisplayName()))
-                    .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", res.weightKg) + " kg)</gold>")));
+                    .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", res.weightKg) + " kg)</gold>" + comboTag)));
         } else {
             player.sendActionBar(mm.deserialize("<aqua><bold>TERTANGKAP!</bold></aqua> ")
-                    .append(mm.deserialize(res.lootItem.getDisplayName())));
+                    .append(mm.deserialize(res.lootItem.getDisplayName()))
+                    .append(mm.deserialize(comboTag)));
         }
 
-        if (session.zone != null && session.zone.getXpMultiplier() > 1.0) {
-            int bonusExp = (int) Math.round(5 * (session.zone.getXpMultiplier() - 1.0));
+        if (plugin.getTutorialService() != null) {
+            plugin.getTutorialService().completeFirstMinigame(player);
+            if (res.isFish) {
+                plugin.getTutorialService().promptOnFirstCatch(player);
+            }
+        }
+
+        int hookEnchLvl = getCustomEnchantLevel(session.rodSnapshot, "hook");
+        if ((session.zone != null && session.zone.getXpMultiplier() > 1.0) || hookEnchLvl > 0) {
+            double xpMult = (session.zone != null ? session.zone.getXpMultiplier() : 1.0) + (hookEnchLvl * 0.40);
+            int bonusExp = (int) Math.round(5 * Math.max(0.0, xpMult - 1.0));
             if (bonusExp > 0) {
                 player.giveExp(bonusExp);
             }
@@ -459,6 +504,24 @@ public class FishingMinigameService {
         minigameTasks.clear();
         manualHooks.clear();
         lastShakeEpochMs.clear();
+    }
+
+    public boolean hasAutoReelEnchant(@Nullable ItemStack rod) {
+        return getCustomEnchantLevel(rod, "autoreel") > 0;
+    }
+
+    public static int getCustomEnchantLevel(@Nullable ItemStack rod, @NotNull String enchantId) {
+        if (rod == null || rod.getType().isAir() || Bukkit.getServer() == null) return 0;
+        try {
+            var cePlugin = Bukkit.getPluginManager().getPlugin("ApexsionsCustomEnchants");
+            if (cePlugin == null || !cePlugin.isEnabled()) return 0;
+            Object reg = cePlugin.getClass().getMethod("getEnchantmentRegistry").invoke(cePlugin);
+            if (reg == null) return 0;
+            Object lvl = reg.getClass().getMethod("getEnchantLevel", ItemStack.class, String.class).invoke(reg, rod, enchantId);
+            return (lvl instanceof Integer i) ? Math.max(0, i) : 0;
+        } catch (Throwable ignored) {
+            return 0;
+        }
     }
 
     // ---- Pure deterministic physics helpers (unit tested cleanly) ----

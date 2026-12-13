@@ -50,6 +50,12 @@ public class FishingListener implements Listener {
         Player player = event.getPlayer();
         plugin.getVaultStorage().preloadPlayerAsync(player.getUniqueId());
         plugin.getZoneManager().updatePlayerZone(player);
+        if (plugin.getSurgeService() != null) {
+            plugin.getSurgeService().showBarToPlayer(player);
+        }
+        if (plugin.getDerbyService() != null) {
+            plugin.getDerbyService().showBarToPlayer(player);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -68,31 +74,46 @@ public class FishingListener implements Listener {
                 if (plugin.getRodManager().isCustomRod(rod)) {
                     plugin.getRodManager().refreshRodLore(rod);
                 }
-                boolean isAutoRod = plugin.getRodManager().isAutoCatchRod(rod);
+                var autoMode = plugin.getRodManager().getAutoMode(rod);
+                boolean canAuto = plugin.getRodManager().canPlayerAutoCatch(player, rod);
                 boolean autoEnabled = plugin.getAfkFishingService().isAutoFishingEnabled(player);
-                if (event.getHook() != null && isAutoRod && autoEnabled) {
+                if (event.getHook() != null && canAuto && autoEnabled) {
                     int bait = plugin.getVaultStorage().getStats(player.getUniqueId()).getVirtualBait();
                     if (bait <= 0) {
                         event.setCancelled(true);
                         event.getHook().remove();
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
-                        player.sendMessage(plugin.prefixedMessage("<red>Kuota umpan kosong.</red> <gray>Pancingan Auto-Catch membutuhkan kuota umpan virtual. Beli di <yellow>/fish bait</yellow>, atau matikan auto-catch lewat <yellow>/autofish</yellow>.</gray>"));
+                        player.sendMessage(plugin.prefixedMessage("<red>Kuota umpan kosong.</red> <gray>Auto-Catch butuh kuota umpan virtual (<yellow>/fish bait</yellow>), atau matikan lewat <yellow>/autofish off</yellow> untuk main manual.</gray>"));
                         return;
                     }
                     plugin.getAfkFishingService().registerCast(player, event.getHook(), rod);
                 } else if (event.getHook() != null) {
                     plugin.getMinigameService().registerManualHook(player, event.getHook(), rod);
+                    if (plugin.getTutorialService() != null) {
+                        plugin.getTutorialService().promptOnFirstCast(player);
+                    }
                     FishingZone zone = plugin.getZoneManager().getZoneAt(event.getHook().getLocation());
                     if (zone == null) {
                         zone = plugin.getZoneManager().getZoneAt(player.getLocation());
                     }
-                    if (zone != null && plugin.getConfig().getBoolean("settings.zones.show-zone-actionbar", true)) {
+                    if (autoMode == com.apexsions.fishing.model.AutoCatchMode.RANK_HYBRID && !canAuto && autoEnabled) {
+                        String rankLbl = com.apexsions.fishing.service.AutoCatchRodManager.formatRequiredRankLabel(
+                                plugin.getRodManager().getAutofishPermission(rod));
+                        player.sendActionBar(mm.deserialize("<gold>Hybrid:</gold> <gray>Auto-Fish terbuka mulai Rank <yellow>" + rankLbl
+                                + "</yellow> <dark_gray>|</dark_gray> <aqua>Mode Manual Fisch Aktif</aqua></gray>"));
+                    } else if (zone != null && plugin.getConfig().getBoolean("settings.zones.show-zone-actionbar", true)) {
+                        int anglers = plugin.getZoneManager().countCommunityAnglersAt(event.getHook().getLocation());
+                        String auraTag = anglers >= 2
+                                ? " <dark_gray>|</dark_gray> <green>Aura +" + (int) Math.round(plugin.getZoneManager().getCommunityAuraBonus(event.getHook().getLocation()) * 100) + "% (" + anglers + ")</green>"
+                                : "";
                         player.sendActionBar(mm.deserialize("<#38bdf8>Zona</#38bdf8> ")
                                 .append(mm.deserialize(zone.getDisplayName()))
                                 .append(mm.deserialize(" <dark_gray>|</dark_gray> <yellow>Rate x" + zone.getRateMultiplier()
-                                        + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>")));
-                    } else if (isAutoRod && !autoEnabled) {
+                                        + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>" + auraTag)));
+                    } else if (canAuto && !autoEnabled) {
                         player.sendActionBar(mm.deserialize("<gray>Auto-Catch: <red>NONAKTIF</red> <dark_gray>|</dark_gray> <aqua>Klik Kiri / Shift: Shake</aqua></gray>"));
+                    } else if (autoMode == com.apexsions.fishing.model.AutoCatchMode.MANUAL_ONLY && plugin.getRodManager().isCustomRod(rod)) {
+                        player.sendActionBar(mm.deserialize("<light_purple>Fisch Eksklusif:</light_purple> <gray>Klik Kiri / Shift untuk <yellow>Shake</yellow>!</gray>"));
                     } else if (plugin.getMinigameService().isEnabled()) {
                         player.sendActionBar(mm.deserialize("<aqua>Fisch:</aqua> <gray>Klik Kiri / Shift untuk <yellow>Shake</yellow> agar cepat menyambar!</gray>"));
                     }
@@ -100,12 +121,24 @@ public class FishingListener implements Listener {
             }
 
             case BITE -> {
-                if (plugin.getRodManager().isAutoCatchRod(rod)
+                if (plugin.getRodManager().canPlayerAutoCatch(player, rod)
                         && plugin.getAfkFishingService().isAutoFishingEnabled(player)
                         && event.getHook() != null) {
                     plugin.getAfkFishingService().triggerBiteCatch(player, event.getHook(), rod);
                 } else if (event.getHook() != null && plugin.getMinigameService().isEnabled()) {
                     plugin.getMinigameService().clearManualHook(player.getUniqueId());
+                    if (plugin.getMinigameService().hasAutoReelEnchant(rod)) {
+                        // Custom Enchant 'AutoReel' assists the bite by engaging Fisch Minigame directly!
+                        FishingZone zone = plugin.getZoneManager().getZoneAt(event.getHook().getLocation());
+                        if (zone == null) zone = plugin.getZoneManager().getZoneAt(player.getLocation());
+                        LootGenerator.CatchResult res = plugin.getLootGenerator().generateCatch(player, rod, zone);
+                        if (res != null) {
+                            event.getHook().remove();
+                            player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.85f, 1.4f);
+                            plugin.getMinigameService().startMinigame(player, rod, zone, res);
+                            return;
+                        }
+                    }
                     player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.85f, 1.4f);
                     player.sendActionBar(mm.deserialize("<gold><bold>! SAMBAR !</bold></gold> <white>Klik Kanan sekarang untuk Reel Minigame!</white>"));
                 }

@@ -20,7 +20,7 @@ Seluruh placeholder `ApexsionsFishing` bersifat **non-blocking** dan **thread-sa
 | `%apexsionsfishing_bait_count%` | `virtual_bait` | Integer | `250` | Sisa kuota umpan virtual aktif milik pemain. |
 | `%apexsionsfishing_autofish%` | `auto_fishing` | Boolean | `true` / `false` | Status toggle Auto-Catch pribadi pemain (`/autofish` / `/fish toggle`). |
 | `%apexsionsfishing_journal_discovered%` | - | Integer | `11` | Jumlah spesies unik yang sudah tercatat di Jurnal Ikan pemain. |
-| `%apexsionsfishing_journal_total%` | - | Integer | `15` | Total seluruh spesies ikan yang terdaftar di `loot.yml`. |
+| `%apexsionsfishing_journal_total%` | - | Integer | `36` | Total seluruh spesies ikan 3D yang terdaftar di `loot.yml`. |
 | `%apexsionsfishing_top_angler_rank%` | - | String | `#3` atau `Unranked` | Peringkat pemain di papan skor Top Angler (diambil dari cache async 60 detik, staf/OP disaring keluar). |
 | `%apexsionsfishing_in_zone%` | - | Boolean | `true` / `false` | Status apakah pemain sedang berada di dalam Zona Memancing resmi. |
 | `%apexsionsfishing_zone_name%` | - | String (Plain) | `Danau Spawn` atau `-` | Nama tampilan zona memancing saat ini (tanpa tag MiniMessage). |
@@ -28,6 +28,13 @@ Seluruh placeholder `ApexsionsFishing` bersifat **non-blocking** dan **thread-sa
 | `%apexsionsfishing_zone_rate%` | - | Decimal | `1.5` | Pengganda kecepatan sambaran ikan di zona saat ini (`1.0` di luar zona). |
 | `%apexsionsfishing_zone_rarity%` | - | Decimal | `1.5` | Pengganda peluang ikan langka di zona saat ini (`1.0` di luar zona). |
 | `%apexsionsfishing_zone_afk%` | - | Boolean | `true` / `false` | Status izin AFK Fishing di zona saat ini. |
+| `%apexsionsfishing_bait_save%` | - | String | `30%` | Persentase Hemat Umpan Auto-Catch berdasarkan Rank pemain (`Ascendant` 10% s/d `Sions` 50%). |
+| `%apexsionsfishing_autofish_speed%` | - | String | `15%` | Persentase percepatan jeda AFK Auto-Catch berdasarkan Rank pemain (`Archon` 10% s/d `Sions` 25%). |
+| `%apexsionsfishing_autofish_tier%` | - | String | `Hybrid Penuh (Umum + Trident + Depths)` | Ringkasan kelas akses Hybrid Auto-Catch milik pemain. |
+| `%apexsionsfishing_combo%` | - | Integer | `7` | Jumlah streak tangkapan Minigame Manual berturut-turut saat ini (maks 10x). |
+| `%apexsionsfishing_pity%` | - | Integer | `18` | Jumlah tangkapan non-langka berturut-turut (di atas 15 memicu bonus Pity Rare+). |
+| `%apexsionsfishing_surge_active%` | - | Boolean | `true` / `false` | Status aktif tidaknya event Global Fishing Surge server-wide. |
+| `%apexsionsfishing_derby_active%` | - | Boolean | `true` / `false` | Status aktif tidaknya turnamen Fishing Derby. |
 
 ---
 

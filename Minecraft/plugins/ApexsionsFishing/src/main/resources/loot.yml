@@ -11,7 +11,7 @@ loot:
     junk: 30.0
     treasure: 15.0
 
-  # 1. SPESIES IKAN KUSTOM (Tipe: FISH, 18 Spesies Eksklusif 2D)
+  # 1. SPESIES IKAN KUSTOM (Tipe: FISH, 36 Spesies Eksklusif 3D CMD 3001..3036)
   fishes:
     # COMMON (Rp 65 - 110)
     river_gudgeon:
@@ -56,7 +56,52 @@ loot:
       min-weight: 0.2
       max-weight: 1.5
       base-price: 75
+      preferred-time: "NIGHT"
       description: "Ikan ramping berkilau biru pucat yang aktif saat malam tiba."
+
+    silver_milkfish:
+      material: "COD"
+      custom-model-data: 3019
+      display-name: "<white>Ikan Bandeng Perak</white>"
+      rarity: "COMMON"
+      chance-weight: 26.0
+      min-weight: 0.6
+      max-weight: 3.5
+      base-price: 75
+      description: "Ikan perairan payau bersisik perak cerah dengan tarikan gesit."
+
+    moss_gourami:
+      material: "COD"
+      custom-model-data: 3020
+      display-name: "<white>Ikan Gurame Lumut</white>"
+      rarity: "COMMON"
+      chance-weight: 22.0
+      min-weight: 1.2
+      max-weight: 5.5
+      base-price: 95
+      description: "Ikan bertubuh pipih hijau zaitun yang senang berteduh di bawah teratai."
+
+    coastal_mackerel:
+      material: "SALMON"
+      custom-model-data: 3021
+      display-name: "<white>Ikan Kembung Pesisir</white>"
+      rarity: "COMMON"
+      chance-weight: 24.0
+      min-weight: 0.4
+      max-weight: 2.4
+      base-price: 80
+      description: "Perenang bergerombol di tepi laut yang menyukai umpan segar."
+
+    sand_mullet:
+      material: "COD"
+      custom-model-data: 3022
+      display-name: "<white>Ikan Belanak Pasir</white>"
+      rarity: "COMMON"
+      chance-weight: 20.0
+      min-weight: 0.5
+      max-weight: 3.0
+      base-price: 90
+      description: "Ikan pesisir berwarna pasir keemasan yang sering melompat di permukaan."
 
     # UNCOMMON (Rp 195 - 340)
     crimson_snapper:
@@ -103,6 +148,51 @@ loot:
       base-price: 340
       description: "Predator muara belang lumut yang menyambar cepat ke permukaan."
 
+    golden_pomfret:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3023
+      display-name: "<green>Bawal Emas Nusantara</green>"
+      rarity: "UNCOMMON"
+      chance-weight: 12.0
+      min-weight: 1.5
+      max-weight: 6.8
+      base-price: 230
+      description: "Ikan pipih berkilau keemasan yang populer di meja hidangan kerajaan."
+
+    anemone_clownfish:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3024
+      display-name: "<green>Ikan Badut Anemon</green>"
+      rarity: "UNCOMMON"
+      chance-weight: 13.0
+      min-weight: 0.2
+      max-weight: 1.4
+      base-price: 200
+      description: "Ikan karang belang jingga dan putih yang bersembunyi di sela anemon."
+
+    azure_stingray:
+      material: "SALMON"
+      custom-model-data: 3025
+      display-name: "<green>Pari Biru Terumbu</green>"
+      rarity: "UNCOMMON"
+      chance-weight: 10.0
+      min-weight: 4.5
+      max-weight: 18.0
+      base-price: 310
+      description: "Ikan pari bersayap biru cerah yang meluncur mulus di dasar pasir."
+
+    reef_squid:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3026
+      display-name: "<green>Cumi Karang Merah</green>"
+      rarity: "UNCOMMON"
+      chance-weight: 11.0
+      min-weight: 1.0
+      max-weight: 5.2
+      base-price: 285
+      preferred-time: "NIGHT"
+      description: "Cumi bercahaya merah muda yang naik ke perairan dangkal di malam hari."
+
     # RARE (Rp 950 - 1,650)
     bluefin_tuna:
       material: "COD"
@@ -135,7 +225,42 @@ loot:
       min-weight: 6.0
       max-weight: 28.0
       base-price: 1650
+      preferred-time: "NIGHT"
       description: "Penghuni laut dalam yang memancing mangsa dengan lentera sian bercahaya."
+
+    blacktip_reef_shark:
+      material: "COD"
+      custom-model-data: 3027
+      display-name: "<aqua><bold>Hiu Sirip Hitam</bold></aqua>"
+      rarity: "RARE"
+      chance-weight: 3.8
+      min-weight: 25.0
+      max-weight: 95.0
+      base-price: 1250
+      description: "Hiu karang lincah berujung sirip hitam yang berpatroli di tepi terumbu."
+
+    lightning_barracuda:
+      material: "SALMON"
+      custom-model-data: 3028
+      display-name: "<aqua><bold>Barakuda Petir</bold></aqua>"
+      rarity: "RARE"
+      chance-weight: 3.4
+      min-weight: 12.0
+      max-weight: 48.0
+      base-price: 1450
+      preferred-weather: "RAIN"
+      description: "Predator ramping bergaris kilat emas yang melesat agresif saat hujan turun."
+
+    royal_kohaku_koi:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3029
+      display-name: "<aqua><bold>Koi Kohaku Kerajaan</bold></aqua>"
+      rarity: "RARE"
+      chance-weight: 3.0
+      min-weight: 4.0
+      max-weight: 18.0
+      base-price: 1550
+      description: "Koi hias berwarna putih salju dan merah merona yang sangat digemari bangsawan."
 
     # EPIC (Rp 3,400 - 5,200)
     swordfish:
@@ -171,6 +296,41 @@ loot:
       base-price: 5200
       description: "Makhluk bersirip duri kecubung yang hanya muncul di air kaya mana."
 
+    abyssal_electric_eel:
+      material: "SALMON"
+      custom-model-data: 3030
+      display-name: "<light_purple><bold>Belut Listrik Palung</bold></light_purple>"
+      rarity: "EPIC"
+      chance-weight: 1.4
+      min-weight: 22.0
+      max-weight: 85.0
+      base-price: 4100
+      preferred-time: "NIGHT"
+      description: "Belut samudra berpendar biru-kuning yang menyambar mangsa di gelapnya malam."
+
+    giant_napoleon_wrasse:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3031
+      display-name: "<light_purple><bold>Ikan Napoleon Raksasa</bold></light_purple>"
+      rarity: "EPIC"
+      chance-weight: 1.1
+      min-weight: 55.0
+      max-weight: 190.0
+      base-price: 4800
+      description: "Ikan karang berdahi menjulang berwarna hijau zamrud dengan bobot luar biasa."
+
+    ancient_coelacanth:
+      material: "COD"
+      custom-model-data: 3032
+      display-name: "<light_purple><bold>Coelacanth Purba</bold></light_purple>"
+      rarity: "EPIC"
+      chance-weight: 0.9
+      min-weight: 45.0
+      max-weight: 135.0
+      base-price: 5500
+      preferred-time: "NIGHT"
+      description: "Fosil hidup berlapis sisik biru tua yang hanya keluar dari gua bawah laut saat malam."
+
     # LEGENDARY (Rp 19,000 - 26,000)
     megalodon_pup:
       material: "COD"
@@ -194,6 +354,41 @@ loot:
       base-price: 26000
       description: "Spesies bertentakel dari dasar palung laut terdalam."
 
+    ocean_hammerhead:
+      material: "COD"
+      custom-model-data: 3033
+      display-name: "<gold><bold>Hiu Martil Samudra</bold></gold>"
+      rarity: "LEGENDARY"
+      chance-weight: 0.35
+      min-weight: 180.0
+      max-weight: 620.0
+      base-price: 22500
+      preferred-weather: "RAIN"
+      description: "Predator puncak berkepala martil lebar yang berburu di tengah badai hujan."
+
+    crystal_narwhal:
+      material: "SALMON"
+      custom-model-data: 3034
+      display-name: "<gold><bold>Narwhal Tanduk Kristal</bold></gold>"
+      rarity: "LEGENDARY"
+      chance-weight: 0.28
+      min-weight: 220.0
+      max-weight: 750.0
+      base-price: 25000
+      description: "Paus arktik bertanduk spiral es murni dari samudra utara Apexsions."
+
+    solterra_sea_dragon:
+      material: "TROPICAL_FISH"
+      custom-model-data: 3035
+      display-name: "<gold><bold>Naga Laut Solterra</bold></gold>"
+      rarity: "LEGENDARY"
+      chance-weight: 0.24
+      min-weight: 190.0
+      max-weight: 680.0
+      base-price: 28500
+      preferred-weather: "RAIN"
+      description: "Naga laut bersisik merah matahari yang muncul membelah ombak hujan deras."
+
     # SECRET (Rp 160,000 - 200,000; maks ~Rp 350,000 saat bobot kritis)
     leviathan_essence:
       material: "HEART_OF_THE_SEA"
@@ -216,6 +411,19 @@ loot:
       max-weight: 2000.0
       base-price: 200000
       description: "Koi surgawi bermahkota halo emas yang membawa berkah Apexsions."
+
+    abyssal_kraken_king:
+      material: "NAUTILUS_SHELL"
+      custom-model-data: 3036
+      display-name: "<gradient:#c084fc:#f5c542><bold>Raja Kraken Palung</bold></gradient>"
+      rarity: "SECRET"
+      chance-weight: 0.03
+      min-weight: 650.0
+      max-weight: 2200.0
+      base-price: 220000
+      preferred-time: "NIGHT"
+      preferred-weather: "RAIN"
+      description: "Penguasa legendaris palung terdalam bermahkota emas yang bangkit saat hujan malam."
 
   # 2. SAMPAH LAUT (Tipe: JUNK)
   junk:

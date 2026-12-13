@@ -69,6 +69,8 @@ ranks:
       - "essentials.nick.format"
       - "essentials.nick.gradient"
       - "apexsions.kit.sions"
+      - "apexsions.fishing.bait.save.50"
+      - "apexsions.fishing.speed.25"
 
   emperor:
     display-name: "Emperor"
@@ -91,6 +93,8 @@ ranks:
       - "essentials.hat"
       - "essentials.nick.color"
       - "apexsions.kit.emperor"
+      - "apexsions.fishing.bait.save.40"
+      - "apexsions.fishing.speed.20"
 
   sovereign:
     display-name: "Sovereign"
@@ -112,6 +116,8 @@ ranks:
       - "essentials.smithing"
       - "essentials.nick"
       - "apexsions.kit.sovereign"
+      - "apexsions.fishing.bait.save.30"
+      - "apexsions.fishing.speed.15"
 
   archon:
     display-name: "Archon"
@@ -132,6 +138,9 @@ ranks:
       - "essentials.workbench"
       - "essentials.enderchest"
       - "apexsions.kit.archon"
+      - "apexsions.fishing.autofish.depths"
+      - "apexsions.fishing.bait.save.20"
+      - "apexsions.fishing.speed.10"
 
   ascendant:
     display-name: "Ascendant"
@@ -149,6 +158,8 @@ ranks:
       - "apexsions.shop.sellbonus.ascendant"
       - "apexsions.exp.bonus.ascendant"
       - "apexsions.kit.ascendant"
+      - "apexsions.fishing.autofish.trident"
+      - "apexsions.fishing.bait.save.10"
 
   wanderer:
     display-name: "Wanderer"

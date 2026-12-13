@@ -1,0 +1,233 @@
+package com.apexsions.fishing.service;
+
+import com.apexsions.core.api.ApexsionsCoreProvider;
+import com.apexsions.core.level.xp.XpSource;
+import com.apexsions.economy.api.ApexsionsEconomyProvider;
+import com.apexsions.fishing.ApexsionsFishing;
+import com.apexsions.fishing.model.FishRarity;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Timed Fishing Derby Tournament (/fish derby).
+ * Scores fish catches by rarity points + weight, tracks live standings on a BossBar,
+ * and pays out Top-3 Rupiah, Core XP, and Virtual Bait rewards cleanly when finished.
+ */
+public class FishingDerbyService {
+
+    private final ApexsionsFishing plugin;
+    private final MiniMessage mm = MiniMessage.miniMessage();
+
+    private volatile boolean active = false;
+    private volatile long endEpochMs = 0L;
+    private volatile long totalDurationMs = 1L;
+    private final Map<UUID, DerbyScore> scores = new ConcurrentHashMap<>();
+    private BossBar bossBar;
+    private BukkitTask tickTask;
+
+    public FishingDerbyService(@NotNull ApexsionsFishing plugin) {
+        this.plugin = plugin;
+    }
+
+    public boolean isActive() {
+        return active && System.currentTimeMillis() < endEpochMs;
+    }
+
+    public long getRemainingSeconds() {
+        if (!isActive()) return 0L;
+        return Math.max(0L, (endEpochMs - System.currentTimeMillis()) / 1000L);
+    }
+
+    public static int calculateCatchPoints(@NotNull FishRarity rarity, double weightKg) {
+        int base = switch (rarity) {
+            case COMMON -> 10;
+            case UNCOMMON -> 22;
+            case RARE -> 50;
+            case EPIC -> 110;
+            case LEGENDARY -> 260;
+            case SECRET -> 650;
+        };
+        int weightBonus = (int) Math.min(250L, Math.round(Math.max(0.0, weightKg) * 0.5));
+        return base + weightBonus;
+    }
+
+    public synchronized void startDerby(int minutes) {
+        int clamped = Math.max(2, Math.min(60, minutes));
+        stopDerby(false);
+
+        scores.clear();
+        long now = System.currentTimeMillis();
+        this.totalDurationMs = clamped * 60_000L;
+        this.endEpochMs = now + this.totalDurationMs;
+        this.active = true;
+
+        if (bossBar == null) {
+            bossBar = BossBar.bossBar(buildBarTitle(), 1.0f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
+        } else {
+            bossBar.name(buildBarTitle());
+            bossBar.progress(1.0f);
+        }
+
+        if (Bukkit.getServer() != null) {
+            Bukkit.broadcast(plugin.prefixedMessage(
+                    "<gold><bold>APEXSIONS FISHING DERBY DIMULAI!</bold></gold> <gray>Lomba <yellow>"
+                            + clamped + " menit</yellow>! Kumpulkan poin kelangkaan & bobot ikan tertinggi. Cek klasemen: <white>/fish derby</white>.</gray>"));
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                p.showBossBar(bossBar);
+                p.playSound(p.getLocation(), Sound.EVENT_RAID_HORN, 0.55f, 1.2f);
+            }
+        }
+
+        if (plugin.isEnabled()) {
+            tickTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
+        }
+    }
+
+    public void recordCatch(@NotNull Player player, @NotNull FishRarity rarity, double weightKg) {
+        if (!isActive()) return;
+        int pts = calculateCatchPoints(rarity, weightKg);
+        scores.compute(player.getUniqueId(), (uuid, existing) -> {
+            if (existing == null) {
+                return new DerbyScore(uuid, player.getName(), pts, 1, weightKg);
+            }
+            return new DerbyScore(uuid, player.getName(), existing.points + pts, existing.fishCount + 1, Math.max(existing.bestWeight, weightKg));
+        });
+    }
+
+    public @NotNull List<DerbyScore> getTopStandings(int limit) {
+        List<DerbyScore> sorted = new ArrayList<>(scores.values());
+        sorted.sort(Comparator.comparingInt(DerbyScore::points).reversed()
+                .thenComparing(Comparator.comparingDouble(DerbyScore::bestWeight).reversed()));
+        return sorted.size() > limit ? sorted.subList(0, limit) : sorted;
+    }
+
+    public void showBarToPlayer(@NotNull Player player) {
+        if (isActive() && bossBar != null) {
+            player.showBossBar(bossBar);
+        }
+    }
+
+    public synchronized boolean stopDerby(boolean payoutRewards) {
+        if (!active && tickTask == null) return false;
+        this.active = false;
+        this.endEpochMs = 0L;
+        if (tickTask != null) {
+            tickTask.cancel();
+            tickTask = null;
+        }
+        if (bossBar != null && Bukkit.getServer() != null) {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                try {
+                    p.hideBossBar(bossBar);
+                } catch (Throwable ignored) {}
+            }
+        }
+        if (payoutRewards) {
+            concludeAndPayTopThree();
+        }
+        return true;
+    }
+
+    private void concludeAndPayTopThree() {
+        List<DerbyScore> top = getTopStandings(3);
+        if (Bukkit.getServer() == null) return;
+        if (top.isEmpty()) {
+            Bukkit.broadcast(plugin.prefixedMessage("<gray>Fishing Derby selesai tanpa tangkapan peserta.</gray>"));
+            return;
+        }
+
+        long[] rupiahRewards = {25000L, 15000L, 8000L};
+        long[] xpRewards = {500L, 300L, 150L};
+        int[] baitRewards = {50, 30, 15};
+
+        Bukkit.broadcast(plugin.prefixedMessage("<gold><bold>HASIL APEXSIONS FISHING DERBY</bold></gold>"));
+        for (int i = 0; i < top.size(); i++) {
+            DerbyScore s = top.get(i);
+            long rp = rupiahRewards[i];
+            long xp = xpRewards[i];
+            int bait = baitRewards[i];
+
+            try {
+                if (ApexsionsEconomyProvider.isAvailable()) {
+                    ApexsionsEconomyProvider.get().deposit(s.uuid, "rupiah", rp);
+                }
+            } catch (Throwable ignored) {}
+            try {
+                if (ApexsionsCoreProvider.isAvailable()) {
+                    ApexsionsCoreProvider.get().addXp(s.uuid, xp, XpSource.FISHING);
+                }
+            } catch (Throwable ignored) {}
+            plugin.getVaultStorage().getStats(s.uuid).addVirtualBait(bait);
+            plugin.getVaultStorage().savePlayerData(s.uuid);
+
+            Bukkit.broadcast(mm.deserialize(
+                    "<gold>#" + (i + 1) + "</gold> <white><bold><name></bold></white> <dark_gray>·</dark_gray> <yellow>"
+                            + s.points + " pts</yellow> <gray>(" + s.fishCount + " ekor · Hadiah Rp "
+                            + String.format("%,d", rp) + " + " + bait + " Umpan)</gray>",
+                    Placeholder.unparsed("name", s.playerName)
+            ));
+            Player online = Bukkit.getPlayer(s.uuid);
+            if (online != null && online.isOnline()) {
+                online.playSound(online.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.15f);
+            }
+        }
+    }
+
+    private void tick() {
+        if (!active) {
+            stopDerby(false);
+            return;
+        }
+        long remain = endEpochMs - System.currentTimeMillis();
+        if (remain <= 0L) {
+            stopDerby(true);
+            return;
+        }
+        if (bossBar != null) {
+            float progress = (float) Math.max(0.0, Math.min(1.0, (double) remain / (double) Math.max(1L, totalDurationMs)));
+            bossBar.progress(progress);
+            bossBar.name(buildBarTitle());
+            if (Bukkit.getServer() != null) {
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    p.showBossBar(bossBar);
+                }
+            }
+        }
+    }
+
+    private Component buildBarTitle() {
+        long sec = getRemainingSeconds();
+        String timeStr = String.format("%02d:%02d", sec / 60, sec % 60);
+        List<DerbyScore> top = getTopStandings(1);
+        if (top.isEmpty()) {
+            return mm.deserialize("<gold><bold>FISHING DERBY</bold></gold> <dark_gray>|</dark_gray> <gray>Belum ada peserta</gray> <dark_gray>|</dark_gray> <yellow>" + timeStr + "</yellow>");
+        }
+        DerbyScore lead = top.get(0);
+        return mm.deserialize(
+                "<gold><bold>FISHING DERBY</bold></gold> <dark_gray>|</dark_gray> <white>#1 <leader></white> <aqua>("
+                        + lead.points + " pts)</aqua> <dark_gray>|</dark_gray> <yellow>" + timeStr + "</yellow>",
+                Placeholder.unparsed("leader", lead.playerName)
+        );
+    }
+
+    public void shutdownSync() {
+        stopDerby(false);
+    }
+
+    public record DerbyScore(UUID uuid, String playerName, int points, int fishCount, double bestWeight) {}
+}

@@ -46,6 +46,8 @@ public class FishingGUIListener implements Listener {
             gui.handleClick(event);
         } else if (holder instanceof FishingZoneListGUI gui) {
             gui.handleClick(event);
+        } else if (holder instanceof FishingBountyGUI gui) {
+            gui.handleClick(event);
         } else if (holder instanceof NumericAdjusterGUI gui) {
             gui.handleClick(event);
         }

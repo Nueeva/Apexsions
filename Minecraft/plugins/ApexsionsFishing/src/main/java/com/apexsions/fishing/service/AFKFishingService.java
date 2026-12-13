@@ -84,7 +84,7 @@ public class AFKFishingService {
             return;
         }
 
-        if (!plugin.getRodManager().isAutoCatchRod(rod)) {
+        if (!plugin.getRodManager().canPlayerAutoCatch(player, rod)) {
             return;
         }
 
@@ -119,17 +119,18 @@ public class AFKFishingService {
 
         cancelCast(player);
 
-        int delaySeconds = plugin.getRodManager().getCatchSpeed(rod);
-        if (zone != null && zone.getRateMultiplier() > 1.0) {
-            delaySeconds = Math.max(3, (int) Math.round(delaySeconds / zone.getRateMultiplier()));
-        }
+        int delaySeconds = computeEffectiveAutoDelaySeconds(player, rod, zone);
         final long delayTicks = (long) delaySeconds * 20L;
 
         if (zone != null && plugin.getConfig().getBoolean("settings.zones.show-zone-actionbar", true)) {
+            int communityAnglers = plugin.getZoneManager().countCommunityAnglersAt(checkLoc);
+            String auraTag = communityAnglers >= 2
+                    ? " <dark_gray>|</dark_gray> <green>Aura +" + (int) Math.round(plugin.getZoneManager().getCommunityAuraBonus(checkLoc) * 100) + "% (" + communityAnglers + ")</green>"
+                    : "";
             player.sendActionBar(mm.deserialize("<#38bdf8>Zona</#38bdf8> ")
                     .append(mm.deserialize(zone.getDisplayName()))
                     .append(mm.deserialize(" <dark_gray>|</dark_gray> <yellow>Rate x" + zone.getRateMultiplier()
-                            + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>")));
+                            + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>" + auraTag)));
         }
 
         final UUID uuid = player.getUniqueId();
@@ -280,13 +281,34 @@ public class AFKFishingService {
         return true;
     }
 
+    public static int computeEffectiveAutoDelaySeconds(int baseSpeed, int lureLvl, double rankSpeed,
+                                                       double zoneRate, double aura) {
+        double effective = Math.max(3.0, baseSpeed - Math.max(0, lureLvl));
+        if (zoneRate > 1.0) {
+            effective = effective / zoneRate;
+        }
+        double speedFactor = Math.max(0.45, 1.0 - Math.max(0.0, rankSpeed) - Math.max(0.0, aura));
+        return Math.max(3, (int) Math.round(effective * speedFactor));
+    }
+
+    public int computeEffectiveAutoDelaySeconds(@NotNull Player player, @Nullable ItemStack rod, @Nullable FishingZone zone) {
+        int base = plugin.getRodManager().getCatchSpeed(rod);
+        int lureLvl = (rod != null && rod.getType() == Material.FISHING_ROD)
+                ? rod.getEnchantmentLevel(Enchantment.LURE)
+                : 0;
+        double zoneRate = zone != null ? zone.getRateMultiplier() : 1.0;
+        double rankSpeed = AutoCatchRodManager.resolveAutofishSpeedBonus(player);
+        double aura = plugin.getZoneManager() != null ? plugin.getZoneManager().getCommunityAuraBonus(player.getLocation()) : 0.0;
+        return computeEffectiveAutoDelaySeconds(base, lureLvl, rankSpeed, zoneRate, aura);
+    }
+
     private @Nullable ItemStack findHeldAutoCatchRod(@NotNull Player player) {
         ItemStack main = player.getInventory().getItemInMainHand();
-        if (plugin.getRodManager().isAutoCatchRod(main)) {
+        if (plugin.getRodManager().canPlayerAutoCatch(player, main)) {
             return main;
         }
         ItemStack off = player.getInventory().getItemInOffHand();
-        if (plugin.getRodManager().isAutoCatchRod(off)) {
+        if (plugin.getRodManager().canPlayerAutoCatch(player, off)) {
             return off;
         }
         return null;
@@ -364,11 +386,11 @@ public class AFKFishingService {
         // 2. Validate currently held auto-catch rod & re-check minLevel + zone rules at bobber location
         boolean isOffHand = false;
         ItemStack currentRod = player.getInventory().getItemInMainHand();
-        if (!plugin.getRodManager().isAutoCatchRod(currentRod)) {
+        if (!plugin.getRodManager().canPlayerAutoCatch(player, currentRod)) {
             currentRod = player.getInventory().getItemInOffHand();
             isOffHand = true;
         }
-        if (!plugin.getRodManager().isAutoCatchRod(currentRod)) {
+        if (!plugin.getRodManager().canPlayerAutoCatch(player, currentRod)) {
             return;
         }
 
@@ -383,9 +405,11 @@ public class AFKFishingService {
             return;
         }
 
-        // 3. Consume 1 Virtual Bait
+        // 3. Consume 1 Virtual Bait (unless Rank Bait-Save perk triggers!)
         var stats = plugin.getVaultStorage().getStats(uuid);
-        boolean hasBait = stats.consumeVirtualBait();
+        double saveChance = AutoCatchRodManager.resolveBaitSaveChance(player);
+        boolean baitSaved = stats.getVirtualBait() > 0 && saveChance > 0.0 && ThreadLocalRandom.current().nextDouble() < saveChance;
+        boolean hasBait = baitSaved || stats.consumeVirtualBait();
         int remainingBait = stats.getVirtualBait();
 
         if (!hasBait) {
@@ -427,7 +451,7 @@ public class AFKFishingService {
             }
         }
 
-        // 7. Update player stats & schedule async save
+        // 7. Update player stats, Derby standings & schedule async save
         if (result.isFish) {
             stats.recordCatch(
                     result.lootItem.getId(),
@@ -435,6 +459,12 @@ public class AFKFishingService {
                     result.weightKg,
                     result.isSecret
             );
+            if (plugin.getDerbyService() != null) {
+                plugin.getDerbyService().recordCatch(player, result.lootItem.getRarity(), result.weightKg);
+            }
+            if (plugin.getTutorialService() != null) {
+                plugin.getTutorialService().promptOnFirstCatch(player);
+            }
         }
         plugin.getVaultStorage().savePlayerData(uuid);
 
@@ -456,19 +486,20 @@ public class AFKFishingService {
             }
         }
 
+        String savedTag = baitSaved ? " <green>[Hemat Umpan]</green>" : "";
         if (result.isFish) {
             player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
                     .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", result.weightKg)
-                            + " kg)</gold> <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>")));
+                            + " kg)</gold> <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>" + savedTag)));
         } else if (result.lootItem.getCatchType() == CatchType.JUNK) {
             player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> <gray>Sampah:</gray> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
-                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>")));
+                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>" + savedTag)));
         } else if (result.lootItem.getCatchType() == CatchType.TREASURE) {
             player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> <aqua>Harta Karun:</aqua> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
-                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>")));
+                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>" + savedTag)));
         }
 
         // 10. Deduct Rod Durability if breakable
