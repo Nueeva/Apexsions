@@ -341,7 +341,7 @@ public class NameplateManager implements Listener {
     }
 
     private void scheduleDeferredSelfHide(@NotNull Player player, @NotNull TextDisplay display) {
-        if (plugin.isEnabled() && Bukkit.getServer() != null) {
+        if (plugin.isEnabled() && Bukkit.getServer() != null && Bukkit.getScheduler() != null) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline() && display.isValid()) {
                     player.hideEntity(plugin, display);
@@ -453,9 +453,7 @@ public class NameplateManager implements Listener {
         // Keep visibleByDefault false permanently so the owner client never receives
         // an automatic AddEntity packet (or resets hideEntity on state toggles).
         display.setVisibleByDefault(false);
-        if (player.canSee(display)) {
-            player.hideEntity(plugin, display);
-        }
+        player.hideEntity(plugin, display);
         if (Bukkit.getServer() == null) {
             return;
         }

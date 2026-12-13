@@ -27,6 +27,7 @@ public final class IdentityFormatter {
             case "ZENITHAR" -> "#f5c542";
             case "SOLTERRA" -> "#ef5350";
             case "SYLVAMOOR" -> "#2ecc71";
+            case "AETHERION" -> "#38bdf8";
             default -> "#94a3b8";
         };
     }
