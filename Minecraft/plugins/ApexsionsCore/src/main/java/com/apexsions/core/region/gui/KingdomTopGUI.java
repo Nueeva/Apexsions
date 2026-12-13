@@ -107,7 +107,7 @@ public class KingdomTopGUI implements Listener {
 
         boolean isStaff = (plugin.getApi() != null && plugin.getApi().isLeaderboardExempt(player.getUniqueId()))
                 || (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isStaffOrAdmin(player.getUniqueId()));
-        String rankDisplay = (playerRank > 0) ? "#" + playerRank : (isStaff ? "Dikecualikan (Staf/Admin)" : "Belum Masuk Peringkat");
+        String rankDisplay = (playerRank > 0) ? "#" + playerRank : "Belum Masuk Peringkat";
 
         // 3. Leaderboard Info Banner (Slot 0)
         List<Component> infoLore = new ArrayList<>();
@@ -115,15 +115,19 @@ public class KingdomTopGUI implements Listener {
         infoLore.add(miniMessage.deserialize("<gray>berdasarkan perolehan Level & EXP di <yellow>" + region.getDisplayName() + "</yellow>.</gray>"));
         infoLore.add(miniMessage.deserialize(""));
         infoLore.add(miniMessage.deserialize("<gray>Total Peserta: <aqua>Top 10 Pahlawan</aqua></gray>"));
-        infoLore.add(miniMessage.deserialize("<gray>Peringkat Anda: <yellow>" + rankDisplay + "</yellow></gray>"));
+        if (!isStaff) {
+            infoLore.add(miniMessage.deserialize("<gray>Peringkat Anda: <yellow>" + rankDisplay + "</yellow></gray>"));
+        }
         inv.setItem(0, createItem(Material.NETHER_STAR, "<gradient:#f6d365:#fda085><bold>👑 TOP KERAJAAN RANKINGS</bold></gradient>", infoLore));
 
         // 4. Territory Status Banner (Slot 8)
         List<Component> statusLore = new ArrayList<>();
         statusLore.add(miniMessage.deserialize("<gray>Wilayah: <white>" + region.getWorldName() + "</white></gray>"));
         statusLore.add(miniMessage.deserialize("<gray>Situasi: " + (warActive ? "<red>Siaga Perang (Wartime)</red>" : "<green>Wilayah Terlindungi (Aman)</green>") + "</gray>"));
-        statusLore.add(miniMessage.deserialize(""));
-        statusLore.add(miniMessage.deserialize("<gray>Peringkat Kamu: <gold>" + (playerRank > 0 ? "#" + playerRank : (isStaff ? "Staf/Admin" : "-")) + "</gold></gray>"));
+        if (!isStaff) {
+            statusLore.add(miniMessage.deserialize(""));
+            statusLore.add(miniMessage.deserialize("<gray>Peringkat Kamu: <gold>" + (playerRank > 0 ? "#" + playerRank : "-") + "</gold></gray>"));
+        }
         inv.setItem(8, createItem(Material.CLOCK, "<gold><bold>⚔ STATUS KERAJAAN</bold></gold>", statusLore));
 
         // Extra safeguard: purge any staff/exempt players from topPlayers list

@@ -69,19 +69,21 @@ public class EconomyLeaderboardMenu extends Gui {
         int myRank = plugin.getLeaderboardService().getPlayerRank(player.getUniqueId(), currencyId);
         double myBal = plugin.getCurrencyService().getBalance(player.getUniqueId(), currencyId);
         boolean isExempt = plugin.getLeaderboardService().isLeaderboardExempt(player.getUniqueId());
-        String rankStr = isExempt ? "Dikecualikan (Staf/Admin)" : ((myRank > 0 && myRank <= 100) ? ("#" + myRank) : "Belum Masuk Top 100");
+        String rankStr = (myRank > 0 && myRank <= 100) ? ("#" + myRank) : "Belum Masuk Top 100";
         String displayCurr = currencyLabel(currencyId);
 
         // 1. Leaderboard Info Banner (Slot 0)
+        List<String> infoLore = new ArrayList<>();
+        infoLore.add("<gray>Daftar pemain terkaya di Apexsions</gray>");
+        infoLore.add("<gray>berdasarkan saldo " + displayCurr + ".</gray>");
+        infoLore.add("");
+        if (!isExempt) {
+            infoLore.add("<gray>Peringkat Anda: <yellow>" + rankStr + "</yellow></gray>");
+        }
+        infoLore.add("<gray>Total Terdata: <aqua>" + total + " pemain</aqua></gray>");
         setButton(0, new GuiButton(new ItemBuilder(Material.NETHER_STAR)
                 .miniName("<gold><bold>Peringkat Kekayaan: " + displayCurr + "</bold></gold>")
-                .miniLore(List.of(
-                        "<gray>Daftar pemain terkaya di Apexsions</gray>",
-                        "<gray>berdasarkan saldo " + displayCurr + ".</gray>",
-                        "",
-                        "<gray>Peringkat Anda: <yellow>" + rankStr + "</yellow></gray>",
-                        "<gray>Total Terdata: <aqua>" + total + " pemain</aqua></gray>"
-                ))
+                .miniLore(infoLore)
                 .build()));
 
         // Currency Tabs (Slots 1, 2)
@@ -103,7 +105,9 @@ public class EconomyLeaderboardMenu extends Gui {
         List<Component> profileLore = new ArrayList<>();
         profileLore.add(MM.deserialize("<gray>Nama: <white><name></white></gray>", Placeholder.unparsed("name", player.getName())));
         profileLore.add(MM.deserialize("<gray>Saldo: <yellow><bal></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.formatFull(myBal, curr))));
-        profileLore.add(MM.deserialize("<gray>Peringkat Anda: <yellow><rank></yellow></gray>", Placeholder.unparsed("rank", rankStr)));
+        if (!isExempt) {
+            profileLore.add(MM.deserialize("<gray>Peringkat Anda: <yellow><rank></yellow></gray>", Placeholder.unparsed("rank", rankStr)));
+        }
         profileLore.add(MM.deserialize("<gray>Mata Uang: <white><curr></white></gray>", Placeholder.unparsed("curr", displayCurr)));
 
         setButton(4, new GuiButton(new ItemBuilder(Material.PLAYER_HEAD)

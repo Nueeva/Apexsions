@@ -1,6 +1,7 @@
 package com.apexsions.core.title.gui;
 
 import com.apexsions.core.ApexsionsCorePlugin;
+import com.apexsions.core.api.Permissions;
 import com.apexsions.core.player.PlayerData;
 import com.apexsions.core.title.TitleItem;
 import net.kyori.adventure.text.Component;
@@ -104,7 +105,7 @@ public class TitleVaultGUI implements InventoryHolder {
                 if (title.getCondition() != null) {
                     lore.add(mm.deserialize(title.getCondition().getDescription()));
                 }
-                if (title.getPermission() != null && !title.getPermission().isBlank()) {
+                if (player.hasPermission(Permissions.ADMIN) && title.getPermission() != null && !title.getPermission().isBlank()) {
                     lore.add(mm.deserialize("<gray>Izin / Permission: <light_purple>" + title.getPermission() + "</light_purple></gray>"));
                 }
 
@@ -151,7 +152,11 @@ public class TitleVaultGUI implements InventoryHolder {
             boolean unlocked = plugin.getTitleManager().isTitleUnlocked(player, title);
 
             if (!unlocked) {
-                player.sendMessage(mm.deserialize("<red>🔒 Gelar ini masih terkunci! Anda memerlukan permission <yellow>" + title.getPermission() + "</yellow> atau memenuhi syarat di atas.</red>"));
+                if (player.hasPermission(Permissions.ADMIN) && title.getPermission() != null && !title.getPermission().isBlank()) {
+                    player.sendMessage(mm.deserialize("<red>🔒 Gelar ini masih terkunci! (Permission: <yellow>" + title.getPermission() + "</yellow>)</red>"));
+                } else {
+                    player.sendMessage(mm.deserialize("<red>🔒 Gelar ini masih terkunci! Penuhi syarat gelar untuk membukanya.</red>"));
+                }
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
                 return;
             }

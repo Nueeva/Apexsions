@@ -58,17 +58,20 @@ public class BaltopSelectMenu extends Gui {
         String diamondFormatted = NumberFormatUtil.formatFull(diamondBal, diamond);
 
         // Slot 11: Top Rupiah (Rp.)
+        List<Component> rupiahLore = new ArrayList<>();
+        rupiahLore.add(MM.deserialize("<gray>Lihat daftar 100 pemain terkaya</gray>"));
+        rupiahLore.add(MM.deserialize("<gray>berdasarkan saldo <green>Rupiah (Rp.)</green>.</gray>"));
+        rupiahLore.add(Component.empty());
+        rupiahLore.add(MM.deserialize("<gray>Saldomu:</gray> <green><bold><bal></bold></green>", Placeholder.unparsed("bal", rupiahFormatted)));
+        if (!isExempt) {
+            rupiahLore.add(MM.deserialize("<gray>Peringkat:</gray> <yellow><rank></yellow>", Placeholder.unparsed("rank", rupiahRankStr)));
+        }
+        rupiahLore.add(Component.empty());
+        rupiahLore.add(MM.deserialize("<yellow>Tap / Klik untuk buka Top Rupiah</yellow>"));
+
         setButton(11, new GuiButton(new ItemBuilder(Material.EMERALD)
                 .miniName("<green><bold>Top Kekayaan: Rupiah (Rp.)</bold></green>")
-                .loreComponents(List.of(
-                        MM.deserialize("<gray>Lihat daftar 100 pemain terkaya</gray>"),
-                        MM.deserialize("<gray>berdasarkan saldo <green>Rupiah (Rp.)</green>.</gray>"),
-                        Component.empty(),
-                        MM.deserialize("<gray>Saldomu:</gray> <green><bold><bal></bold></green>", Placeholder.unparsed("bal", rupiahFormatted)),
-                        MM.deserialize("<gray>Peringkat:</gray> <yellow><rank></yellow>", Placeholder.unparsed("rank", rupiahRankStr)),
-                        Component.empty(),
-                        MM.deserialize("<yellow>Tap / Klik untuk buka Top Rupiah</yellow>")
-                ))
+                .loreComponents(rupiahLore)
                 .build(), event -> new EconomyLeaderboardMenu(plugin, player, "rupiah", this, 1).open()));
 
         // Slot 13: Player Wallet Summary
@@ -87,17 +90,20 @@ public class BaltopSelectMenu extends Gui {
                 .build()));
 
         // Slot 15: Top Diamond (💎)
+        List<Component> diamondLore = new ArrayList<>();
+        diamondLore.add(MM.deserialize("<gray>Lihat daftar 100 pemain terkaya</gray>"));
+        diamondLore.add(MM.deserialize("<gray>berdasarkan saldo <aqua>Diamond 💎</aqua>.</gray>"));
+        diamondLore.add(Component.empty());
+        diamondLore.add(MM.deserialize("<gray>Saldomu:</gray> <aqua><bold><bal></bold></aqua>", Placeholder.unparsed("bal", diamondFormatted)));
+        if (!isExempt) {
+            diamondLore.add(MM.deserialize("<gray>Peringkat:</gray> <yellow><rank></yellow>", Placeholder.unparsed("rank", diamondRankStr)));
+        }
+        diamondLore.add(Component.empty());
+        diamondLore.add(MM.deserialize("<yellow>Tap / Klik untuk buka Top Diamond 💎</yellow>"));
+
         setButton(15, new GuiButton(new ItemBuilder(Material.DIAMOND)
                 .miniName("<aqua><bold>Top Kekayaan: Diamond 💎</bold></aqua>")
-                .loreComponents(List.of(
-                        MM.deserialize("<gray>Lihat daftar 100 pemain terkaya</gray>"),
-                        MM.deserialize("<gray>berdasarkan saldo <aqua>Diamond 💎</aqua>.</gray>"),
-                        Component.empty(),
-                        MM.deserialize("<gray>Saldomu:</gray> <aqua><bold><bal></bold></aqua>", Placeholder.unparsed("bal", diamondFormatted)),
-                        MM.deserialize("<gray>Peringkat:</gray> <yellow><rank></yellow>", Placeholder.unparsed("rank", diamondRankStr)),
-                        Component.empty(),
-                        MM.deserialize("<yellow>Tap / Klik untuk buka Top Diamond 💎</yellow>")
-                ))
+                .loreComponents(diamondLore)
                 .build(), event -> new EconomyLeaderboardMenu(plugin, player, "diamond", this, 1).open()));
 
         if (parent != null) {
@@ -107,7 +113,7 @@ public class BaltopSelectMenu extends Gui {
     }
 
     private String formatRank(int rank, boolean isExempt) {
-        if (isExempt) return "Dikecualikan (Staf/Admin)";
+        if (isExempt) return "-";
         return (rank > 0 && rank <= 100) ? ("#" + rank) : "Belum Masuk Top 100";
     }
 }
