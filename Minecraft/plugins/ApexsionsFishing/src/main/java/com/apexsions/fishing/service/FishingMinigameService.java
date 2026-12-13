@@ -341,7 +341,7 @@ public class FishingMinigameService {
             case "ATLANTEAN_SLASH" -> {
                 if (res.isFish && rng.nextDouble() < 0.25) {
                     plugin.getLootGenerator().applyCatchMutation(res.item, "Atlantean", "#06b6d4", 1.50);
-                    player.playSound(player.getLocation(), Sound.ENTITY_TRIDENT_THUNDER, 0.55f, 1.6f);
+                    player.playSound(player.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 0.55f, 1.6f);
                     player.sendMessage(plugin.prefixedMessage("<aqua><bold>Atlantean Slash!</bold></aqua> <gray>Ikan bermutasi Atlantean bernilai <yellow>1.5x</yellow>.</gray>"));
                 }
             }
