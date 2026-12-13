@@ -91,18 +91,16 @@ public class KitPreviewGUI implements InventoryHolder {
         ItemStack back = createItem(Material.ARROW, "<yellow><bold>◀ KEMBALI KE DAFTAR KITS</bold></yellow>", List.of("<gray>Buka menu /kits utama.</gray>"));
         inventory.setItem(48, back);
 
-        // Slot 50: Klaim Kit Sekarang
+        // Slot 50: Ambil Kit (hanya tampil bila pemain punya izin akses kit ini)
         boolean canClaim = plugin.getKitManager().canClaim(player, kit);
         long cd = plugin.getKitManager().getRemainingCooldownSeconds(player, kit);
-        ItemStack claim;
         if (canClaim) {
-            claim = createItem(Material.EMERALD, "<green><bold>✔ KLAIM KIT SEKARANG</bold></green>", List.of("<gray>Klik untuk mengambil kit ini langsung ke tasmu!</gray>"));
+            inventory.setItem(50, createItem(Material.EMERALD, "<green><bold>✔ AMBIL KIT SEKARANG</bold></green>",
+                    List.of("<gray>Tap / Klik untuk mengambil kit ini langsung ke tasmu!</gray>")));
         } else if (cd > 0) {
-            claim = createItem(Material.CLOCK, "<red><bold>⏳ SEDANG COOLDOWN</bold></red>", List.of("<gray>Tunggu:</gray> <yellow>" + plugin.getKitManager().formatRemainingCooldown(cd) + "</yellow>"));
-        } else {
-            claim = createItem(Material.BARRIER, "<red><bold>✖ RANK BELUM MENCUKUPI</bold></red>", List.of("<gray>Memerlukan rank:</gray> <gold>" + kit.getRequiredRank().toUpperCase() + "</gold>"));
+            inventory.setItem(50, createItem(Material.CLOCK, "<red><bold>⏳ SEDANG COOLDOWN</bold></red>",
+                    List.of("<gray>Tunggu:</gray> <yellow>" + plugin.getKitManager().formatRemainingCooldown(cd) + "</yellow>")));
         }
-        inventory.setItem(50, claim);
     }
 
     private ItemStack createPlaceholder(String type, String desc) {
@@ -142,7 +140,7 @@ public class KitPreviewGUI implements InventoryHolder {
             return;
         }
 
-        if (slot == 50) { // Claim
+        if (slot == 50 && plugin.getKitManager().canClaim(player, kit)) { // Claim (only when permitted)
             if (plugin.getKitManager().claimKit(player, kit)) {
                 player.closeInventory();
             } else {

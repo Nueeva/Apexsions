@@ -19,11 +19,16 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Player-facing Crate Key Shop GUI.
+ * Uses a single-tap flow with a clickable 1x / 5x / 10x quantity toggle for Bedrock & Java parity.
  */
 public class CrateKeyShopGUI implements InventoryHolder {
+
+    private static final int SLOT_QTY_TOGGLE = 51;
+    private static final Map<UUID, Integer> PLAYER_BUY_AMOUNTS = new ConcurrentHashMap<>();
 
     private static final int[] CONTENT_SLOTS = {
             10, 11, 12, 13, 14, 15, 16,
@@ -109,6 +114,39 @@ public class CrateKeyShopGUI implements InventoryHolder {
             closeBtn.setItemMeta(closeMeta);
         }
         inventory.setItem(49, closeBtn);
+
+        // Slot 51: Tap-friendly Quantity Toggle (1x / 5x / 10x)
+        int buyAmount = getBuyAmount();
+        ItemStack qtyBtn = new ItemStack(Material.HOPPER);
+        ItemMeta qtyMeta = qtyBtn.getItemMeta();
+        if (qtyMeta != null) {
+            qtyMeta.displayName(mm.deserialize("<yellow><bold>Jumlah Beli: <aqua>" + buyAmount + "x</aqua></bold></yellow>"));
+            qtyMeta.lore(List.of(
+                    mm.deserialize("<gray>Atur jumlah kunci untuk setiap 1x tap.</gray>"),
+                    Component.empty(),
+                    mm.deserialize((buyAmount == 1 ? "<green>▶ 1x</green>" : "<dark_gray>  1x</dark_gray>")
+                            + " <dark_gray>|</dark_gray> "
+                            + (buyAmount == 5 ? "<green>▶ 5x</green>" : "<dark_gray>  5x</dark_gray>")
+                            + " <dark_gray>|</dark_gray> "
+                            + (buyAmount == 10 ? "<green>▶ 10x</green>" : "<dark_gray>  10x</dark_gray>")),
+                    Component.empty(),
+                    mm.deserialize("<yellow>Tap / Klik untuk ganti (1x → 5x → 10x)</yellow>")
+            ));
+            qtyBtn.setItemMeta(qtyMeta);
+        }
+        inventory.setItem(SLOT_QTY_TOGGLE, qtyBtn);
+    }
+
+    private int getBuyAmount() {
+        int val = PLAYER_BUY_AMOUNTS.getOrDefault(player.getUniqueId(), 1);
+        return (val == 5 || val == 10) ? val : 1;
+    }
+
+    private int cycleBuyAmount() {
+        int cur = getBuyAmount();
+        int next = (cur == 1) ? 5 : (cur == 5 ? 10 : 1);
+        PLAYER_BUY_AMOUNTS.put(player.getUniqueId(), next);
+        return next;
     }
 
     private ItemStack createHeaderItem() {
@@ -128,7 +166,7 @@ public class CrateKeyShopGUI implements InventoryHolder {
             lore.add(mm.deserialize("<gray>Saldo Diamond:</gray> <aqua><bold>" + (long) diamondBal + " Diamond</bold></aqua>"));
             lore.add(mm.deserialize("<gray>Saldo Battle Coins:</gray> <yellow><bold>" + (long) coinsBal + " Koin</bold></yellow>"));
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<yellow>Klik kunci di bawah untuk membeli.</yellow>"));
+            lore.add(mm.deserialize("<yellow>Tap / Klik kunci di bawah untuk beli <aqua>" + getBuyAmount() + "x</aqua>.</yellow>"));
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             item.setItemMeta(meta);
@@ -148,22 +186,20 @@ public class CrateKeyShopGUI implements InventoryHolder {
         if (meta != null) {
             meta.displayName(mm.deserialize("<gradient:#f39c12:#f1c40f><bold>" + crateKey.getName() + "</bold></gradient>"));
 
+            int buyAmount = getBuyAmount();
             double unitPrice = entry.getPrice();
             String currency = entry.getCurrency();
             String unitFormatted = shopManager.formatPrice(unitPrice, currency);
-            String x5Formatted = shopManager.formatPrice(unitPrice * 5, currency);
-            String x10Formatted = shopManager.formatPrice(unitPrice * 10, currency);
+            String totalFormatted = shopManager.formatPrice(unitPrice * buyAmount, currency);
 
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Tipe Kunci: <yellow>" + (crateKey.isVirtual() ? "Virtual" : "Item Fisik") + "</yellow></gray>"));
             String currTag = "diamond".equalsIgnoreCase(currency) ? "Diamond" : (("battle_coins".equalsIgnoreCase(currency) || "battlecoins".equalsIgnoreCase(currency)) ? "Battle Coins" : "Rupiah (Rp)");
             lore.add(mm.deserialize("<gray>Mata Uang: <gold>" + currTag + "</gold></gray>"));
-            lore.add(mm.deserialize("<gray>Harga Satuan:</gray> <gold><bold>" + unitFormatted + "</bold></gold>"));
+            lore.add(mm.deserialize("<gray>Harga Satuan:</gray> <gold>" + unitFormatted + "</gold>"));
+            lore.add(mm.deserialize("<gray>Total (" + buyAmount + "x):</gray> <gold><bold>" + totalFormatted + "</bold></gold>"));
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<white>Pilihan Pembelian:</white>"));
-            lore.add(mm.deserialize("<yellow>Klik Kiri:</yellow> <gray>Beli 1x (</gray><gold>" + unitFormatted + "</gold><gray>)</gray>"));
-            lore.add(mm.deserialize("<yellow>Klik Kanan:</yellow> <gray>Beli 5x (</gray><gold>" + x5Formatted + "</gold><gray>)</gray>"));
-            lore.add(mm.deserialize("<yellow>Shift + Klik:</yellow> <gray>Beli 10x (</gray><gold>" + x10Formatted + "</gold><gray>)</gray>"));
+            lore.add(mm.deserialize("<yellow>Tap / Klik:</yellow> <white>Beli <aqua>" + buyAmount + "x</aqua> kunci</white>"));
 
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
@@ -194,11 +230,21 @@ public class CrateKeyShopGUI implements InventoryHolder {
 
     public void handleClick(InventoryClickEvent event) {
         event.setCancelled(true);
+        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(inventory)) {
+            return;
+        }
         int slot = event.getRawSlot();
 
         if (slot == 49) {
             player.closeInventory();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.0f);
+            return;
+        }
+
+        if (slot == SLOT_QTY_TOGGLE) {
+            cycleBuyAmount();
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.25f);
+            buildGUI();
             return;
         }
 
@@ -218,14 +264,7 @@ public class CrateKeyShopGUI implements InventoryHolder {
 
         String keyId = slotKeyMap.get(slot);
         if (keyId != null) {
-            int amount = 1;
-            if (event.isShiftClick()) {
-                amount = 10;
-            } else if (event.isRightClick()) {
-                amount = 5;
-            }
-
-            boolean bought = shopManager.buyKey(player, keyId, amount);
+            boolean bought = shopManager.buyKey(player, keyId, getBuyAmount());
             if (bought) {
                 buildGUI(); // Refresh balance and display
             }
