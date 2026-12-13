@@ -2,7 +2,7 @@
 
 Panduan teknis resmi modul **`ApexsionsMedia`** untuk sistem render banner/logo gambar multi-tile, mesin palet peta async, raytrace hover glow, interaksi tautan URL web, serta **Unified Content Creator Verification & Reward Suite (YouTube & TikTok)**.
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

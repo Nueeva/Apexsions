@@ -654,7 +654,7 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
 
 ### C. Kredensial & Server Produksi (Production VPS & Game Server Raznar):
 - **Game Server Hosting (Raznar):** Panel `https://console-ptero.raznar.id` (Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`, Runtime live **Paper 26.3** / `java_25_graalvm`)
-- **Alamat Koneksi Game:** Java `apexsions.com` (SRV → `25089`) atau `play.apexsions.com:25089` · Bedrock `play.apexsions.com` port **`25089`** · SFTP `game-gnl-sgp13.raznar-server.uk:2022`
+- **Alamat Koneksi Game:** `apexsions.com` (Java default `25565` & Bedrock default `19132`, tanpa ganti port) · SFTP `game-gnl-sgp13.raznar-server.uk:2022`
 - **Origin VPS Web**: Nevacloud Jakarta 02 Public VPS `160.19.166.100` (PHP 8.3-FPM + Nginx + MariaDB 10.11 + Swap 2 GiB)
 - **Domain Web Live**: `https://web.apexsions.com` & `https://apexsions.com` (Cloudflare Proxied `A` → `160.19.166.100`)
 - **Discord Komunitas Resmi**: `https://discord.gg/4HzntXKYXg`

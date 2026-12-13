@@ -2,7 +2,7 @@
 
 Panduan teknis resmi modul **`ApexsionsEconomy`** untuk pengelolaan multi-currency, transfer aman, pasar lelang (*Auction House*) dengan *Escrow Claim*, dan sistem barter terintegrasi kerajaan.
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

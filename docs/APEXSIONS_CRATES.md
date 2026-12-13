@@ -2,7 +2,7 @@
 
 Panduan teknis dan operasional lengkap untuk modul **`ApexsionsCrates`** (Sistem Peti Hadiah, Animasi Berbasis Paket ProtocolLib/PacketEvents, Toko Kunci Dual-Currency `/crateshop`, Progresi Pity & Milestone, serta Integrasi Master Admin Hub).
 
-> **Game Server Domain:** `apexsions.com` (Java SRV → `25089`) · `play.apexsions.com:25089` (Bedrock)
+> **Game Server Domain:** `apexsions.com` (Java `25565` & Bedrock `19132`)
 > **Web Platform Domain:** `https://web.apexsions.com`
 
 ---

@@ -44,9 +44,9 @@ systemctl reload nginx
 ### B. Game Server Minecraft (Raznar Pterodactyl SFTP)
 - **Panel Pterodactyl:** `https://console-ptero.raznar.id` (Server ID: `3de1ccf2`, UUID: `3de1ccf2-984d-4199-a215-440b0140b06a`, Node: `GAME-GNL-SGP13`)
 - **WebSocket Wings:** `wss://game-gnl-sgp13.raznar-server.uk:8443/api/servers/3de1ccf2-984d-4199-a215-440b0140b06a/ws`
-- **Alamat Server Java Edition:** `apexsions.com` (DNS SRV `_minecraft._tcp.apexsions.com` → `game-gnl-sgp13.raznar.net:25089`) atau langsung `play.apexsions.com:25089`
-- **Alamat Server Bedrock Edition:** `play.apexsions.com` Port **`25089`** (`51.79.163.165:25089`, Geyser-Spigot + Floodgate)
-- **Alokasi Port Raznar (`51.79.163.165`):** Primary `25089` (Java & Bedrock), `10039` (BlueMap 3D), `19221` (cadangan/tambahan)
+- **Alamat Server Java Edition:** `apexsions.com` Port default **`25565`** (DNS SRV `_minecraft._tcp.apexsions.com` → Raznar `25089` + stream fallback `160.19.166.100:25565`)
+- **Alamat Server Bedrock Edition:** `apexsions.com` Port default **`19132`** (Geyser NetherNet + WebRTC hybrid via `160.19.166.100:19132` → Raznar `19221`)
+- **Alokasi Port Raznar (`51.79.163.165`):** Primary `25089` (Java), `19221` (Bedrock Geyser NetherNet/WebRTC), `10039` (BlueMap 3D)
 - **Domain Platform Web:** `https://web.apexsions.com`
 - **Host / Server SFTP:** `game-gnl-sgp13.raznar-server.uk`
 - **Port SFTP:** `2022`
