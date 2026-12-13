@@ -119,9 +119,6 @@ public class MobStackListener implements Listener {
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItem(event.getHand());
         Material type = item.getType();
-        if (type.isAir()) {
-            return;
-        }
 
         boolean isNaming = stackManager.respectCustomNames()
                 && type == Material.NAME_TAG
