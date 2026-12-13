@@ -1149,7 +1149,10 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         "ui.rare_catch": {"sounds": [{"name": "apexsions:ui/ui_rare_catch", "volume": 0.85}]},
     }, indent=2).encode("utf-8")
 
-    files["assets/minecraft/textures/entity/fishing_hook.png"] = img_to_png_bytes(make_fishing_hook_entity_tex())
+    hook_png = img_to_png_bytes(make_fishing_hook_entity_tex())
+    # Dual-path bobber entity texture: 1.21.4..1.21.11 (entity/) AND 26.1..26.4+ (entity/fishing/)
+    files["assets/minecraft/textures/entity/fishing_hook.png"] = hook_png
+    files["assets/minecraft/textures/entity/fishing/fishing_hook.png"] = hook_png
 
     # 8. pack.mcmeta & pack.png (1.21.4 - 26.3+ dual compatibility)
     files["pack.mcmeta"] = json.dumps({
