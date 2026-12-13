@@ -28,7 +28,7 @@ All plugins live under `Minecraft/plugins/` and are aggregated by `Minecraft/pom
 | `ApexsionsMedia` | `com.apexsions.media.*` | Interactive map banners/logos, raytrace hover glow, URL actions. Image download, decoding, 128x128 tiling, and palette mapping run async (`CompletableFuture`); ItemFrame/map canvas mutations run on main thread; 100% vanilla map canvas (Bedrock/Geyser-safe); public API via `ApexsionsMediaProvider.get()`. |
 | `ApexsionsCustomEnchants` | `com.apexsions.customenchants.*` | Dual-currency enchanter, custom enchantments, armor sets, tinkerer. Store enchant metadata in `PersistentDataContainer` (`NamespacedKey`), never fragile lore parsing. |
 | `ApexsionsCrates` | `com.apexsions.crates.*` | Key Shop, crate opening animations, milestones, pity progression. Depends on `nightcore`; soft-depends on `ApexsionsCore`, `ApexsionsEconomy`, `ApexsionsShop`, `ApexsionsBattlepass` (never `ApexsionsMedia`). |
-| `ApexsionsFishing` | `com.apexsions.fishing.*` | AFK & active reel fishing, rarity/weight, Fishing Vault, Fish Delivery Market, Auto-Catch Rods, Top Angler leaderboard. Soft-depends on `ApexsionsCore`, `ApexsionsEconomy`, `ApexsionsCustomEnchants` (never `ApexsionsMedia`). |
+| `ApexsionsFishing` | `com.apexsions.fishing.*` | 36 custom 3D fish species (`CMD 3001–3036`), 6 distinct 3D Fisch rods with 3-class Hybrid Auto-Fish (`NATIVE`/`RANK_HYBRID`/`MANUAL_ONLY`, `autofish.bypass` default `false`), enchant synergy (`Lots`/`Lure`/CustomEnchants), built-in `/fishingarea` radius boost + Community Aura, Daily Bounties, Derby, Global Surge (`/fish surge`), Contextual Tutorials, Fishing Vault, Top Angler leaderboard. Soft-depends on `ApexsionsCore`, `ApexsionsEconomy`, `ApexsionsCustomEnchants` (never `ApexsionsMedia`). |
 
 ---
 
