@@ -39,7 +39,6 @@ public class VaultShopGUI implements InventoryHolder {
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     private final Map<Integer, Integer> slotToPage = new HashMap<>();
-    private boolean diamondMode = false;
 
     public VaultShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
@@ -65,6 +64,7 @@ public class VaultShopGUI implements InventoryHolder {
         int maxPages = plugin.getMaxVaultPages();
         int rupiahLimit = plugin.getRupiahPageLimit();
         PlayerVaultData vaultData = plugin.getVaultStorageManager().getVaultData(player.getUniqueId());
+        boolean diamondMode = plugin.getVaultStorageManager().getStats(player.getUniqueId()).isPreferDiamondCurrency();
         int unlocked = Math.min(vaultData.getUnlockedPages(), maxPages);
 
         ItemStack grayGlass = createGuiItem(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
@@ -112,15 +112,12 @@ public class VaultShopGUI implements InventoryHolder {
                     }
                     lore.add("");
                     lore.add("<gray>Mode bayar aktif:</gray> " + (diamondMode ? "<aqua><bold>Diamond</bold></aqua>" : "<gold><bold>Rupiah</bold></gold>"));
-                    lore.add("<yellow>Klik Kiri / Tap:</yellow> <white>Beli sesuai mode aktif</white>");
-                    if (priceDiamond > 0) {
-                        lore.add("<aqua>Klik Kanan (Java):</aqua> <white>Beli cepat dengan Diamond</white>");
-                    }
+                    lore.add("<yellow>Tap / Klik:</yellow> <white>Beli dengan " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</white>");
                 } else {
                     lore.add("<gray>Khusus mata uang <aqua>Diamond</aqua> (Halaman " + (rupiahLimit + 1) + "-" + maxPages + ").</gray>");
                     lore.add("<gray>Harga:</gray> <aqua><bold>" + String.format("%,d", priceDiamond) + " Diamond</bold></aqua>");
                     lore.add("");
-                    lore.add("<aqua>Klik Kiri / Kanan / Tap:</aqua> <white>Beli dengan Diamond</white>");
+                    lore.add("<aqua>Tap / Klik:</aqua> <white>Beli dengan Diamond</white>");
                 }
 
                 Material mat = canUseRupiah ? Material.GOLD_BLOCK : Material.DIAMOND_BLOCK;
@@ -162,6 +159,9 @@ public class VaultShopGUI implements InventoryHolder {
 
     public void handleClick(@NotNull InventoryClickEvent event) {
         event.setCancelled(true);
+        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(inventory)) {
+            return;
+        }
         int slot = event.getRawSlot();
 
         if (slot == SLOT_BACK) {
@@ -170,9 +170,12 @@ public class VaultShopGUI implements InventoryHolder {
             return;
         }
 
+        var stats = plugin.getVaultStorageManager().getStats(player.getUniqueId());
         if (slot == SLOT_CURRENCY_TOGGLE) {
-            diamondMode = !diamondMode;
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, diamondMode ? 1.3f : 1.0f);
+            boolean next = !stats.isPreferDiamondCurrency();
+            stats.setPreferDiamondCurrency(next);
+            plugin.getVaultStorageManager().savePlayerData(player.getUniqueId());
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, next ? 1.3f : 1.0f);
             render();
             return;
         }
@@ -186,6 +189,7 @@ public class VaultShopGUI implements InventoryHolder {
         int maxPages = plugin.getMaxVaultPages();
         int rupiahLimit = plugin.getRupiahPageLimit();
         PlayerVaultData vaultData = plugin.getVaultStorageManager().getVaultData(player.getUniqueId());
+        boolean diamondMode = plugin.getVaultStorageManager().getStats(player.getUniqueId()).isPreferDiamondCurrency();
         int unlocked = Math.min(vaultData.getUnlockedPages(), maxPages);
 
         if (targetPage <= unlocked) {
@@ -210,9 +214,9 @@ public class VaultShopGUI implements InventoryHolder {
         long priceRupiah = price.priceRupiah();
         int priceDiamond = price.priceDiamond();
 
-        // Pages > rupiahLimit: BOTH Left-Click (Bedrock tap) and Right-Click buy with Diamond!
+        // Pages > rupiahLimit: always use Diamond; dual-currency pages obey player's Currency Toggle!
         boolean diamondOnly = targetPage > rupiahLimit || priceRupiah <= 0;
-        boolean buyWithDiamond = diamondOnly || event.getClick().isRightClick() || diamondMode;
+        boolean buyWithDiamond = diamondOnly || stats.isPreferDiamondCurrency();
 
         if (!ApexsionsEconomyProvider.isAvailable()) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);

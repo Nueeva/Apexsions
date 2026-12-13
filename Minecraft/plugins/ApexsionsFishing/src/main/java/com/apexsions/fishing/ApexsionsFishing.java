@@ -89,6 +89,10 @@ public class ApexsionsFishing extends JavaPlugin {
             Objects.requireNonNull(getCommand("vault")).setExecutor(fishCmd);
             Objects.requireNonNull(getCommand("vault")).setTabCompleter(fishCmd);
         }
+        if (getCommand("autofish") != null) {
+            Objects.requireNonNull(getCommand("autofish")).setExecutor(fishCmd);
+            Objects.requireNonNull(getCommand("autofish")).setTabCompleter(fishCmd);
+        }
 
         // Register PlaceholderAPI Expansion
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {

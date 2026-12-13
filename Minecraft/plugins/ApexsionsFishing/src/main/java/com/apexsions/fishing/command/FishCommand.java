@@ -55,6 +55,20 @@ public class FishCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        // Direct /autofish or /togglefish shortcut (player-only)
+        if (isAutoFishCommand(command, label)) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(plugin.prefixedMessage("<red>Perintah /autofish hanya dapat dijalankan oleh pemain.</red>"));
+                return true;
+            }
+            if (!player.hasPermission("apexsions.fishing.use")) {
+                sendNoPermission(player);
+                return true;
+            }
+            handleToggleAutoFish(player, args.length > 0 ? args[0] : null);
+            return true;
+        }
+
         // Direct /vault or /fvault shortcut (player-only)
         if (isVaultCommand(command, label)) {
             if (!(sender instanceof Player player)) {
@@ -153,6 +167,8 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 new BaitShopGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
+            case "toggle", "auto", "autofish", "afk" ->
+                    handleToggleAutoFish(player, args.length >= 2 ? args[1] : null);
             case "admin" -> {
                 if (!player.hasPermission("apexsions.fishing.admin")) {
                     sendNoPermission(player);
@@ -600,6 +616,37 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(plugin.configMessage("no-permission", "<red>Anda tidak memiliki izin untuk menjalankan perintah ini.</red>"));
     }
 
+    private void handleToggleAutoFish(Player player, @Nullable String modeArg) {
+        boolean next;
+        if (modeArg != null && !modeArg.isBlank()) {
+            String clean = modeArg.trim().toLowerCase(Locale.ROOT);
+            if (clean.equals("on") || clean.equals("true") || clean.equals("aktif") || clean.equals("1")) {
+                next = true;
+                plugin.getAfkFishingService().setAutoFishingEnabled(player, true);
+            } else if (clean.equals("off") || clean.equals("false") || clean.equals("nonaktif") || clean.equals("0")) {
+                next = false;
+                plugin.getAfkFishingService().setAutoFishingEnabled(player, false);
+            } else {
+                player.sendMessage(plugin.prefixedMessage("<red>Penggunaan: <yellow>/autofish [on|off]</yellow> atau <yellow>/fish toggle [on|off]</yellow>.</red>"));
+                return;
+            }
+        } else {
+            next = plugin.getAfkFishingService().toggleAutoFishing(player);
+        }
+
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, next ? 1.4f : 0.8f);
+        player.sendMessage(plugin.prefixedMessage("<gray>Mode Auto-Catch memancing sekarang:</gray> "
+                + (next ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NONAKTIF (Mode Manual)</bold></red>")));
+    }
+
+    private boolean isAutoFishCommand(Command command, String label) {
+        return command.getName().equalsIgnoreCase("autofish")
+                || label.equalsIgnoreCase("autofish")
+                || label.equalsIgnoreCase("afish")
+                || label.equalsIgnoreCase("togglefish")
+                || label.equalsIgnoreCase("autofishing");
+    }
+
     private boolean isVaultCommand(Command command, String label) {
         return command.getName().equalsIgnoreCase("vault")
                 || label.equalsIgnoreCase("vault")
@@ -622,6 +669,15 @@ public class FishCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (isAutoFishCommand(command, label)) {
+            if (args.length == 1) {
+                return List.of("on", "off").stream()
+                        .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
+                        .toList();
+            }
+            return List.of();
+        }
+
         // Fix /vault <TAB>: suggest valid page numbers 1..maxPages instead of /fish subcommands
         if (isVaultCommand(command, label)) {
             if (args.length == 1) {
@@ -649,6 +705,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             list.add("top");
             list.add("journal");
             list.add("bait");
+            list.add("toggle");
             if (sender.hasPermission("apexsions.fishing.admin")) {
                 list.add("admin");
                 list.add("creator");
@@ -657,6 +714,13 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 list.add("reload");
             }
             return list.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        }
+
+        if (args.length == 2 && (args[0].equalsIgnoreCase("toggle") || args[0].equalsIgnoreCase("auto")
+                || args[0].equalsIgnoreCase("autofish") || args[0].equalsIgnoreCase("afk"))) {
+            return List.of("on", "off").stream()
+                    .filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT)))
+                    .toList();
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("vault") || args[0].equalsIgnoreCase("brankas"))) {

@@ -18,6 +18,7 @@ Seluruh placeholder `ApexsionsFishing` bersifat **non-blocking** dan **thread-sa
 | `%apexsionsfishing_vault_pages%` | `vault_unlocked_pages` | Integer | `4` | Jumlah halaman Fishing Vault yang telah terbuka. |
 | `%apexsionsfishing_vault_max_pages%` | - | Integer | `30` | Batas maksimum halaman brankas sesuai `config.yml` (`settings.vault.max-pages`). |
 | `%apexsionsfishing_bait_count%` | `virtual_bait` | Integer | `250` | Sisa kuota umpan virtual aktif milik pemain. |
+| `%apexsionsfishing_autofish%` | `auto_fishing` | Boolean | `true` / `false` | Status toggle Auto-Catch pribadi pemain (`/autofish` / `/fish toggle`). |
 | `%apexsionsfishing_journal_discovered%` | - | Integer | `11` | Jumlah spesies unik yang sudah tercatat di Jurnal Ikan pemain. |
 | `%apexsionsfishing_journal_total%` | - | Integer | `15` | Total seluruh spesies ikan yang terdaftar di `loot.yml`. |
 | `%apexsionsfishing_top_angler_rank%` | - | String | `#3` atau `Unranked` | Peringkat pemain di papan skor Top Angler (diambil dari cache async 60 detik, staf/OP disaring keluar). |

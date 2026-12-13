@@ -43,6 +43,7 @@ public class FishingProfileGUI implements InventoryHolder {
     public static final int SLOT_LEADERBOARD = 22;
     public static final int SLOT_ROD_SHOP = 23;
     public static final int SLOT_SELL = 24;
+    public static final int SLOT_AUTO_TOGGLE = 25;
     public static final int SLOT_CLOSE = 31;
 
     public FishingProfileGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
@@ -163,6 +164,19 @@ public class FishingProfileGUI implements InventoryHolder {
                         "<yellow>Klik untuk membuka Meja Jual</yellow>"
                 )));
 
+        boolean autoOn = stats.isAutoFishingEnabled();
+        inventory.setItem(SLOT_AUTO_TOGGLE, createGuiItem(
+                autoOn ? Material.LIME_DYE : Material.GRAY_DYE,
+                "<#38bdf8><bold>Auto-Catch: " + (autoOn ? "<green>AKTIF</green>" : "<red>NONAKTIF</red>") + "</bold></#38bdf8>",
+                List.of(
+                        "<gray>Atur mode pancingan Auto-Catch Anda.</gray>",
+                        "<gray>Saat nonaktif, pancingan Auto-Catch</gray>",
+                        "<gray>berfungsi sebagai pancingan manual.</gray>",
+                        "",
+                        "<gray>Command cepat:</gray> <yellow>/autofish</yellow>",
+                        "<yellow>Tap / Klik untuk ganti status</yellow>"
+                )));
+
         inventory.setItem(SLOT_CLOSE, createGuiItem(Material.BARRIER,
                 "<red><bold>Tutup Menu</bold></red>",
                 List.of("<gray>Klik untuk keluar.</gray>")));
@@ -202,6 +216,13 @@ public class FishingProfileGUI implements InventoryHolder {
             case SLOT_SELL -> {
                 new FishSellGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+            }
+            case SLOT_AUTO_TOGGLE -> {
+                boolean next = plugin.getAfkFishingService().toggleAutoFishing(player);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, next ? 1.4f : 0.8f);
+                player.sendMessage(plugin.prefixedMessage("<gray>Mode Auto-Catch memancing sekarang:</gray> "
+                        + (next ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NONAKTIF (Mode Manual)</bold></red>")));
+                render();
             }
             case SLOT_CLOSE -> {
                 player.closeInventory();

@@ -83,6 +83,9 @@ public class FishingPlaceholderExpansion extends PlaceholderExpansion {
             case "bait_count", "virtual_bait" ->
                     String.valueOf(stats != null ? stats.getVirtualBait() : 0);
 
+            case "autofish", "auto_fishing" ->
+                    (stats == null || stats.isAutoFishingEnabled()) ? "true" : "false";
+
             case "journal_discovered" ->
                     String.valueOf(stats != null ? stats.getPersonalBestPerSpecies().size() : 0);
 

@@ -20,6 +20,10 @@ commands:
     description: Membuka Fishing Vault brankas penyimpanan hasil pancingan
     aliases: [fishvault, fvault]
     permission: apexsions.fishing.vault
+  autofish:
+    description: Menyalakan atau mematikan mode Auto-Catch memancing
+    aliases: [afish, togglefish, autofishing]
+    permission: apexsions.fishing.use
 
 permissions:
   apexsions.fishing.use:

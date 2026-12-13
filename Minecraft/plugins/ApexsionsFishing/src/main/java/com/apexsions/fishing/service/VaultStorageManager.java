@@ -72,6 +72,8 @@ public class VaultStorageManager {
             @Nullable String heaviestName,
             @Nullable Integer secretCatches,
             @Nullable Integer virtualBait,
+            @Nullable Boolean autoFishingEnabled,
+            @Nullable Boolean preferDiamondCurrency,
             @Nullable Map<String, Double> personalBests
     ) {}
 
@@ -247,6 +249,8 @@ public class VaultStorageManager {
         stats.setHeaviestFishName(cfg.getString("stats.heaviest-name", "-"));
         stats.setSecretCatches(cfg.getInt("stats.secret-catches", 0));
         stats.setVirtualBait(cfg.getInt("stats.virtual-bait", 0));
+        stats.setAutoFishingEnabled(cfg.getBoolean("stats.auto-fishing-enabled", true));
+        stats.setPreferDiamondCurrency(cfg.getBoolean("stats.prefer-diamond-currency", false));
 
         ConfigurationSection pbSec = cfg.getConfigurationSection("stats.personal-bests");
         if (pbSec != null) {
@@ -325,6 +329,8 @@ public class VaultStorageManager {
         String heaviestName = null;
         Integer secretCatches = null;
         Integer virtualBait = null;
+        Boolean autoFishingEnabled = null;
+        Boolean preferDiamondCurrency = null;
         Map<String, Double> personalBests = null;
         if (stats != null) {
             totalCaught = stats.getTotalFishCaught();
@@ -333,13 +339,15 @@ public class VaultStorageManager {
             heaviestName = stats.getHeaviestFishName();
             secretCatches = stats.getSecretCatches();
             virtualBait = stats.getVirtualBait();
+            autoFishingEnabled = stats.isAutoFishingEnabled();
+            preferDiamondCurrency = stats.isPreferDiamondCurrency();
             personalBests = new LinkedHashMap<>(stats.getPersonalBestPerSpecies());
         }
 
         return new PlayerSaveSnapshot(
                 uuid, unlockedPages, pagesCopy,
                 totalCaught, totalWeight, heaviestWeight, heaviestName,
-                secretCatches, virtualBait, personalBests
+                secretCatches, virtualBait, autoFishingEnabled, preferDiamondCurrency, personalBests
         );
     }
 
@@ -375,6 +383,8 @@ public class VaultStorageManager {
                 cfg.set("stats.heaviest-name", snapshot.heaviestName());
                 cfg.set("stats.secret-catches", snapshot.secretCatches());
                 cfg.set("stats.virtual-bait", snapshot.virtualBait());
+                cfg.set("stats.auto-fishing-enabled", snapshot.autoFishingEnabled());
+                cfg.set("stats.prefer-diamond-currency", snapshot.preferDiamondCurrency());
                 cfg.set("stats.personal-bests", null);
                 if (snapshot.personalBests() != null) {
                     for (Map.Entry<String, Double> pb : snapshot.personalBests().entrySet()) {

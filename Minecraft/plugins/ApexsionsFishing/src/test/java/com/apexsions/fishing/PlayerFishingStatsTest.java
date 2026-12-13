@@ -57,4 +57,18 @@ class PlayerFishingStatsTest {
         stats.setVirtualBait(-100);
         assertEquals(0, stats.getVirtualBait());
     }
+
+    @Test
+    void autoFishingAndCurrencyPreferencesDefaultAndToggle() {
+        PlayerFishingStats stats = new PlayerFishingStats(UUID.randomUUID());
+
+        assertTrue(stats.isAutoFishingEnabled());
+        assertFalse(stats.isPreferDiamondCurrency());
+
+        stats.setAutoFishingEnabled(false);
+        stats.setPreferDiamondCurrency(true);
+
+        assertFalse(stats.isAutoFishingEnabled());
+        assertTrue(stats.isPreferDiamondCurrency());
+    }
 }

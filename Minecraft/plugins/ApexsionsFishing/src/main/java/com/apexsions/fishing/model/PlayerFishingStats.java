@@ -14,6 +14,8 @@ public class PlayerFishingStats {
     private int secretCatches;
     private final Map<String, Double> personalBestPerSpecies = new HashMap<>();
     private int virtualBait = 0;
+    private boolean autoFishingEnabled = true;
+    private boolean preferDiamondCurrency = false;
 
     public PlayerFishingStats(UUID uuid) {
         this.uuid = uuid;
@@ -121,5 +123,21 @@ public class PlayerFishingStats {
             return true;
         }
         return false;
+    }
+
+    public boolean isAutoFishingEnabled() {
+        return autoFishingEnabled;
+    }
+
+    public void setAutoFishingEnabled(boolean autoFishingEnabled) {
+        this.autoFishingEnabled = autoFishingEnabled;
+    }
+
+    public boolean isPreferDiamondCurrency() {
+        return preferDiamondCurrency;
+    }
+
+    public void setPreferDiamondCurrency(boolean preferDiamondCurrency) {
+        this.preferDiamondCurrency = preferDiamondCurrency;
     }
 }
