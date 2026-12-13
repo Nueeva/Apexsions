@@ -149,7 +149,10 @@ public class NameplateManager implements Listener {
         if (!isEnabled() || !plugin.isEnabled()) {
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 20L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            attach(player);
+            syncDisplaysToViewer(player);
+        }, 20L);
     }
 
     @EventHandler
@@ -185,7 +188,10 @@ public class NameplateManager implements Listener {
         boolean longJump = !crossWorld && from.distanceSquared(to) > RESPAWN_JUMP_DIST_SQ;
         if (crossWorld || longJump) {
             detach(player.getUniqueId());
-            Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 2L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                attach(player);
+                syncDisplaysToViewer(player);
+            }, 2L);
         }
     }
 
@@ -196,7 +202,10 @@ public class NameplateManager implements Listener {
         }
         Player player = event.getPlayer();
         detach(player.getUniqueId());
-        Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 5L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            attach(player);
+            syncDisplaysToViewer(player);
+        }, 5L);
     }
 
     @EventHandler
@@ -206,7 +215,10 @@ public class NameplateManager implements Listener {
         }
         Player player = event.getPlayer();
         detach(player.getUniqueId());
-        Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 5L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            attach(player);
+            syncDisplaysToViewer(player);
+        }, 5L);
     }
 
     /**
@@ -266,6 +278,8 @@ public class NameplateManager implements Listener {
         TextDisplay existing = displays.get(uuid);
         if (existing != null && existing.isValid()
                 && existing.getWorld().equals(player.getWorld())) {
+            existing.setVisibleByDefault(false);
+            player.hideEntity(plugin, existing);
             syncPosition(player, existing, false);
             updateText(player, existing, false);
             syncVisibility(player, existing);
@@ -286,6 +300,7 @@ public class NameplateManager implements Listener {
 
         Location spawnLoc = anchorLocation(player);
         TextDisplay display = player.getWorld().spawn(spawnLoc, TextDisplay.class, td -> {
+            td.setVisibleByDefault(false);
             td.setBillboard(billboard);
             td.setPersistent(false);
             td.setInvulnerable(true);
@@ -402,14 +417,74 @@ public class NameplateManager implements Listener {
         signatures.put(player.getUniqueId(), signature);
     }
 
-    private void syncVisibility(@NotNull Player player, @NotNull TextDisplay display) {
-        boolean show = player.isOnline()
+    private boolean shouldShowNameplate(@NotNull Player player) {
+        return player.isOnline()
                 && !player.isDead()
                 && player.getGameMode() != GameMode.SPECTATOR
                 && !player.isInvisible()
                 && (plugin.getVanishManager() == null
                     || !plugin.getVanishManager().isVanished(player.getUniqueId()));
-        display.setVisibleByDefault(show);
+    }
+
+    private void syncVisibility(@NotNull Player player, @NotNull TextDisplay display) {
+        // Keep visibleByDefault false permanently so the owner client never receives
+        // an automatic AddEntity packet (or resets hideEntity on state toggles).
+        display.setVisibleByDefault(false);
+        if (player.canSee(display)) {
+            player.hideEntity(plugin, display);
+        }
+        if (Bukkit.getServer() == null) {
+            return;
+        }
+        boolean show = shouldShowNameplate(player);
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (viewer.getUniqueId().equals(player.getUniqueId())) {
+                if (viewer.canSee(display)) {
+                    viewer.hideEntity(plugin, display);
+                }
+                continue;
+            }
+            boolean viewerShouldSee = show
+                    && viewer.getWorld().equals(player.getWorld())
+                    && viewer.canSee(player);
+            if (viewerShouldSee) {
+                if (!viewer.canSee(display)) {
+                    viewer.showEntity(plugin, display);
+                }
+            } else if (viewer.canSee(display)) {
+                viewer.hideEntity(plugin, display);
+            }
+        }
+    }
+
+    private void syncDisplaysToViewer(@NotNull Player viewer) {
+        if (!isEnabled() || !viewer.isOnline() || Bukkit.getServer() == null) {
+            return;
+        }
+        for (Map.Entry<UUID, TextDisplay> entry : displays.entrySet()) {
+            TextDisplay display = entry.getValue();
+            if (display == null || !display.isValid()) {
+                continue;
+            }
+            if (entry.getKey().equals(viewer.getUniqueId())) {
+                if (viewer.canSee(display)) {
+                    viewer.hideEntity(plugin, display);
+                }
+                continue;
+            }
+            Player owner = Bukkit.getPlayer(entry.getKey());
+            boolean viewerShouldSee = owner != null
+                    && shouldShowNameplate(owner)
+                    && viewer.getWorld().equals(owner.getWorld())
+                    && viewer.canSee(owner);
+            if (viewerShouldSee) {
+                if (!viewer.canSee(display)) {
+                    viewer.showEntity(plugin, display);
+                }
+            } else if (viewer.canSee(display)) {
+                viewer.hideEntity(plugin, display);
+            }
+        }
     }
 
     private void applySneakStyle(@NotNull TextDisplay display, boolean sneaking) {

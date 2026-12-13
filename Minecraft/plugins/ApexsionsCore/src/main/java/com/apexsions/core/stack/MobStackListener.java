@@ -2,15 +2,17 @@ package com.apexsions.core.stack;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.DyeColor;
-import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.entity.AbstractHorse;
+import org.bukkit.entity.ChestedHorse;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
+import org.bukkit.entity.Steerable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -106,35 +108,44 @@ public class MobStackListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteractEntity(@NotNull PlayerInteractEntityEvent event) {
-        if (!stackManager.isEnabled() || !stackManager.respectCustomNames()) {
+        if (!stackManager.isEnabled()) {
             return;
         }
         if (!(event.getRightClicked() instanceof Mob mob)) {
             return;
         }
-        int count = stackManager.getStackCount(mob);
-        if (count <= 1) {
-            return;
-        }
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItem(event.getHand());
-        if (item.getType() != Material.NAME_TAG) {
-            return;
-        }
-        var meta = item.getItemMeta();
-        if (meta == null || !meta.hasDisplayName()) {
+        Material type = item.getType();
+        if (type.isAir()) {
             return;
         }
 
-        // Player wants to name ONE mob from the stack.
-        // Unstack 1 mob, apply the name, and decrement the stack count.
-        event.setCancelled(true);
-        if (player.getGameMode() != GameMode.CREATIVE) {
-            item.subtract(1);
+        boolean isNaming = stackManager.respectCustomNames()
+                && type == Material.NAME_TAG
+                && item.getItemMeta() != null
+                && item.getItemMeta().hasDisplayName();
+        boolean isSaddling = type == Material.SADDLE
+                && (mob instanceof Steerable || mob instanceof AbstractHorse || mob.getType().name().contains("GHAST") || mob.getType().name().contains("NAUTILUS"));
+        boolean isChesting = type == Material.CHEST && mob instanceof ChestedHorse;
+        boolean isLeashing = type == Material.LEAD;
+        if (!isNaming && !isSaddling && !isChesting && !isLeashing) {
+            return;
         }
-        stackManager.setStackCount(mob, count - 1);
+
+        int count = stackManager.getStackCount(mob);
+        // Always mark this mob protected so it never merges after receiving a name tag or saddle.
+        stackManager.markProtected(mob);
+        if (count <= 1) {
+            return;
+        }
+
+        // Unstack 1 unit cleanly: keep the clicked mob as count=1 so vanilla applies the
+        // name tag / saddle / chest / lead directly to it without losing entity state,
+        // and spawn the remaining (count - 1) mobs as a separate stack.
+        stackManager.setStackCount(mob, 1);
 
         Location loc = mob.getLocation();
         World world = loc.getWorld();
@@ -143,11 +154,10 @@ public class MobStackListener implements Listener {
             if (entityClass != null && Mob.class.isAssignableFrom(entityClass)) {
                 @SuppressWarnings("unchecked")
                 Class<? extends Mob> mobClass = (Class<? extends Mob>) entityClass;
-                world.spawn(loc, mobClass, CreatureSpawnEvent.SpawnReason.CUSTOM, namedMob -> {
-                    stackManager.copyEntityState(mob, namedMob);
-                    stackManager.setStackCount(namedMob, 1);
-                    namedMob.customName(meta.displayName());
-                    namedMob.setCustomNameVisible(true);
+                world.spawn(loc, mobClass, CreatureSpawnEvent.SpawnReason.CUSTOM, rep -> {
+                    stackManager.copyEntityState(mob, rep);
+                    stackManager.markEligible(rep);
+                    stackManager.setStackCount(rep, count - 1);
                 });
             }
         }
@@ -172,6 +182,7 @@ public class MobStackListener implements Listener {
             world.spawn(loc, Sheep.class, CreatureSpawnEvent.SpawnReason.CUSTOM, unsheared -> {
                 stackManager.copyEntityState(sheep, unsheared);
                 unsheared.setSheared(false);
+                stackManager.markEligible(unsheared);
                 stackManager.setStackCount(unsheared, count - 1);
             });
         }
@@ -198,6 +209,7 @@ public class MobStackListener implements Listener {
             world.spawn(loc, Sheep.class, CreatureSpawnEvent.SpawnReason.CUSTOM, rep -> {
                 stackManager.copyEntityState(sheep, rep);
                 rep.setColor(oldColor);
+                stackManager.markEligible(rep);
                 stackManager.setStackCount(rep, count - 1);
             });
         }

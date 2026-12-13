@@ -130,6 +130,8 @@ class NameplateAndShutdownTest {
         manager.attach(player);
 
         verify(player, never()).addPassenger(any());
+        verify(spawned, atLeastOnce()).setVisibleByDefault(false);
+        verify(spawned, never()).setVisibleByDefault(true);
         verify(spawned).setBillboard(Display.Billboard.CENTER);
         verify(spawned).setTeleportDuration(2);
         verify(spawned).setPersistent(false);
@@ -289,5 +291,65 @@ class NameplateAndShutdownTest {
         assertTrue(cooldownsFile.exists(), "kits/cooldowns.yml must be persisted synchronously during shutdown");
         YamlConfiguration persisted = YamlConfiguration.loadConfiguration(cooldownsFile);
         assertTrue(persisted.getLong("cooldowns." + playerId + ".starter", 0L) > System.currentTimeMillis());
+    }
+
+    @Test
+    @DisplayName("syncVisibility never reveals nameplate to owner and updates other viewers cleanly")
+    void syncVisibilityNeverRevealsToOwner() {
+        UUID ownerId = UUID.randomUUID();
+        Player owner = mock(Player.class);
+        when(owner.getUniqueId()).thenReturn(ownerId);
+        when(owner.getName()).thenReturn("OwnerPlayer");
+        when(owner.isOnline()).thenReturn(true);
+        when(owner.isDead()).thenReturn(false);
+        when(owner.getGameMode()).thenReturn(GameMode.SURVIVAL);
+        when(owner.isInvisible()).thenReturn(false);
+        when(owner.getWorld()).thenReturn(overworld);
+        when(owner.getHeight()).thenReturn(1.8);
+        when(owner.getLocation()).thenReturn(new Location(overworld, 10.0, 64.0, 10.0));
+        when(owner.getPassengers()).thenReturn(Collections.emptyList());
+
+        UUID viewerId = UUID.randomUUID();
+        Player viewer = mock(Player.class);
+        when(viewer.getUniqueId()).thenReturn(viewerId);
+        when(viewer.getName()).thenReturn("ViewerPlayer");
+        when(viewer.isOnline()).thenReturn(true);
+        when(viewer.getWorld()).thenReturn(overworld);
+        when(viewer.canSee(owner)).thenReturn(true);
+
+        TextDisplay spawned = stubSpawnableDisplay(overworld);
+        when(owner.canSee(spawned)).thenReturn(false);
+        when(viewer.canSee(spawned)).thenReturn(false);
+
+        NameplateManager manager = new NameplateManager(plugin);
+
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            Server server = mock(Server.class);
+            bukkit.when(Bukkit::getServer).thenReturn(server);
+            bukkit.when(Bukkit::getOnlinePlayers).thenReturn((Collection) List.of(owner, viewer));
+
+            manager.attach(owner);
+
+            verify(spawned, never()).setVisibleByDefault(true);
+            verify(owner, never()).showEntity(any(), eq(spawned));
+            verify(viewer).showEntity(plugin, spawned);
+
+            // Owner becomes invisible -> viewer must stop seeing nameplate; owner still never shown it
+            when(owner.isInvisible()).thenReturn(true);
+            when(viewer.canSee(spawned)).thenReturn(true);
+            manager.refreshPlayer(owner);
+
+            verify(viewer).hideEntity(plugin, spawned);
+            verify(owner, never()).showEntity(any(), eq(spawned));
+
+            // Owner becomes visible again -> viewer shown again; visibleByDefault still never flipped true
+            when(owner.isInvisible()).thenReturn(false);
+            when(viewer.canSee(spawned)).thenReturn(false);
+            manager.refreshPlayer(owner);
+
+            verify(viewer, times(2)).showEntity(plugin, spawned);
+            verify(spawned, never()).setVisibleByDefault(true);
+            verify(owner, never()).showEntity(any(), eq(spawned));
+        }
     }
 }
