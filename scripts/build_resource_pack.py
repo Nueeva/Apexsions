@@ -842,6 +842,21 @@ BAIT_SPECS = [
     ("heart_of_the_sea", 2004, "bait_ocean_master", "orb",   "#3b0764", "#e879f9", "#a855f7"),
 ]
 
+# 10 Fisch-style 3D Cosmetic Bobbers (clay_ball CMD 2101..2110 — zero collision with rods/fish/baits/keys)
+BOBBER_SPECS = [
+    # (cmd, tex_name, style, primary, metal, crystal, accent, glow)
+    (2101, "bobber_aqua_orb",      "aqua_orb",      "#0f172a", "#f5c542", "#22d3ee", "#1e3a8a", "#a5f3fc"),
+    (2102, "bobber_clover_coin",   "clover_coin",   "#991b1b", "#f5c542", "#22c55e", "#78350f", "#fef08a"),
+    (2103, "bobber_atlantean",     "atlantean",     "#0f766e", "#f59e0b", "#22d3ee", "#134e4a", "#67e8f9"),
+    (2104, "bobber_ghost_lantern", "ghost_lantern", "#1e1b4b", "#94a3b8", "#c084fc", "#4c1d95", "#e879f9"),
+    (2105, "bobber_halo_pearl",    "halo_pearl",    "#e2e8f0", "#facc15", "#38bdf8", "#1e293b", "#fef9c3"),
+    (2106, "bobber_frost_star",    "frost_star",    "#e0f2fe", "#f5c542", "#38bdf8", "#0284c7", "#ffffff"),
+    (2107, "bobber_black_hole",    "black_hole",    "#020617", "#f97316", "#a855f7", "#3b0764", "#fb923c"),
+    (2108, "bobber_royal_crown",   "royal_crown",   "#7f1d1d", "#f5c542", "#22d3ee", "#991b1b", "#fef08a"),
+    (2109, "bobber_sakura_lantern","sakura_lantern","#4a2511", "#f5c542", "#f472b6", "#3b1d0a", "#fbcfe8"),
+    (2110, "bobber_golden_duck",   "golden_duck",   "#d97706", "#facc15", "#38bdf8", "#92400e", "#f97316"),
+]
+
 FISH_SPECS = [
     ("cod",              3001, "fish_golden_koi",       "#f5c542", "#fb923c", "#fef08a"),
     ("cod",              3002, "fish_abyssal_lantern",  "#1e3a8a", "#22d3ee", "#a5f3fc"),
@@ -1086,6 +1101,16 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         by_material.setdefault(mat, []).append((cmd, name))
         preview_items.append((name, Image.open(io.BytesIO(atlas_bytes))))
 
+    # 6b2. 10 Sculpted 3D Fisch-Style Cosmetic Bobbers (clay_ball CMD 2101..2110)
+    for cmd, name, style, p_hex, m_hex, c_hex, a_hex, g_hex in BOBBER_SPECS:
+        atlas_bytes = m3d.build_atlas(name, p_hex, m_hex, c_hex, a_hex, g_hex)
+        files[f"assets/apexsions/textures/item/{name}.png"] = atlas_bytes
+        files[f"assets/apexsions/models/item/{name}.json"] = json.dumps(
+            m3d.make_3d_bobber_model(name, style), indent=2
+        ).encode("utf-8")
+        by_material.setdefault("clay_ball", []).append((cmd, name))
+        preview_items.append((name, Image.open(io.BytesIO(atlas_bytes))))
+
     # 6c. Fish
     for mat, cmd, name, b_hex, f_hex, a_hex in FISH_SPECS:
         img = make_fish_tex(b_hex, f_hex, a_hex)
@@ -1207,7 +1232,7 @@ def build_pack(out_zip: Path, preview_png: Path | None = None) -> dict:
         "sha1": sha1,
         "file_count": len(files),
         "glyph_count": len(RANK_SPECS) + len(KINGDOM_SPECS) + len(CHANNEL_SPECS) + len(HUD_SPECS) + len(GUI_SPECS),
-        "item_textures": len(ROD_SPECS) * 2 + len(BAIT_SPECS) + len(FISH_SPECS) + len(KEY_SPECS),
+        "item_textures": len(ROD_SPECS) * 2 + len(BAIT_SPECS) + len(BOBBER_SPECS) + len(FISH_SPECS) + len(KEY_SPECS),
     }
 
 

@@ -13,6 +13,7 @@ import com.apexsions.fishing.listener.RodLevelRestrictionListener;
 import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingBobberService;
 import com.apexsions.fishing.service.FishingBountyService;
 import com.apexsions.fishing.service.FishingDerbyService;
 import com.apexsions.fishing.service.FishingMinigameService;
@@ -58,6 +59,7 @@ public class ApexsionsFishing extends JavaPlugin {
     private FishingSurgeService surgeService;
     private FishingBountyService bountyService;
     private FishingDerbyService derbyService;
+    private FishingBobberService bobberService;
 
     public static ApexsionsFishing getInstance() {
         return instance;
@@ -87,11 +89,13 @@ public class ApexsionsFishing extends JavaPlugin {
         this.surgeService = new FishingSurgeService(this);
         this.bountyService = new FishingBountyService(this);
         this.derbyService = new FishingDerbyService(this);
+        this.bobberService = new FishingBobberService(this);
 
         // Start lightweight main-thread trackers & async leaderboard refresh
         this.zoneManager.startZoneTracker();
         this.vaultStorageManager.startBackgroundTasks();
         this.surgeService.startScheduler();
+        this.bobberService.startTicker();
 
         // Register Listeners
         Bukkit.getPluginManager().registerEvents(new FishingListener(this), this);
@@ -151,6 +155,11 @@ public class ApexsionsFishing extends JavaPlugin {
         safeShutdown("FishingDerbyService", () -> {
             if (derbyService != null) {
                 derbyService.shutdownSync();
+            }
+        });
+        safeShutdown("FishingBobberService", () -> {
+            if (bobberService != null) {
+                bobberService.shutdownSync();
             }
         });
         safeShutdown("FishingZoneManager", () -> {
@@ -221,6 +230,10 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public FishingDerbyService getDerbyService() {
         return derbyService;
+    }
+
+    public FishingBobberService getBobberService() {
+        return bobberService;
     }
 
     public int getMaxVaultPages() {

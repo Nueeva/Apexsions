@@ -573,6 +573,9 @@ public class AFKFishingService {
                     existingHook.remove();
                 }
                 FishHook newHook = player.launchProjectile(FishHook.class);
+                if (plugin.getBobberService() != null) {
+                    plugin.getBobberService().attachBobber(player, newHook, held);
+                }
                 registerCast(player, newHook, held);
             }, 25L);
             recastTasks.put(uuid, recastTask);

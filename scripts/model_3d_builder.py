@@ -542,170 +542,297 @@ def make_3d_fish_model(tex_name: str, archetype: str, hand_scale: float) -> dict
 
 
 # ==============================================================================
-# 6 ROBLOX FISCH-INSPIRED 3D FISHING RODS (6 Completely Distinct 3D Silhouettes)
+# 6 ROBLOX FISCH-INSPIRED 3D FISHING RODS (Long Upright Heroic Silhouettes)
 # ==============================================================================
 def make_3d_rod_model(tex_name: str, style: str, cast: bool = False) -> dict:
     """
-    Sculpts 6 completely distinct Roblox Fisch-inspired 3D fishing rods with ZERO shared
-    copy-paste silhouette. Upper centerpiece sits cleanly in y=8..17 so 100% of each
-    rod's iconic shape is unmistakable in BOTH 1st-person right hand and hotbar/GUI.
+    Sculpts 6 long, upright, completely distinct Roblox Fisch-inspired 3D fishing rods
+    (y=0..28.8) with each rod's signature ornament prominently framed at y=10..18 and
+    a sleek whippy upper rod tapering cleanly into the vanilla cast line origin.
     """
     els: List[dict] = []
-    tip_xyz = (8.0, 16.5, 2.0)
+    tip_xyz = (8.0, 28.2, 0.4)
 
     if style == "steady":
-        # 1. STEADY CRAFT ROD: Curved rustic oak/bamboo pole + GIANT spoked brass crank reel + curved brass hook-tip
-        els.append(_box((6.9, 0.2, 6.9), (9.1, 1.4, 9.1), CELL_METAL))               # Heavy brass butt cap
-        els.append(_box((7.1, 1.4, 7.1), (8.9, 5.2, 8.9), CELL_TACKLE))              # Thick cork grip
-        els.append(_box((6.8, 5.2, 6.8), (9.2, 6.2, 9.2), CELL_METAL))               # Brass collar
-        # Giant spoked brass mechanical drum reel mounted high on side (visible in 1st-person!)
-        els.append(_box((3.2, 6.4, 4.8), (6.6, 10.6, 9.0), CELL_METAL))              # Drum wheel frame
-        els.append(_box((2.4, 7.2, 5.6), (3.4, 9.8, 8.2), CELL_WOOD))                # Inner wooden spool
-        els.append(_box((1.5, 8.0, 6.4), (2.6, 9.0, 7.4), CELL_CRYSTAL))             # Crank handle knob
-        els.append(_box((6.6, 7.6, 6.2), (7.6, 9.2, 7.8), CELL_DARK))                # Reel axle bridge
-        # Gently arched 3-piece oak/bamboo shaft with copper rings
-        els.append(_box((7.3, 6.0, 7.2), (8.7, 10.8, 8.6), CELL_WOOD, rot=(-22.5, "x", (8, 6.2, 7.9))))
-        els.append(_box((7.1, 9.8, 5.2), (8.9, 10.8, 7.0), CELL_CRYSTAL, shade_flag=False))  # Turquoise tension ring
-        els.append(_box((7.45, 10.4, 5.2), (8.55, 14.8, 6.3), CELL_WOOD, rot=(-22.5, "x", (8, 10.6, 5.8))))
-        # Curved brass hook-neck fishing pole tip arching cleanly forward
-        els.append(_box((7.5, 14.0, 3.0), (8.5, 18.6, 4.1), CELL_WOOD, rot=(-22.5, "x", (8, 14.4, 3.6))))
-        els.append(_box((7.6, 17.8, 0.8), (8.4, 21.4, 1.8), CELL_METAL, rot=(-45.0, "x", (8, 18.2, 1.3))))
-        els.append(_box((7.45, 19.6, -1.6), (8.55, 20.8, -0.2), CELL_METAL))          # Brass tip eyelet
-        tip_xyz = (8.0, 20.0, -1.0)
+        # 1. STEADY CRAFT ROD: Long curved oak/bamboo pole + GIANT spoked brass crank reel + copper guides
+        els.append(_box((6.9, 0.0, 6.9), (9.1, 1.4, 9.1), CELL_METAL))               # Heavy brass butt cap
+        els.append(_box((7.1, 1.4, 7.1), (8.9, 6.2, 8.9), CELL_TACKLE))              # Cork grip
+        els.append(_box((6.8, 6.2, 6.8), (9.2, 7.4, 9.2), CELL_METAL))               # Brass collar
+        # Giant spoked brass mechanical drum reel mounted high on side
+        els.append(_box((3.0, 7.6, 5.2), (6.6, 12.0, 9.6), CELL_METAL))              # Drum wheel frame
+        els.append(_box((2.2, 8.4, 6.0), (3.2, 11.2, 8.8), CELL_WOOD))               # Inner wooden spool
+        els.append(_box((1.2, 9.3, 6.9), (2.4, 10.3, 7.9), CELL_CRYSTAL))            # Crank handle knob
+        els.append(_box((6.6, 9.0, 6.6), (7.6, 10.6, 8.2), CELL_DARK))               # Reel axle bridge
+        # Long graceful 4-piece bamboo/oak fishing pole rising to y=28.4
+        els.append(_box((7.25, 7.2, 7.2), (8.75, 13.6, 8.7), CELL_WOOD))
+        els.append(_box((7.0, 12.8, 6.9), (9.0, 14.0, 8.9), CELL_CRYSTAL, shade_flag=False))  # Turquoise tension ring
+        els.append(_box((7.4, 13.6, 7.1), (8.6, 20.4, 8.3), CELL_WOOD, rot=(-22.5, "x", (8, 13.8, 7.7))))
+        els.append(_box((7.55, 19.8, 4.4), (8.45, 25.4, 5.4), CELL_WOOD, rot=(-22.5, "x", (8, 20.0, 4.9))))
+        els.append(_box((7.65, 24.6, 2.0), (8.35, 28.6, 2.8), CELL_METAL, rot=(-22.5, "x", (8, 24.8, 2.4))))
+        # Eye guides along pole
+        els.append(_box((7.65, 19.6, 4.2), (8.35, 20.4, 5.6), CELL_METAL))
+        els.append(_box((7.65, 24.2, 1.8), (8.35, 25.0, 3.0), CELL_METAL))
+        els.append(_box((7.5, 27.6, 0.1), (8.5, 28.8, 1.3), CELL_METAL))             # Tip eyelet
+        tip_xyz = (8.0, 28.2, 0.5)
 
     elif style == "lucky":
-        # 2. FORTUNE GILDED ROD: Ornate crimson/gold royal scepter + HUGE 3D 4-Leaf Emerald Clover + arched golden rod tip!
-        els.append(_box((6.8, 0.2, 6.8), (9.2, 1.8, 9.2), CELL_METAL))               # Gold coin pommel
-        els.append(_box((7.1, 1.8, 7.1), (8.9, 5.8, 8.9), CELL_WRAP))                # Crimson velvet grip
-        els.append(_box((6.5, 5.8, 6.5), (9.5, 7.0, 9.5), CELL_METAL))               # Wide gilded guard
-        # Faceted crimson-gold scepter shaft
-        els.append(_box((7.2, 6.8, 7.0), (8.8, 11.4, 8.6), CELL_WOOD, rot=(-22.5, "x", (8, 7.0, 7.8))))
-        els.append(_box((6.4, 9.4, 5.6), (9.6, 10.4, 7.4), CELL_METAL))              # Mid-shaft gold ring
+        # 2. FORTUNE GILDED ROD: Royal crimson-gold scepter + HUGE 4-Leaf Emerald Clover + long gilded whip pole!
+        els.append(_box((6.8, 0.0, 6.8), (9.2, 1.8, 9.2), CELL_METAL))
+        els.append(_box((7.1, 1.8, 7.1), (8.9, 6.4, 8.9), CELL_WRAP))                # Crimson velvet grip
+        els.append(_box((6.4, 6.4, 6.4), (9.6, 7.6, 9.6), CELL_METAL))               # Wide gilded guard
+        els.append(_box((7.2, 7.6, 7.2), (8.8, 13.6, 8.8), CELL_WOOD))
+        els.append(_box((6.4, 10.6, 6.6), (9.6, 11.6, 9.4), CELL_METAL))
         # Twin hanging golden coin medallions on left & right of shaft
-        els.append(_box((3.6, 8.2, 5.8), (5.6, 10.2, 6.8), CELL_METAL, shade_flag=False))
-        els.append(_box((10.4, 8.2, 5.8), (12.4, 10.2, 6.8), CELL_METAL, shade_flag=False))
-        # HUGE 4-LEAF EMERALD CLOVER CROWN (y=10.8..17.2, unmistakable green+gold centerpiece!)
-        els.append(_box((6.8, 12.4, 3.6), (9.2, 14.8, 5.6), CELL_METAL, shade_flag=False))   # Central gold medallion
-        els.append(_box((3.2, 14.2, 3.8), (7.4, 17.2, 5.4), CELL_CRYSTAL, shade_flag=False, rot=(22.5, "z", (7.0, 14.4, 4.6))))
-        els.append(_box((8.6, 14.2, 3.8), (12.8, 17.2, 5.4), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "z", (9.0, 14.4, 4.6))))
-        els.append(_box((3.4, 10.6, 4.2), (7.4, 13.2, 5.6), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "z", (7.0, 12.8, 4.9))))
-        els.append(_box((8.6, 10.6, 4.2), (12.6, 13.2, 5.6), CELL_CRYSTAL, shade_flag=False, rot=(22.5, "z", (9.0, 12.8, 4.9))))
-        # Sleek arched golden fishing rod tip rising above the emerald clover
-        els.append(_box((7.55, 14.8, 3.2), (8.45, 19.6, 4.2), CELL_METAL, rot=(-22.5, "x", (8, 15.0, 3.7))))
-        els.append(_box((7.65, 18.8, 1.0), (8.35, 22.0, 1.8), CELL_GLOW, shade_flag=False, rot=(-45.0, "x", (8, 19.2, 1.4))))
-        tip_xyz = (8.0, 21.0, -0.8)
+        els.append(_box((3.6, 9.6, 7.4), (5.6, 11.6, 8.4), CELL_METAL, shade_flag=False))
+        els.append(_box((10.4, 9.6, 7.4), (12.4, 11.6, 8.4), CELL_METAL, shade_flag=False))
+        # HUGE 4-LEAF EMERALD CLOVER CROWN at y=12..18.5
+        els.append(_box((6.8, 13.8, 6.4), (9.2, 16.2, 8.6), CELL_METAL, shade_flag=False))
+        els.append(_box((3.0, 15.6, 6.6), (7.4, 18.6, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(22.5, "z", (7.0, 15.8, 7.4))))
+        els.append(_box((8.6, 15.6, 6.6), (13.0, 18.6, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "z", (9.0, 15.8, 7.4))))
+        els.append(_box((3.2, 12.0, 6.8), (7.4, 14.6, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "z", (7.0, 14.2, 7.5))))
+        els.append(_box((8.6, 12.0, 6.8), (12.8, 14.6, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(22.5, "z", (9.0, 14.2, 7.5))))
+        # Long sleek crimson-gold fishing rod upper half rising cleanly to y=28.6
+        els.append(_box((7.45, 16.0, 6.7), (8.55, 22.8, 7.8), CELL_WOOD, rot=(-22.5, "x", (8, 16.2, 7.2))))
+        els.append(_box((7.55, 22.0, 3.8), (8.45, 28.6, 4.7), CELL_METAL, shade_flag=False, rot=(-22.5, "x", (8, 22.2, 4.2))))
+        els.append(_box((7.5, 27.6, 1.0), (8.5, 28.8, 2.2), CELL_GLOW, shade_flag=False))
+        tip_xyz = (8.0, 28.2, 1.4)
 
     elif style == "trident":
-        # 3. TRIDENT ROD: True Atlantean Poseidon Three-Pronged Spear (wide U-shaped golden trident crown + 3 huge cyan blades!)
-        els.append(_box((6.8, 0.2, 6.8), (9.2, 1.8, 9.2), CELL_CRYSTAL, shade_flag=False))   # Sea-gem butt spike
-        els.append(_box((7.2, 1.8, 7.2), (8.8, 6.2, 8.8), CELL_WRAP))                # Sea-leather spear grip
-        els.append(_box((7.1, 6.0, 6.8), (8.9, 10.8, 8.4), CELL_WOOD, rot=(-22.5, "x", (8, 6.2, 7.6))))
-        # WIDE GOLDEN TRIDENT CROSSBAR (X=2.2..13.8, Y=9.6..11.2 — unmistakable!)
-        els.append(_box((2.2, 9.6, 4.4), (13.8, 11.2, 6.2), CELL_METAL, rot=(-22.5, "x", (8, 10.4, 5.3))))
-        els.append(_box((6.5, 9.2, 3.8), (9.5, 12.2, 6.6), CELL_GLOW, shade_flag=False))
-        # LEFT PRONG: tall outward-angled aquamarine blade + outer barb
-        els.append(_box((2.2, 10.8, 3.4), (3.8, 18.2, 5.0), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (3.0, 11.0, 4.2))))
-        els.append(_box((0.8, 14.4, 2.2), (2.6, 16.2, 3.6), CELL_METAL, rot=(22.5, "z", (2.6, 15.2, 2.9))))
-        # RIGHT PRONG: tall outward-angled aquamarine blade + outer barb
-        els.append(_box((12.2, 10.8, 3.4), (13.8, 18.2, 5.0), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (13.0, 11.0, 4.2))))
-        els.append(_box((13.4, 14.4, 2.2), (15.2, 16.2, 3.6), CELL_METAL, rot=(-22.5, "z", (13.4, 15.2, 2.9))))
-        # CENTER MASTER SPEARHEAD: elongated glowing Atlantean trident rod tip!
-        els.append(_box((7.1, 11.6, 2.8), (8.9, 18.8, 4.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 11.8, 3.7))))
-        els.append(_box((6.3, 15.4, 1.8), (9.7, 17.2, 3.6), CELL_METAL, rot=(-22.5, "x", (8, 16.0, 2.7))))
-        els.append(_box((7.5, 18.2, 0.4), (8.5, 22.6, 1.5), CELL_GLOW, shade_flag=False, rot=(-45.0, "x", (8, 18.6, 1.0))))
-        tip_xyz = (8.0, 21.4, -1.6)
+        # 3. TRIDENT ROD: True Atlantean Poseidon Three-Pronged Spear + elongated central ocean spear-pole!
+        els.append(_box((6.8, 0.0, 6.8), (9.2, 1.8, 9.2), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.2, 1.8, 7.2), (8.8, 6.8, 8.8), CELL_WRAP))
+        els.append(_box((7.1, 6.8, 7.1), (8.9, 12.6, 8.9), CELL_WOOD))
+        # WIDE GOLDEN TRIDENT CROSSBAR (X=1.8..14.2, Y=11.4..13.0)
+        els.append(_box((1.8, 11.4, 6.8), (14.2, 13.0, 8.8), CELL_METAL))
+        els.append(_box((6.5, 10.8, 6.2), (9.5, 13.8, 9.2), CELL_GLOW, shade_flag=False))
+        # LEFT & RIGHT SWEEPING BARBED TRIDENT PRONGS (rising cleanly alongside upper pole!)
+        els.append(_box((1.8, 12.8, 6.6), (3.4, 21.0, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (2.6, 13.0, 7.4))))
+        els.append(_box((0.4, 16.8, 4.8), (2.2, 18.6, 6.2), CELL_METAL, rot=(22.5, "z", (2.2, 17.6, 5.5))))
+        els.append(_box((12.6, 12.8, 6.6), (14.2, 21.0, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (13.4, 13.0, 7.4))))
+        els.append(_box((13.8, 16.8, 4.8), (15.6, 18.6, 6.2), CELL_METAL, rot=(-22.5, "z", (13.8, 17.6, 5.5))))
+        # LONG MASTER CENTER POSEIDON SPEAR-ROD RISING TO Y=29.0!
+        els.append(_box((7.15, 13.2, 6.6), (8.85, 22.0, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 13.4, 7.4))))
+        els.append(_box((6.2, 17.4, 4.8), (9.8, 19.2, 6.6), CELL_METAL, rot=(-22.5, "x", (8, 18.0, 5.7))))
+        els.append(_box((7.5, 21.2, 3.0), (8.5, 29.0, 4.1), CELL_GLOW, shade_flag=False, rot=(-22.5, "x", (8, 21.4, 3.5))))
+        tip_xyz = (8.0, 28.4, 0.2)
 
     elif style == "depths":
-        # 4. ROD OF THE DEPTHS: Curved jagged obsidian-bone spine + 4 ivory ribcage talons cradling HUGE magenta Spirit Orb + angler reaper tip!
-        els.append(_box((6.8, 0.0, 7.6), (9.2, 2.0, 10.4), CELL_DARK))               # Spiked abyssal tail fin
-        els.append(_box((7.2, 1.8, 7.2), (8.8, 6.2, 8.8), CELL_DARK))                # Obsidian grip
-        els.append(_box((7.1, 6.0, 7.4), (8.9, 10.4, 9.2), CELL_DARK, rot=(22.5, "x", (8, 6.2, 8.3))))
-        els.append(_box((7.2, 9.6, 8.4), (8.8, 13.6, 10.2), CELL_WRAP, rot=(-22.5, "x", (8, 9.8, 9.3))))
-        els.append(_box((7.3, 12.8, 6.2), (8.7, 17.4, 8.0), CELL_DARK, rot=(-45.0, "x", (8, 13.0, 7.1))))
-        # Spine dorsal bone spikes sticking out the back
-        els.append(_box((7.5, 8.0, 9.2), (8.5, 9.4, 11.6), CELL_WING))
-        els.append(_box((7.5, 11.4, 9.4), (8.5, 12.8, 12.0), CELL_WING))
-        # MONSTROUS IVORY RIBCAGE CLAW CRADLE (Y=10.0..17.0)
-        els.append(_box((3.2, 10.0, 4.4), (5.0, 15.8, 6.2), CELL_WING, rot=(22.5, "z", (4.8, 10.4, 5.3))))
-        els.append(_box((11.0, 10.0, 4.4), (12.8, 15.8, 6.2), CELL_WING, rot=(-22.5, "z", (11.2, 10.4, 5.3))))
-        els.append(_box((4.0, 15.2, 2.8), (6.4, 17.0, 4.6), CELL_WING, rot=(-22.5, "z", (5.2, 16.0, 3.7))))
-        els.append(_box((9.6, 15.2, 2.8), (12.0, 17.0, 4.6), CELL_WING, rot=(22.5, "z", (10.8, 16.0, 3.7))))
-        # HUGE FLOATING NEON-MAGENTA ABYSSAL SPIRIT CORE + 2 orbiting spectral flames!
-        els.append(_box((5.8, 11.6, 2.8), (10.2, 16.0, 7.2), CELL_GLOW, shade_flag=False))
-        els.append(_box((2.0, 14.6, 1.4), (3.4, 16.2, 2.8), CELL_CRYSTAL, shade_flag=False))
-        els.append(_box((12.6, 14.6, 1.4), (14.0, 16.2, 2.8), CELL_CRYSTAL, shade_flag=False))
-        # Arching obsidian angler-scythe rod tip curving forward over the Spirit Orb
-        els.append(_box((7.5, 16.6, 3.0), (8.5, 21.4, 4.2), CELL_DARK, rot=(-45.0, "x", (8, 17.0, 3.6))))
-        els.append(_box((7.55, 19.6, -1.2), (8.45, 21.0, 0.6), CELL_GLOW, shade_flag=False))
-        tip_xyz = (8.0, 20.2, -1.0)
+        # 4. ROD OF THE DEPTHS: Jagged obsidian-bone spine + ivory ribcage talons cradling HUGE magenta Spirit Orb + long reaper rod tip!
+        els.append(_box((6.8, 0.0, 7.6), (9.2, 2.0, 10.4), CELL_DARK))
+        els.append(_box((7.2, 2.0, 7.2), (8.8, 6.8, 8.8), CELL_DARK))
+        els.append(_box((7.1, 6.8, 7.2), (8.9, 12.6, 9.0), CELL_DARK))
+        # Dorsal bone spikes on lower spine
+        els.append(_box((7.5, 8.2, 9.0), (8.5, 9.6, 11.4), CELL_WING))
+        els.append(_box((7.5, 11.4, 9.0), (8.5, 12.8, 11.6), CELL_WING))
+        # MONSTROUS IVORY RIBCAGE CLAW CRADLE at y=12..18.5
+        els.append(_box((3.0, 11.6, 6.6), (4.8, 17.6, 8.4), CELL_WING, rot=(22.5, "z", (4.6, 12.0, 7.5))))
+        els.append(_box((11.2, 11.6, 6.6), (13.0, 17.6, 8.4), CELL_WING, rot=(-22.5, "z", (11.4, 12.0, 7.5))))
+        els.append(_box((3.8, 16.8, 5.4), (6.2, 18.6, 7.2), CELL_WING, rot=(-22.5, "z", (5.0, 17.6, 6.3))))
+        els.append(_box((9.8, 16.8, 5.4), (12.2, 18.6, 7.2), CELL_WING, rot=(22.5, "z", (11.0, 17.6, 6.3))))
+        # HUGE FLOATING NEON-MAGENTA SPIRIT CORE + 2 orbiting spectral flames
+        els.append(_box((5.8, 13.2, 5.4), (10.2, 17.6, 9.8), CELL_GLOW, shade_flag=False))
+        els.append(_box((1.8, 16.2, 4.4), (3.2, 17.8, 5.8), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((12.8, 16.2, 4.4), (14.2, 17.8, 5.8), CELL_CRYSTAL, shade_flag=False))
+        # Long jagged obsidian-purple fishing pole arching gracefully above the Spirit Core to y=28.8!
+        els.append(_box((7.35, 17.0, 6.8), (8.65, 23.6, 8.0), CELL_DARK, rot=(-22.5, "x", (8, 17.2, 7.4))))
+        els.append(_box((7.5, 22.8, 4.0), (8.5, 28.8, 5.0), CELL_WRAP, rot=(-22.5, "x", (8, 23.0, 4.5))))
+        els.append(_box((7.45, 27.6, 1.2), (8.55, 28.8, 2.4), CELL_GLOW, shade_flag=False))
+        tip_xyz = (8.0, 28.2, 1.6)
 
     elif style == "destiny":
-        # 5. DESTINY ROD: Angelic Ivory-Gold Lyre + HUGE Multi-Feathered Angel Wings + Floating Golden Halo + Seraphic Ribbon Tip!
-        els.append(_box((7.0, 0.2, 7.0), (9.0, 1.6, 9.0), CELL_METAL))               # Golden pommel
-        els.append(_box((7.3, 1.6, 7.3), (8.7, 5.8, 8.7), CELL_WRAP))                # Dark royal grip
-        els.append(_box((7.2, 5.6, 7.0), (8.8, 9.8, 8.4), CELL_WING, rot=(-22.5, "x", (8, 5.8, 7.7))))
-        els.append(_box((5.6, 9.2, 5.6), (7.0, 14.2, 6.8), CELL_METAL, rot=(22.5, "z", (7.0, 9.4, 6.2))))
-        els.append(_box((9.0, 9.2, 5.6), (10.4, 14.2, 6.8), CELL_METAL, rot=(-22.5, "z", (9.0, 9.4, 6.2))))
-        els.append(_box((6.7, 10.6, 4.4), (9.3, 13.6, 7.0), CELL_CRYSTAL, shade_flag=False))
-        # HUGE SWEEPING LAYERED WHITE ANGEL WINGS ON UPPER HALF (X=-1.5..17.5, Y=10.4..15.2)
-        els.append(_box((-1.5, 10.4, 5.2), (6.4, 13.6, 6.6), CELL_WING, rot=(22.5, "z", (6.2, 11.4, 5.9))))
-        els.append(_box((9.6, 10.4, 5.2), (17.5, 13.6, 6.6), CELL_WING, rot=(-22.5, "z", (9.8, 11.4, 5.9))))
-        els.append(_box((0.2, 13.0, 4.4), (6.0, 15.2, 5.6), CELL_WING, rot=(22.5, "z", (5.8, 13.4, 5.0))))
-        els.append(_box((10.0, 13.0, 4.4), (15.8, 15.2, 5.6), CELL_WING, rot=(-22.5, "z", (10.2, 13.4, 5.0))))
-        # FLOATING 24K GOLDEN HALO RING crowning the wings (Y=15.4..16.6)
-        els.append(_box((4.2, 15.4, 2.0), (11.8, 16.6, 3.2), CELL_METAL, shade_flag=False))
-        els.append(_box((4.2, 15.4, 7.0), (11.8, 16.6, 8.2), CELL_METAL, shade_flag=False))
-        els.append(_box((4.2, 15.4, 3.2), (5.4, 16.6, 7.0), CELL_METAL, shade_flag=False))
-        els.append(_box((10.6, 15.4, 3.2), (11.8, 16.6, 7.0), CELL_METAL, shade_flag=False))
-        # Delicate ivory-gold seraphic rod tip arching cleanly through & above the Halo
-        els.append(_box((7.55, 14.0, 4.2), (8.45, 19.2, 5.1), CELL_WING, rot=(-22.5, "x", (8, 14.2, 4.6))))
-        els.append(_box((7.65, 18.4, 1.8), (8.35, 22.0, 2.6), CELL_METAL, shade_flag=False, rot=(-45.0, "x", (8, 18.8, 2.2))))
-        tip_xyz = (8.0, 21.0, -0.4)
+        # 5. DESTINY ROD: Angelic Ivory-Gold Lyre + HUGE Multi-Feathered Angel Wings + Floating Golden Halo + Long Seraphic Rod!
+        els.append(_box((7.0, 0.0, 7.0), (9.0, 1.6, 9.0), CELL_METAL))
+        els.append(_box((7.3, 1.6, 7.3), (8.7, 6.4, 8.7), CELL_WRAP))
+        els.append(_box((7.2, 6.4, 7.2), (8.8, 11.4, 8.8), CELL_WING))
+        # Split Twin-Lyre golden branches
+        els.append(_box((5.6, 10.6, 7.0), (7.0, 15.6, 8.2), CELL_METAL, rot=(22.5, "z", (7.0, 10.8, 7.6))))
+        els.append(_box((9.0, 10.6, 7.0), (10.4, 15.6, 8.2), CELL_METAL, rot=(-22.5, "z", (9.0, 10.8, 7.6))))
+        els.append(_box((6.7, 12.0, 6.0), (9.3, 15.0, 8.6), CELL_CRYSTAL, shade_flag=False))
+        # HUGE SWEEPING LAYERED WHITE ANGEL WINGS at y=11.8..16.8
+        els.append(_box((-1.8, 11.8, 6.8), (6.4, 15.0, 8.2), CELL_WING, rot=(22.5, "z", (6.2, 12.8, 7.5))))
+        els.append(_box((9.6, 11.8, 6.8), (17.8, 15.0, 8.2), CELL_WING, rot=(-22.5, "z", (9.8, 12.8, 7.5))))
+        els.append(_box((0.0, 14.4, 6.0), (6.0, 16.6, 7.2), CELL_WING, rot=(22.5, "z", (5.8, 14.8, 6.6))))
+        els.append(_box((10.0, 14.4, 6.0), (16.0, 16.6, 7.2), CELL_WING, rot=(-22.5, "z", (10.2, 14.8, 6.6))))
+        # FLOATING 24K GOLDEN HALO RING encircling mid-upper rod (Y=17.0..18.2)
+        els.append(_box((4.2, 17.0, 4.0), (11.8, 18.2, 5.2), CELL_METAL, shade_flag=False))
+        els.append(_box((4.2, 17.0, 9.2), (11.8, 18.2, 10.4), CELL_METAL, shade_flag=False))
+        els.append(_box((4.2, 17.0, 5.2), (5.4, 18.2, 9.2), CELL_METAL, shade_flag=False))
+        els.append(_box((10.6, 17.0, 5.2), (11.8, 18.2, 9.2), CELL_METAL, shade_flag=False))
+        # Long graceful ivory-gold seraphic upper fishing pole rising cleanly through & above Halo to y=28.8!
+        els.append(_box((7.45, 15.2, 6.6), (8.55, 22.8, 7.6), CELL_WING, rot=(-22.5, "x", (8, 15.4, 7.1))))
+        els.append(_box((7.6, 22.0, 3.6), (8.4, 28.8, 4.5), CELL_METAL, shade_flag=False, rot=(-22.5, "x", (8, 22.2, 4.0))))
+        els.append(_box((7.45, 27.6, 0.8), (8.55, 28.8, 2.0), CELL_GLOW, shade_flag=False))
+        tip_xyz = (8.0, 28.2, 1.2)
 
     else:
-        # 6. HEAVEN'S ROD: Glacial Crystalline Hex-Scepter + HUGE 8-Point Celestial Starburst Crest + 4 Orbiting Ice Prisms + Glacial Spire Tip!
-        els.append(_box((6.7, 0.0, 6.7), (9.3, 2.0, 9.3), CELL_CRYSTAL, shade_flag=False))   # Glacial crystal pommel
-        els.append(_box((7.1, 2.0, 7.1), (8.9, 6.0, 8.9), CELL_WRAP))                # Royal azure grip
-        els.append(_box((6.9, 5.8, 6.8), (9.1, 12.2, 9.0), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 6.0, 7.9))))
-        els.append(_box((6.4, 8.2, 5.8), (9.6, 9.4, 8.2), CELL_METAL, shade_flag=False))     # Gold celestial collar
-        # HUGE 8-POINT CELESTIAL STARBURST CROWN (X=1.5..14.5, Y=11.0..18.2)
-        els.append(_box((1.5, 13.2, 3.6), (14.5, 14.8, 5.0), CELL_METAL, shade_flag=False))
-        els.append(_box((7.1, 10.4, 3.4), (8.9, 18.4, 5.2), CELL_METAL, shade_flag=False))
-        els.append(_box((3.2, 13.4, 3.8), (12.8, 14.6, 4.8), CELL_GLOW, shade_flag=False, rot=(45.0, "z", (8.0, 14.0, 4.3))))
-        els.append(_box((3.2, 13.4, 3.8), (12.8, 14.6, 4.8), CELL_GLOW, shade_flag=False, rot=(-45.0, "z", (8.0, 14.0, 4.3))))
-        els.append(_box((6.2, 12.2, 2.6), (9.8, 15.8, 6.0), CELL_GLOW, shade_flag=False))
-        # 4 DETACHED LEVITATING FROST-DIAMOND PRISMS orbiting the starburst!
-        els.append(_box((1.6, 16.4, 2.0), (3.4, 18.4, 3.8), CELL_CRYSTAL, shade_flag=False, rot=(45.0, "z", (2.5, 17.4, 2.9))))
-        els.append(_box((12.6, 16.4, 2.0), (14.4, 18.4, 3.8), CELL_CRYSTAL, shade_flag=False, rot=(-45.0, "z", (13.5, 17.4, 2.9))))
-        els.append(_box((2.4, 9.8, 4.6), (4.0, 11.6, 6.2), CELL_CRYSTAL, shade_flag=False, rot=(45.0, "z", (3.2, 10.7, 5.4))))
-        els.append(_box((12.0, 9.8, 4.6), (13.6, 11.6, 6.2), CELL_CRYSTAL, shade_flag=False, rot=(-45.0, "z", (12.8, 10.7, 5.4))))
-        # Sleek glacial crystal rod spire arching cleanly forward above starburst
-        els.append(_box((7.55, 17.8, 2.6), (8.45, 22.4, 3.6), CELL_CRYSTAL, shade_flag=False, rot=(-45.0, "x", (8, 18.2, 3.1))))
-        els.append(_box((7.4, 20.6, -0.6), (8.6, 21.8, 0.8), CELL_GLOW, shade_flag=False))
-        tip_xyz = (8.0, 21.0, -0.4)
+        # 6. HEAVEN'S ROD: Glacial Crystalline Hex-Scepter + HUGE 8-Point Celestial Starburst + 4 Orbiting Ice Prisms + Long Glacial Spire Pole!
+        els.append(_box((6.7, 0.0, 6.7), (9.3, 2.0, 9.3), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.1, 2.0, 7.1), (8.9, 6.6, 8.9), CELL_WRAP))
+        els.append(_box((6.9, 6.6, 6.9), (9.1, 13.0, 9.1), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((6.3, 9.2, 6.3), (9.7, 10.4, 9.7), CELL_METAL, shade_flag=False))
+        # HUGE 8-POINT CELESTIAL STARBURST CROWN at y=11.8..19.2
+        els.append(_box((1.5, 14.4, 6.8), (14.5, 16.0, 8.2), CELL_METAL, shade_flag=False))
+        els.append(_box((7.1, 11.4, 6.6), (8.9, 19.6, 8.4), CELL_METAL, shade_flag=False))
+        els.append(_box((3.2, 14.6, 7.0), (12.8, 15.8, 8.0), CELL_GLOW, shade_flag=False, rot=(45.0, "z", (8.0, 15.2, 7.5))))
+        els.append(_box((3.2, 14.6, 7.0), (12.8, 15.8, 8.0), CELL_GLOW, shade_flag=False, rot=(-45.0, "z", (8.0, 15.2, 7.5))))
+        els.append(_box((6.2, 13.4, 5.8), (9.8, 17.0, 9.2), CELL_GLOW, shade_flag=False))
+        # 4 DETACHED LEVITATING FROST-DIAMOND PRISMS orbiting the starburst
+        els.append(_box((1.6, 17.6, 6.2), (3.4, 19.6, 8.0), CELL_CRYSTAL, shade_flag=False, rot=(45.0, "z", (2.5, 18.6, 7.1))))
+        els.append(_box((12.6, 17.6, 6.2), (14.4, 19.6, 8.0), CELL_CRYSTAL, shade_flag=False, rot=(-45.0, "z", (13.5, 18.6, 7.1))))
+        els.append(_box((2.4, 11.0, 6.6), (4.0, 12.8, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(45.0, "z", (3.2, 11.9, 7.4))))
+        els.append(_box((12.0, 11.0, 6.6), (13.6, 12.8, 8.2), CELL_CRYSTAL, shade_flag=False, rot=(-45.0, "z", (12.8, 11.9, 7.4))))
+        # Long glacial crystalline fishing rod spire rising cleanly to y=29.0!
+        els.append(_box((7.45, 18.6, 6.6), (8.55, 24.4, 7.6), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 18.8, 7.1))))
+        els.append(_box((7.6, 23.6, 4.2), (8.4, 29.0, 5.1), CELL_GLOW, shade_flag=False, rot=(-22.5, "x", (8, 23.8, 4.6))))
+        els.append(_box((7.45, 27.8, 1.8), (8.55, 29.0, 3.0), CELL_METAL, shade_flag=False))
+        tip_xyz = (8.0, 28.4, 2.2)
 
     tx, ty, tz = tip_xyz
-    # Hanging line + themed glowing bobber (idle) OR taut shimmering forward cast thread stub (cast)
+    # Idle: crisp hanging fishing line + themed mini bobber. Cast: clean glowing tip ring (NO detached floating blue stick!)
     if not cast:
-        els.append(_box((tx - 0.18, ty - 7.5, tz - 0.9), (tx + 0.18, ty, tz - 0.54), CELL_WING))
-        els.append(_box((tx - 0.9, ty - 9.1, tz - 1.6), (tx + 0.9, ty - 7.5, tz + 0.2), CELL_GLOW, shade_flag=False))
-        els.append(_box((tx - 0.8, ty - 10.2, tz - 1.5), (tx + 0.8, ty - 9.1, tz + 0.1), CELL_METAL))
-        els.append(_box((tx - 0.4, ty - 11.1, tz - 1.0), (tx + 0.4, ty - 10.2, tz - 0.4), CELL_CRYSTAL))
+        els.append(_box((tx - 0.16, ty - 8.5, tz - 0.6), (tx + 0.16, ty, tz - 0.28), CELL_WING))
+        els.append(_box((tx - 0.85, ty - 10.0, tz - 1.3), (tx + 0.85, ty - 8.5, tz + 0.4), CELL_GLOW, shade_flag=False))
+        els.append(_box((tx - 0.75, ty - 11.0, tz - 1.2), (tx + 0.75, ty - 10.0, tz + 0.3), CELL_METAL))
+        els.append(_box((tx - 0.35, ty - 11.8, tz - 0.8), (tx + 0.35, ty - 11.0, tz - 0.1), CELL_CRYSTAL))
     else:
-        els.append(_box((tx - 0.18, ty - 0.8, tz - 3.6), (tx + 0.18, ty + 0.4, tz + 0.2), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (tx, ty, tz))))
+        # Seamless glowing line-guide eyelet right at rod tip so vanilla fishing line flows straight from tip
+        els.append(_box((tx - 0.55, ty - 0.55, tz - 0.55), (tx + 0.55, ty + 0.55, tz + 0.55), CELL_GLOW, shade_flag=False))
 
     doc = {
         "texture_size": [64, 64],
         "textures": {"0": f"apexsions:item/{tex_name}", "particle": f"apexsions:item/{tex_name}"},
         "elements": els,
         "display": {
-            "thirdperson_righthand": {"rotation": [32, 0, 0], "translation": [0, 2.5, 1.5], "scale": [0.88, 0.88, 0.88]},
-            "thirdperson_lefthand": {"rotation": [32, 0, 0], "translation": [0, 2.5, 1.5], "scale": [0.88, 0.88, 0.88]},
-            "firstperson_righthand": {"rotation": [-8, -16, 10], "translation": [1.4, 0.6, -1.8], "scale": [0.48, 0.48, 0.48]},
-            "firstperson_lefthand": {"rotation": [-8, 16, -10], "translation": [1.4, 0.6, -1.8], "scale": [0.48, 0.48, 0.48]},
-            "ground": {"rotation": [0, 0, 45], "translation": [0, 3.0, 0], "scale": [0.64, 0.64, 0.64]},
-            "gui": {"rotation": [16, 215, -14], "translation": [0.0, -2.4, 0], "scale": [0.58, 0.58, 0.58]},
-            "fixed": {"rotation": [0, 90, 0], "translation": [0, -2.2, 0], "scale": [0.72, 0.72, 0.72]},
+            "thirdperson_righthand": {"rotation": [28, 0, 0], "translation": [0, 2.5, 1.5], "scale": [0.85, 0.85, 0.85]},
+            "thirdperson_lefthand": {"rotation": [28, 0, 0], "translation": [0, 2.5, 1.5], "scale": [0.85, 0.85, 0.85]},
+            "firstperson_righthand": {"rotation": [8, -14, -6], "translation": [2.8, -0.4, -1.0], "scale": [0.58, 0.58, 0.58]},
+            "firstperson_lefthand": {"rotation": [8, 14, 6], "translation": [2.8, -0.4, -1.0], "scale": [0.58, 0.58, 0.58]},
+            "ground": {"rotation": [0, 0, 45], "translation": [0, 3.0, 0], "scale": [0.58, 0.58, 0.58]},
+            "gui": {"rotation": [16, 215, -18], "translation": [0.6, -3.4, 0], "scale": [0.48, 0.48, 0.48]},
+            "fixed": {"rotation": [0, 90, 0], "translation": [0, -3.0, 0], "scale": [0.60, 0.60, 0.60]},
+        },
+    }
+    return validate_model_json(doc)
+
+
+# ==============================================================================
+# 10 SCULPTED 3D FISCH-STYLE COSMETIC BOBBERS (Mounted via Paper ItemDisplay)
+# ==============================================================================
+def make_3d_bobber_model(tex_name: str, style: str) -> dict:
+    """
+    Sculpts 10 dramatic 3D cosmetic bobbers (floating buoys) centered around (8, 8, 8)
+    so ItemDisplay rotation spins smoothly in-place on the water surface — including
+    the iconic Black Hole Singularity, Sakura Lantern, Golden Duck, and Royal Crown!
+    """
+    els: List[dict] = []
+
+    if style == "black_hole":
+        # 1. BLACK HOLE SINGULARITY: Pitch-black void core + 2 tilted glowing violet/amber accretion disk rings + polar jets!
+        els.append(_box((4.5, 4.5, 4.5), (11.5, 11.5, 11.5), CELL_DARK, shade_flag=False))    # Pitch-black Event Horizon
+        # Inner blazing accretion ring (tilted 22.5 deg)
+        els.append(_box((1.0, 7.2, 1.0), (15.0, 8.8, 3.2), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        els.append(_box((1.0, 7.2, 12.8), (15.0, 8.8, 15.0), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        els.append(_box((1.0, 7.2, 3.2), (3.2, 8.8, 12.8), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        els.append(_box((12.8, 7.2, 3.2), (15.0, 8.8, 12.8), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        # Outer luminous purple gravity-lensing ring (counter-tilted -22.5 deg)
+        els.append(_box((-1.5, 7.5, -1.5), (17.5, 8.5, 0.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        els.append(_box((-1.5, 7.5, 15.5), (17.5, 8.5, 17.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        els.append(_box((-1.5, 7.5, 0.5), (0.5, 8.5, 15.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        els.append(_box((15.5, 7.5, 0.5), (17.5, 8.5, 15.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        # Polar relativistic plasma jets (up & down)
+        els.append(_box((7.0, 11.5, 7.0), (9.0, 16.5, 9.0), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.0, -0.5, 7.0), (9.0, 4.5, 9.0), CELL_CRYSTAL, shade_flag=False))
+
+    elif style == "golden_duck":
+        # 2. GOLDEN DUCK (Iconic Fisch Ducky!): Plump golden duck body, head, orange beak, raised wings & tail!
+        els.append(_box((4.0, 4.0, 3.0), (12.0, 9.0, 13.0), CELL_METAL))                      # Body
+        els.append(_box((5.2, 8.8, 2.5), (10.8, 14.0, 8.0), CELL_METAL))                      # Head
+        els.append(_box((5.0, 11.2, 3.8), (11.0, 12.6, 5.2), CELL_DARK))                      # Eyes strip
+        els.append(_box((6.2, 9.6, 0.0), (9.8, 11.2, 2.6), CELL_GLOW, shade_flag=False))      # Orange beak
+        els.append(_box((2.4, 5.6, 5.0), (4.2, 8.6, 11.2), CELL_WOOD, rot=(22.5, "z", (4.0, 7.0, 8.0))))
+        els.append(_box((11.8, 5.6, 5.0), (13.6, 8.6, 11.2), CELL_WOOD, rot=(-22.5, "z", (12.0, 7.0, 8.0))))
+        els.append(_box((6.4, 7.2, 12.6), (9.6, 10.6, 15.2), CELL_METAL, rot=(22.5, "x", (8, 8.0, 13.0))))  # Cute tail
+
+    elif style == "sakura_lantern":
+        # 3. SAKURA WATER LANTERN: Traditional wooden lotus float + glowing pink paper lantern + roof cap!
+        els.append(_box((2.5, 3.5, 2.5), (13.5, 5.2, 13.5), CELL_WOOD))                       # Floating base
+        els.append(_box((4.5, 5.2, 4.5), (11.5, 13.0, 11.5), CELL_GLOW, shade_flag=False))    # Glowing sakura paper core
+        # Corner dark-wood lantern posts
+        for px in (4.0, 11.0):
+            for pz in (4.0, 11.0):
+                els.append(_box((px, 5.0, pz), (px + 1.0, 13.4, pz + 1.0), CELL_DARK))
+        els.append(_box((2.8, 13.2, 2.8), (13.2, 14.6, 13.2), CELL_DARK))                     # Eaves roof
+        els.append(_box((5.0, 14.6, 5.0), (11.0, 16.0, 11.0), CELL_METAL))                    # Gold finial
+
+    elif style == "royal_crown":
+        # 4. CROWN OF APEXSIONS: Jeweled 24k Gold Royal Crown with crimson velvet dome & cyan gem spikes!
+        els.append(_box((3.0, 5.0, 3.0), (13.0, 8.6, 13.0), CELL_METAL, shade_flag=False))    # Crown base band
+        els.append(_box((4.2, 6.2, 4.2), (11.8, 11.2, 11.8), CELL_WRAP))                      # Crimson velvet dome
+        for sx, sz in [(3.0, 3.0), (11.0, 3.0), (3.0, 11.0), (11.0, 11.0), (7.0, 2.8), (7.0, 11.2), (2.8, 7.0), (11.2, 7.0)]:
+            els.append(_box((sx, 8.6, sz), (sx + 2.0, 12.6, sz + 2.0), CELL_METAL, shade_flag=False))
+        els.append(_box((6.5, 11.4, 6.5), (9.5, 14.6, 9.5), CELL_CRYSTAL, shade_flag=False))  # Peak diamond
+
+    elif style == "ghost_lantern":
+        # 5. ABYSSAL GHOST LANTERN: Curved bone cage trapping a glowing neon-magenta spirit flame!
+        els.append(_box((5.4, 5.4, 5.4), (10.6, 10.6, 10.6), CELL_GLOW, shade_flag=False))
+        els.append(_box((3.4, 3.2, 3.4), (5.0, 12.8, 5.0), CELL_WING))
+        els.append(_box((11.0, 3.2, 3.4), (12.6, 12.8, 5.0), CELL_WING))
+        els.append(_box((3.4, 3.2, 11.0), (5.0, 12.8, 12.6), CELL_WING))
+        els.append(_box((11.0, 3.2, 11.0), (12.6, 12.8, 12.6), CELL_WING))
+        els.append(_box((3.2, 12.6, 3.2), (12.8, 14.0, 12.8), CELL_DARK))
+        els.append(_box((3.2, 2.0, 3.2), (12.8, 3.4, 12.8), CELL_DARK))
+
+    elif style == "halo_pearl":
+        # 6. SERAPHIC HALO PEARL: Radiant pearl sphere surrounded by miniature feathered wings & golden halo!
+        els.append(_box((5.2, 5.2, 5.2), (10.8, 10.8, 10.8), CELL_GLOW, shade_flag=False))
+        els.append(_box((0.5, 6.6, 7.0), (5.2, 9.8, 9.0), CELL_WING, rot=(22.5, "z", (5.0, 8.0, 8.0))))
+        els.append(_box((10.8, 6.6, 7.0), (15.5, 9.8, 9.0), CELL_WING, rot=(-22.5, "z", (11.0, 8.0, 8.0))))
+        els.append(_box((4.0, 12.4, 4.0), (12.0, 13.6, 5.2), CELL_METAL, shade_flag=False))
+        els.append(_box((4.0, 12.4, 10.8), (12.0, 13.6, 12.0), CELL_METAL, shade_flag=False))
+        els.append(_box((4.0, 12.4, 5.2), (5.2, 13.6, 10.8), CELL_METAL, shade_flag=False))
+        els.append(_box((10.8, 12.4, 5.2), (12.0, 13.6, 10.8), CELL_METAL, shade_flag=False))
+
+    elif style == "frost_star":
+        # 7. CELESTIAL FROST STAR: Spinning 3D 6-axis crystalline diamond star!
+        els.append(_box((5.8, 5.8, 5.8), (10.2, 10.2, 10.2), CELL_GLOW, shade_flag=False))
+        els.append(_box((1.5, 7.0, 7.0), (14.5, 9.0, 9.0), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.0, 1.5, 7.0), (9.0, 14.5, 9.0), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.0, 7.0, 1.5), (9.0, 9.0, 14.5), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((3.2, 7.2, 7.2), (12.8, 8.8, 8.8), CELL_METAL, shade_flag=False, rot=(45.0, "z", (8, 8, 8))))
+        els.append(_box((3.2, 7.2, 7.2), (12.8, 8.8, 8.8), CELL_METAL, shade_flag=False, rot=(-45.0, "z", (8, 8, 8))))
+
+    elif style == "atlantean":
+        # 8. ATLANTEAN COMPASS BUOY: Spinning prismarine ring + glowing sea-pearl + 4 gold compass tips!
+        els.append(_box((5.6, 5.6, 5.6), (10.4, 10.4, 10.4), CELL_GLOW, shade_flag=False))
+        els.append(_box((2.0, 7.0, 6.6), (14.0, 9.0, 9.4), CELL_METAL, shade_flag=False))
+        els.append(_box((6.6, 7.0, 2.0), (9.4, 9.0, 14.0), CELL_METAL, shade_flag=False))
+        els.append(_box((6.8, 2.5, 6.8), (9.2, 13.5, 9.2), CELL_CRYSTAL, shade_flag=False))
+
+    elif style == "clover_coin":
+        # 9. LUCKY CLOVER COIN: Glowing 3D 4-leaf emerald clover framed in 24k gold!
+        els.append(_box((6.5, 6.5, 6.5), (9.5, 9.5, 9.5), CELL_METAL, shade_flag=False))
+        els.append(_box((2.5, 8.2, 6.6), (7.2, 12.8, 9.4), CELL_CRYSTAL, shade_flag=False, rot=(22.5, "z", (7.0, 8.5, 8.0))))
+        els.append(_box((8.8, 8.2, 6.6), (13.5, 12.8, 9.4), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "z", (9.0, 8.5, 8.0))))
+        els.append(_box((2.5, 3.2, 6.6), (7.2, 7.8, 9.4), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "z", (7.0, 7.5, 8.0))))
+        els.append(_box((8.8, 3.2, 6.6), (13.5, 7.8, 9.4), CELL_CRYSTAL, shade_flag=False, rot=(22.5, "z", (9.0, 7.5, 8.0))))
+
+    else:
+        # 10. CLASSIC AQUA-GOLD ORB BUOY (Steady Craft / Default)
+        els.append(_box((4.8, 5.2, 4.8), (11.2, 11.6, 11.2), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((4.4, 7.4, 4.4), (11.6, 9.2, 11.6), CELL_METAL, shade_flag=False))
+        els.append(_box((7.0, 11.6, 7.0), (9.0, 14.2, 9.0), CELL_GLOW, shade_flag=False))
+        els.append(_box((6.6, 2.8, 6.6), (9.4, 5.2, 9.4), CELL_DARK))
+
+    doc = {
+        "texture_size": [64, 64],
+        "textures": {"0": f"apexsions:item/{tex_name}", "particle": f"apexsions:item/{tex_name}"},
+        "elements": els,
+        "display": {
+            "thirdperson_righthand": {"rotation": [15, 25, 0], "translation": [0, 2.0, 0], "scale": [0.45, 0.45, 0.45]},
+            "firstperson_righthand": {"rotation": [0, 35, 0], "translation": [0, 2.0, 0], "scale": [0.45, 0.45, 0.45]},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 2.0, 0], "scale": [0.55, 0.55, 0.55]},
+            "gui": {"rotation": [24, 135, 0], "translation": [0, -0.5, 0], "scale": [0.78, 0.78, 0.78]},
+            "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.75, 0.75, 0.75]},
         },
     }
     return validate_model_json(doc)

@@ -3,6 +3,7 @@ package com.apexsions.fishing.command;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.BaitShopGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
+import com.apexsions.fishing.gui.FishingBobberGUI;
 import com.apexsions.fishing.gui.FishingBountyGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
@@ -181,6 +182,10 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             case "bounty", "bounties", "orders", "pesanan", "misi" -> {
                 new FishingBountyGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+            }
+            case "bobber", "bobbers", "pelampung", "lure" -> {
+                new FishingBobberGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.2f);
             }
             case "toggle", "auto", "autofish", "afk" ->
                     handleToggleAutoFish(player, args.length >= 2 ? args[1] : null);
@@ -836,6 +841,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             list.add("top");
             list.add("journal");
             list.add("bait");
+            list.add("bobber");
             list.add("bounty");
             list.add("derby");
             list.add("surge");

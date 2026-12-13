@@ -87,8 +87,14 @@ public class FishingListener implements Listener {
                         return;
                     }
                     plugin.getAfkFishingService().registerCast(player, event.getHook(), rod);
+                    if (plugin.getBobberService() != null) {
+                        plugin.getBobberService().attachBobber(player, event.getHook(), rod);
+                    }
                 } else if (event.getHook() != null) {
                     plugin.getMinigameService().registerManualHook(player, event.getHook(), rod);
+                    if (plugin.getBobberService() != null) {
+                        plugin.getBobberService().attachBobber(player, event.getHook(), rod);
+                    }
                     if (plugin.getTutorialService() != null) {
                         plugin.getTutorialService().promptOnFirstCast(player);
                     }
@@ -121,6 +127,9 @@ public class FishingListener implements Listener {
             }
 
             case BITE -> {
+                if (plugin.getBobberService() != null) {
+                    plugin.getBobberService().onBiteBurst(player);
+                }
                 if (plugin.getRodManager().canPlayerAutoCatch(player, rod)
                         && plugin.getAfkFishingService().isAutoFishingEnabled(player)
                         && event.getHook() != null) {
@@ -147,11 +156,17 @@ public class FishingListener implements Listener {
             case REEL_IN, IN_GROUND, FAILED_ATTEMPT -> {
                 plugin.getAfkFishingService().cancelCast(player);
                 plugin.getMinigameService().clearManualHook(player.getUniqueId());
+                if (plugin.getBobberService() != null) {
+                    plugin.getBobberService().removeBobber(player.getUniqueId());
+                }
             }
 
             case CAUGHT_FISH -> {
                 plugin.getAfkFishingService().cancelCast(player);
                 plugin.getMinigameService().clearManualHook(player.getUniqueId());
+                if (plugin.getBobberService() != null) {
+                    plugin.getBobberService().removeBobber(player.getUniqueId());
+                }
                 if (event.getCaught() instanceof Item caughtEntity) {
                     FishingZone zone = plugin.getZoneManager().getZoneAt(caughtEntity.getLocation());
                     if (zone == null) {
@@ -308,6 +323,7 @@ public class FishingListener implements Listener {
         plugin.getAfkFishingService().cancelCast(player);
         plugin.getMinigameService().clearManualHook(player.getUniqueId());
         plugin.getMinigameService().cancelSession(player.getUniqueId(), "<red>Tali terlepas! Joran diganti saat reel.</red>");
+        if (plugin.getBobberService() != null) plugin.getBobberService().removeBobber(player.getUniqueId());
     }
 
     @EventHandler
@@ -316,6 +332,7 @@ public class FishingListener implements Listener {
         plugin.getAfkFishingService().cancelCast(player);
         plugin.getMinigameService().clearManualHook(player.getUniqueId());
         plugin.getMinigameService().cancelSession(player.getUniqueId(), "<red>Tali terlepas! Tangan joran ditukar.</red>");
+        if (plugin.getBobberService() != null) plugin.getBobberService().removeBobber(player.getUniqueId());
     }
 
     @EventHandler
@@ -325,6 +342,7 @@ public class FishingListener implements Listener {
             plugin.getAfkFishingService().cancelCast(player);
             plugin.getMinigameService().clearManualHook(player.getUniqueId());
             plugin.getMinigameService().cancelSession(player.getUniqueId(), "<red>Tali terlepas! Joran dijatuhkan.</red>");
+            if (plugin.getBobberService() != null) plugin.getBobberService().removeBobber(player.getUniqueId());
         }
     }
 
@@ -356,6 +374,7 @@ public class FishingListener implements Listener {
         plugin.getAfkFishingService().cancelCast(player);
         plugin.getMinigameService().clearManualHook(player.getUniqueId());
         plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
+        if (plugin.getBobberService() != null) plugin.getBobberService().removeBobber(player.getUniqueId());
         plugin.getZoneManager().updatePlayerZone(player);
     }
 
@@ -365,6 +384,7 @@ public class FishingListener implements Listener {
         plugin.getAfkFishingService().cancelCast(player);
         plugin.getMinigameService().clearManualHook(player.getUniqueId());
         plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
+        if (plugin.getBobberService() != null) plugin.getBobberService().removeBobber(player.getUniqueId());
         plugin.getZoneManager().updatePlayerZone(player);
     }
 
@@ -374,6 +394,7 @@ public class FishingListener implements Listener {
         plugin.getAfkFishingService().cancelCast(player);
         plugin.getMinigameService().clearManualHook(player.getUniqueId());
         plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
+        if (plugin.getBobberService() != null) plugin.getBobberService().removeBobber(player.getUniqueId());
     }
 
     @EventHandler
@@ -382,6 +403,7 @@ public class FishingListener implements Listener {
         plugin.getAfkFishingService().cancelCast(player);
         plugin.getMinigameService().clearManualHook(player.getUniqueId());
         plugin.getMinigameService().cancelSession(player.getUniqueId(), null);
+        if (plugin.getBobberService() != null) plugin.getBobberService().removeBobber(player.getUniqueId());
         plugin.getZoneManager().clearPlayerZone(player.getUniqueId());
         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
     }

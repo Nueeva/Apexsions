@@ -3,9 +3,11 @@ package com.apexsions.fishing.gui.profile;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.BaitShopGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
+import com.apexsions.fishing.gui.FishingBobberGUI;
 import com.apexsions.fishing.gui.FishingBountyGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
+import com.apexsions.fishing.model.BobberCosmetic;
 import com.apexsions.fishing.model.PlayerFishingStats;
 import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AutoCatchRodManager;
@@ -43,6 +45,7 @@ public class FishingProfileGUI implements InventoryHolder {
     public static final int SLOT_BOUNTIES = 10;
     public static final int SLOT_LIVE_EVENT = 12;
     public static final int SLOT_STATS = 13;
+    public static final int SLOT_BOBBERS = 14;
     public static final int SLOT_BAIT = 19;
     public static final int SLOT_VAULT = 20;
     public static final int SLOT_JOURNAL = 21;
@@ -163,6 +166,25 @@ public class FishingProfileGUI implements InventoryHolder {
                 "<#38bdf8><bold>Event & Booster Global</bold></#38bdf8>",
                 eventLore));
 
+        // Slot 14: 3D Fisch-Style Cosmetic Bobbers (Black Hole, Sakura Lantern, Duck, Royal Crown, etc.)
+        String selBobber = stats.getSelectedBobber();
+        BobberCosmetic activeBobber = (selBobber != null && !selBobber.equalsIgnoreCase(BobberCosmetic.MODE_AUTO))
+                ? BobberCosmetic.fromId(selBobber)
+                : null;
+        String bobberLbl = activeBobber != null ? activeBobber.getDisplayName() : "<gold>Otomatis (Ikut Joran)</gold>";
+        inventory.setItem(SLOT_BOBBERS, createGuiItem(
+                BobberCosmetic.ITEM_MATERIAL,
+                "<light_purple><bold>Koleksi Pelampung 3D</bold></light_purple>",
+                List.of(
+                        "<gray>Ubah pelampung 3D gaya Fisch secara terpisah</gray>",
+                        "<gray>dari joran Anda (Black Hole, Duck, Lantern, dll)!</gray>",
+                        "",
+                        "<gray>Aktif:</gray> " + bobberLbl,
+                        "",
+                        "<yellow>Klik untuk buka Lemari Pelampung (/fish bobber)</yellow>"
+                ),
+                activeBobber != null ? activeBobber.getCustomModelData() : BobberCosmetic.BLACK_HOLE.getCustomModelData()));
+
         inventory.setItem(SLOT_BAIT, createGuiItem(Material.GLOW_BERRIES,
                 "<gold><bold>Toko Kuota Umpan</bold></gold>",
                 List.of(
@@ -274,6 +296,10 @@ public class FishingProfileGUI implements InventoryHolder {
             case SLOT_LIVE_EVENT -> {
                 player.closeInventory();
                 player.performCommand("fish derby");
+            }
+            case SLOT_BOBBERS -> {
+                new FishingBobberGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.2f);
             }
             case SLOT_BAIT -> {
                 new BaitShopGUI(plugin, player).open();

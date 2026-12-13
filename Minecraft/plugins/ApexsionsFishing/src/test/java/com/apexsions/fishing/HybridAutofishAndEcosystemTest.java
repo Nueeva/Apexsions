@@ -2,6 +2,7 @@ package com.apexsions.fishing;
 
 import com.apexsions.fishing.command.FishingAreaCommand;
 import com.apexsions.fishing.model.AutoCatchMode;
+import com.apexsions.fishing.model.BobberCosmetic;
 import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
 import com.apexsions.fishing.model.FishingLootItem;
@@ -205,5 +206,35 @@ class HybridAutofishAndEcosystemTest {
         assertTrue(cmd.onCommand(admin, bukkitCmd, "fishingarea", new String[]{"boost", "toggle"}));
         assertFalse(cfg.getBoolean("fishing-area.boost.enabled"));
         verify(plugin, times(3)).saveConfig();
+    }
+
+    @Test
+    @DisplayName("10 Fisch-style 3D Bobbers have unique CMDs, AUTO rod mapping, and unlock rules")
+    void cosmeticBobbersMapToRodsAndUnlockCleanly() {
+        assertEquals(10, BobberCosmetic.values().length);
+        java.util.Set<Integer> cmds = new java.util.HashSet<>();
+        for (BobberCosmetic b : BobberCosmetic.values()) {
+            assertTrue(b.getCustomModelData() >= 2101 && b.getCustomModelData() <= 2110);
+            assertTrue(cmds.add(b.getCustomModelData()), "Duplicate bobber CMD: " + b.getCustomModelData());
+        }
+        assertEquals(BobberCosmetic.FROST_STAR, BobberCosmetic.forRodId("heavens_rod"));
+        assertEquals(BobberCosmetic.GHOST_LANTERN, BobberCosmetic.forRodId("rod_of_the_depths"));
+        assertEquals(BobberCosmetic.ATLANTEAN, BobberCosmetic.forRodId("trident_rod"));
+        assertEquals(BobberCosmetic.HALO_PEARL, BobberCosmetic.forRodId("destiny_rod"));
+        assertEquals(BobberCosmetic.AQUA_ORB, BobberCosmetic.forRodId("unknown_rod"));
+
+        PlayerFishingStats stats = new PlayerFishingStats(UUID.randomUUID());
+        Player regular = mock(Player.class);
+        assertTrue(BobberCosmetic.AQUA_ORB.isUnlockedFor(regular, stats));
+        assertFalse(BobberCosmetic.BLACK_HOLE.isUnlockedFor(regular, stats));
+
+        Player archon = mock(Player.class);
+        when(archon.hasPermission("apexsions.rank.archon")).thenReturn(true);
+        assertTrue(BobberCosmetic.BLACK_HOLE.isUnlockedFor(archon, stats));
+
+        stats.unlockBobber("black_hole");
+        stats.setSelectedBobber("black_hole");
+        assertTrue(BobberCosmetic.BLACK_HOLE.isUnlockedFor(regular, stats));
+        assertEquals("black_hole", stats.getSelectedBobber());
     }
 }

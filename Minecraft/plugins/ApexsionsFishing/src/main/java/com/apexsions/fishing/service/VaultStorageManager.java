@@ -77,7 +77,9 @@ public class VaultStorageManager {
             @Nullable Map<String, Double> personalBests,
             @Nullable Integer pityCounter,
             @Nullable Set<String> completedTutorials,
-            @Nullable Set<String> claimedBounties
+            @Nullable Set<String> claimedBounties,
+            @Nullable String selectedBobber,
+            @Nullable Set<String> unlockedBobbers
     ) {}
 
     public VaultStorageManager(@NotNull ApexsionsFishing plugin) {
@@ -261,6 +263,10 @@ public class VaultStorageManager {
         for (String b : cfg.getStringList("stats.claimed-bounties")) {
             stats.markBountyClaimed(b);
         }
+        stats.setSelectedBobber(cfg.getString("stats.selected-bobber", "AUTO"));
+        for (String ub : cfg.getStringList("stats.unlocked-bobbers")) {
+            stats.unlockBobber(ub);
+        }
 
         ConfigurationSection pbSec = cfg.getConfigurationSection("stats.personal-bests");
         if (pbSec != null) {
@@ -345,6 +351,8 @@ public class VaultStorageManager {
         Integer pityCounter = null;
         Set<String> completedTutorials = null;
         Set<String> claimedBounties = null;
+        String selectedBobber = null;
+        Set<String> unlockedBobbers = null;
         if (stats != null) {
             totalCaught = stats.getTotalFishCaught();
             totalWeight = stats.getTotalWeightCaught();
@@ -358,13 +366,15 @@ public class VaultStorageManager {
             pityCounter = stats.getPityCounter();
             completedTutorials = new HashSet<>(stats.getCompletedTutorials());
             claimedBounties = new HashSet<>(stats.getClaimedBounties());
+            selectedBobber = stats.getSelectedBobber();
+            unlockedBobbers = new HashSet<>(stats.getUnlockedBobbers());
         }
 
         return new PlayerSaveSnapshot(
                 uuid, unlockedPages, pagesCopy,
                 totalCaught, totalWeight, heaviestWeight, heaviestName,
                 secretCatches, virtualBait, autoFishingEnabled, preferDiamondCurrency, personalBests,
-                pityCounter, completedTutorials, claimedBounties
+                pityCounter, completedTutorials, claimedBounties, selectedBobber, unlockedBobbers
         );
     }
 
@@ -405,6 +415,8 @@ public class VaultStorageManager {
                 cfg.set("stats.pity-counter", snapshot.pityCounter() != null ? snapshot.pityCounter() : 0);
                 cfg.set("stats.completed-tutorials", snapshot.completedTutorials() != null ? new ArrayList<>(snapshot.completedTutorials()) : List.of());
                 cfg.set("stats.claimed-bounties", snapshot.claimedBounties() != null ? new ArrayList<>(snapshot.claimedBounties()) : List.of());
+                cfg.set("stats.selected-bobber", snapshot.selectedBobber() != null ? snapshot.selectedBobber() : "AUTO");
+                cfg.set("stats.unlocked-bobbers", snapshot.unlockedBobbers() != null ? new ArrayList<>(snapshot.unlockedBobbers()) : List.of());
                 cfg.set("stats.personal-bests", null);
                 if (snapshot.personalBests() != null) {
                     for (Map.Entry<String, Double> pb : snapshot.personalBests().entrySet()) {

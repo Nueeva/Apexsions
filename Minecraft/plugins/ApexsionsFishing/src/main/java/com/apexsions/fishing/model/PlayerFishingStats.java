@@ -24,6 +24,8 @@ public class PlayerFishingStats {
     private int comboStreak = 0;
     private final Set<String> completedTutorials = new HashSet<>();
     private final Set<String> claimedBounties = new HashSet<>();
+    private String selectedBobber = BobberCosmetic.MODE_AUTO;
+    private final Set<String> unlockedBobbers = new HashSet<>();
 
     public PlayerFishingStats(UUID uuid) {
         this.uuid = uuid;
@@ -211,5 +213,29 @@ public class PlayerFishingStats {
 
     public Set<String> getClaimedBounties() {
         return claimedBounties;
+    }
+
+    public String getSelectedBobber() {
+        return selectedBobber;
+    }
+
+    public void setSelectedBobber(String bobberId) {
+        this.selectedBobber = (bobberId == null || bobberId.isBlank())
+                ? BobberCosmetic.MODE_AUTO
+                : bobberId.trim();
+    }
+
+    public boolean hasUnlockedBobber(String bobberId) {
+        return bobberId != null && unlockedBobbers.contains(bobberId.toLowerCase(Locale.ROOT));
+    }
+
+    public void unlockBobber(String bobberId) {
+        if (bobberId != null && !bobberId.isBlank()) {
+            unlockedBobbers.add(bobberId.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    public Set<String> getUnlockedBobbers() {
+        return unlockedBobbers;
     }
 }
