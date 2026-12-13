@@ -306,27 +306,8 @@ public class KingdomInfoGUI implements Listener {
         Optional<PlayerData> pDataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
         UUID playerRegId = pDataOpt.map(PlayerData::getRegionId).orElse(null);
 
-        boolean isStaff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
         ItemStack actionBtn;
-        if (isStaff) {
-            actionBtn = new ItemStack(Material.BEACON);
-            ItemMeta m = actionBtn.getItemMeta();
-            if (m != null) {
-                m.displayName(mm.deserialize("<aqua><bold>Aetherion Conclave</bold></aqua>"));
-                m.lore(List.of(
-                        Component.empty(),
-                        mm.deserialize("<gray>Wilayah Asal: <aqua>Aetherion</aqua></gray>"),
-                        mm.deserialize("<gray>Otoritas: <gold>Dewan Pengawas Staf</gold></gray>"),
-                        Component.empty(),
-                        mm.deserialize("<dark_gray>Sebagai anggota Aetherion Conclave, kamu</dark_gray>"),
-                        mm.deserialize("<dark_gray>mengawasi keseimbangan server dan tidak</dark_gray>"),
-                        mm.deserialize("<dark_gray>terikat sumpah setia kerajaan pemain.</dark_gray>")
-                ));
-                m.addEnchant(Enchantment.UNBREAKING, 1, true);
-                m.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-                actionBtn.setItemMeta(m);
-            }
-        } else if (playerRegId != null && playerRegId.equals(region.getId())) {
+        if (playerRegId != null && playerRegId.equals(region.getId())) {
             actionBtn = new ItemStack(Material.EMERALD_BLOCK);
             ItemMeta m = actionBtn.getItemMeta();
             if (m != null) {
@@ -403,14 +384,6 @@ public class KingdomInfoGUI implements Listener {
 
         // Action / Pledge Allegiance button (Slot 49)
         if (slot == 49) {
-            if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-                player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
-                player.sendMessage(mm.deserialize(
-                        "<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <aqua>Sebagai anggota <bold>Aetherion Conclave</bold>, kamu tidak dapat terikat sumpah kerajaan pemain.</aqua>"
-                ));
-                return;
-            }
-
             Optional<PlayerData> pDataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
             if (pDataOpt.isEmpty()) {
                 player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <red>Data profilmu sedang dimuat. Silakan coba lagi.</red>"));

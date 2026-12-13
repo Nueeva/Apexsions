@@ -10,14 +10,14 @@ channels:
     name: "Global"
     prefix: "<#64748b>[<color:#38bdf8>G</color>]</#64748b>"
     permission: "apexsionschat.channel.global"
-    format: "{rank} {identity} <#64748b>·</#64748b> {player} <#94a3b8>»</#94a3b8> {message}"
+    format: "{rank} <#64748b>[</#64748b><#e2e8f0>Lv.{level}</#e2e8f0> <#64748b>·</#64748b> {identity}<#64748b>]</#64748b> {player} <#94a3b8>»</#94a3b8> {message}"
     kingdom-filtering: false
 
   kingdom:
     name: "Kingdom"
     prefix: "<#64748b>[<gold>K</gold>]</#64748b>"
     permission: "apexsionschat.channel.kingdom"
-    format: "{channel_prefix} {rank} {identity} <#64748b>·</#64748b> {player} <#94a3b8>»</#94a3b8> <color:#fde68a>{message}</color>"
+    format: "{channel_prefix} {rank} <#64748b>[</#64748b><#e2e8f0>Lv.{level}</#e2e8f0> <#64748b>·</#64748b> {identity}<#64748b>]</#64748b> {player} <#94a3b8>»</#94a3b8> <color:#fde68a>{message}</color>"
     kingdom-filtering: true
 
   staff:
@@ -30,7 +30,6 @@ channels:
 # Kingdom chat tags matching ApexsionsCore single palette
 kingdom-tags:
   none: "<#94a3b8>[Unpledged]</#94a3b8>"
-  AETHERION: "<#38bdf8>[Aetherion]</#38bdf8>"
   ZENITHAR: "<#f5c542>[Zenithar]</#f5c542>"
   SOLTERRA: "<#ef5350>[Solterra]</#ef5350>"
   SYLVAMOOR: "<#2ecc71>[Sylvamoor]</#2ecc71>"

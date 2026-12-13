@@ -7,10 +7,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.entity.AbstractHorse;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Axolotl;
 import org.bukkit.entity.Boss;
 import org.bukkit.entity.Cat;
+import org.bukkit.entity.ChestedHorse;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -28,6 +30,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Rabbit;
 import org.bukkit.entity.Sheep;
 import org.bukkit.entity.Slime;
+import org.bukkit.entity.Steerable;
+import org.bukkit.entity.Strider;
 import org.bukkit.entity.Tameable;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.Wolf;
@@ -36,6 +40,7 @@ import org.bukkit.entity.ZombieVillager;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -66,6 +71,8 @@ public class MobStackManager {
     private final ApexsionsCorePlugin plugin;
     private final MiniMessage mm = MiniMessage.miniMessage();
     private final NamespacedKey countKey;
+    private final NamespacedKey protectedKey;
+    private final NamespacedKey eligibleKey;
 
     private BukkitTask scanTask;
 
@@ -75,6 +82,8 @@ public class MobStackManager {
     public MobStackManager(@NotNull ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
         this.countKey = new NamespacedKey(plugin, "stack_count");
+        this.protectedKey = new NamespacedKey(plugin, "stack_protected");
+        this.eligibleKey = new NamespacedKey(plugin, "stack_eligible");
     }
 
     public ApexsionsCorePlugin getPlugin() {
@@ -167,8 +176,40 @@ public class MobStackManager {
         return false;
     }
 
-    private boolean mergeableReason(@NotNull CreatureSpawnEvent.SpawnReason reason) {
-        return !isIgnoredSpawnReason(reason);
+    private static final List<String> DEFAULT_ALLOWED_SPAWN_REASONS = List.of(
+            "NATURAL",
+            "CHUNK_GEN",
+            "SPAWNER",
+            "TRIAL_SPAWNER",
+            "JOCKEY",
+            "MOUNT",
+            "PATROL",
+            "REINFORCEMENTS",
+            "NETHER_PORTAL",
+            "SILVERFISH_BLOCK"
+    );
+
+    private boolean isAllowedSpawnReason(@NotNull CreatureSpawnEvent.SpawnReason reason) {
+        List<String> allowed = plugin.getConfig().getStringList("mob-stacking.allowed-spawn-reasons");
+        if (allowed == null || allowed.isEmpty()) {
+            allowed = DEFAULT_ALLOWED_SPAWN_REASONS;
+        }
+        for (String al : allowed) {
+            if (al == null) {
+                continue;
+            }
+            if ("*".equals(al.trim()) || "ALL".equalsIgnoreCase(al.trim()) || al.equalsIgnoreCase(reason.name())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean mergeableReason(CreatureSpawnEvent.SpawnReason reason) {
+        if (reason == null) {
+            return false;
+        }
+        return !isIgnoredSpawnReason(reason) && isAllowedSpawnReason(reason);
     }
 
     // --- Lifecycle ---
@@ -237,6 +278,26 @@ public class MobStackManager {
         return mm.deserialize(text);
     }
 
+    public boolean isStackProtected(@NotNull Entity entity) {
+        return entity.getPersistentDataContainer().has(protectedKey, PersistentDataType.BYTE);
+    }
+
+    public void markProtected(@NotNull Entity entity) {
+        PersistentDataContainer pdc = entity.getPersistentDataContainer();
+        pdc.set(protectedKey, PersistentDataType.BYTE, (byte) 1);
+        pdc.remove(eligibleKey);
+    }
+
+    public boolean isStackEligible(@NotNull Entity entity) {
+        return entity.getPersistentDataContainer().has(eligibleKey, PersistentDataType.BYTE);
+    }
+
+    public void markEligible(@NotNull Entity entity) {
+        if (!isStackProtected(entity)) {
+            entity.getPersistentDataContainer().set(eligibleKey, PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
     public boolean isStackable(@NotNull Entity entity) {
         if (!entity.isValid() || entity.isDead()) {
             return false;
@@ -244,30 +305,49 @@ public class MobStackManager {
         if (!(entity instanceof Mob mob) || entity instanceof Boss) {
             return false;
         }
+        if (isStackProtected(mob)) {
+            return false;
+        }
         if (entity instanceof Player || (entity instanceof Tameable tameable && tameable.isTamed())) {
+            return false;
+        }
+        if (entity instanceof AbstractHorse || entity instanceof Strider) {
             return false;
         }
         if (!mob.getPassengers().isEmpty() || mob.isInsideVehicle()) {
             return false;
         }
+        if (entity instanceof Steerable steerable && steerable.hasSaddle()) {
+            return false;
+        }
+        if (entity instanceof ChestedHorse chested && chested.isCarryingChest()) {
+            return false;
+        }
         if (mob.getEquipment() != null) {
-            for (var item : mob.getEquipment().getArmorContents()) {
-                if (item != null && !item.getType().isAir()) {
-                    return false;
+            var eq = mob.getEquipment();
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                try {
+                    ItemStack item = eq.getItem(slot);
+                    if (item != null && !item.getType().isAir()) {
+                        return false;
+                    }
+                } catch (IllegalArgumentException | UnsupportedOperationException ignored) {
+                    // Slot not supported by this entity type or Paper runtime version
                 }
-            }
-            if (mob.getEquipment().getItemInMainHand() != null && !mob.getEquipment().getItemInMainHand().getType().isAir()) {
-                return false;
-            }
-            if (mob.getEquipment().getItemInOffHand() != null && !mob.getEquipment().getItemInOffHand().getType().isAir()) {
-                return false;
             }
         }
         if (mob.isLeashed()) {
             return false;
         }
-        if (respectCustomNames() && mob.customName() != null && getStackCount(mob) <= 1) {
+        int stackCount = getStackCount(mob);
+        if (respectCustomNames() && mob.customName() != null && stackCount <= 1) {
             return false;
+        }
+        if (stackCount <= 1 && !isStackEligible(mob)) {
+            CreatureSpawnEvent.SpawnReason spawnReason = mob.getEntitySpawnReason();
+            if (!mergeableReason(spawnReason)) {
+                return false;
+            }
         }
         return isWorldEnabled(mob.getWorld()) && !isIgnoredType(mob.getType());
     }
@@ -570,6 +650,7 @@ public class MobStackManager {
                     Class<? extends Mob> mobClass = (Class<? extends Mob>) entityClass;
                     // Consumer executes BEFORE CreatureSpawnEvent, ensuring PDC count and state are set.
                     world.spawn(loc, mobClass, CreatureSpawnEvent.SpawnReason.CUSTOM, rep -> {
+                        markEligible(rep);
                         setStackCount(rep, remaining);
                         copyEntityState(dead, rep);
                     });

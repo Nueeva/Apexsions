@@ -74,15 +74,11 @@ public class KingdomProfileGUI implements Listener {
         int unclaimedCount = plugin.getRewardManager().getUnclaimedCount(data);
 
         Optional<Region> regionOpt = data.getRegionId() != null ? plugin.getRegionManager().getRegion(data.getRegionId()) : Optional.empty();
-        boolean isStaff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
         if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
             String emu = plugin.getMortalEmulationManager().getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
             regionOpt = plugin.getRegionManager().getRegion(emu);
-            isStaff = false;
         }
-        String kingdomDisplay = regionOpt.map(Region::getDisplayName).orElse(
-                isStaff ? "<aqua><bold>Aetherion (Conclave)</bold></aqua>" : "<gray>Belum Memilih</gray>"
-        );
+        String kingdomDisplay = regionOpt.map(Region::getDisplayName).orElse("<gray>Belum Memilih</gray>");
 
         ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
@@ -97,9 +93,14 @@ public class KingdomProfileGUI implements Listener {
             lore.add(miniMessage.deserialize("<gray>Kerajaan: " + kingdomDisplay + "</gray>"));
 
             com.apexsions.core.level.stat.PlayerProgressionStats stats = com.apexsions.core.level.stat.PlayerStatCalculator.calculate(level);
+            boolean hasKingdom = regionOpt.isPresent();
+            double activeMaxHealth = hasKingdom ? stats.getTotalMaxHealth() : 20.0;
+            String healthSuffix = hasKingdom
+                    ? "<dark_gray>(+" + stats.healthBonus() + " dari Level)</dark_gray>"
+                    : "<dark_gray>(Pilih kerajaan untuk +" + stats.healthBonus() + " HP)</dark_gray>";
             lore.add(Component.empty());
             lore.add(miniMessage.deserialize("<#f5c542><bold>Statistik Progresi</bold></#f5c542>"));
-            lore.add(miniMessage.deserialize("<gray>Max Health: <green>" + stats.getTotalMaxHealth() + " HP</green> <dark_gray>(+" + stats.healthBonus() + " dari Level)</dark_gray></gray>"));
+            lore.add(miniMessage.deserialize("<gray>Max Health: <green>" + activeMaxHealth + " HP</green> " + healthSuffix));
             lore.add(miniMessage.deserialize("<gray>Base Attack: <red>+" + stats.attackBonus() + "</red> <dark_gray>(Bonus Fisik)</dark_gray></gray>"));
             lore.add(miniMessage.deserialize("<gray>PvE Mastery: <aqua>" + stats.getFormattedPveDamagePercent() + " Dmg</aqua> <dark_gray>·</dark_gray> <aqua>" + stats.getFormattedPveResistancePercent() + " Resis</aqua></gray>"));
             lore.add(miniMessage.deserialize("<gray>Profil PvP: <white>Seimbang</white> <dark_gray>(Batas +4 HP / +0.8 Atk)</dark_gray></gray>"));
@@ -127,15 +128,7 @@ public class KingdomProfileGUI implements Listener {
         }
 
         // 3. Slot 20: Kingdom Card
-        if (isStaff && regionOpt.isEmpty()) {
-            ItemStack conclaveItem = createItem(Material.BEACON,
-                    "<aqua><bold>Aetherion Conclave</bold></aqua>",
-                    "<gray>Wilayah: <aqua>Aetherion</aqua></gray>",
-                    "<gray>Status: <#f5c542>Dewan Pengawas Staf</#f5c542></gray>",
-                    "<gray>Peran: <white>Menjaga keseimbangan Apexsions</white></gray>",
-                    "<dark_gray>Tidak terikat faksi kerajaan pemain.</dark_gray>");
-            inv.setItem(20, conclaveItem);
-        } else if (regionOpt.isPresent()) {
+        if (regionOpt.isPresent()) {
             Region reg = regionOpt.get();
             Material iconMat = switch (reg.getKey()) {
                 case "ZENITHAR" -> Material.GOLD_BLOCK;
@@ -237,13 +230,6 @@ public class KingdomProfileGUI implements Listener {
 
         // Kingdom choose (Slot 20)
         if (slot == 20) {
-            if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-                player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
-                player.sendMessage(miniMessage.deserialize(
-                        "<aqua><bold>Aetherion</bold></aqua> <dark_gray>·</dark_gray> <gray>Sebagai staf Conclave, kamu tidak terikat pada kerajaan pemain.</gray>"
-                ));
-                return;
-            }
             Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
             if (dataOpt.isPresent() && !dataOpt.get().hasRegion()) {
                 plugin.getRegionSelectionGUI().open(player);
@@ -259,20 +245,13 @@ public class KingdomProfileGUI implements Listener {
 
         // Teleport to Kingdom Capital (Slot 24)
         if (slot == 24) {
-            if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(player.getUniqueId())) {
-                player.closeInventory();
-                plugin.getRegionTeleportService().teleportToRegion(player);
-                return;
-            }
             Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
             if (dataOpt.isPresent() && dataOpt.get().hasRegion()) {
                 player.closeInventory();
                 plugin.getRegionTeleportService().teleportToRegion(player);
-            } else if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
+            } else {
                 player.closeInventory();
-                if (plugin.getConclaveNavigationGUI() != null) {
-                    plugin.getConclaveNavigationGUI().open(player);
-                }
+                plugin.getRegionSelectionGUI().open(player);
             }
             return;
         }

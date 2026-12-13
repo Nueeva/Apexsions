@@ -21,7 +21,8 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 | `%apexsions_req_xp%` | `%apexsions_xp_needed%`<br>`%apexsions_next_xp%` | Angka / Teks | `10000` atau `MAX` | Jumlah XP yang diperlukan untuk mencapai level berikutnya. Menampilkan `MAX` jika sudah level tertinggi. |
 | `%apexsions_xp_progressbar%` | `%apexsions_progressbar%` | Visual Bar | `&e████&8░░░░░░` | Batang kemajuan (progress bar 10 segmen). Kuning (`&e`) untuk bagian terisi dan abu-abu (`&8`) untuk sisa. |
 | `%apexsions_level_title%` | - | String | `Kesatria Pemula` | Gelar level resmi yang didapatkan sesuai pencapaian level pemain. |
-| `%apexsions_level_badge%` | - | MiniMessage | `<gradient:#f1c40f:#e67e22><bold>[Lv.15]</bold></gradient>` | Badge level bergaya gradien emas-oranye untuk chat, TAB, atau title. |
+| `%apexsions_level_badge%` | - | MiniMessage | `<gray>Lv. 15</gray>` | Badge level ringkas untuk chat, TAB, atau title. |
+| `%apexsions_level_kingdom_badge%` | - | MiniMessage | `<#f5c542>Lv.15</#f5c542>` | Badge level (`Lv.X`) dengan warna khas kerajaan pemain (abu-abu jika belum memilih). |
 
 ---
 
@@ -31,7 +32,8 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 | :--- | :--- | :--- | :--- | :--- |
 | `%apexsions_region%` | `%apexsions_kingdom%` | ID / Key (String) | `ZENITHAR`, `SOLTERRA`, `SYLVAMOOR`, `NONE` | ID internal kerajaan yang dipilih pemain. Menampilkan `NONE` jika belum memilih. |
 | `%apexsions_region_name%` | `%apexsions_kingdom_name%`<br>`%apexsions_kingdom_formatted%` | String | `Zenithar`, `Solterra`, `Sylvamoor`, `Belum Memilih` | Nama tampilan resmi kerajaan pemain. |
-| `%apexsions_kingdom_badge%` | - | MiniMessage | `<gradient:#ffd700:#ffa502><bold>[ZENITHAR]</bold></gradient>` | Badge kerajaan bergaya warna gradien khas masing-masing kerajaan. |
+| `%apexsions_kingdom_badge%` | - | MiniMessage | `<#f5c542>Zenithar</#f5c542>` | Badge kerajaan dengan warna tunggal khas masing-masing kerajaan. |
+| `%apexsions_kingdom_short%` | - | MiniMessage | `<#f5c542>[ZEN]</#f5c542>` | Singkatan 3 huruf kerajaan berwarna (`[ZEN]`, `[SOL]`, `[SYL]`, atau kosong jika belum memilih). |
 | `%apexsions_current_territory%` | - | ID / Key | `ZENITHAR` atau `WILDERNESS` | ID wilayah tempat pemain sedang berdiri saat ini. Menampilkan `WILDERNESS` di alam liar. |
 | `%apexsions_current_territory_name%` | - | String | `Zenithar` atau `Wilderness` | Nama tampilan wilayah tempat pemain berdiri saat ini. |
 | `%apexsions_in_own_territory%` | - | Boolean | `true` atau `false` | Memeriksa apakah pemain sedang berada di dalam wilayah kerajaannya sendiri. |
@@ -59,9 +61,10 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 
 | Placeholder | Alias Alternatif | Tipe Nilai | Contoh Output | Keterangan Lengkap |
 | :--- | :--- | :--- | :--- | :--- |
-| `%apexsions_title_of_kingdom%` | `%apexsions_identity%` | String (Plain) | `Warrior of Zenithar`, `Architect of Aetherion`, `Novice` | Identitas terpadu pemain (`{Title} of {Kingdom}`). Otomatis menampilkan `Monarch of <Kerajaan>` untuk raja dan `{Rank} of Aetherion` untuk staf Conclave. |
-| `%apexsions_title_of_kingdom_formatted%` | `%apexsions_identity_formatted%` | MiniMessage | `<#f5c542>Warrior of Zenithar</#f5c542>` | Identitas terpadu dengan satu palet warna kerajaan (Zenithar `#f5c542`, Solterra `#ef5350`, Sylvamoor `#2ecc71`, Aetherion `#38bdf8`, Unpledged `#94a3b8`). |
+| `%apexsions_title_of_kingdom%` | `%apexsions_identity%` | String (Plain) | `Warrior of Zenithar`, `Monarch of Solterra`, `Novice` | Identitas terpadu pemain (`{Title} of {Kingdom}`). Otomatis menampilkan `Monarch of <Kerajaan>` untuk raja dan mengikuti pilihan kerajaan bagi seluruh pemain maupun staf. |
+| `%apexsions_title_of_kingdom_formatted%` | `%apexsions_identity_formatted%` | MiniMessage | `<#f5c542>Warrior of Zenithar</#f5c542>` | Identitas terpadu dengan satu palet warna kerajaan (Zenithar `#f5c542`, Solterra `#ef5350`, Sylvamoor `#2ecc71`, Unpledged `#94a3b8`). |
 | `%apexsions_active_title%` | `%apexsions_custom_title%` | String | `Monarch of Zenithar` atau `Warrior` | Gelar aktif pemain. |
+| `%apexsions_effective_title%` | - | String | `Sultan` atau `Warrior` | Menampilkan gelar `/titles` jika sedang dipakai, atau otomatis fallback ke gelar level pemain. |
 | `%apexsions_title_display%` | `%apexsions_active_title_display%` | String | `Warrior` atau `&7-` | Sama seperti di atas, mengembalikan `-` jika belum punya gelar. |
 | `%apexsions_title_suffix%` | `%apexsions_active_title_suffix%` | String | ` &8[&fWarrior&8]` atau *(kosong)* | Format akhiran gelar siap tempel. |
 

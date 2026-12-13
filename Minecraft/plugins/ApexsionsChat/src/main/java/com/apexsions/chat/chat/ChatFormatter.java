@@ -61,9 +61,6 @@ public class ChatFormatter {
         String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack);
         int level = profile != null ? profile.level() : 1;
         String regionKey = profile != null ? profile.kingdomKey() : "NONE";
-        if (regionKey.equalsIgnoreCase("NONE") && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            regionKey = "AETHERION";
-        }
         String kingdomTag = getKingdomTag(regionKey);
 
         String chatIdentityFormatted = IdentityFormatter.formatChatIdentityMiniMessage(

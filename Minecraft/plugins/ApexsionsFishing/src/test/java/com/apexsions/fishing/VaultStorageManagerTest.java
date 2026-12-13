@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VaultStorageManagerTest {
@@ -27,6 +28,8 @@ class VaultStorageManagerTest {
         statsA.recordCatch("bluefin_tuna", "<aqua>Tuna Sirip Biru</aqua>", 48.5, false);
         statsA.recordCatch("leviathan_essence", "<gradient:#ec4899:#8b5cf6>Inti Leviathan</gradient>", 1250.0, true);
         statsA.setVirtualBait(175);
+        statsA.setAutoFishingEnabled(false);
+        statsA.setPreferDiamondCurrency(true);
 
         // Player B: ONLY unlocked vault pages (in vaultCache, NEVER caught fish)
         UUID vaultOnlyUuid = UUID.randomUUID();
@@ -59,6 +62,8 @@ class VaultStorageManagerTest {
         assertEquals("<gradient:#ec4899:#8b5cf6>Inti Leviathan</gradient>", reloadedA.getHeaviestFishName());
         assertEquals(1, reloadedA.getSecretCatches());
         assertEquals(175, reloadedA.getVirtualBait());
+        assertFalse(reloadedA.isAutoFishingEnabled());
+        assertTrue(reloadedA.isPreferDiamondCurrency());
         assertEquals(48.5, reloadedA.getPersonalBest("bluefin_tuna"), 1e-6);
         assertEquals(1250.0, reloadedA.getPersonalBest("leviathan_essence"), 1e-6);
 

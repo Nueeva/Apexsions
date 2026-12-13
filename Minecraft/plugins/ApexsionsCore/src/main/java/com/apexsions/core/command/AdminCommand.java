@@ -372,12 +372,6 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(target)) {
-            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red><white><target></white> adalah staf Aetherion Conclave dan tidak dapat dimasukkan ke kerajaan pemain.</red>",
-                    Placeholder.unparsed("target", target.getName())));
-            return;
-        }
-
         String key = regionKey.toUpperCase(Locale.ROOT);
         if (key.equals("SIONS")) {
             sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>SIONS adalah zona terlarang (Terra Interdicta), bukan kerajaan pemain. Pilih: ZENITHAR, SOLTERRA, atau SYLVAMOOR.</red>"));
@@ -412,16 +406,9 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         plugin.getPlayerDataService().updateRegion(target.getUniqueId(), null);
-        boolean isStaff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(target);
-        if (isStaff) {
-            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Status kerajaan <white><target></white> dikembalikan ke Aetherion Conclave.</green>",
-                    Placeholder.unparsed("target", target.getName())));
-            target.sendMessage(miniMessage.deserialize("<aqua>Aetherion</aqua> <dark_gray>·</dark_gray> <gray>Afiliasi kerajaanmu telah direset kembali ke Aetherion Conclave.</gray>"));
-        } else {
-            sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Afiliasi kerajaan <white><target></white> berhasil direset.</green>",
-                    Placeholder.unparsed("target", target.getName())));
-            target.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Afiliasi kerajaanmu direset oleh admin. Pilih ulang lewat <white>/kingdom choose</white>.</gray>"));
-        }
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <green>Afiliasi kerajaan <white><target></white> berhasil direset.</green>",
+                Placeholder.unparsed("target", target.getName())));
+        target.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Afiliasi kerajaanmu direset oleh admin. Pilih ulang lewat <white>/kingdom choose</white>.</gray>"));
     }
 
     private void handleInfo(CommandSender sender, String playerName) {

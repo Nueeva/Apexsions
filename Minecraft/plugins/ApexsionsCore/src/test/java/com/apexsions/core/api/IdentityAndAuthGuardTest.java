@@ -33,10 +33,10 @@ class IdentityAndAuthGuardTest {
                 "Monarch of Solterra",
                 IdentityFormatter.formatTitleOfKingdomPlain("Monarch of Solterra", "SOLTERRA", "Solterra", "emperor", true)
         );
-        // Staff Aetherion
+        // Admin/staff in a mortal kingdom renders that kingdom's title cleanly
         assertEquals(
-                "Architect of Aetherion",
-                IdentityFormatter.formatTitleOfKingdomPlain("Novice", "AETHERION", "Aetherion", "architect", false)
+                "Warrior of Zenithar",
+                IdentityFormatter.formatTitleOfKingdomPlain("Warrior", "ZENITHAR", "Zenithar", "architect", false)
         );
         // Unpledged player
         assertEquals(
@@ -46,13 +46,13 @@ class IdentityAndAuthGuardTest {
     }
 
     @Test
-    @DisplayName("Nameplate lines show Level upfront + Title of Kingdom on Line 1 and Rank + Name on Line 2 without staff duplication")
+    @DisplayName("Nameplate lines show Level upfront in gold + Title of Kingdom on Line 1 and Rank + Name on Line 2")
     void formatsNameplateLines() {
         String playerLine1 = IdentityFormatter.formatNameplateLine1MiniMessage("Warrior", "ZENITHAR", "Zenithar", 42, false);
         assertEquals("<#f5c542>Lv. 42</#f5c542> <#94a3b8>·</#94a3b8> <#f5c542>Warrior of Zenithar</#f5c542>", playerLine1);
 
-        String staffLine1 = IdentityFormatter.formatNameplateLine1MiniMessage("Novice", "AETHERION", "Aetherion", 100, false);
-        assertEquals("<#f5c542>Lv. 100</#f5c542> <#94a3b8>·</#94a3b8> <#38bdf8>Conclave of Aetherion</#38bdf8>", staffLine1);
+        String unpledgedLine1 = IdentityFormatter.formatNameplateLine1MiniMessage("Novice", "NONE", "Belum Memilih", 1, false);
+        assertEquals("<#f5c542>Lv. 1</#f5c542> <#94a3b8>·</#94a3b8> <#94a3b8>Novice</#94a3b8>", unpledgedLine1);
 
         String rankPrefix = IdentityFormatter.formatNameplateRankPrefixMiniMessage("sions");
         assertEquals("<#22d3ee><bold>Sions</bold></#22d3ee> <#94a3b8>·</#94a3b8> ", rankPrefix);

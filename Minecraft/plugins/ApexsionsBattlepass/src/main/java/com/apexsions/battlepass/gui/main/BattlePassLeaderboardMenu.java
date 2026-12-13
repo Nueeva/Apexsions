@@ -47,7 +47,7 @@ public class BattlePassLeaderboardMenu extends Gui {
         PlayerData data = plugin.getPlayerManager().getPlayerData(player);
         int myRank = plugin.getLeaderboardService().getPlayerRank(player.getUniqueId());
         boolean isExempt = plugin.getLeaderboardService().isLeaderboardExempt(player.getUniqueId());
-        String rankStr = isExempt ? "Dikecualikan (Staf/Admin)" : ((myRank > 0 && myRank <= 100) ? ("#" + myRank) : "Belum Masuk Top 100");
+        String rankStr = (myRank > 0 && myRank <= 100) ? ("#" + myRank) : "Belum Masuk Top 100";
 
         int maxLevel = plugin.getRewardManager().getMaxLevel();
         int currentLevel = data != null ? data.getLevel() : 1;
@@ -58,16 +58,18 @@ public class BattlePassLeaderboardMenu extends Gui {
         Set<String> passes = data != null ? plugin.getPassManager().getEffectivePasses(data.getPasses()) : Set.of("FREE");
 
         // 1. Leaderboard Info Banner (Slot 0)
+        List<String> infoLore = new ArrayList<>();
+        infoLore.add("&7Peringkat seluruh pemain berdasarkan");
+        infoLore.add("&7Level & XP BattlePass pada Season ini.");
+        infoLore.add(" ");
+        if (!isExempt) {
+            infoLore.add("&7Peringkat Anda: &e" + rankStr);
+        }
+        infoLore.add("&7Total Peserta: &b" + totalEntries + " pemain");
+        infoLore.add("&7Season: &f" + (plugin.getSeasonManager().getCurrentSeason() != null ? plugin.getSeasonManager().getCurrentSeason().getName() : "Season Aktif"));
         setButton(0, new GuiButton(new ItemBuilder(Material.NETHER_STAR)
                 .name("&6&lTOP BATTLEPASS RANKINGS")
-                .lore(List.of(
-                        "&7Peringkat seluruh pemain berdasarkan",
-                        "&7Level & XP BattlePass pada Season ini.",
-                        " ",
-                        "&7Peringkat Anda: &e" + rankStr,
-                        "&7Total Peserta: &b" + totalEntries + " pemain",
-                        "&7Season: &f" + (plugin.getSeasonManager().getCurrentSeason() != null ? plugin.getSeasonManager().getCurrentSeason().getName() : "Season Aktif")
-                ))
+                .lore(infoLore)
                 .build()));
 
         double myRupiah = 0.0;
@@ -82,7 +84,9 @@ public class BattlePassLeaderboardMenu extends Gui {
         bpInfoLore.add("&7Nama: &f" + player.getName());
         bpInfoLore.add("&7Level BattlePass: &e" + currentLevel + " &8/ &f" + maxLevel);
         bpInfoLore.add("&7Saldo: &eRp." + String.format("%,.0f", myRupiah));
-        bpInfoLore.add("&7Peringkat Anda: &e" + rankStr);
+        if (!isExempt) {
+            bpInfoLore.add("&7Peringkat Anda: &e" + rankStr);
+        }
 
         setButton(4, new GuiButton(new ItemBuilder(Material.PLAYER_HEAD)
                 .skullOwner(player)
@@ -91,12 +95,14 @@ public class BattlePassLeaderboardMenu extends Gui {
                 .build()));
 
         // Season Clock Banner (Slot 8)
+        List<String> clockLore = new ArrayList<>();
+        clockLore.add("&7Sisa Waktu Season: &e" + seasonTimeLeft);
+        if (!isExempt) {
+            clockLore.add("&7Peringkat Anda: &a" + rankStr);
+        }
         setButton(8, new GuiButton(new ItemBuilder(Material.CLOCK)
                 .name("&6&lSEASON COUNTDOWN")
-                .lore(List.of(
-                        "&7Sisa Waktu Season: &e" + seasonTimeLeft,
-                        "&7Peringkat Anda: &a" + rankStr
-                ))
+                .lore(clockLore)
                 .build()));
 
         // 3. Render Pyramid Entries (Center 10 Slots)

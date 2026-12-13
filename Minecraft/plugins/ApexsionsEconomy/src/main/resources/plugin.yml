@@ -11,6 +11,12 @@ commands:
     usage: /economy
     permission: apexsionseconomy.use
     permission-message: "&cAnda tidak memiliki izin untuk menggunakan perintah ini."
+  baltop:
+    description: Pilih dan lihat peringkat kekayaan Rupiah (Rp.) atau Diamond
+    aliases: [balancetop, topekonomi]
+    usage: /baltop [rupiah|diamond] [halaman]
+    permission: apexsionseconomy.use
+    permission-message: "&cAnda tidak memiliki izin untuk melihat peringkat kekayaan."
   pay:
     description: Transfer currency to another player
     aliases: [transfer, kirimuang]

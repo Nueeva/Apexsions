@@ -37,7 +37,7 @@ public class KingdomChannel implements ChatChannel {
     public String getFormat() {
         FileConfiguration config = plugin.getConfigManager().getChannelsConfig();
         return config.getString("channels.kingdom.format",
-                "{channel_prefix} {rank} {identity} <#64748b>·</#64748b> {player} <#94a3b8>»</#94a3b8> <color:#fde68a>{message}</color>");
+                "{channel_prefix} {rank} <#64748b>[</#64748b><#e2e8f0>Lv.{level}</#e2e8f0> <#64748b>·</#64748b> {identity}<#64748b>]</#64748b> {player} <#94a3b8>»</#94a3b8> <color:#fde68a>{message}</color>");
     }
 
     @Override

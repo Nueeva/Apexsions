@@ -7,16 +7,15 @@ header-footer:
   designs:
     default:
       header:
-      - '<#f1c40f>&m                          </#e67e22>'
-      - '<#f1c40f>&l✦ <#e67e22>&lAPEXSIONS <#f1c40f>&l✦'
-      - '&7Selamat datang, &f&l%player% &8| &e%apexsions_kingdom_formatted%'
-      - '&7Online: &a%online% &8• &7Staf: &e%apexsions_staff_online%'
+      - ''
+      - '<#f5c542><bold>APEXSIONS</bold></#f5c542> <#94a3b8>·</#94a3b8> <gray>The Peak Civilizations</gray>'
+      - '%apexsions_title_of_kingdom_formatted% <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green>'
       - ''
       footer:
       - ''
-      - '&7Ping: &b%ping%ms &8| &7TPS: %tps%'
-      - '&eWeb: &fweb.apexsions.com &8• &9Discord: &fdiscord.gg/4HzntXKYXg'
-      - '<#f1c40f>&m                          </#e67e22>'
+      - '<gray>Ping:</gray> <aqua>%ping%ms</aqua> <#94a3b8>·</#94a3b8> <gray>TPS:</gray> <green>%tps%</green>'
+      - '<#f5c542>apexsions.com</#f5c542> <#94a3b8>·</#94a3b8> <gray>web.apexsions.com</gray>'
+      - ''
 
 tablist-name-formatting:
   enabled: true
@@ -25,7 +24,7 @@ tablist-name-formatting:
 scoreboard-teams:
   enabled: true
   enable-collision: true
-  invisible-nametags: false
+  invisible-nametags: true
   sorting-types:
   - GROUPS:ancestor,architect,overseer,warden,herald,sions,emperor,sovereign,archon,ascendant,wanderer,default
   - PLACEHOLDER_A_TO_Z:%player%
@@ -36,15 +35,15 @@ scoreboard-teams:
 playerlist-objective:
   enabled: true
   value: '%ping%'
-  fancy-value: '&b%ping%ms'
-  title: '&e&lPING'
+  fancy-value: '<aqua>%ping%ms</aqua>'
+  title: '<#f5c542>Ping</#f5c542>'
   render-type: INTEGER
   disable-condition: '%world%=disabledworld'
 
 belowname-objective:
   enabled: false
   fancy-value-default: NPC
-  fancy-value: '&c%health%'
+  fancy-value: '<red>%health%</red>'
   disable-condition: '%world%=disabledworld'
 
 prevent-spectator-effect:
@@ -57,11 +56,11 @@ bossbar:
   hidden-by-default: false
   bars:
     ApexsionsInfo:
-      display-condition: "%world%=lobby"
-      style: NOTCHED_10
+      display-condition: '%world%=lobby'
+      style: PROGRESS
       color: YELLOW
       progress: '100'
-      text: 'Kunjungi Web kami di &fweb.apexsions.com'
+      text: '<#f5c542><bold>apexsions.com</bold></#f5c542> <#94a3b8>|</#94a3b8> <white>web.apexsions.com</white>'
 
 scoreboard:
   enabled: true
@@ -71,67 +70,61 @@ scoreboard:
   delay-on-join-milliseconds: 0
   scoreboards:
     scoreboard-bedrock:
-      title: '<#f1c40f>&l✦ APEXSIONS ✦</#e67e22>'
+      title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       display-condition: '%bedrock%=true'
       lines:
-      - '&8&m------------------'
-      - '&7⏰ %time% &8• &b%ping%ms &8• &a%online% Online'
+      - '<gray>⏰ %time%</gray> <#94a3b8>·</#94a3b8> <aqua>%ping%ms</aqua> <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green>'
       - ''
-      - '<#f1c40f>&l>> PROFIL'
-      - ' &6👑 &fRANK: %apexsions_rank_display%'
-      - ' &e🏛 &fKINGDOM: &e%apexsions_kingdom_formatted%'
+      - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
+      - ' <gold>👑</gold> <white>RANK:</white> %apexsions_rank_pill%'
+      - ' <yellow>🏛</yellow> <white>KINGDOM:</white> %apexsions_kingdom_badge%'
+      - ' <light_purple>🏅</light_purple> <white>TITLE:</white> <yellow>%apexsions_effective_title%</yellow>'
       - ''
-      - '<#10ac84>&l>> EKONOMI'
-      - ' &a💵 &fRUPIAH: &a%apexsions_balance_rupiah_formatted%'
-      - ' &b💎 &fDIAMOND: &b%apexsions_balance_diamond_formatted%'
-      - ' &6🪙 &fCOINS: &e%apexsionsbattlepass_currency_formatted%'
+      - '<#10ac84><bold>>> EKONOMI</bold></#10ac84>'
+      - ' <green>💵</green> <white>UANG:</white> <green>%apexsions_balance_rupiah_formatted%</green>'
+      - ' <aqua>💎</aqua> <white>DIAMOND:</white> <aqua>%apexsions_balance_diamond_formatted%</aqua>'
       - ''
-      - '<#00d2d3>&l>> PROGRESI'
-      - ' &3⚔ &fLEVEL: &b%apexsions_level% &8(&3%apexsions_xp%&7/&3%apexsions_req_xp%&8)'
-      - '&8&m------------------'
-      - '&eapexsions.com'
-      - '&7web: &fweb.apexsions.com'
+      - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
+      - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <#94a3b8>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</#94a3b8>'
+      - ''
+      - '       <yellow>apexsions.com</yellow>'
     scoreboard-1.20.3+:
-      title: '<#f1c40f>&l✦ APEXSIONS ✦</#e67e22>'
+      title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       display-condition: '%player-version-id%>=765;%bedrock%=false'
       lines:
-      - '&8&m------------------'
-      - '&7⏰ %time% &8• &b%ping%ms &8• &a%online% Online'
+      - '<gray>⏰ %time%</gray> <#94a3b8>·</#94a3b8> <aqua>%ping%ms</aqua> <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green>'
       - ''
-      - '<#f1c40f>&l>> PROFIL'
-      - ' &6👑 &fRANK: %apexsions_rank_animated%'
-      - ' &e🏛 &fKINGDOM: &e%apexsions_kingdom_formatted%'
+      - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
+      - ' <gold>👑</gold> <white>RANK:</white> %apexsions_rank_glyph%'
+      - ' <yellow>🏛</yellow> <white>KINGDOM:</white> %apexsions_kingdom_badge%'
+      - ' <light_purple>🏅</light_purple> <white>TITLE:</white> <yellow>%apexsions_effective_title%</yellow>'
       - ''
-      - '<#10ac84>&l>> EKONOMI'
-      - ' &a💵 &fRUPIAH: &a%apexsions_balance_rupiah_formatted%'
-      - ' &b💎 &fDIAMOND: &b%apexsions_balance_diamond_formatted%'
-      - ' &6🪙 &fCOINS: &e%apexsionsbattlepass_currency_formatted%'
+      - '<#10ac84><bold>>> EKONOMI</bold></#10ac84>'
+      - ' <green>💵</green> <white>UANG:</white> <green>%apexsions_balance_rupiah_formatted%</green>'
+      - ' <aqua>💎</aqua> <white>DIAMOND:</white> <aqua>%apexsions_balance_diamond_formatted%</aqua>'
       - ''
-      - '<#00d2d3>&l>> PROGRESI'
-      - ' &3⚔ &fLEVEL: &b%apexsions_level% &8(&3%apexsions_xp%&7/&3%apexsions_req_xp%&8)'
-      - '&8&m------------------'
-      - '&eapexsions.com'
-      - '&7web: &fweb.apexsions.com'
+      - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
+      - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <#94a3b8>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</#94a3b8>'
+      - ''
+      - '       <yellow>apexsions.com</yellow>'
     scoreboard:
-      title: '<#f1c40f>&l✦ APEXSIONS ✦</#e67e22>'
+      title: '<#f1c40f><bold>✦ APEXSIONS ✦</bold></#f1c40f>'
       lines:
-      - '&8&m------------------'
-      - '&7⏰ %time% &8• &b%ping%ms &8• &a%online% Online'
+      - '<gray>⏰ %time%</gray> <#94a3b8>·</#94a3b8> <aqua>%ping%ms</aqua> <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green>'
       - ''
-      - '<#f1c40f>&l>> PROFIL'
-      - ' &6👑 &fRANK: %apexsions_rank_display%'
-      - ' &e🏛 &fKINGDOM: &e%apexsions_kingdom_formatted%'
+      - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
+      - ' <gold>👑</gold> <white>RANK:</white> %apexsions_rank_pill%'
+      - ' <yellow>🏛</yellow> <white>KINGDOM:</white> %apexsions_kingdom_badge%'
+      - ' <light_purple>🏅</light_purple> <white>TITLE:</white> <yellow>%apexsions_effective_title%</yellow>'
       - ''
-      - '<#10ac84>&l>> EKONOMI'
-      - ' &a💵 &fRUPIAH: &a%apexsions_balance_rupiah_formatted%'
-      - ' &b💎 &fDIAMOND: &b%apexsions_balance_diamond_formatted%'
-      - ' &6🪙 &fCOINS: &b%apexsionsbattlepass_currency_formatted%'
+      - '<#10ac84><bold>>> EKONOMI</bold></#10ac84>'
+      - ' <green>💵</green> <white>UANG:</white> <green>%apexsions_balance_rupiah_formatted%</green>'
+      - ' <aqua>💎</aqua> <white>DIAMOND:</white> <aqua>%apexsions_balance_diamond_formatted%</aqua>'
       - ''
-      - '<#00d2d3>&l>> PROGRESI'
-      - ' &3⚔ &fLEVEL: &b%apexsions_level% &8(&3%apexsions_xp%&7/&3%apexsions_req_xp%&8)'
-      - '&8&m------------------'
-      - '&eapexsions.com'
-      - '&7web: &fweb.apexsions.com'
+      - '<#00d2d3><bold>>> PROGRESI</bold></#00d2d3>'
+      - ' <dark_aqua>⚔</dark_aqua> <white>LEVEL:</white> <aqua>%apexsions_level%</aqua> <#94a3b8>(<aqua>%apexsions_xp%</aqua><gray>/</gray><aqua>%apexsions_req_xp%</aqua>)</#94a3b8>'
+      - ''
+      - '       <yellow>apexsions.com</yellow>'
 
 layout:
   enabled: false
@@ -145,11 +138,11 @@ global-playerlist:
   update-latency: false
 
 placeholders:
-  date-format: dd/MM/yyyy
-  time-format: HH:mm:ss
-  time-offset: 0
+  date-format: dd.MM.yyyy
+  time-format: HH:mm
+  time-offset: 7
   register-tab-expansion: false
-  locale: id-ID
+  locale: en-US
 
 placeholder-output-replacements:
   '%essentials_vanished%':
@@ -169,9 +162,17 @@ placeholder-refresh-intervals:
   '%player_ping%': 1000
   '%apexsions_rank_animated%': 200
   '%apexsions_rank_display%': 1000
+  '%apexsions_rank_badge%': 1000
+  '%apexsions_rank_pill%': 1000
+  '%apexsions_rank_glyph%': 1000
+  '%apexsions_title_of_kingdom_formatted%': 1000
+  '%apexsions_effective_title%': 1000
+  '%apexsions_kingdom_badge%': 1000
   '%apexsions_kingdom_formatted%': 1000
   '%apexsions_level%': 1000
+  '%apexsions_level_kingdom_badge%': 1000
   '%apexsions_xp%': 1000
+  '%apexsions_req_xp%': 1000
   '%apexsions_staffonline%': 1000
   '%apexsions_balance_rupiah_formatted%': 1000
   '%apexsions_balance_diamond_formatted%': 1000

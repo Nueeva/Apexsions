@@ -15,6 +15,8 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
@@ -50,8 +52,35 @@ public class AFKFishingService {
         return activeTasks.containsKey(uuid) || recastTasks.containsKey(uuid);
     }
 
+    public boolean isAutoFishingEnabled(@NotNull Player player) {
+        return plugin.getVaultStorage().getStats(player.getUniqueId()).isAutoFishingEnabled();
+    }
+
+    public boolean toggleAutoFishing(@NotNull Player player) {
+        var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
+        boolean next = !stats.isAutoFishingEnabled();
+        stats.setAutoFishingEnabled(next);
+        plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        if (!next) {
+            cancelCast(player);
+        }
+        return next;
+    }
+
+    public void setAutoFishingEnabled(@NotNull Player player, boolean enabled) {
+        var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
+        stats.setAutoFishingEnabled(enabled);
+        plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        if (!enabled) {
+            cancelCast(player);
+        }
+    }
+
     public void registerCast(Player player, FishHook hook, ItemStack rod) {
         if (!plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true)) {
+            return;
+        }
+        if (!isAutoFishingEnabled(player)) {
             return;
         }
 
@@ -94,7 +123,7 @@ public class AFKFishingService {
         if (zone != null && zone.getRateMultiplier() > 1.0) {
             delaySeconds = Math.max(3, (int) Math.round(delaySeconds / zone.getRateMultiplier()));
         }
-        long delayTicks = (long) delaySeconds * 20L;
+        final long delayTicks = (long) delaySeconds * 20L;
 
         if (zone != null && plugin.getConfig().getBoolean("settings.zones.show-zone-actionbar", true)) {
             player.sendActionBar(mm.deserialize("<#38bdf8>Zona</#38bdf8> ")
@@ -103,15 +132,63 @@ public class AFKFishingService {
                             + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>")));
         }
 
-        BukkitTask task = Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline() || hook == null || hook.isDead() || !hook.isValid()) {
-                cancelCast(player);
+        final UUID uuid = player.getUniqueId();
+        final int minDepth = Math.max(1, plugin.getConfig().getInt("settings.afk-fishing.min-water-depth", 2));
+        final int[] state = new int[]{0, 0, 0, 0}; // [landed(0/1), waitAirTicks, waterTicks, dryBobTicks]
+
+        BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (!player.isOnline() || player.isDead() || hook == null || hook.isDead() || !hook.isValid()) {
+                cancelCast(uuid);
                 return;
             }
-            performAutoCatch(player, hook, rod);
-        }, delayTicks);
+            if (!plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true) || !isAutoFishingEnabled(player)) {
+                cancelCast(uuid);
+                return;
+            }
+            if (findHeldAutoCatchRod(player) == null) {
+                cancelCast(uuid);
+                return;
+            }
 
-        activeTasks.put(player.getUniqueId(), task);
+            boolean inWater = isHookInWater(hook);
+            if (state[0] == 0) {
+                if (inWater) {
+                    if (!hasValidWaterDepth(hook.getLocation(), minDepth)) {
+                        cancelCast(uuid);
+                        hook.remove();
+                        player.sendMessage(plugin.prefixedMessage("<yellow>Air terlalu dangkal untuk Auto-Catch. Diperlukan minimal kedalaman " + minDepth + " blok air.</yellow>"));
+                        return;
+                    }
+                    state[0] = 1;
+                } else {
+                    state[1] += 5;
+                    if ((hook.isOnGround() && state[1] >= 30) || state[1] >= 120) {
+                        cancelCast(uuid);
+                        player.sendActionBar(mm.deserialize("<yellow>Kail tidak menyentuh air — Auto-Catch dibatalkan.</yellow>"));
+                    }
+                    return;
+                }
+            }
+
+            if (inWater) {
+                state[3] = 0;
+                state[2] += 5;
+            } else {
+                state[3] += 5;
+                if (state[3] >= 40) {
+                    cancelCast(uuid);
+                    return;
+                }
+            }
+
+            if (state[2] >= delayTicks && (inWater || state[3] <= 20)) {
+                if (inWater) {
+                    performAutoCatch(player, hook, rod);
+                }
+            }
+        }, 5L, 5L);
+
+        activeTasks.put(uuid, task);
     }
 
     public void triggerBiteCatch(Player player, FishHook hook, ItemStack rod) {
@@ -203,43 +280,85 @@ public class AFKFishingService {
         return true;
     }
 
+    private @Nullable ItemStack findHeldAutoCatchRod(@NotNull Player player) {
+        ItemStack main = player.getInventory().getItemInMainHand();
+        if (plugin.getRodManager().isAutoCatchRod(main)) {
+            return main;
+        }
+        ItemStack off = player.getInventory().getItemInOffHand();
+        if (plugin.getRodManager().isAutoCatchRod(off)) {
+            return off;
+        }
+        return null;
+    }
+
+    public static boolean isWaterBlock(@Nullable Block block) {
+        if (block == null) return false;
+        Material type = block.getType();
+        if (type == Material.WATER
+                || type == Material.KELP
+                || type == Material.KELP_PLANT
+                || type == Material.SEAGRASS
+                || type == Material.TALL_SEAGRASS
+                || type == Material.BUBBLE_COLUMN) {
+            return true;
+        }
+        return block.getBlockData() instanceof Waterlogged wl && wl.isWaterlogged();
+    }
+
+    private boolean isHookInWater(@NotNull FishHook hook) {
+        if (hook.isInWater()) {
+            return true;
+        }
+        Location loc = hook.getLocation();
+        return isWaterBlock(loc.getBlock())
+                || isWaterBlock(loc.clone().subtract(0, 0.35, 0).getBlock())
+                || isWaterBlock(loc.clone().subtract(0, 0.65, 0).getBlock());
+    }
+
+    private boolean hasValidWaterDepth(@NotNull Location hookLoc, int minDepth) {
+        if (minDepth <= 1) {
+            return true;
+        }
+        Location checkLoc = hookLoc.clone();
+        if (!isWaterBlock(checkLoc.getBlock())) {
+            checkLoc.subtract(0, 0.5, 0);
+        }
+        for (int d = 0; d < minDepth; d++) {
+            if (!isWaterBlock(checkLoc.getBlock())) {
+                return false;
+            }
+            checkLoc.subtract(0, 1, 0);
+        }
+        return true;
+    }
+
     private void performAutoCatch(Player player, FishHook hook, ItemStack rod) {
         UUID uuid = player.getUniqueId();
-        activeTasks.remove(uuid);
+        BukkitTask prevTask = activeTasks.remove(uuid);
+        if (prevTask != null) {
+            prevTask.cancel();
+        }
 
         if (!player.isOnline() || player.isDead() || hook == null || hook.isDead() || !hook.isValid()) {
             return;
         }
 
-        if (!plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true)) {
+        if (!plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true) || !isAutoFishingEnabled(player)) {
             hook.remove();
             return;
         }
 
-        // 1. Validate water presence & real water depth (Material.WATER only - never lava)
-        if (!hook.isInWater()) {
+        // 1. Validate water presence & real water depth (supports kelp/seagrass/waterlogged)
+        if (!isHookInWater(hook)) {
             return;
         }
 
         Location hookLoc = hook.getLocation();
         int minDepth = Math.max(1, plugin.getConfig().getInt("settings.afk-fishing.min-water-depth", 2));
-        if (minDepth > 1) {
-            Location checkLoc = hookLoc.clone();
-            if (checkLoc.getBlock().getType() != Material.WATER) {
-                checkLoc.subtract(0, 0.5, 0);
-            }
-            boolean hasDepth = true;
-            for (int d = 0; d < minDepth; d++) {
-                if (checkLoc.getBlock().getType() != Material.WATER) {
-                    hasDepth = false;
-                    break;
-                }
-                checkLoc.subtract(0, 1, 0);
-            }
-            if (!hasDepth) {
-                player.sendMessage(plugin.prefixedMessage("<yellow>Air terlalu dangkal untuk Auto-Catch. Diperlukan minimal kedalaman " + minDepth + " blok air.</yellow>"));
-                return;
-            }
+        if (!hasValidWaterDepth(hookLoc, minDepth)) {
+            player.sendMessage(plugin.prefixedMessage("<yellow>Air terlalu dangkal untuk Auto-Catch. Diperlukan minimal kedalaman " + minDepth + " blok air.</yellow>"));
+            return;
         }
 
         // 2. Validate currently held auto-catch rod & re-check minLevel + zone rules at bobber location
@@ -400,12 +519,12 @@ public class AFKFishingService {
             BukkitTask recastTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 recastTasks.remove(uuid);
                 if (!player.isOnline() || player.isDead()) return;
-
-                ItemStack held = player.getInventory().getItemInMainHand();
-                if (!plugin.getRodManager().isAutoCatchRod(held)) {
-                    held = player.getInventory().getItemInOffHand();
+                if (!plugin.getConfig().getBoolean("settings.afk-fishing.enabled", true) || !isAutoFishingEnabled(player)) {
+                    return;
                 }
-                if (!plugin.getRodManager().isAutoCatchRod(held)) {
+
+                ItemStack held = findHeldAutoCatchRod(player);
+                if (held == null) {
                     return;
                 }
                 if (!checkRodLevelAllowed(player, held, false)) {
@@ -417,6 +536,10 @@ public class AFKFishingService {
                 FishingZone currentZone = plugin.getZoneManager().getZoneAt(player.getLocation());
                 if (!checkZoneAfkAllowed(player, currentZone, false)) {
                     return;
+                }
+                FishHook existingHook = player.getFishHook();
+                if (existingHook != null && existingHook.isValid() && !existingHook.isDead()) {
+                    existingHook.remove();
                 }
                 FishHook newHook = player.launchProjectile(FishHook.class);
                 registerCast(player, newHook, held);

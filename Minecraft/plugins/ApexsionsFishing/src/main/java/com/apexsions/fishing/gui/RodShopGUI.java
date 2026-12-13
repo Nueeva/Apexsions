@@ -41,7 +41,6 @@ public class RodShopGUI implements InventoryHolder {
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     private final Map<Integer, FishingRodData> slotToRod = new HashMap<>();
-    private boolean diamondMode = false;
 
     public RodShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
@@ -63,6 +62,8 @@ public class RodShopGUI implements InventoryHolder {
     public void render() {
         inventory.clear();
         slotToRod.clear();
+
+        boolean diamondMode = plugin.getVaultStorage().getStats(player.getUniqueId()).isPreferDiamondCurrency();
 
         ItemStack cyanGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 36; i++) {
@@ -101,10 +102,7 @@ public class RodShopGUI implements InventoryHolder {
                     lore.add(mm.deserialize("<gray>Harga Diamond:</gray> <aqua><bold>" + String.format("%,d", (long) rod.getPriceDiamond()) + " Diamond</bold></aqua>"));
                 }
                 lore.add(Component.empty());
-                lore.add(mm.deserialize("<yellow>Klik Kiri / Tap:</yellow> <white>Beli pakai " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</white>"));
-                if (rod.getPriceDiamond() > 0) {
-                    lore.add(mm.deserialize("<aqua>Klik Kanan (Java):</aqua> <white>Beli cepat pakai Diamond</white>"));
-                }
+                lore.add(mm.deserialize("<yellow>Tap / Klik:</yellow> <white>Beli dengan " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</white>"));
 
                 meta.lore(lore);
                 preview.setItemMeta(meta);
@@ -132,19 +130,22 @@ public class RodShopGUI implements InventoryHolder {
                 "<yellow><bold>Kembali ke Profil</bold></yellow>",
                 List.of("<gray>Kembali ke menu utama memancing.</gray>")));
 
-        // Slot 33: Bedrock-friendly Currency Toggle
+        // Slot 33: Persistent Tap-Friendly Currency Toggle
         inventory.setItem(SLOT_CURRENCY_TOGGLE, createGuiItem(
                 diamondMode ? Material.DIAMOND : Material.GOLD_INGOT,
-                "<yellow><bold>Mode Bayar: " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</bold></yellow>",
+                "<yellow><bold>Mata Uang Aktif: " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</bold></yellow>",
                 List.of(
-                        "<gray>Pilih mata uang untuk tombol Klik Kiri / Tap.</gray>",
+                        "<gray>Pilih mata uang untuk membeli dengan 1x Tap/Klik.</gray>",
                         "",
-                        "<yellow>Klik / Tap untuk ganti mata uang</yellow>"
+                        "<yellow>Tap / Klik untuk ganti mata uang</yellow>"
                 )));
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {
         event.setCancelled(true);
+        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(inventory)) {
+            return;
+        }
         int slot = event.getRawSlot();
 
         if (slot == SLOT_BAIT_SHOP) {
@@ -159,9 +160,12 @@ public class RodShopGUI implements InventoryHolder {
             return;
         }
 
+        var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
         if (slot == SLOT_CURRENCY_TOGGLE) {
-            diamondMode = !diamondMode;
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, diamondMode ? 1.3f : 1.0f);
+            boolean next = !stats.isPreferDiamondCurrency();
+            stats.setPreferDiamondCurrency(next);
+            plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, next ? 1.3f : 1.0f);
             render();
             return;
         }
@@ -189,7 +193,7 @@ public class RodShopGUI implements InventoryHolder {
         }
         ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();
 
-        boolean buyWithDiamond = event.getClick().isRightClick() || diamondMode;
+        boolean buyWithDiamond = stats.isPreferDiamondCurrency();
         double cost = buyWithDiamond ? rod.getPriceDiamond() : rod.getPriceRupiah();
         String currencyId = buyWithDiamond ? "diamond" : "rupiah";
         String currencyLabel = buyWithDiamond ? "Diamond" : "Rupiah";

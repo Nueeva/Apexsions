@@ -103,13 +103,13 @@ public class NameplateManager implements Listener {
     }
 
     public Display.Billboard getBillboard() {
-        String raw = plugin.getConfig().getString("nameplate.billboard", "VERTICAL");
+        String raw = plugin.getConfig().getString("nameplate.billboard", "CENTER");
         if (raw != null) {
             try {
                 return Display.Billboard.valueOf(raw.trim().toUpperCase());
             } catch (IllegalArgumentException ignored) {}
         }
-        return Display.Billboard.VERTICAL;
+        return Display.Billboard.CENTER;
     }
 
     // --- Lifecycle ---
@@ -161,7 +161,10 @@ public class NameplateManager implements Listener {
         if (!isEnabled() || !plugin.isEnabled()) {
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 20L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            attach(player);
+            syncDisplaysToViewer(player);
+        }, 20L);
     }
 
     @EventHandler
@@ -197,7 +200,10 @@ public class NameplateManager implements Listener {
         boolean longJump = !crossWorld && from.distanceSquared(to) > RESPAWN_JUMP_DIST_SQ;
         if (crossWorld || longJump) {
             detach(player.getUniqueId());
-            Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 2L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                attach(player);
+                syncDisplaysToViewer(player);
+            }, 2L);
         }
     }
 
@@ -208,7 +214,10 @@ public class NameplateManager implements Listener {
         }
         Player player = event.getPlayer();
         detach(player.getUniqueId());
-        Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 5L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            attach(player);
+            syncDisplaysToViewer(player);
+        }, 5L);
     }
 
     @EventHandler
@@ -218,7 +227,10 @@ public class NameplateManager implements Listener {
         }
         Player player = event.getPlayer();
         detach(player.getUniqueId());
-        Bukkit.getScheduler().runTaskLater(plugin, () -> attach(player), 5L);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            attach(player);
+            syncDisplaysToViewer(player);
+        }, 5L);
     }
 
     /**
@@ -278,6 +290,8 @@ public class NameplateManager implements Listener {
         TextDisplay existing = displays.get(uuid);
         if (existing != null && existing.isValid()
                 && existing.getWorld().equals(player.getWorld())) {
+            existing.setVisibleByDefault(false);
+            player.hideEntity(plugin, existing);
             syncPosition(player, existing, false);
             updateText(player, existing, false);
             syncVisibility(player, existing);
@@ -298,6 +312,7 @@ public class NameplateManager implements Listener {
 
         Location spawnLoc = anchorLocation(player);
         TextDisplay display = player.getWorld().spawn(spawnLoc, TextDisplay.class, td -> {
+            td.setVisibleByDefault(false);
             td.setBillboard(billboard);
             td.setPersistent(false);
             td.setInvulnerable(true);
@@ -400,6 +415,10 @@ public class NameplateManager implements Listener {
             if (display == null || !display.isValid() || !display.getWorld().equals(player.getWorld())) {
                 attach(player);
             } else {
+                Display.Billboard desiredBillboard = getBillboard();
+                if (display.getBillboard() != desiredBillboard) {
+                    display.setBillboard(desiredBillboard);
+                }
                 updateText(player, display, false);
                 syncVisibility(player, display);
                 applySneakStyle(display, player.isSneaking());
@@ -421,16 +440,73 @@ public class NameplateManager implements Listener {
         signatures.put(player.getUniqueId(), signature);
     }
 
-    private void syncVisibility(@NotNull Player player, @NotNull TextDisplay display) {
-        boolean show = player.isOnline()
+    private boolean shouldShowNameplate(@NotNull Player player) {
+        return player.isOnline()
                 && !player.isDead()
                 && player.getGameMode() != GameMode.SPECTATOR
                 && !player.isInvisible()
                 && (plugin.getVanishManager() == null
                     || !plugin.getVanishManager().isVanished(player.getUniqueId()));
-        display.setVisibleByDefault(show);
-        if (show) {
+    }
+
+    private void syncVisibility(@NotNull Player player, @NotNull TextDisplay display) {
+        // Keep visibleByDefault false permanently so the owner client never receives
+        // an automatic AddEntity packet (or resets hideEntity on state toggles).
+        display.setVisibleByDefault(false);
+        if (player.canSee(display)) {
             player.hideEntity(plugin, display);
+        }
+        if (Bukkit.getServer() == null) {
+            return;
+        }
+        boolean show = shouldShowNameplate(player);
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (viewer.getUniqueId().equals(player.getUniqueId())) {
+                if (viewer.canSee(display)) {
+                    viewer.hideEntity(plugin, display);
+                }
+                continue;
+            }
+            boolean viewerShouldSee = show
+                    && viewer.getWorld().equals(player.getWorld())
+                    && viewer.canSee(player);
+            if (viewerShouldSee) {
+                if (!viewer.canSee(display)) {
+                    viewer.showEntity(plugin, display);
+                }
+            } else if (viewer.canSee(display)) {
+                viewer.hideEntity(plugin, display);
+            }
+        }
+    }
+
+    private void syncDisplaysToViewer(@NotNull Player viewer) {
+        if (!isEnabled() || !viewer.isOnline() || Bukkit.getServer() == null) {
+            return;
+        }
+        for (Map.Entry<UUID, TextDisplay> entry : displays.entrySet()) {
+            TextDisplay display = entry.getValue();
+            if (display == null || !display.isValid()) {
+                continue;
+            }
+            if (entry.getKey().equals(viewer.getUniqueId())) {
+                if (viewer.canSee(display)) {
+                    viewer.hideEntity(plugin, display);
+                }
+                continue;
+            }
+            Player owner = Bukkit.getPlayer(entry.getKey());
+            boolean viewerShouldSee = owner != null
+                    && shouldShowNameplate(owner)
+                    && viewer.getWorld().equals(owner.getWorld())
+                    && viewer.canSee(owner);
+            if (viewerShouldSee) {
+                if (!viewer.canSee(display)) {
+                    viewer.showEntity(plugin, display);
+                }
+            } else if (viewer.canSee(display)) {
+                viewer.hideEntity(plugin, display);
+            }
         }
     }
 
@@ -463,9 +539,6 @@ public class NameplateManager implements Listener {
             return plugin.getMortalEmulationManager()
                     .getEmulatedKingdom(player.getUniqueId()).orElse("ZENITHAR");
         }
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            return "AETHERION";
-        }
         if (data.isPresent() && data.get().getRegionId() != null && plugin.getRegionManager() != null) {
             Optional<Region> region = plugin.getRegionManager().getRegion(data.get().getRegionId());
             if (region.isPresent()) {
@@ -491,7 +564,7 @@ public class NameplateManager implements Listener {
     }
 
     private boolean resolveIsMonarch(@NotNull Player player, @NotNull String kingdomKey) {
-        if (plugin.getConfigManager() == null || "NONE".equalsIgnoreCase(kingdomKey) || "AETHERION".equalsIgnoreCase(kingdomKey)) {
+        if (plugin.getConfigManager() == null || "NONE".equalsIgnoreCase(kingdomKey)) {
             return false;
         }
         String kingName = plugin.getConfigManager().getKingdomKing(kingdomKey);
@@ -512,7 +585,7 @@ public class NameplateManager implements Listener {
         Optional<PlayerData> data = plugin.getPlayerDataService().getCached(player.getUniqueId());
         int level = data.map(PlayerData::getLevel).orElse(1);
         String kingdomKey = resolveKingdomKey(player, data);
-        String kingdomDisplay = (plugin.getRegionManager() != null && !"NONE".equalsIgnoreCase(kingdomKey) && !"AETHERION".equalsIgnoreCase(kingdomKey))
+        String kingdomDisplay = (plugin.getRegionManager() != null && !"NONE".equalsIgnoreCase(kingdomKey))
                 ? plugin.getRegionManager().getRegion(kingdomKey).map(Region::getDisplayName).orElse(kingdomKey)
                 : kingdomKey;
         String titleRaw = resolveTitleRaw(player, data);

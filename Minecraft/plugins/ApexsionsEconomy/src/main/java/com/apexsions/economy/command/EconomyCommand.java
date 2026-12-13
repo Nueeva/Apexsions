@@ -132,7 +132,12 @@ public class EconomyCommand implements CommandExecutor, TabCompleter {
         }
 
         if (sub.equals("top") || sub.equals("leaderboard") || sub.equals("baltop") || sub.equals("balancetop")) {
-            new com.apexsions.economy.gui.EconomyLeaderboardMenu(plugin, player, "rupiah", null).open();
+            String curr = args.length >= 2 ? BaltopCommand.resolveCurrencyId(args[1]) : null;
+            if (curr != null) {
+                new com.apexsions.economy.gui.EconomyLeaderboardMenu(plugin, player, curr, new com.apexsions.economy.gui.BaltopSelectMenu(plugin, player)).open();
+            } else {
+                new com.apexsions.economy.gui.BaltopSelectMenu(plugin, player).open();
+            }
             return true;
         }
 

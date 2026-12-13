@@ -7,7 +7,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -57,8 +56,7 @@ public class KitUserGUI implements InventoryHolder {
                 "<gray>Pemain:</gray> <white>" + player.getName() + "</white>",
                 "<gray>Rank Kamu:</gray> <gold>" + pRank.toUpperCase() + "</gold>",
                 "",
-                "<yellow>Klik Kiri: Intip isi kit (Preview)</yellow>",
-                "<green>Klik Kanan: Klaim kit langsung</green>"
+                "<yellow>Tap / Klik kit untuk melihat isi & mengambilnya.</yellow>"
         ));
         inventory.setItem(4, header);
 
@@ -99,9 +97,10 @@ public class KitUserGUI implements InventoryHolder {
             }
 
             lore.add("");
-            lore.add("<yellow>Klik Kiri <dark_gray>·</dark_gray> Intip Isi Kit</yellow>");
             if (canClaim) {
-                lore.add("<green>Klik Kanan <dark_gray>·</dark_gray> Klaim Sekarang</green>");
+                lore.add("<green>Tap / Klik untuk lihat isi & ambil kit</green>");
+            } else {
+                lore.add("<yellow>Tap / Klik untuk lihat isi kit</yellow>");
             }
 
             ItemStack kitItem = createItem(kit.getDisplayIcon(), kit.getDisplayName(), lore);
@@ -137,6 +136,9 @@ public class KitUserGUI implements InventoryHolder {
 
     public void handleClick(InventoryClickEvent event) {
         event.setCancelled(true);
+        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(inventory)) {
+            return;
+        }
         int slot = event.getRawSlot();
 
         if (slot == 49) {
@@ -147,18 +149,8 @@ public class KitUserGUI implements InventoryHolder {
 
         Kit kit = slotKitMap.get(slot);
         if (kit != null) {
-            if (event.getClick() == ClickType.RIGHT) {
-                // Quick Claim
-                if (plugin.getKitManager().claimKit(player, kit)) {
-                    buildGUI();
-                } else {
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                }
-            } else {
-                // Preview
-                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
-                new KitPreviewGUI(plugin, player, kit).open();
-            }
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
+            new KitPreviewGUI(plugin, player, kit).open();
         }
     }
 

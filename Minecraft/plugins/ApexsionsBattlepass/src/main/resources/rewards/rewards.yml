@@ -1279,7 +1279,7 @@ levels:
       premium:
         - type: MONEY
           amount: 135000
-          name: '&aRp 135.000'
+          name: '&aRp. 135.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 1
@@ -2552,7 +2552,7 @@ levels:
       premium:
         - type: MONEY
           amount: 260000
-          name: '&aRp 260.000'
+          name: '&aRp. 260.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 2
@@ -3851,7 +3851,7 @@ levels:
       premium:
         - type: MONEY
           amount: 385000
-          name: '&aRp 385.000'
+          name: '&aRp. 385.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 3
@@ -5143,7 +5143,7 @@ levels:
       premium:
         - type: MONEY
           amount: 510000
-          name: '&aRp 510.000'
+          name: '&aRp. 510.000'
         - type: ITEM
           material: NETHERITE_INGOT
           amount: 4
@@ -5170,4 +5170,4 @@ levels:
           name: '&e&l1,000 Battle Coins'
         - type: MONEY
           amount: 1000000
-          name: '&6&lRp 1.000.000 Hadiah Utama'
+          name: '&6&lRp. 1.000.000 Hadiah Utama'

@@ -57,14 +57,7 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
     @Override
     public @NotNull String getPlayerRegionKey(@NotNull UUID uuid) {
         if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(uuid)) {
-            return plugin.getMortalEmulationManager().getEmulatedKingdom(uuid).orElse("AETHERION");
-        }
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(uuid)) {
-            return "AETHERION";
-        }
-        org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(uuid);
-        if (player != null && (player.isOp() || (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)))) {
-            return "AETHERION";
+            return plugin.getMortalEmulationManager().getEmulatedKingdom(uuid).orElse("NONE");
         }
         Region reg = getRegion(uuid);
         return reg != null ? reg.getKey() : "NONE";
@@ -194,18 +187,11 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
         String rankKey = getPlayerRankKey(uuid);
         String rank = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
 
-        boolean isConclave = (player != null && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player))
-                || (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(uuid))
-                || (player != null && player.isOp());
-
         String kingdomKey = "NONE";
         String kingdomDisplay = "Belum Memilih";
         if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(uuid)) {
             kingdomKey = plugin.getMortalEmulationManager().getEmulatedKingdom(uuid).orElse("ZENITHAR");
             kingdomDisplay = plugin.getRegionManager().getRegion(kingdomKey).map(Region::getDisplayName).orElse(kingdomKey);
-        } else if (isConclave) {
-            kingdomKey = "AETHERION";
-            kingdomDisplay = "Aetherion";
         } else if (data != null && data.getRegionId() != null) {
             Region r = plugin.getRegionManager().getRegion(data.getRegionId()).orElse(null);
             if (r != null) {
@@ -323,22 +309,9 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
             return true;
         }
 
-        // 4. Kingdom check: AETHERION (The Conclave / Upper Dimension)
-        if (plugin.getRegionManager() != null && plugin.getPlayerDataService() != null) {
-            try {
-                PlayerData pData = plugin.getPlayerDataService().getCached(uuid).orElse(null);
-                if (pData != null && pData.getRegionId() != null) {
-                    Region r = plugin.getRegionManager().getRegion(pData.getRegionId()).orElse(null);
-                    if (r != null && "AETHERION".equalsIgnoreCase(r.getKey())) {
-                        return true;
-                    }
-                }
-            } catch (Throwable ignored) {}
-        }
-
-        // 5. LuckPerms hook check (rank weight >= 80, groups, and nodes)
+        // 4. LuckPerms hook check (rank weight >= 80, groups, and nodes)
         if (plugin.getLuckPermsHook() != null) {
-            if (plugin.getLuckPermsHook().isStaffOrAdmin(uuid) || plugin.getLuckPermsHook().isConclaveStaff(uuid)) {
+            if (plugin.getLuckPermsHook().isStaffOrAdmin(uuid)) {
                 return true;
             }
         }

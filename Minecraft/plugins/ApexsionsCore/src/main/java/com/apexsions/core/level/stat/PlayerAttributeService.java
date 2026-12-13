@@ -48,13 +48,14 @@ public class PlayerAttributeService implements Listener {
         }
 
         PlayerProgressionStats stats = PlayerStatCalculator.calculate(level);
+        double effectiveHealthBonus = resolveEffectiveHealthBonus(player.getUniqueId(), level);
 
-        // 1. Apply Max Health
+        // 1. Apply Max Health (only active after the player has chosen a kingdom)
         AttributeInstance healthAttr = player.getAttribute(Attribute.MAX_HEALTH);
         if (healthAttr != null) {
             removeModifier(healthAttr, keyHealth);
-            if (stats.healthBonus() > 0) {
-                AttributeModifier mod = new AttributeModifier(keyHealth, stats.healthBonus(), AttributeModifier.Operation.ADD_NUMBER);
+            if (effectiveHealthBonus > 0) {
+                AttributeModifier mod = new AttributeModifier(keyHealth, effectiveHealthBonus, AttributeModifier.Operation.ADD_NUMBER);
                 healthAttr.addModifier(mod);
             }
             // Clamp health if needed so it doesn't exceed new max health
@@ -89,6 +90,26 @@ public class PlayerAttributeService implements Listener {
         if (attackAttr != null) {
             removeModifier(attackAttr, keyAttack);
         }
+    }
+
+    public double resolveEffectiveHealthBonus(java.util.UUID uuid, int level) {
+        if (!hasChosenKingdom(uuid)) {
+            return 0.0;
+        }
+        return PlayerStatCalculator.calculate(level).healthBonus();
+    }
+
+    public boolean hasChosenKingdom(java.util.UUID uuid) {
+        if (uuid == null) return false;
+        if (plugin.getMortalEmulationManager() != null && plugin.getMortalEmulationManager().isEmulating(uuid)) {
+            return true;
+        }
+        if (plugin.getPlayerDataService() == null) {
+            return false;
+        }
+        return plugin.getPlayerDataService().getCached(uuid)
+                .map(com.apexsions.core.player.PlayerData::hasRegion)
+                .orElse(false);
     }
 
     private void removeModifier(AttributeInstance instance, NamespacedKey key) {

@@ -102,6 +102,9 @@ public class PlayerDataService {
                     if (plugin.getKingdomBuffManager() != null) {
                         plugin.getKingdomBuffManager().applyBuffs(player);
                     }
+                    if (plugin.getPlayerAttributeService() != null) {
+                        plugin.getPlayerAttributeService().applyAttributes(player, data.getLevel());
+                    }
                 };
 
                 if (Bukkit.isPrimaryThread()) {

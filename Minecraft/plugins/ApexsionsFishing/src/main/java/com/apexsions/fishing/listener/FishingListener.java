@@ -52,20 +52,28 @@ public class FishingListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerFish(PlayerFishEvent event) {
         Player player = event.getPlayer();
-        ItemStack rod = player.getInventory().getItemInMainHand();
-        if (rod.getType() != Material.FISHING_ROD) {
-            rod = player.getInventory().getItemInOffHand();
+        ItemStack rod = event.getHand() != null ? player.getInventory().getItem(event.getHand()) : null;
+        if (rod == null || rod.getType() != Material.FISHING_ROD) {
+            rod = player.getInventory().getItemInMainHand();
+            if (rod.getType() != Material.FISHING_ROD) {
+                rod = player.getInventory().getItemInOffHand();
+            }
         }
 
         switch (event.getState()) {
             case FISHING -> {
-                if (event.getHook() != null && plugin.getRodManager().isAutoCatchRod(rod)) {
+                if (plugin.getRodManager().isCustomRod(rod)) {
+                    plugin.getRodManager().refreshRodLore(rod);
+                }
+                boolean isAutoRod = plugin.getRodManager().isAutoCatchRod(rod);
+                boolean autoEnabled = plugin.getAfkFishingService().isAutoFishingEnabled(player);
+                if (event.getHook() != null && isAutoRod && autoEnabled) {
                     int bait = plugin.getVaultStorage().getStats(player.getUniqueId()).getVirtualBait();
                     if (bait <= 0) {
                         event.setCancelled(true);
                         event.getHook().remove();
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
-                        player.sendMessage(plugin.prefixedMessage("<red>Kuota umpan kosong.</red> <gray>Pancingan Auto-Catch membutuhkan kuota umpan virtual. Beli di <yellow>/fish bait</yellow>.</gray>"));
+                        player.sendMessage(plugin.prefixedMessage("<red>Kuota umpan kosong.</red> <gray>Pancingan Auto-Catch membutuhkan kuota umpan virtual. Beli di <yellow>/fish bait</yellow>, atau matikan auto-catch lewat <yellow>/autofish</yellow>.</gray>"));
                         return;
                     }
                     plugin.getAfkFishingService().registerCast(player, event.getHook(), rod);
@@ -79,12 +87,16 @@ public class FishingListener implements Listener {
                                 .append(mm.deserialize(zone.getDisplayName()))
                                 .append(mm.deserialize(" <dark_gray>|</dark_gray> <yellow>Rate x" + zone.getRateMultiplier()
                                         + "</yellow> <dark_gray>|</dark_gray> <gold>Rarity x" + zone.getRarityMultiplier() + "</gold>")));
+                    } else if (isAutoRod && !autoEnabled) {
+                        player.sendActionBar(mm.deserialize("<gray>Auto-Catch: <red>NONAKTIF</red> <dark_gray>|</dark_gray> Mode Manual (<yellow>/autofish</yellow>)</gray>"));
                     }
                 }
             }
 
             case BITE -> {
-                if (plugin.getRodManager().isAutoCatchRod(rod) && event.getHook() != null) {
+                if (plugin.getRodManager().isAutoCatchRod(rod)
+                        && plugin.getAfkFishingService().isAutoFishingEnabled(player)
+                        && event.getHook() != null) {
                     plugin.getAfkFishingService().triggerBiteCatch(player, event.getHook(), rod);
                 }
             }

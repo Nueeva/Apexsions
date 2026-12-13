@@ -38,14 +38,6 @@ public class RegionSelectionGUI implements Listener {
     }
 
     public void open(Player player) {
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            player.sendMessage(miniMessage.deserialize(
-                    "<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <aqua>Sebagai anggota <bold>Aetherion Conclave</bold>, kamu tidak dapat terikat sumpah kerajaan pemain.</aqua>"
-            ));
-            player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
-            return;
-        }
-
         RegionSelectHolder holder = new RegionSelectHolder();
         String titleStr = plugin.getConfigManager().getGuiConfig().getString("kingdom-select.title", "<dark_gray><bold>Pilih Kerajaan Apexsions</bold></dark_gray>");
         int size = plugin.getConfigManager().getGuiConfig().getInt("kingdom-select.size", 45);

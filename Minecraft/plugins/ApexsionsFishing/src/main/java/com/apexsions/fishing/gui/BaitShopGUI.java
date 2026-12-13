@@ -42,7 +42,6 @@ public class BaitShopGUI implements InventoryHolder {
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     private final Map<Integer, ShopConfigManager.BaitPackageData> slotToPackage = new HashMap<>();
-    private boolean diamondMode = false;
 
     public BaitShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
@@ -66,6 +65,14 @@ public class BaitShopGUI implements InventoryHolder {
         slotToPackage.clear();
 
         PlayerFishingStats stats = plugin.getVaultStorage().getStats(player.getUniqueId());
+        boolean diamondMode = stats.isPreferDiamondCurrency();
+
+        double balRupiah = ApexsionsEconomyProvider.isAvailable()
+                ? ApexsionsEconomyProvider.get().getBalance(player.getUniqueId(), "rupiah")
+                : 0.0;
+        double balDiamond = ApexsionsEconomyProvider.isAvailable()
+                ? ApexsionsEconomyProvider.get().getBalance(player.getUniqueId(), "diamond")
+                : 0.0;
 
         ItemStack borderGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 27; i++) {
@@ -79,7 +86,8 @@ public class BaitShopGUI implements InventoryHolder {
                 "<#38bdf8><bold>Saldo Kuota Umpan Virtual</bold></#38bdf8>",
                 List.of(
                         "<gray>Pemilik: <white>" + player.getName() + "</white></gray>",
-                        "<gray>Saldo saat ini: <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " kuota</bold></gold></gray>",
+                        "<gray>Saldo umpan: <gold><bold>" + String.format("%,d", stats.getVirtualBait()) + " kuota</bold></gold></gray>",
+                        "<gray>Saldo Anda: <green>Rp " + String.format("%,d", (long) balRupiah) + "</green> <dark_gray>|</dark_gray> <aqua>" + String.format("%,d", (long) balDiamond) + " Diamond</aqua></gray>",
                         "",
                         "<dark_gray>- 1 kuota terpotong otomatis saat Auto-Catch berhasil.</dark_gray>",
                         "<dark_gray>- Pancingan manual tidak memerlukan kuota umpan.</dark_gray>"
@@ -99,15 +107,28 @@ public class BaitShopGUI implements InventoryHolder {
             lore.add("");
             lore.add("<gray>Jumlah kuota:</gray> <gold><bold>+" + String.format("%,d", pkg.amount()) + " kuota</bold></gold>");
             if (pkg.priceRupiah() > 0) {
-                lore.add("<gray>Harga Rupiah:</gray> <green>Rp " + String.format("%,d", pkg.priceRupiah()) + "</green>");
+                String tag = !diamondMode ? "<green>▶ </green>" : "<dark_gray>  </dark_gray>";
+                lore.add(tag + "<gray>Harga Rupiah:</gray> <green>Rp " + String.format("%,d", pkg.priceRupiah()) + "</green>");
             }
             if (pkg.priceDiamond() > 0) {
-                lore.add("<gray>Harga Diamond:</gray> <aqua>" + String.format("%,d", pkg.priceDiamond()) + " Diamond</aqua>");
+                String tag = diamondMode ? "<aqua>▶ </aqua>" : "<dark_gray>  </dark_gray>";
+                lore.add(tag + "<gray>Harga Diamond:</gray> <aqua>" + String.format("%,d", pkg.priceDiamond()) + " Diamond</aqua>");
             }
             lore.add("");
-            lore.add("<yellow>Klik Kiri / Tap:</yellow> <white>Beli pakai " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</white>");
-            if (pkg.priceDiamond() > 0) {
-                lore.add("<aqua>Klik Kanan (Java):</aqua> <white>Beli cepat pakai Diamond</white>");
+            if (diamondMode) {
+                if (pkg.priceDiamond() <= 0) {
+                    lore.add("<red>Tidak tersedia untuk Diamond.</red>");
+                } else {
+                    boolean enough = balDiamond >= pkg.priceDiamond();
+                    lore.add("<yellow>Tap / Klik:</yellow> <white>Beli dengan <aqua>Diamond</aqua></white> " + (enough ? "<green>(Cukup)</green>" : "<red>(Kurang)</red>"));
+                }
+            } else {
+                if (pkg.priceRupiah() <= 0) {
+                    lore.add("<red>Tidak tersedia untuk Rupiah.</red>");
+                } else {
+                    boolean enough = balRupiah >= pkg.priceRupiah();
+                    lore.add("<yellow>Tap / Klik:</yellow> <white>Beli dengan <gold>Rupiah</gold></white> " + (enough ? "<green>(Cukup)</green>" : "<red>(Kurang)</red>"));
+                }
             }
 
             ItemStack icon = createGuiItem(pkg.material(), pkg.displayName(), lore);
@@ -121,14 +142,18 @@ public class BaitShopGUI implements InventoryHolder {
             inventory.setItem(slot, icon);
         }
 
-        // Slot 20: Bedrock-friendly Currency Toggle
+        // Slot 20: Persistent Tap-Friendly Currency Toggle
         inventory.setItem(SLOT_CURRENCY_TOGGLE, createGuiItem(
                 diamondMode ? Material.DIAMOND : Material.GOLD_INGOT,
-                "<yellow><bold>Mode Bayar: " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</bold></yellow>",
+                "<yellow><bold>Mata Uang Aktif: " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</bold></yellow>",
                 List.of(
-                        "<gray>Pilih mata uang untuk tombol Klik Kiri / Tap.</gray>",
+                        "<gray>Semua pembelian hanya perlu 1x Tap/Klik</gray>",
+                        "<gray>menggunakan mata uang yang dipilih di sini.</gray>",
                         "",
-                        "<yellow>Klik / Tap untuk ganti mata uang</yellow>"
+                        "<gray>Rupiah:</gray> <green>Rp " + String.format("%,d", (long) balRupiah) + "</green>",
+                        "<gray>Diamond:</gray> <aqua>" + String.format("%,d", (long) balDiamond) + " Diamond</aqua>",
+                        "",
+                        "<yellow>Tap / Klik untuk ganti ke " + (diamondMode ? "<gold>Rupiah</gold>" : "<aqua>Diamond</aqua>") + "</yellow>"
                 )));
 
         // Slot 22: Back Button to FishingProfileGUI
@@ -150,6 +175,9 @@ public class BaitShopGUI implements InventoryHolder {
 
     public void handleClick(@NotNull InventoryClickEvent event) {
         event.setCancelled(true);
+        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(inventory)) {
+            return;
+        }
         int slot = event.getRawSlot();
 
         if (slot == SLOT_BACK) {
@@ -164,9 +192,12 @@ public class BaitShopGUI implements InventoryHolder {
             return;
         }
 
+        PlayerFishingStats stats = plugin.getVaultStorage().getStats(player.getUniqueId());
         if (slot == SLOT_CURRENCY_TOGGLE) {
-            diamondMode = !diamondMode;
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, diamondMode ? 1.3f : 1.0f);
+            boolean next = !stats.isPreferDiamondCurrency();
+            stats.setPreferDiamondCurrency(next);
+            plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, next ? 1.3f : 1.0f);
             render();
             return;
         }
@@ -181,7 +212,7 @@ public class BaitShopGUI implements InventoryHolder {
         }
         ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();
 
-        boolean buyWithDiamond = event.getClick().isRightClick() || diamondMode;
+        boolean buyWithDiamond = stats.isPreferDiamondCurrency();
 
         if (buyWithDiamond) {
             if (pkg.priceDiamond() <= 0) {

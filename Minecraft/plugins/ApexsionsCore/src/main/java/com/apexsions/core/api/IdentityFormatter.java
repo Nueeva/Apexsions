@@ -27,7 +27,6 @@ public final class IdentityFormatter {
             case "ZENITHAR" -> "#f5c542";
             case "SOLTERRA" -> "#ef5350";
             case "SYLVAMOOR" -> "#2ecc71";
-            case "AETHERION" -> "#38bdf8";
             default -> "#94a3b8";
         };
     }
@@ -40,7 +39,6 @@ public final class IdentityFormatter {
             case "ZENITHAR" -> "Zenithar";
             case "SOLTERRA" -> "Solterra";
             case "SYLVAMOOR" -> "Sylvamoor";
-            case "AETHERION" -> "Aetherion";
             default -> {
                 String clean = stripFormatting(fallbackDisplay);
                 yield clean.isBlank() ? kingdomKey : clean;
@@ -260,7 +258,6 @@ public final class IdentityFormatter {
      * Examples:
      * - Warrior + ZENITHAR -> "Warrior of Zenithar"
      * - Monarch + SOLTERRA -> "Monarch of Solterra"
-     * - Architect + AETHERION -> "Architect of Aetherion"
      * - Novice + NONE -> "Novice"
      */
     public static @NotNull String formatTitleOfKingdomPlain(
@@ -273,13 +270,9 @@ public final class IdentityFormatter {
         String kKey = kingdomKey != null ? kingdomKey.toUpperCase(Locale.ROOT).trim() : "NONE";
         String cleanTitle = stripFormatting(activeOrLevelTitle);
 
-        if ("AETHERION".equals(kKey)) {
-            return getRankPlainName(rankKey) + " of Aetherion";
-        }
-
         String kingdomName = getKingdomPlainName(kKey, kingdomDisplayFallback);
         if (kingdomName.isEmpty()) {
-            return cleanTitle.isEmpty() ? "Wanderer" : cleanTitle;
+            return cleanTitle.isEmpty() ? "Novice" : cleanTitle;
         }
 
         if (isMonarch) {
@@ -322,7 +315,6 @@ public final class IdentityFormatter {
     /**
      * Builds Line 1 of the overhead floating nameplate: "Lv. {level} · {Title} of {Kingdom}".
      * Places Level cleanly upfront in warm gold so players immediately spot progression without clutter.
-     * For Aetherion staff, renders "Conclave of Aetherion" so the rank on Line 2 is never repeated.
      */
     public static @NotNull String formatNameplateLine1MiniMessage(
             @Nullable String activeOrLevelTitle,
@@ -333,12 +325,7 @@ public final class IdentityFormatter {
     ) {
         String kKey = kingdomKey != null ? kingdomKey.toUpperCase(Locale.ROOT).trim() : "NONE";
         String hex = getKingdomHex(kKey);
-        String identity;
-        if ("AETHERION".equals(kKey)) {
-            identity = "Conclave of Aetherion";
-        } else {
-            identity = formatTitleOfKingdomPlain(activeOrLevelTitle, kKey, kingdomDisplayFallback, null, isMonarch);
-        }
+        String identity = formatTitleOfKingdomPlain(activeOrLevelTitle, kKey, kingdomDisplayFallback, null, isMonarch);
         return "<#f5c542>Lv. " + Math.max(1, level) + "</#f5c542> <#94a3b8>·</#94a3b8> <" + hex + ">" + identity + "</" + hex + ">";
     }
 

@@ -799,9 +799,7 @@ public class ClaimManager {
 
         // Determine player's Kingdom
         String kingdomKey = null;
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            kingdomKey = "AETHERION";
-        } else if (plugin.getRegionManager() != null) {
+        if (plugin.getRegionManager() != null) {
             Optional<PlayerData> pData = plugin.getPlayerDataService().getCached(player.getUniqueId());
             if (pData.isPresent() && pData.get().getRegionId() != null) {
                 Optional<Region> reg = plugin.getRegionManager().getRegionById(pData.get().getRegionId());
@@ -1162,9 +1160,7 @@ public class ClaimManager {
 
         // Determine player's Kingdom
         String kingdomKey = null;
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            kingdomKey = "AETHERION";
-        } else if (plugin.getRegionManager() != null) {
+        if (plugin.getRegionManager() != null) {
             Optional<PlayerData> pData = plugin.getPlayerDataService().getCached(player.getUniqueId());
             if (pData.isPresent() && pData.get().getRegionId() != null) {
                 Optional<Region> reg = plugin.getRegionManager().getRegionById(pData.get().getRegionId());

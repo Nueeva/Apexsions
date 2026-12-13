@@ -39,14 +39,6 @@ public class KingdomConfirmGUI implements Listener {
     }
 
     public void open(Player player, String kingdomKey) {
-        if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-            player.sendMessage(mm.deserialize(
-                    "<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <aqua>Sebagai anggota <bold>Aetherion Conclave</bold>, kamu tidak dapat terikat sumpah kerajaan pemain.</aqua>"
-            ));
-            player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
-            return;
-        }
-
         Optional<Region> regionOpt = plugin.getRegionManager().getRegion(kingdomKey);
         if (regionOpt.isEmpty()) return;
 
@@ -210,15 +202,6 @@ public class KingdomConfirmGUI implements Listener {
             Optional<PlayerData> dataOpt = plugin.getPlayerDataService().getCached(player.getUniqueId());
             if (dataOpt.isEmpty()) {
                 player.sendMessage(mm.deserialize("<red>Data profilmu sedang dimuat. Silakan coba lagi.</red>"));
-                return;
-            }
-
-            if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-                player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.5f);
-                player.sendMessage(mm.deserialize(
-                        "<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <aqua>Sebagai anggota <bold>Aetherion Conclave</bold>, kamu tidak dapat terikat sumpah kerajaan pemain.</aqua>"
-                ));
-                player.closeInventory();
                 return;
             }
 

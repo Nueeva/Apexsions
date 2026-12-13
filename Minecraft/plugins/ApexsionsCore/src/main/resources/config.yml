@@ -150,11 +150,31 @@ mob-stacking:
     - DONKEY
     - MULE
     - LLAMA
+    - TRADER_LLAMA
     - CAMEL
+    - STRIDER
+    - SKELETON_HORSE
+    - ZOMBIE_HORSE
+    - HAPPY_GHAST
+    - NAUTILUS
+    - ZOMBIE_NAUTILUS
     - SNIFFER
     - FROG
     - TADPOLE
     - ARMOR_STAND
+  # Hanya stack mob dengan alasan spawn ini (mob liar & spawner saja).
+  # Berlaku saat spawn maupun saat sweep berkala sehingga mob ternak/breeding/egg tidak ter-stack.
+  allowed-spawn-reasons:
+    - NATURAL
+    - CHUNK_GEN
+    - SPAWNER
+    - TRIAL_SPAWNER
+    - JOCKEY
+    - MOUNT
+    - PATROL
+    - REINFORCEMENTS
+    - NETHER_PORTAL
+    - SILVERFISH_BLOCK
   # Alasan spawn yang tidak digabung
   ignored-spawn-reasons:
     - BEEHIVE
@@ -203,8 +223,8 @@ nameplate:
   background-alpha: 0
   # Jarak pandang nameplate (0.55 = ~35 blok, setara vanilla)
   view-range: 0.55
-  # Arah hadap: VERTICAL (tegak stabil) atau CENTER
-  billboard: "VERTICAL"
+  # Arah hadap: CENTER (wajib agar Bedrock/Geyser ikut memutar nameplate menghadap kamera) atau VERTICAL
+  billboard: "CENTER"
 item-stacking:
   enabled: true
   # Radius penggabungan item drop terdekat (blok)

@@ -24,6 +24,10 @@ commands:
     description: Teleport langsung ke lokasi Fishing Area (Admin bisa set koordinat)
     aliases: [fisharea, areamancing]
     permission: apexsions.fishing.area
+  autofish:
+    description: Menyalakan atau mematikan mode Auto-Catch memancing
+    aliases: [afish, togglefish, autofishing]
+    permission: apexsions.fishing.use
 
 permissions:
   apexsions.fishing.use:

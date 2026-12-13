@@ -65,11 +65,6 @@ public class PlayerListener implements Listener {
         });
 
         if (playerData != null) {
-            if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player)) {
-                if (playerData.hasRegion()) {
-                    plugin.getPlayerDataService().updateRegion(player.getUniqueId(), null);
-                }
-            }
             plugin.getLevelManager().reconcileLevel(playerData, player);
         }
 
@@ -96,12 +91,6 @@ public class PlayerListener implements Listener {
         if (!player.hasPlayedBefore()) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
-                    boolean isStaff = plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(player);
-                    if (isStaff) {
-                        player.sendMessage(miniMessage.deserialize("<#38bdf8>Apexsions</#38bdf8> <dark_gray>›</dark_gray> <gray>Masuk sebagai staf Aetherion (mode pengawasan aktif).</gray>"));
-                        return;
-                    }
-
                     net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(
                             java.time.Duration.ofMillis(500),
                             java.time.Duration.ofMillis(3500),
