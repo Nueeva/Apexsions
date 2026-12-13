@@ -283,13 +283,29 @@ public class AutoCatchRodManager {
             lore.add(mm.deserialize("<gray>- Ketahanan:</gray> <aqua>Tidak Mudah Rusak</aqua>"));
         }
 
-        if (!data.getDescription().isEmpty()) {
+        if (data.isAutoCatch()) {
             lore.add(Component.empty());
-            for (String desc : data.getDescription()) {
-                lore.add(mm.deserialize(desc));
-            }
+            lore.add(mm.deserialize("<gray>Toggle Auto-Catch:</gray> <yellow>/autofish</yellow> <dark_gray>|</dark_gray> <yellow>/fish toggle</yellow>"));
         }
 
         meta.lore(lore);
+    }
+
+    /**
+     * Refreshes lore on an existing custom rod so older rods pick up updated lore lines
+     * without altering enchants, durability, or PDC metadata.
+     */
+    public void refreshRodLore(@Nullable ItemStack item) {
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
+        String rodId = meta.getPersistentDataContainer().get(keyRodId, PersistentDataType.STRING);
+        if (rodId == null || rodId.isBlank()) return;
+        FishingRodData data = getRodData(rodId);
+        if (data == null) return;
+        rebuildRodLore(meta, data);
+        item.setItemMeta(meta);
     }
 }

@@ -62,6 +62,9 @@ public class FishingListener implements Listener {
 
         switch (event.getState()) {
             case FISHING -> {
+                if (plugin.getRodManager().isCustomRod(rod)) {
+                    plugin.getRodManager().refreshRodLore(rod);
+                }
                 boolean isAutoRod = plugin.getRodManager().isAutoCatchRod(rod);
                 boolean autoEnabled = plugin.getAfkFishingService().isAutoFishingEnabled(player);
                 if (event.getHook() != null && isAutoRod && autoEnabled) {
