@@ -608,34 +608,78 @@ public class AFKFishingService {
     }
 
     public void notifyRareCatch(Player player, LootGenerator.CatchResult result) {
-        if (result.isSecret && plugin.getConfig().getBoolean("settings.broadcasts.secret-catch", true)) {
-            Component msg = mm.deserialize(
-                    plugin.getMessagePrefix()
-                            + "<white><bold><player></bold></white> <gray>menangkap ikan Secret</gray> <fish> <gold>("
-                            + String.format(Locale.US, "%.2f", result.weightKg) + " kg)</gold><gray>.</gray>",
-                    Placeholder.unparsed("player", player.getName()),
-                    Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
-            );
-            Bukkit.broadcast(msg);
+        if (result == null || result.lootItem == null) return;
+        FishRarity rarity = result.lootItem.getRarity();
+        String weightStr = String.format(Locale.US, "%.2f", result.weightKg);
+        Location origin = player.getLocation();
+        World world = origin != null ? origin.getWorld() : null;
 
-            // Play celebratory sound locally within 24 blocks only (no forced global server sound)
-            Location origin = player.getLocation();
-            World world = origin.getWorld();
+        if (result.isSecret || rarity == FishRarity.SECRET) {
+            if (plugin.getConfig().getBoolean("settings.broadcasts.secret-catch", true)) {
+                Component msg = mm.deserialize(
+                        plugin.getMessagePrefix()
+                                + "<#f43f5e><bold>[SECRET]</bold></#f43f5e> <white><bold><player></bold></white> <gray>menangkap</gray> <fish> <gold>("
+                                + weightStr + " kg)</gold>",
+                        Placeholder.unparsed("player", player.getName()),
+                        Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
+                );
+                Bukkit.broadcast(msg);
+            }
             if (world != null) {
                 for (Player nearby : world.getPlayers()) {
                     if (nearby.getLocation().distanceSquared(origin) <= SECRET_SOUND_RADIUS_SQ) {
-                        nearby.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
+                        nearby.playSound(origin, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.15f);
+                        nearby.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.75f, 1.2f);
                     }
                 }
+                Location burst = origin.clone().add(0.0, 1.1, 0.0);
+                world.spawnParticle(Particle.REVERSE_PORTAL, burst, 24, 0.45, 0.65, 0.45, 0.12);
+                world.spawnParticle(Particle.END_ROD, burst, 18, 0.40, 0.65, 0.40, 0.06);
+                world.spawnParticle(Particle.FIREWORK, burst, 12, 0.35, 0.50, 0.35, 0.06);
             }
-        } else if (result.lootItem.getRarity() == FishRarity.LEGENDARY) {
+        } else if (rarity == FishRarity.LEGENDARY) {
+            if (plugin.getConfig().getBoolean("settings.broadcasts.legendary-catch", true)) {
+                Component msg = mm.deserialize(
+                        plugin.getMessagePrefix()
+                                + "<#f5c542><bold>[LEGENDARY]</bold></#f5c542> <white><bold><player></bold></white> <gray>menangkap</gray> <fish> <yellow>("
+                                + weightStr + " kg)</yellow>",
+                        Placeholder.unparsed("player", player.getName()),
+                        Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
+                );
+                Bukkit.broadcast(msg);
+            } else {
+                player.sendMessage(mm.deserialize(
+                        plugin.getMessagePrefix()
+                                + "<gold><bold>[LEGENDARY]</bold></gold> <fish> <yellow>(" + weightStr + " kg)</yellow>",
+                        Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
+                ));
+            }
+            if (world != null) {
+                for (Player nearby : world.getPlayers()) {
+                    if (nearby.getLocation().distanceSquared(origin) <= SECRET_SOUND_RADIUS_SQ) {
+                        nearby.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.35f);
+                        nearby.playSound(origin, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.2f);
+                    }
+                }
+                Location burst = origin.clone().add(0.0, 1.0, 0.0);
+                world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 20, 0.40, 0.50, 0.40, 0.14);
+                world.spawnParticle(Particle.END_ROD, burst, 10, 0.32, 0.45, 0.32, 0.05);
+            } else {
+                player.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.35f);
+            }
+        } else if (rarity == FishRarity.EPIC && plugin.getConfig().getBoolean("settings.broadcasts.epic-personal-notify", true)) {
             player.sendMessage(mm.deserialize(
                     plugin.getMessagePrefix()
-                            + "<gold>Tangkapan Legendary:</gold> <fish> <yellow>("
-                            + String.format(Locale.US, "%.2f", result.weightKg) + " kg)</yellow>",
+                            + "<#c084fc><bold>[EPIC]</bold></#c084fc> <gray>Tangkapan langka:</gray> <fish> <yellow>("
+                            + weightStr + " kg)</yellow>",
                     Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
             ));
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.3f);
+            player.playSound(origin, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.35f);
+            if (world != null) {
+                Location burst = origin.clone().add(0.0, 1.0, 0.0);
+                world.spawnParticle(Particle.WITCH, burst, 12, 0.35, 0.35, 0.35, 0.02);
+                world.spawnParticle(Particle.END_ROD, burst, 6, 0.25, 0.35, 0.25, 0.03);
+            }
         }
     }
 }

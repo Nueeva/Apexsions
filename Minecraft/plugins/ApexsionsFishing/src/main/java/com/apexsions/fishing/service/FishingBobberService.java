@@ -6,7 +6,9 @@ import com.apexsions.fishing.model.PlayerFishingStats;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.FishHook;
@@ -37,10 +39,15 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class FishingBobberService {
 
-    private static final Particle.DustOptions DUST_BLACKHOLE_PURPLE = new Particle.DustOptions(Color.fromRGB(168, 85, 247), 1.05f);
-    private static final Particle.DustOptions DUST_BLACKHOLE_ORANGE = new Particle.DustOptions(Color.fromRGB(249, 115, 22), 0.95f);
-    private static final Particle.DustOptions DUST_GOLD = new Particle.DustOptions(Color.fromRGB(245, 197, 66), 0.9f);
-    private static final Particle.DustOptions DUST_AQUA = new Particle.DustOptions(Color.fromRGB(34, 211, 238), 0.9f);
+    private static final Particle.DustOptions DUST_BLACKHOLE_PURPLE = new Particle.DustOptions(Color.fromRGB(168, 85, 247), 0.95f);
+    private static final Particle.DustOptions DUST_BLACKHOLE_ORANGE = new Particle.DustOptions(Color.fromRGB(249, 115, 22), 0.85f);
+    private static final Particle.DustOptions DUST_BLACKHOLE_VOID = new Particle.DustOptions(Color.fromRGB(9, 9, 15), 1.15f);
+    private static final Particle.DustOptions DUST_GOLD = new Particle.DustOptions(Color.fromRGB(245, 197, 66), 0.85f);
+    private static final Particle.DustOptions DUST_AQUA = new Particle.DustOptions(Color.fromRGB(34, 211, 238), 0.85f);
+    private static final Particle.DustOptions DUST_SAKURA = new Particle.DustOptions(Color.fromRGB(244, 114, 182), 0.85f);
+    private static final Particle.DustOptions DUST_GHOST = new Particle.DustOptions(Color.fromRGB(217, 70, 239), 0.85f);
+    private static final Particle.DustOptions DUST_FROST = new Particle.DustOptions(Color.fromRGB(125, 211, 252), 0.85f);
+    private static final double BASE_FLOAT_Y_OFFSET = 0.14;
 
     private final ApexsionsFishing plugin;
     private final Map<UUID, ActiveBobber> activeBobbers = new ConcurrentHashMap<>();
@@ -161,7 +168,7 @@ public class FishingBobberService {
         }
 
         removeActiveDisplayOnly(uuid);
-        Location spawnLoc = liveHook.getLocation().clone().add(0.0, 0.32, 0.0);
+        Location spawnLoc = liveHook.getLocation().clone().add(0.0, BASE_FLOAT_Y_OFFSET, 0.0);
 
         try {
             ItemDisplay display = liveHook.getWorld().spawn(spawnLoc, ItemDisplay.class, entity -> {
@@ -173,7 +180,7 @@ public class FishingBobberService {
                 entity.setBillboard(Display.Billboard.FIXED);
                 entity.setTeleportDuration(2);
                 entity.setInterpolationDuration(2);
-                entity.setViewRange(2.2f);
+                entity.setViewRange(2.4f);
                 entity.setShadowRadius(0.0f);
                 entity.setShadowStrength(0.0f);
                 if (cosmetic.isEmissiveGlow()) {
@@ -181,7 +188,7 @@ public class FishingBobberService {
                 }
                 float s = resolveDisplayScale(cosmetic);
                 entity.setTransformation(new Transformation(
-                        new Vector3f(0f, 0.05f, 0f),
+                        new Vector3f(0f, 0f, 0f),
                         new Quaternionf(),
                         new Vector3f(s, s, s),
                         new Quaternionf()
@@ -198,32 +205,59 @@ public class FishingBobberService {
         }
     }
 
-    private static float resolveDisplayScale(@NotNull BobberCosmetic cosmetic) {
+    public static float resolveDisplayScale(@NotNull BobberCosmetic cosmetic) {
         return switch (cosmetic) {
-            case BLACK_HOLE -> 1.15f;
-            case ROYAL_CROWN, SAKURA_LANTERN, GHOST_LANTERN, FROST_STAR, HALO_PEARL -> 0.88f;
-            default -> 0.80f;
+            case BLACK_HOLE -> 0.78f;
+            case ROYAL_CROWN, SAKURA_LANTERN, GHOST_LANTERN, FROST_STAR, HALO_PEARL -> 0.68f;
+            default -> 0.65f;
         };
     }
 
     public void onBiteBurst(@NotNull Player player) {
         ActiveBobber active = activeBobbers.get(player.getUniqueId());
         if (active == null || !active.hook.isValid()) return;
-        Location loc = active.hook.getLocation().clone().add(0.0, 0.2, 0.0);
+        Location loc = active.hook.getLocation().clone().add(0.0, BASE_FLOAT_Y_OFFSET, 0.0);
         World w = loc.getWorld();
         if (w == null) return;
 
-        if (active.cosmetic == BobberCosmetic.BLACK_HOLE) {
-            w.spawnParticle(Particle.REVERSE_PORTAL, loc, 18, 0.35, 0.25, 0.35, 0.12);
-            w.spawnParticle(Particle.DUST, loc, 12, 0.3, 0.2, 0.3, 0.0, DUST_BLACKHOLE_ORANGE);
-        } else if (active.cosmetic == BobberCosmetic.GHOST_LANTERN) {
-            w.spawnParticle(Particle.SOUL_FIRE_FLAME, loc, 12, 0.25, 0.2, 0.25, 0.04);
-        } else if (active.cosmetic == BobberCosmetic.FROST_STAR) {
-            w.spawnParticle(Particle.SNOWFLAKE, loc, 14, 0.3, 0.25, 0.3, 0.04);
-            w.spawnParticle(Particle.END_ROD, loc, 6, 0.2, 0.2, 0.2, 0.03);
-        } else {
-            w.spawnParticle(Particle.SPLASH, loc, 14, 0.25, 0.15, 0.25, 0.1);
-            w.spawnParticle(Particle.BUBBLE_POP, loc, 8, 0.25, 0.15, 0.25, 0.04);
+        switch (active.cosmetic) {
+            case BLACK_HOLE -> {
+                w.spawnParticle(Particle.REVERSE_PORTAL, loc, 28, 0.40, 0.25, 0.40, 0.14);
+                w.spawnParticle(Particle.PORTAL, loc, 18, 0.35, 0.20, 0.35, 0.12);
+                w.spawnParticle(Particle.DUST, loc, 14, 0.32, 0.18, 0.32, 0.0, DUST_BLACKHOLE_ORANGE);
+                w.spawnParticle(Particle.DUST, loc, 14, 0.36, 0.18, 0.36, 0.0, DUST_BLACKHOLE_PURPLE);
+                w.spawnParticle(Particle.END_ROD, loc, 8, 0.22, 0.28, 0.22, 0.05);
+                player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.50f, 1.45f);
+            }
+            case ROYAL_CROWN -> {
+                w.spawnParticle(Particle.DUST, loc, 16, 0.28, 0.18, 0.28, 0.0, DUST_GOLD);
+                w.spawnParticle(Particle.WAX_ON, loc, 12, 0.28, 0.20, 0.28, 0.04);
+                w.spawnParticle(Particle.END_ROD, loc, 6, 0.20, 0.22, 0.20, 0.04);
+            }
+            case SAKURA_LANTERN -> {
+                w.spawnParticle(Particle.CHERRY_LEAVES, loc, 18, 0.35, 0.22, 0.35, 0.04);
+                w.spawnParticle(Particle.DUST, loc, 12, 0.26, 0.18, 0.26, 0.0, DUST_SAKURA);
+                w.spawnParticle(Particle.FLAME, loc, 8, 0.14, 0.14, 0.14, 0.03);
+            }
+            case GHOST_LANTERN -> {
+                w.spawnParticle(Particle.SOUL_FIRE_FLAME, loc, 18, 0.28, 0.22, 0.28, 0.05);
+                w.spawnParticle(Particle.WITCH, loc, 14, 0.26, 0.20, 0.26, 0.02);
+                w.spawnParticle(Particle.DUST, loc, 10, 0.24, 0.16, 0.24, 0.0, DUST_GHOST);
+            }
+            case FROST_STAR -> {
+                w.spawnParticle(Particle.SNOWFLAKE, loc, 20, 0.32, 0.25, 0.32, 0.05);
+                w.spawnParticle(Particle.DUST, loc, 12, 0.26, 0.18, 0.26, 0.0, DUST_FROST);
+                w.spawnParticle(Particle.END_ROD, loc, 8, 0.22, 0.22, 0.22, 0.04);
+            }
+            case HALO_PEARL -> {
+                w.spawnParticle(Particle.END_ROD, loc, 16, 0.26, 0.24, 0.26, 0.05);
+                w.spawnParticle(Particle.DUST, loc, 12, 0.26, 0.16, 0.26, 0.0, DUST_GOLD);
+            }
+            default -> {
+                w.spawnParticle(Particle.SPLASH, loc, 18, 0.28, 0.16, 0.28, 0.12);
+                w.spawnParticle(Particle.BUBBLE_POP, loc, 12, 0.25, 0.16, 0.25, 0.05);
+                w.spawnParticle(Particle.DUST, loc, 8, 0.22, 0.14, 0.22, 0.0, DUST_AQUA);
+            }
         }
     }
 
@@ -254,10 +288,8 @@ public class FishingBobberService {
         activeBobbers.clear();
     }
 
-    private void tickAll() {
-        if (activeBobbers.isEmpty()) return;
+    public void tickAll() {
         tickCounter++;
-        boolean emitParticles = (tickCounter % 2 == 0); // Every 4 ticks (200ms)
 
         Iterator<Map.Entry<UUID, ActiveBobber>> it = activeBobbers.entrySet().iterator();
         while (it.hasNext()) {
@@ -275,64 +307,152 @@ public class FishingBobberService {
                 continue;
             }
 
-            float spinStep = (ab.cosmetic == BobberCosmetic.BLACK_HOLE) ? 16.0f
-                    : (ab.cosmetic == BobberCosmetic.GOLDEN_DUCK ? 2.5f : 6.5f);
+            float spinStep = (ab.cosmetic == BobberCosmetic.BLACK_HOLE) ? 18.0f
+                    : (ab.cosmetic == BobberCosmetic.GOLDEN_DUCK ? 2.5f : 7.0f);
             ab.yawDeg = (ab.yawDeg + spinStep) % 360.0f;
-            double bobY = Math.sin(tickCounter * 0.28) * 0.06;
+            double bobY = Math.sin(tickCounter * 0.28) * 0.035;
 
-            Location target = ab.hook.getLocation().clone().add(0.0, 0.32 + bobY, 0.0);
+            Location target = ab.hook.getLocation().clone().add(0.0, BASE_FLOAT_Y_OFFSET + bobY, 0.0);
             target.setYaw(ab.yawDeg);
             target.setPitch(0.0f);
             ab.display.teleport(target);
 
-            if (emitParticles) {
-                emitAmbientParticles(ab, target);
+            // Emit lush cinematic ambient effects every 2 ticks (10Hz)
+            emitAmbientParticles(ab, target);
+        }
+
+        // Self-healing sweep every 4 ticks (200ms): guarantees no live FishHook is ever left without its 3D bobber
+        if (tickCounter % 2 == 0) {
+            reconcileOnlineHooks();
+        }
+    }
+
+    public void reconcileOnlineHooks() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!player.isOnline() || player.isDead()) continue;
+            FishHook liveHook = player.getFishHook();
+            if (liveHook == null || !liveHook.isValid() || liveHook.isDead()) continue;
+            UUID uuid = player.getUniqueId();
+            if (plugin.getMinigameService() != null && plugin.getMinigameService().hasActiveMinigame(uuid)) {
+                continue;
             }
+            ActiveBobber existing = activeBobbers.get(uuid);
+            if (existing != null && existing.display != null && existing.display.isValid() && existing.hook == liveHook) {
+                continue;
+            }
+            ItemStack held = player.getInventory().getItemInMainHand();
+            if (held == null || held.getType() != Material.FISHING_ROD) {
+                held = player.getInventory().getItemInOffHand();
+            }
+            attachBobber(player, liveHook, held);
         }
     }
 
     private void emitAmbientParticles(@NotNull ActiveBobber ab, @NotNull Location center) {
         World w = center.getWorld();
         if (w == null) return;
+        double cx = center.getX();
+        double cy = center.getY();
+        double cz = center.getZ();
 
         switch (ab.cosmetic) {
             case BLACK_HOLE -> {
-                double angle = Math.toRadians(ab.yawDeg * 2.0);
-                double r = 0.42;
-                double ox = Math.cos(angle) * r;
-                double oz = Math.sin(angle) * r;
-                w.spawnParticle(Particle.REVERSE_PORTAL, center.getX() + ox, center.getY() + 0.05, center.getZ() + oz, 1, 0, 0, 0, 0.02);
-                w.spawnParticle(Particle.PORTAL, center.getX() - ox, center.getY() + 0.08, center.getZ() - oz, 2, 0.06, 0.06, 0.06, 0.08);
-                w.spawnParticle(Particle.DUST, center.getX() + ox * 0.85, center.getY() + 0.06, center.getZ() + oz * 0.85, 1, 0, 0, 0, 0, DUST_BLACKHOLE_PURPLE);
+                // 3-arm spinning relativistic accretion disk + void core + Hawking plasma spark
+                double baseAngle = Math.toRadians(ab.yawDeg * 2.2);
+                double r = 0.34;
+                for (int arm = 0; arm < 3; arm++) {
+                    double a = baseAngle + arm * (2.0 * Math.PI / 3.0);
+                    double ox = Math.cos(a) * r;
+                    double oz = Math.sin(a) * r;
+                    double oy = Math.sin(a) * 0.08;
+                    Particle.DustOptions dust = (arm == 0) ? DUST_BLACKHOLE_ORANGE : DUST_BLACKHOLE_PURPLE;
+                    w.spawnParticle(Particle.DUST, cx + ox, cy + oy, cz + oz, 1, 0, 0, 0, 0, dust);
+                    if (arm != 2) {
+                        w.spawnParticle(Particle.REVERSE_PORTAL, cx + ox * 1.15, cy + oy, cz + oz * 1.15, 1, 0.02, 0.02, 0.02, 0.03);
+                    }
+                }
+                w.spawnParticle(Particle.PORTAL, cx, cy + 0.04, cz, 3, 0.26, 0.12, 0.26, 0.14);
+                w.spawnParticle(Particle.DUST, cx, cy + 0.02, cz, 1, 0.05, 0.05, 0.05, 0, DUST_BLACKHOLE_VOID);
+                if (tickCounter % 3 == 0) {
+                    w.spawnParticle(Particle.END_ROD, cx, cy + 0.14, cz, 1, 0.04, 0.06, 0.04, 0.015);
+                }
+            }
+            case ROYAL_CROWN -> {
+                double a = Math.toRadians(ab.yawDeg * 2.0);
+                double ox = Math.cos(a) * 0.26;
+                double oz = Math.sin(a) * 0.26;
+                w.spawnParticle(Particle.DUST, cx + ox, cy + 0.06, cz + oz, 1, 0, 0, 0, 0, DUST_GOLD);
+                w.spawnParticle(Particle.DUST, cx - ox, cy + 0.06, cz - oz, 1, 0, 0, 0, 0, DUST_AQUA);
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.WAX_ON, cx, cy + 0.12, cz, 1, 0.14, 0.08, 0.14, 0.01);
+                }
                 if (tickCounter % 4 == 0) {
-                    w.spawnParticle(Particle.DUST, center.getX() - ox * 0.75, center.getY() + 0.04, center.getZ() - oz * 0.75, 1, 0, 0, 0, 0, DUST_BLACKHOLE_ORANGE);
+                    w.spawnParticle(Particle.END_ROD, cx, cy + 0.16, cz, 1, 0.08, 0.06, 0.08, 0.01);
+                }
+            }
+            case SAKURA_LANTERN -> {
+                double a = Math.toRadians(ab.yawDeg * 1.6);
+                w.spawnParticle(Particle.DUST, cx + Math.cos(a) * 0.24, cy + 0.08, cz + Math.sin(a) * 0.24, 1, 0, 0, 0, 0, DUST_SAKURA);
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.CHERRY_LEAVES, cx, cy + 0.18, cz, 2, 0.22, 0.10, 0.22, 0.01);
+                }
+                if (tickCounter % 3 == 0) {
+                    w.spawnParticle(Particle.FLAME, cx, cy + 0.08, cz, 1, 0.04, 0.04, 0.04, 0.004);
                 }
             }
             case GHOST_LANTERN -> {
-                w.spawnParticle(Particle.SOUL_FIRE_FLAME, center.getX(), center.getY() + 0.15, center.getZ(), 1, 0.12, 0.08, 0.12, 0.01);
-                if (tickCounter % 4 == 0) {
-                    w.spawnParticle(Particle.WITCH, center, 1, 0.18, 0.1, 0.18, 0.0);
+                double a = Math.toRadians(ab.yawDeg * 2.0);
+                w.spawnParticle(Particle.DUST, cx + Math.cos(a) * 0.24, cy + 0.06, cz + Math.sin(a) * 0.24, 1, 0, 0, 0, 0, DUST_GHOST);
+                w.spawnParticle(Particle.SOUL_FIRE_FLAME, cx, cy + 0.10, cz, 1, 0.10, 0.06, 0.10, 0.012);
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.WITCH, cx, cy + 0.08, cz, 2, 0.18, 0.10, 0.18, 0.0);
                 }
             }
             case FROST_STAR -> {
-                w.spawnParticle(Particle.SNOWFLAKE, center.getX(), center.getY() + 0.15, center.getZ(), 1, 0.18, 0.12, 0.18, 0.01);
-                if (tickCounter % 4 == 0) {
-                    w.spawnParticle(Particle.END_ROD, center, 1, 0.14, 0.1, 0.14, 0.005);
+                double a = Math.toRadians(ab.yawDeg * 2.2);
+                w.spawnParticle(Particle.DUST, cx + Math.cos(a) * 0.26, cy + 0.06, cz + Math.sin(a) * 0.26, 1, 0, 0, 0, 0, DUST_FROST);
+                w.spawnParticle(Particle.SNOWFLAKE, cx, cy + 0.10, cz, 2, 0.20, 0.10, 0.20, 0.012);
+                if (tickCounter % 3 == 0) {
+                    w.spawnParticle(Particle.END_ROD, cx, cy + 0.12, cz, 1, 0.12, 0.08, 0.12, 0.01);
                 }
             }
-            case HALO_PEARL -> w.spawnParticle(Particle.END_ROD, center.getX(), center.getY() + 0.18, center.getZ(), 1, 0.14, 0.1, 0.14, 0.008);
-            case SAKURA_LANTERN -> {
-                w.spawnParticle(Particle.CHERRY_LEAVES, center.getX(), center.getY() + 0.25, center.getZ(), 1, 0.2, 0.1, 0.2, 0.01);
-                if (tickCounter % 4 == 0) {
-                    w.spawnParticle(Particle.FLAME, center.getX(), center.getY() + 0.12, center.getZ(), 1, 0.04, 0.04, 0.04, 0.002);
+            case HALO_PEARL -> {
+                double a = Math.toRadians(ab.yawDeg * 2.0);
+                w.spawnParticle(Particle.DUST, cx + Math.cos(a) * 0.22, cy + 0.18, cz + Math.sin(a) * 0.22, 1, 0, 0, 0, 0, DUST_GOLD);
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.END_ROD, cx, cy + 0.10, cz, 1, 0.14, 0.08, 0.14, 0.01);
+                    w.spawnParticle(Particle.WAX_ON, cx, cy + 0.12, cz, 1, 0.12, 0.06, 0.12, 0.01);
                 }
             }
-            case ROYAL_CROWN -> w.spawnParticle(Particle.DUST, center.getX(), center.getY() + 0.18, center.getZ(), 2, 0.16, 0.1, 0.16, 0, DUST_GOLD);
-            case CLOVER_COIN -> w.spawnParticle(Particle.HAPPY_VILLAGER, center.getX(), center.getY() + 0.12, center.getZ(), 1, 0.18, 0.08, 0.18, 0.0);
-            case ATLANTEAN -> w.spawnParticle(Particle.DUST, center.getX(), center.getY() + 0.10, center.getZ(), 1, 0.18, 0.06, 0.18, 0, DUST_AQUA);
-            case GOLDEN_DUCK, AQUA_ORB -> {
+            case ATLANTEAN -> {
+                double a = Math.toRadians(ab.yawDeg * 2.0);
+                w.spawnParticle(Particle.DUST, cx + Math.cos(a) * 0.25, cy + 0.04, cz + Math.sin(a) * 0.25, 1, 0, 0, 0, 0, DUST_AQUA);
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.ENCHANT, cx, cy + 0.14, cz, 2, 0.18, 0.08, 0.18, 0.08);
+                    w.spawnParticle(Particle.BUBBLE_POP, cx, cy - 0.02, cz, 1, 0.18, 0.04, 0.18, 0.01);
+                }
+            }
+            case CLOVER_COIN -> {
+                w.spawnParticle(Particle.HAPPY_VILLAGER, cx, cy + 0.08, cz, 2, 0.20, 0.08, 0.20, 0.0);
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.DUST, cx, cy + 0.06, cz, 1, 0.16, 0.06, 0.16, 0, DUST_GOLD);
+                }
+            }
+            case GOLDEN_DUCK -> {
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.SPLASH, cx, cy - 0.04, cz, 2, 0.18, 0.02, 0.18, 0.02);
+                    w.spawnParticle(Particle.BUBBLE_POP, cx, cy - 0.04, cz, 1, 0.18, 0.04, 0.18, 0.01);
+                }
                 if (tickCounter % 4 == 0) {
-                    w.spawnParticle(Particle.BUBBLE_POP, center.getX(), center.getY(), center.getZ(), 1, 0.18, 0.04, 0.18, 0.01);
+                    w.spawnParticle(Particle.DUST, cx, cy + 0.10, cz, 1, 0.12, 0.06, 0.12, 0, DUST_GOLD);
+                }
+            }
+            case AQUA_ORB -> {
+                double a = Math.toRadians(ab.yawDeg * 1.8);
+                w.spawnParticle(Particle.DUST, cx + Math.cos(a) * 0.20, cy + 0.04, cz + Math.sin(a) * 0.20, 1, 0, 0, 0, 0, DUST_AQUA);
+                if (tickCounter % 2 == 0) {
+                    w.spawnParticle(Particle.BUBBLE_POP, cx, cy - 0.02, cz, 1, 0.16, 0.04, 0.16, 0.01);
+                    w.spawnParticle(Particle.GLOW, cx, cy + 0.08, cz, 1, 0.12, 0.06, 0.12, 0.01);
                 }
             }
         }

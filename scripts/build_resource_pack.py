@@ -885,45 +885,12 @@ def img_to_png_bytes(img: Image.Image) -> bytes:
 
 
 def make_fishing_hook_entity_tex() -> Image.Image:
-    """16x16 luminous golden-aqua custom bobber lure entity texture (replaces vanilla red-white bobber)."""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    px = img.load()
-    gold_hi = hex_rgba("#fef08a")
-    gold = hex_rgba("#f5c542")
-    aqua_hi = hex_rgba("#a5f3fc")
-    aqua = hex_rgba("#22d3ee")
-    cyan_mid = hex_rgba("#0284c7")
-    navy_rim = hex_rgba("#0f172a")
-    steel = hex_rgba("#e2e8f0")
-
-    # Golden top eyelet loop
-    for x in (7, 8):
-        px[x, 1] = gold
-        px[x, 2] = gold_hi
-
-    # Luminous Aqua-Gold Orb Bobber (y=3..10, x=4..11)
-    rows = [
-        (3, 6, 9, navy_rim, gold_hi),
-        (4, 5, 10, gold, aqua_hi),
-        (5, 4, 11, navy_rim, aqua),
-        (6, 4, 11, navy_rim, aqua),
-        (7, 4, 11, navy_rim, cyan_mid),
-        (8, 4, 11, navy_rim, gold),
-        (9, 5, 10, navy_rim, gold_hi),
-        (10, 6, 9, navy_rim, navy_rim),
-    ]
-    for y, x0, x1, edge_col, fill_col in rows:
-        for x in range(x0, x1 + 1):
-            is_edge = (x == x0 or x == x1 or y in (3, 10))
-            px[x, y] = edge_col if is_edge else fill_col
-    px[6, 5] = (255, 255, 255, 255)
-    px[6, 6] = aqua_hi
-
-    # Curved steel hook underneath
-    for x, y in [(7, 11), (8, 11), (8, 12), (8, 13), (7, 14), (6, 14), (5, 13), (5, 12)]:
-        px[x, y] = steel if y < 14 else gold_hi
-    px[5, 11] = aqua_hi
-    return img
+    """
+    Fully transparent 16x16 fishing_hook entity texture so the vanilla 2D billboard bobber
+    never overlaps underneath ApexsionsFishing's 3D ItemDisplay cosmetic bobbers (no double bait),
+    while Minecraft's procedural black curved fishing line remains cleanly rendered.
+    """
+    return Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 
 
 def make_pack_icon() -> Image.Image:

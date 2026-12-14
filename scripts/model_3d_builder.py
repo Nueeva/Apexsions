@@ -720,8 +720,8 @@ def make_3d_rod_model(tex_name: str, style: str, cast: bool = False) -> dict:
         "display": {
             "thirdperson_righthand": {"rotation": [22, 0, 0], "translation": [0, 3.0, 1.5], "scale": [0.82, 0.82, 0.82]},
             "thirdperson_lefthand": {"rotation": [22, 0, 0], "translation": [0, 3.0, 1.5], "scale": [0.82, 0.82, 0.82]},
-            "firstperson_righthand": {"rotation": [-14, -18, 9], "translation": [1.6, -1.2, -2.6], "scale": [0.52, 0.52, 0.52]},
-            "firstperson_lefthand": {"rotation": [-14, 18, -9], "translation": [1.6, -1.2, -2.6], "scale": [0.52, 0.52, 0.52]},
+            "firstperson_righthand": {"rotation": [-10, -16, 2], "translation": [2.6, -2.4, -2.6], "scale": [0.52, 0.52, 0.52]},
+            "firstperson_lefthand": {"rotation": [-10, 16, -2], "translation": [2.6, -2.4, -2.6], "scale": [0.52, 0.52, 0.52]},
             "ground": {"rotation": [0, 0, 45], "translation": [0, 3.5, 0], "scale": [0.52, 0.52, 0.52]},
             "gui": {"rotation": [16, 215, -18], "translation": [0.4, -3.6, 0], "scale": [0.42, 0.42, 0.42]},
             "fixed": {"rotation": [0, 90, 0], "translation": [0, -3.5, 0], "scale": [0.52, 0.52, 0.52]},
@@ -742,21 +742,26 @@ def make_3d_bobber_model(tex_name: str, style: str) -> dict:
     els: List[dict] = []
 
     if style == "black_hole":
-        # 1. BLACK HOLE SINGULARITY: Pitch-black void core + 2 tilted glowing violet/amber accretion disk rings + polar jets!
-        els.append(_box((4.5, 4.5, 4.5), (11.5, 11.5, 11.5), CELL_DARK, shade_flag=False))    # Pitch-black Event Horizon
-        # Inner blazing accretion ring (tilted 22.5 deg)
-        els.append(_box((1.0, 7.2, 1.0), (15.0, 8.8, 3.2), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
-        els.append(_box((1.0, 7.2, 12.8), (15.0, 8.8, 15.0), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
-        els.append(_box((1.0, 7.2, 3.2), (3.2, 8.8, 12.8), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
-        els.append(_box((12.8, 7.2, 3.2), (15.0, 8.8, 12.8), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
-        # Outer luminous purple gravity-lensing ring (counter-tilted -22.5 deg)
-        els.append(_box((-1.5, 7.5, -1.5), (17.5, 8.5, 0.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
-        els.append(_box((-1.5, 7.5, 15.5), (17.5, 8.5, 17.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
-        els.append(_box((-1.5, 7.5, 0.5), (0.5, 8.5, 15.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
-        els.append(_box((15.5, 7.5, 0.5), (17.5, 8.5, 15.5), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
-        # Polar relativistic plasma jets (up & down)
-        els.append(_box((7.0, 11.5, 7.0), (9.0, 16.5, 9.0), CELL_CRYSTAL, shade_flag=False))
-        els.append(_box((7.0, -0.5, 7.0), (9.0, 4.5, 9.0), CELL_CRYSTAL, shade_flag=False))
+        # 1. BLACK HOLE SINGULARITY (Sleek & Proportioned): Pitch-black Event Horizon + photon ring + dual tilted accretion rings + compact polar jets
+        els.append(_box((5.2, 5.2, 5.2), (10.8, 10.8, 10.8), CELL_DARK, shade_flag=False))    # Pitch-black Event Horizon
+        # Glowing golden-amber photon ring hugging the event horizon
+        els.append(_box((4.7, 7.5, 4.7), (11.3, 8.5, 5.4), CELL_METAL, shade_flag=False))
+        els.append(_box((4.7, 7.5, 10.6), (11.3, 8.5, 11.3), CELL_METAL, shade_flag=False))
+        els.append(_box((4.7, 7.5, 5.4), (5.4, 8.5, 10.6), CELL_METAL, shade_flag=False))
+        els.append(_box((10.6, 7.5, 5.4), (11.3, 8.5, 10.6), CELL_METAL, shade_flag=False))
+        # Inner blazing amber accretion ring (tilted 22.5 deg)
+        els.append(_box((2.4, 7.4, 2.4), (13.6, 8.6, 4.0), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        els.append(_box((2.4, 7.4, 12.0), (13.6, 8.6, 13.6), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        els.append(_box((2.4, 7.4, 4.0), (4.0, 8.6, 12.0), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        els.append(_box((12.0, 7.4, 4.0), (13.6, 8.6, 12.0), CELL_GLOW, shade_flag=False, rot=(22.5, "z", (8, 8, 8))))
+        # Outer luminous purple gravity-lensing ring (counter-tilted -22.5 deg, compact 13.2u span)
+        els.append(_box((1.4, 7.6, 1.4), (14.6, 8.4, 2.6), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        els.append(_box((1.4, 7.6, 13.4), (14.6, 8.4, 14.6), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        els.append(_box((1.4, 7.6, 2.6), (2.6, 8.4, 13.4), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        els.append(_box((13.4, 7.6, 2.6), (14.6, 8.4, 13.4), CELL_CRYSTAL, shade_flag=False, rot=(-22.5, "x", (8, 8, 8))))
+        # Compact polar relativistic plasma jets (up & down)
+        els.append(_box((7.3, 10.8, 7.3), (8.7, 14.0, 8.7), CELL_CRYSTAL, shade_flag=False))
+        els.append(_box((7.3, 2.0, 7.3), (8.7, 5.2, 8.7), CELL_CRYSTAL, shade_flag=False))
 
     elif style == "golden_duck":
         # 2. GOLDEN DUCK (Iconic Fisch Ducky!): Plump golden duck body, head, orange beak, raised wings & tail!
@@ -846,8 +851,8 @@ def make_3d_bobber_model(tex_name: str, style: str) -> dict:
             "thirdperson_righthand": {"rotation": [15, 25, 0], "translation": [0, 2.0, 0], "scale": [0.45, 0.45, 0.45]},
             "firstperson_righthand": {"rotation": [0, 35, 0], "translation": [0, 2.0, 0], "scale": [0.45, 0.45, 0.45]},
             "ground": {"rotation": [0, 0, 0], "translation": [0, 2.0, 0], "scale": [0.55, 0.55, 0.55]},
-            "gui": {"rotation": [24, 135, 0], "translation": [0, -0.5, 0], "scale": [0.80, 0.80, 0.80]},
-            "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.92, 0.92, 0.92]},
+            "gui": {"rotation": [24, 135, 0], "translation": [0, -0.5, 0], "scale": [0.82, 0.82, 0.82]},
+            "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.62, 0.62, 0.62]},
         },
     }
     return validate_model_json(doc)

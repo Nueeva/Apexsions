@@ -153,11 +153,31 @@ public class FishingListener implements Listener {
                 }
             }
 
-            case REEL_IN, IN_GROUND, FAILED_ATTEMPT -> {
+            case REEL_IN, IN_GROUND -> {
                 plugin.getAfkFishingService().cancelCast(player);
                 plugin.getMinigameService().clearManualHook(player.getUniqueId());
                 if (plugin.getBobberService() != null) {
                     plugin.getBobberService().removeBobber(player.getUniqueId());
+                }
+            }
+
+            case FAILED_ATTEMPT -> {
+                plugin.getAfkFishingService().cancelCast(player);
+                plugin.getMinigameService().clearManualHook(player.getUniqueId());
+                if (plugin.getBobberService() != null) {
+                    org.bukkit.entity.FishHook eventHook = event.getHook();
+                    if (plugin.isEnabled()) {
+                        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                            org.bukkit.entity.FishHook live = player.getFishHook();
+                            boolean stillAlive = (eventHook != null && eventHook.isValid() && !eventHook.isDead())
+                                    || (live != null && live.isValid() && !live.isDead());
+                            if (!stillAlive) {
+                                plugin.getBobberService().removeBobber(player.getUniqueId());
+                            }
+                        });
+                    } else if (eventHook == null || !eventHook.isValid() || eventHook.isDead()) {
+                        plugin.getBobberService().removeBobber(player.getUniqueId());
+                    }
                 }
             }
 
@@ -331,7 +351,30 @@ public class FishingListener implements Listener {
 
     @EventHandler
     public void onItemHeldChange(PlayerItemHeldEvent event) {
-        cancelActiveFishing(event.getPlayer(), "<red>Tali terlepas! Joran diganti saat reel.</red>");
+        Player player = event.getPlayer();
+        ItemStack nextItem = player.getInventory().getItem(event.getNewSlot());
+        if (nextItem != null && nextItem.getType() == Material.FISHING_ROD) {
+            // Switching between two fishing rods keeps the cast FishHook alive in Minecraft!
+            // Cancel AFK/minigame for safety, but keep & refresh the 3D bobber instead of deleting it.
+            java.util.UUID uuid = player.getUniqueId();
+            plugin.getAfkFishingService().cancelCast(player);
+            plugin.getMinigameService().clearManualHook(uuid);
+            if (plugin.getMinigameService().hasActiveMinigame(uuid)) {
+                plugin.getMinigameService().cancelSession(uuid, "<red>Tali terlepas! Joran diganti saat reel.</red>");
+            }
+            if (plugin.getBobberService() != null && plugin.isEnabled()) {
+                org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                    org.bukkit.entity.FishHook live = player.getFishHook();
+                    if (live != null && live.isValid() && !live.isDead()) {
+                        plugin.getBobberService().attachBobber(player, live, nextItem);
+                    } else {
+                        plugin.getBobberService().removeBobber(uuid);
+                    }
+                });
+            }
+            return;
+        }
+        cancelActiveFishing(player, "<red>Tali terlepas! Joran diganti saat reel.</red>");
     }
 
     @EventHandler

@@ -305,4 +305,83 @@ class HybridAutofishAndEcosystemTest {
             assertFalse(service.hasActiveBobber(playerUuid));
         }
     }
+
+    @Test
+    @DisplayName("Bobber scale stays compact, self-healing re-mounts live hooks, and rare catches notify by tier")
+    @SuppressWarnings("unchecked")
+    void bobberScaleSelfHealingAndRarityNotificationsWork() {
+        // 1. Verify compact non-oversized ItemDisplay scales for every cosmetic bobber
+        for (BobberCosmetic c : BobberCosmetic.values()) {
+            float scale = FishingBobberService.resolveDisplayScale(c);
+            assertTrue(scale >= 0.60f && scale <= 0.80f, "Compact bobber scale out of bounds for " + c + ": " + scale);
+        }
+
+        // 2. Verify self-healing re-mounts bobber whenever a player's FishHook stays alive in water
+        UUID playerUuid = UUID.randomUUID();
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        VaultStorageManager vault = mock(VaultStorageManager.class);
+        PlayerFishingStats stats = new PlayerFishingStats(playerUuid);
+        stats.unlockBobber("black_hole");
+        stats.setSelectedBobber("black_hole");
+        FileConfiguration cfg = new YamlConfiguration();
+        cfg.set("settings.broadcasts.secret-catch", true);
+        cfg.set("settings.broadcasts.legendary-catch", true);
+        cfg.set("settings.broadcasts.epic-personal-notify", true);
+        when(plugin.isEnabled()).thenReturn(true);
+        when(plugin.getVaultStorage()).thenReturn(vault);
+        when(vault.getStats(playerUuid)).thenReturn(stats);
+        when(plugin.getConfig()).thenReturn(cfg);
+        when(plugin.getMessagePrefix()).thenReturn("<aqua>Apexsions Fishing</aqua> ");
+        when(plugin.getLogger()).thenReturn(java.util.logging.Logger.getLogger("test"));
+
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(playerUuid);
+        when(player.isOnline()).thenReturn(true);
+        when(player.isDead()).thenReturn(false);
+        when(player.getName()).thenReturn("NuevaID");
+        org.bukkit.inventory.PlayerInventory inv = mock(org.bukkit.inventory.PlayerInventory.class);
+        org.bukkit.inventory.ItemStack vanillaRod = mock(org.bukkit.inventory.ItemStack.class);
+        when(vanillaRod.getType()).thenReturn(Material.FISHING_ROD);
+        when(inv.getItemInMainHand()).thenReturn(vanillaRod);
+        when(player.getInventory()).thenReturn(inv);
+
+        org.bukkit.World world = mock(org.bukkit.World.class);
+        org.bukkit.Location loc = new org.bukkit.Location(world, -34.0, -60.0, -37.0);
+        when(player.getLocation()).thenReturn(loc);
+        when(world.getPlayers()).thenReturn(List.of(player));
+
+        org.bukkit.entity.FishHook liveHook = mock(org.bukkit.entity.FishHook.class);
+        when(liveHook.isValid()).thenReturn(true);
+        when(liveHook.isDead()).thenReturn(false);
+        when(liveHook.getWorld()).thenReturn(world);
+        when(liveHook.getLocation()).thenReturn(loc);
+        when(player.getFishHook()).thenReturn(liveHook);
+
+        org.bukkit.entity.ItemDisplay healedDisplay = mock(org.bukkit.entity.ItemDisplay.class);
+        when(healedDisplay.isValid()).thenReturn(true);
+        when(world.spawn(any(org.bukkit.Location.class), eq(org.bukkit.entity.ItemDisplay.class), any(java.util.function.Consumer.class)))
+                .thenReturn(healedDisplay);
+
+        try (var bukkitMock = org.mockito.Mockito.mockStatic(org.bukkit.Bukkit.class)) {
+            bukkitMock.when(org.bukkit.Bukkit::getOnlinePlayers).thenAnswer(inv2 -> List.of(player));
+
+            FishingBobberService bobberService = new FishingBobberService(plugin);
+            assertFalse(bobberService.hasActiveBobber(playerUuid));
+            bobberService.reconcileOnlineHooks();
+            assertTrue(bobberService.hasActiveBobber(playerUuid), "Self-healing must mount bobber on live hook");
+
+            // 3. Verify rarity notifications: SECRET + LEGENDARY broadcast globally, EPIC sends personal alert
+            AFKFishingService afkService = new AFKFishingService(plugin);
+            FishingLootItem secretFish = new FishingLootItem("s1", Material.COD, "<red>Leviathan</red>", FishRarity.SECRET, CatchType.FISH, 1, 50, 90, 9000, "", 3005);
+            FishingLootItem legFish = new FishingLootItem("l1", Material.COD, "<gold>Golden Koi</gold>", FishRarity.LEGENDARY, CatchType.FISH, 2, 20, 40, 3000, "", 3001);
+            FishingLootItem epicFish = new FishingLootItem("e1", Material.COD, "<light_purple>Abyssal Snapper</light_purple>", FishRarity.EPIC, CatchType.FISH, 5, 10, 20, 1000, "", 3003);
+
+            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(secretFish, mock(org.bukkit.inventory.ItemStack.class), 88.5, true, true));
+            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(legFish, mock(org.bukkit.inventory.ItemStack.class), 31.2, true, false));
+            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(epicFish, mock(org.bukkit.inventory.ItemStack.class), 14.0, true, false));
+
+            bukkitMock.verify(() -> org.bukkit.Bukkit.broadcast(any(Component.class)), times(2));
+            verify(player, times(1)).sendMessage(any(Component.class));
+        }
+    }
 }

@@ -40,9 +40,11 @@ settings:
     # Batas pembelian halaman menggunakan mata uang Rupiah
     rupiah-page-limit: 5
 
-  # Pengumuman tangkapan Secret (1 baris bersih, suara lokal 24 blok)
+  # Pengumuman tangkapan langka (1 baris bersih, suara & partikel lokal 24 blok)
   broadcasts:
     secret-catch: true
+    legendary-catch: true
+    epic-personal-notify: true
 
   # Tutorial Kontekstual (Just-in-Time): 1 tips singkat tepat saat pemain mencoba fitur pertama kali
   contextual-tutorials: true
