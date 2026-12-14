@@ -68,6 +68,10 @@ class PoseSystemTest {
             int y = inv.getArgument(1);
             return y < -60 ? solidBlock : airBlock;
         });
+        when(world.getBlockAt(any(Location.class))).thenAnswer(inv -> {
+            Location l = inv.getArgument(0);
+            return l.getBlockY() < -60 ? solidBlock : airBlock;
+        });
 
         UUID uuid = UUID.randomUUID();
         Player player = mock(Player.class);
@@ -151,7 +155,11 @@ class PoseSystemTest {
         when(player.isSneaking()).thenReturn(false);
         when(player.getLocation()).thenReturn(new Location(world, 0.5, 64, 1.5));
 
-        PlayerInteractEvent ev = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, rod, stairBlock, BlockFace.UP, EquipmentSlot.HAND);
+        PlayerInteractEvent ev = mock(PlayerInteractEvent.class);
+        when(ev.getAction()).thenReturn(Action.RIGHT_CLICK_BLOCK);
+        when(ev.getHand()).thenReturn(EquipmentSlot.HAND);
+        when(ev.getPlayer()).thenReturn(player);
+        when(ev.getClickedBlock()).thenReturn(stairBlock);
         listener.onPlayerInteract(ev);
         verify(pm, never()).sitOnChair(any(), any());
     }
