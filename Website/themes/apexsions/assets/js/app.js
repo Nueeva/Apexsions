@@ -700,11 +700,7 @@ const APX_I18N = {
 
         caste_t2_roman: 'TINGKAT II',
         caste_t2_name: 'ORDO BANGSAWAN (DONATUR)',
-        caste_sions_badge: 'KASTA TERTINGGI DONATUR',
         caste_sions_desc: 'Gelar kehormatan tertinggi bagi penyokong kedaulatan utama realm. Menikmati hak istimewa terlengkap, akses wilayah eksklusif, dan wibawa tanpa tanding.',
-        caste_sions_p1: 'Akses 10x Set Home & Fly di klaim wilayah',
-        caste_sions_p2: 'Kunci Peti Mythic & Golden mingguan',
-        caste_sions_p3: 'Prioritas masuk saat server penuh',
         caste_sions_p4: 'Prefiks bergengsi & efek kosmetik spesial',
         caste_btn_webstore_small: 'Webstore',
 
@@ -1791,11 +1787,7 @@ const APX_I18N = {
 
         caste_t2_roman: 'TIER II',
         caste_t2_name: 'ORDER OF NOBLES (DONATORS)',
-        caste_sions_badge: 'HIGHEST DONATOR CASTE',
         caste_sions_desc: 'Highest honor for primary benefactors of realm sovereignty. Enjoys complete privileges, exclusive territory access, and unmatched prestige.',
-        caste_sions_p1: '10x Set Homes & Claim Flying privileges',
-        caste_sions_p2: 'Weekly Mythic & Golden Crate Keys',
-        caste_sions_p3: 'Priority queue when the server is full',
         caste_sions_p4: 'Prestige prefix & special cosmetic trails',
         caste_btn_webstore_small: 'Webstore',
 

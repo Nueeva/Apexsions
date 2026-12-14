@@ -3096,6 +3096,11 @@ a:hover {
     display: none;
 }
 
+.apx-wiki-body .table-responsive,
+.apx-wiki-body > table {
+    clear: both;
+}
+
 .apx-wiki-article-card p {
     font-size: 1rem;
     line-height: 1.75;
