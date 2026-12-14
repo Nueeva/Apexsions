@@ -43,9 +43,11 @@ public class FishingProfileGUI implements InventoryHolder {
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     public static final int SLOT_BOUNTIES = 10;
+    public static final int SLOT_AUTO_TRASH = 11;
     public static final int SLOT_LIVE_EVENT = 12;
     public static final int SLOT_STATS = 13;
     public static final int SLOT_BOBBERS = 14;
+    public static final int SLOT_AUTO_SELL = 15;
     public static final int SLOT_BAIT = 19;
     public static final int SLOT_VAULT = 20;
     public static final int SLOT_JOURNAL = 21;
@@ -145,6 +147,46 @@ public class FishingProfileGUI implements InventoryHolder {
                         "",
                         "<yellow>Klik untuk buka Papan Pesanan (/fish bounty)</yellow>"
                 )));
+
+        // Slot 11: Auto-Buang Sampah (Gratis F2P)
+        boolean trashOn = stats.isAutoTrashJunk();
+        inventory.setItem(SLOT_AUTO_TRASH, createGuiItem(
+                trashOn ? Material.HOPPER : Material.COMPOSTER,
+                "<#38bdf8><bold>Auto-Buang Sampah: " + (trashOn ? "<green>AKTIF</green>" : "<red>NONAKTIF</red>") + "</bold></#38bdf8>",
+                List.of(
+                        "<gray>Buang otomatis sampah perairan (ranting,</gray>",
+                        "<gray>tulang, daun) agar tidak memenuhi tas & Vault.</gray>",
+                        "",
+                        "<gray>Akses:</gray> <green>Gratis untuk semua pemain</green>",
+                        "<gray>Command:</gray> <yellow>/fish trash</yellow>",
+                        "<yellow>Klik untuk ganti status</yellow>"
+                )));
+
+        // Slot 15: Auto-Sell saat Penuh (Perk Sovereign+)
+        boolean canAutoSell = plugin.getAfkFishingService().canAutoSellOverflow(player);
+        boolean autoSellOn = stats.isAutoSellOverflow();
+        inventory.setItem(SLOT_AUTO_SELL, createGuiItem(
+                !canAutoSell ? Material.IRON_BARS : (autoSellOn ? Material.GOLD_INGOT : Material.RAW_GOLD),
+                "<gold><bold>Auto-Sell saat Penuh: "
+                        + (!canAutoSell ? "<red>TERKUNCI</red>" : (autoSellOn ? "<green>AKTIF</green>" : "<gray>NONAKTIF</gray>"))
+                        + "</bold></gold>",
+                !canAutoSell
+                        ? List.of(
+                                "<gray>Jual otomatis ikan ke Rupiah saat Inventori</gray>",
+                                "<gray>& Fishing Vault penuh agar AFK lanjut terus.</gray>",
+                                "<gray>Ikan <gold>Legendary</gold> & <#f43f5e>Secret</#f43f5e> tetap dilindungi.</gray>",
+                                "",
+                                "<gray>Syarat Rank:</gray> <#f59e0b><bold>Sovereign+</bold></#f59e0b>",
+                                "<dark_gray>Default saat penuh: Auto-Fish berhenti aman.</dark_gray>"
+                        )
+                        : List.of(
+                                "<gray>Jual otomatis ikan ke Rupiah saat Inventori</gray>",
+                                "<gray>& Fishing Vault penuh agar AFK tidak berhenti.</gray>",
+                                "<gray>Ikan <gold>Legendary</gold> & <#f43f5e>Secret</#f43f5e> tetap dilindungi!</gray>",
+                                "",
+                                "<gray>Command:</gray> <yellow>/fish autosell</yellow>",
+                                "<yellow>Klik untuk ganti status</yellow>"
+                        )));
 
         // Slot 12: Live Surge & Derby Status
         FishingSurgeService surge = plugin.getSurgeService();
@@ -292,6 +334,25 @@ public class FishingProfileGUI implements InventoryHolder {
             case SLOT_BOUNTIES -> {
                 new FishingBountyGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
+            }
+            case SLOT_AUTO_TRASH -> {
+                boolean next = plugin.getAfkFishingService().toggleAutoTrashJunk(player);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, next ? 1.4f : 0.8f);
+                player.sendMessage(plugin.prefixedMessage("<gray>Auto-Buang Sampah sekarang:</gray> "
+                        + (next ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NONAKTIF</bold></red>")));
+                render();
+            }
+            case SLOT_AUTO_SELL -> {
+                if (!plugin.getAfkFishingService().canAutoSellOverflow(player)) {
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                    player.sendMessage(plugin.prefixedMessage("<red>Fitur Auto-Sell saat Penuh khusus Rank <#f59e0b><bold>Sovereign+</bold></#f59e0b>.</red>"));
+                    return;
+                }
+                boolean next = plugin.getAfkFishingService().toggleAutoSellOverflow(player);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, next ? 1.4f : 0.8f);
+                player.sendMessage(plugin.prefixedMessage("<gray>Auto-Sell saat Penuh sekarang:</gray> "
+                        + (next ? "<green><bold>AKTIF</bold></green> <gray>(Legendary/Secret tetap dilindungi)</gray>" : "<red><bold>NONAKTIF</bold></red>")));
+                render();
             }
             case SLOT_LIVE_EVENT -> {
                 player.closeInventory();

@@ -39,9 +39,8 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class FishingBobberService {
 
-    private static final Particle.DustOptions DUST_BLACKHOLE_PURPLE = new Particle.DustOptions(Color.fromRGB(168, 85, 247), 0.95f);
-    private static final Particle.DustOptions DUST_BLACKHOLE_ORANGE = new Particle.DustOptions(Color.fromRGB(249, 115, 22), 0.85f);
-    private static final Particle.DustOptions DUST_BLACKHOLE_VOID = new Particle.DustOptions(Color.fromRGB(9, 9, 15), 1.15f);
+    private static final Particle.DustOptions DUST_BLACKHOLE_PURPLE = new Particle.DustOptions(Color.fromRGB(168, 85, 247), 0.72f);
+    private static final Particle.DustOptions DUST_BLACKHOLE_ORANGE = new Particle.DustOptions(Color.fromRGB(249, 115, 22), 0.68f);
     private static final Particle.DustOptions DUST_GOLD = new Particle.DustOptions(Color.fromRGB(245, 197, 66), 0.85f);
     private static final Particle.DustOptions DUST_AQUA = new Particle.DustOptions(Color.fromRGB(34, 211, 238), 0.85f);
     private static final Particle.DustOptions DUST_SAKURA = new Particle.DustOptions(Color.fromRGB(244, 114, 182), 0.85f);
@@ -207,7 +206,7 @@ public class FishingBobberService {
 
     public static float resolveDisplayScale(@NotNull BobberCosmetic cosmetic) {
         return switch (cosmetic) {
-            case BLACK_HOLE -> 0.78f;
+            case BLACK_HOLE -> 0.66f;
             case ROYAL_CROWN, SAKURA_LANTERN, GHOST_LANTERN, FROST_STAR, HALO_PEARL -> 0.68f;
             default -> 0.65f;
         };
@@ -357,24 +356,20 @@ public class FishingBobberService {
 
         switch (ab.cosmetic) {
             case BLACK_HOLE -> {
-                // 3-arm spinning relativistic accretion disk + void core + Hawking plasma spark
-                double baseAngle = Math.toRadians(ab.yawDeg * 2.2);
-                double r = 0.34;
-                for (int arm = 0; arm < 3; arm++) {
-                    double a = baseAngle + arm * (2.0 * Math.PI / 3.0);
-                    double ox = Math.cos(a) * r;
-                    double oz = Math.sin(a) * r;
-                    double oy = Math.sin(a) * 0.08;
-                    Particle.DustOptions dust = (arm == 0) ? DUST_BLACKHOLE_ORANGE : DUST_BLACKHOLE_PURPLE;
-                    w.spawnParticle(Particle.DUST, cx + ox, cy + oy, cz + oz, 1, 0, 0, 0, 0, dust);
-                    if (arm != 2) {
-                        w.spawnParticle(Particle.REVERSE_PORTAL, cx + ox * 1.15, cy + oy, cz + oz * 1.15, 1, 0.02, 0.02, 0.02, 0.03);
+                // Refined, non-cluttered orbital violet/amber dust + subtle portal suction every 4 ticks (200ms)
+                // Keeps the pitch-black Event Horizon & tilted 3D rings cleanly visible without white center glare
+                if (tickCounter % 2 == 0) {
+                    double baseAngle = Math.toRadians(ab.yawDeg * 1.8);
+                    double r = 0.35;
+                    double ox = Math.cos(baseAngle) * r;
+                    double oz = Math.sin(baseAngle) * r;
+                    double oy = Math.sin(baseAngle) * 0.06;
+                    w.spawnParticle(Particle.DUST, cx + ox, cy + oy, cz + oz, 1, 0, 0, 0, 0, DUST_BLACKHOLE_PURPLE);
+                    w.spawnParticle(Particle.DUST, cx - ox, cy - oy, cz - oz, 1, 0, 0, 0, 0, DUST_BLACKHOLE_ORANGE);
+                    w.spawnParticle(Particle.REVERSE_PORTAL, cx + ox * 1.15, cy + 0.02, cz + oz * 1.15, 1, 0, 0, 0, 0.02);
+                    if (tickCounter % 4 == 0) {
+                        w.spawnParticle(Particle.PORTAL, cx, cy + 0.04, cz, 1, 0.22, 0.08, 0.22, 0.08);
                     }
-                }
-                w.spawnParticle(Particle.PORTAL, cx, cy + 0.04, cz, 3, 0.26, 0.12, 0.26, 0.14);
-                w.spawnParticle(Particle.DUST, cx, cy + 0.02, cz, 1, 0.05, 0.05, 0.05, 0, DUST_BLACKHOLE_VOID);
-                if (tickCounter % 3 == 0) {
-                    w.spawnParticle(Particle.END_ROD, cx, cy + 0.14, cz, 1, 0.04, 0.06, 0.04, 0.015);
                 }
             }
             case ROYAL_CROWN -> {

@@ -201,6 +201,13 @@ public class FishingListener implements Listener {
                     }
                     boolean skipJunkMinigame = plugin.getMinigameService().allowJunkInstantCatch()
                             && res.lootItem.getCatchType() == CatchType.JUNK;
+                    if (res.lootItem.getCatchType() == CatchType.JUNK
+                            && plugin.getVaultStorage().getStats(player.getUniqueId()).isAutoTrashJunk()) {
+                        caughtEntity.remove();
+                        player.sendActionBar(mm.deserialize("<dark_gray>[Sampah Dibuang]</dark_gray> ")
+                                .append(mm.deserialize(res.lootItem.getDisplayName())));
+                        return;
+                    }
                     if (plugin.getMinigameService().isEnabled() && !skipJunkMinigame) {
                         event.setCancelled(true);
                         caughtEntity.remove();

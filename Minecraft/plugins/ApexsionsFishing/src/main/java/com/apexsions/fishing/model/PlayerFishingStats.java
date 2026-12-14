@@ -19,6 +19,8 @@ public class PlayerFishingStats {
     private final Map<String, Double> personalBestPerSpecies = new HashMap<>();
     private int virtualBait = 0;
     private boolean autoFishingEnabled = true;
+    private boolean autoTrashJunk = false;
+    private boolean autoSellOverflow = false;
     private boolean preferDiamondCurrency = false;
     private int pityCounter = 0;
     private int comboStreak = 0;
@@ -141,6 +143,22 @@ public class PlayerFishingStats {
 
     public void setAutoFishingEnabled(boolean autoFishingEnabled) {
         this.autoFishingEnabled = autoFishingEnabled;
+    }
+
+    public boolean isAutoTrashJunk() {
+        return autoTrashJunk;
+    }
+
+    public void setAutoTrashJunk(boolean autoTrashJunk) {
+        this.autoTrashJunk = autoTrashJunk;
+    }
+
+    public boolean isAutoSellOverflow() {
+        return autoSellOverflow;
+    }
+
+    public void setAutoSellOverflow(boolean autoSellOverflow) {
+        this.autoSellOverflow = autoSellOverflow;
     }
 
     public boolean isPreferDiamondCurrency() {

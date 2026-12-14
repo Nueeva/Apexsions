@@ -81,6 +81,9 @@ permissions:
   apexsions.fishing.speed.25:
     description: Mempercepat jeda AFK Auto-Catch sebesar 25% (Sions)
     default: false
+  apexsions.fishing.autosell.overflow:
+    description: Menjual ikan otomatis ke Rupiah saat Inventori & Fishing Vault penuh (Sovereign+, melindungi Legendary/Secret)
+    default: false
   apexsions.fishing.admin:
     description: Izin akses panel admin, zona memancing, event surge/derby, dan pembuat pancingan
     default: op

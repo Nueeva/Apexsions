@@ -73,6 +73,8 @@ public class VaultStorageManager {
             @Nullable Integer secretCatches,
             @Nullable Integer virtualBait,
             @Nullable Boolean autoFishingEnabled,
+            @Nullable Boolean autoTrashJunk,
+            @Nullable Boolean autoSellOverflow,
             @Nullable Boolean preferDiamondCurrency,
             @Nullable Map<String, Double> personalBests,
             @Nullable Integer pityCounter,
@@ -255,6 +257,8 @@ public class VaultStorageManager {
         stats.setSecretCatches(cfg.getInt("stats.secret-catches", 0));
         stats.setVirtualBait(cfg.getInt("stats.virtual-bait", 0));
         stats.setAutoFishingEnabled(cfg.getBoolean("stats.auto-fishing-enabled", true));
+        stats.setAutoTrashJunk(cfg.getBoolean("stats.auto-trash-junk", false));
+        stats.setAutoSellOverflow(cfg.getBoolean("stats.auto-sell-overflow", false));
         stats.setPreferDiamondCurrency(cfg.getBoolean("stats.prefer-diamond-currency", false));
         stats.setPityCounter(cfg.getInt("stats.pity-counter", 0));
         for (String t : cfg.getStringList("stats.completed-tutorials")) {
@@ -346,6 +350,8 @@ public class VaultStorageManager {
         Integer secretCatches = null;
         Integer virtualBait = null;
         Boolean autoFishingEnabled = null;
+        Boolean autoTrashJunk = null;
+        Boolean autoSellOverflow = null;
         Boolean preferDiamondCurrency = null;
         Map<String, Double> personalBests = null;
         Integer pityCounter = null;
@@ -361,6 +367,8 @@ public class VaultStorageManager {
             secretCatches = stats.getSecretCatches();
             virtualBait = stats.getVirtualBait();
             autoFishingEnabled = stats.isAutoFishingEnabled();
+            autoTrashJunk = stats.isAutoTrashJunk();
+            autoSellOverflow = stats.isAutoSellOverflow();
             preferDiamondCurrency = stats.isPreferDiamondCurrency();
             personalBests = new LinkedHashMap<>(stats.getPersonalBestPerSpecies());
             pityCounter = stats.getPityCounter();
@@ -373,7 +381,7 @@ public class VaultStorageManager {
         return new PlayerSaveSnapshot(
                 uuid, unlockedPages, pagesCopy,
                 totalCaught, totalWeight, heaviestWeight, heaviestName,
-                secretCatches, virtualBait, autoFishingEnabled, preferDiamondCurrency, personalBests,
+                secretCatches, virtualBait, autoFishingEnabled, autoTrashJunk, autoSellOverflow, preferDiamondCurrency, personalBests,
                 pityCounter, completedTutorials, claimedBounties, selectedBobber, unlockedBobbers
         );
     }
@@ -411,6 +419,8 @@ public class VaultStorageManager {
                 cfg.set("stats.secret-catches", snapshot.secretCatches());
                 cfg.set("stats.virtual-bait", snapshot.virtualBait());
                 cfg.set("stats.auto-fishing-enabled", snapshot.autoFishingEnabled());
+                cfg.set("stats.auto-trash-junk", snapshot.autoTrashJunk() != null && snapshot.autoTrashJunk());
+                cfg.set("stats.auto-sell-overflow", snapshot.autoSellOverflow() != null && snapshot.autoSellOverflow());
                 cfg.set("stats.prefer-diamond-currency", snapshot.preferDiamondCurrency());
                 cfg.set("stats.pity-counter", snapshot.pityCounter() != null ? snapshot.pityCounter() : 0);
                 cfg.set("stats.completed-tutorials", snapshot.completedTutorials() != null ? new ArrayList<>(snapshot.completedTutorials()) : List.of());

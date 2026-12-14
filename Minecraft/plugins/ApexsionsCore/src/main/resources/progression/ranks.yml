@@ -118,6 +118,7 @@ ranks:
       - "apexsions.kit.sovereign"
       - "apexsions.fishing.bait.save.30"
       - "apexsions.fishing.speed.15"
+      - "apexsions.fishing.autosell.overflow"
 
   archon:
     display-name: "Archon"

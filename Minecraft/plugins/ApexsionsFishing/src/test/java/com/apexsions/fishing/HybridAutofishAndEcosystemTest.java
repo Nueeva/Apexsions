@@ -313,8 +313,9 @@ class HybridAutofishAndEcosystemTest {
         // 1. Verify compact non-oversized ItemDisplay scales for every cosmetic bobber
         for (BobberCosmetic c : BobberCosmetic.values()) {
             float scale = FishingBobberService.resolveDisplayScale(c);
-            assertTrue(scale >= 0.60f && scale <= 0.80f, "Compact bobber scale out of bounds for " + c + ": " + scale);
+            assertTrue(scale >= 0.60f && scale <= 0.72f, "Compact bobber scale out of bounds for " + c + ": " + scale);
         }
+        assertEquals(0.66f, FishingBobberService.resolveDisplayScale(BobberCosmetic.BLACK_HOLE), 1e-4f);
 
         // 2. Verify self-healing re-mounts bobber whenever a player's FishHook stays alive in water
         UUID playerUuid = UUID.randomUUID();
@@ -383,5 +384,41 @@ class HybridAutofishAndEcosystemTest {
             bukkitMock.verify(() -> org.bukkit.Bukkit.broadcast(any(Component.class)), times(2));
             verify(player, times(1)).sendMessage(any(Component.class));
         }
+    }
+
+    @Test
+    @DisplayName("Auto-Trash is F2P, Auto-Sell overflow requires Sovereign+ permission, and protects Legendary/Secret fish")
+    void autoTrashAndOverflowAutoSellRulesWork() {
+        InputStream stream = getClass().getClassLoader().getResourceAsStream("plugin.yml");
+        assertNotNull(stream);
+        YamlConfiguration pluginYml = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        assertEquals("false", String.valueOf(pluginYml.get("permissions.apexsions.fishing.autosell.overflow.default")));
+
+        PlayerFishingStats stats = new PlayerFishingStats(UUID.randomUUID());
+        assertFalse(stats.isAutoTrashJunk());
+        assertFalse(stats.isAutoSellOverflow());
+        stats.setAutoTrashJunk(true);
+        stats.setAutoSellOverflow(true);
+        assertTrue(stats.isAutoTrashJunk());
+        assertTrue(stats.isAutoSellOverflow());
+
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        AFKFishingService afk = new AFKFishingService(plugin);
+        Player f2p = mock(Player.class);
+        assertFalse(afk.canAutoSellOverflow(f2p));
+
+        Player sovereign = mock(Player.class);
+        when(sovereign.hasPermission(AFKFishingService.PERM_AUTO_SELL_OVERFLOW)).thenReturn(true);
+        assertTrue(afk.canAutoSellOverflow(sovereign));
+
+        FishingLootItem common = new FishingLootItem("c1", Material.COD, "Common", FishRarity.COMMON, CatchType.FISH, 20, 1, 5, 100, "", 3009);
+        FishingLootItem epic = new FishingLootItem("e1", Material.COD, "Epic", FishRarity.EPIC, CatchType.FISH, 4, 10, 20, 1000, "", 3003);
+        FishingLootItem legendary = new FishingLootItem("l1", Material.COD, "Leg", FishRarity.LEGENDARY, CatchType.FISH, 2, 20, 40, 3000, "", 3001);
+        FishingLootItem secret = new FishingLootItem("s1", Material.COD, "Sec", FishRarity.SECRET, CatchType.FISH, 1, 50, 90, 9000, "", 3005);
+
+        assertFalse(AFKFishingService.isProtectedFromAutoSell(new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), common, 2.0, false, true)));
+        assertFalse(AFKFishingService.isProtectedFromAutoSell(new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), epic, 15.0, false, true)));
+        assertTrue(AFKFishingService.isProtectedFromAutoSell(new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), legendary, 30.0, false, true)));
+        assertTrue(AFKFishingService.isProtectedFromAutoSell(new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), secret, 75.0, true, true)));
     }
 }

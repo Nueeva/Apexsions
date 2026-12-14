@@ -107,28 +107,29 @@ def build_atlas(
     eye = hex_rgba(eye_col)
     dark = shade(p, 0.42)
 
-    # Cell (0,0): Staggered overlapping fish/metal scales
+    # Cell (0,0): Refined smooth staggered overlapping scales (soft contrast, zero noisy grid)
     def scales_fn(x, y):
         row = y // 4
         sx = (x + (row % 2) * 2) % 4
         sy = y % 4
-        if sy == 3 or sx == 3:
-            return shade(p, 0.78)
+        grad = mix(shade(p, 0.88), tint(p, 0.10), y / 15.0)
+        if sy == 3 and sx in (0, 3):
+            return shade(grad, 0.90)
         if sy == 0 and sx in (1, 2):
-            return tint(p, 0.22)
-        n = rng.uniform(-0.06, 0.08)
-        return tint(p, n) if n > 0 else shade(p, 1.0 + n)
+            return tint(grad, 0.14)
+        n = rng.uniform(-0.03, 0.04)
+        return tint(grad, n) if n > 0 else shade(grad, 1.0 + n)
 
     _paint_tile(atlas, CELL_SCALES, scales_fn)
 
-    # Cell (1,0): Ribbed underbelly
-    _paint_tile(atlas, CELL_BELLY, lambda x, y: tint(b, 0.14) if (x % 4 == 0 or y % 4 == 0) else (shade(b, 0.90) if y > 12 else b))
+    # Cell (1,0): Soft pearl ribbed underbelly
+    _paint_tile(atlas, CELL_BELLY, lambda x, y: tint(b, 0.10) if (y % 4 == 0) else (shade(b, 0.93) if y > 12 else b))
 
-    # Cell (2,0): Ribbed radial fin rays with darker base -> brighter tip
-    _paint_tile(atlas, CELL_FIN, lambda x, y: mix(shade(f, 0.68), tint(f, 0.30), x / 15.0) if (y % 3 != 0) else shade(f, 0.52))
+    # Cell (2,0): Sleek translucent-feel radial fin rays with smooth root-to-tip gradient
+    _paint_tile(atlas, CELL_FIN, lambda x, y: mix(shade(f, 0.80), tint(f, 0.24), x / 15.0) if (y % 4 != 0) else shade(f, 0.68))
 
-    # Cell (3,0): Dark dorsal armor / keel ridge
-    _paint_tile(atlas, CELL_DARK, lambda x, y: tint(dark, 0.16) if ((x + y) % 5 == 0) else (shade(dark, 0.85) if y % 4 == 0 else dark))
+    # Cell (3,0): Deep satin dorsal ridge / sleek dark armor
+    _paint_tile(atlas, CELL_DARK, lambda x, y: tint(dark, 0.10) if (y in (2, 3) and x % 3 == 0) else mix(shade(dark, 0.86), tint(dark, 0.08), y / 15.0))
 
     # Cell (0,1): Crisp Eye + Specular glint + Gill edge
     def eye_fn(x, y):
@@ -167,8 +168,17 @@ def build_atlas(
 
     _paint_tile(atlas, CELL_GLOW, glow_fn)
 
-    # Cell (3,1): Striped / mottled royal markings
-    _paint_tile(atlas, CELL_STRIPE, lambda x, y: tint(a, 0.20) if ((x + y) % 6 < 3) else shade(p, 0.85))
+    # Cell (3,1): Smooth organic iridescent lateral shimmer (replaces harsh diagonal zebra blocks)
+    def stripe_fn(x, y):
+        t = 0.22 + 0.38 * (0.5 + 0.5 * ((x % 8) / 7.0)) * (1.0 - abs(y - 7.5) / 10.0)
+        base_col = mix(p, a, max(0.0, min(1.0, t)))
+        if y in (6, 7) and (x % 4 in (1, 2)):
+            return tint(base_col, 0.14)
+        if y % 4 == 3:
+            return shade(base_col, 0.92)
+        return base_col
+
+    _paint_tile(atlas, CELL_STRIPE, stripe_fn)
 
     # Cell (0,2): Crafted Rod Shaft grain
     _paint_tile(atlas, CELL_WOOD, lambda x, y: shade(p, 0.80) if (x % 4 == 0 and y % 2 == 0) else (tint(p, 0.14) if x % 4 == 2 else p))
@@ -236,31 +246,42 @@ def validate_model_json(doc: dict):
 # 36 FISH ARCHETYPE BUILDERS (Multi-Part Sculpted 3D Voxel Geometries)
 # ==============================================================================
 def _fish_display(hand_scale: float, hand_y: float = 2.0, gui_scale: float = 0.62) -> dict:
+    """
+    Roblox Fisch-inspired 3D fish presentation:
+      - Small/medium fish (hand_scale <= 1.35): held cleanly forward in hand (0.55x..0.88x, zero torso clipping).
+      - Large/monster trophy fish (hand_scale > 1.35): hoisted proudly OVERHEAD (1.05x..1.62x) so the player's
+        face & body stay 100% unobstructed underneath!
+      - Dropped on ground: upright natural swimming posture (rotation [0, 0, 0], compact 0.42x..0.65x).
+    """
+    ground_s = round(min(0.65, max(0.42, 0.34 + hand_scale * 0.12)), 2)
+
+    if hand_scale <= 1.35:
+        tp_s = round(max(0.55, min(0.88, 0.55 + (hand_scale - 0.85) * 0.66)), 2)
+        fp_s = round(min(0.72, tp_s * 0.82), 2)
+        tp_right = {"rotation": [0, 18, 0], "translation": [0.0, 2.2, 4.2], "scale": [tp_s, tp_s, tp_s]}
+        tp_left = {"rotation": [0, -18, 0], "translation": [0.0, 2.2, 4.2], "scale": [tp_s, tp_s, tp_s]}
+        fp_right = {"rotation": [6, 74, -8], "translation": [2.6, 1.4, 0.2], "scale": [fp_s, fp_s, fp_s]}
+        fp_left = {"rotation": [6, -74, 8], "translation": [2.6, 1.4, 0.2], "scale": [fp_s, fp_s, fp_s]}
+    else:
+        # Roblox Fisch overhead trophy flex! Scale capped cleanly at 1.62x, lifted over player's head.
+        tp_s = round(min(1.62, 1.02 + (hand_scale - 1.35) * 0.48), 2)
+        lift_y = round(16.0 + (tp_s - 1.0) * 4.8, 2)
+        fp_s = round(min(0.84, 0.58 + (tp_s - 1.0) * 0.40), 2)
+        tp_right = {"rotation": [0, 90, 0], "translation": [-5.0, lift_y, 1.0], "scale": [tp_s, tp_s, tp_s]}
+        tp_left = {"rotation": [0, -90, 0], "translation": [-5.0, lift_y, 1.0], "scale": [tp_s, tp_s, tp_s]}
+        fp_right = {"rotation": [6, 76, -8], "translation": [3.2, 1.0, -0.5], "scale": [fp_s, fp_s, fp_s]}
+        fp_left = {"rotation": [6, -76, 8], "translation": [3.2, 1.0, -0.5], "scale": [fp_s, fp_s, fp_s]}
+
+    fixed_s = round(min(1.55, max(0.75, tp_s * 0.92)), 2)
     return {
-        "thirdperson_righthand": {
-            "rotation": [0, 90, 0],
-            "translation": [0, hand_y, 1.5],
-            "scale": [hand_scale, hand_scale, hand_scale],
-        },
-        "thirdperson_lefthand": {
-            "rotation": [0, -90, 0],
-            "translation": [0, hand_y, 1.5],
-            "scale": [hand_scale, hand_scale, hand_scale],
-        },
-        "firstperson_righthand": {
-            "rotation": [5, 75, -10],
-            "translation": [2.5, 1.5, 0],
-            "scale": [min(1.35, hand_scale * 0.72), min(1.35, hand_scale * 0.72), min(1.35, hand_scale * 0.72)],
-        },
-        "firstperson_lefthand": {
-            "rotation": [5, -75, 10],
-            "translation": [2.5, 1.5, 0],
-            "scale": [min(1.35, hand_scale * 0.72), min(1.35, hand_scale * 0.72), min(1.35, hand_scale * 0.72)],
-        },
+        "thirdperson_righthand": tp_right,
+        "thirdperson_lefthand": tp_left,
+        "firstperson_righthand": fp_right,
+        "firstperson_lefthand": fp_left,
         "ground": {
-            "rotation": [0, 0, 90],
-            "translation": [0, 2.5, 0],
-            "scale": [min(1.5, hand_scale * 0.75), min(1.5, hand_scale * 0.75), min(1.5, hand_scale * 0.75)],
+            "rotation": [0, 0, 0],
+            "translation": [0, 2.2, 0],
+            "scale": [ground_s, ground_s, ground_s],
         },
         "gui": {
             "rotation": [24, 135, 0],
@@ -270,7 +291,7 @@ def _fish_display(hand_scale: float, hand_y: float = 2.0, gui_scale: float = 0.6
         "fixed": {
             "rotation": [0, 90, 0],
             "translation": [0, 0, -1],
-            "scale": [min(2.2, hand_scale * 0.95), min(2.2, hand_scale * 0.95), min(2.2, hand_scale * 0.95)],
+            "scale": [fixed_s, fixed_s, fixed_s],
         },
     }
 
@@ -718,8 +739,8 @@ def make_3d_rod_model(tex_name: str, style: str, cast: bool = False) -> dict:
         "textures": {"0": f"apexsions:item/{tex_name}", "particle": f"apexsions:item/{tex_name}"},
         "elements": els,
         "display": {
-            "thirdperson_righthand": {"rotation": [22, 0, 0], "translation": [0, 3.0, 1.5], "scale": [0.82, 0.82, 0.82]},
-            "thirdperson_lefthand": {"rotation": [22, 0, 0], "translation": [0, 3.0, 1.5], "scale": [0.82, 0.82, 0.82]},
+            "thirdperson_righthand": {"rotation": [-46, 0, 0], "translation": [0, 5.4, -3.2], "scale": [0.68, 0.68, 0.68]},
+            "thirdperson_lefthand": {"rotation": [-46, 0, 0], "translation": [0, 5.4, -3.2], "scale": [0.68, 0.68, 0.68]},
             "firstperson_righthand": {"rotation": [-10, -16, 2], "translation": [2.6, -2.4, -2.6], "scale": [0.52, 0.52, 0.52]},
             "firstperson_lefthand": {"rotation": [-10, 16, -2], "translation": [2.6, -2.4, -2.6], "scale": [0.52, 0.52, 0.52]},
             "ground": {"rotation": [0, 0, 45], "translation": [0, 3.5, 0], "scale": [0.52, 0.52, 0.52]},

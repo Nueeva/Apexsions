@@ -233,8 +233,8 @@ item-stacking:
   max-stack-size: 10000
   # Gabungkan item otomatis begitu di-drop atau di-mine
   merge-on-spawn: true
-  # Tampilkan hologram pada item tunggal (x1)
-  show-single: true
+  # Tampilkan hologram pada item tunggal (x1) — false agar drop tunggal tidak bikin spam label menumpuk
+  show-single: false
   # Hanya gabungkan item yang dasarnya dapat di-stack (maxStackSize > 1)
   stack-only-stackables: true
   # Interval sapuan penggabungan item di dunia aktif (tick, 20 tick = 1 detik)

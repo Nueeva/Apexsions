@@ -189,6 +189,23 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             }
             case "toggle", "auto", "autofish", "afk" ->
                     handleToggleAutoFish(player, args.length >= 2 ? args[1] : null);
+            case "trash", "sampah", "autotrash" -> {
+                boolean next = plugin.getAfkFishingService().toggleAutoTrashJunk(player);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, next ? 1.4f : 0.8f);
+                player.sendMessage(plugin.prefixedMessage("<gray>Auto-Buang Sampah sekarang:</gray> "
+                        + (next ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NONAKTIF</bold></red>")));
+            }
+            case "autosell", "jualotomatis" -> {
+                if (!plugin.getAfkFishingService().canAutoSellOverflow(player)) {
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                    player.sendMessage(plugin.prefixedMessage("<red>Fitur Auto-Sell saat Penuh khusus Rank <#f59e0b><bold>Sovereign+</bold></#f59e0b>.</red>"));
+                    return true;
+                }
+                boolean next = plugin.getAfkFishingService().toggleAutoSellOverflow(player);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, next ? 1.4f : 0.8f);
+                player.sendMessage(plugin.prefixedMessage("<gray>Auto-Sell saat Penuh sekarang:</gray> "
+                        + (next ? "<green><bold>AKTIF</bold></green> <gray>(Legendary/Secret tetap dilindungi)</gray>" : "<red><bold>NONAKTIF</bold></red>")));
+            }
             case "admin" -> {
                 if (!player.hasPermission("apexsions.fishing.admin")) {
                     sendNoPermission(player);
@@ -846,6 +863,8 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             list.add("derby");
             list.add("surge");
             list.add("toggle");
+            list.add("trash");
+            list.add("autosell");
             if (sender.hasPermission("apexsions.fishing.admin")) {
                 list.add("admin");
                 list.add("creator");

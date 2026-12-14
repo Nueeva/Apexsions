@@ -2,6 +2,8 @@ package com.apexsions.fishing.service;
 
 import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.core.level.xp.XpSource;
+import com.apexsions.economy.api.ApexsionsEconomyAPI;
+import com.apexsions.economy.api.ApexsionsEconomyProvider;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
@@ -35,6 +37,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class AFKFishingService {
 
+    public static final String PERM_AUTO_SELL_OVERFLOW = "apexsions.fishing.autosell.overflow";
     private static final double SECRET_SOUND_RADIUS_SQ = 24.0 * 24.0;
 
     private final ApexsionsFishing plugin;
@@ -54,6 +57,47 @@ public class AFKFishingService {
 
     public boolean isAutoFishingEnabled(@NotNull Player player) {
         return plugin.getVaultStorage().getStats(player.getUniqueId()).isAutoFishingEnabled();
+    }
+
+    public boolean canAutoSellOverflow(@NotNull Player player) {
+        return player.hasPermission(PERM_AUTO_SELL_OVERFLOW)
+                || player.hasPermission("apexsions.fishing.admin");
+    }
+
+    public static boolean isProtectedFromAutoSell(@Nullable LootGenerator.CatchResult result) {
+        if (result == null || result.lootItem == null) return true;
+        return result.isSecret || result.lootItem.getRarity() == FishRarity.LEGENDARY;
+    }
+
+    public boolean toggleAutoTrashJunk(@NotNull Player player) {
+        var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
+        boolean next = !stats.isAutoTrashJunk();
+        stats.setAutoTrashJunk(next);
+        plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        return next;
+    }
+
+    public boolean toggleAutoSellOverflow(@NotNull Player player) {
+        var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
+        boolean next = !stats.isAutoSellOverflow();
+        stats.setAutoSellOverflow(next);
+        plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        return next;
+    }
+
+    private double tryAutoSellOverflowFish(@NotNull Player player, @NotNull ItemStack item) {
+        if (!ApexsionsEconomyProvider.isAvailable()) return -1.0;
+        double price = plugin.getLootGenerator().getFishPrice(item);
+        if (price <= 0.0) return -1.0;
+        try {
+            ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();
+            if (eco.getCurrency("rupiah") == null) return -1.0;
+            eco.deposit(player.getUniqueId(), "rupiah", price);
+            return price;
+        } catch (Throwable ex) {
+            plugin.getLogger().warning("Gagal Auto-Sell overflow untuk " + player.getName() + ": " + ex.getMessage());
+            return -1.0;
+        }
     }
 
     public boolean toggleAutoFishing(@NotNull Player player) {
@@ -471,27 +515,59 @@ public class AFKFishingService {
         // 8. Secret-only global broadcast (1 clean line, local celebratory sound within 24 blocks)
         notifyRareCatch(player, result);
 
-        // 9. Deliver item (Inventory -> Vault if enabled -> Ground)
+        // 9. Deliver item (Auto-Trash Junk -> Inventory -> Vault -> Sovereign+ Auto-Sell -> Stop AFK cleanly)
         boolean autoDeposit = plugin.getConfig().getBoolean("settings.afk-fishing.auto-deposit-to-vault-if-full", true);
-        Map<Integer, ItemStack> overflow = player.getInventory().addItem(result.item);
-        if (!overflow.isEmpty()) {
-            for (ItemStack left : overflow.values()) {
-                boolean deposited = autoDeposit && plugin.getVaultStorage().depositToVault(player, left);
-                if (deposited) {
-                    player.sendMessage(plugin.prefixedMessage("<yellow>Inventori penuh. Hasil tangkapan disimpan otomatis ke Fishing Vault.</yellow>"));
-                } else {
+        boolean trashedJunk = (result.lootItem.getCatchType() == CatchType.JUNK) && stats.isAutoTrashJunk();
+        boolean stopAutoRecastFull = false;
+        double autoSoldRevenue = 0.0;
+
+        if (!trashedJunk) {
+            Map<Integer, ItemStack> overflow = player.getInventory().addItem(result.item);
+            if (!overflow.isEmpty()) {
+                boolean canOverflowSell = result.isFish
+                        && !isProtectedFromAutoSell(result)
+                        && stats.isAutoSellOverflow()
+                        && canAutoSellOverflow(player);
+                for (ItemStack left : overflow.values()) {
+                    boolean deposited = autoDeposit && plugin.getVaultStorage().depositToVault(player, left);
+                    if (deposited) {
+                        continue;
+                    }
+                    if (canOverflowSell) {
+                        double earned = tryAutoSellOverflowFish(player, left);
+                        if (earned > 0.0) {
+                            autoSoldRevenue += earned;
+                            continue;
+                        }
+                    }
+                    // Storage full & cannot auto-sell: drop only this final item and STOP Auto-Fish so items never pile up!
                     player.getWorld().dropItemNaturally(player.getLocation(), left);
-                    player.sendMessage(plugin.prefixedMessage("<red>Inventori dan Fishing Vault penuh. Hasil tangkapan dijatuhkan di sekitar Anda.</red>"));
+                    stopAutoRecastFull = true;
+                }
+                if (stopAutoRecastFull) {
+                    player.playSound(player.getLocation(), "minecraft:block.note_block.bass", 1.0f, 0.75f);
+                    if (isProtectedFromAutoSell(result)) {
+                        player.sendMessage(plugin.prefixedMessage("<gold>Inventori & Fishing Vault penuh — ikan langka dijatuhkan di kakimu dan Auto-Fish dihentikan otomatis agar aman.</gold>"));
+                    } else {
+                        player.sendMessage(plugin.prefixedMessage("<red>Inventori & Fishing Vault penuh — Auto-Fish dihentikan otomatis.</red> <gray>Kosongkan tas, perluas <yellow>/vault</yellow>, atau aktifkan <gold>Auto-Sell (Sovereign+)</gold> di <yellow>/fish</yellow>.</gray>"));
+                    }
                 }
             }
         }
 
         String savedTag = baitSaved ? " <green>[Hemat Umpan]</green>" : "";
-        if (result.isFish) {
+        String soldTag = autoSoldRevenue > 0.0
+                ? " <gold>[Auto-Sell +Rp " + String.format("%,d", Math.round(autoSoldRevenue)) + "]</gold>"
+                : "";
+        if (trashedJunk) {
+            player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> <dark_gray>[Sampah Dibuang]</dark_gray> ")
+                    .append(mm.deserialize(result.lootItem.getDisplayName()))
+                    .append(mm.deserialize(" <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>" + savedTag)));
+        } else if (result.isFish) {
             player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
                     .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", result.weightKg)
-                            + " kg)</gold> <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>" + savedTag)));
+                            + " kg)</gold> <dark_gray>|</dark_gray> <gray>Umpan:</gray> <yellow>" + remainingBait + "</yellow>" + savedTag + soldTag)));
         } else if (result.lootItem.getCatchType() == CatchType.JUNK) {
             player.sendActionBar(mm.deserialize("<#38bdf8>Auto-Catch</#38bdf8> <dark_gray>›</dark_gray> <gray>Sampah:</gray> ")
                     .append(mm.deserialize(result.lootItem.getDisplayName()))
@@ -534,8 +610,8 @@ public class AFKFishingService {
         // 11. Remove old hook
         hook.remove();
 
-        // 12. Tracked Auto-Recast Loop for continuous AFK fishing
-        if (!rodBroken && plugin.getConfig().getBoolean("settings.afk-fishing.auto-recast", true)) {
+        // 12. Tracked Auto-Recast Loop for continuous AFK fishing (halts cleanly if storage overflowed!)
+        if (!rodBroken && !stopAutoRecastFull && plugin.getConfig().getBoolean("settings.afk-fishing.auto-recast", true)) {
             if (remainingBait <= 0) {
                 player.sendMessage(plugin.prefixedMessage("<yellow>Kuota umpan habis. Auto-recast dihentikan. Isi ulang di <gold>/fish bait</gold>.</yellow>"));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
