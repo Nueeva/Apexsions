@@ -2479,12 +2479,14 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-apx-toggle-perks]').forEach(btn => {
             if (btn.dataset.boundPerks) return;
             btn.dataset.boundPerks = 'true';
+            const targetId = btn.getAttribute('data-apx-toggle-perks');
+            const targetList = targetId ? document.getElementById(targetId) : null;
+            if (!targetList || !targetList.querySelector('.apx-perk-extra')) {
+                btn.hidden = true;
+                return;
+            }
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
-                const targetId = btn.getAttribute('data-apx-toggle-perks');
-                const targetList = document.getElementById(targetId);
-                if (!targetList) return;
-
                 const isExpanded = targetList.classList.toggle('is-expanded');
                 btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
                 const icon = btn.querySelector('i');

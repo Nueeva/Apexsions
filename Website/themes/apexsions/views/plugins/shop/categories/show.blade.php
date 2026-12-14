@@ -684,55 +684,86 @@
                                     </div>
                                 @endif
 
-                                <!-- Highlighted Perks -->
+                                <!-- Highlighted Perks (3 core visible + expandable full benefits) -->
                                 <ul class="apx-package-perks mb-2 is-collapsible" id="package-perks-{{ $package->id }}">
                                     @if($rankKey === 'sions')
-                                        <li><i class="bi bi-graph-up-arrow text-warning"></i><span class="text-light">Jual: <strong>+17%</strong> • EXP: <strong>+20%</strong> • Bank: <strong>3.0x</strong></span></li>
-                                        <li><i class="bi bi-terminal-fill text-warning"></i><span class="text-light">/craft, /anvil, /repair, /feed (3m), /hat, /ec</span></li>
+                                        <li><i class="bi bi-graph-up-arrow text-warning"></i><span class="text-light">Jual: <strong>+17%</strong> &middot; EXP: <strong>+20%</strong> &middot; Bank: <strong>3.0x</strong></span></li>
+                                        <li><i class="bi bi-terminal-fill text-warning"></i><span class="text-light">/craft, /anvil, /smithing, /repair, /feed (3m), /hat, /ec</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 300.000 In-game</span></li>
-                                            <li><i class="bi bi-palette-fill text-warning"></i><span class="text-light">/nick: Bebas Semua Warna &amp; Gradien</span></li>
-                                            <li><i class="bi bi-trophy-fill text-warning"></i><span class="text-light">Season Ini Free Sio+Exsio • 15% Diskon Depan</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>50%</strong> Hemat Umpan &middot; <strong>+25%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-trophy-fill text-warning"></i><span class="text-light">Gratis Sio + Exsio Pass musim ini &middot; 15% diskon musim depan</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-palette-fill text-warning"></i><span class="text-light">/nick: Bebas semua warna &amp; gradien penuh</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-shield-check text-warning"></i><span class="text-light">Seluruh 5 Kit (/kits: Sions s/d Ascendant)</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-info"></i><span class="text-light">Badge &amp; Prefix <strong>SIONS</strong> (Cyan-Emas) &middot; Aktif Seumur Hidup</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>50%</strong> Hemat Umpan &middot; <strong>+25%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-info"></i><span class="text-light">Badge &amp; Prefix <strong>SIONS</strong> (Cyan-Emas) di chat, tab &amp; nameplate</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 10 Home, 20 Lelang, 15 Enchant &amp; RTP 50 detik</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen, /nick, BattlePass gratis, atau saldo awal.</span></li>
                                         @endif
                                     @elseif($rankKey === 'emperor')
-                                        <li><i class="bi bi-graph-up-arrow text-danger"></i><span class="text-light">Jual: <strong>+12%</strong> • EXP: <strong>+14%</strong> • Bank: <strong>2.0x</strong></span></li>
-                                        <li><i class="bi bi-terminal-fill text-danger"></i><span class="text-light">/craft, /anvil, /repair, /feed (5m), /hat, /ec</span></li>
+                                        <li><i class="bi bi-graph-up-arrow text-danger"></i><span class="text-light">Jual: <strong>+12%</strong> &middot; EXP: <strong>+14%</strong> &middot; Bank: <strong>2.0x</strong></span></li>
+                                        <li><i class="bi bi-terminal-fill text-danger"></i><span class="text-light">/craft, /anvil, /smithing, /repair, /feed (5m), /hat, /ec</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 180.000 In-game</span></li>
-                                            <li><i class="bi bi-palette-fill text-danger"></i><span class="text-light">/nick: Warna Solid (Tanpa Gradien)</span></li>
-                                            <li><i class="bi bi-trophy-fill text-danger"></i><span class="text-light">Season Ini Free Sio Pass • 10% Diskon Depan</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>40%</strong> Hemat Umpan &middot; <strong>+20%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-trophy-fill text-danger"></i><span class="text-light">Gratis Sio Pass musim ini &middot; 10% diskon musim depan</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-palette-fill text-danger"></i><span class="text-light">/nick: Warna solid (tanpa gradien)</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-shield-check text-danger"></i><span class="text-light">4 Kit (/kits: Emperor, Sovereign, Archon &amp; Ascendant)</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-danger"></i><span class="text-light">Badge &amp; Prefix <strong>EMPEROR</strong> (Merah Rubi) &middot; Aktif Seumur Hidup</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>40%</strong> Hemat Umpan &middot; <strong>+20%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-danger"></i><span class="text-light">Badge &amp; Prefix <strong>EMPEROR</strong> (Merah Rubi) di chat, tab &amp; nameplate</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 7 Home, 14 Lelang, 11 Enchant &amp; RTP 1m 10s</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen, /nick, Sio Pass gratis, atau saldo awal.</span></li>
                                         @endif
                                     @elseif($rankKey === 'sovereign')
-                                        <li><i class="bi bi-graph-up-arrow text-primary"></i><span class="text-light">Jual: <strong>+8%</strong> • EXP: <strong>+10%</strong> • Bank: <strong>1.5x</strong></span></li>
-                                        <li><i class="bi bi-terminal-fill text-primary"></i><span class="text-light">/craft, /anvil, /smithing, /enderchest Portabel</span></li>
+                                        <li><i class="bi bi-graph-up-arrow text-primary"></i><span class="text-light">Jual: <strong>+8%</strong> &middot; EXP: <strong>+10%</strong> &middot; Bank: <strong>1.5x</strong></span></li>
+                                        <li><i class="bi bi-terminal-fill text-primary"></i><span class="text-light">/craft, /anvil, /smithing &amp; /enderchest portabel</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 120.000 In-game</span></li>
-                                            <li><i class="bi bi-person-badge-fill text-primary"></i><span class="text-light">/nick: Ganti Nickname (Tanpa Warna)</span></li>
-                                            <li><i class="bi bi-shield-check text-primary"></i><span class="text-light">Kit Sovereign + Seluruh Kit Bawah</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>30%</strong> Hemat Umpan &middot; <strong>+15%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-person-badge-fill text-primary"></i><span class="text-light">/nick: Akses Nickname GUI (nama samaran)</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-shield-check text-primary"></i><span class="text-light">3 Kit (/kits: Sovereign, Archon &amp; Ascendant)</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-warning"></i><span class="text-light">Badge &amp; Prefix <strong>SOVEREIGN</strong> (Emas) &middot; Aktif Seumur Hidup</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>30%</strong> Hemat Umpan &middot; <strong>+15%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-warning"></i><span class="text-light">Badge &amp; Prefix <strong>SOVEREIGN</strong> (Emas) di chat, tab &amp; nameplate</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 5 Home, 10 Lelang, 8 Enchant &amp; RTP 1m 35s</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen, /nick GUI, atau saldo awal.</span></li>
                                         @endif
                                     @elseif($rankKey === 'archon')
-                                        <li><i class="bi bi-graph-up-arrow text-info"></i><span class="text-light">Jual: <strong>+5%</strong> • EXP: <strong>+8%</strong> • Bank: <strong>1.2x</strong></span></li>
-                                        <li><i class="bi bi-terminal-fill text-info"></i><span class="text-light">/craft &amp; /enderchest Portabel</span></li>
+                                        <li><i class="bi bi-graph-up-arrow text-info"></i><span class="text-light">Jual: <strong>+5%</strong> &middot; EXP: <strong>+8%</strong> &middot; Bank: <strong>1.2x</strong></span></li>
+                                        <li><i class="bi bi-terminal-fill text-info"></i><span class="text-light">/craft &amp; /enderchest (/ec) portabel</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 80.000 In-game</span></li>
-                                            <li><i class="bi bi-shield-check text-info"></i><span class="text-light">Kit Archon + Akses Kit Ascendant</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Auto-Catch Trident &amp; Depths &middot; <strong>20%</strong> Hemat Umpan &middot; <strong>+10%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-shield-check text-info"></i><span class="text-light">2 Kit (/kits: Archon &amp; Ascendant berkala)</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-info"></i><span class="text-light">Badge &amp; Prefix <strong>ARCHON</strong> (Cyan) &middot; Aktif Seumur Hidup</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Auto-Catch Trident &amp; Depths &middot; <strong>20%</strong> Hemat Umpan &middot; <strong>+10%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-info"></i><span class="text-light">Badge &amp; Prefix <strong>ARCHON</strong> (Cyan) di chat, tab &amp; nameplate</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 4 Home, 7 Lelang, 6 Enchant &amp; RTP 2 menit</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen atau bonus saldo awal.</span></li>
                                         @endif
                                     @elseif($rankKey === 'ascendant')
-                                        <li><i class="bi bi-graph-up-arrow text-success"></i><span class="text-light">Jual: <strong>+3%</strong> • EXP: <strong>+5%</strong></span></li>
-                                        <li><i class="bi bi-terminal-fill text-success"></i><span class="text-light">Akses Perintah Portabel Dasar</span></li>
+                                        <li><i class="bi bi-graph-up-arrow text-success"></i><span class="text-light">Jual: <strong>+3%</strong> &middot; EXP: <strong>+5%</strong></span></li>
+                                        <li><i class="bi bi-water text-success"></i><span class="text-light">Auto-Catch Trident Rod &middot; <strong>10%</strong> Hemat Umpan</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 50.000 In-game</span></li>
-                                            <li><i class="bi bi-shield-check text-success"></i><span class="text-light">Kit Ascendant (/kits &amp; /kit ascendant)</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-shield-check text-success"></i><span class="text-light">Kit Ascendant berkala (/kits &amp; /kit ascendant)</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-award-fill text-success"></i><span class="text-light">Badge &amp; Prefix <strong>ASCENDANT</strong> (Hijau Zamrud) di chat, tab &amp; nameplate</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">3 Home, 4 Lelang, 5 Enchant, RTP 2m 15s &middot; Aktif Seumur Hidup</span></li>
                                         @else
-                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120' : '30' }} Hari</strong></li>
+                                            <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-award-fill text-success"></i><span class="text-light">Badge &amp; Prefix <strong>ASCENDANT</strong> (Hijau Zamrud) di chat, tab &amp; nameplate</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 3 Home, 4 Lelang, 5 Enchant &amp; RTP 2m 15s</span></li>
+                                            <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen atau bonus saldo awal.</span></li>
                                         @endif
                                     @elseif(str_contains($packageName, 'exsio pass'))
                                         <li><i class="bi bi-check2-circle text-info"></i><span class="text-light fw-bold">Otomatis Membuka Sio Pass (100 Level)</span></li>
@@ -920,6 +951,15 @@
                                     <td>/craft, /anvil, /smithing, /ec</td>
                                     <td>+ /repair, /feed (5m), /hat</td>
                                     <td class="col-sions apx-matrix-val-gold">Lengkap + /feed (3m)</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-water text-warning me-2"></i>Hybrid Auto-Fish &amp; Umpan</td>
+                                    <td>Manual / Native Rod</td>
+                                    <td class="text-success fw-bold">Trident &middot; 10% Umpan</td>
+                                    <td class="text-info fw-bold">Trident &amp; Depths &middot; 20% Umpan &middot; +10% AFK</td>
+                                    <td class="text-primary fw-bold">Penuh &middot; 30% Umpan &middot; +15% AFK</td>
+                                    <td class="text-danger fw-bold">Penuh &middot; 40% Umpan &middot; +20% AFK</td>
+                                    <td class="col-sions apx-matrix-val-gold">Penuh &middot; 50% Umpan &middot; +25% AFK</td>
                                 </tr>
                                 <tr>
                                     <td><i class="bi bi-shield-shaded text-warning me-2"></i>Akses Kit Kasta (/kit)</td>

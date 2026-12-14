@@ -3518,31 +3518,24 @@ code:not(pre code) {
     font-weight: 700;
 }
 
-/* Expandable Perks List on Webstore Cards */
-/* Desktop (>=768px): Show 5-6 core benefits, collapse 7th onward */
-@media (min-width: 768px) {
-    .apx-package-perks.is-collapsible > li:nth-child(n+7) {
-        display: none !important;
-    }
-    .apx-package-perks.is-collapsible.is-expanded > li:nth-child(n+7) {
-        display: flex !important;
-        animation: fadeInPerk 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+/* Expandable Perks List on Webstore Cards (Deterministic .apx-perk-extra on Desktop & Mobile) */
+.apx-package-perks.is-collapsible > li.apx-perk-extra {
+    display: none !important;
 }
 
-/* Mobile & Small Tablet (<768px): Show max 4 core benefits, collapse 5th onward */
-@media (max-width: 767.98px) {
-    .apx-package-perks.is-collapsible > li:nth-child(n+5) {
-        display: none !important;
-    }
-    .apx-package-perks.is-collapsible.is-expanded > li:nth-child(n+5) {
-        display: flex !important;
-        animation: fadeInPerk 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+.apx-package-perks.is-collapsible.is-expanded > li.apx-perk-extra {
+    display: flex !important;
+    animation: fadeInPerk 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.apx-package-perks.is-collapsible.is-expanded > li.apx-perk-extra-start {
+    margin-top: 0.35rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--apx-border-strong, rgba(255, 255, 255, 0.14));
 }
 
 @keyframes fadeInPerk {
-    from { opacity: 0; transform: translateY(-6px); }
+    from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
@@ -3550,9 +3543,10 @@ code:not(pre code) {
     background: transparent;
     border: 1px dashed var(--apx-gold-border-subtle);
     color: var(--apx-gold-light);
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.35rem 0.65rem;
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
     border-radius: var(--apx-radius-sm);
     display: inline-flex;
     align-items: center;
@@ -3566,7 +3560,12 @@ code:not(pre code) {
 .apx-btn-perks-toggle:hover {
     background: rgba(201, 164, 92, 0.12);
     border-color: var(--apx-gold-border);
-    color: #ffffff;
+    color: var(--apx-ink, #ffffff);
+}
+
+.apx-btn-perks-toggle:focus-visible {
+    outline: 2px solid var(--apx-gold);
+    outline-offset: 2px;
 }
 
 /* Rank Comparison Matrix Table Responsive Enhancement */
