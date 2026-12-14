@@ -3097,6 +3097,7 @@ a:hover {
 }
 
 .apx-wiki-body .table-responsive,
+.apx-wiki-body .apx-table-wrap,
 .apx-wiki-body > table {
     clear: both;
 }
