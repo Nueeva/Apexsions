@@ -59,8 +59,9 @@ public class PoseListener implements Listener {
         }
 
         // Require empty main hand when right-clicking a chair so fishing rods, swords, tools, and blocks are never hijacked
-        Material inHand = player.getInventory().getItemInMainHand().getType();
-        if (!inHand.isAir()) {
+        org.bukkit.inventory.ItemStack handItem = player.getInventory().getItemInMainHand();
+        Material inHand = handItem != null ? handItem.getType() : Material.AIR;
+        if (inHand != Material.AIR && inHand != Material.CAVE_AIR && inHand != Material.VOID_AIR) {
             return;
         }
 

@@ -297,7 +297,7 @@ public class PoseManager {
             }
         }
 
-        if (player.isOnline()) {
+        if (player.isOnline() && (seat != null || (current != null && current != PlayerPoseType.NONE))) {
             if (player.isSleeping()) {
                 player.wakeup(false);
             }
