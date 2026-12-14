@@ -50,6 +50,107 @@ const APX_I18N = {
         home_caste_tab_patrons: 'Donatur (5)',
         home_caste_tab_conclave: 'Staf (5)',
         home_caste_tab_foundation: 'Warga (1)',
+        caste_term_perm: 'Permanen',
+        caste_term_perm_badge: 'Bonus Penuh',
+        caste_term_120d: '120 Hari',
+        caste_term_30d: '30 Hari',
+        caste_view_cards: 'Tampilan Kartu',
+        caste_view_table: 'Tabel Perbandingan',
+        caste_sub_permanent: 'Seumur hidup · Bonus penuh aktif',
+        caste_sub_120d: 'Trial 120 Hari · 1 Season penuh',
+        caste_sub_30d: 'Trial 30 Hari · Uji coba kasta',
+        caste_pill_permanent: 'Permanen',
+        caste_pill_120d: '120 Hari',
+        caste_pill_30d: '30 Hari',
+        caste_perm_active: 'Termasuk di paket Permanen',
+        caste_perm_locked: 'Tersedia khusus paket Permanen',
+        caste_stat_homes: 'Homes',
+        caste_stat_auctions: 'Lelang',
+        caste_stat_enchants: 'Enchants',
+        caste_stat_bank: 'Bunga Bank',
+        caste_stat_exp: 'Bonus EXP',
+        caste_sions_badge: 'Kasta Donatur Puncak',
+        caste_sions_lead: 'Kasta donatur tertinggi dengan akses penuh seluruh kit, BattlePass musiman gratis, dan bonus pancing maksimal.',
+        caste_sions_p1: 'Jual +17% · EXP +20% · RTP 50 detik',
+        caste_sions_p2: 'Hybrid Auto-Fish penuh · Hemat Umpan 50% · Cepat AFK +25%',
+        caste_sions_p3: '/craft · /anvil · /smithing · /repair · /feed · /hat · /ec',
+        caste_sions_perm1: 'Gratis Sio + Exsio Pass musim ini & diskon 15% musim depan',
+        caste_sions_perm2: 'Bonus saldo Rp 300.000 + seluruh 5 Kit (/kits)',
+        caste_sions_perm3: 'Nickname GUI (/nick) dengan warna & gradien penuh',
+        caste_cta_sions: 'Pilih Sions di Toko',
+        caste_cta_emperor: 'Pilih Emperor',
+        caste_cta_sovereign: 'Pilih Sovereign',
+        caste_cta_archon: 'Pilih Archon',
+        caste_cta_ascendant: 'Pilih Ascendant',
+        caste_emp_p1: 'Jual +12% · EXP +14% · RTP 1m 10d',
+        caste_emp_p2: 'Auto-Fish penuh · 40% Hemat Umpan · +20% Cepat AFK',
+        caste_emp_p3: '/repair, /feed (5m), /hat, /anvil, /smithing, /craft, /ec',
+        caste_emp_perm: 'Gratis Sio Pass (+10% diskon), /nick warna, 4 Kit & Rp 180rb',
+        caste_sov_p1: 'Jual +8% · EXP +10% · RTP 1m 35d',
+        caste_sov_p2: 'Auto-Fish penuh · 30% Hemat Umpan · +15% Cepat AFK',
+        caste_sov_p3: '/craft, /anvil, /smithing & /enderchest portabel',
+        caste_sov_perm: 'Akses /nick GUI, 3 Kit (Sovereign s/d Ascendant) & Rp 120rb',
+        caste_arc_p1: 'Jual +5% · EXP +8% · RTP 2 menit',
+        caste_arc_p2: 'Auto-Catch Trident & Depths · 20% Hemat Umpan · +10% AFK',
+        caste_arc_p3: 'Utilitas /craft & /enderchest (/ec) di mana saja',
+        caste_arc_perm: 'Kit Archon + Ascendant berkala & bonus saldo Rp 80rb',
+        caste_asc_p1: 'Jual +3% · EXP +5% · RTP 2m 15d',
+        caste_asc_p2: 'Buka Auto-Catch Trident Rod + 10% Hemat Umpan',
+        caste_asc_p3: 'Prefix hijau zamrud di chat, tab & papan nama',
+        caste_asc_perm: 'Kit Ascendant berkala (/kits) & bonus saldo Rp 50rb',
+        caste_tbl_caption_permanent: 'Perbandingan 5 Kasta Donatur (Paket Permanen)',
+        caste_tbl_caption_120d: 'Perbandingan 5 Kasta Donatur (Trial 120 Hari)',
+        caste_tbl_caption_30d: 'Perbandingan 5 Kasta Donatur (Trial 30 Hari)',
+        caste_tbl_feature: 'Fitur & Benefit',
+        caste_tbl_price: 'Harga Paket',
+        caste_tbl_homes: 'Maksimal Homes',
+        caste_tbl_ah: 'Slot Lelang (/ah)',
+        caste_tbl_ce: 'Custom Enchants / Item',
+        caste_tbl_bank: 'Bunga Bank (/bank)',
+        caste_tbl_eco: 'Bonus Jual & EXP',
+        caste_tbl_rtp: 'Cooldown RTP',
+        caste_tbl_fish: 'Hybrid Auto-Fish',
+        caste_tbl_util: 'Utilitas Portabel',
+        caste_tbl_nick: 'Nickname (/nick)*',
+        caste_tbl_bp: 'Bonus BattlePass*',
+        caste_tbl_kit: 'Bonus Saldo & Kit*',
+        caste_tbl_note: '* Khusus pembelian paket Permanen (seumur hidup). Paket Trial 30 & 120 Hari tidak menyertakan bonus satu kali, Kit permanen, atau BattlePass gratis.',
+        caste_val_std: 'Standar',
+        caste_val_no: 'Tidak',
+        caste_rtp_sions: '50 dtk',
+        caste_rtp_emp: '1m 10d',
+        caste_rtp_sov: '1m 35d',
+        caste_rtp_arc: '2 mnt',
+        caste_rtp_asc: '2m 15d',
+        caste_fish_sions: 'Penuh · 50% Umpan · +25% AFK',
+        caste_fish_emp: 'Penuh · 40% Umpan · +20% AFK',
+        caste_fish_sov: 'Penuh · 30% Umpan · +15% AFK',
+        caste_fish_arc: 'Trident & Depths · 20% Umpan · +10% AFK',
+        caste_fish_asc: 'Trident Rod · 10% Umpan',
+        caste_nick_sions: 'Warna & Gradien*',
+        caste_nick_emp: 'Warna Solid*',
+        caste_nick_sov: 'Nama Samaran*',
+        caste_bp_sions: 'Gratis Sio+Exsio & 15% Off*',
+        caste_bp_emp: 'Gratis Sio & 10% Off*',
+        caste_kit_sions: 'Rp 300rb · 5 Kit*',
+        caste_kit_emp: 'Rp 180rb · 4 Kit*',
+        caste_kit_sov: 'Rp 120rb · 3 Kit*',
+        caste_kit_arc: 'Rp 80rb · 2 Kit*',
+        caste_kit_asc: 'Rp 50rb · 1 Kit*',
+        caste_staff_conclave_badge: 'Aetherion Conclave',
+        caste_staff_mod_badge: 'Tim Moderasi',
+        caste_staff_ancestor_desc: 'Pemilik dan perancang utama hukum dunia, siklus musim 120 hari, serta arah pengembangan.',
+        caste_staff_architect_desc: 'Arsitektur dunia, pembangunan ibukota kerajaan, dungeon, dan stabilitas teknis plugin.',
+        caste_staff_overseer_desc: 'Audit keseimbangan ekonomi, inspeksi celah anomali, dan integritas kompetisi.',
+        caste_staff_warden_desc: 'Penegakan peraturan server, penanganan tiket banding, dan koordinasi moderasi.',
+        caste_staff_herald_desc: 'Pembimbing warga baru, moderasi obrolan harian, dan dukungan komunitas Discord.',
+        caste_citizen_badge: 'Gratis Bawaan',
+        caste_citizen_title: 'Kasta Awal Semua Pemain',
+        caste_citizen_desc: 'Setiap warga baru langsung mendapatkan akses penuh ke inti permainan Apexsions tanpa biaya, dari memilih kerajaan hingga mendaki Level 100.',
+        caste_citizen_p1: 'Bebas pilih 3 Kerajaan (Zenithar, Solterra, Sylvamoor)',
+        caste_citizen_p2: 'Klaim wilayah (/k claim), Lelang (/ah) & Custom Enchants (/ce)',
+        caste_citizen_p3: 'Progresi Level 1 sampai 100, BattlePass gratis & 36 Ikan 3D',
+        caste_citizen_p4: 'Dukungan penuh Java & Bedrock 26.3 lewat port default',
         home_map: 'Buka peta dunia 3D',
         home_rank_title: 'Hierarki 11 Kasta',
         home_rank_wiki: 'Panduan kasta lengkap',
@@ -1034,9 +1135,110 @@ const APX_I18N = {
         home_sys_ce_desc: '7 enchant tiers (/ce), armor set bonuses, skill-first PvP normalizer, and Gaussian-weight fishing.',
         home_sys_season_title: '120-Day Seasons & Nexus Wars',
         home_sys_season_desc: 'Chunk claims (/k claim), scheduled siege windows, and 3 seasonal chronicles per year.',
-        home_caste_tab_patrons: 'Sovereign Patrons (Tier II)',
-        home_caste_tab_conclave: 'Aetherial Conclave (Staff)',
-        home_caste_tab_foundation: 'Foundation Citizen (Tier I)',
+        home_caste_tab_patrons: 'Donators (5)',
+        home_caste_tab_conclave: 'Staff (5)',
+        home_caste_tab_foundation: 'Citizen (1)',
+        caste_term_perm: 'Permanent',
+        caste_term_perm_badge: 'Full Perks',
+        caste_term_120d: '120 Days',
+        caste_term_30d: '30 Days',
+        caste_view_cards: 'Card View',
+        caste_view_table: 'Compare Table',
+        caste_sub_permanent: 'Lifetime access · Full bonuses unlocked',
+        caste_sub_120d: '120-Day Trial · 1 full season',
+        caste_sub_30d: '30-Day Trial · Starter trial',
+        caste_pill_permanent: 'Permanent',
+        caste_pill_120d: '120 Days',
+        caste_pill_30d: '30 Days',
+        caste_perm_active: 'Included in Permanent',
+        caste_perm_locked: 'Permanent package only',
+        caste_stat_homes: 'Homes',
+        caste_stat_auctions: 'Auctions',
+        caste_stat_enchants: 'Enchants',
+        caste_stat_bank: 'Bank Rate',
+        caste_stat_exp: 'EXP Boost',
+        caste_sions_badge: 'Apex Donator Rank',
+        caste_sions_lead: 'The pinnacle donator caste with all 5 kits, free seasonal BattlePass passes, and top fishing perks.',
+        caste_sions_p1: 'Sell +17% · EXP +20% · 50s RTP',
+        caste_sions_p2: 'Full Hybrid Auto-Fish · 50% Bait Save · +25% AFK Speed',
+        caste_sions_p3: '/craft · /anvil · /smithing · /repair · /feed · /hat · /ec',
+        caste_sions_perm1: 'Free Sio + Exsio Pass this season & 15% off future seasons',
+        caste_sions_perm2: 'Rp 300,000 bonus balance + all 5 Kits (/kits)',
+        caste_sions_perm3: 'Full Nickname GUI (/nick) with colors & gradients',
+        caste_cta_sions: 'Get Sions in Store',
+        caste_cta_emperor: 'Choose Emperor',
+        caste_cta_sovereign: 'Choose Sovereign',
+        caste_cta_archon: 'Choose Archon',
+        caste_cta_ascendant: 'Choose Ascendant',
+        caste_emp_p1: 'Sell +12% · EXP +14% · 1m 10s RTP',
+        caste_emp_p2: 'Full Auto-Fish · 40% Bait Save · +20% AFK Speed',
+        caste_emp_p3: '/repair, /feed (5m), /hat, /anvil, /smithing, /craft, /ec',
+        caste_emp_perm: 'Free Sio Pass (+10% off), /nick colors, 4 Kits & Rp 180k',
+        caste_sov_p1: 'Sell +8% · EXP +10% · 1m 35s RTP',
+        caste_sov_p2: 'Full Auto-Fish · 30% Bait Save · +15% AFK Speed',
+        caste_sov_p3: 'Portable /craft, /anvil, /smithing & /enderchest',
+        caste_sov_perm: '/nick GUI access, 3 Kits (Sovereign to Ascendant) & Rp 120k',
+        caste_arc_p1: 'Sell +5% · EXP +8% · 2m RTP',
+        caste_arc_p2: 'Trident & Depths Auto-Catch · 20% Bait Save · +10% AFK',
+        caste_arc_p3: 'Portable /craft & /enderchest (/ec) anywhere',
+        caste_arc_perm: 'Recurring Archon + Ascendant Kits & Rp 80k bonus',
+        caste_asc_p1: 'Sell +3% · EXP +5% · 2m 15s RTP',
+        caste_asc_p2: 'Unlocks Trident Rod Auto-Catch + 10% Bait Save',
+        caste_asc_p3: 'Emerald badge in chat, tab list & floating nameplate',
+        caste_asc_perm: 'Recurring Ascendant Kit (/kits) & Rp 50k bonus',
+        caste_tbl_caption_permanent: '5 Donator Castes Comparison (Permanent)',
+        caste_tbl_caption_120d: '5 Donator Castes Comparison (120-Day Trial)',
+        caste_tbl_caption_30d: '5 Donator Castes Comparison (30-Day Trial)',
+        caste_tbl_feature: 'Features & Perks',
+        caste_tbl_price: 'Package Price',
+        caste_tbl_homes: 'Max Homes',
+        caste_tbl_ah: 'Auction Slots (/ah)',
+        caste_tbl_ce: 'Custom Enchants / Item',
+        caste_tbl_bank: 'Bank Interest (/bank)',
+        caste_tbl_eco: 'Sell & EXP Bonus',
+        caste_tbl_rtp: 'RTP Cooldown',
+        caste_tbl_fish: 'Hybrid Auto-Fish',
+        caste_tbl_util: 'Portable Utilities',
+        caste_tbl_nick: 'Nickname (/nick)*',
+        caste_tbl_bp: 'BattlePass Bonus*',
+        caste_tbl_kit: 'Bonus Balance & Kits*',
+        caste_tbl_note: '* Exclusive to Permanent (lifetime) packages. 30-day & 120-day Trials exclude one-time cash bonuses, permanent Kits, and free BattlePass.',
+        caste_val_std: 'Standard',
+        caste_val_no: 'None',
+        caste_rtp_sions: '50s',
+        caste_rtp_emp: '1m 10s',
+        caste_rtp_sov: '1m 35s',
+        caste_rtp_arc: '2m',
+        caste_rtp_asc: '2m 15s',
+        caste_fish_sions: 'Full · 50% Bait Save · +25% AFK',
+        caste_fish_emp: 'Full · 40% Bait Save · +20% AFK',
+        caste_fish_sov: 'Full · 30% Bait Save · +15% AFK',
+        caste_fish_arc: 'Trident & Depths · 20% Bait Save · +10% AFK',
+        caste_fish_asc: 'Trident Rod · 10% Bait Save',
+        caste_nick_sions: 'Colors & Gradients*',
+        caste_nick_emp: 'Solid Colors*',
+        caste_nick_sov: 'Alias Only*',
+        caste_bp_sions: 'Free Sio+Exsio & 15% Off*',
+        caste_bp_emp: 'Free Sio & 10% Off*',
+        caste_kit_sions: 'Rp 300k · 5 Kits*',
+        caste_kit_emp: 'Rp 180k · 4 Kits*',
+        caste_kit_sov: 'Rp 120k · 3 Kits*',
+        caste_kit_arc: 'Rp 80k · 2 Kits*',
+        caste_kit_asc: 'Rp 50k · 1 Kit*',
+        caste_staff_conclave_badge: 'Aetherion Conclave',
+        caste_staff_mod_badge: 'Moderation Team',
+        caste_staff_ancestor_desc: 'Founder and chief architect of world laws, 120-day seasons, and long-term roadmap.',
+        caste_staff_architect_desc: 'World architecture, kingdom capitals, dungeon builds, and core plugin engineering.',
+        caste_staff_overseer_desc: 'Economy balance audits, exploit investigation, and competitive integrity.',
+        caste_staff_warden_desc: 'Rule enforcement, appeal ticket resolution, and moderation leadership.',
+        caste_staff_herald_desc: 'Newcomer guidance, daily chat moderation, and Discord community support.',
+        caste_citizen_badge: 'Included Free',
+        caste_citizen_title: 'Starting Caste for Every Player',
+        caste_citizen_desc: 'Every newcomer immediately unlocks the full Apexsions survival core for free, from choosing a kingdom to climbing Level 100.',
+        caste_citizen_p1: 'Free choice of 3 Kingdoms (Zenithar, Solterra, Sylvamoor)',
+        caste_citizen_p2: 'Territory claims (/k claim), Auction (/ah) & Custom Enchants (/ce)',
+        caste_citizen_p3: 'Level 1 to 100 progression, free BattlePass track & 36 3D Fish',
+        caste_citizen_p4: 'Full Java & Bedrock 26.3 support via default ports',
         home_map: 'Open 3D world map',
         home_rank_title: '11-Caste Hierarchy',
         home_rank_wiki: 'Full caste guide',
@@ -2086,6 +2288,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.cookie = `apx_locale=${targetLang};path=/;max-age=31536000;SameSite=Lax`;
             } catch (e) {}
 
+            document.dispatchEvent(new CustomEvent('apx:locale-changed', { detail: { lang: targetLang } }));
         };
 
         langChoices.forEach(choice => {
@@ -2425,6 +2628,95 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
     initApxTabGroups();
+
+    // Caste Showcase Controls (Billing Term Radiogroup & Card/Table View Toggle)
+    const initCasteShowcase = () => {
+        const root = document.querySelector('[data-apx-caste-root]');
+        if (!root) return;
+
+        const termButtons = Array.from(root.querySelectorAll('[data-caste-term-btn]'));
+        const viewButtons = Array.from(root.querySelectorAll('[data-caste-view-btn]'));
+        const panes = Array.from(root.querySelectorAll('[data-caste-pane]'));
+
+        const getDict = () => {
+            const lang = document.documentElement.lang === 'en' ? 'en' : 'id';
+            return (typeof APX_I18N !== 'undefined' && APX_I18N[lang]) ? APX_I18N[lang] : {};
+        };
+
+        const applyTerm = (term, focusBtn = false) => {
+            root.setAttribute('data-caste-term', term);
+            const dict = getDict();
+
+            termButtons.forEach(btn => {
+                const isSelected = btn.getAttribute('data-caste-term-btn') === term;
+                btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+                if (isSelected && focusBtn) btn.focus();
+            });
+
+            const priceAttr = term === '120d' ? 'data-price-120d' : (term === '30d' ? 'data-price-30d' : 'data-price-permanent');
+            root.querySelectorAll('[data-caste-price]').forEach(el => {
+                const nextPrice = el.getAttribute(priceAttr);
+                if (nextPrice) el.textContent = nextPrice;
+            });
+
+            const pillKey = `caste_pill_${term}`;
+            const subKey = `caste_sub_${term}`;
+            const permKey = term === 'permanent' ? 'caste_perm_active' : 'caste_perm_locked';
+            const capKey = `caste_tbl_caption_${term}`;
+
+            root.querySelectorAll('[data-caste-term-pill]').forEach(el => {
+                el.setAttribute('data-i18n', pillKey);
+                if (dict[pillKey]) el.textContent = dict[pillKey];
+            });
+            root.querySelectorAll('[data-caste-term-sub]').forEach(el => {
+                el.setAttribute('data-i18n', subKey);
+                if (dict[subKey]) el.textContent = dict[subKey];
+            });
+            root.querySelectorAll('[data-caste-perm-status]').forEach(el => {
+                el.setAttribute('data-i18n', permKey);
+                if (dict[permKey]) el.textContent = dict[permKey];
+            });
+            root.querySelectorAll('[data-caste-table-caption]').forEach(el => {
+                el.setAttribute('data-i18n', capKey);
+                if (dict[capKey]) el.textContent = dict[capKey];
+            });
+        };
+
+        const applyView = (view) => {
+            root.setAttribute('data-caste-view', view);
+            viewButtons.forEach(btn => {
+                const isSelected = btn.getAttribute('data-caste-view-btn') === view;
+                btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
+            panes.forEach(pane => {
+                pane.hidden = pane.getAttribute('data-caste-pane') !== view;
+            });
+        };
+
+        termButtons.forEach((btn, idx) => {
+            btn.addEventListener('click', () => applyTerm(btn.getAttribute('data-caste-term-btn') || 'permanent', false));
+            btn.addEventListener('keydown', (e) => {
+                let nextIdx = null;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % termButtons.length;
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + termButtons.length) % termButtons.length;
+                else if (e.key === 'Home') nextIdx = 0;
+                else if (e.key === 'End') nextIdx = termButtons.length - 1;
+                if (nextIdx !== null) {
+                    e.preventDefault();
+                    applyTerm(termButtons[nextIdx].getAttribute('data-caste-term-btn') || 'permanent', true);
+                }
+            });
+        });
+
+        viewButtons.forEach(btn => {
+            btn.addEventListener('click', () => applyView(btn.getAttribute('data-caste-view-btn') || 'cards'));
+        });
+
+        applyTerm(root.getAttribute('data-caste-term') || 'permanent', false);
+        applyView(root.getAttribute('data-caste-view') || 'cards');
+    };
+    initCasteShowcase();
 
     // 2. High-Performance Number Counter Ticker (Odometer Roll)
     const animateCounter = (el, target, duration = 1200) => {
@@ -3060,15 +3352,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     initNavbarSlider();
 
-    // 4e. Cursor Spotlight on 11-Caste Rows + Scroll Parallax on 2-Layer Mountain Peaks
+    // 4e. Cursor Spotlight on 11-Caste Cards + Scroll Parallax on 2-Layer Mountain Peaks
     const initCasteSpotlight = () => {
         if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        document.querySelectorAll('.apx-caste-row').forEach(row => {
-            row.addEventListener('pointermove', (e) => {
+        document.querySelectorAll('.apx-caste-featured, .apx-caste-card, .apx-caste-staff-card, .apx-caste-citizen-card').forEach(card => {
+            card.addEventListener('pointermove', (e) => {
                 if (prefersReducedMotion()) return;
-                const r = row.getBoundingClientRect();
-                row.style.setProperty('--cx', `${(e.clientX - r.left).toFixed(1)}px`);
-                row.style.setProperty('--cy', `${(e.clientY - r.top).toFixed(1)}px`);
+                const r = card.getBoundingClientRect();
+                card.style.setProperty('--cx', `${(e.clientX - r.left).toFixed(1)}px`);
+                card.style.setProperty('--cy', `${(e.clientY - r.top).toFixed(1)}px`);
             }, { passive: true });
         });
     };
@@ -4040,19 +4332,19 @@ const WIKI_DATA = {
         '20': `<h1>5-Tier Structure &amp; 11 Official Castes of Apexsions</h1>
 <p>The social structure is divided into 5 authoritative tiers governed by <code>ranks.yml</code>:</p>
 <div class="table-responsive mb-4"><table class="table fandom-stat-table">
-<thead><tr><th>Tier</th><th>Rank</th><th>Weight</th><th>Role &amp; Responsibilities</th></tr></thead>
+<thead><tr><th>Tier</th><th>Rank</th><th>Role &amp; Core Perks</th></tr></thead>
 <tbody>
-<tr><td>Tier V</td><td><code>ancestor</code></td><td>100</td><td>The Ancestor / Founder (Apex Sovereign)</td></tr>
-<tr><td>Tier IV</td><td><code>architect</code></td><td>95</td><td>Realm Architect / Technical Authority</td></tr>
-<tr><td>Tier IV</td><td><code>overseer</code></td><td>95</td><td>Integrity, Balance &amp; Community Overseer</td></tr>
-<tr><td>Tier III</td><td><code>warden</code></td><td>90</td><td>Head Staff / Server Administrator</td></tr>
-<tr><td>Tier III</td><td><code>herald</code></td><td>80</td><td>Staff Moderator &amp; Player Guide</td></tr>
-<tr><td>Tier II</td><td><code>sions</code></td><td>70</td><td>Apex Donator / Pinnacle Civilization Rank</td></tr>
-<tr><td>Tier II</td><td><code>emperor</code></td><td>60</td><td>Noble Donator Tier 4</td></tr>
-<tr><td>Tier II</td><td><code>sovereign</code></td><td>50</td><td>Noble Donator Tier 3</td></tr>
-<tr><td>Tier II</td><td><code>archon</code></td><td>40</td><td>Noble Donator Tier 2</td></tr>
-<tr><td>Tier II</td><td><code>ascendant</code></td><td>30</td><td>Pioneer Donator Tier 1</td></tr>
-<tr><td>Tier I</td><td><code>wanderer</code></td><td>10</td><td>New Citizen / Foundation of the Realm</td></tr>
+<tr><td>Tier V</td><td><code>ancestor</code></td><td>The Ancestor / Founder (World laws, 120-day season direction)</td></tr>
+<tr><td>Tier IV</td><td><code>architect</code></td><td>Realm Architect / World building &amp; technical stability</td></tr>
+<tr><td>Tier IV</td><td><code>overseer</code></td><td>Integrity, Economy Balance &amp; Competitive Audit</td></tr>
+<tr><td>Tier III</td><td><code>warden</code></td><td>Head Staff / Enforcement &amp; Appeal Coordination</td></tr>
+<tr><td>Tier III</td><td><code>herald</code></td><td>Staff Moderator &amp; Newcomer Guide</td></tr>
+<tr><td>Tier II</td><td><code>sions</code></td><td>Apex Donator (10 Homes, 20 Auctions, 15 Custom Enchants, 3.0x Bank, Full Auto-Fish +50% Bait Save, Permanent Free Sio+Exsio Pass &amp; 5 Kits)</td></tr>
+<tr><td>Tier II</td><td><code>emperor</code></td><td>Donator Tier 4 (7 Homes, 14 Auctions, 11 Custom Enchants, 2.0x Bank, Full Auto-Fish +40% Bait Save, Permanent Free Sio Pass &amp; 4 Kits)</td></tr>
+<tr><td>Tier II</td><td><code>sovereign</code></td><td>Donator Tier 3 (5 Homes, 10 Auctions, 8 Custom Enchants, 1.5x Bank, Full Auto-Fish +30% Bait Save, Permanent /nick GUI &amp; 3 Kits)</td></tr>
+<tr><td>Tier II</td><td><code>archon</code></td><td>Donator Tier 2 (4 Homes, 7 Auctions, 6 Custom Enchants, 1.2x Bank, Trident &amp; Depths Auto-Catch +20% Bait Save, Permanent 2 Kits)</td></tr>
+<tr><td>Tier II</td><td><code>ascendant</code></td><td>Donator Tier 1 (3 Homes, 4 Auctions, 5 Custom Enchants, Trident Auto-Catch +10% Bait Save, Permanent Ascendant Kit)</td></tr>
+<tr><td>Tier I</td><td><code>wanderer</code></td><td>Default Starting Citizen (Included Free: 3 Kingdoms, /k claim, /ah, /ce, Level 1–100)</td></tr>
 </tbody>
 </table></div>`,
 

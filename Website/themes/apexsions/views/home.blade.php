@@ -69,40 +69,270 @@
         ],
     ];
 
-    $casteGroups = [
-        'patrons' => [
-            'labelKey' => 'home_caste_tab_patrons',
-            'label' => 'Donatur (5)',
-            'items' => [
-                ['prefix' => '[Sions]', 'tier' => 'Tier II · Apex Donator', 'weight' => 70, 'color' => '#38BDF8', 'perks' => '10 Homes, 20 Lelang, 15 Custom Enchants, Bank 3.0x, Jual +17%, EXP +20%, bonus Rp 300.000.'],
-                ['prefix' => '[Emperor]', 'tier' => 'Tier II · Donator 4', 'weight' => 60, 'color' => '#FCA5A5', 'perks' => '7 Homes, 14 Lelang, 11 Custom Enchants, Bank 2.0x, Jual +12%, EXP +14%, bonus Rp 180.000.'],
-                ['prefix' => '[Sovereign]', 'tier' => 'Tier II · Donator 3', 'weight' => 50, 'color' => '#F5B841', 'perks' => '5 Homes, 10 Lelang, 8 Custom Enchants, Bank 1.5x, Jual +8%, akses /nick, bonus Rp 120.000.'],
-                ['prefix' => '[Archon]', 'tier' => 'Tier II · Donator 2', 'weight' => 40, 'color' => '#93C5FD', 'perks' => '4 Homes, 7 Lelang, 6 Custom Enchants, Bank 1.2x, Jual +5%, EXP +8%, bonus Rp 80.000.'],
-                ['prefix' => '[Ascendant]', 'tier' => 'Tier II · Donator 1', 'weight' => 30, 'color' => '#86EFAC', 'perks' => '3 Homes, 4 Lelang, 5 Custom Enchants, Jual +3%, EXP +5%, kit pemula, bonus Rp 50.000.'],
+    $shopEnabled = plugins()->isEnabled('shop');
+    $wikiEnabled = plugins()->isEnabled('wiki');
+    $rankShopUrl = $shopEnabled ? route('shop.categories.show', 'rank-donatur') : null;
+    $starterGuideUrl = $wikiEnabled ? route('wiki.pages.show', ['panduan-pemula', 'panduan-15-menit-pertama']) : route('rules');
+
+    $renderRankIcon = static function (string $icon): string {
+        return match ($icon) {
+            'crystal' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.2 16 7.4 10 17.8 4 7.4 10 2.2Z"/><path d="M4 7.4h12M10 2.2l-2.3 5.2L10 17.8l2.3-10.4L10 2.2Z"/></svg>',
+            'crown' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.2h14l1-8.4-4.2 3.3L10 4.5 6.2 10.1 2 6.8l1 8.4Z"/><path d="M4 17.5h12"/></svg>',
+            'diadem' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.2c1.5 2.4 2.4 4.2 2.4 5.9a2.4 2.4 0 1 1-4.8 0c0-1.7.9-3.5 2.4-5.9Z"/><path d="M3.2 11.4c2.2 0 4.2 1.2 5.4 3.1M16.8 11.4c-2.2 0-4.2 1.2-5.4 3.1M5.5 16.5h9"/></svg>',
+            'star' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2.4 2.2 5.1 5.4.5-4.1 3.6 1.2 5.3-4.7-2.8-4.7 2.8 1.2-5.3L2.4 8l5.4-.5L10 2.4Z"/></svg>',
+            'laurel' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.8 4.2C10.5 4.3 6.2 8.1 5.6 14.4c5.8-.5 10.1-4.6 10.2-10.2Z"/><path d="M4.2 15.8 11 9"/></svg>',
+            'compass' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m13.3 6.7-2.1 5.4-4.5 1.2 2.1-5.4 4.5-1.2Z"/></svg>',
+            'eye' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 10s3-5.2 7.8-5.2 7.8 5.2 7.8 5.2-3 5.2-7.8 5.2S2.2 10 2.2 10Z"/><circle cx="10" cy="10" r="2.3"/></svg>',
+            'shield' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.4 16.5 5v4.6c0 4.1-2.8 6.9-6.5 8.1-3.7-1.2-6.5-4-6.5-8.1V5L10 2.4Z"/><path d="m7.5 10.1 1.7 1.7 3.5-3.6"/></svg>',
+            'banner' => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v14M5 4h10l-2.2 3.5L15 11H5"/></svg>',
+            default => '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.5 10 4.5l6 11-6-2.8-6 2.8Z"/></svg>',
+        };
+    };
+
+    $patronRanks = [
+        [
+            'id' => 'sions',
+            'name' => 'Sions',
+            'tier' => 'Tier II · Apex Donator',
+            'icon' => 'crystal',
+            'featured' => true,
+            'prices' => ['permanent' => 'Rp 800.000', '120d' => 'Rp 550.000', '30d' => 'Rp 225.000'],
+            'stats' => [
+                ['val' => '10', 'labelKey' => 'caste_stat_homes', 'label' => 'Homes'],
+                ['val' => '20', 'labelKey' => 'caste_stat_auctions', 'label' => 'Lelang'],
+                ['val' => '15', 'labelKey' => 'caste_stat_enchants', 'label' => 'Enchants'],
+                ['val' => '3.0x', 'labelKey' => 'caste_stat_bank', 'label' => 'Bunga Bank'],
+            ],
+            'perks' => [
+                ['key' => 'caste_sions_p1', 'text' => 'Jual +17% · EXP +20% · RTP 50 detik'],
+                ['key' => 'caste_sions_p2', 'text' => 'Hybrid Auto-Fish penuh · Hemat Umpan 50% · Cepat AFK +25%'],
+                ['key' => 'caste_sions_p3', 'text' => '/craft · /anvil · /smithing · /repair · /feed · /hat · /ec'],
+            ],
+            'permPerks' => [
+                ['key' => 'caste_sions_perm1', 'text' => 'Gratis Sio + Exsio Pass musim ini & diskon 15% musim depan'],
+                ['key' => 'caste_sions_perm2', 'text' => 'Bonus saldo Rp 300.000 + seluruh 5 Kit (/kits)'],
+                ['key' => 'caste_sions_perm3', 'text' => 'Nickname GUI (/nick) dengan warna & gradien penuh'],
+            ],
+            'ctaKey' => 'caste_cta_sions',
+            'ctaLabel' => 'Pilih Sions di Toko',
+            'table' => [
+                'homes' => '10',
+                'ah' => '20',
+                'ce' => '15',
+                'bank' => '3.0x',
+                'eco' => '+17% / +20%',
+                'rtpKey' => 'caste_rtp_sions', 'rtp' => '50 dtk',
+                'fishKey' => 'caste_fish_sions', 'fish' => 'Penuh · 50% Umpan · +25% AFK',
+                'util' => '/craft, /anvil, /smithing, /repair, /feed, /hat, /ec',
+                'nickKey' => 'caste_nick_sions', 'nick' => 'Warna & Gradien*',
+                'bpKey' => 'caste_bp_sions', 'bp' => 'Gratis Sio+Exsio & 15% Off*',
+                'kitKey' => 'caste_kit_sions', 'kit' => 'Rp 300rb · 5 Kit*',
             ],
         ],
-        'conclave' => [
-            'labelKey' => 'home_caste_tab_conclave',
-            'label' => 'Staf (5)',
-            'items' => [
-                ['prefix' => '[Ancestor]', 'tier' => 'Tier V · Founder', 'weight' => 100, 'color' => '#FCA5A5', 'perks' => 'Pemilik dan perancang utama hukum dunia, siklus musim 120 hari, dan arah pengembangan.'],
-                ['prefix' => '[Architect]', 'tier' => 'Tier IV · Otoritas', 'weight' => 95, 'color' => '#D8B4FE', 'perks' => 'Arsitektur dunia, pembangunan ibukota kerajaan, dungeon, dan stabilitas teknis plugin.'],
-                ['prefix' => '[Overseer]', 'tier' => 'Tier IV · Otoritas', 'weight' => 95, 'color' => '#F5B841', 'perks' => 'Audit keseimbangan ekonomi, inspeksi celah anomali, dan integritas kompetisi.'],
-                ['prefix' => '[Warden]', 'tier' => 'Tier III · Head Staff', 'weight' => 90, 'color' => '#93C5FD', 'perks' => 'Penegakan peraturan server, penanganan tiket banding, dan koordinasi moderasi.'],
-                ['prefix' => '[Herald]', 'tier' => 'Tier III · Moderator', 'weight' => 80, 'color' => '#FDA4AF', 'perks' => 'Pembimbing warga baru, moderasi obrolan harian, dan dukungan komunitas Discord.'],
+        [
+            'id' => 'emperor',
+            'name' => 'Emperor',
+            'tier' => 'Tier II · Donator 4',
+            'icon' => 'crown',
+            'featured' => false,
+            'prices' => ['permanent' => 'Rp 450.000', '120d' => 'Rp 320.000', '30d' => 'Rp 135.000'],
+            'stats' => [
+                ['val' => '7', 'labelKey' => 'caste_stat_homes', 'label' => 'Homes'],
+                ['val' => '14', 'labelKey' => 'caste_stat_auctions', 'label' => 'Lelang'],
+                ['val' => '11', 'labelKey' => 'caste_stat_enchants', 'label' => 'Enchants'],
+                ['val' => '2.0x', 'labelKey' => 'caste_stat_bank', 'label' => 'Bunga Bank'],
+            ],
+            'perks' => [
+                ['key' => 'caste_emp_p1', 'text' => 'Jual +12% · EXP +14% · RTP 1m 10d'],
+                ['key' => 'caste_emp_p2', 'text' => 'Auto-Fish penuh · 40% Hemat Umpan · +20% Cepat AFK'],
+                ['key' => 'caste_emp_p3', 'text' => '/repair, /feed (5m), /hat, /anvil, /smithing, /craft, /ec'],
+            ],
+            'permLine' => ['key' => 'caste_emp_perm', 'text' => 'Gratis Sio Pass (+10% diskon), /nick warna, 4 Kit & Rp 180rb'],
+            'ctaKey' => 'caste_cta_emperor',
+            'ctaLabel' => 'Pilih Emperor',
+            'table' => [
+                'homes' => '7',
+                'ah' => '14',
+                'ce' => '11',
+                'bank' => '2.0x',
+                'eco' => '+12% / +14%',
+                'rtpKey' => 'caste_rtp_emp', 'rtp' => '1m 10d',
+                'fishKey' => 'caste_fish_emp', 'fish' => 'Penuh · 40% Umpan · +20% AFK',
+                'util' => '/craft, /anvil, /smithing, /repair, /feed, /hat, /ec',
+                'nickKey' => 'caste_nick_emp', 'nick' => 'Warna Solid*',
+                'bpKey' => 'caste_bp_emp', 'bp' => 'Gratis Sio & 10% Off*',
+                'kitKey' => 'caste_kit_emp', 'kit' => 'Rp 180rb · 4 Kit*',
             ],
         ],
-        'foundation' => [
-            'labelKey' => 'home_caste_tab_foundation',
-            'label' => 'Warga (1)',
-            'items' => [
-                ['prefix' => '[Wanderer]', 'tier' => 'Tier I · Default', 'weight' => 10, 'color' => '#CBD5E1', 'perks' => 'Kasta awal seluruh pemain baru. Bebas pilih kerajaan, /k claim, /ah, /ce, dan naik level hingga Lv. 100.'],
+        [
+            'id' => 'sovereign',
+            'name' => 'Sovereign',
+            'tier' => 'Tier II · Donator 3',
+            'icon' => 'diadem',
+            'featured' => false,
+            'prices' => ['permanent' => 'Rp 250.000', '120d' => 'Rp 180.000', '30d' => 'Rp 75.000'],
+            'stats' => [
+                ['val' => '5', 'labelKey' => 'caste_stat_homes', 'label' => 'Homes'],
+                ['val' => '10', 'labelKey' => 'caste_stat_auctions', 'label' => 'Lelang'],
+                ['val' => '8', 'labelKey' => 'caste_stat_enchants', 'label' => 'Enchants'],
+                ['val' => '1.5x', 'labelKey' => 'caste_stat_bank', 'label' => 'Bunga Bank'],
+            ],
+            'perks' => [
+                ['key' => 'caste_sov_p1', 'text' => 'Jual +8% · EXP +10% · RTP 1m 35d'],
+                ['key' => 'caste_sov_p2', 'text' => 'Auto-Fish penuh · 30% Hemat Umpan · +15% Cepat AFK'],
+                ['key' => 'caste_sov_p3', 'text' => '/craft, /anvil, /smithing & /enderchest portabel'],
+            ],
+            'permLine' => ['key' => 'caste_sov_perm', 'text' => 'Akses /nick GUI, 3 Kit (Sovereign s/d Ascendant) & Rp 120rb'],
+            'ctaKey' => 'caste_cta_sovereign',
+            'ctaLabel' => 'Pilih Sovereign',
+            'table' => [
+                'homes' => '5',
+                'ah' => '10',
+                'ce' => '8',
+                'bank' => '1.5x',
+                'eco' => '+8% / +10%',
+                'rtpKey' => 'caste_rtp_sov', 'rtp' => '1m 35d',
+                'fishKey' => 'caste_fish_sov', 'fish' => 'Penuh · 30% Umpan · +15% AFK',
+                'util' => '/craft, /anvil, /smithing, /ec',
+                'nickKey' => 'caste_nick_sov', 'nick' => 'Nama Samaran*',
+                'bpKey' => null, 'bp' => null,
+                'kitKey' => 'caste_kit_sov', 'kit' => 'Rp 120rb · 3 Kit*',
+            ],
+        ],
+        [
+            'id' => 'archon',
+            'name' => 'Archon',
+            'tier' => 'Tier II · Donator 2',
+            'icon' => 'star',
+            'featured' => false,
+            'prices' => ['permanent' => 'Rp 135.000', '120d' => 'Rp 95.000', '30d' => 'Rp 40.000'],
+            'stats' => [
+                ['val' => '4', 'labelKey' => 'caste_stat_homes', 'label' => 'Homes'],
+                ['val' => '7', 'labelKey' => 'caste_stat_auctions', 'label' => 'Lelang'],
+                ['val' => '6', 'labelKey' => 'caste_stat_enchants', 'label' => 'Enchants'],
+                ['val' => '1.2x', 'labelKey' => 'caste_stat_bank', 'label' => 'Bunga Bank'],
+            ],
+            'perks' => [
+                ['key' => 'caste_arc_p1', 'text' => 'Jual +5% · EXP +8% · RTP 2 menit'],
+                ['key' => 'caste_arc_p2', 'text' => 'Auto-Catch Trident & Depths · 20% Hemat Umpan · +10% AFK'],
+                ['key' => 'caste_arc_p3', 'text' => 'Utilitas /craft & /enderchest (/ec) di mana saja'],
+            ],
+            'permLine' => ['key' => 'caste_arc_perm', 'text' => 'Kit Archon + Ascendant berkala & bonus saldo Rp 80rb'],
+            'ctaKey' => 'caste_cta_archon',
+            'ctaLabel' => 'Pilih Archon',
+            'table' => [
+                'homes' => '4',
+                'ah' => '7',
+                'ce' => '6',
+                'bank' => '1.2x',
+                'eco' => '+5% / +8%',
+                'rtpKey' => 'caste_rtp_arc', 'rtp' => '2 mnt',
+                'fishKey' => 'caste_fish_arc', 'fish' => 'Trident & Depths · 20% Umpan · +10% AFK',
+                'util' => '/craft, /ec',
+                'nickKey' => null, 'nick' => null,
+                'bpKey' => null, 'bp' => null,
+                'kitKey' => 'caste_kit_arc', 'kit' => 'Rp 80rb · 2 Kit*',
+            ],
+        ],
+        [
+            'id' => 'ascendant',
+            'name' => 'Ascendant',
+            'tier' => 'Tier II · Donator 1',
+            'icon' => 'laurel',
+            'featured' => false,
+            'prices' => ['permanent' => 'Rp 65.000', '120d' => 'Rp 45.000', '30d' => 'Rp 20.000'],
+            'stats' => [
+                ['val' => '3', 'labelKey' => 'caste_stat_homes', 'label' => 'Homes'],
+                ['val' => '4', 'labelKey' => 'caste_stat_auctions', 'label' => 'Lelang'],
+                ['val' => '5', 'labelKey' => 'caste_stat_enchants', 'label' => 'Enchants'],
+                ['val' => '+5%', 'labelKey' => 'caste_stat_exp', 'label' => 'Bonus EXP'],
+            ],
+            'perks' => [
+                ['key' => 'caste_asc_p1', 'text' => 'Jual +3% · EXP +5% · RTP 2m 15d'],
+                ['key' => 'caste_asc_p2', 'text' => 'Buka Auto-Catch Trident Rod + 10% Hemat Umpan'],
+                ['key' => 'caste_asc_p3', 'text' => 'Prefix hijau zamrud di chat, tab & papan nama'],
+            ],
+            'permLine' => ['key' => 'caste_asc_perm', 'text' => 'Kit Ascendant berkala (/kits) & bonus saldo Rp 50rb'],
+            'ctaKey' => 'caste_cta_ascendant',
+            'ctaLabel' => 'Pilih Ascendant',
+            'table' => [
+                'homes' => '3',
+                'ah' => '4',
+                'ce' => '5',
+                'bank' => null,
+                'eco' => '+3% / +5%',
+                'rtpKey' => 'caste_rtp_asc', 'rtp' => '2m 15d',
+                'fishKey' => 'caste_fish_asc', 'fish' => 'Trident Rod · 10% Umpan',
+                'util' => null,
+                'nickKey' => null, 'nick' => null,
+                'bpKey' => null, 'bp' => null,
+                'kitKey' => 'caste_kit_asc', 'kit' => 'Rp 50rb · 1 Kit*',
             ],
         ],
     ];
 
-    $wikiEnabled = plugins()->isEnabled('wiki');
-    $shopEnabled = plugins()->isEnabled('shop');
+    $staffRanks = [
+        [
+            'id' => 'ancestor',
+            'name' => 'Ancestor',
+            'tier' => 'Tier V · Founder',
+            'icon' => 'crown',
+            'badgeKey' => 'caste_staff_conclave_badge',
+            'badge' => 'Aetherion Conclave',
+            'descKey' => 'caste_staff_ancestor_desc',
+            'desc' => 'Pemilik dan perancang utama hukum dunia, siklus musim 120 hari, serta arah pengembangan.',
+        ],
+        [
+            'id' => 'architect',
+            'name' => 'Architect',
+            'tier' => 'Tier IV · Otoritas',
+            'icon' => 'compass',
+            'badgeKey' => 'caste_staff_conclave_badge',
+            'badge' => 'Aetherion Conclave',
+            'descKey' => 'caste_staff_architect_desc',
+            'desc' => 'Arsitektur dunia, pembangunan ibukota kerajaan, dungeon, dan stabilitas teknis plugin.',
+        ],
+        [
+            'id' => 'overseer',
+            'name' => 'Overseer',
+            'tier' => 'Tier IV · Otoritas',
+            'icon' => 'eye',
+            'badgeKey' => 'caste_staff_conclave_badge',
+            'badge' => 'Aetherion Conclave',
+            'descKey' => 'caste_staff_overseer_desc',
+            'desc' => 'Audit keseimbangan ekonomi, inspeksi celah anomali, dan integritas kompetisi.',
+        ],
+        [
+            'id' => 'warden',
+            'name' => 'Warden',
+            'tier' => 'Tier III · Head Staff',
+            'icon' => 'shield',
+            'badgeKey' => 'caste_staff_mod_badge',
+            'badge' => 'Tim Moderasi',
+            'descKey' => 'caste_staff_warden_desc',
+            'desc' => 'Penegakan peraturan server, penanganan tiket banding, dan koordinasi moderasi.',
+        ],
+        [
+            'id' => 'herald',
+            'name' => 'Herald',
+            'tier' => 'Tier III · Moderator',
+            'icon' => 'banner',
+            'badgeKey' => 'caste_staff_mod_badge',
+            'badge' => 'Tim Moderasi',
+            'descKey' => 'caste_staff_herald_desc',
+            'desc' => 'Pembimbing warga baru, moderasi obrolan harian, dan dukungan komunitas Discord.',
+        ],
+    ];
+
+    $casteTabs = [
+        'patrons' => ['labelKey' => 'home_caste_tab_patrons', 'label' => 'Donatur (5)'],
+        'conclave' => ['labelKey' => 'home_caste_tab_conclave', 'label' => 'Staf (5)'],
+        'foundation' => ['labelKey' => 'home_caste_tab_foundation', 'label' => 'Warga (1)'],
+    ];
+
+    $sionsRank = $patronRanks[0];
+    $otherPatrons = array_slice($patronRanks, 1);
+
     $mapEnabled = plugins()->isEnabled('apexsions-bridge')
         && \Azuriom\Plugin\ApexsionsBridge\Services\ServerMapService::isMapEnabled();
 
@@ -467,8 +697,8 @@
     </div>
 </section>
 
-<!-- 5. Clean 11-Caste Ladder with Authentic Minecraft Chat Prefix Chips -->
-<section class="apx-section" id="ranks" aria-labelledby="ranks-title">
+<!-- 5. Redesigned 11-Caste Showcase: Sions Apex Banner, 2x2 Donator Grid, Billing Toggle & Comparison Matrix -->
+<section class="apx-section" id="ranks" aria-labelledby="ranks-title" data-apx-caste-root data-caste-term="permanent" data-caste-view="cards">
     <div class="apx-wrap">
         <div class="apx-two-tone-head" data-apx-reveal>
             <h2 id="ranks-title">
@@ -476,22 +706,22 @@
                 <span class="apx-two-tone-muted" data-i18n="home_rank_lead_b">Dari Wanderer hingga Puncak.</span>
             </h2>
 
-            <div class="d-flex flex-wrap align-items-center gap-3">
-                <div class="apx-segmented" role="tablist" aria-label="Kelompok Kasta" data-apx-tablist="castes">
-                    @foreach($casteGroups as $gKey => $group)
+            <div class="apx-caste-head-actions">
+                <div class="apx-segmented apx-caste-tablist" role="tablist" aria-label="Kelompok Kasta" data-apx-tablist="castes">
+                    @foreach($casteTabs as $gKey => $tabMeta)
                         <button type="button" class="apx-seg-btn" role="tab"
                                 id="tab-caste-{{ $gKey }}"
                                 aria-controls="panel-caste-{{ $gKey }}"
                                 aria-selected="{{ $loop->first ? 'true' : 'false' }}"
                                 tabindex="{{ $loop->first ? '0' : '-1' }}"
-                                data-i18n="{{ $group['labelKey'] }}">
-                            {{ $group['label'] }}
+                                data-i18n="{{ $tabMeta['labelKey'] }}">
+                            {{ $tabMeta['label'] }}
                         </button>
                     @endforeach
                 </div>
 
-                @if($shopEnabled)
-                    <a class="apx-link-inline" href="{{ route('shop.categories.show', 'rank-donatur') }}">
+                @if($rankShopUrl)
+                    <a class="apx-link-inline" href="{{ $rankShopUrl }}">
                         <span data-i18n="home_rank_shop">Lihat di Toko</span>
                         <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                     </a>
@@ -499,24 +729,392 @@
             </div>
         </div>
 
-        @foreach($casteGroups as $gKey => $group)
-            <div class="apx-caste-ladder" role="tabpanel" id="panel-caste-{{ $gKey }}"
-                 aria-labelledby="tab-caste-{{ $gKey }}" @if(!$loop->first) hidden @endif data-apx-reveal>
-                @foreach($group['items'] as $rank)
-                    <div class="apx-caste-row">
-                        <div>
-                            <span class="apx-prefix-chip" style="color: {{ $rank['color'] }};">
-                                <span class="apx-caste-dot" style="background: {{ $rank['color'] }};" aria-hidden="true"></span>
-                                <span>{{ $rank['prefix'] }}</span>
-                            </span>
-                            <span class="apx-caste-tier">{{ $rank['tier'] }}</span>
+        <!-- TAB 1: DONATUR (5) -->
+        <div class="apx-caste-panel" role="tabpanel" id="panel-caste-patrons" aria-labelledby="tab-caste-patrons" data-apx-reveal>
+            <div class="apx-caste-toolbar">
+                <div class="apx-caste-term-group" role="radiogroup" aria-label="Pilih durasi paket">
+                    <button type="button" class="apx-caste-term-btn" role="radio" aria-checked="true" data-caste-term-btn="permanent">
+                        <span data-i18n="caste_term_perm">Permanen</span>
+                        <span class="apx-caste-term-tag" data-i18n="caste_term_perm_badge">Bonus Penuh</span>
+                    </button>
+                    <button type="button" class="apx-caste-term-btn" role="radio" aria-checked="false" data-caste-term-btn="120d">
+                        <span data-i18n="caste_term_120d">120 Hari</span>
+                    </button>
+                    <button type="button" class="apx-caste-term-btn" role="radio" aria-checked="false" data-caste-term-btn="30d">
+                        <span data-i18n="caste_term_30d">30 Hari</span>
+                    </button>
+                </div>
+
+                <div class="apx-caste-view-group" role="group" aria-label="Mode tampilan kasta">
+                    <button type="button" class="apx-caste-view-btn" aria-pressed="true" data-caste-view-btn="cards">
+                        <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="2" width="14" height="5" rx="1.5"/>
+                            <rect x="2" y="9.5" width="6" height="6.5" rx="1.5"/>
+                            <rect x="10" y="9.5" width="6" height="6.5" rx="1.5"/>
+                        </svg>
+                        <span data-i18n="caste_view_cards">Tampilan Kartu</span>
+                    </button>
+                    <button type="button" class="apx-caste-view-btn" aria-pressed="false" data-caste-view-btn="table">
+                        <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="2.5" width="14" height="13" rx="1.5"/>
+                            <path d="M2 7h14M7 7v8.5M12 7v8.5"/>
+                        </svg>
+                        <span data-i18n="caste_view_table">Tabel Perbandingan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- View A: Sions Featured Apex Banner + 2x2 Donator Grid -->
+            <div class="apx-caste-cards-pane" data-caste-pane="cards">
+                <!-- Featured Apex Banner: SIONS -->
+                <article class="apx-caste-featured apx-rank--sions">
+                    <div class="apx-caste-featured-main">
+                        <div class="apx-caste-id-row">
+                            <span class="apx-rank-emblem">{!! $renderRankIcon($sionsRank['icon']) !!}</span>
+                            <div>
+                                <div class="apx-caste-name-line">
+                                    <h3 class="apx-caste-name">{{ $sionsRank['name'] }}</h3>
+                                    <span class="apx-caste-apex-pill" data-i18n="caste_sions_badge">Kasta Donatur Puncak</span>
+                                </div>
+                                <span class="apx-caste-tier-label">{{ $sionsRank['tier'] }}</span>
+                            </div>
                         </div>
-                        <p class="apx-caste-perks">{{ $rank['perks'] }}</p>
-                        <span class="apx-caste-weight">Bobot {{ $rank['weight'] }}</span>
+
+                        <p class="apx-caste-lead" data-i18n="caste_sions_lead">
+                            Kasta donatur tertinggi dengan akses penuh seluruh kit, BattlePass musiman gratis, dan bonus pancing maksimal.
+                        </p>
+
+                        <div class="apx-caste-stat-strip">
+                            @foreach($sionsRank['stats'] as $stat)
+                                <div class="apx-caste-stat">
+                                    <strong>{{ $stat['val'] }}</strong>
+                                    <span data-i18n="{{ $stat['labelKey'] }}">{{ $stat['label'] }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <ul class="apx-caste-perk-list">
+                            @foreach($sionsRank['perks'] as $perk)
+                                <li>
+                                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.5"/></svg>
+                                    <span data-i18n="{{ $perk['key'] }}">{{ $perk['text'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
+
+                    <div class="apx-caste-featured-aside">
+                        <div class="apx-caste-price-box">
+                            <div class="apx-caste-price-row">
+                                <span class="apx-caste-price"
+                                      data-caste-price
+                                      data-price-permanent="{{ $sionsRank['prices']['permanent'] }}"
+                                      data-price-120d="{{ $sionsRank['prices']['120d'] }}"
+                                      data-price-30d="{{ $sionsRank['prices']['30d'] }}">
+                                    {{ $sionsRank['prices']['permanent'] }}
+                                </span>
+                                <span class="apx-caste-term-pill" data-caste-term-pill data-i18n="caste_pill_permanent">Permanen</span>
+                            </div>
+                            <p class="apx-caste-price-sub" data-caste-term-sub data-i18n="caste_sub_permanent">
+                                Seumur hidup · Bonus penuh aktif
+                            </p>
+
+                            <div class="apx-caste-perm-box" data-caste-perm-block>
+                                <span class="apx-caste-perm-status" data-caste-perm-status data-i18n="caste_perm_active">Termasuk di paket Permanen</span>
+                                <ul class="apx-caste-perm-list">
+                                    @foreach($sionsRank['permPerks'] as $pPerk)
+                                        <li data-i18n="{{ $pPerk['key'] }}">{{ $pPerk['text'] }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+
+                            @if($rankShopUrl)
+                                <a class="apx-caste-cta apx-caste-cta--primary" href="{{ $rankShopUrl }}">
+                                    <span data-i18n="{{ $sionsRank['ctaKey'] }}">{{ $sionsRank['ctaLabel'] }}</span>
+                                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 2x2 Donator Grid: EMPEROR, SOVEREIGN, ARCHON, ASCENDANT -->
+                <div class="apx-caste-grid">
+                    @foreach($otherPatrons as $rank)
+                        <article class="apx-caste-card apx-rank--{{ $rank['id'] }}">
+                            <div class="apx-caste-card-head">
+                                <div class="apx-caste-id-row">
+                                    <span class="apx-rank-emblem">{!! $renderRankIcon($rank['icon']) !!}</span>
+                                    <div>
+                                        <h3 class="apx-caste-name">{{ $rank['name'] }}</h3>
+                                        <span class="apx-caste-tier-label">{{ $rank['tier'] }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="apx-caste-card-pricing">
+                                    <span class="apx-caste-price"
+                                          data-caste-price
+                                          data-price-permanent="{{ $rank['prices']['permanent'] }}"
+                                          data-price-120d="{{ $rank['prices']['120d'] }}"
+                                          data-price-30d="{{ $rank['prices']['30d'] }}">
+                                        {{ $rank['prices']['permanent'] }}
+                                    </span>
+                                    <span class="apx-caste-card-term" data-caste-term-pill data-i18n="caste_pill_permanent">Permanen</span>
+                                </div>
+                            </div>
+
+                            <div class="apx-caste-stat-strip apx-caste-stat-strip--compact">
+                                @foreach($rank['stats'] as $stat)
+                                    <div class="apx-caste-stat">
+                                        <strong>{{ $stat['val'] }}</strong>
+                                        <span data-i18n="{{ $stat['labelKey'] }}">{{ $stat['label'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <ul class="apx-caste-perk-list">
+                                @foreach($rank['perks'] as $perk)
+                                    <li>
+                                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.5"/></svg>
+                                        <span data-i18n="{{ $perk['key'] }}">{{ $perk['text'] }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <div class="apx-caste-perm-inline" data-caste-perm-block>
+                                <span class="apx-caste-perm-status" data-caste-perm-status data-i18n="caste_perm_active">Termasuk di paket Permanen</span>
+                                <p data-i18n="{{ $rank['permLine']['key'] }}">{{ $rank['permLine']['text'] }}</p>
+                            </div>
+
+                            @if($rankShopUrl)
+                                <div class="apx-caste-card-foot">
+                                    <a class="apx-caste-cta" href="{{ $rankShopUrl }}">
+                                        <span data-i18n="{{ $rank['ctaKey'] }}">{{ $rank['ctaLabel'] }}</span>
+                                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- View B: Semantic Sticky Comparison Table -->
+            <div class="apx-caste-table-pane" data-caste-pane="table" hidden>
+                <div tabindex="0" role="region" aria-labelledby="caste-compare-caption" class="apx-caste-table-wrap">
+                    <table class="apx-caste-table">
+                        <caption id="caste-compare-caption" data-caste-table-caption data-i18n="caste_tbl_caption_permanent">
+                            Perbandingan 5 Kasta Donatur (Paket Permanen)
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" data-i18n="caste_tbl_feature">Fitur &amp; Benefit</th>
+                                @foreach($patronRanks as $rank)
+                                    <th scope="col" class="apx-caste-col--{{ $rank['id'] }}">
+                                        <span class="apx-caste-th-badge apx-rank--{{ $rank['id'] }}">
+                                            <span class="apx-caste-th-icon">{!! $renderRankIcon($rank['icon']) !!}</span>
+                                            <span>{{ $rank['name'] }}</span>
+                                        </span>
+                                    </th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="apx-caste-tr-price">
+                                <th scope="row" data-i18n="caste_tbl_price">Harga Paket</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }}">
+                                        <strong class="apx-caste-tbl-price"
+                                                data-caste-price
+                                                data-price-permanent="{{ $rank['prices']['permanent'] }}"
+                                                data-price-120d="{{ $rank['prices']['120d'] }}"
+                                                data-price-30d="{{ $rank['prices']['30d'] }}">
+                                            {{ $rank['prices']['permanent'] }}
+                                        </strong>
+                                    </td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_homes">Maksimal Homes</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }} apx-num">{{ $rank['table']['homes'] }}</td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_ah">Slot Lelang (/ah)</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }} apx-num">{{ $rank['table']['ah'] }}</td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_ce">Custom Enchants / Item</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }} apx-num">{{ $rank['table']['ce'] }}</td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_bank">Bunga Bank (/bank)</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }} apx-num">
+                                        @if($rank['table']['bank'])
+                                            {{ $rank['table']['bank'] }}
+                                        @else
+                                            <span class="apx-caste-muted-val" data-i18n="caste_val_std">Standar</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_eco">Bonus Jual &amp; EXP</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }} apx-num">{{ $rank['table']['eco'] }}</td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_rtp">Cooldown RTP</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }} apx-num" data-i18n="{{ $rank['table']['rtpKey'] }}">{{ $rank['table']['rtp'] }}</td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_fish">Hybrid Auto-Fish</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }}" data-i18n="{{ $rank['table']['fishKey'] }}">{{ $rank['table']['fish'] }}</td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_util">Utilitas Portabel</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }}">
+                                        @if($rank['table']['util'])
+                                            <code>{{ $rank['table']['util'] }}</code>
+                                        @else
+                                            <span class="apx-caste-muted-val" data-i18n="caste_val_std">Standar</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_nick">Nickname (/nick)*</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }}">
+                                        @if($rank['table']['nick'])
+                                            <span data-i18n="{{ $rank['table']['nickKey'] }}">{{ $rank['table']['nick'] }}</span>
+                                        @else
+                                            <span class="apx-caste-muted-val" data-i18n="caste_val_no">Tidak</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_bp">Bonus BattlePass*</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }}">
+                                        @if($rank['table']['bp'])
+                                            <span data-i18n="{{ $rank['table']['bpKey'] }}">{{ $rank['table']['bp'] }}</span>
+                                        @else
+                                            <span class="apx-caste-muted-val" data-i18n="caste_val_no">Tidak</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th scope="row" data-i18n="caste_tbl_kit">Bonus Saldo &amp; Kit*</th>
+                                @foreach($patronRanks as $rank)
+                                    <td class="apx-caste-col--{{ $rank['id'] }}" data-i18n="{{ $rank['table']['kitKey'] }}">{{ $rank['table']['kit'] }}</td>
+                                @endforeach
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="apx-caste-table-foot">
+                    <p data-i18n="caste_tbl_note">
+                        * Khusus pembelian paket Permanen (seumur hidup). Paket Trial 30 &amp; 120 Hari tidak menyertakan bonus satu kali, Kit permanen, atau BattlePass gratis.
+                    </p>
+                    @if($rankShopUrl)
+                        <a class="apx-caste-cta apx-caste-cta--primary" href="{{ $rankShopUrl }}">
+                            <span data-i18n="home_rank_shop">Lihat di Toko</span>
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: STAF (5) -->
+        <div class="apx-caste-panel" role="tabpanel" id="panel-caste-conclave" aria-labelledby="tab-caste-conclave" hidden data-apx-reveal>
+            <div class="apx-caste-staff-grid">
+                @foreach($staffRanks as $staff)
+                    <article class="apx-caste-staff-card apx-rank--{{ $staff['id'] }}">
+                        <div class="apx-caste-staff-head">
+                            <div class="apx-caste-id-row">
+                                <span class="apx-rank-emblem">{!! $renderRankIcon($staff['icon']) !!}</span>
+                                <div>
+                                    <h3 class="apx-caste-name">{{ $staff['name'] }}</h3>
+                                    <span class="apx-caste-tier-label">{{ $staff['tier'] }}</span>
+                                </div>
+                            </div>
+                            <span class="apx-caste-role-pill" data-i18n="{{ $staff['badgeKey'] }}">{{ $staff['badge'] }}</span>
+                        </div>
+                        <p class="apx-caste-staff-desc" data-i18n="{{ $staff['descKey'] }}">{{ $staff['desc'] }}</p>
+                    </article>
                 @endforeach
             </div>
-        @endforeach
+        </div>
+
+        <!-- TAB 3: WARGA (1) -->
+        <div class="apx-caste-panel" role="tabpanel" id="panel-caste-foundation" aria-labelledby="tab-caste-foundation" hidden data-apx-reveal>
+            <article class="apx-caste-citizen-card apx-rank--wanderer">
+                <div class="apx-caste-citizen-main">
+                    <div class="apx-caste-id-row">
+                        <span class="apx-rank-emblem">{!! $renderRankIcon('wanderer') !!}</span>
+                        <div>
+                            <div class="apx-caste-name-line">
+                                <h3 class="apx-caste-name">Wanderer</h3>
+                                <span class="apx-caste-free-pill" data-i18n="caste_citizen_badge">Gratis Bawaan</span>
+                            </div>
+                            <span class="apx-caste-tier-label" data-i18n="caste_citizen_title">Kasta Awal Semua Pemain</span>
+                        </div>
+                    </div>
+
+                    <p class="apx-caste-lead" data-i18n="caste_citizen_desc">
+                        Setiap warga baru langsung mendapatkan akses penuh ke inti permainan Apexsions tanpa biaya, dari memilih kerajaan hingga mendaki Level 100.
+                    </p>
+
+                    <ul class="apx-caste-perk-list apx-caste-perk-list--two-col">
+                        <li>
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.5"/></svg>
+                            <span data-i18n="caste_citizen_p1">Bebas pilih 3 Kerajaan (Zenithar, Solterra, Sylvamoor)</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.5"/></svg>
+                            <span data-i18n="caste_citizen_p2">Klaim wilayah (/k claim), Lelang (/ah) &amp; Custom Enchants (/ce)</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.5"/></svg>
+                            <span data-i18n="caste_citizen_p3">Progresi Level 1 sampai 100, BattlePass gratis &amp; 36 Ikan 3D</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.5"/></svg>
+                            <span data-i18n="caste_citizen_p4">Dukungan penuh Java &amp; Bedrock 26.3 lewat port default</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="apx-caste-citizen-actions">
+                    <button type="button" class="apx-caste-cta apx-caste-cta--primary"
+                            data-apx-copy="apexsions.com" data-apx-copy-feedback="join-copy-feedback">
+                        <span data-apx-copy-label="true">Salin IP: apexsions.com</span>
+                        <i class="bi bi-copy" aria-hidden="true"></i>
+                    </button>
+                    <a class="apx-caste-cta" href="{{ $starterGuideUrl }}">
+                        <span data-i18n="home_join_guide">Panduan 15 Menit</span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </article>
+        </div>
     </div>
 </section>
 

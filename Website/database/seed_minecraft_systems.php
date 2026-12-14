@@ -1852,32 +1852,32 @@ MARKDOWN
         <img src="/assets/themes/apexsions/img/package-archon.jpg" alt="Hierarki Kasta Apexsions">
     </div>
     <table class="fandom-infobox-table">
-        <tr><td class="fandom-infobox-label">Tier Tertinggi</td><td class="fandom-infobox-value"><strong style="color: #fde047;">Tier V: Ancestor</strong> (Weight 100)</td></tr>
-        <tr><td class="fandom-infobox-label">Tier Otoritas</td><td class="fandom-infobox-value">Architect &amp; Overseer (Weight 95)</td></tr>
-        <tr><td class="fandom-infobox-label">Tier Administrasi</td><td class="fandom-infobox-value">Warden (90) &amp; Herald (80)</td></tr>
+        <tr><td class="fandom-infobox-label">Tier Tertinggi</td><td class="fandom-infobox-value"><strong style="color: #fde047;">Tier V: Ancestor</strong></td></tr>
+        <tr><td class="fandom-infobox-label">Tier Otoritas</td><td class="fandom-infobox-value">Architect &amp; Overseer (Setara)</td></tr>
+        <tr><td class="fandom-infobox-label">Tier Administrasi</td><td class="fandom-infobox-value">Warden &amp; Herald</td></tr>
         <tr><td class="fandom-infobox-label">Tier Donatur</td><td class="fandom-infobox-value">Sions, Emperor, Sovereign, Archon, Ascendant</td></tr>
-        <tr><td class="fandom-infobox-label">Kasta Default</td><td class="fandom-infobox-value">Wanderer (Weight 10)</td></tr>
+        <tr><td class="fandom-infobox-label">Kasta Default</td><td class="fandom-infobox-value">Wanderer (Gratis Bawaan)</td></tr>
         <tr><td class="fandom-infobox-label">Sistem Izin</td><td class="fandom-infobox-value">LuckPerms Native Vault Sync</td></tr>
     </table>
 </div>
 
-Sumber kebenaran hierarki (`ranks.yml`) membagi peradaban Apexsions ke dalam **5 Tingkat & 11 Kasta Resmi** yang memiliki bobot (*weight*), wewenang, dan kehormatan masing-masing:
+Sumber kebenaran hierarki (`ranks.yml`) membagi peradaban Apexsions ke dalam **5 Tingkat & 11 Kasta Resmi** yang memiliki peran, wewenang, dan hak istimewa masing-masing:
 
 ---
 
-| Tingkat Hierarki | Kasta | Bobot (Weight) | Peran & Hak Istimewa Utama | Status Hak |
-| :--- | :--- | :---: | :--- | :--- |
-| **Tingkat V: Puncak** | **👑 THE ANCESTOR** | **100** | Pemilik, pencipta semesta, dan pelindung peradaban Apexsions. | Pemilik Tunggal (Owner) |
-| **Tingkat IV: Otoritas** | **📐 ARCHITECT** | **95** | Perancang tata ruang, pembangunan realm, dan estetika arsitektur peradaban. | Dewan Otoritas (Setara) |
-| **Tingkat IV: Otoritas** | **👁 OVERSEER** | **95** | Pengawas kedaulatan, audit integritas ekonomi pasar, dan stabilitas peradaban. | Dewan Otoritas (Setara) |
-| **Tingkat III: Administrasi** | **🛡 WARDEN** | **90** | Kepala staf administrasi, pengawas keadilan perang, dan penegak hukum server. | Staf Administrator |
-| **Tingkat III: Administrasi** | **📜 HERALD** | **80** | Pemandu warga, penegak etika komunitas, dan penengah sengketa wilayah. | Staf Helper / Moderator |
-| **Tingkat II: Bangsawan** | **✦ SIONS ✦** | **70** | Puncak kasta donatur tertinggi dengan seluruh hak istimewa, broadcast kemegahan, dan aura mahkota emas. | Kasta Donatur Sultan (Apex Tier) |
-| **Tingkat II: Bangsawan** | **⚔ EMPEROR** | **60** | Kasta kaisar perang dengan hak terbang di wilayah, kit bulanan ber-set bonus, dan prioritas antrean. | Kasta Donatur Tier 4 |
-| **Tingkat II: Bangsawan** | **⚜ SOVEREIGN** | **50** | Kasta penguasa tanah dengan sayap partikel, kit 14 harian, dan bebas tarif dagang wilayah. | Kasta Donatur Tier 3 |
-| **Tingkat II: Bangsawan** | **💎 ARCHON** | **40** | Kasta perajin kristal dengan kit mingguan, utilitas portabel, dan akses enderchest. | Kasta Donatur Tier 2 |
-| **Tingkat II: Bangsawan** | **☘ ASCENDANT** | **30** | Kasta warga terhormat dengan kit harian, hak bypass antrean server, dan tambahan klaim wilayah. | Kasta Donatur Tier 1 |
-| **Tingkat I: Fondasi** | **WANDERER** | **10** | Warga perintis baru yang memulai perjalanan peradaban di alam liar Apexsions. | Kasta Default (Semua Pemain) |
+| Tingkat Hierarki | Kasta | Peran & Hak Istimewa Utama | Status Hak |
+| :--- | :--- | :--- | :--- |
+| **Tingkat V: Puncak** | **THE ANCESTOR** | Pemilik, pencipta hukum dunia, siklus musim 120 hari, dan arah pengembangan Apexsions. | Pemilik Tunggal (Owner) |
+| **Tingkat IV: Otoritas** | **ARCHITECT** | Perancang tata ruang, pembangunan ibukota kerajaan, dungeon, dan stabilitas teknis plugin. | Dewan Otoritas (Setara) |
+| **Tingkat IV: Otoritas** | **OVERSEER** | Pengawas kedaulatan, audit integritas ekonomi pasar, dan keseimbangan kompetisi. | Dewan Otoritas (Setara) |
+| **Tingkat III: Administrasi** | **WARDEN** | Kepala staf administrasi, penanganan tiket banding, dan koordinasi moderasi server. | Staf Administrator |
+| **Tingkat III: Administrasi** | **HERALD** | Pemandu warga baru, moderasi obrolan harian, dan dukungan komunitas Discord. | Staf Moderator / Helper |
+| **Tingkat II: Donatur** | **SIONS** | Puncak donatur: 10 Homes, 20 Lelang, 15 Custom Enchants, Bank 3.0x, Jual +17%, EXP +20%, Auto-Fish penuh (+50% Hemat Umpan, +25% AFK), dan paket Permanen dengan Gratis Sio + Exsio Pass, 5 Kit, serta saldo Rp 300.000. | Kasta Donatur Puncak (Apex Tier) |
+| **Tingkat II: Donatur** | **EMPEROR** | 7 Homes, 14 Lelang, 11 Custom Enchants, Bank 2.0x, Jual +12%, EXP +14%, `/repair`, `/feed`, `/hat`, Auto-Fish penuh (+40% Hemat Umpan, +20% AFK), dan paket Permanen dengan Gratis Sio Pass, 4 Kit, serta saldo Rp 180.000. | Kasta Donatur Tier 4 |
+| **Tingkat II: Donatur** | **SOVEREIGN** | 5 Homes, 10 Lelang, 8 Custom Enchants, Bank 1.5x, Jual +8%, EXP +10%, `/anvil`, `/smithing`, Auto-Fish penuh (+30% Hemat Umpan, +15% AFK), dan paket Permanen dengan `/nick`, 3 Kit, serta saldo Rp 120.000. | Kasta Donatur Tier 3 |
+| **Tingkat II: Donatur** | **ARCHON** | 4 Homes, 7 Lelang, 6 Custom Enchants, Bank 1.2x, Jual +5%, EXP +8%, `/craft`, `/ec`, Auto-Catch Trident & Rod of the Depths (+20% Hemat Umpan, +10% AFK), dan paket Permanen dengan 2 Kit serta saldo Rp 80.000. | Kasta Donatur Tier 2 |
+| **Tingkat II: Donatur** | **ASCENDANT** | 3 Homes, 4 Lelang, 5 Custom Enchants, Jual +3%, EXP +5%, Auto-Catch Trident Rod (+10% Hemat Umpan), dan paket Permanen dengan Kit Ascendant serta saldo Rp 50.000. | Kasta Donatur Tier 1 |
+| **Tingkat I: Fondasi** | **WANDERER** | Warga perintis baru dengan akses penuh 3 kerajaan, `/k claim`, `/ah`, `/ce`, dan progresi Level 1 sampai 100. | Kasta Default (Gratis Bawaan) |
 
 ---
 
