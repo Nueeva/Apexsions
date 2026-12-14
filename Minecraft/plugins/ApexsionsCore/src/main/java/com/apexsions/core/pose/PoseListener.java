@@ -58,9 +58,9 @@ public class PoseListener implements Listener {
             return;
         }
 
-        // Check if holding an interactive block or item
+        // Require empty main hand when right-clicking a chair so fishing rods, swords, tools, and blocks are never hijacked
         Material inHand = player.getInventory().getItemInMainHand().getType();
-        if (inHand.isBlock() || inHand.isEdible() || inHand == Material.WATER_BUCKET || inHand == Material.LAVA_BUCKET) {
+        if (!inHand.isAir()) {
             return;
         }
 
@@ -82,7 +82,7 @@ public class PoseListener implements Listener {
             return;
         }
 
-        if (poseManager.isSeatEntity(event.getDismounted())) {
+        if (poseManager.isActiveSeat(player.getUniqueId(), event.getDismounted())) {
             poseManager.standUp(player, true);
         }
     }
@@ -97,25 +97,17 @@ public class PoseListener implements Listener {
         if (poseManager.hasActivePose(player) && !poseManager.isSitting(player)) {
             // Check overhead clearance if player is crawling/laying
             Block headBlock = player.getLocation().add(0, 1.5, 0).getBlock();
-            if (headBlock.getType().isSolid()) {
-                player.sendActionBar(mm.deserialize("<red>❌ Ruang atas terlalu sempit untuk berdiri tegak!</red>"));
+            if (!headBlock.isPassable()) {
+                player.sendActionBar(mm.deserialize("<red>Ruang atas terlalu sempit untuk berdiri tegak.</red>"));
                 return;
             }
             poseManager.standUp(player, false);
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        Block block = event.getBlock();
-        // Stand up any player sitting on this block
-        for (Player online : plugin.getServer().getOnlinePlayers()) {
-            if (poseManager.isSitting(online)) {
-                if (online.getLocation().getBlock().equals(block) || online.getLocation().add(0, -0.5, 0).getBlock().equals(block)) {
-                    poseManager.standUp(online, true);
-                }
-            }
-        }
+        poseManager.standUpChairOccupant(event.getBlock().getLocation());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

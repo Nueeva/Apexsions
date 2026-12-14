@@ -1,8 +1,9 @@
 package com.apexsions.core.pose;
 
 import com.apexsions.core.ApexsionsCorePlugin;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -11,6 +12,7 @@ import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.type.Slab;
 import org.bukkit.block.data.type.Stairs;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Pose;
 import org.jetbrains.annotations.NotNull;
@@ -22,19 +24,41 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Service for managing player poses, emotes, and chair sitting on stairs/slabs.
+ *
+ * Uses zero-hitbox Marker ArmorStands (Minecraft 1.20.5 - 26.3+ passenger attachment = 0.0)
+ * so players sit flush on surfaces without underground clipping or suffocation.
  */
 public class PoseManager {
+
+    private static final String PREFIX = "<#f5c542>Pose</#f5c542> <dark_gray>·</dark_gray> ";
+    public static final double GROUND_SEAT_BASE_OFFSET = 0.02;
+    public static final double CHAIR_SEAT_SURFACE_OFFSET = 0.52;
 
     private final ApexsionsCorePlugin plugin;
     private final MiniMessage mm;
 
     private final Map<UUID, ArmorStand> activeSeats = new ConcurrentHashMap<>();
     private final Map<UUID, PlayerPoseType> activePoses = new ConcurrentHashMap<>();
+    private final Map<UUID, Location> returnLocations = new ConcurrentHashMap<>();
     private final Map<Location, UUID> occupiedChairs = new ConcurrentHashMap<>();
 
     public PoseManager(ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
         this.mm = MiniMessage.miniMessage();
+    }
+
+    /**
+     * Exact Marker ArmorStand Y coordinate for ground /sit (Minecraft 1.21.4 - 26.3+).
+     */
+    public static double computeGroundSeatY(double floorY, double configOffset) {
+        return floorY + GROUND_SEAT_BASE_OFFSET + configOffset;
+    }
+
+    /**
+     * Exact Marker ArmorStand Y coordinate for bottom Stairs/Slab chairs (surface at blockY + 0.50).
+     */
+    public static double computeChairSeatY(double blockY, double configOffset) {
+        return blockY + CHAIR_SEAT_SURFACE_OFFSET + configOffset;
     }
 
     /**
@@ -44,31 +68,62 @@ public class PoseManager {
         if (!canUsePose(player, true)) {
             return false;
         }
-
-        Location loc = targetLoc != null ? targetLoc.clone() : player.getLocation().clone();
-        if (!isChair) {
-            loc.setY(loc.getY() - 1.7);
+        if (!isChair && !hasSolidGroundBelow(player)) {
+            player.sendMessage(mm.deserialize(PREFIX + "<red>Kamu harus berdiri di permukaan padat untuk duduk.</red>"));
+            return false;
         }
 
-        // If player already has a pose or seat, stand up first
+        Location preSitLoc = player.getLocation().clone();
+        Location loc = targetLoc != null ? targetLoc.clone() : preSitLoc.clone();
+        if (!isChair) {
+            double groundOffset = plugin.getConfig().getDouble("pose.ground.y-offset", 0.0);
+            loc.setY(computeGroundSeatY(loc.getY(), groundOffset));
+        }
+
+        if (loc.getWorld() == null) {
+            return false;
+        }
+
+        // Cleanly exit any prior pose/seat before mounting the new seat
         standUp(player, false);
 
+        final float seatYaw = loc.getYaw();
         ArmorStand seat = loc.getWorld().spawn(loc, ArmorStand.class, as -> {
             as.setVisible(false);
             as.setMarker(true);
-            as.setSmall(true);
+            as.setSmall(false);
+            as.setBasePlate(false);
+            as.setArms(false);
             as.setGravity(false);
+            as.setSilent(true);
             as.setInvulnerable(true);
             as.setPersistent(false);
+            as.setRotation(seatYaw, 0.0f);
             as.addScoreboardTag("apexsions:seat");
         });
 
-        seat.addPassenger(player);
-        activeSeats.put(player.getUniqueId(), seat);
-        activePoses.put(player.getUniqueId(), PlayerPoseType.SITTING);
+        UUID uuid = player.getUniqueId();
+        activeSeats.put(uuid, seat);
+        activePoses.put(uuid, PlayerPoseType.SITTING);
+
+        Location safeReturn = isChair && targetLoc != null
+                ? new Location(loc.getWorld(), targetLoc.getBlockX() + 0.5, targetLoc.getBlockY() + 0.55, targetLoc.getBlockZ() + 0.5, seatYaw, preSitLoc.getPitch())
+                : preSitLoc;
+        returnLocations.put(uuid, safeReturn);
+
+        boolean mounted = seat.addPassenger(player);
+        if (!mounted) {
+            activeSeats.remove(uuid, seat);
+            activePoses.remove(uuid);
+            returnLocations.remove(uuid);
+            if (seat.isValid()) {
+                seat.remove();
+            }
+            return false;
+        }
 
         if (isChair && targetLoc != null) {
-            occupiedChairs.put(targetLoc.getBlock().getLocation(), player.getUniqueId());
+            occupiedChairs.put(targetLoc.getBlock().getLocation(), uuid);
         }
 
         sendActionBar(player, "<gray>Anda sedang duduk. Tekan <gold><bold>SHIFT</bold></gold> untuk berdiri.</gray>");
@@ -76,7 +131,7 @@ public class PoseManager {
     }
 
     /**
-     * Sits a player on a clicked chair block (Stairs or Slab).
+     * Sits a player on a clicked chair block (Bottom Stairs or Bottom Slab).
      */
     public boolean sitOnChair(@NotNull Player player, @NotNull Block block) {
         if (!isChairsEnabled()) {
@@ -88,24 +143,37 @@ public class PoseManager {
         }
 
         Location blockLoc = block.getLocation();
-        if (occupiedChairs.containsKey(blockLoc)) {
-            Player occupant = plugin.getServer().getPlayer(occupiedChairs.get(blockLoc));
-            if (occupant != null && occupant.isOnline() && activeSeats.containsKey(occupant.getUniqueId())) {
-                player.sendMessage(mm.deserialize("<red>❌ Kursi ini sedang diduduki oleh <yellow>" + occupant.getName() + "</yellow>!</red>"));
+        UUID existingId = occupiedChairs.get(blockLoc);
+        if (existingId != null) {
+            if (existingId.equals(player.getUniqueId()) && isSitting(player)) {
+                return true; // Already sitting on this chair
+            }
+            Player occupant = plugin.getServer().getPlayer(existingId);
+            if (occupant != null && occupant.isOnline() && isSitting(occupant)) {
+                player.sendMessage(mm.deserialize(
+                        PREFIX + "<red>Kursi ini sedang diduduki oleh <yellow><player></yellow>.</red>",
+                        Placeholder.unparsed("player", occupant.getName())
+                ));
                 return false;
             } else {
                 occupiedChairs.remove(blockLoc);
             }
         }
 
-        // Validate overhead block clearance (must be passable)
+        // Validate overhead block clearance (must be non-solid so player never suffocates)
         Block above = block.getRelative(BlockFace.UP);
-        if (above.getType().isSolid()) {
-            player.sendMessage(mm.deserialize("<red>❌ Tidak bisa duduk di sini karena ruang atas terhalang!</red>"));
+        if (!above.isPassable()) {
+            player.sendMessage(mm.deserialize(PREFIX + "<red>Tidak bisa duduk di sini karena ruang atas terhalang.</red>"));
             return false;
         }
 
-        Location seatLoc = blockLoc.clone().add(0.5, 0.25, 0.5);
+        double chairOffset = plugin.getConfig().getDouble("pose.chairs.y-offset", 0.0);
+        Location seatLoc = new Location(
+                block.getWorld(),
+                blockLoc.getBlockX() + 0.5,
+                computeChairSeatY(blockLoc.getBlockY(), chairOffset),
+                blockLoc.getBlockZ() + 0.5
+        );
 
         if (block.getBlockData() instanceof Stairs stairs) {
             if (stairs.getHalf() != Bisected.Half.BOTTOM) {
@@ -113,13 +181,11 @@ public class PoseManager {
             }
             BlockFace facing = stairs.getFacing().getOppositeFace();
             seatLoc.setYaw(faceToYaw(facing));
-            seatLoc.setY(blockLoc.getY() - 0.7);
         } else if (block.getBlockData() instanceof Slab slab) {
             if (slab.getType() != Slab.Type.BOTTOM) {
                 return false; // Only bottom half slabs
             }
             seatLoc.setYaw(player.getLocation().getYaw());
-            seatLoc.setY(blockLoc.getY() - 0.7);
         } else {
             return false;
         }
@@ -198,22 +264,36 @@ public class PoseManager {
 
     /**
      * Stands up from any current pose or chair, cleaning up entities safely.
+     * Removes seat tracking BEFORE calling removePassenger() so EntityDismountEvent never double-fires.
      */
     public void standUp(@NotNull Player player, boolean safeElevate) {
         UUID uuid = player.getUniqueId();
         PlayerPoseType current = activePoses.remove(uuid);
-
+        Location returnLoc = returnLocations.remove(uuid);
         ArmorStand seat = activeSeats.remove(uuid);
+        occupiedChairs.values().removeIf(id -> id.equals(uuid));
+
         if (seat != null) {
-            Location seatLoc = seat.getLocation();
-            occupiedChairs.values().removeIf(id -> id.equals(uuid));
             if (seat.isValid()) {
                 seat.removePassenger(player);
                 seat.remove();
             }
-            if (safeElevate && player.isOnline()) {
-                Location safe = player.getLocation().clone().add(0, 0.6, 0);
-                player.teleport(safe);
+            if (safeElevate && player.isOnline() && returnLoc != null && returnLoc.getWorld() != null) {
+                Location target = returnLoc.clone();
+                target.setYaw(player.getLocation().getYaw());
+                target.setPitch(player.getLocation().getPitch());
+                // Defer 1 tick after dismount completes so Paper never cancels the teleport
+                if (plugin.isEnabled()) {
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (!player.isOnline() || player.isDead() || player.isInsideVehicle()) {
+                            return;
+                        }
+                        if (player.getWorld().equals(target.getWorld())
+                                && player.getLocation().distanceSquared(target) <= 16.0) {
+                            player.teleport(target);
+                        }
+                    });
+                }
             }
         }
 
@@ -229,16 +309,37 @@ public class PoseManager {
     }
 
     /**
+     * Stands up whichever player is currently sitting on the given broken chair block.
+     */
+    public void standUpChairOccupant(@NotNull Location blockLoc) {
+        UUID occupantId = occupiedChairs.remove(blockLoc);
+        if (occupantId == null) {
+            return;
+        }
+        Player occupant = plugin.getServer().getPlayer(occupantId);
+        if (occupant != null && occupant.isOnline()) {
+            standUp(occupant, true);
+        } else {
+            ArmorStand seat = activeSeats.remove(occupantId);
+            activePoses.remove(occupantId);
+            returnLocations.remove(occupantId);
+            if (seat != null && seat.isValid()) {
+                seat.remove();
+            }
+        }
+    }
+
+    /**
      * Checks if a player can currently perform a pose/sit action.
      */
     public boolean canUsePose(@NotNull Player player, boolean checkGround) {
         if (plugin.getCombatTagService() != null && plugin.getCombatTagService().isCombatTagged(player.getUniqueId())) {
-            player.sendMessage(mm.deserialize("<red>❌ Anda tidak dapat mengubah pose saat dalam pertempuran (Combat Tagged)!</red>"));
+            player.sendMessage(mm.deserialize(PREFIX + "<red>Anda tidak dapat mengubah pose saat dalam pertempuran (Combat Tagged).</red>"));
             return false;
         }
 
         if (player.isInsideVehicle() && !activeSeats.containsKey(player.getUniqueId())) {
-            player.sendMessage(mm.deserialize("<red>❌ Anda sedang berada di dalam kendaraan lain!</red>"));
+            player.sendMessage(mm.deserialize(PREFIX + "<red>Anda sedang berada di dalam kendaraan lain.</red>"));
             return false;
         }
 
@@ -247,15 +348,27 @@ public class PoseManager {
         }
 
         if (checkGround && player.getLocation().getBlock().getType() == Material.WATER) {
-            player.sendMessage(mm.deserialize("<red>❌ Tidak dapat melakukan pose ini di dalam air.</red>"));
+            player.sendMessage(mm.deserialize(PREFIX + "<red>Tidak dapat melakukan pose ini di dalam air.</red>"));
             return false;
         }
 
         return true;
     }
 
+    private boolean hasSolidGroundBelow(@NotNull Player player) {
+        if (player.isOnGround()) {
+            return true;
+        }
+        Location below = player.getLocation().clone().subtract(0.0, 0.35, 0.0);
+        return below.getWorld() != null && !below.getBlock().isPassable();
+    }
+
     public boolean isSitting(@NotNull Player player) {
-        return activePoses.get(player.getUniqueId()) == PlayerPoseType.SITTING;
+        if (activePoses.get(player.getUniqueId()) != PlayerPoseType.SITTING) {
+            return false;
+        }
+        ArmorStand seat = activeSeats.get(player.getUniqueId());
+        return seat != null && seat.isValid();
     }
 
     public boolean hasActivePose(@NotNull Player player) {
@@ -268,12 +381,21 @@ public class PoseManager {
         return activePoses.getOrDefault(player.getUniqueId(), PlayerPoseType.NONE);
     }
 
-    public boolean isSeatEntity(@NotNull org.bukkit.entity.Entity entity) {
+    public boolean isSeatEntity(@NotNull Entity entity) {
         return entity instanceof ArmorStand && entity.getScoreboardTags().contains("apexsions:seat");
     }
 
     /**
-     * Cleanly removes all active seats and resets all poses on server stop/reload.
+     * Exact identity check used by EntityDismountEvent so programmatic standUp() never double-fires.
+     */
+    public boolean isActiveSeat(@NotNull UUID playerUuid, @Nullable Entity entity) {
+        if (entity == null) return false;
+        ArmorStand seat = activeSeats.get(playerUuid);
+        return seat != null && seat == entity;
+    }
+
+    /**
+     * Cleanly removes all active seats and resets all poses synchronously on server stop/reload.
      */
     public void cleanupAll() {
         for (Map.Entry<UUID, ArmorStand> entry : activeSeats.entrySet()) {
@@ -289,6 +411,7 @@ public class PoseManager {
         }
         activeSeats.clear();
         occupiedChairs.clear();
+        returnLocations.clear();
 
         for (UUID uuid : activePoses.keySet()) {
             Player p = plugin.getServer().getPlayer(uuid);
