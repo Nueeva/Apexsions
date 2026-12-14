@@ -628,8 +628,8 @@ public class AFKFishingService {
             if (world != null) {
                 for (Player nearby : world.getPlayers()) {
                     if (nearby.getLocation().distanceSquared(origin) <= SECRET_SOUND_RADIUS_SQ) {
-                        nearby.playSound(origin, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.15f);
-                        nearby.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.75f, 1.2f);
+                        nearby.playSound(origin, "minecraft:ui.toast.challenge_complete", 0.85f, 1.15f);
+                        nearby.playSound(origin, "minecraft:entity.player.levelup", 0.75f, 1.2f);
                     }
                 }
                 Location burst = origin.clone().add(0.0, 1.1, 0.0);
@@ -657,15 +657,15 @@ public class AFKFishingService {
             if (world != null) {
                 for (Player nearby : world.getPlayers()) {
                     if (nearby.getLocation().distanceSquared(origin) <= SECRET_SOUND_RADIUS_SQ) {
-                        nearby.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.35f);
-                        nearby.playSound(origin, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.2f);
+                        nearby.playSound(origin, "minecraft:entity.player.levelup", 0.8f, 1.35f);
+                        nearby.playSound(origin, "minecraft:block.amethyst_block.chime", 0.9f, 1.2f);
                     }
                 }
                 Location burst = origin.clone().add(0.0, 1.0, 0.0);
                 world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 20, 0.40, 0.50, 0.40, 0.14);
                 world.spawnParticle(Particle.END_ROD, burst, 10, 0.32, 0.45, 0.32, 0.05);
-            } else {
-                player.playSound(origin, Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.35f);
+            } else if (origin != null) {
+                player.playSound(origin, "minecraft:entity.player.levelup", 0.8f, 1.35f);
             }
         } else if (rarity == FishRarity.EPIC && plugin.getConfig().getBoolean("settings.broadcasts.epic-personal-notify", true)) {
             player.sendMessage(mm.deserialize(
@@ -674,7 +674,9 @@ public class AFKFishingService {
                             + weightStr + " kg)</yellow>",
                     Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
             ));
-            player.playSound(origin, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.35f);
+            if (origin != null) {
+                player.playSound(origin, "minecraft:block.amethyst_block.chime", 0.9f, 1.35f);
+            }
             if (world != null) {
                 Location burst = origin.clone().add(0.0, 1.0, 0.0);
                 world.spawnParticle(Particle.WITCH, burst, 12, 0.35, 0.35, 0.35, 0.02);

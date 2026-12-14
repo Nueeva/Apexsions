@@ -227,7 +227,7 @@ public class FishingBobberService {
                 w.spawnParticle(Particle.DUST, loc, 14, 0.32, 0.18, 0.32, 0.0, DUST_BLACKHOLE_ORANGE);
                 w.spawnParticle(Particle.DUST, loc, 14, 0.36, 0.18, 0.36, 0.0, DUST_BLACKHOLE_PURPLE);
                 w.spawnParticle(Particle.END_ROD, loc, 8, 0.22, 0.28, 0.22, 0.05);
-                player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.50f, 1.45f);
+                player.playSound(loc, "minecraft:entity.enderman.teleport", 0.50f, 1.45f);
             }
             case ROYAL_CROWN -> {
                 w.spawnParticle(Particle.DUST, loc, 16, 0.28, 0.18, 0.28, 0.0, DUST_GOLD);

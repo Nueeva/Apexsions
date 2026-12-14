@@ -352,7 +352,8 @@ public class FishingListener implements Listener {
     @EventHandler
     public void onItemHeldChange(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
-        ItemStack nextItem = player.getInventory().getItem(event.getNewSlot());
+        org.bukkit.inventory.PlayerInventory inv = player.getInventory();
+        ItemStack nextItem = inv != null ? inv.getItem(event.getNewSlot()) : null;
         if (nextItem != null && nextItem.getType() == Material.FISHING_ROD) {
             // Switching between two fishing rods keeps the cast FishHook alive in Minecraft!
             // Cancel AFK/minigame for safety, but keep & refresh the 3D bobber instead of deleting it.
