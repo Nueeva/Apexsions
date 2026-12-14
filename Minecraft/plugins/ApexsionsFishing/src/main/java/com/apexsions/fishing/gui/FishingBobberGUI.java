@@ -145,6 +145,9 @@ public class FishingBobberGUI implements InventoryHolder {
         if (slot == SLOT_AUTO) {
             stats.setSelectedBobber(BobberCosmetic.MODE_AUTO);
             plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+            if (plugin.getBobberService() != null) {
+                plugin.getBobberService().refreshActiveBobber(player);
+            }
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.9f, 1.3f);
             player.sendMessage(plugin.prefixedMessage("<green>Pelampung diatur ke <gold><bold>Mode Otomatis</bold></gold> (menyesuaikan joran Anda).</green>"));
             render();
@@ -157,6 +160,9 @@ public class FishingBobberGUI implements InventoryHolder {
         if (chosen.isUnlockedFor(player, stats)) {
             stats.setSelectedBobber(chosen.getId());
             plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+            if (plugin.getBobberService() != null) {
+                plugin.getBobberService().refreshActiveBobber(player);
+            }
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, 1.4f);
             player.sendMessage(plugin.prefixedMessage("<green>Pelampung aktif diubah ke </green>")
                     .append(mm.deserialize(chosen.getDisplayName()))

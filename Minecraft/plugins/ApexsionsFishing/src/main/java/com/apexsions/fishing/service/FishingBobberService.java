@@ -19,13 +19,14 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Manages animated 3D Fisch-style Cosmetic Bobbers (ItemDisplay entities) floating
@@ -43,6 +44,8 @@ public class FishingBobberService {
 
     private final ApexsionsFishing plugin;
     private final Map<UUID, ActiveBobber> activeBobbers = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> spawnGenerations = new ConcurrentHashMap<>();
+    private final AtomicLong generationSeq = new AtomicLong(0L);
     private BukkitTask tickerTask;
     private long tickCounter = 0L;
 
@@ -97,38 +100,110 @@ public class FishingBobberService {
     }
 
     public void attachBobber(@NotNull Player player, @Nullable FishHook hook, @Nullable ItemStack rod) {
-        removeBobber(player.getUniqueId());
-        if (hook == null || !hook.isValid() || hook.getWorld() == null) return;
+        UUID uuid = player.getUniqueId();
+        long gen = generationSeq.incrementAndGet();
+        spawnGenerations.put(uuid, gen);
+        removeActiveDisplayOnly(uuid);
+
+        if (hook == null || hook.isDead() || hook.getWorld() == null) return;
 
         BobberCosmetic cosmetic = resolveEffectiveBobber(player, rod);
-        Location spawnLoc = hook.getLocation().clone().add(0.0, 0.14, 0.0);
+
+        // During Paper PlayerFishEvent (State.FISHING), the FishHook has not yet been added
+        // to the world (addFreshEntity runs after the event returns), so hook.isValid() is false.
+        // Defer 1 tick when !hook.isValid() so cancelled casts never spawn orphaned displays and
+        // valid casts always mount the 3D cosmetic bobber cleanly.
+        if (hook.isValid()) {
+            spawnBobberNow(player, hook, cosmetic, gen);
+        } else if (plugin.isEnabled()) {
+            Bukkit.getScheduler().runTask(plugin, () -> spawnBobberNow(player, hook, cosmetic, gen));
+        }
+    }
+
+    public void refreshActiveBobber(@NotNull Player player) {
+        ActiveBobber active = activeBobbers.get(player.getUniqueId());
+        if (active == null || !active.hook.isValid() || active.hook.isDead()) {
+            return;
+        }
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (held.getType() != org.bukkit.Material.FISHING_ROD) {
+            held = player.getInventory().getItemInOffHand();
+        }
+        attachBobber(player, active.hook, held);
+    }
+
+    public boolean hasActiveBobber(@NotNull UUID playerUuid) {
+        ActiveBobber active = activeBobbers.get(playerUuid);
+        return active != null && active.display != null && active.display.isValid();
+    }
+
+    private void spawnBobberNow(@NotNull Player player, @NotNull FishHook hook,
+                                @NotNull BobberCosmetic cosmetic, long expectedGen) {
+        UUID uuid = player.getUniqueId();
+        Long currentGen = spawnGenerations.get(uuid);
+        if (currentGen == null || currentGen != expectedGen) {
+            return;
+        }
+        if (!player.isOnline()) {
+            return;
+        }
+        FishHook liveHook = hook;
+        if (!liveHook.isValid() || liveHook.isDead()) {
+            FishHook fallback = player.getFishHook();
+            if (fallback != null && fallback.isValid() && !fallback.isDead()) {
+                liveHook = fallback;
+            } else {
+                return;
+            }
+        }
+        if (liveHook.getWorld() == null) {
+            return;
+        }
+
+        removeActiveDisplayOnly(uuid);
+        Location spawnLoc = liveHook.getLocation().clone().add(0.0, 0.32, 0.0);
 
         try {
-            ItemDisplay display = hook.getWorld().spawn(spawnLoc, ItemDisplay.class, entity -> {
+            ItemDisplay display = liveHook.getWorld().spawn(spawnLoc, ItemDisplay.class, entity -> {
                 entity.setPersistent(false);
+                entity.setInvulnerable(true);
+                entity.setGravity(false);
                 entity.setItemStack(createBobberDisplayItem(cosmetic));
                 entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                 entity.setBillboard(Display.Billboard.FIXED);
-                entity.setTeleportDuration(1);
+                entity.setTeleportDuration(2);
                 entity.setInterpolationDuration(2);
-                entity.setViewRange(1.2f);
+                entity.setViewRange(2.2f);
                 entity.setShadowRadius(0.0f);
                 entity.setShadowStrength(0.0f);
                 if (cosmetic.isEmissiveGlow()) {
                     entity.setBrightness(new Display.Brightness(15, 15));
                 }
-                float s = (cosmetic == BobberCosmetic.BLACK_HOLE) ? 0.64f : 0.50f;
+                float s = resolveDisplayScale(cosmetic);
                 entity.setTransformation(new Transformation(
-                        new Vector3f(0f, 0.06f, 0f),
-                        new AxisAngle4f(0f, 0f, 1f, 0f),
+                        new Vector3f(0f, 0.05f, 0f),
+                        new Quaternionf(),
                         new Vector3f(s, s, s),
-                        new AxisAngle4f(0f, 0f, 1f, 0f)
+                        new Quaternionf()
                 ));
             });
-            activeBobbers.put(player.getUniqueId(), new ActiveBobber(player.getUniqueId(), hook, display, cosmetic));
-        } catch (Throwable ignored) {
-            // Safe fallback on environments where ItemDisplay spawn is restricted
+            ActiveBobber ab = new ActiveBobber(uuid, liveHook, display, cosmetic);
+            activeBobbers.put(uuid, ab);
+            emitAmbientParticles(ab, spawnLoc);
+        } catch (Throwable ex) {
+            if (plugin.getLogger() != null) {
+                plugin.getLogger().warning("Gagal spawn 3D Bobber (" + cosmetic.getId() + ") untuk "
+                        + player.getName() + ": " + ex.getClass().getSimpleName() + " - " + ex.getMessage());
+            }
         }
+    }
+
+    private static float resolveDisplayScale(@NotNull BobberCosmetic cosmetic) {
+        return switch (cosmetic) {
+            case BLACK_HOLE -> 1.15f;
+            case ROYAL_CROWN, SAKURA_LANTERN, GHOST_LANTERN, FROST_STAR, HALO_PEARL -> 0.88f;
+            default -> 0.80f;
+        };
     }
 
     public void onBiteBurst(@NotNull Player player) {
@@ -153,6 +228,11 @@ public class FishingBobberService {
     }
 
     public void removeBobber(@NotNull UUID playerUuid) {
+        spawnGenerations.put(playerUuid, generationSeq.incrementAndGet());
+        removeActiveDisplayOnly(playerUuid);
+    }
+
+    private void removeActiveDisplayOnly(@NotNull UUID playerUuid) {
         ActiveBobber removed = activeBobbers.remove(playerUuid);
         if (removed != null && removed.display != null && removed.display.isValid()) {
             try {
@@ -163,6 +243,7 @@ public class FishingBobberService {
 
     public void shutdownSync() {
         stopTicker();
+        spawnGenerations.clear();
         for (ActiveBobber active : activeBobbers.values()) {
             if (active.display != null && active.display.isValid()) {
                 try {
@@ -194,12 +275,12 @@ public class FishingBobberService {
                 continue;
             }
 
-            float spinStep = (ab.cosmetic == BobberCosmetic.BLACK_HOLE) ? 14.0f
-                    : (ab.cosmetic == BobberCosmetic.GOLDEN_DUCK ? 2.5f : 6.0f);
+            float spinStep = (ab.cosmetic == BobberCosmetic.BLACK_HOLE) ? 16.0f
+                    : (ab.cosmetic == BobberCosmetic.GOLDEN_DUCK ? 2.5f : 6.5f);
             ab.yawDeg = (ab.yawDeg + spinStep) % 360.0f;
-            double bobY = Math.sin(tickCounter * 0.28) * 0.055;
+            double bobY = Math.sin(tickCounter * 0.28) * 0.06;
 
-            Location target = ab.hook.getLocation().clone().add(0.0, 0.15 + bobY, 0.0);
+            Location target = ab.hook.getLocation().clone().add(0.0, 0.32 + bobY, 0.0);
             target.setYaw(ab.yawDeg);
             target.setPitch(0.0f);
             ab.display.teleport(target);

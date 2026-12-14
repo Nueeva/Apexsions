@@ -237,4 +237,70 @@ class HybridAutofishAndEcosystemTest {
         assertTrue(BobberCosmetic.BLACK_HOLE.isUnlockedFor(regular, stats));
         assertEquals("black_hole", stats.getSelectedBobber());
     }
+
+    @Test
+    @DisplayName("FishingBobberService defers ItemDisplay spawn 1 tick when FishHook.isValid() is false during PlayerFishEvent")
+    @SuppressWarnings("unchecked")
+    void bobberServiceDefersSpawnDuringPlayerFishEventAndMountsBlackHole() {
+        UUID playerUuid = UUID.randomUUID();
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        VaultStorageManager vault = mock(VaultStorageManager.class);
+        PlayerFishingStats stats = new PlayerFishingStats(playerUuid);
+        stats.unlockBobber("black_hole");
+        stats.setSelectedBobber("black_hole");
+        when(plugin.isEnabled()).thenReturn(true);
+        when(plugin.getVaultStorage()).thenReturn(vault);
+        when(vault.getStats(playerUuid)).thenReturn(stats);
+        when(plugin.getLogger()).thenReturn(java.util.logging.Logger.getLogger("test"));
+
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(playerUuid);
+        when(player.isOnline()).thenReturn(true);
+        when(player.getName()).thenReturn("NuevaID");
+
+        org.bukkit.World world = mock(org.bukkit.World.class);
+        org.bukkit.Location loc = new org.bukkit.Location(world, 529.0, 105.0, 480.0);
+        org.bukkit.entity.FishHook hook = mock(org.bukkit.entity.FishHook.class);
+        when(hook.getWorld()).thenReturn(world);
+        when(hook.getLocation()).thenReturn(loc);
+        when(hook.isDead()).thenReturn(false);
+        // Simulate Paper PlayerFishEvent (State.FISHING): isValid() is FALSE during callback, TRUE next tick!
+        java.util.concurrent.atomic.AtomicBoolean hookAddedToWorld = new java.util.concurrent.atomic.AtomicBoolean(false);
+        when(hook.isValid()).thenAnswer(inv -> hookAddedToWorld.get());
+
+        org.bukkit.entity.ItemDisplay spawnedDisplay = mock(org.bukkit.entity.ItemDisplay.class);
+        when(spawnedDisplay.isValid()).thenReturn(true);
+        when(world.spawn(any(org.bukkit.Location.class), eq(org.bukkit.entity.ItemDisplay.class), any(java.util.function.Consumer.class)))
+                .thenReturn(spawnedDisplay);
+
+        java.util.List<Runnable> scheduled = new java.util.ArrayList<>();
+        org.bukkit.scheduler.BukkitScheduler scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        when(scheduler.runTask(eq(plugin), any(Runnable.class))).thenAnswer(inv -> {
+            scheduled.add(inv.getArgument(1));
+            return mock(org.bukkit.scheduler.BukkitTask.class);
+        });
+
+        try (var bukkitMock = org.mockito.Mockito.mockStatic(org.bukkit.Bukkit.class)) {
+            bukkitMock.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
+
+            FishingBobberService service = new FishingBobberService(plugin);
+            service.attachBobber(player, hook, null);
+
+            // Should NOT have spawned yet while hook.isValid() == false, must have scheduled 1-tick task
+            verify(world, never()).spawn(any(org.bukkit.Location.class), eq(org.bukkit.entity.ItemDisplay.class), any(java.util.function.Consumer.class));
+            assertEquals(1, scheduled.size());
+
+            // Now Paper adds FishHook to world -> next tick fires
+            hookAddedToWorld.set(true);
+            scheduled.get(0).run();
+
+            verify(world, times(1)).spawn(any(org.bukkit.Location.class), eq(org.bukkit.entity.ItemDisplay.class), any(java.util.function.Consumer.class));
+            assertTrue(service.hasActiveBobber(playerUuid));
+
+            // Reel-in removes display cleanly
+            service.removeBobber(playerUuid);
+            verify(spawnedDisplay, times(1)).remove();
+            assertFalse(service.hasActiveBobber(playerUuid));
+        }
+    }
 }
