@@ -1,0 +1,149 @@
+# ==============================================================================
+# Apexsions World Bosses (MythicMobs 5.x · Paper 26.3 · Bedrock/Geyser-Safe)
+# Spawn manual admin: /mm mobs spawn <BossID> 1
+# ==============================================================================
+
+ZenitharStormGolem:
+  Type: IRON_GOLEM
+  Display: '<gradient:#38bdf8:#a5f3fc><bold>⚡ Storm Golem Zenithar</bold></gradient> <gray>[Lv.65]</gray>'
+  Health: 1800
+  Damage: 14
+  Armor: 12
+  BossBar:
+    Enabled: true
+    Title: '<gradient:#38bdf8:#a5f3fc><bold>⚡ Storm Golem Zenithar</bold></gradient>'
+    Range: 60
+    Color: BLUE
+    Style: SEGMENTED_10
+  Options:
+    MovementSpeed: 0.27
+    KnockbackResistance: 0.85
+    FollowRange: 42
+    PreventOtherDrops: true
+    PreventRandomEquipment: true
+    Despawn: false
+    AlwaysShowName: true
+  DamageModifiers:
+    - FALL 0
+    - LIGHTNING 0
+    - DROWNING 0
+  Drops:
+    - StormCoreRelic 1 1.0
+    - DIAMOND 6-12 1.0
+  Skills:
+    - skill{s=ZenitharBossSpawn} @self ~onSpawn
+    - skill{s=ZenitharLightningSlam} @self ~onTimer:140
+    - skill{s=ZenitharSkyShockwave} @self ~onTimer:220
+    - skill{s=ZenitharPhaseTwo} @self ~onDamaged =50%
+    - skill{s=ZenitharBossDeath} @trigger ~onDeath
+
+SolterraSolarWarden:
+  Type: PIGLIN_BRUTE
+  Display: '<gradient:#f59e0b:#ef4444><bold>☀ Solar Warden Solterra</bold></gradient> <gray>[Lv.75]</gray>'
+  Health: 2200
+  Damage: 16
+  Armor: 14
+  BossBar:
+    Enabled: true
+    Title: '<gradient:#f59e0b:#ef4444><bold>☀ Solar Warden Solterra</bold></gradient>'
+    Range: 60
+    Color: YELLOW
+    Style: SEGMENTED_12
+  Options:
+    MovementSpeed: 0.30
+    KnockbackResistance: 0.80
+    FollowRange: 45
+    PreventOtherDrops: true
+    PreventRandomEquipment: true
+    PreventZombification: true
+    Despawn: false
+    AlwaysShowName: true
+  Equipment:
+    - NETHERITE_AXE HAND
+    - GOLDEN_HELMET HEAD
+    - NETHERITE_CHESTPLATE CHEST
+  DamageModifiers:
+    - FIRE 0
+    - FIRE_TICK 0
+    - LAVA 0
+    - FALL 0
+  Drops:
+    - SolarEmberCrown 1 1.0
+    - GOLD_BLOCK 4-8 1.0
+  Skills:
+    - skill{s=SolterraBossSpawn} @self ~onSpawn
+    - skill{s=SolterraSolarNova} @self ~onTimer:130
+    - skill{s=SolterraRadiantDash} @target ~onTimer:200
+    - skill{s=SolterraPhaseTwo} @self ~onDamaged =40%
+    - skill{s=SolterraBossDeath} @trigger ~onDeath
+
+SylvamoorElderWarden:
+  Type: BOGGED
+  Display: '<gradient:#22c55e:#84cc16><bold>🌿 Elder Guardian Sylvamoor</bold></gradient> <gray>[Lv.70]</gray>'
+  Health: 2000
+  Damage: 13
+  Armor: 10
+  BossBar:
+    Enabled: true
+    Title: '<gradient:#22c55e:#84cc16><bold>🌿 Elder Guardian Sylvamoor</bold></gradient>'
+    Range: 60
+    Color: GREEN
+    Style: SEGMENTED_10
+  Options:
+    MovementSpeed: 0.29
+    KnockbackResistance: 0.75
+    FollowRange: 44
+    PreventOtherDrops: true
+    PreventRandomEquipment: true
+    PreventSunburn: true
+    Despawn: false
+    AlwaysShowName: true
+  Equipment:
+    - BOW HAND
+    - TURTLE_HELMET HEAD
+  DamageModifiers:
+    - POISON 0
+    - FALL 0
+  Drops:
+    - HeartOfSylvamoor 1 1.0
+    - EMERALD_BLOCK 3-6 1.0
+  Skills:
+    - skill{s=SylvamoorBossSpawn} @self ~onSpawn
+    - skill{s=SylvamoorRootSnare} @self ~onTimer:120
+    - skill{s=SylvamoorNatureMend} @self ~onTimer:210
+    - skill{s=SylvamoorPhaseTwo} @self ~onDamaged =50%
+    - skill{s=SylvamoorBossDeath} @trigger ~onDeath
+
+AbyssalLeviathanBoss:
+  Type: ELDER_GUARDIAN
+  Display: '<gradient:#6366f1:#06b6d4><bold>🌊 Abyssal Leviathan</bold></gradient> <gray>[Lv.90]</gray>'
+  Health: 3200
+  Damage: 18
+  Armor: 16
+  BossBar:
+    Enabled: true
+    Title: '<gradient:#6366f1:#06b6d4><bold>🌊 Abyssal Leviathan [WORLD BOSS]</bold></gradient>'
+    Range: 75
+    Color: PURPLE
+    Style: SEGMENTED_20
+  Options:
+    MovementSpeed: 0.32
+    KnockbackResistance: 0.90
+    FollowRange: 50
+    PreventOtherDrops: true
+    PreventRandomEquipment: true
+    Despawn: false
+    AlwaysShowName: true
+  DamageModifiers:
+    - DROWNING 0
+    - FALL 0
+    - LIGHTNING 0.5
+  Drops:
+    - LeviathanScaleTrophy 1 1.0
+    - HEART_OF_THE_SEA 2-3 1.0
+  Skills:
+    - skill{s=LeviathanBossSpawn} @self ~onSpawn
+    - skill{s=LeviathanAbyssalWhirlpool} @self ~onTimer:130
+    - skill{s=LeviathanTidalSurge} @self ~onTimer:200
+    - skill{s=LeviathanPhaseTwo} @self ~onDamaged =35%
+    - skill{s=LeviathanBossDeath} @trigger ~onDeath

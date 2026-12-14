@@ -15,6 +15,7 @@ import com.apexsions.fishing.gui.profile.FishingJournalGUI;
 import com.apexsions.fishing.gui.profile.FishingLeaderboardGUI;
 import com.apexsions.fishing.gui.profile.FishingProfileGUI;
 import com.apexsions.fishing.integration.WorldEditHook;
+import com.apexsions.fishing.model.BobberCosmetic;
 import com.apexsions.fishing.model.FishingRodData;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.PlayerVaultData;
@@ -27,6 +28,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -105,6 +107,12 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                         return true;
                     }
                 }
+                case "bobber", "bobbers", "pelampung", "lure" -> {
+                    if (args.length >= 2 && (args[1].equalsIgnoreCase("give") || args[1].equalsIgnoreCase("unlock"))) {
+                        handleBobberGive(sender, args);
+                        return true;
+                    }
+                }
                 case "surge", "frenzy" -> {
                     handleSurgeCommand(sender, args);
                     return true;
@@ -119,7 +127,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
 
         // Remaining subcommands require a Player sender (GUI/teleport/WorldEdit)
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.prefixedMessage("<yellow>Dari konsol gunakan: <white>/fish give <pemain> <rod_id></white>, <white>/fish bait <give|set|take> <pemain> <jumlah></white>, <white>/fish surge start <menit> [pemain]</white>, <white>/fish derby start [menit]</white>, atau <white>/fish reload</white>.</yellow>"));
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Dari konsol gunakan: <white>/fish give <pemain> <rod_id></white>, <white>/fish bait <give|set|take> <pemain> <jumlah></white>, <white>/fish bobber give <pemain> <bobber_id></white>, <white>/fish surge start <menit> [pemain]</white>, <white>/fish derby start [menit]</white>, atau <white>/fish reload</white>.</yellow>"));
             return true;
         }
 
@@ -378,6 +386,61 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             }
         }
         plugin.getVaultStorage().savePlayerData(target.getUniqueId());
+    }
+
+    private void handleBobberGive(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        if (args.length < 4) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Penggunaan: /fish bobber give <pemain> <bobber_id></red>"));
+            return;
+        }
+        BobberCosmetic bobber = BobberCosmetic.fromId(args[3]);
+        if (bobber == null) {
+            StringBuilder ids = new StringBuilder();
+            for (BobberCosmetic c : BobberCosmetic.values()) {
+                if (!ids.isEmpty()) ids.append(", ");
+                ids.append(c.getId());
+            }
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Bobber '<id>' tidak dikenal. ID valid: <yellow>" + ids + "</yellow>.</red>",
+                    Placeholder.unparsed("id", args[3])
+            ));
+            return;
+        }
+
+        Player online = PlayerResolver.resolveOnline(args[2]);
+        OfflinePlayer target = online != null ? online : PlayerResolver.resolveOffline(args[2]);
+        if (target == null || target.getUniqueId() == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Pemain '<name>' tidak ditemukan.</red>",
+                    Placeholder.unparsed("name", args[2])
+            ));
+            return;
+        }
+
+        var stats = plugin.getVaultStorage().getStats(target.getUniqueId());
+        stats.unlockBobber(bobber.getId());
+        plugin.getVaultStorage().savePlayerData(target.getUniqueId());
+
+        String targetName = target.getName() != null ? target.getName() : args[2];
+        sender.sendMessage(mm.deserialize(
+                plugin.getMessagePrefix() + "<green>Berhasil membuka pelampung 3D </green><bobber><green> untuk <white><target></white>.</green>",
+                Placeholder.component("bobber", mm.deserialize(bobber.getDisplayName())),
+                Placeholder.unparsed("target", targetName)
+        ));
+
+        if (online != null && online.isOnline()) {
+            online.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<green>Pelampung 3D </green><bobber><green> kini terbuka di koleksimu! Pasang lewat <yellow>/fish bobber</yellow>.</green>",
+                    Placeholder.component("bobber", mm.deserialize(bobber.getDisplayName()))
+            ));
+            if (online.getLocation() != null) {
+                online.playSound(online.getLocation(), "minecraft:ui.toast.challenge_complete", 0.9f, 1.25f);
+            }
+        }
     }
 
     private void handleZoneCommand(Player player, String[] args) {
@@ -873,6 +936,28 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 list.add("reload");
             }
             return list.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        }
+
+        if (args[0].equalsIgnoreCase("bobber") || args[0].equalsIgnoreCase("bobbers")
+                || args[0].equalsIgnoreCase("pelampung") || args[0].equalsIgnoreCase("lure")) {
+            if (!sender.hasPermission("apexsions.fishing.admin")) {
+                return List.of();
+            }
+            if (args.length == 2) {
+                return List.of("give").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("give")) {
+                return PlayerResolver.completePlayerNames(sender, args[2]);
+            }
+            if (args.length == 4 && args[1].equalsIgnoreCase("give")) {
+                String prefix = args[3].toLowerCase(Locale.ROOT);
+                List<String> ids = new ArrayList<>();
+                for (BobberCosmetic c : BobberCosmetic.values()) {
+                    if (c.getId().startsWith(prefix)) ids.add(c.getId());
+                }
+                return ids;
+            }
+            return List.of();
         }
 
         if (args[0].equalsIgnoreCase("surge") || args[0].equalsIgnoreCase("frenzy")) {

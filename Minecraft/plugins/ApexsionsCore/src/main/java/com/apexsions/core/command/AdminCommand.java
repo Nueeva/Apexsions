@@ -199,6 +199,24 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 handleAdminEmulate(sender, args);
                 break;
 
+            case "discord":
+                if (args.length < 2) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Discord</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac discord <pesan></white></gray>"));
+                    return true;
+                }
+                StringBuilder msgBuilder = new StringBuilder();
+                for (int i = 1; i < args.length; i++) {
+                    if (i > 1) msgBuilder.append(' ');
+                    msgBuilder.append(args[i]);
+                }
+                boolean sent = com.apexsions.core.integration.DiscordBridgeUtil.sendGlobalAnnouncement(msgBuilder.toString());
+                if (sent) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Discord</#f5c542> <dark_gray>·</dark_gray> <green>Pesan dikirim ke kanal global DiscordSRV.</green>"));
+                } else {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Discord</#f5c542> <dark_gray>·</dark_gray> <yellow>DiscordSRV tidak aktif atau kanal global belum siap.</yellow>"));
+                }
+                break;
+
             default:
                 sendHelp(sender);
                 break;
@@ -487,6 +505,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(miniMessage.deserialize("<gold>/ac rtp [kerajaan]</gold> <gray>- Teleport acak ke wilayah kerajaan</gray>"));
         sender.sendMessage(miniMessage.deserialize("<gold>/ac emulate <kerajaan|off></gold> <gray>- Aktifkan atau matikan emulasi kerajaan</gray>"));
         sender.sendMessage(miniMessage.deserialize("<gold>/ac info <pemain></gold> <gray>- Periksa data progresi pemain</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac discord <pesan></gold> <gray>- Kirim pengumuman ke kanal global Discord</gray>"));
     }
 
     private void handleAdminSpawn(CommandSender sender, String[] args) {
@@ -568,7 +587,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (args.length == 1) {
-            List<String> list = Arrays.asList("reload", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall");
+            List<String> list = Arrays.asList("reload", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
             return filter(list, args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("war")) {

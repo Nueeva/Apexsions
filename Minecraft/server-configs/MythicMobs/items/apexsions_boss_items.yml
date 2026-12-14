@@ -1,0 +1,47 @@
+# ==============================================================================
+# Apexsions World Boss Relic Trophies (MythicMobs 5.x)
+# ==============================================================================
+
+StormCoreRelic:
+  Id: HEART_OF_THE_SEA
+  Display: '<gradient:#38bdf8:#a5f3fc><bold>⚡ Storm Core Relic</bold></gradient>'
+  Lore:
+    - '<gray>Trofi resmi dari penaklukan</gray>'
+    - '<aqua>Storm Golem Zenithar (Lv.65)</aqua>'
+    - ''
+    - '<gold>Koleksi langka World Boss Apexsions</gold>'
+  Options:
+    Glow: true
+
+SolarEmberCrown:
+  Id: BLAZE_POWDER
+  Display: '<gradient:#f59e0b:#ef4444><bold>☀ Solar Ember Relic</bold></gradient>'
+  Lore:
+    - '<gray>Trofi resmi dari penaklukan</gray>'
+    - '<gold>Solar Warden Solterra (Lv.75)</gold>'
+    - ''
+    - '<gold>Koleksi langka World Boss Apexsions</gold>'
+  Options:
+    Glow: true
+
+HeartOfSylvamoor:
+  Id: EMERALD
+  Display: '<gradient:#22c55e:#84cc16><bold>🌿 Heart of Sylvamoor</bold></gradient>'
+  Lore:
+    - '<gray>Trofi resmi dari penaklukan</gray>'
+    - '<green>Elder Guardian Sylvamoor (Lv.70)</green>'
+    - ''
+    - '<gold>Koleksi langka World Boss Apexsions</gold>'
+  Options:
+    Glow: true
+
+LeviathanScaleTrophy:
+  Id: NETHER_STAR
+  Display: '<gradient:#6366f1:#06b6d4><bold>🌊 Abyssal Leviathan Trophy</bold></gradient>'
+  Lore:
+    - '<gray>Trofi puncak dari penaklukan</gray>'
+    - '<light_purple>Abyssal Leviathan (Lv.90)</light_purple>'
+    - ''
+    - '<gold>Bukti kejayaan penakluk Apex World Boss</gold>'
+  Options:
+    Glow: true

@@ -187,6 +187,10 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     // Single-Player Sleep Subsystem
     private com.apexsions.core.sleep.SleepManager sleepManager;
 
+    // Vote Party & Daily Login Streak Subsystems
+    private com.apexsions.core.vote.VotePartyManager votePartyManager;
+    private com.apexsions.core.daily.DailyRewardManager dailyRewardManager;
+
     @Override
     public void onLoad() {
         applyDisableChannelLimit();
@@ -432,8 +436,12 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             this.webBridgeService.start();
             registerBattlePassEventListener();
 
-            // 14. Inbound Vote Integration (NuVotifier / Votifier)
+            // 14. Inbound Vote Integration (NuVotifier / Votifier) + Vote Party & Daily Login Streak
+            this.votePartyManager = new com.apexsions.core.vote.VotePartyManager(this);
             new com.apexsions.core.listener.VoteListener(this).registerIfAvailable();
+            this.dailyRewardManager = new com.apexsions.core.daily.DailyRewardManager(this);
+            Bukkit.getPluginManager().registerEvents(new com.apexsions.core.daily.DailyRewardGUI.GuiListener(), this);
+            Bukkit.getPluginManager().registerEvents(new com.apexsions.core.daily.DailyRewardListener(this, dailyRewardManager), this);
 
             // 15. Sovereign Land Claim & Territory Anti-Grief Engine
             this.claimRepository = new com.apexsions.core.claim.ClaimRepository(databaseManager, getLogger());
@@ -525,6 +533,12 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         }
         if (kitManager != null) {
             safeShutdown("kitManager", kitManager::saveCooldownsSync);
+        }
+        if (votePartyManager != null) {
+            safeShutdown("votePartyManager", votePartyManager::saveSync);
+        }
+        if (dailyRewardManager != null) {
+            safeShutdown("dailyRewardManager", dailyRewardManager::saveSync);
         }
 
         // Cleanup active seats & reset poses
@@ -731,6 +745,14 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             votingCmd.setTabCompleter(voteHandler);
         }
 
+        // /daily (aliases: /harian, /checkin, /streak)
+        com.apexsions.core.command.DailyCommand dailyHandler = new com.apexsions.core.command.DailyCommand(this);
+        PluginCommand dailyCmd = getCommand("daily");
+        if (dailyCmd != null) {
+            dailyCmd.setExecutor(dailyHandler);
+            dailyCmd.setTabCompleter(dailyHandler);
+        }
+
         // /enchant (aliases: /customenchant, /apexenchant)
         com.apexsions.core.command.EnchantCommand enchantHandler = new com.apexsions.core.command.EnchantCommand(this);
         PluginCommand enchantCmd = getCommand("enchant");
@@ -934,6 +956,8 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.stack.ItemStackManager getItemStackManager() { return itemStackManager; }
     public com.apexsions.core.container.ContainerSortManager getContainerSortManager() { return containerSortManager; }
     public com.apexsions.core.sleep.SleepManager getSleepManager() { return sleepManager; }
+    public com.apexsions.core.vote.VotePartyManager getVotePartyManager() { return votePartyManager; }
+    public com.apexsions.core.daily.DailyRewardManager getDailyRewardManager() { return dailyRewardManager; }
     public com.apexsions.core.integration.EconomyBridge getEconomyBridge() { return economyBridge; }
     public com.apexsions.core.caravan.CaravanManager getCaravanManager() { return caravanManager; }
     public ConfigManager getConfigManager() { return configManager; }

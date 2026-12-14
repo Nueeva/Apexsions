@@ -76,16 +76,18 @@ public class VoteListener implements Listener {
             username = username.trim();
             plugin.getLogger().info("[VoteListener] Received Votifier vote for '" + username + "' from " + serviceName);
 
-            // Execute auto-reward in-game on Bukkit main thread
+            // Execute auto-reward & Vote Party increment in-game on Bukkit main thread
             String targetUser = username;
             Bukkit.getScheduler().runTask(plugin, () -> {
-                // 1. Give 3x Vote Crate Keys (handles offline players via keysOnHold)
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crates key give " + targetUser + " vote 3");
+                if (plugin.getVotePartyManager() != null) {
+                    plugin.getVotePartyManager().processInboundVote(targetUser, serviceName, address, timestamp);
+                    return;
+                }
 
-                // 2. Give Rp 1.000 currency (handles offline players via database balance)
+                // Fallback if VotePartyManager unavailable
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crates key give " + targetUser + " vote 3");
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ecoadmin give " + targetUser + " 1000 rupiah");
 
-                // 3. In-game notification if online
                 Player player = Bukkit.getPlayerExact(targetUser);
                 if (player != null && player.isOnline()) {
                     Component alert = mm.deserialize(
@@ -93,10 +95,9 @@ public class VoteListener implements Listener {
                             "<gray>Hadiah diterima:</gray> <gold>3x Vote Key</gold> <dark_gray>+</dark_gray> <green>Rp 1.000</green>."
                     );
                     player.sendMessage(alert);
-                    player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
+                    player.playSound(player.getLocation(), "minecraft:ui.toast.challenge_complete", 1.0f, 1.0f);
                 }
 
-                // 4. Report to WebBridge database asynchronously
                 if (plugin.getWebBridgeService() != null) {
                     plugin.getWebBridgeService().reportInboundVoteAsync(targetUser, serviceName, address, timestamp);
                 }

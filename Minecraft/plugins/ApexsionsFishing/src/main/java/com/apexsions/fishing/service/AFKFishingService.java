@@ -11,6 +11,7 @@ import com.apexsions.fishing.model.FishingZone;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -700,6 +701,7 @@ public class AFKFishingService {
                         Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
                 );
                 Bukkit.broadcast(msg);
+                sendDiscordCatchAlert("SECRET", player.getName(), result.lootItem.getDisplayName(), weightStr);
             }
             if (world != null) {
                 for (Player nearby : world.getPlayers()) {
@@ -723,6 +725,7 @@ public class AFKFishingService {
                         Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
                 );
                 Bukkit.broadcast(msg);
+                sendDiscordCatchAlert("LEGENDARY", player.getName(), result.lootItem.getDisplayName(), weightStr);
             } else {
                 player.sendMessage(mm.deserialize(
                         plugin.getMessagePrefix()
@@ -759,5 +762,35 @@ public class AFKFishingService {
                 world.spawnParticle(Particle.END_ROD, burst, 6, 0.25, 0.35, 0.25, 0.03);
             }
         }
+    }
+
+    /**
+     * Soft reflection bridge to DiscordSRV global channel for SECRET / LEGENDARY fishing catches.
+     */
+    private void sendDiscordCatchAlert(String tier, String playerName, String rawDisplayName, String weightStr) {
+        try {
+            if (Bukkit.getServer() == null || Bukkit.getPluginManager() == null) return;
+            var discord = Bukkit.getPluginManager().getPlugin("DiscordSRV");
+            if (discord == null || !discord.isEnabled()) return;
+
+            String plainFish = PlainTextComponentSerializer.plainText().serialize(mm.deserialize(rawDisplayName));
+            String safePlayer = playerName.replace("@everyone", "@\u200beveryone").replace("@here", "@\u200bhere");
+            String safeFish = plainFish.replace("@everyone", "@\u200beveryone").replace("@here", "@\u200bhere");
+            String emoji = "SECRET".equals(tier) ? "🌌" : "🏆";
+            String markdown = emoji + " **[" + tier + " CATCH]** **" + safePlayer + "** menangkap **" + safeFish + "** (" + weightStr + " kg) di `apexsions.com`!";
+
+            Class<?> srvClass = Class.forName("github.scarsz.discordsrv.DiscordSRV");
+            Object srv = srvClass.getMethod("getPlugin").invoke(null);
+            if (srv == null) return;
+            Object channel = srvClass.getMethod("getDestinationTextChannelForGameChannelName", String.class).invoke(srv, "global");
+            if (channel == null) {
+                channel = srvClass.getMethod("getMainTextChannel").invoke(srv);
+            }
+            if (channel == null) return;
+            Object action = channel.getClass().getMethod("sendMessage", CharSequence.class).invoke(channel, markdown);
+            if (action != null) {
+                action.getClass().getMethod("queue").invoke(action);
+            }
+        } catch (Throwable ignored) {}
     }
 }

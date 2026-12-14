@@ -421,4 +421,39 @@ class HybridAutofishAndEcosystemTest {
         assertTrue(AFKFishingService.isProtectedFromAutoSell(new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), legendary, 30.0, false, true)));
         assertTrue(AFKFishingService.isProtectedFromAutoSell(new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), secret, 75.0, true, true)));
     }
+
+    @Test
+    @DisplayName("/fish bobber give <player> <bobber_id> unlocks cosmetic bobber from console and saves stats")
+    void fishBobberGiveUnlocksCosmeticFromConsole() {
+        UUID playerUuid = UUID.randomUUID();
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        VaultStorageManager vault = mock(VaultStorageManager.class);
+        PlayerFishingStats stats = new PlayerFishingStats(playerUuid);
+        when(plugin.getVaultStorage()).thenReturn(vault);
+        when(vault.getStats(playerUuid)).thenReturn(stats);
+        when(plugin.getMessagePrefix()).thenReturn("<aqua>Apexsions Fishing</aqua> ");
+        when(plugin.prefixedMessage(anyString())).thenReturn(Component.text("msg"));
+
+        Player buyer = mock(Player.class);
+        when(buyer.getUniqueId()).thenReturn(playerUuid);
+        when(buyer.getName()).thenReturn("NuevaID");
+        when(buyer.isOnline()).thenReturn(true);
+
+        CommandSender console = mock(CommandSender.class);
+        when(console.hasPermission("apexsions.fishing.admin")).thenReturn(true);
+        Command cmd = mock(Command.class);
+        when(cmd.getName()).thenReturn("fish");
+
+        try (var bukkitMock = org.mockito.Mockito.mockStatic(org.bukkit.Bukkit.class)) {
+            bukkitMock.when(() -> org.bukkit.Bukkit.getPlayerExact("NuevaID")).thenReturn(buyer);
+            bukkitMock.when(org.bukkit.Bukkit::getOnlinePlayers).thenAnswer(inv -> List.of(buyer));
+
+            com.apexsions.fishing.command.FishCommand handler = new com.apexsions.fishing.command.FishCommand(plugin);
+            assertFalse(stats.hasUnlockedBobber("black_hole"));
+            assertTrue(handler.onCommand(console, cmd, "fish", new String[]{"bobber", "give", "NuevaID", "black_hole"}));
+            assertTrue(stats.hasUnlockedBobber("black_hole"));
+            verify(vault, times(1)).savePlayerData(playerUuid);
+            verify(buyer, times(1)).sendMessage(any(Component.class));
+        }
+    }
 }

@@ -68,4 +68,32 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | QRIS Auto-Payment Gateway Scaffold (Deferred — Disabled by Default)
+    |--------------------------------------------------------------------------
+    | Ready to activate once a merchant account (Midtrans / Tripay / Pakasir)
+    | is registered. Keep QRIS_ENABLED=false while WhatsApp Order Routing is
+    | the active live checkout flow.
+    */
+    'qris' => [
+        'enabled' => (bool) env('QRIS_ENABLED', false),
+        'provider' => env('QRIS_PROVIDER', 'midtrans'), // midtrans | tripay | pakasir
+        'sandbox' => (bool) env('QRIS_SANDBOX', true),
+        'midtrans' => [
+            'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
+            'client_key' => env('MIDTRANS_CLIENT_KEY'),
+            'server_key' => env('MIDTRANS_SERVER_KEY'),
+        ],
+        'tripay' => [
+            'merchant_code' => env('TRIPAY_MERCHANT_CODE'),
+            'api_key' => env('TRIPAY_API_KEY'),
+            'private_key' => env('TRIPAY_PRIVATE_KEY'),
+        ],
+        'pakasir' => [
+            'project_slug' => env('PAKASIR_PROJECT_SLUG'),
+            'api_key' => env('PAKASIR_API_KEY'),
+        ],
+    ],
+
 ];

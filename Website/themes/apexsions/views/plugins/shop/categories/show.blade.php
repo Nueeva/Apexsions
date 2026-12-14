@@ -163,6 +163,7 @@
                         'rank-donatur' => 'bi bi-award-fill',
                         'battlepass' => 'bi bi-trophy-fill',
                         'diamond' => 'bi bi-gem',
+                        'crate-kosmetik' => 'bi bi-key-fill',
                         default => (str_contains((string) ($navCat->icon ?? ''), 'bi-') && !str_contains((string) ($navCat->icon ?? ''), 'crown') ? $navCat->icon : 'bi bi-tag'),
                     };
                     $navLabel = trim(str_replace('💎', '', $navCat->name));
@@ -243,6 +244,7 @@
                 $isRankCategory = str_contains(strtolower($category->name), 'rank') || str_contains(strtolower($category->slug ?? ''), 'rank');
                 $isDiamondCategory = str_contains(strtolower($category->name), 'diamond') || str_contains(strtolower($category->slug ?? ''), 'diamond') || str_contains(strtolower($category->name), 'koin') || str_contains(strtolower($category->name), 'coin') || str_contains(strtolower($category->slug ?? ''), 'coin') || str_contains(strtolower($category->slug ?? ''), 'booster');
                 $isBattlepassCategory = str_contains(strtolower($category->name), 'battlepass') || str_contains(strtolower($category->slug ?? ''), 'battlepass') || str_contains(strtolower($category->slug ?? ''), 'pass');
+                $isCrateCosmeticCategory = str_contains(strtolower($category->slug ?? ''), 'crate') || str_contains(strtolower($category->slug ?? ''), 'kosmetik') || str_contains(strtolower($category->name), 'crate') || str_contains(strtolower($category->name), 'kosmetik');
             @endphp
 
             @if($isRankCategory)
@@ -349,6 +351,27 @@
                         Menampilkan <span class="text-warning fw-bold font-monospace" id="visiblePackageCount">{{ count($category->packages) }}</span> paket
                     </div>
                 </div>
+            @elseif($isCrateCosmeticCategory)
+                <!-- Interactive Subcategory Filter for Crate Keys & 3D Cosmetics -->
+                <div class="apx-rank-filter-bar mb-4 p-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="text-warning small fw-bold me-1 d-flex align-items-center gap-1">
+                            <i class="bi bi-stars"></i> <span>Kategori:</span>
+                        </span>
+                        <button type="button" class="apx-filter-btn apx-filter-subcat active" data-subcat-filter="all">
+                            <i class="bi bi-grid-fill"></i> Semua Item
+                        </button>
+                        <button type="button" class="apx-filter-btn apx-filter-subcat" data-subcat-filter="crate">
+                            <i class="bi bi-key-fill text-warning"></i> Crate Keys
+                        </button>
+                        <button type="button" class="apx-filter-btn apx-filter-subcat" data-subcat-filter="bobber">
+                            <i class="bi bi-water text-info"></i> Pelampung 3D Fisch
+                        </button>
+                    </div>
+                    <div class="text-muted small" id="packageFilterCounter" style="font-size: 0.8rem;">
+                        Menampilkan <span class="text-warning fw-bold font-monospace" id="visiblePackageCount">{{ count($category->packages) }}</span> paket
+                    </div>
+                </div>
             @endif
 
             <div class="row g-4" id="packagesGrid">
@@ -444,13 +467,28 @@
                             $badgeText = 'CURRENCY RESMI';
                             $badgeClass = 'bg-info text-dark fw-bold border border-info';
                             $subcatTag = 'diamond';
-                        } elseif (str_contains($packageName, 'booster')) {
+                        } elseif (str_contains($packageName, 'surge') || str_contains($packageName, 'booster')) {
                             $rankSprite = 'item-booster';
                             $spotlightTone = 'booster';
                             $fallbackIcon = 'bi bi-lightning-charge-fill';
-                            $badgeText = 'BOOSTER 72J';
+                            $badgeText = str_contains($packageName, 'surge') ? 'EVENT SERVER' : 'BOOSTER 72J';
                             $badgeClass = 'bg-warning text-dark';
                             $subcatTag = 'booster';
+                        } elseif (str_contains($packageName, 'bobber') || str_contains($packageName, 'pelampung') || str_contains($packageName, 'black hole') || str_contains($packageName, 'crown of apexsions') || str_contains($packageName, 'sakura') || str_contains($packageName, 'golden duck')) {
+                            $cardModifierClass = 'apx-pkg-diamond';
+                            $rankSprite = str_contains($packageName, 'crown') ? 'crown' : 'crystal';
+                            $spotlightTone = 'exsio';
+                            $fallbackIcon = 'bi bi-stars';
+                            $badgeText = 'KOSMETIK 3D';
+                            $badgeClass = 'bg-info text-dark fw-bold border border-info';
+                            $subcatTag = 'bobber';
+                        } elseif (str_contains($packageName, 'crate') || str_contains($packageName, 'key') || str_contains($packageName, 'kunci')) {
+                            $rankSprite = 'key';
+                            $spotlightTone = 'gold';
+                            $fallbackIcon = 'bi bi-key-fill';
+                            $badgeText = 'CRATE KEY';
+                            $badgeClass = 'bg-warning text-dark fw-bold border border-warning';
+                            $subcatTag = 'crate';
                         } elseif (str_contains($packageName, 'koin') || str_contains($packageName, 'coin')) {
                             $cardModifierClass = 'apx-pkg-diamond';
                             $rankSprite = 'item-diamond';
@@ -538,7 +576,7 @@
                                 [$package->name, 'Rp ' . number_format($waEffectivePrice, 0, ',', '.'), $linkedAccount->minecraft_username ?? 'Player'],
                                 $customWaTemplate
                             );
-                        } elseif (str_contains($packageName, 'diamond')) {
+                        } elseif (str_contains($packageName, 'diamond') || $subcatTag === 'crate' || $subcatTag === 'bobber' || str_contains($packageName, 'surge')) {
                             $effPrice = $discountInfo['has_discount'] ? $discountInfo['discounted_price'] : (float)$package->getPrice();
                             $username = $linkedAccount->minecraft_username ?? (auth()->user()?->name ?? 'Player');
                             $waMessage = "Min, aku mau beli {$package->name} seharga Rp " . number_format($effPrice, 0, ',', '.') . " untuk akun {$username}.";
@@ -691,14 +729,14 @@
                                         <li><i class="bi bi-terminal-fill text-warning"></i><span class="text-light">/craft, /anvil, /smithing, /repair, /feed (3m), /hat, /ec</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 300.000 In-game</span></li>
-                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>50%</strong> Hemat Umpan &middot; <strong>+25%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>50%</strong> Hemat Umpan &middot; <strong>+25%</strong> AFK &middot; <strong>Auto-Sell saat Penuh</strong></span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-trophy-fill text-warning"></i><span class="text-light">Gratis Sio + Exsio Pass musim ini &middot; 15% diskon musim depan</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-palette-fill text-warning"></i><span class="text-light">/nick: Bebas semua warna &amp; gradien penuh</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-shield-check text-warning"></i><span class="text-light">Seluruh 5 Kit (/kits: Sions s/d Ascendant)</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-award-fill text-info"></i><span class="text-light">Badge &amp; Prefix <strong>SIONS</strong> (Cyan-Emas) &middot; Aktif Seumur Hidup</span></li>
                                         @else
                                             <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
-                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>50%</strong> Hemat Umpan &middot; <strong>+25%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>50%</strong> Hemat Umpan &middot; <strong>+25%</strong> AFK &middot; <strong>Auto-Sell saat Penuh</strong></span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-award-fill text-info"></i><span class="text-light">Badge &amp; Prefix <strong>SIONS</strong> (Cyan-Emas) di chat, tab &amp; nameplate</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 10 Home, 20 Lelang, 15 Enchant &amp; RTP 50 detik</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen, /nick, BattlePass gratis, atau saldo awal.</span></li>
@@ -708,14 +746,14 @@
                                         <li><i class="bi bi-terminal-fill text-danger"></i><span class="text-light">/craft, /anvil, /smithing, /repair, /feed (5m), /hat, /ec</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 180.000 In-game</span></li>
-                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>40%</strong> Hemat Umpan &middot; <strong>+20%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>40%</strong> Hemat Umpan &middot; <strong>+20%</strong> AFK &middot; <strong>Auto-Sell saat Penuh</strong></span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-trophy-fill text-danger"></i><span class="text-light">Gratis Sio Pass musim ini &middot; 10% diskon musim depan</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-palette-fill text-danger"></i><span class="text-light">/nick: Warna solid (tanpa gradien)</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-shield-check text-danger"></i><span class="text-light">4 Kit (/kits: Emperor, Sovereign, Archon &amp; Ascendant)</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-award-fill text-danger"></i><span class="text-light">Badge &amp; Prefix <strong>EMPEROR</strong> (Merah Rubi) &middot; Aktif Seumur Hidup</span></li>
                                         @else
                                             <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
-                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>40%</strong> Hemat Umpan &middot; <strong>+20%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>40%</strong> Hemat Umpan &middot; <strong>+20%</strong> AFK &middot; <strong>Auto-Sell saat Penuh</strong></span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-award-fill text-danger"></i><span class="text-light">Badge &amp; Prefix <strong>EMPEROR</strong> (Merah Rubi) di chat, tab &amp; nameplate</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 7 Home, 14 Lelang, 11 Enchant &amp; RTP 1m 10s</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen, /nick, Sio Pass gratis, atau saldo awal.</span></li>
@@ -725,13 +763,13 @@
                                         <li><i class="bi bi-terminal-fill text-primary"></i><span class="text-light">/craft, /anvil, /smithing &amp; /enderchest portabel</span></li>
                                         @if($isPermanent)
                                             <li><i class="bi bi-currency-dollar text-warning"></i><span class="text-warning fw-bold">Bonus Tunai: Rp 120.000 In-game</span></li>
-                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>30%</strong> Hemat Umpan &middot; <strong>+15%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>30%</strong> Hemat Umpan &middot; <strong>+15%</strong> AFK &middot; <strong>Auto-Sell saat Penuh</strong></span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-person-badge-fill text-primary"></i><span class="text-light">/nick: Akses Nickname GUI (nama samaran)</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-shield-check text-primary"></i><span class="text-light">3 Kit (/kits: Sovereign, Archon &amp; Ascendant)</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-award-fill text-warning"></i><span class="text-light">Badge &amp; Prefix <strong>SOVEREIGN</strong> (Emas) &middot; Aktif Seumur Hidup</span></li>
                                         @else
                                             <li class="text-info small"><i class="bi bi-clock-history me-1"></i>Durasi aktif: <strong>{{ $isTrial120 ? '120 Hari (1 Season)' : '30 Hari' }}</strong></li>
-                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>30%</strong> Hemat Umpan &middot; <strong>+15%</strong> AFK</span></li>
+                                            <li class="apx-perk-extra apx-perk-extra-start"><i class="bi bi-water text-info"></i><span class="text-light">Hybrid Auto-Fish penuh &middot; <strong>30%</strong> Hemat Umpan &middot; <strong>+15%</strong> AFK &middot; <strong>Auto-Sell saat Penuh</strong></span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-award-fill text-warning"></i><span class="text-light">Badge &amp; Prefix <strong>SOVEREIGN</strong> (Emas) di chat, tab &amp; nameplate</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Limit penuh: 5 Home, 10 Lelang, 8 Enchant &amp; RTP 1m 35s</span></li>
                                             <li class="apx-perk-extra"><i class="bi bi-info-circle text-secondary"></i><span class="text-muted small">Trial tidak mencakup Kit permanen, /nick GUI, atau saldo awal.</span></li>
@@ -780,6 +818,18 @@
                                         <li><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light">Aktivasi Instan ke Saldo In-game via Daemon</span></li>
                                         <li><i class="bi bi-shield-check text-success"></i><span class="text-light">Transaksi Resmi, Terverifikasi &amp; Aman</span></li>
                                         <li><i class="bi bi-shop text-info"></i><span class="text-light">Dapat Dibelanjakan di /ah &amp; Toko Kerajaan</span></li>
+                                    @elseif($subcatTag === 'bobber')
+                                        <li><i class="bi bi-stars text-info"></i><span class="text-light fw-bold">Kosmetik Pelampung 3D Permanen (Non-P2W)</span></li>
+                                        <li><i class="bi bi-water text-info"></i><span class="text-light">Tampil mengapung 3D + efek partikel unik di air</span></li>
+                                        <li><i class="bi bi-collection-fill text-warning"></i><span class="text-light">Pasang kapan saja di lemari <code>/fish bobber</code></span></li>
+                                    @elseif($subcatTag === 'crate')
+                                        <li><i class="bi bi-key-fill text-warning"></i><span class="text-light fw-bold">Kunci Resmi Apexsions Crates (Pity Guarantee)</span></li>
+                                        <li><i class="bi bi-gift-fill text-warning"></i><span class="text-light">Buka di area Crate Lobby untuk item &amp; bonus langka</span></li>
+                                        <li><i class="bi bi-shield-check text-success"></i><span class="text-light">Dikirim langsung ke akun Minecraft kamu</span></li>
+                                    @elseif(str_contains($packageName, 'surge'))
+                                        <li><i class="bi bi-lightning-charge-fill text-warning"></i><span class="text-light fw-bold">Aktif untuk Seluruh Pemain Online di Server</span></li>
+                                        <li><i class="bi bi-water text-info"></i><span class="text-light">+50% peluang Ikan Langka, Secret &amp; Harta Karun</span></li>
+                                        <li><i class="bi bi-megaphone-fill text-warning"></i><span class="text-light">Nama pembelimu diumumkan di BossBar &amp; Chat global</span></li>
                                     @else
                                         <li><i class="bi bi-check2-circle text-warning"></i><span class="text-light">Aktivasi Otomatis Langsung ke In-game</span></li>
                                         <li><i class="bi bi-shield-check text-warning"></i><span class="text-light">Transaksi Terverifikasi &amp; Aman</span></li>
@@ -960,6 +1010,15 @@
                                     <td class="text-primary fw-bold">Penuh &middot; 30% Umpan &middot; +15% AFK</td>
                                     <td class="text-danger fw-bold">Penuh &middot; 40% Umpan &middot; +20% AFK</td>
                                     <td class="col-sions apx-matrix-val-gold">Penuh &middot; 50% Umpan &middot; +25% AFK</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-cash-coin text-warning me-2"></i>Auto-Sell Ikan saat Penuh (/fish autosell)</td>
+                                    <td class="apx-matrix-val-cross">-</td>
+                                    <td class="apx-matrix-val-cross">-</td>
+                                    <td class="apx-matrix-val-cross">-</td>
+                                    <td class="text-primary fw-bold">Aktif (Aman Legendary+)</td>
+                                    <td class="text-danger fw-bold">Aktif (Aman Legendary+)</td>
+                                    <td class="col-sions apx-matrix-val-gold">Aktif (Aman Legendary+)</td>
                                 </tr>
                                 <tr>
                                     <td><i class="bi bi-shield-shaded text-warning me-2"></i>Akses Kit Kasta (/kit)</td>

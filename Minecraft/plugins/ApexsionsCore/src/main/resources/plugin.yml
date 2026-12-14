@@ -17,6 +17,7 @@ softdepend:
   - nightcore
   - NightCore
   - ExcellentCrates
+  - DiscordSRV
 
 
 commands:
@@ -122,7 +123,15 @@ commands:
       - voting
       - votes
     description: Dukung kedaulatan server Apexsions dan klaim imbalan Vote Keys serta saldo.
-    usage: /vote
+    usage: /vote [party|trigger|startparty]
+  daily:
+    aliases:
+      - harian
+      - checkin
+      - streak
+    description: Klaim hadiah login harian bertingkat 7 hari berturut-turut (reset 00:00 WIB).
+    permission: apexsions.daily.use
+    usage: /daily [claim|reset <pemain>]
   lobby:
     description: Teleport to the main server lobby.
     permission: apexsions.command.lobby
@@ -461,4 +470,13 @@ permissions:
     default: true
   apexsions.pose.admin:
     description: Allows forcing or toggling poses for other players.
+    default: op
+  apexsions.daily.use:
+    description: Allows players to claim 7-day Daily Login Streak rewards via /daily.
+    default: true
+  apexsions.daily.admin:
+    description: Allows resetting player daily login streaks via /daily reset.
+    default: op
+  apexsions.vote.admin:
+    description: Allows manually triggering votes, starting Vote Party, or changing target.
     default: op
