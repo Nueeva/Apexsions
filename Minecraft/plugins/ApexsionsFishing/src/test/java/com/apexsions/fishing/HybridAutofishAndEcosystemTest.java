@@ -376,9 +376,9 @@ class HybridAutofishAndEcosystemTest {
             FishingLootItem legFish = new FishingLootItem("l1", Material.COD, "<gold>Golden Koi</gold>", FishRarity.LEGENDARY, CatchType.FISH, 2, 20, 40, 3000, "", 3001);
             FishingLootItem epicFish = new FishingLootItem("e1", Material.COD, "<light_purple>Abyssal Snapper</light_purple>", FishRarity.EPIC, CatchType.FISH, 5, 10, 20, 1000, "", 3003);
 
-            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(secretFish, mock(org.bukkit.inventory.ItemStack.class), 88.5, true, true));
-            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(legFish, mock(org.bukkit.inventory.ItemStack.class), 31.2, true, false));
-            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(epicFish, mock(org.bukkit.inventory.ItemStack.class), 14.0, true, false));
+            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), secretFish, 88.5, true, true));
+            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), legFish, 31.2, false, true));
+            afkService.notifyRareCatch(player, new LootGenerator.CatchResult(mock(org.bukkit.inventory.ItemStack.class), epicFish, 14.0, false, true));
 
             bukkitMock.verify(() -> org.bukkit.Bukkit.broadcast(any(Component.class)), times(2));
             verify(player, times(1)).sendMessage(any(Component.class));
