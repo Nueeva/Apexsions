@@ -9,9 +9,11 @@ import com.apexsions.fishing.model.FishingLootItem;
 import com.apexsions.fishing.model.PlayerFishingStats;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.FishingBobberService;
 import com.apexsions.fishing.service.FishingBountyService;
 import com.apexsions.fishing.service.FishingDerbyService;
 import com.apexsions.fishing.service.LootGenerator;
+import com.apexsions.fishing.service.VaultStorageManager;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -31,7 +33,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class HybridAutofishAndEcosystemTest {
