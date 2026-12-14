@@ -739,8 +739,8 @@ def make_3d_rod_model(tex_name: str, style: str, cast: bool = False) -> dict:
         "textures": {"0": f"apexsions:item/{tex_name}", "particle": f"apexsions:item/{tex_name}"},
         "elements": els,
         "display": {
-            "thirdperson_righthand": {"rotation": [-46, 0, 0], "translation": [0, 5.4, -3.2], "scale": [0.68, 0.68, 0.68]},
-            "thirdperson_lefthand": {"rotation": [-46, 0, 0], "translation": [0, 5.4, -3.2], "scale": [0.68, 0.68, 0.68]},
+            "thirdperson_righthand": {"rotation": [-8, 0, 0], "translation": [0, 3.6, 0.5], "scale": [0.68, 0.68, 0.68]},
+            "thirdperson_lefthand": {"rotation": [-8, 0, 0], "translation": [0, 3.6, 0.5], "scale": [0.68, 0.68, 0.68]},
             "firstperson_righthand": {"rotation": [-10, -16, 2], "translation": [2.6, -2.4, -2.6], "scale": [0.52, 0.52, 0.52]},
             "firstperson_lefthand": {"rotation": [-10, 16, -2], "translation": [2.6, -2.4, -2.6], "scale": [0.52, 0.52, 0.52]},
             "ground": {"rotation": [0, 0, 45], "translation": [0, 3.5, 0], "scale": [0.52, 0.52, 0.52]},
