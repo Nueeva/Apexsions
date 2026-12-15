@@ -43,6 +43,7 @@ public class MovementSecurityListener implements Listener {
     private final Map<UUID, Long> lastLiquidTime = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastClimbableTime = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastBounceTime = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> skillMobilityGraceUntil = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> violationCount = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastAlertTime = new ConcurrentHashMap<>();
 
@@ -54,6 +55,23 @@ public class MovementSecurityListener implements Listener {
 
     public MovementSecurityListener(ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
+    }
+
+    /**
+     * Grants temporary anti-cheat & NoFall grace for legitimate server-initiated mobility skills
+     * (Wing Dash, Shadow Dash, Seismic Leap, Rift Phase Blink) on both Java and Bedrock clients.
+     */
+    public void grantSkillMobilityGrace(UUID uuid, long durationMs) {
+        if (uuid == null || durationMs <= 0L) return;
+        long until = System.currentTimeMillis() + Math.min(8000L, durationMs);
+        skillMobilityGraceUntil.merge(uuid, until, Math::max);
+        airborneTicks.put(uuid, 0);
+        serverFallDistance.put(uuid, 0.0);
+    }
+
+    public boolean hasSkillMobilityGrace(UUID uuid) {
+        if (uuid == null) return false;
+        return System.currentTimeMillis() < skillMobilityGraceUntil.getOrDefault(uuid, 0L);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -91,6 +109,7 @@ public class MovementSecurityListener implements Listener {
         lastLiquidTime.remove(uuid);
         lastClimbableTime.remove(uuid);
         lastBounceTime.remove(uuid);
+        skillMobilityGraceUntil.remove(uuid);
         violationCount.remove(uuid);
         lastAlertTime.remove(uuid);
     }
@@ -177,9 +196,10 @@ public class MovementSecurityListener implements Listener {
         boolean recentBounce = (now - lastBounceTime.getOrDefault(uuid, 0L)) < BOUNCE_GRACE_MS;
         boolean recentKnockback = (now - lastKnockbackTime.getOrDefault(uuid, 0L)) < 2000L;
         boolean recentVelocity = (now - lastVelocityTime.getOrDefault(uuid, 0L)) < VELOCITY_GRACE_MS;
+        boolean skillGrace = now < skillMobilityGraceUntil.getOrDefault(uuid, 0L);
 
-        if (recentLiquid || recentClimbable || recentBounce) {
-            // Player just surfaced, hopped off ladder, or bounced on bed/slime block
+        if (recentLiquid || recentClimbable || recentBounce || skillGrace) {
+            // Player just surfaced, hopped off ladder, bounced, or used a legitimate Wing/Weapon mobility skill
             airborneTicks.put(uuid, 0);
             serverFallDistance.put(uuid, 0.0);
             lastSafeGround.put(uuid, to.clone());

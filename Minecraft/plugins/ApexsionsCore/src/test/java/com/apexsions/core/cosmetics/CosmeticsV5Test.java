@@ -108,4 +108,49 @@ class CosmeticsV5Test {
         CosmeticDisplayManager dm = new CosmeticDisplayManager(plugin);
         assertDoesNotThrow(dm::stop);
     }
+
+    @Test
+    @DisplayName("V5.2 Bespoke 32x32 GUI Icons (7151..7184) & Mystic Bunny Hood rename preserve legacy IDs")
+    void v52BespokeIconsAndRenamePreserved() {
+        ApexsionsCorePlugin plugin = mockPlugin();
+        CosmeticsManager manager = new CosmeticsManager(plugin);
+
+        // Mystic Bunny Hood keeps ID head_mystic_eye for saved player profiles
+        CosmeticItem bunny = manager.getCosmetic("head_mystic_eye").orElseThrow();
+        assertTrue(bunny.getDisplayName().contains("Mystic Bunny Hood"), "Expected renamed Mystic Bunny Hood");
+
+        // All 3 Armor Skins, 5 Legacy Auras, 5 Trails, 4 Kill FX now use Material.PAPER + bespoke CMDs
+        assertEquals(7151, manager.getCosmetic("armor_envy_knight").orElseThrow().getCustomModelData());
+        assertEquals(7152, manager.getCosmetic("armor_vel_crimson").orElseThrow().getCustomModelData());
+        assertEquals(7153, manager.getCosmetic("armor_sloth_evo").orElseThrow().getCustomModelData());
+        assertEquals(7161, manager.getCosmetic("zenith_halo").orElseThrow().getCustomModelData());
+        assertEquals(7165, manager.getCosmetic("celestial_halo").orElseThrow().getCustomModelData());
+        assertEquals(7171, manager.getCosmetic("flame_step").orElseThrow().getCustomModelData());
+        assertEquals(7175, manager.getCosmetic("gold_step").orElseThrow().getCustomModelData());
+        assertEquals(7181, manager.getCosmetic("lightning_kill").orElseThrow().getCustomModelData());
+        assertEquals(7184, manager.getCosmetic("void_skull_kill").orElseThrow().getCustomModelData());
+
+        for (CosmeticItem item : manager.getAllCosmetics()) {
+            assertEquals(Material.PAPER, item.getIcon(), "Every V5.2 cosmetic icon must use bespoke PAPER CMD: " + item.getId());
+            assertTrue(item.getCustomModelData() >= 7001 && item.getCustomModelData() <= 7210,
+                    "Every cosmetic CMD must be inside [7001..7210]: " + item.getId());
+        }
+    }
+
+    @Test
+    @DisplayName("V5.2 CosmeticDisplayManager head/wing Y-offsets & Bedrock GUI fallback materials")
+    void v52OffsetsAndBedrockFallbackIcons() {
+        assertEquals(1.55, CosmeticDisplayManager.computeHeadYOffset(false), 1e-6);
+        assertEquals(1.25, CosmeticDisplayManager.computeHeadYOffset(true), 1e-6);
+        assertEquals(1.42, CosmeticDisplayManager.computeWingYOffset(false), 1e-6);
+        assertEquals(1.15, CosmeticDisplayManager.computeWingYOffset(true), 1e-6);
+
+        ApexsionsCorePlugin plugin = mockPlugin();
+        CosmeticsManager manager = new CosmeticsManager(plugin);
+        for (CosmeticItem item : manager.getAllCosmetics()) {
+            Material fb = com.apexsions.core.cosmetics.gui.CosmeticsMainGUI.resolveBedrockFallbackMaterial(item);
+            assertNotNull(fb, "Bedrock fallback material must not be null for " + item.getId());
+            assertNotEquals(Material.PAPER, fb, "Bedrock fallback must never show blank PAPER for " + item.getId());
+        }
+    }
 }

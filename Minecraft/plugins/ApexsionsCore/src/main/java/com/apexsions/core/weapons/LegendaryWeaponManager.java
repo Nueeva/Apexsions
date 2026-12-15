@@ -1,6 +1,9 @@
 package com.apexsions.core.weapons;
 
 import com.apexsions.core.ApexsionsCorePlugin;
+import com.apexsions.core.api.ApexsionsCoreAPI;
+import com.apexsions.core.api.ApexsionsCoreProvider;
+import com.apexsions.core.api.Permissions;
 import com.apexsions.core.player.PlayerData;
 import com.apexsions.core.vfx.VfxDisplayManager;
 import com.apexsions.core.vfx.VfxModel;
@@ -11,10 +14,12 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -22,6 +27,8 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
@@ -56,11 +63,15 @@ public class LegendaryWeaponManager implements Listener {
 
     private final ApexsionsCorePlugin plugin;
     private final VfxDisplayManager vfx;
+    private final WeaponSkillEngine skillEngine;
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     private final NamespacedKey keyWeaponId;
     private final NamespacedKey keyWeaponKills;
     private final NamespacedKey keyWeaponStage;
+    private final NamespacedKey keyArrowWeaponId;
+    private final NamespacedKey keyArrowUltimate;
+    private final NamespacedKey keyArrowVisualOnly;
 
     private final Map<String, LegendaryWeaponDef> registry = new LinkedHashMap<>();
     private final Map<UUID, ComboState> combos = new ConcurrentHashMap<>();
@@ -73,10 +84,26 @@ public class LegendaryWeaponManager implements Listener {
     public LegendaryWeaponManager(ApexsionsCorePlugin plugin, VfxDisplayManager vfx) {
         this.plugin = plugin;
         this.vfx = vfx;
+        this.skillEngine = new WeaponSkillEngine(plugin, vfx);
         this.keyWeaponId = new NamespacedKey(plugin, "weapon_id");
         this.keyWeaponKills = new NamespacedKey(plugin, "weapon_kills");
         this.keyWeaponStage = new NamespacedKey(plugin, "weapon_stage");
+        this.keyArrowWeaponId = new NamespacedKey(plugin, "arrow_weapon_id");
+        this.keyArrowUltimate = new NamespacedKey(plugin, "arrow_weapon_ult");
+        this.keyArrowVisualOnly = new NamespacedKey(plugin, "arrow_weapon_visual");
         registerDefaultWeapons();
+    }
+
+    public WeaponSkillEngine getSkillEngine() {
+        return skillEngine;
+    }
+
+    public void stop() {
+        skillEngine.stop();
+        combos.clear();
+        skillCooldowns.clear();
+        lowHpCooldowns.clear();
+        killFxCooldowns.clear();
     }
 
     private void registerDefaultWeapons() {
@@ -318,9 +345,25 @@ public class LegendaryWeaponManager implements Listener {
         applyWeaponMetadata(hand, next, kills);
         vfx.playForgeEvolutionCeremony(player);
 
-        Bukkit.broadcast(mm.deserialize("<#f5c542><bold>EVOLUSI SENJATA</bold></#f5c542> <dark_gray>·</dark_gray> <white>"
-                + player.getName() + "</white> <gray>berhasil membangkitkan</gray> " + next.displayName() + "<gray>!</gray>"));
+        if (ApexsionsCoreProvider.isAvailable()) {
+            ApexsionsCoreAPI api = ApexsionsCoreProvider.get();
+            String rankKey = api.getPlayerRankKey(player.getUniqueId());
+            api.broadcastPerViewer(viewerHasPack -> {
+                String badge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, false);
+                String rankPrefix = (badge != null && !badge.isBlank()) ? badge + " " : "";
+                return mm.deserialize("<#f5c542><bold>EVOLUSI SENJATA</bold></#f5c542> <dark_gray>·</dark_gray> "
+                        + rankPrefix + "<white>" + player.getName()
+                        + "</white> <gray>berhasil membangkitkan</gray> " + next.displayName() + "<gray>!</gray>");
+            });
+        } else {
+            Bukkit.broadcast(mm.deserialize("<#f5c542><bold>EVOLUSI SENJATA</bold></#f5c542> <dark_gray>·</dark_gray> <white>"
+                    + player.getName() + "</white> <gray>berhasil membangkitkan</gray> " + next.displayName() + "<gray>!</gray>"));
+        }
         return true;
+    }
+
+    public static boolean isAdminLobbyPreviewAllowed(boolean inSafeZone, boolean isAdmin) {
+        return inSafeZone && isAdmin;
     }
 
     private boolean isSafeZoneWorld(Location loc) {
@@ -386,16 +429,16 @@ public class LegendaryWeaponManager implements Listener {
         if (step == 1) {
             vfx.spawnDiagonalSlash(attacker, el.slash, false, 1.55f);
             vfx.spawnBillboardVfx(hitLoc, el.hitImpact, 1.35f, 10, Display.Billboard.CENTER);
-            vfx.playCustomSound(hitLoc, el.swingSound, 0.8f, pitchRand);
+            vfx.playLayeredSound(hitLoc, el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, pitchRand);
         } else if (step == 2) {
             vfx.spawnDiagonalSlash(attacker, el.slash, true, 1.65f);
             vfx.spawnBillboardVfx(hitLoc, el.hitImpact, 1.45f, 10, Display.Billboard.CENTER);
-            vfx.playCustomSound(hitLoc, el.swingSound, 0.85f, pitchRand + 0.15f);
+            vfx.playLayeredSound(hitLoc, el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.85f, pitchRand + 0.15f);
         } else {
             // Combo 3 X-Slash Finisher!
             vfx.spawnCrossSlash(attacker, el.slash, 1.85f);
             vfx.spawnBillboardVfx(hitLoc, el.critImpact, 1.85f, 14, Display.Billboard.CENTER);
-            vfx.playCustomSound(hitLoc, el.impactSound, 0.95f, 1.0f);
+            vfx.playLayeredSound(hitLoc, el.impactSound, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.95f, 1.0f);
             vfx.applyMicroRecoil(attacker, -1.6f);
             Vector kb = attacker.getLocation().getDirection().normalize().multiply(0.45).setY(0.18);
             target.setVelocity(target.getVelocity().add(kb));
@@ -403,11 +446,12 @@ public class LegendaryWeaponManager implements Listener {
 
         if (isCrit || isBackstab) {
             vfx.spawnBillboardVfx(hitLoc.clone().add(0, 0.25, 0), el.critImpact, 1.75f, 12, Display.Billboard.CENTER);
-            vfx.playCustomSound(hitLoc, "littleroom_crownsplitter:halberd_strike", 0.75f, 1.25f);
+            vfx.playLayeredSound(hitLoc, "littleroom_crownsplitter:halberd_strike", Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.75f, 1.25f);
         }
         if ("avarice_greed".equals(def.id())) {
             vfx.spawnBillboardVfx(hitLoc, VfxModel.COIN_BURST, 1.2f, 14, Display.Billboard.CENTER);
         }
+        skillEngine.handleMeleePassive(attacker, target, def, isSafeZoneWorld(attacker.getLocation()));
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -420,12 +464,18 @@ public class LegendaryWeaponManager implements Listener {
         ItemStack hand = player.getInventory().getItemInMainHand();
         LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
         if (def == null) return;
-        if (def.material() == Material.BOW || def.material() == Material.CROSSBOW) return; // Keep bow draw intact
+        if (def.material() == Material.BOW || def.material() == Material.CROSSBOW) return; // Handled on bow shoot/impact
         if (def.bonusDamage() <= 0.0) return; // Cosmetic tool skins don't intercept block tilling/mining
 
-        if (isSafeZoneWorld(player.getLocation())) {
-            player.sendActionBar(mm.deserialize("<yellow>Skill senjata dinonaktifkan di area SafeZone Lobby.</yellow>"));
-            return;
+        boolean inSafeZone = isSafeZoneWorld(player.getLocation());
+        boolean visualOnly = false;
+        if (inSafeZone) {
+            if (isAdminLobbyPreviewAllowed(true, player.hasPermission(Permissions.ADMIN))) {
+                visualOnly = true;
+            } else {
+                player.sendActionBar(mm.deserialize("<yellow>Skill senjata dinonaktifkan di area SafeZone Lobby.</yellow>"));
+                return;
+            }
         }
 
         boolean wantUltimate = player.isSneaking();
@@ -444,86 +494,62 @@ public class LegendaryWeaponManager implements Listener {
             return;
         }
 
-        int cdSec = wantUltimate ? def.skill2CooldownSec() : def.skill1CooldownSec();
+        int cdSec = visualOnly ? 2 : (wantUltimate ? def.skill2CooldownSec() : def.skill1CooldownSec());
+        skillCooldowns.put(cdKey, now + (cdSec * 1000L));
+        skillEngine.castSkill(player, def, wantUltimate, visualOnly);
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onLegendaryBowShoot(EntityShootBowEvent event) {
+        if (!(event.getEntity() instanceof Player shooter)) return;
+        if (!(event.getProjectile() instanceof Projectile proj)) return;
+        ItemStack bow = event.getBow();
+        LegendaryWeaponDef def = identifyWeapon(bow).orElse(null);
+        if (def == null) return;
+
+        boolean inSafeZone = isSafeZoneWorld(shooter.getLocation());
+        boolean visualOnly = false;
+        if (inSafeZone) {
+            if (isAdminLobbyPreviewAllowed(true, shooter.hasPermission(Permissions.ADMIN))) {
+                visualOnly = true;
+            } else {
+                return;
+            }
+        }
+
+        boolean wantUlt = shooter.isSneaking() && def.hasUltimateUnlocked();
+        String cdKey = shooter.getUniqueId() + ":" + def.id() + ":" + (wantUlt ? "2" : "1");
+        long now = System.currentTimeMillis();
+        if (computeCooldownRemainingMs(skillCooldowns.getOrDefault(cdKey, 0L), now) > 0) {
+            return;
+        }
+        int cdSec = visualOnly ? 2 : (wantUlt ? def.skill2CooldownSec() : def.skill1CooldownSec());
         skillCooldowns.put(cdKey, now + (cdSec * 1000L));
 
-        if (wantUltimate) {
-            castUltimateSkill(player, def);
-        } else {
-            castActiveSkill1(player, def);
-        }
+        PersistentDataContainer pdc = proj.getPersistentDataContainer();
+        pdc.set(keyArrowWeaponId, PersistentDataType.STRING, def.id());
+        pdc.set(keyArrowUltimate, PersistentDataType.BYTE, (byte) (wantUlt ? 1 : 0));
+        pdc.set(keyArrowVisualOnly, PersistentDataType.BYTE, (byte) (visualOnly ? 1 : 0));
+        vfx.spawnParticleRing(shooter.getEyeLocation(), WeaponSkillEngine.elementDust(def.element(), 1.15f), 0.75, 12);
     }
 
-    private void castActiveSkill1(Player caster, LegendaryWeaponDef def) {
-        WeaponElement el = def.element();
-        Location eye = caster.getEyeLocation();
-        Vector dir = eye.getDirection().normalize();
-        Location impactLoc = eye.clone().add(dir.clone().multiply(3.8));
-        impactLoc.setY(caster.getLocation().getY() + 0.15);
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onLegendaryArrowHit(ProjectileHitEvent event) {
+        Projectile proj = event.getEntity();
+        if (!(proj.getShooter() instanceof Player shooter)) return;
+        PersistentDataContainer pdc = proj.getPersistentDataContainer();
+        String weaponId = pdc.get(keyArrowWeaponId, PersistentDataType.STRING);
+        if (weaponId == null) return;
 
-        vfx.spawnDiagonalSlash(caster, el.slash, false, 2.25f);
-        vfx.spawnBillboardVfx(impactLoc.clone().add(0, 1.1, 0), el.skill1Vfx, 2.1f, 18, Display.Billboard.CENTER);
-        vfx.playCustomSound(impactLoc, el.impactSound, 1.0f, 1.0f);
-        vfx.applyMicroRecoil(caster, -1.8f);
+        LegendaryWeaponDef def = getWeaponDef(weaponId).orElse(null);
+        if (def == null) return;
+        boolean ult = pdc.getOrDefault(keyArrowUltimate, PersistentDataType.BYTE, (byte) 0) == 1;
+        boolean visualOnly = pdc.getOrDefault(keyArrowVisualOnly, PersistentDataType.BYTE, (byte) 0) == 1
+                || isSafeZoneWorld(proj.getLocation());
 
-        // Apply forward cone/area damage cleanly
-        double skillDmg = 7.5 + def.bonusDamage() * 1.4;
-        for (Entity e : impactLoc.getWorld().getNearbyEntities(impactLoc, 3.6, 2.8, 3.6)) {
-            if (e instanceof LivingEntity target && !e.getUniqueId().equals(caster.getUniqueId())) {
-                if (target instanceof Player && !impactLoc.getWorld().getPVP()) continue;
-                target.damage(skillDmg, caster);
-                applyElementalStatus(el, target, caster, false);
-            }
-        }
-        caster.sendActionBar(mm.deserialize("<#f5c542>" + def.skill1Name() + "</#f5c542> <gray>diaktifkan!</gray>"));
-    }
-
-    private void castUltimateSkill(Player caster, LegendaryWeaponDef def) {
-        WeaponElement el = def.element();
-        Location center = caster.getLocation().add(caster.getLocation().getDirection().setY(0).normalize().multiply(4.2));
-
-        // FULL 4-LAYER ULTIMATE CHOREOGRAPHY!
-        vfx.spawnCrossSlash(caster, el.slash, 2.75f);
-        vfx.spawnGroundShatter(center, el.shatter, 1.65f, 36);
-        vfx.spawnBillboardVfx(center.clone().add(0, 1.6, 0), el.skill2Vfx, 2.85f, 28, Display.Billboard.CENTER);
-        vfx.spawnBillboardVfx(center.clone().add(0, 1.2, 0), el.critImpact, 2.4f, 16, Display.Billboard.CENTER);
-        vfx.playCustomSound(center, el.ultimateSound, 1.1f, 0.95f);
-        vfx.applyMicroRecoil(caster, -3.2f);
-
-        if (el == WeaponElement.VERDANT) {
-            caster.setHealth(Math.min(caster.getMaxHealth(), caster.getHealth() + 6.0));
-            caster.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1, false, false));
-        }
-
-        double ultDmg = 13.0 + def.bonusDamage() * 2.2;
-        for (Entity e : center.getWorld().getNearbyEntities(center, 5.5, 3.5, 5.5)) {
-            if (e instanceof LivingEntity target && !e.getUniqueId().equals(caster.getUniqueId())) {
-                if (target instanceof Player && !center.getWorld().getPVP()) continue;
-                target.damage(ultDmg, caster);
-                applyElementalStatus(el, target, caster, true);
-                if (el == WeaponElement.VOID) {
-                    // Abyssal pull toward rift center!
-                    Vector pull = center.toVector().subtract(target.getLocation().toVector()).normalize().multiply(0.75).setY(0.25);
-                    target.setVelocity(pull);
-                } else {
-                    Vector launch = target.getLocation().toVector().subtract(center.toVector()).normalize().multiply(0.65).setY(0.45);
-                    target.setVelocity(launch);
-                }
-            }
-        }
-        caster.sendActionBar(mm.deserialize("<gold><bold>ULTIMATE:</bold></gold> <white>" + def.skill2Name() + "</white>"));
-    }
-
-    private void applyElementalStatus(WeaponElement el, LivingEntity target, Player caster, boolean ultimate) {
-        int dur = ultimate ? 100 : 60;
-        switch (el) {
-            case SOLAR, CRIMSON -> target.setFireTicks(Math.max(target.getFireTicks(), dur));
-            case VERDANT -> target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, dur, ultimate ? 1 : 0));
-            case FROST -> target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, dur, ultimate ? 2 : 1));
-            case VOID -> target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, dur, 0));
-            case STORM -> target.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, target.getLocation().add(0, 1, 0), 16, 0.4, 0.5, 0.4, 0.1);
-            case COSMIC -> target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, dur, 0));
-        }
+        Location impact = event.getHitEntity() != null ? event.getHitEntity().getLocation() : proj.getLocation();
+        skillEngine.handleBowArrowImpact(shooter, impact, def, ult, visualOnly);
+        pdc.remove(keyArrowWeaponId);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -543,7 +569,8 @@ public class LegendaryWeaponManager implements Listener {
             }
         }
 
-        // Anti-spam 1s kill VFX burst
+        // Anti-spam 1s kill VFX burst + Starmarked kill explosion passive
+        skillEngine.handleKillPassive(killer, event.getEntity(), def);
         long now = System.currentTimeMillis();
         if (now - killFxCooldowns.getOrDefault(killer.getUniqueId(), 0L) >= 1000L) {
             killFxCooldowns.put(killer.getUniqueId(), now);

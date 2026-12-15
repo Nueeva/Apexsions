@@ -110,6 +110,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     private com.apexsions.core.vfx.VfxDisplayManager vfxDisplayManager;
     private com.apexsions.core.cosmetics.CosmeticDisplayManager cosmeticDisplayManager;
     private com.apexsions.core.cosmetics.CosmeticsManager cosmeticsManager;
+    private com.apexsions.core.cosmetics.CosmeticAbilityManager cosmeticAbilityManager;
     private com.apexsions.core.weapons.LegendaryWeaponManager legendaryWeaponManager;
     private com.apexsions.core.motd.MotdManager motdManager;
     private com.apexsions.core.maintenance.MaintenanceManager maintenanceManager;
@@ -322,6 +323,9 @@ public class ApexsionsCorePlugin extends JavaPlugin {
 
             this.legendaryWeaponManager = new com.apexsions.core.weapons.LegendaryWeaponManager(this, this.vfxDisplayManager);
             Bukkit.getPluginManager().registerEvents(this.legendaryWeaponManager, this);
+
+            this.cosmeticAbilityManager = new com.apexsions.core.cosmetics.CosmeticAbilityManager(this);
+            Bukkit.getPluginManager().registerEvents(this.cosmeticAbilityManager, this);
 
             // Death Coordinates Subsystem
             this.deathCoordinateManager = new com.apexsions.core.player.DeathCoordinateManager(this);
@@ -536,6 +540,12 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         // Stop Cosmetics and Rank Animation
         if (rankAnimationManager != null) {
             safeShutdown("rankAnimationManager", rankAnimationManager::stop);
+        }
+        if (cosmeticAbilityManager != null) {
+            safeShutdown("cosmeticAbilityManager", cosmeticAbilityManager::stop);
+        }
+        if (legendaryWeaponManager != null) {
+            safeShutdown("legendaryWeaponManager", legendaryWeaponManager::stop);
         }
         if (cosmeticsManager != null) {
             safeShutdown("cosmeticsManager", cosmeticsManager::stop);
@@ -1025,6 +1035,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.vfx.VfxDisplayManager getVfxDisplayManager() { return vfxDisplayManager; }
     public com.apexsions.core.cosmetics.CosmeticDisplayManager getCosmeticDisplayManager() { return cosmeticDisplayManager; }
     public com.apexsions.core.cosmetics.CosmeticsManager getCosmeticsManager() { return cosmeticsManager; }
+    public com.apexsions.core.cosmetics.CosmeticAbilityManager getCosmeticAbilityManager() { return cosmeticAbilityManager; }
     public com.apexsions.core.weapons.LegendaryWeaponManager getLegendaryWeaponManager() { return legendaryWeaponManager; }
     public LevelRewardsGUI getLevelRewardsGUI() { return levelRewardsGUI; }
     public com.apexsions.core.region.gui.MilestoneRewardPreviewGUI getMilestoneRewardPreviewGUI() { return milestoneRewardPreviewGUI; }
