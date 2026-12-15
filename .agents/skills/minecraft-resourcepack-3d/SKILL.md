@@ -34,3 +34,8 @@ description: >-
 ## 5. Stellarity Merge & Cache-Busting CDN Publish
 - When merging onto the live Stellarity base pack (`apexsions-rp-*.zip`), always preserve `overlay_assets_*`, `pack.mcmeta`, and all non-`apexsions:` providers inside `assets/minecraft/font/default.json`.
 - Publish under content-addressed filename `apexsions-rp-<sha1[:8]>.zip`, verify `HTTP HEAD 200` + exact `Content-Length`, and update `resource-pack`, `resource-pack-sha1`, and a **fresh deterministic `resource-pack-id` UUID** in `server.properties` so clients always re-download instead of reusing cached packs.
+
+## 6. Rod-Line Alignment, Standalone 3D Bobbers & Overhead Fish Poses
+- **Fishing Line Alignment (1st & 3rd Person):** Keep custom 3D rods full-length and angled upward so the vanilla fishing line visually anchors near the rod tip in both 1st-person and 3rd-person views (never short or pitched downward where the line visibly disconnects).
+- **Decoupled 3D Bobbers (Fisch Style):** Keep standalone cosmetic bobbers (`Material.CLAY_BALL`, `CMD 2101–2110`) separate from rods so players can choose `AUTO` (rod-matched) or equip cosmetics (`black_hole`, `royal_crown`, `sakura_lantern`, `golden_duck`) rendered via compact `ItemDisplay` (`scale 0.60–0.72`) + particles.
+- **Overhead 3D Fish & Crisp Drops:** Angle 3D fish `thirdperson_*` displays so held fish lift cleanly above/in front of the player instead of clipping through the torso, orient `ground` transforms upright, and keep `item-stacking.show-single: false` in `ApexsionsCore` so single dropped 3D fish stay clean without noisy `x1` holograms.
