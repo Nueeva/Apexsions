@@ -44,7 +44,7 @@ public class NativeDialogAdapter {
             try {
                 return Class.forName(name);
             } catch (Throwable ignored) {}
-            for (String pName : new String[]{"nightcore", "NightCore", "ExcellentCrates", "excellentcrates"}) {
+            for (String pName : new String[]{"nightcore", "NightCore", "ApexsionsCrates", "apexsionscrates"}) {
                 try {
                     Plugin p = Bukkit.getPluginManager().getPlugin(pName);
                     if (p != null) {
