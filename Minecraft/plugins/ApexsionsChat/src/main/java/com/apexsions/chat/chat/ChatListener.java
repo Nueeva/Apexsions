@@ -66,14 +66,15 @@ public class ChatListener implements Listener {
         }
 
         String finalMessage = modResult.getMessage() != null ? modResult.getMessage() : rawMessage;
-        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false);
-        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, true);
+        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false, false);
+        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, true, false);
+        Component bedrockComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false, true);
 
         // Cancel AsyncChatEvent on private channels (staff, kingdom) so third-party bridges
         // like DiscordSRV never leak private messages to public Discord channels.
         if (!"global".equalsIgnoreCase(channel.getId())) {
             event.setCancelled(true);
-            deliverToChannelRecipients(player, channel, packComponent, fallbackComponent);
+            deliverToChannelRecipients(player, channel, packComponent, bedrockComponent, fallbackComponent);
             return;
         }
 
@@ -85,8 +86,13 @@ public class ChatListener implements Listener {
         });
 
         event.renderer((source, sourceDisplayName, message, viewer) -> {
-            if (viewer instanceof Player viewerPlayer && hasCustomPack(viewerPlayer)) {
-                return packComponent;
+            if (viewer instanceof Player viewerPlayer) {
+                if (hasCustomPack(viewerPlayer)) {
+                    return packComponent;
+                }
+                if (isBedrockViewer(viewerPlayer)) {
+                    return bedrockComponent;
+                }
             }
             return fallbackComponent;
         });

@@ -175,7 +175,7 @@ public final class IdentityFormatter {
 
     /**
      * Multi-tile PUA bitmap glyph sequence matching Apexsions-Bedrock-RP.mcpack font/glyph_E1.png
-     * (each rank card sliced cleanly into 3-5 square 64x64 tiles for crisp Bedrock rendering).
+     * (each rank card sliced cleanly into 3-5 square 64x64 tiles for crisp Bedrock Edition rendering).
      */
     public static @NotNull String getBedrockRankCardGlyphs(@Nullable String rankKey) {
         if (rankKey == null || rankKey.isBlank()) return "\uE16C\uE16D\uE16E\uE16F";
