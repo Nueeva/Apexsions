@@ -476,7 +476,8 @@ public class NameplateManager implements Listener {
     }
 
     private boolean viewerHasPack(@NotNull Player viewer) {
-        return plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(viewer.getUniqueId());
+        if (plugin.getApi() == null) return true;
+        return plugin.getApi().hasCustomResourcePack(viewer.getUniqueId());
     }
 
     private TextDisplay getOrSpawnFallbackDisplay(@NotNull Player owner) {
@@ -550,7 +551,7 @@ public class NameplateManager implements Listener {
                 if (viewer.canSee(display)) {
                     viewer.hideEntity(plugin, display);
                 }
-                if (fallback != null && fallback.isValid() && viewer.canSee(fallback)) {
+                if (fallback != null && fallback != display && fallback.isValid() && viewer.canSee(fallback)) {
                     viewer.hideEntity(plugin, fallback);
                 }
                 continue;
@@ -562,7 +563,7 @@ public class NameplateManager implements Listener {
                 if (viewer.canSee(display)) {
                     viewer.hideEntity(plugin, display);
                 }
-                if (fallback != null && fallback.isValid() && viewer.canSee(fallback)) {
+                if (fallback != null && fallback != display && fallback.isValid() && viewer.canSee(fallback)) {
                     viewer.hideEntity(plugin, fallback);
                 }
                 continue;
@@ -571,7 +572,7 @@ public class NameplateManager implements Listener {
                 if (!viewer.canSee(display)) {
                     viewer.showEntity(plugin, display);
                 }
-                if (fallback != null && fallback.isValid() && viewer.canSee(fallback)) {
+                if (fallback != null && fallback != display && fallback.isValid() && viewer.canSee(fallback)) {
                     viewer.hideEntity(plugin, fallback);
                 }
             } else {
