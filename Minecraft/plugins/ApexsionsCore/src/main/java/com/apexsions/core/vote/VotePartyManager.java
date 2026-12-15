@@ -157,12 +157,25 @@ public class VotePartyManager {
         String safePlayer = (username == null || username.isBlank()) ? "Warga" : username.trim();
         if (!partyTriggered) {
             if (Bukkit.getServer() != null) {
-                Bukkit.broadcast(mm.deserialize(
-                        "<#f5c542>Vote Party</#f5c542> <dark_gray>·</dark_gray> <white><player></white> <gray>baru saja vote!</gray> "
-                                + "<gold>" + snapshotCurrent + "/" + snapshotThreshold + "</gold> "
-                                + "<dark_gray>(" + (snapshotThreshold - snapshotCurrent) + " lagi)</dark_gray>",
-                        Placeholder.unparsed("player", safePlayer)
-                ));
+                Player voter = Bukkit.getPlayerExact(safePlayer);
+                if (voter != null && plugin != null && plugin.getApi() != null) {
+                    String voterRank = plugin.getApi().getPlayerRankKey(voter.getUniqueId());
+                    plugin.getApi().broadcastPerViewer(hasPack -> mm.deserialize(
+                            "<#f5c542>Vote Party</#f5c542> <dark_gray>·</dark_gray> "
+                                    + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(voterRank, hasPack)
+                                    + " <white><player></white> <gray>baru saja vote!</gray> "
+                                    + "<gold>" + snapshotCurrent + "/" + snapshotThreshold + "</gold> "
+                                    + "<dark_gray>(" + (snapshotThreshold - snapshotCurrent) + " lagi)</dark_gray>",
+                            Placeholder.unparsed("player", safePlayer)
+                    ));
+                } else {
+                    Bukkit.broadcast(mm.deserialize(
+                            "<#f5c542>Vote Party</#f5c542> <dark_gray>·</dark_gray> <white><player></white> <gray>baru saja vote!</gray> "
+                                    + "<gold>" + snapshotCurrent + "/" + snapshotThreshold + "</gold> "
+                                    + "<dark_gray>(" + (snapshotThreshold - snapshotCurrent) + " lagi)</dark_gray>",
+                            Placeholder.unparsed("player", safePlayer)
+                    ));
+                }
             }
             return false;
         }

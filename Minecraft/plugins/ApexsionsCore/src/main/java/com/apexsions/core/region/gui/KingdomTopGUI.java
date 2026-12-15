@@ -136,6 +136,7 @@ public class KingdomTopGUI implements Listener {
         }
 
         // 5. Render 10-Slot Symmetrical Pyramid with Player Heads
+        boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
         for (int i = 0; i < PYRAMID_SLOTS.length; i++) {
             int slot = PYRAMID_SLOTS[i];
             int rankNum = i + 1;
@@ -155,8 +156,11 @@ public class KingdomTopGUI implements Listener {
                 };
 
                 String title = plugin.getLevelTitleResolver() != null ? plugin.getLevelTitleResolver().resolveTitle(region, topP.getLevel()) : "Citizen";
+                String topRankKey = plugin.getApi() != null ? plugin.getApi().getPlayerRankKey(topP.getUuid()) : "wanderer";
+                String topRankBadge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(topRankKey, viewerHasPack);
 
                 List<Component> pLore = new ArrayList<>();
+                pLore.add(miniMessage.deserialize("<gray>Rank:</gray> " + topRankBadge));
                 pLore.add(miniMessage.deserialize("<gray>Peringkat: <gold>#" + rankNum + "</gold></gray>"));
                 pLore.add(miniMessage.deserialize("<gray>Gelar: <yellow>" + title + "</yellow></gray>"));
                 pLore.add(miniMessage.deserialize("<gray>Level Karakter: <gold><bold>Lv. " + topP.getLevel() + "</bold></gold></gray>"));
@@ -179,7 +183,10 @@ public class KingdomTopGUI implements Listener {
                 Collections.singletonList(miniMessage.deserialize("<gray>Kembali ke menu profil kerajaan</gray>"))));
 
         // Slot 49: Player's Own Rank Card (Player Head)
+        String myRankKey = plugin.getApi() != null ? plugin.getApi().getPlayerRankKey(player.getUniqueId()) : "wanderer";
+        String myRankBadge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(myRankKey, viewerHasPack);
         List<Component> myRankLore = new ArrayList<>();
+        myRankLore.add(miniMessage.deserialize("<gray>Rank:</gray> " + myRankBadge));
         myRankLore.add(miniMessage.deserialize("<gray>Nama: <white>" + player.getName() + "</white></gray>"));
         myRankLore.add(miniMessage.deserialize("<gray>Kerajaan: <yellow>" + region.getDisplayName() + "</yellow></gray>"));
         myRankLore.add(miniMessage.deserialize("<gray>Peringkat Anda: <gold><bold>" + rankDisplay + "</bold></gold></gray>"));

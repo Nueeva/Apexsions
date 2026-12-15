@@ -277,7 +277,7 @@ public class RankAnimationManager {
             return ranksConfig.getString("ranks." + rankKey + ".prefix", "<gray>[Wanderer]</gray> ");
         }
 
-        return com.apexsions.core.api.IdentityFormatter.formatRankBadgeMiniMessage(rankKey) + " ";
+        return com.apexsions.core.api.IdentityFormatter.formatRankPillFallbackMiniMessage(rankKey) + " ";
     }
 
     /**

@@ -27,11 +27,18 @@ public class DeathListener implements Listener {
 
         Player victim = event.getPlayer();
 
-        // 1. Format luxury death message
-        Component formattedMessage = formatter.format(event);
+        // 1. Format per-viewer death message (pixel-art rank card for Java RP, crisp pill for Bedrock/console)
+        Component packMessage = formatter.formatForViewer(event, true);
+        Component fallbackMessage = formatter.formatForViewer(event, false);
 
-        // 2. Set as official Paper death message (replaces vanilla/plain death message)
-        event.deathMessage(formattedMessage);
+        // 2. Suppress default single broadcast and deliver per-viewer
+        event.deathMessage(null);
+        for (Player viewer : org.bukkit.Bukkit.getOnlinePlayers()) {
+            boolean viewerHasPack = plugin.getApexsionsCoreHook() != null
+                    && plugin.getApexsionsCoreHook().hasCustomResourcePack(viewer.getUniqueId());
+            viewer.sendMessage(viewerHasPack ? packMessage : fallbackMessage);
+        }
+        org.bukkit.Bukkit.getConsoleSender().sendMessage(fallbackMessage);
 
         // 3. Optional subtle death sound for victim / world
         if (plugin.getConfigManager().getMainConfig().getBoolean("sounds.death.enabled", false)) {

@@ -84,8 +84,12 @@ public class KingdomProfileGUI implements Listener {
         SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
         if (skullMeta != null) {
             skullMeta.setOwningPlayer(player);
+            boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
+            String rankKey = plugin.getApi() != null ? plugin.getApi().getPlayerRankKey(player.getUniqueId()) : "wanderer";
+            String rankBadge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
             skullMeta.displayName(miniMessage.deserialize("<gold><bold>Profil: " + player.getName() + "</bold></gold>"));
             List<Component> lore = new ArrayList<>();
+            lore.add(miniMessage.deserialize("<gray>Rank:</gray> " + rankBadge));
             lore.add(miniMessage.deserialize("<gray>Level: <gold><bold>" + level + "</bold></gold> <dark_gray>/ 100</dark_gray></gray>"));
             lore.add(miniMessage.deserialize("<gray>Gelar: <yellow>" + levelTitle + "</yellow></gray>"));
             lore.add(miniMessage.deserialize("<gray>EXP: <yellow>" + xp + "</yellow><dark_gray>/</dark_gray><gold>" + (nextXp == Long.MAX_VALUE ? "MAX" : nextXp) + "</gold> <gray>(" + percent + "%)</gray></gray>"));

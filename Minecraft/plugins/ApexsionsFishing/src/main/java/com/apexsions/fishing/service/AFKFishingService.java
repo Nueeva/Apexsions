@@ -685,6 +685,30 @@ public class AFKFishingService {
         } catch (Throwable ignored) {}
     }
 
+    private void broadcastCatchWithRank(Player catcher, String rarityTag, String fishDisplayMm, String weightMm) {
+        Component fishComp = mm.deserialize(fishDisplayMm);
+        try {
+            if (ApexsionsCoreProvider.isAvailable()) {
+                var coreApi = ApexsionsCoreProvider.get();
+                String rKey = coreApi.getPlayerRankKey(catcher.getUniqueId());
+                coreApi.broadcastPerViewer(hasPack -> mm.deserialize(
+                        plugin.getMessagePrefix()
+                                + rarityTag + " "
+                                + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, hasPack)
+                                + " <white><bold><player></bold></white> <gray>menangkap</gray> <fish> " + weightMm,
+                        Placeholder.unparsed("player", catcher.getName()),
+                        Placeholder.component("fish", fishComp)
+                ));
+                return;
+            }
+        } catch (Throwable ignored) {}
+        Bukkit.broadcast(mm.deserialize(
+                plugin.getMessagePrefix() + rarityTag + " <white><bold><player></bold></white> <gray>menangkap</gray> <fish> " + weightMm,
+                Placeholder.unparsed("player", catcher.getName()),
+                Placeholder.component("fish", fishComp)
+        ));
+    }
+
     public void notifyRareCatch(Player player, LootGenerator.CatchResult result) {
         if (result == null || result.lootItem == null) return;
         FishRarity rarity = result.lootItem.getRarity();
@@ -694,14 +718,7 @@ public class AFKFishingService {
 
         if (result.isSecret || rarity == FishRarity.SECRET) {
             if (plugin.getConfig().getBoolean("settings.broadcasts.secret-catch", true)) {
-                Component msg = mm.deserialize(
-                        plugin.getMessagePrefix()
-                                + "<#f43f5e><bold>[SECRET]</bold></#f43f5e> <white><bold><player></bold></white> <gray>menangkap</gray> <fish> <gold>("
-                                + weightStr + " kg)</gold>",
-                        Placeholder.unparsed("player", player.getName()),
-                        Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
-                );
-                Bukkit.broadcast(msg);
+                broadcastCatchWithRank(player, "<#f43f5e><bold>[SECRET]</bold></#f43f5e>", result.lootItem.getDisplayName(), "<gold>(" + weightStr + " kg)</gold>");
                 sendDiscordCatchAlert("SECRET", player.getName(), result.lootItem.getDisplayName(), weightStr);
             }
             if (world != null) {
@@ -719,14 +736,7 @@ public class AFKFishingService {
             }
         } else if (rarity == FishRarity.LEGENDARY) {
             if (plugin.getConfig().getBoolean("settings.broadcasts.legendary-catch", true)) {
-                Component msg = mm.deserialize(
-                        plugin.getMessagePrefix()
-                                + "<#f5c542><bold>[LEGENDARY]</bold></#f5c542> <white><bold><player></bold></white> <gray>menangkap</gray> <fish> <yellow>("
-                                + weightStr + " kg)</yellow>",
-                        Placeholder.unparsed("player", player.getName()),
-                        Placeholder.component("fish", mm.deserialize(result.lootItem.getDisplayName()))
-                );
-                Bukkit.broadcast(msg);
+                broadcastCatchWithRank(player, "<#f5c542><bold>[LEGENDARY]</bold></#f5c542>", result.lootItem.getDisplayName(), "<yellow>(" + weightStr + " kg)</yellow>");
                 sendDiscordCatchAlert("LEGENDARY", player.getName(), result.lootItem.getDisplayName(), weightStr);
             } else {
                 player.sendMessage(mm.deserialize(

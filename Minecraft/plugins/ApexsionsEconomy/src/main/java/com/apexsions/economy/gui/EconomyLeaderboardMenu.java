@@ -50,7 +50,7 @@ public class EconomyLeaderboardMenu extends Gui {
     }
 
     private static String currencyLabel(String currencyId) {
-        if ("diamond".equalsIgnoreCase(currencyId)) return "Diamond 💎";
+        if ("diamond".equalsIgnoreCase(currencyId)) return "Diamond ◆";
         if ("rupiah".equalsIgnoreCase(currencyId)) return "Rupiah (Rp.)";
         return currencyId != null ? currencyId.toUpperCase() : "Rupiah (Rp.)";
     }
@@ -95,14 +95,21 @@ public class EconomyLeaderboardMenu extends Gui {
         }));
 
         setButton(2, new GuiButton(new ItemBuilder(Material.DIAMOND)
-                .miniName(currencyId.equals("diamond") ? "<aqua><bold>Top Diamond 💎 [Aktif]</bold></aqua>" : "<aqua><bold>Top Diamond 💎</bold></aqua>")
-                .miniLore(List.of("<gray>Peringkat kekayaan Diamond 💎 (Top 100).</gray>", "", "<yellow>Tap / Klik untuk beralih</yellow>"))
+                .miniName(currencyId.equals("diamond") ? "<aqua><bold>Top Diamond ◆ [Aktif]</bold></aqua>" : "<aqua><bold>Top Diamond ◆</bold></aqua>")
+                .miniLore(List.of("<gray>Peringkat kekayaan Diamond ◆ (Top 100).</gray>", "", "<yellow>Tap / Klik untuk beralih</yellow>"))
                 .build(), event -> {
             new EconomyLeaderboardMenu(plugin, player, "diamond", parent, 1).open();
         }));
 
         // 2. Profil Kamu Card (Slot 4 - Player Head)
         List<Component> profileLore = new ArrayList<>();
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                String selfBadge = com.apexsions.core.api.ApexsionsCoreProvider.get()
+                        .formatRankBadgeForViewer(player.getUniqueId(), player.getUniqueId());
+                profileLore.add(MM.deserialize("<gray>Rank:</gray> " + selfBadge));
+            }
+        } catch (Throwable ignored) {}
         profileLore.add(MM.deserialize("<gray>Nama: <white><name></white></gray>", Placeholder.unparsed("name", player.getName())));
         profileLore.add(MM.deserialize("<gray>Saldo: <yellow><bal></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.formatFull(myBal, curr))));
         if (!isExempt) {
@@ -139,10 +146,16 @@ public class EconomyLeaderboardMenu extends Gui {
                     rankTag + "<white><name></white> <dark_gray>[</dark_gray>" + statusTag + "<dark_gray>]</dark_gray>",
                     Placeholder.unparsed("name", name)
             );
-            List<Component> headLore = List.of(
-                    MM.deserialize("<gray>Saldo: <yellow><bold><bal></bold></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.formatFull(entry.getBalance(), curr))),
-                    MM.deserialize("<gray>Status: </gray>" + statusTag)
-            );
+            List<Component> headLore = new ArrayList<>();
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    String topBadge = com.apexsions.core.api.ApexsionsCoreProvider.get()
+                            .formatRankBadgeForViewer(entry.getUuid(), player.getUniqueId());
+                    headLore.add(MM.deserialize("<gray>Rank:</gray> " + topBadge));
+                }
+            } catch (Throwable ignored) {}
+            headLore.add(MM.deserialize("<gray>Saldo: <yellow><bold><bal></bold></yellow></gray>", Placeholder.unparsed("bal", NumberFormatUtil.formatFull(entry.getBalance(), curr))));
+            headLore.add(MM.deserialize("<gray>Status: </gray>" + statusTag));
 
             ItemStack head = new ItemBuilder(Material.PLAYER_HEAD)
                     .skullOwner(op)

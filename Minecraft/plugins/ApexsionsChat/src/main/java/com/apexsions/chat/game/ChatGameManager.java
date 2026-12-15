@@ -138,12 +138,31 @@ public class ChatGameManager {
                         ? " <dark_gray>·</dark_gray> <yellow>+" + xp + " XP</yellow>"
                         : "";
 
-                Bukkit.broadcast(miniMessage.deserialize(
-                        "<dark_gray>[<green>Kuis</green>]</dark_gray> <white>"
-                        + player.getName() + "</white> <gray>menjawab benar dalam</gray> <yellow>"
-                        + timeFormatted + "d</yellow> <dark_gray>(</dark_gray><yellow>" + game.getAnswer() + "</yellow><dark_gray>)</dark_gray>"
-                        + rewardText
-                ));
+                String winnerRank = (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable())
+                        ? plugin.getApexsionsCoreHook().getPlayerRankKey(player.getUniqueId())
+                        : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer");
+                String safeWinner = miniMessage.escapeTags(player.getName());
+                String safeAnswer = miniMessage.escapeTags(game.getAnswer());
+                Component packWin = miniMessage.deserialize(
+                        "<dark_gray>[<green>Kuis</green>]</dark_gray> "
+                                + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(winnerRank, true)
+                                + " <white>" + safeWinner + "</white> <gray>menjawab benar dalam</gray> <yellow>"
+                                + timeFormatted + "d</yellow> <dark_gray>(</dark_gray><yellow>" + safeAnswer + "</yellow><dark_gray>)</dark_gray>"
+                                + rewardText
+                );
+                Component fallbackWin = miniMessage.deserialize(
+                        "<dark_gray>[<green>Kuis</green>]</dark_gray> "
+                                + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(winnerRank, false)
+                                + " <white>" + safeWinner + "</white> <gray>menjawab benar dalam</gray> <yellow>"
+                                + timeFormatted + "d</yellow> <dark_gray>(</dark_gray><yellow>" + safeAnswer + "</yellow><dark_gray>)</dark_gray>"
+                                + rewardText
+                );
+                for (Player viewer : Bukkit.getOnlinePlayers()) {
+                    boolean hasPack = plugin.getApexsionsCoreHook() != null
+                            && plugin.getApexsionsCoreHook().hasCustomResourcePack(viewer.getUniqueId());
+                    viewer.sendMessage(hasPack ? packWin : fallbackWin);
+                }
+                Bukkit.getConsoleSender().sendMessage(fallbackWin);
 
                 // Dispatch sound and rewards on main server thread
                 Bukkit.getScheduler().runTask(plugin, () -> {

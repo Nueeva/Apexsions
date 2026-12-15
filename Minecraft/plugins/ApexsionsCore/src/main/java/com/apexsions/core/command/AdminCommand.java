@@ -449,9 +449,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         plugin.getPlayerDataService().getCached(target.getUniqueId()).ifPresentOrElse(data -> {
-            sender.sendMessage(miniMessage.deserialize("<#f5c542>Profil Pemain</#f5c542> <dark_gray>·</dark_gray> <white><target></white>",
+            boolean viewerHasPack = sender instanceof Player sp && plugin.getApi() != null
+                    && plugin.getApi().hasCustomResourcePack(sp.getUniqueId());
+            String rankKey = plugin.getApi() != null ? plugin.getApi().getPlayerRankKey(target.getUniqueId()) : "wanderer";
+            String rankBadge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
+            String unified = plugin.getApi() != null ? plugin.getApi().getUnifiedTitleOfKingdomFormatted(target.getUniqueId()) : "<#94a3b8>Novice</#94a3b8>";
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Profil Pemain</#f5c542> <dark_gray>·</dark_gray> " + rankBadge + " <white><target></white>",
                     Placeholder.unparsed("target", target.getName())));
-            sender.sendMessage(miniMessage.deserialize("<gray>Level: <gold>" + data.getLevel() + "</gold> <dark_gray>·</dark_gray> XP: <white>" + data.getXp() + "</white></gray>"));
+            sender.sendMessage(miniMessage.deserialize("<gray>Identitas:</gray> " + unified + " <dark_gray>·</dark_gray> <gray>Level: <gold>" + data.getLevel() + "</gold> <dark_gray>·</dark_gray> XP: <white>" + data.getXp() + "</white></gray>"));
             String regionName = data.getRegionId() != null ?
                     plugin.getRegionManager().getRegion(data.getRegionId()).map(Region::getKey).orElse("Tidak Diketahui") : "Belum Memilih";
             sender.sendMessage(miniMessage.deserialize("<gray>Kerajaan: <gold>" + regionName + "</gold> <dark_gray>·</dark_gray> Hadiah Diklaim: <white>" + data.getClaimedRewards().size() + "</white></gray>"));
