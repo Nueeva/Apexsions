@@ -189,7 +189,7 @@ public class ResourcePackTracker implements Listener {
         Server server = Bukkit.getServer();
         if (server != null) {
             Player p = server.getPlayer(uuid);
-            if (p != null && p.getName().startsWith(".")) return true;
+            if (p != null && p.getName() != null && p.getName().startsWith(".")) return true;
         }
         return false;
     }

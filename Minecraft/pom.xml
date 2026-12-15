@@ -11,7 +11,7 @@
 
     <name>Apexsions Minecraft (aggregator)</name>
     <description>
-        Maven aggregator for the official 9-plugin Apexsions suite. Modules depend on each
+        Maven aggregator for the official 9-plugin Apexsions suite (Paper 26.3 / Bedrock-safe). Modules depend on each
         other via normal Maven coordinates; sibling target/*.jar references are
         resolved through the reactor instead of system-scope dependencies.
     </description>
