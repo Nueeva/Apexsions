@@ -130,19 +130,30 @@ public class ChatListener implements Listener {
             heldItem = mainHand != null ? mainHand.clone() : null;
         }
 
-        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false);
-        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, true);
-        deliverToChannelRecipients(player, channel, packComponent, fallbackComponent);
+        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false, false);
+        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, true, false);
+        Component bedrockComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false, true);
+        deliverToChannelRecipients(player, channel, packComponent, bedrockComponent, fallbackComponent);
         return true;
     }
 
-    private void deliverToChannelRecipients(Player sender, ChatChannel channel, Component packComponent, Component fallbackComponent) {
+    private void deliverToChannelRecipients(Player sender, ChatChannel channel, Component packComponent, Component bedrockComponent, Component fallbackComponent) {
         for (Player recipient : Bukkit.getOnlinePlayers()) {
             if (channel.canReceive(recipient, sender)) {
-                recipient.sendMessage(hasCustomPack(recipient) ? packComponent : fallbackComponent);
+                if (hasCustomPack(recipient)) {
+                    recipient.sendMessage(packComponent);
+                } else if (isBedrockViewer(recipient)) {
+                    recipient.sendMessage(bedrockComponent);
+                } else {
+                    recipient.sendMessage(fallbackComponent);
+                }
             }
         }
         Bukkit.getConsoleSender().sendMessage(fallbackComponent);
+    }
+
+    private boolean isBedrockViewer(Player viewer) {
+        return viewer != null && com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(viewer.getUniqueId());
     }
 
     private boolean hasCustomPack(Player viewer) {
@@ -218,32 +229,47 @@ public class ChatListener implements Listener {
 
         if (plugin.getConfigManager().getMainConfig().getBoolean("join-quit-messages.enabled", true)) {
             String defaultJoin = "<#4ade80>+</#4ade80> {rank} {identity} <#64748b>·</#64748b> <white>{player}</white> <#94a3b8>bergabung ke server</#94a3b8>";
-            Component packComp = buildJoinQuitComponent(player, "join-quit-messages.join-format", defaultJoin, true);
-            Component fallbackComp = buildJoinQuitComponent(player, "join-quit-messages.join-format", defaultJoin, false);
+            Component packComp = buildJoinQuitComponent(player, "join-quit-messages.join-format", defaultJoin, true, false);
+            Component bedrockComp = buildJoinQuitComponent(player, "join-quit-messages.join-format", defaultJoin, false, true);
+            Component fallbackComp = buildJoinQuitComponent(player, "join-quit-messages.join-format", defaultJoin, false, false);
             if (event != null) {
                 event.joinMessage(null);
             }
-            deliverBroadcast(packComp, fallbackComp);
+            deliverBroadcast(packComp, bedrockComp, fallbackComp);
         }
 
         checkUnreadMail(player);
     }
 
     private void deliverBroadcast(Component packComponent, Component fallbackComponent) {
+        deliverBroadcast(packComponent, fallbackComponent, fallbackComponent);
+    }
+
+    private void deliverBroadcast(Component packComponent, Component bedrockComponent, Component fallbackComponent) {
         for (Player recipient : Bukkit.getOnlinePlayers()) {
-            recipient.sendMessage(hasCustomPack(recipient) ? packComponent : fallbackComponent);
+            if (hasCustomPack(recipient)) {
+                recipient.sendMessage(packComponent);
+            } else if (isBedrockViewer(recipient)) {
+                recipient.sendMessage(bedrockComponent);
+            } else {
+                recipient.sendMessage(fallbackComponent);
+            }
         }
         Bukkit.getConsoleSender().sendMessage(fallbackComponent);
     }
 
     public Component buildJoinQuitComponent(Player player, String configPath, String defaultTemplate, boolean viewerHasPack) {
+        return buildJoinQuitComponent(player, configPath, defaultTemplate, viewerHasPack, false);
+    }
+
+    public Component buildJoinQuitComponent(Player player, String configPath, String defaultTemplate, boolean viewerHasPack, boolean viewerIsBedrock) {
         UUID uuid = player.getUniqueId();
         boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
 
         String rankKey = coreAvailable
                 ? plugin.getApexsionsCoreHook().getPlayerRankKey(uuid)
                 : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer");
-        String rank = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
+        String rank = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, viewerIsBedrock);
         String kingdom = "Belum Memilih";
         String identity;
 

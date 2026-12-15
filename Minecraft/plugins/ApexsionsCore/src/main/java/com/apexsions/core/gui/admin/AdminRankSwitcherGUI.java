@@ -99,9 +99,10 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
 
         boolean isSelf = target.getUniqueId().equals(admin.getUniqueId());
         boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(admin.getUniqueId());
+        boolean viewerIsBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(admin.getUniqueId());
         LuckPermsHook lp = plugin.getLuckPermsHook();
         String currentRank = (lp != null) ? lp.getPlayerRankKey(target) : "wanderer";
-        String currentBadge = IdentityFormatter.formatRankBadgeForViewer(currentRank, viewerHasPack);
+        String currentBadge = IdentityFormatter.formatRankBadgeForViewer(currentRank, viewerHasPack, viewerIsBedrock);
 
         // Header Slot 4: Status & Info
         List<String> headerLore = new ArrayList<>();
@@ -122,7 +123,7 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
             RankSlotMeta meta = entry.getValue();
             boolean active = currentRank.equalsIgnoreCase(meta.rankKey())
                     || (meta.rankKey().equals("wanderer") && currentRank.equalsIgnoreCase("default"));
-            String badge = IdentityFormatter.formatRankBadgeForViewer(meta.rankKey(), viewerHasPack);
+            String badge = IdentityFormatter.formatRankBadgeForViewer(meta.rankKey(), viewerHasPack, viewerIsBedrock);
             String plainName = IdentityFormatter.getRankPlainName(meta.rankKey());
             String hex = IdentityFormatter.getRankHex(meta.rankKey());
             String pillFallback = IdentityFormatter.formatRankPillFallbackMiniMessage(meta.rankKey());

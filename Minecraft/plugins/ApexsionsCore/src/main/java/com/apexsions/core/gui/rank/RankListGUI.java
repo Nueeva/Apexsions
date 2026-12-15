@@ -58,7 +58,8 @@ public class RankListGUI implements InventoryHolder {
 
         String currentRank = plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer";
         boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
-        String currentRankDisplay = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(currentRank, viewerHasPack);
+        boolean viewerIsBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
+        String currentRankDisplay = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(currentRank, viewerHasPack, viewerIsBedrock);
 
         // Header Slot 4: Overview
         ItemStack header = new ItemStack(Material.NETHER_STAR);
@@ -188,7 +189,8 @@ public class RankListGUI implements InventoryHolder {
         ItemStack item = new ItemStack(icon);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            String badge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
+            boolean isBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
+            String badge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, isBedrock);
             String hex = com.apexsions.core.api.IdentityFormatter.getRankHex(rankKey);
             String plain = com.apexsions.core.api.IdentityFormatter.getRankPlainName(rankKey);
             meta.displayName(mm.deserialize(badge + " <" + hex + "><bold>" + plain + "</bold></" + hex + ">"));

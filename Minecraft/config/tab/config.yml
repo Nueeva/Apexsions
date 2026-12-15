@@ -76,7 +76,7 @@ scoreboard:
       - '<gray>⏰ %time%</gray> <#94a3b8>·</#94a3b8> <aqua>%ping%ms</aqua> <#94a3b8>·</#94a3b8> <green>%apexsions_online% Online</green>'
       - ''
       - '<#f1c40f><bold>>> PROFIL</bold></#f1c40f>'
-      - ' <gold>👑</gold> <white>RANK:</white> %apexsions_rank_pill%'
+      - ' <gold>👑</gold> <white>RANK:</white> %apexsions_rank_glyph%'
       - ' <yellow>🏛</yellow> <white>KINGDOM:</white> %apexsions_kingdom_badge%'
       - ' <light_purple>🏅</light_purple> <white>TITLE:</white> <yellow>%apexsions_effective_title%</yellow>'
       - ''

@@ -174,11 +174,50 @@ public final class IdentityFormatter {
     }
 
     /**
-     * Per-viewer rank badge: pixel-art bitmap glyph if the viewer loaded Apexsions-RP,
-     * otherwise crisp styled MiniMessage pill fallback (0% broken tofu boxes).
+     * Multi-tile PUA bitmap glyph sequence matching Apexsions-Bedrock-RP.mcpack font/glyph_E1.png
+     * (each rank card sliced cleanly into 3-5 square 64x64 tiles for crisp Bedrock rendering).
+     */
+    public static @NotNull String getBedrockRankCardGlyphs(@Nullable String rankKey) {
+        if (rankKey == null || rankKey.isBlank()) return "\uE16C\uE16D\uE16E\uE16F";
+        return switch (rankKey.toLowerCase(Locale.ROOT).trim()) {
+            case "ancestor", "owner" -> "\uE140\uE141\uE142\uE143\uE144";
+            case "architect" -> "\uE145\uE146\uE147\uE148\uE149";
+            case "overseer" -> "\uE14A\uE14B\uE14C\uE14D\uE14E";
+            case "warden", "admin", "headadmin" -> "\uE14F\uE150\uE151\uE152";
+            case "herald", "mod", "moderator" -> "\uE153\uE154\uE155\uE156";
+            case "sions" -> "\uE157\uE158\uE159";
+            case "emperor" -> "\uE15A\uE15B\uE15C\uE15D";
+            case "sovereign" -> "\uE15E\uE15F\uE160\uE161\uE162";
+            case "archon" -> "\uE163\uE164\uE165\uE166";
+            case "ascendant" -> "\uE167\uE168\uE169\uE16A\uE16B";
+            default -> "\uE16C\uE16D\uE16E\uE16F";
+        };
+    }
+
+    /**
+     * Renders the Bedrock multi-tile pixel-art rank card wrapped in pure white for true PNG colors.
+     */
+    public static @NotNull String formatBedrockRankCardMiniMessage(@Nullable String rankKey) {
+        return "<white>" + getBedrockRankCardGlyphs(rankKey) + "</white>";
+    }
+
+    /**
+     * Per-viewer rank badge: Java pixel-art glyph if viewer loaded Java RP,
+     * Bedrock multi-tile pixel-art card if viewer is on Bedrock (Geyser pack),
+     * otherwise crisp styled MiniMessage pill fallback.
      */
     public static @NotNull String formatRankBadgeForViewer(@Nullable String rankKey, boolean viewerHasPack) {
         return viewerHasPack ? formatRankBadgeGlyphMiniMessage(rankKey) : formatRankPillFallbackMiniMessage(rankKey);
+    }
+
+    public static @NotNull String formatRankBadgeForViewer(@Nullable String rankKey, boolean viewerHasJavaPack, boolean viewerIsBedrock) {
+        if (viewerHasJavaPack) {
+            return formatRankBadgeGlyphMiniMessage(rankKey);
+        }
+        if (viewerIsBedrock) {
+            return formatBedrockRankCardMiniMessage(rankKey);
+        }
+        return formatRankPillFallbackMiniMessage(rankKey);
     }
 
     public static @NotNull String formatChannelPrefixForViewer(@Nullable String channelId, @NotNull String fallbackPrefix, boolean viewerHasPack) {
@@ -424,6 +463,16 @@ public final class IdentityFormatter {
     public static @NotNull String formatNameplateRankPrefixMiniMessage(@Nullable String rankKey, boolean useCardGlyph) {
         if (useCardGlyph) {
             return formatRankBadgeGlyphMiniMessage(rankKey) + " ";
+        }
+        return formatNameplateRankPrefixMiniMessage(rankKey);
+    }
+
+    public static @NotNull String formatNameplateRankPrefixMiniMessage(@Nullable String rankKey, boolean useJavaCard, boolean useBedrockCard) {
+        if (useJavaCard) {
+            return formatRankBadgeGlyphMiniMessage(rankKey) + " ";
+        }
+        if (useBedrockCard) {
+            return formatBedrockRankCardMiniMessage(rankKey) + " ";
         }
         return formatNameplateRankPrefixMiniMessage(rankKey);
     }

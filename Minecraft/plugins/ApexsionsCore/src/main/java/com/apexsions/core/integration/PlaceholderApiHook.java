@@ -324,7 +324,8 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
             case "rank_glyph": {
                 String rKey = plugin.getApi().getPlayerRankKey(data.getUuid());
                 boolean hasPack = plugin.getApi().hasCustomResourcePack(data.getUuid());
-                return com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, hasPack);
+                boolean isBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(data.getUuid());
+                return com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, hasPack, isBedrock);
             }
 
             case "kingdom_glyph": {
@@ -503,10 +504,12 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
         if (subject == null) return "";
         boolean viewerHasPack = viewer != null && plugin.getApi() != null
                 && plugin.getApi().hasCustomResourcePack(viewer.getUniqueId());
+        boolean viewerIsBedrock = viewer != null
+                && com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(viewer.getUniqueId());
         return switch (identifier.toLowerCase()) {
             case "rank_glyph", "rank_card", "rank_badge" -> {
                 String rKey = plugin.getApi().getPlayerRankKey(subject.getUniqueId());
-                yield com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, viewerHasPack);
+                yield com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, viewerHasPack, viewerIsBedrock);
             }
             case "kingdom_glyph" -> {
                 if (!viewerHasPack) yield "";

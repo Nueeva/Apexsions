@@ -48,6 +48,17 @@ public class ChatFormatter {
             ItemStack heldItemSnapshot,
             boolean viewerHasPack
     ) {
+        return formatForViewer(player, channel, rawMessage, heldItemSnapshot, viewerHasPack, false);
+    }
+
+    public Component formatForViewer(
+            Player player,
+            ChatChannel channel,
+            String rawMessage,
+            ItemStack heldItemSnapshot,
+            boolean viewerHasPack,
+            boolean viewerIsBedrock
+    ) {
         UUID uuid = player.getUniqueId();
 
         boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
@@ -57,8 +68,8 @@ public class ChatFormatter {
                 ? profile.activeTitle()
                 : (profile != null ? profile.levelTitle() : "Wanderer");
         String rankKey = resolveRankKey(player, uuid, coreAvailable);
-        String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
-        String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack);
+        String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, viewerIsBedrock);
+        String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack || viewerIsBedrock);
         int level = profile != null ? profile.level() : 1;
         String regionKey = profile != null ? profile.kingdomKey() : "NONE";
         String kingdomTag = getKingdomTag(regionKey);

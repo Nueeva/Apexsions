@@ -113,7 +113,8 @@ public class SocialProfileGUI extends BaseChatGUI {
                     ? plugin.getApexsionsCoreHook().getPlayerRankKey(target.getUniqueId())
                     : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(target) : "wanderer");
             boolean viewerHasPack = coreAvailable && plugin.getApexsionsCoreHook().hasCustomResourcePack(viewer.getUniqueId());
-            String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
+            boolean viewerIsBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(viewer.getUniqueId());
+            String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, viewerIsBedrock);
             String identity = coreAvailable
                     ? plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(target.getUniqueId())
                     : IdentityFormatter.formatTitleOfKingdomMiniMessage("Wanderer", "NONE", null, rankKey, false);

@@ -732,7 +732,7 @@ public class NameplateManager implements Listener {
                 IdentityFormatter.formatTieredNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
         );
         Component line2 = mm.deserialize(
-                IdentityFormatter.formatNameplateRankPrefixMiniMessage(rankKey, useCardGlyph)
+                IdentityFormatter.formatNameplateRankPrefixMiniMessage(rankKey, useCardGlyph, !useCardGlyph)
         ).append(Component.text(player.getName(), NamedTextColor.WHITE));
 
         return line1.append(Component.newline()).append(line2);
