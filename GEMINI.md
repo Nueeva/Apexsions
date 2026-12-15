@@ -121,3 +121,10 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
 ## 9. Knowledge Graph (`graphify-out/`)
 
 Consult `graphify query "<concept>"` / `graphify path "<A>" "<B>"` before broad manual scans, and run `graphify update .` after code changes (local AST-only, zero token cost).
+
+---
+
+## 10. Cross-Session Memory & Continuity (Anti-Amnesia)
+
+- **Start of New Chat:** Check the `agy-memory` Project Blackboard (`board_read`) and `HANDOFF.md` for live production versions, locked user decisions, and open tasks before asking the user to repeat context.
+- **End of Major Milestone:** Update `HANDOFF.md` and `agy-memory` (`board_post`, zero secrets) whenever live versions, configs, or architectural decisions change, so new chats stay lean and accurate.
