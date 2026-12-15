@@ -91,6 +91,23 @@ public class ApexsionsCustomEnchantsPlugin extends JavaPlugin {
             });
         }
 
+        // Register AdminModule with ApexsionsCore Master Admin Hub
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                com.apexsions.core.api.ApexsionsCoreProvider.get().registerAdminModule(new com.apexsions.core.admin.AdminModule() {
+                    @Override public String getId() { return "enchants"; }
+                    @Override public net.kyori.adventure.text.Component getDisplayName() { return net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<light_purple><bold>ApexsionsCustomEnchants</bold></light_purple>"); }
+                    @Override public org.bukkit.Material getIcon() { return org.bukkit.Material.ENCHANTED_BOOK; }
+                    @Override public java.util.List<net.kyori.adventure.text.Component> getDescription(org.bukkit.entity.Player p) {
+                        return java.util.List.of(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<gray>Kelola buku custom enchant, preset item & harga tier.</gray>"));
+                    }
+                    @Override public String getPermission() { return "apexsions.customenchants.admin"; }
+                    @Override public int getPriority() { return 80; }
+                    @Override public void open(org.bukkit.entity.Player player) { player.performCommand("ace"); }
+                });
+            }
+        } catch (Throwable ignored) {}
+
         getLogger().info("==================================================");
         getLogger().info("  ApexsionsCustomEnchants v" + getDescription().getVersion() + " Enabled");
         getLogger().info("  Total Enchants Loaded: " + enchantmentRegistry.getAllEnchantments().size());

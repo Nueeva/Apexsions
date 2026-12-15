@@ -72,46 +72,11 @@ public class CustomAnvilListener implements Listener {
         }
 
         // Case 2: Equipment + Custom Enchant Book
+        // Disallow bypassing book success/destroy mechanics in Anvil; players must
+        // drag-and-drop Custom Enchant Books directly onto equipment in inventory.
         if (CustomItemApplyListener.isEquipment(first) && plugin.getEnchantBookManager().isEnchantBook(second)) {
-            CustomEnchant e = plugin.getEnchantBookManager().getBookEnchant(second);
-            if (e != null && e.canApplyTo(first)) {
-                // Check enchant limit if player is present
-                if (player != null && !plugin.getEnchantLimitManager().canApplyEnchant(player, first, e)) {
-                    event.setResult(new ItemStack(Material.AIR));
-                    return;
-                }
-
-                int curLvl = plugin.getEnchantmentRegistry().getEnchantLevel(first, e);
-                int bookLvl = plugin.getEnchantBookManager().getBookLevel(second);
-
-                int targetLvl;
-                if (curLvl > 0) {
-                    if (curLvl == bookLvl) {
-                        targetLvl = Math.min(e.getMaxLevel(), curLvl + 1);
-                    } else {
-                        targetLvl = Math.max(curLvl, bookLvl);
-                    }
-                } else {
-                    targetLvl = bookLvl;
-                }
-
-                ItemStack result = plugin.getEnchantmentRegistry().applyEnchant(first.clone(), e, targetLvl);
-
-                // Check rename
-                String rename = inv.getRenameText();
-                if (rename != null && !rename.isBlank()) {
-                    ItemMeta meta = result.getItemMeta();
-                    if (meta != null) {
-                        meta.displayName(mm.deserialize(rename));
-                        result.setItemMeta(meta);
-                    }
-                }
-
-                int cost = Math.max(2, targetLvl * 2 + getTierBaseCost(e.getGroup().getId()));
-                event.setResult(result);
-                inv.setRepairCost(cost);
-                return;
-            }
+            event.setResult(new ItemStack(Material.AIR));
+            return;
         }
 
         // Case 3: Equipment + Equipment of same type
@@ -145,12 +110,12 @@ public class CustomAnvilListener implements Listener {
                     addedCost += finalLvl + getTierBaseCost(e.getGroup().getId());
                 }
 
-                // Check rename
+                // Check rename (plain text only to prevent MiniMessage tag injection)
                 String rename = inv.getRenameText();
                 if (rename != null && !rename.isBlank()) {
                     ItemMeta meta = base.getItemMeta();
                     if (meta != null) {
-                        meta.displayName(mm.deserialize(rename));
+                        meta.displayName(net.kyori.adventure.text.Component.text(rename));
                         base.setItemMeta(meta);
                     }
                 }

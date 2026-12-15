@@ -34,19 +34,26 @@ public class EnchantLimitManager {
             return Integer.MAX_VALUE;
         }
 
-        // Check explicit numerical permission: apexsions.customenchants.limit.<N>
+        // Check explicit numerical or rank-named permission: apexsions.customenchants.limit.<N|rank>
         int maxPermLimit = -1;
         for (PermissionAttachmentInfo pai : player.getEffectivePermissions()) {
             if (pai.getValue()) {
                 String perm = pai.getPermission().toLowerCase();
                 if (perm.startsWith("apexsions.customenchants.limit.")) {
-                    String numStr = perm.substring("apexsions.customenchants.limit.".length());
+                    String suffix = perm.substring("apexsions.customenchants.limit.".length());
                     try {
-                        int val = Integer.parseInt(numStr);
+                        int val = Integer.parseInt(suffix);
                         if (val > maxPermLimit) {
                             maxPermLimit = val;
                         }
-                    } catch (NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                        String normalizedRank = suffix.equals("default") ? "wanderer" : suffix;
+                        int rankLimit = plugin.getConfig().getInt("enchant-limits.ranks." + normalizedRank, getDefaultRankLimit(normalizedRank));
+                        if (rankLimit == -1) return Integer.MAX_VALUE;
+                        if (rankLimit > maxPermLimit) {
+                            maxPermLimit = rankLimit;
+                        }
+                    }
                 }
             }
         }

@@ -74,7 +74,7 @@ public class PayMenu extends Gui {
                 ))
                 .build(), event -> {
             plugin.getChatInputManager().startInput(player, "Masukkan nama penerima transfer:", targetName -> {
-                Player target = Bukkit.getPlayer(targetName);
+                Player target = com.apexsions.economy.util.PlayerResolver.resolveOnline(targetName);
                 if (target == null || !target.isOnline() || (!player.canSee(target) && !player.hasPermission(Permissions.VANISH_SEE))) {
                     player.sendMessage("§cPemain " + targetName + " tidak ditemukan atau sedang offline!");
                     open();

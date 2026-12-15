@@ -44,7 +44,7 @@ public class NativeDialogAdapter {
             try {
                 return Class.forName(name);
             } catch (Throwable ignored) {}
-            for (String pName : new String[]{"nightcore", "NightCore", "ExcellentCrates", "excellentcrates"}) {
+            for (String pName : new String[]{"nightcore", "NightCore", "ApexsionsCrates", "apexsionscrates"}) {
                 try {
                     Plugin p = Bukkit.getPluginManager().getPlugin(pName);
                     if (p != null) {
@@ -83,7 +83,7 @@ public class NativeDialogAdapter {
 
     public static boolean showInput(Plugin plugin, Player player, String title, String prompt, String defaultText,
                                     Consumer<String> onInput, Runnable onCancel) {
-        if (!isSupported()) return false;
+        if (BedrockFormAdapter.isBedrockPlayer(player) || !isSupported()) return false;
 
         // 1. Prioritize NightCore Dialogs (exact mechanism used by ExcellentCrates)
         if (isNightCoreSupported()) {

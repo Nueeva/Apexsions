@@ -123,8 +123,8 @@ public class RewardManager {
                                 String itemData = map.containsKey("item-data") ? String.valueOf(map.get("item-data")) : null;
                                 String currencyId = map.containsKey("currency-id") ? String.valueOf(map.get("currency-id")) : null;
 
-                                // Normalize MONEY / CURRENCY defaults
-                                if (type == RewardType.MONEY || (name != null && name.toLowerCase().contains("rp"))) {
+                                // Normalize MONEY / CURRENCY defaults (never misclassify ITEM rewards like Sharpness/Warp)
+                                if (type == RewardType.MONEY) {
                                     if (currencyId == null || currencyId.isBlank() || currencyId.equalsIgnoreCase("battle_coins")) {
                                         currencyId = "rupiah";
                                     }
@@ -375,6 +375,9 @@ public class RewardManager {
         List<RewardItem> rewards = getRewards(level, passId);
         if (rewards.isEmpty()) {
             data.setRewardClaimed(level, passId);
+        if (plugin.getRepository() != null) {
+            plugin.getRepository().savePlayerData(data);
+        }
             return true;
         }
 
@@ -384,6 +387,9 @@ public class RewardManager {
         }
 
         data.setRewardClaimed(level, passId);
+        if (plugin.getRepository() != null) {
+            plugin.getRepository().savePlayerData(data);
+        }
 
         // 5. Trigger Event
         BattlePassRewardClaimEvent event = new BattlePassRewardClaimEvent(player, level, passId, rewards);

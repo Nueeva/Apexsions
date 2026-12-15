@@ -55,6 +55,20 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (sub.equals("rank") || sub.equals("setrank")) {
+            if (args.length >= 2) {
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target != null) {
+                    new com.apexsions.core.gui.admin.AdminRankSwitcherGUI(plugin, player, target, false).open();
+                } else {
+                    player.sendMessage(mm.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain '" + mm.escapeTags(args[1]) + "' tidak ditemukan atau sedang offline.</red>"));
+                }
+            } else {
+                new com.apexsions.core.gui.admin.AdminRankSwitcherGUI(plugin, player).open();
+            }
+            return true;
+        }
+
         if (sub.equals("player") || sub.equals("inspect")) {
             if (args.length >= 2) {
                 Player target = Bukkit.getPlayer(args[1]);
@@ -62,7 +76,7 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
                     new PlayerInspectorGUI(plugin, player, target).open();
                     return true;
                 } else {
-                    player.sendMessage(mm.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain '" + args[1] + "' tidak ditemukan atau sedang offline.</red>"));
+                    player.sendMessage(mm.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <red>Pemain '" + mm.escapeTags(args[1]) + "' tidak ditemukan atau sedang offline.</red>"));
                     return true;
                 }
             } else {
@@ -88,11 +102,15 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!sender.hasPermission(Permissions.ADMIN_GUI) && !sender.hasPermission(Permissions.ADMIN) && !sender.isOp()) {
+            return Collections.emptyList();
+        }
         if (args.length == 1) {
             List<String> list = new ArrayList<>();
             list.add("reload");
             list.add("player");
             list.add("inspect");
+            list.add("rank");
             for (AdminModule m : plugin.getAdminHubManager().getAllModules()) {
                 list.add(m.getId());
             }

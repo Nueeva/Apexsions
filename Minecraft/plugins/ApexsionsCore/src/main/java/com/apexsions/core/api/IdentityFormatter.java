@@ -342,4 +342,16 @@ public final class IdentityFormatter {
                 : "<" + hex + ">" + rankName + "</" + hex + ">";
         return styledRank + " <#94a3b8>·</#94a3b8> ";
     }
+
+    /**
+     * Builds Line 2 of the overhead floating nameplate with the pixel-art rank card glyph
+     * when {@code useCardGlyph} is true (Java RP viewers), or clean styled text fallback
+     * when false (Bedrock / non-RP viewers).
+     */
+    public static @NotNull String formatNameplateRankPrefixMiniMessage(@Nullable String rankKey, boolean useCardGlyph) {
+        if (useCardGlyph) {
+            return formatRankBadgeGlyphMiniMessage(rankKey) + " ";
+        }
+        return formatNameplateRankPrefixMiniMessage(rankKey);
+    }
 }

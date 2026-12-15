@@ -63,6 +63,7 @@ public class NameplateManager implements Listener {
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     private final Map<UUID, TextDisplay> displays = new ConcurrentHashMap<>();
+    private final Map<UUID, TextDisplay> fallbackDisplays = new ConcurrentHashMap<>();
     private final Map<UUID, String> signatures = new ConcurrentHashMap<>();
 
     private BukkitTask refreshTask;
@@ -183,6 +184,11 @@ public class NameplateManager implements Listener {
             applySneakStyle(display, event.isSneaking());
             syncPosition(player, display, true);
         }
+        TextDisplay fallback = fallbackDisplays.get(player.getUniqueId());
+        if (fallback != null && fallback.isValid()) {
+            applySneakStyle(fallback, event.isSneaking());
+            syncPosition(player, fallback, true);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -231,6 +237,23 @@ public class NameplateManager implements Listener {
             attach(player);
             syncDisplaysToViewer(player);
         }, 5L);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onResourcePackStatus(@NotNull org.bukkit.event.player.PlayerResourcePackStatusEvent event) {
+        if (!isEnabled() || !plugin.isEnabled()) {
+            return;
+        }
+        if (event.getStatus() == org.bukkit.event.player.PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED
+                || event.getStatus() == org.bukkit.event.player.PlayerResourcePackStatusEvent.Status.DECLINED
+                || event.getStatus() == org.bukkit.event.player.PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD) {
+            Player viewer = event.getPlayer();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (viewer.isOnline()) {
+                    syncDisplaysToViewer(viewer);
+                }
+            }, 2L);
+        }
     }
 
     /**
@@ -352,9 +375,13 @@ public class NameplateManager implements Listener {
 
     public void detach(@NotNull UUID uuid) {
         TextDisplay display = displays.remove(uuid);
+        TextDisplay fallback = fallbackDisplays.remove(uuid);
         signatures.remove(uuid);
         if (display != null && display.isValid()) {
             display.remove();
+        }
+        if (fallback != null && fallback.isValid()) {
+            fallback.remove();
         }
     }
 
@@ -375,6 +402,10 @@ public class NameplateManager implements Listener {
                 continue;
             }
             syncPosition(player, display, false);
+            TextDisplay fallback = fallbackDisplays.get(player.getUniqueId());
+            if (fallback != null && fallback.isValid() && fallback.getWorld().equals(player.getWorld())) {
+                syncPosition(player, fallback, false);
+            }
         }
     }
 
@@ -436,8 +467,59 @@ public class NameplateManager implements Listener {
         if (!force && signature.equals(signatures.get(player.getUniqueId()))) {
             return;
         }
-        display.text(buildText(player));
+        display.text(buildText(player, true));
+        TextDisplay fallback = fallbackDisplays.get(player.getUniqueId());
+        if (fallback != null && fallback.isValid()) {
+            fallback.text(buildText(player, false));
+        }
         signatures.put(player.getUniqueId(), signature);
+    }
+
+    private boolean viewerHasPack(@NotNull Player viewer) {
+        return plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(viewer.getUniqueId());
+    }
+
+    private TextDisplay getOrSpawnFallbackDisplay(@NotNull Player owner) {
+        UUID uuid = owner.getUniqueId();
+        TextDisplay existing = fallbackDisplays.get(uuid);
+        if (existing != null && existing.isValid() && existing.getWorld().equals(owner.getWorld())) {
+            return existing;
+        }
+        if (existing != null) {
+            existing.remove();
+            fallbackDisplays.remove(uuid);
+        }
+        int teleportDuration = (int) Math.min(5L, getFollowTicks());
+        float scale = getScale();
+        int bgAlpha = getBackgroundAlpha();
+        float viewRange = getViewRange();
+        Display.Billboard billboard = getBillboard();
+        TextDisplay td = owner.getWorld().spawn(anchorLocation(owner), TextDisplay.class, d -> {
+            d.setVisibleByDefault(false);
+            d.setBillboard(billboard);
+            d.setPersistent(false);
+            d.setInvulnerable(true);
+            d.setGravity(false);
+            d.setShadowed(true);
+            d.setSeeThrough(false);
+            d.setBackgroundColor(Color.fromARGB(bgAlpha, 12, 15, 22));
+            d.setAlignment(TextDisplay.TextAlignment.CENTER);
+            d.setLineWidth(240);
+            d.setViewRange(viewRange);
+            d.setTeleportDuration(teleportDuration);
+            d.setTransformation(new Transformation(
+                    new Vector3f(0f, (float) getYOffset(), 0f),
+                    new Quaternionf(),
+                    new Vector3f(scale, scale, scale),
+                    new Quaternionf()));
+            d.getPersistentDataContainer().set(NAMEPLATE_KEY, PersistentDataType.BYTE, (byte) 1);
+        });
+        td.text(buildText(owner, false));
+        applySneakStyle(td, owner.isSneaking());
+        owner.hideEntity(plugin, td);
+        fallbackDisplays.put(uuid, td);
+        scheduleDeferredSelfHide(owner, td);
+        return td;
     }
 
     private boolean shouldShowNameplate(@NotNull Player player) {
@@ -458,22 +540,49 @@ public class NameplateManager implements Listener {
             return;
         }
         boolean show = shouldShowNameplate(player);
+        TextDisplay fallback = fallbackDisplays.get(player.getUniqueId());
+        if (fallback != null && fallback.isValid()) {
+            fallback.setVisibleByDefault(false);
+            player.hideEntity(plugin, fallback);
+        }
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (viewer.getUniqueId().equals(player.getUniqueId())) {
                 if (viewer.canSee(display)) {
                     viewer.hideEntity(plugin, display);
+                }
+                if (fallback != null && fallback.isValid() && viewer.canSee(fallback)) {
+                    viewer.hideEntity(plugin, fallback);
                 }
                 continue;
             }
             boolean viewerShouldSee = show
                     && viewer.getWorld().equals(player.getWorld())
                     && viewer.canSee(player);
-            if (viewerShouldSee) {
+            if (!viewerShouldSee) {
+                if (viewer.canSee(display)) {
+                    viewer.hideEntity(plugin, display);
+                }
+                if (fallback != null && fallback.isValid() && viewer.canSee(fallback)) {
+                    viewer.hideEntity(plugin, fallback);
+                }
+                continue;
+            }
+            if (viewerHasPack(viewer)) {
                 if (!viewer.canSee(display)) {
                     viewer.showEntity(plugin, display);
                 }
-            } else if (viewer.canSee(display)) {
-                viewer.hideEntity(plugin, display);
+                if (fallback != null && fallback.isValid() && viewer.canSee(fallback)) {
+                    viewer.hideEntity(plugin, fallback);
+                }
+            } else {
+                if (viewer.canSee(display)) {
+                    viewer.hideEntity(plugin, display);
+                }
+                TextDisplay fb = fallback != null && fallback.isValid() ? fallback : getOrSpawnFallbackDisplay(player);
+                fallback = fb;
+                if (!viewer.canSee(fb)) {
+                    viewer.showEntity(plugin, fb);
+                }
             }
         }
     }
@@ -491,6 +600,10 @@ public class NameplateManager implements Listener {
                 if (viewer.canSee(display)) {
                     viewer.hideEntity(plugin, display);
                 }
+                TextDisplay fb = fallbackDisplays.get(entry.getKey());
+                if (fb != null && fb.isValid() && viewer.canSee(fb)) {
+                    viewer.hideEntity(plugin, fb);
+                }
                 continue;
             }
             Player owner = Bukkit.getPlayer(entry.getKey());
@@ -499,11 +612,31 @@ public class NameplateManager implements Listener {
                     && viewer.getWorld().equals(owner.getWorld())
                     && viewer.canSee(owner);
             if (viewerShouldSee) {
-                if (!viewer.canSee(display)) {
-                    viewer.showEntity(plugin, display);
+                if (viewerHasPack(viewer)) {
+                    if (!viewer.canSee(display)) {
+                        viewer.showEntity(plugin, display);
+                    }
+                    TextDisplay fb = fallbackDisplays.get(entry.getKey());
+                    if (fb != null && fb.isValid() && viewer.canSee(fb)) {
+                        viewer.hideEntity(plugin, fb);
+                    }
+                } else {
+                    if (viewer.canSee(display)) {
+                        viewer.hideEntity(plugin, display);
+                    }
+                    TextDisplay fb = getOrSpawnFallbackDisplay(owner);
+                    if (!viewer.canSee(fb)) {
+                        viewer.showEntity(plugin, fb);
+                    }
                 }
-            } else if (viewer.canSee(display)) {
-                viewer.hideEntity(plugin, display);
+            } else {
+                if (viewer.canSee(display)) {
+                    viewer.hideEntity(plugin, display);
+                }
+                TextDisplay fb = fallbackDisplays.get(entry.getKey());
+                if (fb != null && fb.isValid() && viewer.canSee(fb)) {
+                    viewer.hideEntity(plugin, fb);
+                }
             }
         }
     }
@@ -580,6 +713,10 @@ public class NameplateManager implements Listener {
     }
 
     private Component buildText(@NotNull Player player) {
+        return buildText(player, true);
+    }
+
+    private Component buildText(@NotNull Player player, boolean useCardGlyph) {
         Optional<PlayerData> data = plugin.getPlayerDataService().getCached(player.getUniqueId());
         int level = data.map(PlayerData::getLevel).orElse(1);
         String kingdomKey = resolveKingdomKey(player, data);
@@ -594,7 +731,7 @@ public class NameplateManager implements Listener {
                 IdentityFormatter.formatNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
         );
         Component line2 = mm.deserialize(
-                IdentityFormatter.formatNameplateRankPrefixMiniMessage(rankKey)
+                IdentityFormatter.formatNameplateRankPrefixMiniMessage(rankKey, useCardGlyph)
         ).append(Component.text(player.getName(), NamedTextColor.WHITE));
 
         return line1.append(Component.newline()).append(line2);

@@ -345,4 +345,14 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
         }
         return null;
     }
+
+    @Override
+    public boolean isCombatTagged(@NotNull UUID uuid) {
+        return plugin.getCombatTagService() != null && plugin.getCombatTagService().isCombatTagged(uuid);
+    }
+
+    @Override
+    public boolean sendDiscordAnnouncement(@NotNull String markdown) {
+        return com.apexsions.core.integration.DiscordBridgeUtil.sendGlobalAnnouncement(markdown);
+    }
 }

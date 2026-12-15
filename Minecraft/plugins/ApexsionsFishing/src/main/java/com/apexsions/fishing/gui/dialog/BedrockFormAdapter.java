@@ -73,11 +73,11 @@ public class BedrockFormAdapter {
             Class<?> customFormClass = Class.forName("org.geysermc.cumulus.form.CustomForm");
             Object builder = customFormClass.getMethod("builder").invoke(null);
 
-            builder.getClass().getMethod("title", String.class)
-                    .invoke(builder, title != null ? title : "Input");
+            String cleanTitle = (title != null ? title : "Input").replaceAll("<[^>]+>", "").trim();
+            builder.getClass().getMethod("title", String.class).invoke(builder, cleanTitle);
 
-            String cleanPrompt = prompt != null ? prompt : "Masukkan nilai:";
-            String cleanDefault = defaultText != null ? defaultText : "";
+            String cleanPrompt = (prompt != null ? prompt : "Masukkan nilai:").replaceAll("<[^>]+>", "").trim();
+            String cleanDefault = (defaultText != null ? defaultText : "").replaceAll("<[^>]+>", "").trim();
 
             // Cumulus 1.1+ uses 3-arg input(label, placeholder, defaultText); fallback to 4-arg if needed
             boolean inputAdded = false;

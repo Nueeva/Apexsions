@@ -64,7 +64,7 @@ public class CoreAdminSubGUI implements InventoryHolder {
             hMeta.displayName(mm.deserialize("<#f5c542><bold>Kontrol Sentral ApexsionsCore</bold></#f5c542>"));
             hMeta.lore(List.of(
                     mm.deserialize("<gray>Plugin:</gray> <#f5c542>ApexsionsCore v1.0.0</#f5c542>"),
-                    mm.deserialize("<gray>Status:</gray> <green>Aktif (Paper 26.2)</green>"),
+                    mm.deserialize("<gray>Status:</gray> <green>Aktif (Paper " + Bukkit.getMinecraftVersion() + ")</green>"),
                     mm.deserialize("<gray>Total Kerajaan:</gray> <white>" + plugin.getRegionManager().getRegions().size() + " Kerajaan</white>"),
                     Component.empty(),
                     mm.deserialize("<gray>Pilih opsi di bawah untuk kontrol kerajaan dan navigasi.</gray>")
@@ -147,6 +147,15 @@ public class CoreAdminSubGUI implements InventoryHolder {
 
         inventory.setItem(34, createActionItem(Material.REDSTONE, "<red><bold>Muat Ulang ApexsionsCore</bold></red>",
                 List.of("<gray>Muat ulang seluruh berkas konfigurasi Core.</gray>", "<#f5c542>Klik untuk memuat ulang.</#f5c542>")));
+
+        // Row 5 Slot 37: Admin Rank Switcher
+        inventory.setItem(37, createActionItem(Material.NAME_TAG, "<#f5c542><bold>Rank Switcher & Tester</bold></#f5c542>",
+                List.of(
+                        "<gray>Uji cepat 11 rank & visual card-nya (Ancestor s/d Wanderer).</gray>",
+                        "<gray>Mendukung mode uji diri sendiri + tombol restore instan.</gray>",
+                        "",
+                        "<#f5c542>Klik untuk membuka Rank Switcher.</#f5c542>"
+                )));
 
         // Slot 49: Back to Master Hub
         ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
@@ -301,6 +310,12 @@ public class CoreAdminSubGUI implements InventoryHolder {
             player.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>ApexsionsCore berhasil dimuat ulang.</green>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.5f);
             buildGUI();
+            return;
+        }
+
+        if (slot == 37) { // Admin Rank Switcher
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
+            new AdminRankSwitcherGUI(plugin, player).open();
         }
     }
 

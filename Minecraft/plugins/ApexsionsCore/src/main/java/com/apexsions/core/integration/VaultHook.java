@@ -61,7 +61,17 @@ public class VaultHook {
         return available;
     }
 
+    private boolean isApexsionsEconomyAvailable() {
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            return (boolean) provider.getMethod("isAvailable").invoke(null);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public boolean hasEconomy() {
+        if (isApexsionsEconomyAvailable()) return true;
         if (economy == null && Bukkit.getPluginManager().isPluginEnabled("Vault")) {
             setupEconomy();
         }
@@ -69,10 +79,19 @@ public class VaultHook {
     }
 
     public double getBalance(OfflinePlayer player) {
+        if (player == null) return 0.0;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                return (double) api.getClass().getMethod("getBalance", java.util.UUID.class, String.class)
+                        .invoke(api, player.getUniqueId(), "rupiah");
+            }
+        } catch (Throwable ignored) {}
         if (economy == null && Bukkit.getPluginManager().isPluginEnabled("Vault")) {
             setupEconomy();
         }
-        if (economy != null && player != null) {
+        if (economy != null) {
             return economy.getBalance(player);
         }
         return 0.0;
@@ -83,20 +102,39 @@ public class VaultHook {
     }
 
     public boolean has(OfflinePlayer player, double amount) {
+        if (player == null || amount <= 0) return false;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                return (boolean) api.getClass().getMethod("has", java.util.UUID.class, String.class, double.class)
+                        .invoke(api, player.getUniqueId(), "rupiah", amount);
+            }
+        } catch (Throwable ignored) {}
         if (economy == null && Bukkit.getPluginManager().isPluginEnabled("Vault")) {
             setupEconomy();
         }
-        if (economy != null && player != null && amount > 0) {
+        if (economy != null) {
             return economy.has(player, amount);
         }
         return false;
     }
 
     public void deposit(OfflinePlayer player, double amount) {
+        if (player == null || amount <= 0) return;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                api.getClass().getMethod("deposit", java.util.UUID.class, String.class, double.class)
+                        .invoke(api, player.getUniqueId(), "rupiah", amount);
+                return;
+            }
+        } catch (Throwable ignored) {}
         if (economy == null && Bukkit.getPluginManager().isPluginEnabled("Vault")) {
             setupEconomy();
         }
-        if (economy != null && player != null && amount > 0) {
+        if (economy != null) {
             economy.depositPlayer(player, amount);
         }
     }
@@ -106,10 +144,19 @@ public class VaultHook {
     }
 
     public boolean withdraw(OfflinePlayer player, double amount) {
+        if (player == null || amount <= 0) return false;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                return (boolean) api.getClass().getMethod("withdraw", java.util.UUID.class, String.class, double.class)
+                        .invoke(api, player.getUniqueId(), "rupiah", amount);
+            }
+        } catch (Throwable ignored) {}
         if (economy == null && Bukkit.getPluginManager().isPluginEnabled("Vault")) {
             setupEconomy();
         }
-        if (economy != null && player != null && amount > 0) {
+        if (economy != null) {
             var resp = economy.withdrawPlayer(player, amount);
             return resp != null && resp.transactionSuccess();
         }

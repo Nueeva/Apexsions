@@ -396,7 +396,8 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                     return;
                 }
                 String target = args[2];
-                OfflinePlayer off = Bukkit.getOfflinePlayer(target);
+                OfflinePlayer off = com.apexsions.core.util.PlayerResolver.resolveOffline(target);
+                if (off == null) off = Bukkit.getOfflinePlayer(target);
                 int count = claimManager.forceUnclaimAll(off.getUniqueId());
                 sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil melepas <gold>" + count + "</gold> klaim milik <white><target></white>.</green>",
                         Placeholder.unparsed("target", target)));
@@ -421,7 +422,8 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
                 String targetName = args[2];
                 try {
                     double amount = Double.parseDouble(args[3]);
-                    OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
+                    OfflinePlayer target = com.apexsions.core.util.PlayerResolver.resolveOffline(targetName);
+                    if (target == null) target = Bukkit.getOfflinePlayer(targetName);
                     List<ClaimChunk> targetClaims = claimManager.getClaimsByOwner(target.getUniqueId());
                     if (targetClaims.isEmpty()) {
                         sender.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <yellow>Pemain <white><target></white> tidak memiliki klaim tanah.</yellow>",
@@ -667,7 +669,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
             return completions;
         }
 
-        if (args.length == 2 && args[0].equalsIgnoreCase("admin")) {
+        if (args.length == 2 && args[0].equalsIgnoreCase("admin") && sender.hasPermission(Permissions.ADMIN)) {
             for (String a : List.of("unclaim", "unclaimall", "sync", "collecttax", "deposit")) {
                 if (a.startsWith(args[1].toLowerCase())) completions.add(a);
             }

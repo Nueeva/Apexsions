@@ -49,11 +49,13 @@ public class FishingInputGUI {
                             Consumer<String> onInput, Runnable onCancel) {
         if (player == null || !player.isOnline()) return;
 
-        // 1. Bedrock Edition Form
+        // 1. Bedrock Edition Form (never fall through to Java-only NativeDialog)
         if (BedrockFormAdapter.isBedrockPlayer(player)) {
             if (BedrockFormAdapter.openInputForm(plugin, player, title, prompt, defaultText, onInput, onCancel)) {
                 return;
             }
+            openChatInput(plugin, player, title, prompt, defaultText, onInput, onCancel);
+            return;
         }
 
         // 2. Java Native Dialog (NightCore when available)
@@ -87,11 +89,13 @@ public class FishingInputGUI {
             }
         };
 
-        // 1. Bedrock Edition Form
+        // 1. Bedrock Edition Form (never fall through to Java-only NativeDialog)
         if (BedrockFormAdapter.isBedrockPlayer(player)) {
             if (BedrockFormAdapter.openInputForm(plugin, player, title, formattedPrompt, String.valueOf(defaultValue), numericParser, onCancel)) {
                 return;
             }
+            new NumericAdjusterGUI(plugin, player, title, prompt, defaultValue, min, max, onNumber, onCancel).open();
+            return;
         }
 
         // 2. Java Native Dialog
@@ -130,6 +134,12 @@ public class FishingInputGUI {
             if (BedrockFormAdapter.openInputForm(plugin, player, title, formattedPrompt, String.valueOf(defaultValue), doubleParser, onCancel)) {
                 return;
             }
+            int defaultInt = (int) Math.round(defaultValue * 100);
+            int minInt = (int) Math.round(min * 100);
+            int maxInt = (int) Math.round(max * 100);
+            new NumericAdjusterGUI(plugin, player, title, prompt + " (Persen %)", defaultInt, minInt, maxInt,
+                    val -> onNumber.accept(val / 100.0), onCancel).open();
+            return;
         }
 
         if (NativeDialogAdapter.isSupported()) {

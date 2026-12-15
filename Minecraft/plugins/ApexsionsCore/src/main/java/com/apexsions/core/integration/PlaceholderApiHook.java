@@ -5,8 +5,10 @@ import com.apexsions.core.api.Permissions;
 import com.apexsions.core.player.PlayerData;
 import com.apexsions.core.region.Region;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import me.clip.placeholderapi.expansion.Relational;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +19,7 @@ import java.util.UUID;
  * Comprehensive PlaceholderAPI expansion providing Apexsions placeholders
  * to external plugins (e.g. TAB v6.1, Scoreboards, DecentHolograms, ajLeaderboards, Skript).
  */
-public class PlaceholderApiHook extends PlaceholderExpansion {
+public class PlaceholderApiHook extends PlaceholderExpansion implements Relational {
 
     private final ApexsionsCorePlugin plugin;
     private final String identifier;
@@ -489,5 +491,30 @@ public class PlaceholderApiHook extends PlaceholderExpansion {
         }
 
         return formatted ? (currencyId.equalsIgnoreCase("rupiah") ? "Rp. 0" : "0 💎") : "0";
+    }
+
+    /**
+     * Relational placeholder support for TAB (%rel_apexsions_rank_glyph%, %rel_apexsions_kingdom_glyph%).
+     * In PlaceholderAPI/TAB: {@code viewer} (one) is the player viewing TAB, {@code target} (two) is the player row.
+     */
+    @Override
+    public @Nullable String onPlaceholderRequest(@Nullable Player viewer, @Nullable Player target, @NotNull String identifier) {
+        Player subject = target != null ? target : viewer;
+        if (subject == null) return "";
+        boolean viewerHasPack = viewer != null && plugin.getApi() != null
+                && plugin.getApi().hasCustomResourcePack(viewer.getUniqueId());
+        return switch (identifier.toLowerCase()) {
+            case "rank_glyph", "rank_card", "rank_badge" -> {
+                String rKey = plugin.getApi().getPlayerRankKey(subject.getUniqueId());
+                yield com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, viewerHasPack);
+            }
+            case "kingdom_glyph" -> {
+                if (!viewerHasPack) yield "";
+                String kKey = plugin.getApi().getPlayerRegionKey(subject.getUniqueId());
+                String g = com.apexsions.core.api.IdentityFormatter.getKingdomGlyph(kKey);
+                yield g.isEmpty() ? "" : "<white>" + g + "</white>";
+            }
+            default -> null;
+        };
     }
 }

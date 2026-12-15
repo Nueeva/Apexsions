@@ -97,7 +97,9 @@ public class MediaInteractListener implements Listener {
 
         String link = banner.getLinkUrl();
         if (link == null || link.isBlank()) {
-            player.sendMessage(miniMessage.deserialize("<yellow>Banner <gold>" + banner.getId() + "</gold> tidak memiliki tautan URL yang terpasang.</yellow>"));
+            if (player.hasPermission("apexsionsmedia.admin")) {
+                player.sendMessage(miniMessage.deserialize("<yellow>Banner <gold>" + miniMessage.escapeTags(banner.getId()) + "</gold> belum memiliki tautan URL.</yellow>"));
+            }
             return;
         }
 
@@ -109,22 +111,30 @@ public class MediaInteractListener implements Listener {
             // Mode CHAT_PROMPT or DIRECT_URL
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.4f);
 
-            Component openBtn = miniMessage.deserialize("<green><bold>[Buka URL]</bold></green>")
-                    .clickEvent(ClickEvent.openUrl(link))
-                    .hoverEvent(HoverEvent.showText(miniMessage.deserialize("<green>Buka tautan di browser: <underlined>" + link + "</underlined></green>")));
+            boolean isBedrock = player.getUniqueId().getMostSignificantBits() == 0L || player.getName().startsWith(".");
+            if (isBedrock) {
+                player.sendMessage(miniMessage.deserialize(
+                        "<#f5c542><bold>Tautan Banner</bold></#f5c542>\n" +
+                                "<gray>Buka di browser perangkatmu:</gray> <yellow>" + miniMessage.escapeTags(link) + "</yellow>"
+                ));
+            } else {
+                Component openBtn = miniMessage.deserialize("<green><bold>[Buka URL]</bold></green>")
+                        .clickEvent(ClickEvent.openUrl(link))
+                        .hoverEvent(HoverEvent.showText(miniMessage.deserialize("<green>Buka tautan di browser: <underlined>" + link + "</underlined></green>")));
 
-            Component copyBtn = miniMessage.deserialize("<aqua><bold>[Salin Tautan]</bold></aqua>")
-                    .clickEvent(ClickEvent.copyToClipboard(link))
-                    .hoverEvent(HoverEvent.showText(miniMessage.deserialize("<aqua>Salin URL ke clipboard</aqua>")));
+                Component copyBtn = miniMessage.deserialize("<aqua><bold>[Salin Tautan]</bold></aqua>")
+                        .clickEvent(ClickEvent.copyToClipboard(link))
+                        .hoverEvent(HoverEvent.showText(miniMessage.deserialize("<aqua>Salin URL ke clipboard</aqua>")));
 
-            Component header = miniMessage.deserialize(
-                    "<gradient:#f39c12:#f1c40f><bold>Tautan Banner</bold></gradient>\n" +
-                            "<gray>URL: </gray><yellow>" + link + "</yellow>\n" +
-                            "<gray>Aksi: </gray>"
-            );
+                Component header = miniMessage.deserialize(
+                        "<gradient:#f39c12:#f1c40f><bold>Tautan Banner</bold></gradient>\n" +
+                                "<gray>URL: </gray><yellow>" + miniMessage.escapeTags(link) + "</yellow>\n" +
+                                "<gray>Aksi: </gray>"
+                );
 
-            Component message = header.append(openBtn).append(miniMessage.deserialize("  ")).append(copyBtn);
-            player.sendMessage(message);
+                Component message = header.append(openBtn).append(miniMessage.deserialize("  ")).append(copyBtn);
+                player.sendMessage(message);
+            }
         }
     }
 

@@ -121,4 +121,13 @@ public class QuestListener implements Listener {
             plugin.getQuestManager().incrementProgress(player, QuestObjectiveType.EXP_GAIN, null, event.getAmount());
         }
     }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onVillagerTrade(org.bukkit.event.inventory.InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (event.getInventory().getType() != org.bukkit.event.inventory.InventoryType.MERCHANT) return;
+        if (event.getRawSlot() != 2) return;
+        if (event.getCurrentItem() == null || event.getCurrentItem().getType().isAir()) return;
+        plugin.getQuestManager().incrementProgress(player, QuestObjectiveType.VILLAGER_TRADE, event.getCurrentItem().getType(), 1);
+    }
 }

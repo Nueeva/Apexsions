@@ -198,6 +198,17 @@ public class PlayerInspectorGUI implements InventoryHolder {
                         "<red>Shift + Klik Kanan</red> <dark_gray>·</dark_gray> <gray>Paksa berdiri (/pose stand)</gray>"
                 )));
 
+        // Slot 42: Switch Target Rank
+        String targetRank = plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(target) : "wanderer";
+        boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(admin.getUniqueId());
+        inventory.setItem(42, createActionItem(Material.NAME_TAG, "<#f5c542><bold>Ubah Rank Pemain</bold></#f5c542>",
+                List.of(
+                        "<gray>Rank Saat Ini:</gray> " + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(targetRank, viewerHasPack),
+                        "<gray>Buka Rank Switcher GUI untuk mengubah rank target.</gray>",
+                        "",
+                        "<#f5c542>Klik untuk membuka Rank Switcher.</#f5c542>"
+                )));
+
         // Bottom Navigation (Slots 40, 49)
         ItemStack backList = createActionItem(Material.ARROW, "<#f5c542><bold>Kembali ke Daftar Pemain</bold></#f5c542>",
                 List.of("<gray>Kembali ke daftar pemain online.</gray>"));
@@ -497,6 +508,13 @@ public class PlayerInspectorGUI implements InventoryHolder {
                 admin.performCommand("sit " + target.getName());
             }
             buildGUI();
+            return;
+        }
+
+        // Slot 42: Switch Target Rank
+        if (slot == 42) {
+            admin.playSound(admin.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
+            new AdminRankSwitcherGUI(plugin, admin, target, true).open();
             return;
         }
 

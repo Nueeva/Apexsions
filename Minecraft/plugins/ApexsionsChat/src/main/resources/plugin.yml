@@ -7,8 +7,9 @@ description: Dedicated chat, community communication, moderation, reports, chat 
 softdepend:
   - nightcore
   - NightCore
-  - ExcellentCrates
+  - ApexsionsCrates
   - ApexsionsCore
+  - ApexsionsEconomy
   - LuckPerms
   - Vault
   - PlaceholderAPI
@@ -20,7 +21,7 @@ commands:
       - ch
     description: Switch or speak in a specific chat channel.
     permission: apexsionschat.channel
-    usage: /channel <global|kingdom|staff>
+    usage: /channel <global|kingdom|settings|profile>
   global:
     aliases:
       - g

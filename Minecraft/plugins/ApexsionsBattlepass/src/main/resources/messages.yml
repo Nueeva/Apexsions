@@ -4,7 +4,7 @@ no-permission: "%prefix%&cAnda tidak memiliki izin untuk menggunakan perintah in
 admin-no-permission: "%prefix%&cAnda tidak memiliki izin untuk membuka Panel Admin Battlepass."
 player-only: "%prefix%&cPerintah ini hanya dapat dijalankan oleh pemain."
 plugin-reloaded: "%prefix%&aKonfigurasi Apexsions Battlepass berhasil dimuat ulang."
-invalid-args: "%prefix%&cArgumen tidak valid. Gunakan &e/bp &catau &e/abp help &cuntuk bantuan."
+invalid-args: "%prefix%&cArgumen tidak valid. Gunakan &e/bp &cuntuk membuka menu Battlepass."
 player-not-found: "%prefix%&cPemain &e%player% &ctidak ditemukan atau sedang offline."
 
 # Season Messages

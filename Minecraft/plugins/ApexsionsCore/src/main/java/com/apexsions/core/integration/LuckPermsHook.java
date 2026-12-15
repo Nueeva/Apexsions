@@ -9,8 +9,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -23,6 +27,12 @@ public class LuckPermsHook {
     private LuckPermsRankProvisioner rankProvisioner;
     private boolean available = false;
     private final Map<UUID, Boolean> staffCache = new ConcurrentHashMap<>();
+    private final Map<UUID, String> rankTestOriginalBackup = new ConcurrentHashMap<>();
+
+    public static final List<String> OFFICIAL_RANKS = List.of(
+            "ancestor", "architect", "overseer", "warden", "herald",
+            "sions", "emperor", "sovereign", "archon", "ascendant", "wanderer"
+    );
 
     public LuckPermsHook(ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
@@ -372,6 +382,101 @@ public class LuckPermsHook {
         } catch (Exception ignored) {}
 
         return "";
+    }
+
+    public boolean isOfficialRank(String rankKey) {
+        return rankKey != null && OFFICIAL_RANKS.contains(rankKey.toLowerCase(Locale.ROOT).trim());
+    }
+
+    public boolean hasActiveRankTest(UUID uuid) {
+        return uuid != null && rankTestOriginalBackup.containsKey(uuid);
+    }
+
+    public Optional<String> getOriginalTestRank(UUID uuid) {
+        if (uuid == null) return Optional.empty();
+        return Optional.ofNullable(rankTestOriginalBackup.get(uuid));
+    }
+
+    /**
+     * Asynchronously switches a player's managed Apexsions rank in LuckPerms.
+     * Clears previous official rank inheritance nodes, assigns the target group,
+     * updates primary group, and refreshes the player's nameplate on the main thread.
+     */
+    public CompletableFuture<Boolean> setPlayerRankAsync(UUID uuid, String targetRankKey) {
+        if (!isAvailable() || uuid == null || !isOfficialRank(targetRankKey)) {
+            return CompletableFuture.completedFuture(false);
+        }
+        String normalized = targetRankKey.toLowerCase(Locale.ROOT).trim();
+        return luckPerms.getUserManager().modifyUser(uuid, user -> {
+            user.data().clear(node -> {
+                if (node instanceof net.luckperms.api.node.types.InheritanceNode inh) {
+                    String grp = inh.getGroupName().toLowerCase(Locale.ROOT).trim();
+                    return OFFICIAL_RANKS.contains(grp) || grp.equals("default");
+                }
+                return false;
+            });
+            user.data().add(net.luckperms.api.node.types.InheritanceNode.builder(normalized).build());
+            user.setPrimaryGroup(normalized);
+        }).thenApply(v -> {
+            invalidateStaffCache(uuid);
+            if (plugin.isEnabled()) {
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    Player p = Bukkit.getPlayer(uuid);
+                    if (p != null && p.isOnline()) {
+                        p.recalculatePermissions();
+                        if (plugin.getRankAnimationManager() != null) {
+                            plugin.getRankAnimationManager().updatePlayerNameplate(p);
+                        }
+                    }
+                });
+            }
+            return true;
+        }).exceptionally(ex -> {
+            plugin.getLogger().warning("Failed to switch LuckPerms rank for " + uuid + " -> " + normalized + ": " + ex.getMessage());
+            return false;
+        });
+    }
+
+    /**
+     * Switches an admin's own rank for testing while remembering their original rank
+     * so they can always restore it with one click or /ac rank restore.
+     */
+    public CompletableFuture<Boolean> switchSelfRankForTest(Player admin, String targetRankKey) {
+        if (admin == null || !isOfficialRank(targetRankKey)) {
+            return CompletableFuture.completedFuture(false);
+        }
+        String normalized = targetRankKey.toLowerCase(Locale.ROOT).trim();
+        UUID uuid = admin.getUniqueId();
+        String current = getPlayerRankKey(admin);
+        String original = rankTestOriginalBackup.computeIfAbsent(uuid, k -> current);
+        if (original.equalsIgnoreCase(normalized)) {
+            rankTestOriginalBackup.remove(uuid);
+        }
+        return setPlayerRankAsync(uuid, normalized);
+    }
+
+    /**
+     * Restores an admin's original rank after a self-testing session.
+     */
+    public CompletableFuture<Boolean> restoreOriginalRank(UUID uuid) {
+        if (uuid == null) return CompletableFuture.completedFuture(false);
+        String original = rankTestOriginalBackup.remove(uuid);
+        if (original == null || original.isBlank()) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return setPlayerRankAsync(uuid, original);
+    }
+
+    /**
+     * Restores any active self rank-test session when the player disconnects so staff
+     * never remain stuck in a temporary test rank.
+     */
+    public void handleQuit(UUID uuid) {
+        if (uuid == null) return;
+        String original = rankTestOriginalBackup.remove(uuid);
+        if (original != null && isAvailable()) {
+            setPlayerRankAsync(uuid, original);
+        }
     }
 
     private String capitalize(String str) {

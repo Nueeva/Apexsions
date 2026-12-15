@@ -506,20 +506,20 @@ public class ApexsionsCorePlugin extends JavaPlugin {
 
         // Stop Sions Temporal Service
         if (sionsTemporalService != null) {
-            sionsTemporalService.onDisable();
+            safeShutdown("sionsTemporalService", sionsTemporalService::onDisable);
         }
 
         if (vanishManager != null) {
-            vanishManager.shutdown();
+            safeShutdown("vanishManager", vanishManager::shutdown);
         }
 
         // Stop Web Bridge Service
         if (webBridgeService != null) {
-            webBridgeService.stop();
+            safeShutdown("webBridgeService", webBridgeService::stop);
         }
 
         // Unregister Public API
-        ApexsionsCoreProvider.unregister();
+        safeShutdown("ApexsionsCoreProvider", ApexsionsCoreProvider::unregister);
 
         // Stop Cosmetics and Rank Animation
         if (rankAnimationManager != null) {
@@ -751,6 +751,14 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         if (dailyCmd != null) {
             dailyCmd.setExecutor(dailyHandler);
             dailyCmd.setTabCompleter(dailyHandler);
+        }
+
+        // /events (aliases: /event, /jadwal)
+        com.apexsions.core.command.EventsCommand eventsHandler = new com.apexsions.core.command.EventsCommand(this);
+        PluginCommand eventsCmd = getCommand("events");
+        if (eventsCmd != null) {
+            eventsCmd.setExecutor(eventsHandler);
+            eventsCmd.setTabCompleter(eventsHandler);
         }
 
         // /enchant (aliases: /customenchant, /apexenchant)

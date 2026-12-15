@@ -159,10 +159,11 @@ public class EconomyCommand implements CommandExecutor, TabCompleter {
             }
             return list.stream().filter(s -> s.startsWith(args[0].toLowerCase())).toList();
         }
-        if (args.length == 2 && List.of("give", "take", "set", "add", "remove").contains(args[0].toLowerCase())) {
+        boolean isAdmin = sender.hasPermission("apexsionseconomy.admin");
+        if (isAdmin && args.length == 2 && List.of("give", "take", "set", "add", "remove").contains(args[0].toLowerCase())) {
             return PlayerResolver.completePlayerNames(sender, args[1]);
         }
-        if (args.length == 4 && List.of("give", "take", "set", "add", "remove").contains(args[0].toLowerCase())) {
+        if (isAdmin && args.length == 4 && List.of("give", "take", "set", "add", "remove").contains(args[0].toLowerCase())) {
             return plugin.getCurrencyRegistry().getAll().stream().map(Currency::getId).filter(id -> id.startsWith(args[3].toLowerCase())).toList();
         }
         return List.of();

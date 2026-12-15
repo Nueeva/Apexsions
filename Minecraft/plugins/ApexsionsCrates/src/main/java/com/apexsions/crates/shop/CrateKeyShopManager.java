@@ -203,21 +203,36 @@ public class CrateKeyShopManager {
 
         double unitPrice = entry.getPrice();
         double totalPrice = unitPrice * amount;
+        if (!Double.isFinite(unitPrice) || !Double.isFinite(totalPrice) || unitPrice < 0.0 || totalPrice < 0.0) {
+            player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Harga item tidak valid.</red>"));
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            return false;
+        }
         String currency = entry.getCurrency();
         String formattedPrice = formatPrice(totalPrice, currency);
 
-        // Deduct payment
+        // Deduct payment (fail closed if economy/battlepass provider is unavailable)
         if ("battle_coins".equalsIgnoreCase(currency) || "battlecoins".equalsIgnoreCase(currency) || "coins".equalsIgnoreCase(currency)) {
+            if (totalPrice > Integer.MAX_VALUE) {
+                player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Total pembelian melebihi batas maksimum.</red>"));
+                return false;
+            }
+            int coinCost = (int) Math.ceil(totalPrice);
             try {
                 org.bukkit.plugin.Plugin bp = org.bukkit.Bukkit.getPluginManager().getPlugin("ApexsionsBattlepass");
-                if (bp instanceof com.apexsions.battlepass.ApexsionsBattlepass abp) {
-                    var data = abp.getPlayerManager().getPlayerData(player);
-                    if (data == null || data.getCurrency() < (int) totalPrice) {
-                        player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Saldo <yellow>Battle Coins</yellow> kamu belum mencukupi. Butuh <white>" + formattedPrice + "</white>.</red>"));
-                        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                        return false;
-                    }
-                    abp.getCurrencyService().removeCurrency(player.getUniqueId(), (int) totalPrice);
+                if (!(bp instanceof com.apexsions.battlepass.ApexsionsBattlepass abp)) {
+                    player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Sistem Battle Coins sedang tidak tersedia.</red>"));
+                    return false;
+                }
+                var data = abp.getPlayerManager().getPlayerData(player);
+                if (data == null || data.getCurrency() < coinCost) {
+                    player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Saldo <yellow>Battle Coins</yellow> kamu belum mencukupi. Butuh <white>" + formattedPrice + "</white>.</red>"));
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                    return false;
+                }
+                if (!abp.getCurrencyService().removeCurrency(player.getUniqueId(), coinCost)) {
+                    player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Gagal memotong saldo Battle Coins.</red>"));
+                    return false;
                 }
             } catch (Throwable t) {
                 player.sendMessage(mm.deserialize("<red>Gagal memproses transaksi Battle Coins!</red>"));
@@ -226,7 +241,7 @@ public class CrateKeyShopManager {
         } else if (ApexsionsEconomyProvider.isAvailable()) {
             ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();
             if (!eco.has(player.getUniqueId(), currency, totalPrice)) {
-                player.sendMessage(mm.deserialize("<red>Saldo <gold>" + currency.toUpperCase() + "</gold> kamu tidak mencukupi! Butuh <gold>" + formattedPrice + "</gold>.</red>"));
+                player.sendMessage(mm.deserialize("<red>Saldo <gold>" + mm.escapeTags(currency.toUpperCase()) + "</gold> kamu tidak mencukupi! Butuh <gold>" + formattedPrice + "</gold>.</red>"));
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
                 return false;
             }
@@ -237,15 +252,20 @@ public class CrateKeyShopManager {
                 player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
                 return false;
             }
+        } else {
+            player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <red>Sistem ekonomi sedang tidak tersedia. Transaksi dibatalkan.</red>"));
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+            return false;
         }
 
         // Give the keys (virtual or physical)
         plugin.getKeyManager().giveKey(player, key, amount);
 
         // Feedback
+        String safeKeyName = mm.escapeTags(key.getName() != null ? key.getName().replaceAll("§[0-9a-fk-orxA-FK-ORX]", "") : key.getId());
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
-        player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil membeli <white>" + amount + "x " + key.getName() + "</white> seharga <#f5c542>" + formattedPrice + "</#f5c542>.</green>"));
-        player.sendActionBar(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>+" + amount + "x " + key.getName() + "</bold></gradient>"));
+        player.sendMessage(mm.deserialize("<#f5c542>Toko Crate</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil membeli <white>" + amount + "x " + safeKeyName + "</white> seharga <#f5c542>" + formattedPrice + "</#f5c542>.</green>"));
+        player.sendActionBar(mm.deserialize("<gradient:#2ecc71:#f1c40f><bold>+" + amount + "x " + safeKeyName + "</bold></gradient>"));
         return true;
     }
 }

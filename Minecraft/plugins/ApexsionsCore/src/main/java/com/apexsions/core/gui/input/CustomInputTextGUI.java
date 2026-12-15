@@ -62,10 +62,13 @@ public class CustomInputTextGUI {
         if (player == null || !player.isOnline()) return;
 
         // 1. Bedrock Edition (Geyser / Floodgate Modal Form)
+        // NEVER fall through to Java-only NativeDialogAdapter for Bedrock players!
         if (BedrockFormAdapter.isBedrockPlayer(player)) {
             if (BedrockFormAdapter.openInputForm(plugin, player, title, prompt, defaultText, onInput, onCancel)) {
                 return;
             }
+            openChatFallback(plugin, player, title, prompt, defaultText, onInput, onCancel);
+            return;
         }
 
         // 2. Java Edition 26.2 Dialogs (NightCore / Paper / Bungee)
@@ -125,12 +128,13 @@ public class CustomInputTextGUI {
         ensureListener(plugin);
         pendingChatFallbacks.put(player.getUniqueId(), new ChatFallbackSession(plugin, onInput, onCancel));
 
+        player.closeInventory();
         player.sendMessage(mm.deserialize("<#f5c542>" + (title != null ? title : "Input") + "</#f5c542> <dark_gray>·</dark_gray> <gray>" + (prompt != null ? prompt : "Ketik jawabanmu di chat:") + "</gray>"));
         if (defaultText != null && !defaultText.isBlank()) {
             player.sendMessage(mm.deserialize("<dark_gray>Default: " + defaultText + "</dark_gray>"));
         }
-        Component cancelBtn = mm.deserialize("<red>[Batal]</red>")
-                .clickEvent(ClickEvent.runCommand("/apexsionscancelinput"));
+        Component cancelBtn = mm.deserialize("<gray>Ketik <yellow>batal</yellow> untuk membatalkan </gray>")
+                .append(mm.deserialize("<red>[Batal]</red>").clickEvent(ClickEvent.runCommand("/apexsionscancelinput")));
         player.sendMessage(cancelBtn);
     }
 

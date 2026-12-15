@@ -37,7 +37,7 @@ public class CustomEnchantsCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("apexsions.ce.user")) {
+        if (!player.hasPermission("apexsions.customenchants.use") && !player.hasPermission("apexsions.ce.user")) {
             player.sendMessage(mm.deserialize("<red>Anda tidak memiliki izin untuk menggunakan Custom Enchants.</red>"));
             return true;
         }
@@ -69,7 +69,7 @@ public class CustomEnchantsCommand implements CommandExecutor, TabCompleter {
                 String enchantId = args[1].toLowerCase(Locale.ROOT);
                 CustomEnchant enchant = plugin.getEnchantmentRegistry().getEnchantment(enchantId);
                 if (enchant == null) {
-                    player.sendMessage(mm.deserialize("<red>Sihir dengan nama '</red><yellow>" + args[1] + "</yellow><red>' tidak ditemukan!</red>"));
+                    player.sendMessage(mm.deserialize("<red>Sihir dengan nama '</red><yellow>" + mm.escapeTags(args[1]) + "</yellow><red>' tidak ditemukan!</red>"));
                     return true;
                 }
 

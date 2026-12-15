@@ -21,7 +21,7 @@ commands:
       - cratekeyshop
     description: Buka Toko Kunci Crate Resmi Apexsions.
     permission: apexsions.crates.shop
-    usage: /crateshop [admin|reload]
+    usage: /crateshop
 
 permissions:
   apexsions.crates.shop:

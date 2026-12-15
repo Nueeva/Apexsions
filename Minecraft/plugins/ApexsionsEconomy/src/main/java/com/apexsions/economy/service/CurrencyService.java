@@ -108,6 +108,7 @@ public class CurrencyService {
     }
 
     public void setBalance(@NotNull UUID uuid, @NotNull String currencyId, double amount) {
+        if (!Double.isFinite(amount)) return;
         String key = currencyId.toLowerCase(Locale.ROOT);
         double safeAmount = Math.max(0.0, amount);
 
@@ -120,7 +121,7 @@ public class CurrencyService {
     }
 
     public void addBalance(@NotNull UUID uuid, @NotNull String currencyId, double amount) {
-        if (amount <= 0.0) return;
+        if (!Double.isFinite(amount) || amount <= 0.0) return;
         String key = currencyId.toLowerCase(Locale.ROOT);
 
         lockManager.executeWithAccountLock(uuid, () -> {
@@ -135,7 +136,7 @@ public class CurrencyService {
     }
 
     public boolean removeBalance(@NotNull UUID uuid, @NotNull String currencyId, double amount) {
-        if (amount <= 0.0) return false;
+        if (!Double.isFinite(amount) || amount <= 0.0) return false;
         String key = currencyId.toLowerCase(Locale.ROOT);
 
         return lockManager.executeWithAccountLock(uuid, () -> {
@@ -157,34 +158,45 @@ public class CurrencyService {
      * Executes atomic multi-party currency transfer with deadlock prevention.
      */
     public boolean transferAtomic(@NotNull UUID senderUuid, @NotNull UUID receiverUuid, @NotNull String currencyId, double amount) {
-        if (amount <= 0.0 || senderUuid.equals(receiverUuid)) return false;
+        return transferWithTaxAtomic(senderUuid, receiverUuid, currencyId, amount, amount);
+    }
+
+    /**
+     * Atomically debits grossAmount from sender and credits netAmount to receiver
+     * under a single dual-account lock so transfer tax can never be bypassed.
+     */
+    public boolean transferWithTaxAtomic(@NotNull UUID senderUuid, @NotNull UUID receiverUuid, @NotNull String currencyId, double grossAmount, double netAmount) {
+        if (!Double.isFinite(grossAmount) || !Double.isFinite(netAmount)
+                || grossAmount <= 0.0 || netAmount <= 0.0 || netAmount > grossAmount
+                || senderUuid.equals(receiverUuid)) {
+            return false;
+        }
         String key = currencyId.toLowerCase(Locale.ROOT);
 
         return lockManager.executeWithDualAccountLock(senderUuid, receiverUuid, () -> {
             double senderBal = getBalanceBlocking(senderUuid, key);
-            if (senderBal < amount) {
+            if (senderBal < grossAmount) {
                 return false;
             }
 
             double receiverBal = getBalanceBlocking(receiverUuid, key);
 
-            double newSenderBal = senderBal - amount;
-            double newReceiverBal = receiverBal + amount;
+            double newSenderBal = senderBal - grossAmount;
+            double newReceiverBal = receiverBal + netAmount;
 
             balanceCache.computeIfAbsent(senderUuid, k -> new ConcurrentHashMap<>()).put(key, newSenderBal);
             balanceCache.computeIfAbsent(receiverUuid, k -> new ConcurrentHashMap<>()).put(key, newReceiverBal);
 
             plugin.getRepository().saveBalance(senderUuid, key, newSenderBal);
             plugin.getRepository().saveBalance(receiverUuid, key, newReceiverBal);
-            // M-6: audit trail (best-effort async; failure is logged, never breaks the mutation)
-            plugin.getRepository().logTransaction(senderUuid, receiverUuid, key, amount, "TRANSFER",
-                    "transfer of " + amount);
+            plugin.getRepository().logTransaction(senderUuid, receiverUuid, key, grossAmount, "TRANSFER",
+                    "transfer gross=" + grossAmount + ", net=" + netAmount);
             return true;
         });
     }
 
     public boolean has(@NotNull UUID uuid, @NotNull String currencyId, double amount) {
-        return getBalance(uuid, currencyId) >= amount;
+        return Double.isFinite(amount) && amount >= 0.0 && getBalance(uuid, currencyId) >= amount;
     }
 
     public double getStartingBalance(@NotNull String currencyId) {

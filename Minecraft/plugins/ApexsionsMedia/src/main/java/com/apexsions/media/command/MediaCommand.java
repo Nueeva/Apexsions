@@ -359,8 +359,11 @@ public class MediaCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!sender.hasPermission("apexsionsmedia.admin")) {
+            return Collections.emptyList();
+        }
         if (args.length == 1) {
-            return filter(Arrays.asList("create", "place", "copy", "moveto", "delete", "list", "setlink", "resize", "reload"), args[0]);
+            return filter(Arrays.asList("gui", "create", "place", "copy", "moveto", "delete", "list", "setlink", "resize", "reload"), args[0]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("place") || args[0].equalsIgnoreCase("copy") ||
                 args[0].equalsIgnoreCase("moveto") || args[0].equalsIgnoreCase("delete") ||

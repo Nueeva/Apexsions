@@ -200,6 +200,17 @@ public class MasterAdminGUI implements InventoryHolder {
                         "<#f5c542>Klik Kanan</#f5c542> <dark_gray>·</dark_gray> <white>Buka Rod Creator</white>"
                 )));
 
+        // Slot 33: Admin Rank Switcher (Self & Target Rank Tester)
+        inventory.setItem(33, createModuleItem(Material.NAME_TAG, "<#f5c542><bold>Rank Switcher & Tester</bold></#f5c542>",
+                List.of(
+                        "<gray>Uji seluruh 11 rank resmi Apexsions & visual card-nya:</gray>",
+                        "<dark_gray>·</dark_gray> <white>Switch rank diri sendiri (1 klik, bisa restore)</white>",
+                        "<dark_gray>·</dark_gray> <white>Ubah rank pemain online via LuckPerms</white>",
+                        "<dark_gray>·</dark_gray> <white>Preview 11 rank badge card sekaligus di chat</white>",
+                        "",
+                        "<#f5c542>Klik untuk membuka Rank Switcher.</#f5c542>"
+                )));
+
         // Bottom Row Slot 49: Close
         ItemStack closeBtn = new ItemStack(Material.BARRIER);
         ItemMeta closeMeta = closeBtn.getItemMeta();
@@ -219,7 +230,7 @@ public class MasterAdminGUI implements InventoryHolder {
             meta.displayName(mm.deserialize("<aqua><bold>Profil Administrator</bold></aqua>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<gray>Nama:</gray> <white>" + player.getName() + "</white>"));
-            lore.add(mm.deserialize("<gray>Mode:</gray> <green>Akses Penuh (OP)</green>"));
+            lore.add(mm.deserialize("<gray>Mode:</gray> " + (player.isOp() ? "<green>Akses Penuh (OP)</green>" : "<aqua>Admin Hub Staff</aqua>")));
             lore.add(mm.deserialize("<gray>Level:</gray> <#f5c542>" + plugin.getPlayerDataService().getCached(player.getUniqueId()).map(d -> String.valueOf(d.getLevel())).orElse("1") + "</#f5c542>"));
             meta.lore(lore);
             item.setItemMeta(meta);
@@ -398,10 +409,9 @@ public class MasterAdminGUI implements InventoryHolder {
             return;
         }
 
-        if (slot == 31) { // Fallback if 31 clicked
+        if (slot == 33) { // Admin Rank Switcher
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
-            player.closeInventory();
-            player.performCommand("ace");
+            new AdminRankSwitcherGUI(plugin, player).open();
             return;
         }
     }

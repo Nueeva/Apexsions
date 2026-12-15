@@ -146,10 +146,11 @@ public class WarpCommand implements CommandExecutor, TabCompleter {
             }
             return filter(suggestions, args[0]);
         }
-        if (args.length == 2 && (args[0].equalsIgnoreCase("del") || args[0].equalsIgnoreCase("delete"))) {
+        boolean isAdmin = sender.hasPermission(Permissions.WARP_ADMIN) || sender.hasPermission(Permissions.ADMIN);
+        if (isAdmin && args.length == 2 && (args[0].equalsIgnoreCase("del") || args[0].equalsIgnoreCase("delete"))) {
             return filter(new ArrayList<>(plugin.getWarpManager().getWarps().stream().map(Warp::getId).toList()), args[1]);
         }
-        if (args.length == 3 && (args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("create"))) {
+        if (isAdmin && args.length == 3 && (args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("create"))) {
             return filter(Arrays.asList("SERVER", "RESOURCE", "EVENT", "KINGDOM", "PVP", "GENERAL"), args[2]);
         }
         return Collections.emptyList();

@@ -81,7 +81,7 @@ public class DeathCoordsCommand implements CommandExecutor, TabCompleter {
 
         // 3. /deathcoords tp <player> (Admin / Staff Teleport)
         if (sub.equals("tp")) {
-            if (!hasStaffPermission(player)) {
+            if (!hasTeleportPermission(player)) {
                 player.sendMessage(mm.deserialize("<#f5c542>Koordinat Kematian</#f5c542> <dark_gray>·</dark_gray> <red>Teleportasi ke titik kematian hanya untuk staf.</red>"));
                 return true;
             }
@@ -137,6 +137,13 @@ public class DeathCoordsCommand implements CommandExecutor, TabCompleter {
         return player.hasPermission(Permissions.ADMIN)
                 || player.hasPermission(Permissions.STAFF)
                 || player.hasPermission(Permissions.CORE_DEATHCOORDS_OTHERS)
+                || player.isOp();
+    }
+
+    private boolean hasTeleportPermission(Player player) {
+        return player.hasPermission(Permissions.ADMIN)
+                || player.hasPermission(Permissions.STAFF)
+                || player.hasPermission(Permissions.CORE_DEATHCOORDS_TP)
                 || player.isOp();
     }
 
