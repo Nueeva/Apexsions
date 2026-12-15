@@ -69,7 +69,7 @@ public class ChatFormatter {
                 : (profile != null ? profile.levelTitle() : "Wanderer");
         String rankKey = resolveRankKey(player, uuid, coreAvailable);
         String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, viewerIsBedrock);
-        String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack || viewerIsBedrock);
+        String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack && !viewerIsBedrock);
         int level = profile != null ? profile.level() : 1;
         String regionKey = profile != null ? profile.kingdomKey() : "NONE";
         String kingdomTag = getKingdomTag(regionKey);
@@ -91,7 +91,7 @@ public class ChatFormatter {
                         profile != null && profile.isMonarch()
                 );
 
-        Component playerComponent = buildInteractivePlayerComponent(player, profile, rankKey, hoverIdentityFormatted);
+        Component playerComponent = buildInteractivePlayerComponent(player, profile, rankKey, hoverIdentityFormatted, viewerHasPack && !viewerIsBedrock);
         Component rawMessageComponent = buildMessageComponent(player, rawMessage, heldItemSnapshot);
         Component styledMessageComponent = "global".equalsIgnoreCase(channel.getId())
                 ? miniMessage.deserialize(
@@ -138,13 +138,13 @@ public class ChatFormatter {
         return player.isOp() ? "ancestor" : "wanderer";
     }
 
-    private Component buildInteractivePlayerComponent(Player player, PlayerChatProfile profile, String rankKey, String identityFormatted) {
+    private Component buildInteractivePlayerComponent(Player player, PlayerChatProfile profile, String rankKey, String identityFormatted, boolean viewerHasPack) {
         String pName = profile != null && profile.playerName() != null ? profile.playerName() : player.getName();
         int level = profile != null ? profile.level() : 1;
         long xp = profile != null ? profile.xp() : 0;
         long reqXp = profile != null ? profile.requiredNextXp() : 1000;
         int ping = profile != null ? profile.ping() : player.getPing();
-        String rankBadge = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
+        String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
 
         var nickData = plugin.getNicknameService() != null ? plugin.getNicknameService().getNicknameData(player.getUniqueId()) : null;
         boolean hasNick = nickData != null && nickData.hasNickname();

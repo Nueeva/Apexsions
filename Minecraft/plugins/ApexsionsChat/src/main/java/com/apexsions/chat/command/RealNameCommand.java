@@ -45,10 +45,19 @@ public class RealNameCommand implements CommandExecutor, TabCompleter {
                     boolean canSeeVanish = !(sender instanceof Player) || sender.hasPermission(Permissions.VANISH_SEE);
                     boolean isOnline = target != null && target.isOnline() && (canSeeVanish || (!(sender instanceof Player sp) || (sp.canSee(target) && !target.hasMetadata("vanished") && !target.hasMetadata("vanish"))));
 
+                    boolean senderHasPack = sender instanceof Player sp && plugin.getApexsionsCoreHook() != null
+                            && plugin.getApexsionsCoreHook().hasCustomResourcePack(sp.getUniqueId());
+                    String targetRank = (target != null && plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable())
+                            ? plugin.getApexsionsCoreHook().getPlayerRankKey(target.getUniqueId())
+                            : null;
+                    String rankLine = targetRank != null
+                            ? "<gray>Rank:</gray> " + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(targetRank, senderHasPack) + "\n"
+                            : "";
                     sender.sendMessage(miniMessage.deserialize(
                             "<#f5c542>Realname</#f5c542> <dark_gray>·</dark_gray> <white>Identitas Pemain</white>\n" +
                             "<gray>Nickname:</gray> <yellow>" + miniMessage.escapeTags(query) + "</yellow>\n" +
                             "<gray>Akun Asli:</gray> <white><bold>" + miniMessage.escapeTags(realName) + "</bold></white>\n" +
+                            rankLine +
                             "<gray>Status:</gray> " + (isOnline ? "<green>Online</green>" : "<gray>Offline</gray>")
                     ));
                 } else {

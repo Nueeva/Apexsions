@@ -90,6 +90,14 @@ class ResourcePackAndChatPrestigeTest {
         assertTrue(IdentityFormatter.formatRankPillFallbackMiniMessage("sions").contains("<bold>SIONS</bold>"));
         assertEquals("<#64748b>[Wanderer]</#64748b>", IdentityFormatter.formatRankPillFallbackMiniMessage("wanderer"));
 
+        // Bedrock viewers must always receive clean MiniMessage pills (never oversized multi-tile PUA \uE140..\uE17F)
+        String bedrockAncestor = IdentityFormatter.formatRankBadgeForViewer("ancestor", false, true);
+        assertTrue(bedrockAncestor.contains("<bold>ANCESTOR</bold>"), "Bedrock rank badge must use clean styled pill");
+        assertFalse(bedrockAncestor.contains("\uE140"), "Bedrock rank badge must never emit giant multi-tile PUA glyphs");
+        String bedrockNameplate = IdentityFormatter.formatNameplateRankPrefixMiniMessage("ancestor", false, true);
+        assertTrue(bedrockNameplate.contains("Ancestor"), "Bedrock nameplate must use crisp styled text rank");
+        assertFalse(bedrockNameplate.contains("\uE140"), "Bedrock nameplate must never emit giant PUA billboard glyphs");
+
         // Staff chat identity avoids repeating rank name next to [ARCHITECT] badge
         assertEquals(
                 "<#38bdf8>Conclave of Aetherion</#38bdf8>",

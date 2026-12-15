@@ -284,11 +284,23 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(miniMessage.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green><white><target></white> resmi diangkat sebagai Raja <gold>" + regionOpt.get().getDisplayName() + "</gold>.</green>",
                 Placeholder.unparsed("target", targetName)));
 
-        // Clean Modern Proclamation
-        org.bukkit.Bukkit.broadcast(miniMessage.deserialize(
-                "<#f5c542>Penobatan Raja</#f5c542> <dark_gray>·</dark_gray> <white><bold><target></bold></white> <gray>resmi memimpin </gray>" + regionOpt.get().getDisplayName() + "<gray>.</gray>",
-                Placeholder.unparsed("target", targetName)
-        ));
+        // Clean Modern Proclamation (per-viewer rank badge)
+        String kingRankKey = (targetPlayer != null && plugin.getApi() != null)
+                ? plugin.getApi().getPlayerRankKey(targetPlayer.getUniqueId())
+                : null;
+        if (plugin.getApi() != null && kingRankKey != null) {
+            plugin.getApi().broadcastPerViewer(hasPack -> miniMessage.deserialize(
+                    "<#f5c542>Penobatan Raja</#f5c542> <dark_gray>·</dark_gray> "
+                            + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(kingRankKey, hasPack)
+                            + " <white><bold><target></bold></white> <gray>resmi memimpin </gray>" + regionOpt.get().getDisplayName() + "<gray>.</gray>",
+                    Placeholder.unparsed("target", targetName)
+            ));
+        } else {
+            org.bukkit.Bukkit.broadcast(miniMessage.deserialize(
+                    "<#f5c542>Penobatan Raja</#f5c542> <dark_gray>·</dark_gray> <white><bold><target></bold></white> <gray>resmi memimpin </gray>" + regionOpt.get().getDisplayName() + "<gray>.</gray>",
+                    Placeholder.unparsed("target", targetName)
+            ));
+        }
 
         for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
             p.playSound(p.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);

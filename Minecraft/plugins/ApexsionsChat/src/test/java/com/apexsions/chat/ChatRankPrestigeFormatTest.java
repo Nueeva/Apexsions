@@ -69,9 +69,11 @@ class ChatRankPrestigeFormatTest {
 
         Component packView = formatter.formatForViewer(sionsPlayer, globalChannel, msg, null, true);
         Component fallbackView = formatter.formatForViewer(sionsPlayer, globalChannel, msg, null, false);
+        Component bedrockView = formatter.formatForViewer(sionsPlayer, globalChannel, msg, null, false, true);
 
         String packPlain = PlainTextComponentSerializer.plainText().serialize(packView);
         String fallbackPlain = PlainTextComponentSerializer.plainText().serialize(fallbackView);
+        String bedrockPlain = PlainTextComponentSerializer.plainText().serialize(bedrockView);
 
         assertTrue(packPlain.contains(IdentityFormatter.getRankGlyph("sions")),
                 "Pack viewer must receive Sions PUA glyph");
@@ -81,6 +83,9 @@ class ChatRankPrestigeFormatTest {
         assertFalse(fallbackPlain.contains(IdentityFormatter.getRankGlyph("sions")),
                 "Fallback/Bedrock/console viewer must never receive raw PUA glyph");
         assertTrue(fallbackPlain.contains("[SIONS]"), "Fallback viewer must receive bold [SIONS] pill");
+        assertTrue(bedrockPlain.contains("[SIONS]"), "Bedrock viewer must receive crisp [SIONS] pill");
+        assertFalse(bedrockPlain.contains("\uE157") || bedrockPlain.contains("\uE121"),
+                "Bedrock chat must never emit oversized PUA rank/channel glyphs");
         assertTrue(fallbackPlain.contains("<click:run_command:/op evil>semua</click>"),
                 "User chat MiniMessage payload must stay harmless plain text");
 

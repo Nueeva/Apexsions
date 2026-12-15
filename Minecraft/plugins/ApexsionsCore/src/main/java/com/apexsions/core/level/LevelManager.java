@@ -192,20 +192,33 @@ public class LevelManager {
             String unified = plugin.getApi() != null
                     ? plugin.getApi().getUnifiedTitleOfKingdomFormatted(player.getUniqueId())
                     : newTitle;
-            player.sendMessage(miniMessage.deserialize("<#f5c542>Level Up</#f5c542> <dark_gray>›</dark_gray> <gray>Naik ke </gray><white>Level " + newLevel + "</white> <dark_gray>·</dark_gray> " + unified + " <green><click:run_command:'/kingdom rewards'><hover:show_text:'<yellow>Buka menu hadiah level</yellow>'>[Klaim Hadiah]</click></green>"));
+            String selfBadge = plugin.getApi() != null
+                    ? plugin.getApi().formatRankBadgeForViewer(player.getUniqueId(), player.getUniqueId()) + " "
+                    : "";
+            player.sendMessage(miniMessage.deserialize("<#f5c542>Level Up</#f5c542> <dark_gray>›</dark_gray> " + selfBadge + "<gray>Naik ke </gray><white>Level " + newLevel + "</white> <dark_gray>·</dark_gray> " + unified + " <green><click:run_command:'/kingdom rewards'><hover:show_text:'<yellow>Buka menu hadiah level</yellow>'>[Klaim Hadiah]</click></green>"));
             if (plugin.getNameplateManager() != null) {
                 plugin.getNameplateManager().refreshPlayer(player);
             }
         }
 
-        // Server milestone broadcast for major tiers
+        // Server milestone broadcast for major tiers (per-viewer rank badge)
         if (newLevel % 10 == 0 || newLevel == 25 || newLevel == 75) {
             String pName = player != null ? player.getName() : data.getUsername();
             String unified = plugin.getApi() != null
                     ? plugin.getApi().getUnifiedTitleOfKingdomFormatted(data.getUuid())
                     : newTitle;
-            Component milestoneMsg = miniMessage.deserialize("<#f5c542>Milestone</#f5c542> <dark_gray>›</dark_gray> " + unified + " <dark_gray>·</dark_gray> <white>" + miniMessage.escapeTags(pName) + "</white> <gray>mencapai</gray> <gold>Level " + newLevel + "</gold>.");
-            Bukkit.broadcast(milestoneMsg);
+            String rankKey = plugin.getApi() != null ? plugin.getApi().getPlayerRankKey(data.getUuid()) : "wanderer";
+            if (plugin.getApi() != null) {
+                plugin.getApi().broadcastPerViewer(hasPack -> miniMessage.deserialize(
+                        "<#f5c542>Milestone</#f5c542> <dark_gray>›</dark_gray> "
+                                + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, hasPack) + " "
+                                + unified + " <dark_gray>·</dark_gray> <white>" + miniMessage.escapeTags(pName)
+                                + "</white> <gray>mencapai</gray> <gold>Level " + newLevel + "</gold>."
+                ));
+            } else {
+                Component milestoneMsg = miniMessage.deserialize("<#f5c542>Milestone</#f5c542> <dark_gray>›</dark_gray> " + unified + " <dark_gray>·</dark_gray> <white>" + miniMessage.escapeTags(pName) + "</white> <gray>mencapai</gray> <gold>Level " + newLevel + "</gold>.");
+                Bukkit.broadcast(milestoneMsg);
+            }
         }
 
         // Milestone reward check

@@ -27,11 +27,15 @@ public class DeathMessageFormatter {
     }
 
     public Component format(PlayerDeathEvent event) {
+        return formatForViewer(event, false);
+    }
+
+    public Component formatForViewer(PlayerDeathEvent event, boolean viewerHasPack) {
         Player victim = event.getPlayer();
         FileConfiguration config = plugin.getConfigManager().getMainConfig();
 
-        Component victimRank = resolveRank(victim);
-        Component victimIdentity = resolveIdentity(victim);
+        Component victimRank = resolveRank(victim, viewerHasPack);
+        Component victimIdentity = resolveIdentity(victim, viewerHasPack);
         Component victimName = Component.text(victim.getName(), NamedTextColor.WHITE);
         String victimKingdom = resolveKingdom(victim);
 
@@ -60,8 +64,8 @@ public class DeathMessageFormatter {
         boolean hasWeapon = false;
 
         if (killerEntity instanceof Player killerPlayer) {
-            killerRank = resolveRank(killerPlayer);
-            killerIdentity = resolveIdentity(killerPlayer);
+            killerRank = resolveRank(killerPlayer, viewerHasPack);
+            killerIdentity = resolveIdentity(killerPlayer, viewerHasPack);
             killerName = Component.text(killerPlayer.getName(), NamedTextColor.RED);
 
             ItemStack weapon = killerPlayer.getInventory().getItemInMainHand();
@@ -119,7 +123,7 @@ public class DeathMessageFormatter {
         String rawTemplate = config.getString(
                 "death-messages." + templateKey,
                 config.getString("death-messages.generic",
-                        "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas</gray>")
+                        "<dark_gray>[</dark_gray><red>☠</red><dark_gray>]</dark_gray> <victim_rank> <victim_identity> <dark_gray>·</dark_gray> <victim> <gray>tewas</gray>")
         );
 
         return miniMessage.deserialize(
@@ -163,24 +167,24 @@ public class DeathMessageFormatter {
         }
     }
 
-    private Component resolveIdentity(Player player) {
+    private Component resolveIdentity(Player player, boolean viewerHasPack) {
         if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable()) {
             String formatted = plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(player.getUniqueId());
             if (formatted != null && !formatted.isBlank()) {
                 return miniMessage.deserialize(formatted);
             }
         }
-        return resolveRank(player);
+        return resolveRank(player, viewerHasPack);
     }
 
-    private Component resolveRank(Player player) {
+    private Component resolveRank(Player player, boolean viewerHasPack) {
         String rankKey = "wanderer";
         if (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable()) {
             rankKey = plugin.getApexsionsCoreHook().getPlayerRankKey(player.getUniqueId());
         } else if (plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isAvailable()) {
             rankKey = plugin.getLuckPermsHook().getPlayerRankKey(player);
         }
-        return miniMessage.deserialize(com.apexsions.core.api.IdentityFormatter.formatRankBadgeMiniMessage(rankKey));
+        return miniMessage.deserialize(com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack));
     }
 
     private String resolveKingdom(Player player) {

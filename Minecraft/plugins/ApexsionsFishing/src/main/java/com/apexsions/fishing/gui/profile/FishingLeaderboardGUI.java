@@ -125,6 +125,13 @@ public class FishingLeaderboardGUI implements InventoryHolder {
 
                     meta.displayName(mm.deserialize(rankTemplate, Placeholder.unparsed("name", pName)));
                     List<Component> lore = new ArrayList<>();
+                    try {
+                        if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                            String badge = com.apexsions.core.api.ApexsionsCoreProvider.get()
+                                    .formatRankBadgeForViewer(stats.getPlayerUuid(), player.getUniqueId());
+                            lore.add(mm.deserialize("<gray>Rank:</gray> " + badge));
+                        }
+                    } catch (Throwable ignored) {}
                     lore.add(Component.empty());
 
                     if (currentType == LeaderboardType.HEAVIEST_CATCH) {

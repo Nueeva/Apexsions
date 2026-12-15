@@ -260,9 +260,12 @@ def make_v5_awakened_weapon_json(weapon_tex: str, aura_tex: str, gem_tex: str, s
     """
     Brutal-Legends-style Awakened Weapon:
     Crisp 128x128 weapon blade plane + crossed animated .mcmeta elemental aura planes + 3D floating rune crystals!
+    All textures MUST live under apexsions:item/... for Minecraft 1.21.11/26.1/26.2+ items atlas compatibility.
     """
+    s3 = round(scale_3p, 3)
     gem_faces = {f: {"uv": [0, 0, 16, 16], "texture": "#gem"} for f in ("north", "south", "east", "west", "up", "down")}
     return {
+        "gui_light": "front",
         "textures": {"blade": weapon_tex, "aura": aura_tex, "gem": gem_tex, "particle": weapon_tex},
         "elements": [
             # Main crisp 128x128 weapon plane (thin 0.5-unit core)
@@ -275,16 +278,16 @@ def make_v5_awakened_weapon_json(weapon_tex: str, aura_tex: str, gem_tex: str, s
             },
             # Crossed animated .mcmeta elemental aura wraps along upper diagonal blade!
             {
-                "from": [6.5, 6.5, 8.85], "to": [16.5, 16.5, 8.90], "shade": False,
-                "rotation": {"origin": [11.5, 11.5, 8.85], "axis": "y", "angle": 22.5},
+                "from": [5.5, 5.5, 8.85], "to": [15.5, 15.5, 8.90], "shade": False,
+                "rotation": {"origin": [10.5, 10.5, 8.85], "axis": "y", "angle": 22.5},
                 "faces": {
                     "north": {"uv": [0, 0, 16, 16], "texture": "#aura"},
                     "south": {"uv": [0, 0, 16, 16], "texture": "#aura"},
                 },
             },
             {
-                "from": [6.5, 6.5, 7.10], "to": [16.5, 16.5, 7.15], "shade": False,
-                "rotation": {"origin": [11.5, 11.5, 7.12], "axis": "y", "angle": -22.5},
+                "from": [5.5, 5.5, 7.10], "to": [15.5, 15.5, 7.15], "shade": False,
+                "rotation": {"origin": [10.5, 10.5, 7.12], "axis": "y", "angle": -22.5},
                 "faces": {
                     "north": {"uv": [0, 0, 16, 16], "texture": "#aura"},
                     "south": {"uv": [0, 0, 16, 16], "texture": "#aura"},
@@ -293,23 +296,23 @@ def make_v5_awakened_weapon_json(weapon_tex: str, aura_tex: str, gem_tex: str, s
             # 3 Floating glowing 3D crystal runes orbiting the blade collar!
             {
                 "from": [7.0, 11.2, 9.6], "to": [8.1, 12.6, 10.7], "shade": False,
-                "rotation": {"origin": [7.55, 11.9, 10.15], "axis": "z", "angle": 45},
+                "rotation": {"origin": [7.55, 11.9, 10.15], "axis": "z", "angle": 45.0},
                 "faces": gem_faces,
             },
             {
                 "from": [11.4, 7.0, 5.3], "to": [12.5, 8.4, 6.4], "shade": False,
-                "rotation": {"origin": [11.95, 7.7, 5.85], "axis": "z", "angle": -45},
+                "rotation": {"origin": [11.95, 7.7, 5.85], "axis": "z", "angle": -45.0},
                 "faces": gem_faces,
             },
             {
                 "from": [13.2, 13.0, 9.4], "to": [14.3, 14.4, 10.5], "shade": False,
-                "rotation": {"origin": [13.75, 13.7, 9.95], "axis": "y", "angle": 45},
+                "rotation": {"origin": [13.75, 13.7, 9.95], "axis": "y", "angle": 45.0},
                 "faces": gem_faces,
             },
         ],
         "display": {
-            "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0.0, 7.5, 1.5], "scale": [scale_3p, scale_3p, 1.05]},
-            "thirdperson_lefthand":  {"rotation": [0, 90, -55], "translation": [0.0, 7.5, 1.5], "scale": [scale_3p, scale_3p, 1.05]},
+            "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0.0, 7.5, 1.5], "scale": [s3, s3, 1.05]},
+            "thirdperson_lefthand":  {"rotation": [0, 90, -55], "translation": [0.0, 7.5, 1.5], "scale": [s3, s3, 1.05]},
             "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 4.2, 1.13], "scale": [1.35, 1.35, 0.95]},
             "firstperson_lefthand":  {"rotation": [0, 90, -25], "translation": [1.13, 4.2, 1.13], "scale": [1.35, 1.35, 0.95]},
             "ground":                {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.9, 0.9, 0.9]},
@@ -354,6 +357,7 @@ def make_v5_wing_json(wing_tex: str, aura_tex: Optional[str] = None) -> Dict[str
                 },
             })
     return {
+        "gui_light": "front",
         "textures": textures,
         "elements": els,
         "display": {
@@ -389,6 +393,7 @@ def make_v5_crown_json(base_tex: str, gem_tex: str, with_halo: bool = True) -> D
             hy = round(14.5 + math.sin(a) * 6.0, 2)
             els.append({"from": [hx - 0.7, hy - 0.7, 13.8], "to": [hx + 0.7, hy + 0.7, 14.8], "shade": False, "faces": gf})
     return {
+        "gui_light": "front",
         "textures": {"0": base_tex, "1": gem_tex, "particle": base_tex},
         "elements": els,
         "display": {
@@ -423,7 +428,12 @@ def make_curved_slash_vfx_json(tex_ref: str) -> Dict[str, Any]:
     return {"textures": {"0": tex_ref, "particle": tex_ref}, "elements": els}
 
 
-def make_flat_vfx_billboard_json(tex_ref: str, horizontal: bool = False, crossed: bool = False) -> Dict[str, Any]:
+def make_flat_vfx_billboard_json(
+    tex_ref: str,
+    horizontal: bool = False,
+    crossed: bool = False,
+    gui_scale: Optional[float] = None,
+) -> Dict[str, Any]:
     """Fullbright thin VFX ItemDisplay model (single plane, ground plane, or crossed 3D volume)."""
     if horizontal:
         els = [{
@@ -449,7 +459,15 @@ def make_flat_vfx_billboard_json(tex_ref: str, horizontal: bool = False, crossed
             "from": [-12.0, -12.0, 7.95], "to": [28.0, 28.0, 8.05], "shade": False,
             "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#0"}, "south": {"uv": [0, 0, 16, 16], "texture": "#0"}},
         }]
-    return {"textures": {"0": tex_ref, "particle": tex_ref}, "elements": els}
+    doc: Dict[str, Any] = {"textures": {"0": tex_ref, "particle": tex_ref}, "elements": els}
+    if gui_scale is not None:
+        gs = round(gui_scale, 3)
+        doc["gui_light"] = "front"
+        doc["display"] = {
+            "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [gs, gs, gs]},
+            "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+        }
+    return doc
 
 
 def make_ground_shatter_vfx_json(fissure_tex: str, shard_tex: str) -> Dict[str, Any]:
@@ -544,7 +562,8 @@ def import_external_json_model(
             continue
 
         tex_slug = sanitize_slug(Path(chosen).stem)
-        rel_tex = f"ext/{tex_namespace_dir}/{tex_slug}"
+        # MUST live under textures/item/... so Minecraft 1.21.11 / 26.1 / 26.2+ items atlas stitches it natively!
+        rel_tex = f"item/ext/{tex_namespace_dir}/{tex_slug}"
         png_dest = f"assets/apexsions/textures/{rel_tex}.png"
         mcmeta_src = chosen + ".mcmeta"
         has_mcmeta = mcmeta_src in names_set
@@ -573,27 +592,82 @@ def import_external_json_model(
         step = len(raw_els) / float(max_elements)
         raw_els = [raw_els[int(i * step)] for i in range(max_elements)]
 
+    # Detect whether the entire external model was authored in 32x32 UV space (e.g. sayap_ubi) vs isolated outlier UVs
+    all_uv_vals = [
+        float(c)
+        for el in raw_els
+        for fd in (el.get("faces") or {}).values()
+        if isinstance(fd, dict) and isinstance(fd.get("uv"), list)
+        for c in fd["uv"]
+    ]
+    model_uv_divisor = 1.0
+    if all_uv_vals:
+        s_uv = sorted(all_uv_vals)
+        p95_uv = s_uv[int(len(s_uv) * 0.95)]
+        if p95_uv > 16.0:
+            # Whole model uses oversized UV grid (e.g. 0..32 -> divide by 2.0)
+            model_uv_divisor = max(2.0, math.ceil(p95_uv / 16.0))
+
     clean_els: List[Dict[str, Any]] = []
     for el in raw_els:
         e2 = dict(el)
-        if "from" in e2:
-            e2["from"] = [round(max(-16.0, min(32.0, float(v))), 3) for v in e2["from"]]
-        if "to" in e2:
-            e2["to"] = [round(max(-16.0, min(32.0, float(v))), 3) for v in e2["to"]]
+        if "from" in e2 and "to" in e2:
+            raw_f = [max(-16.0, min(32.0, float(v))) for v in e2["from"]]
+            raw_t = [max(-16.0, min(32.0, float(v))) for v in e2["to"]]
+            # Guarantee from[i] <= to[i] (prevents Minecraft 26.x strict element bounds rejection)
+            e2["from"] = [round(min(raw_f[i], raw_t[i]), 3) for i in range(3)]
+            e2["to"] = [round(max(raw_f[i], raw_t[i]), 3) for i in range(3)]
+            if e2["from"] == e2["to"]:
+                continue
         if "rotation" in e2 and isinstance(e2["rotation"], dict):
             rot = dict(e2["rotation"])
-            if "angle" in rot:
-                rot["angle"] = snap_angle(float(rot["angle"]))
-            e2["rotation"] = rot
+            origin = rot.get("origin", [8.0, 8.0, 8.0])
+            if isinstance(origin, list) and len(origin) == 3:
+                origin = [round(float(v), 3) for v in origin]
+            else:
+                origin = [8.0, 8.0, 8.0]
+            if any(k in rot for k in ("x", "y", "z")):
+                # Convert 1.21.11+ multi-axis {x,y,z} rotation to universal 1.21.4-26.4 single-axis rotation
+                axes = {ax: float(rot.get(ax, 0.0)) for ax in ("x", "y", "z")}
+                dom_ax = max(axes, key=lambda ax: abs(axes[ax]))
+                snapped = snap_angle(axes[dom_ax])
+                if snapped == 0.0:
+                    e2.pop("rotation", None)
+                else:
+                    e2["rotation"] = {"origin": origin, "axis": dom_ax, "angle": snapped}
+            elif "angle" in rot and "axis" in rot and rot["axis"] in ("x", "y", "z"):
+                snapped = snap_angle(float(rot["angle"]))
+                new_rot: Dict[str, Any] = {"origin": origin, "axis": rot["axis"], "angle": snapped}
+                if rot.get("rescale"):
+                    new_rot["rescale"] = True
+                e2["rotation"] = new_rot
+            else:
+                e2.pop("rotation", None)
         faces = {}
-        for fn, fd in e2.get("faces", {}).items():
-            if not isinstance(fd, dict):
+        for fn, fd in (e2.get("faces") or {}).items():
+            if fn not in ("north", "south", "east", "west", "up", "down") or not isinstance(fd, dict):
                 continue
             f2 = dict(fd)
             tk = str(f2.get("texture", "")).lstrip("#")
             if tk not in new_textures:
                 f2["texture"] = "#" + valid_keys[0]
+            if "uv" in f2 and isinstance(f2["uv"], list) and len(f2["uv"]) == 4:
+                uv_vals = [float(c) / model_uv_divisor for c in f2["uv"]]
+                # Rescale isolated extreme face UVs (e.g. animated strip uv=464 in bl_doombringer) cleanly into [0, 16]
+                f_max = max(uv_vals)
+                if f_max > 16.0:
+                    face_div = f_max / 16.0
+                    uv_vals = [c / face_div for c in uv_vals]
+                f2["uv"] = [round(max(0.0, min(16.0, c)), 4) for c in uv_vals]
+            if "rotation" in f2:
+                try:
+                    frot = int(round(float(f2["rotation"]) / 90.0) * 90) % 360
+                    f2["rotation"] = frot
+                except Exception:
+                    f2.pop("rotation", None)
             faces[fn] = f2
+        if not faces:
+            continue
         e2["faces"] = faces
         clean_els.append(e2)
 
@@ -605,9 +679,27 @@ def import_external_json_model(
         out_model["texture_size"] = raw["texture_size"]
     if "gui_light" in raw:
         out_model["gui_light"] = raw["gui_light"]
-    disp = dict(raw.get("display", {}))
+    raw_disp = dict(raw.get("display", {}))
     if override_display:
-        disp.update(override_display)
+        raw_disp.update(override_display)
+    valid_disp_keys = {
+        "thirdperson_righthand", "thirdperson_lefthand",
+        "firstperson_righthand", "firstperson_lefthand",
+        "gui", "head", "ground", "fixed", "on_shelf",
+    }
+    disp: Dict[str, Any] = {}
+    for dk, dv in raw_disp.items():
+        if dk not in valid_disp_keys or not isinstance(dv, dict):
+            continue
+        d2: Dict[str, Any] = {}
+        if isinstance(dv.get("rotation"), list) and len(dv["rotation"]) == 3:
+            d2["rotation"] = [round(float(v), 3) for v in dv["rotation"]]
+        if isinstance(dv.get("translation"), list) and len(dv["translation"]) == 3:
+            d2["translation"] = [round(max(-80.0, min(80.0, float(v))), 3) for v in dv["translation"]]
+        if isinstance(dv.get("scale"), list) and len(dv["scale"]) == 3:
+            d2["scale"] = [round(max(-4.0, min(4.0, float(v))), 3) for v in dv["scale"]]
+        if d2:
+            disp[dk] = d2
     if disp:
         out_model["display"] = disp
 
@@ -671,7 +763,7 @@ def compile_effects1(effects_zip: Path, files: Dict[str, bytes], vfx_entries: Li
             for i, fr in enumerate(frames):
                 strip.paste(fr, (0, i * side))
 
-            tex_rel = f"vfx/{slug}"
+            tex_rel = f"item/vfx/{slug}"
             files[f"assets/apexsions/textures/{tex_rel}.png"] = img_to_png_bytes(strip)
             files[f"assets/apexsions/textures/{tex_rel}.png.mcmeta"] = json.dumps(
                 {"animation": {"frametime": ft, "interpolate": False}}, indent=2
@@ -790,9 +882,42 @@ def validate_pack(files: Dict[str, bytes]) -> Dict[str, Any]:
             model_count += 1
             for tk, tv in doc.get("textures", {}).items():
                 if isinstance(tv, str) and tv.startswith("apexsions:"):
-                    tp = f"assets/apexsions/textures/{tv.split(':', 1)[1]}.png"
+                    sub = tv.split(":", 1)[1]
+                    if rel.startswith("assets/apexsions/models/item/") and not sub.startswith("item/"):
+                        errors.append(f"Non-item-atlas texture {tv} in {rel} (breaks Minecraft 1.21.11/26.x items atlas)")
+                    tp = f"assets/apexsions/textures/{sub}.png"
                     if tp not in files:
                         errors.append(f"Missing texture {tp} referenced by {rel}")
+            for ei, el in enumerate(doc.get("elements") or []):
+                f0, t0 = el.get("from", [0, 0, 0]), el.get("to", [0, 0, 0])
+                for ax in range(3):
+                    if f0[ax] > t0[ax]:
+                        errors.append(f"Inverted bounds in {rel} el[{ei}] axis {ax}: {f0[ax]} > {t0[ax]}")
+                    if f0[ax] < -16.0 or t0[ax] > 32.0:
+                        errors.append(f"Out-of-bounds in {rel} el[{ei}] axis {ax}: {f0[ax]}..{t0[ax]}")
+                rot = el.get("rotation")
+                if isinstance(rot, dict):
+                    if any(k in rot for k in ("x", "y", "z")):
+                        errors.append(f"Multi-axis xyz rotation in {rel} el[{ei}]: {rot}")
+                    elif rot.get("axis") not in ("x", "y", "z") or float(rot.get("angle", 999)) not in STD_ANGLES:
+                        errors.append(f"Invalid rotation in {rel} el[{ei}]: {rot}")
+                faces = el.get("faces") or {}
+                if not faces:
+                    errors.append(f"Empty faces in {rel} el[{ei}]")
+                for fk, fv in faces.items():
+                    uv = fv.get("uv")
+                    if uv and (len(uv) != 4 or any(c < 0.0 or c > 16.0 for c in uv)):
+                        errors.append(f"Out-of-range UV in {rel} el[{ei}].{fk}: {uv}")
+                    frot = fv.get("rotation")
+                    if frot is not None and frot not in (0, 90, 180, 270):
+                        errors.append(f"Invalid face rotation in {rel} el[{ei}].{fk}: {frot}")
+            for dk, dv in (doc.get("display") or {}).items():
+                sc = dv.get("scale")
+                if sc and any(abs(v) > 4.0 for v in sc):
+                    errors.append(f"Display scale > 4 in {rel} {dk}: {sc}")
+                tr = dv.get("translation")
+                if tr and any(abs(v) > 80.0 for v in tr):
+                    errors.append(f"Display translation > 80 in {rel} {dk}: {tr}")
         elif rel.startswith("assets/minecraft/items/"):
             seen_t = set()
             for entry in doc.get("model", {}).get("entries", []):
@@ -898,19 +1023,19 @@ def build_master_layer(
     for idx, pal, c_core, c_mid, c_dark, s_base in pal_defs:
         sl_p = v5_assets_dir / f"slash_pixel_{pal}.png"
         if sl_p.exists():
-            files[f"assets/apexsions/textures/vfx/slash_{pal}.png"] = sl_p.read_bytes()
+            files[f"assets/apexsions/textures/item/vfx/slash_{pal}.png"] = sl_p.read_bytes()
             files[f"assets/apexsions/models/item/vfx_slash_{pal}.json"] = json.dumps(
-                make_curved_slash_vfx_json(f"apexsions:vfx/slash_{pal}"), indent=2
+                make_curved_slash_vfx_json(f"apexsions:item/vfx/slash_{pal}"), indent=2
             ).encode("utf-8")
             vfx_entries.append((6001 + idx, f"vfx_slash_{pal}"))
 
         fis_im = make_pixel_fissure(c_core, c_mid, c_dark)
         sh_im = make_shard_tex(s_base, c_mid)
-        fis_ref = f"apexsions:vfx/fissure_{pal}"
-        sh_ref = f"apexsions:vfx/shard_{pal}"
+        fis_ref = f"apexsions:item/vfx/fissure_{pal}"
+        sh_ref = f"apexsions:item/vfx/shard_{pal}"
         shard_tex_refs[pal] = sh_ref
-        files[f"assets/apexsions/textures/vfx/fissure_{pal}.png"] = img_to_png_bytes(fis_im)
-        files[f"assets/apexsions/textures/vfx/shard_{pal}.png"] = img_to_png_bytes(sh_im)
+        files[f"assets/apexsions/textures/item/vfx/fissure_{pal}.png"] = img_to_png_bytes(fis_im)
+        files[f"assets/apexsions/textures/item/vfx/shard_{pal}.png"] = img_to_png_bytes(sh_im)
 
         files[f"assets/apexsions/models/item/vfx_fissure_{pal}.json"] = json.dumps(
             make_flat_vfx_billboard_json(fis_ref, horizontal=True), indent=2
@@ -922,21 +1047,21 @@ def build_master_layer(
         ).encode("utf-8")
         vfx_entries.append((6009 + idx, f"vfx_shatter_{pal}"))
 
-    # Gem & crown textures
-    files["assets/apexsions/textures/vfx/crown_obsidian.png"] = img_to_png_bytes(make_shard_tex((30, 32, 44), (234, 179, 8)))
-    files["assets/apexsions/textures/vfx/gem_solar.png"] = img_to_png_bytes(make_shard_tex((249, 115, 22), (254, 249, 195)))
-    files["assets/apexsions/textures/vfx/gem_storm.png"] = img_to_png_bytes(make_shard_tex((56, 189, 248), (224, 242, 254)))
-    files["assets/apexsions/textures/vfx/gem_verdant.png"] = img_to_png_bytes(make_shard_tex((34, 197, 94), (220, 252, 231)))
-    files["assets/apexsions/textures/vfx/gem_void.png"] = img_to_png_bytes(make_shard_tex((168, 85, 247), (245, 208, 254)))
+    # Gem & crown textures (under textures/item/vfx/ for native 1.21.11/26.x items atlas!)
+    files["assets/apexsions/textures/item/vfx/crown_obsidian.png"] = img_to_png_bytes(make_shard_tex((30, 32, 44), (234, 179, 8)))
+    files["assets/apexsions/textures/item/vfx/gem_solar.png"] = img_to_png_bytes(make_shard_tex((249, 115, 22), (254, 249, 195)))
+    files["assets/apexsions/textures/item/vfx/gem_storm.png"] = img_to_png_bytes(make_shard_tex((56, 189, 248), (224, 242, 254)))
+    files["assets/apexsions/textures/item/vfx/gem_verdant.png"] = img_to_png_bytes(make_shard_tex((34, 197, 94), (220, 252, 231)))
+    files["assets/apexsions/textures/item/vfx/gem_void.png"] = img_to_png_bytes(make_shard_tex((168, 85, 247), (245, 208, 254)))
 
     # ------------------------------------------------------------------
     # STEP 4: 4 ORIGINAL V5 KINGDOM WEAPONS (BASE 5001..5004 & AWAKENED 5011..5014)
     # ------------------------------------------------------------------
     v5_weapons = [
-        (5001, 5011, "stormbreaker_greatsword", "vfx_lightning_aura", "apexsions:vfx/gem_storm",   1.85),
-        (5002, 5012, "solarflare_scythe",       "vfx_fire_aura",      "apexsions:vfx/gem_solar",   1.90),
-        (5003, 5013, "sylvan_fang_halberd",     "vfx_spell_thorns",   "apexsions:vfx/gem_verdant", 1.88),
-        (5004, 5014, "abyssal_sovereign_trident","vfx_arcane_absorb", "apexsions:vfx/gem_void",    1.88),
+        (5001, 5011, "stormbreaker_greatsword", "vfx_lightning_aura", "apexsions:item/vfx/gem_storm",   1.85),
+        (5002, 5012, "solarflare_scythe",       "vfx_fire_aura",      "apexsions:item/vfx/gem_solar",   1.90),
+        (5003, 5013, "sylvan_fang_halberd",     "vfx_spell_thorns",   "apexsions:item/vfx/gem_verdant", 1.88),
+        (5004, 5014, "abyssal_sovereign_trident","vfx_arcane_absorb", "apexsions:item/vfx/gem_void",    1.88),
     ]
     for base_cmd, awak_cmd, slug, aura_slug, gem_ref, sc3p in v5_weapons:
         sp = v5_assets_dir / f"{slug}.png"
@@ -972,8 +1097,8 @@ def build_master_layer(
         wp = v5_assets_dir / fn
         if not wp.exists():
             continue
-        tref = f"apexsions:cosmetics/{slug}"
-        files[f"assets/apexsions/textures/cosmetics/{slug}.png"] = wp.read_bytes()
+        tref = f"apexsions:item/cosmetics/{slug}"
+        files[f"assets/apexsions/textures/item/cosmetics/{slug}.png"] = wp.read_bytes()
         files[f"assets/apexsions/models/item/{slug}.json"] = json.dumps(
             make_v5_wing_json(tref, eff_refs.get(aura_slug)), indent=2
         ).encode("utf-8")
@@ -981,12 +1106,12 @@ def build_master_layer(
 
     # 2 V5 Sculpted Crowns
     files["assets/apexsions/models/item/cosmetic_crown_solar_halo.json"] = json.dumps(
-        make_v5_crown_json("apexsions:vfx/crown_obsidian", "apexsions:vfx/gem_solar", with_halo=True), indent=2
+        make_v5_crown_json("apexsions:item/vfx/crown_obsidian", "apexsions:item/vfx/gem_solar", with_halo=True), indent=2
     ).encode("utf-8")
     cosmetic_entries.append((7101, "cosmetic_crown_solar_halo"))
 
     files["assets/apexsions/models/item/cosmetic_crown_tempest_horns.json"] = json.dumps(
-        make_v5_crown_json("apexsions:vfx/crown_obsidian", "apexsions:vfx/gem_storm", with_halo=False), indent=2
+        make_v5_crown_json("apexsions:item/vfx/crown_obsidian", "apexsions:item/vfx/gem_storm", with_halo=False), indent=2
     ).encode("utf-8")
     cosmetic_entries.append((7102, "cosmetic_crown_tempest_horns"))
 
@@ -1006,7 +1131,7 @@ def build_master_layer(
     for cmd, slug, eff_slug in aura_cosmetic_map:
         if eff_slug in eff_refs:
             files[f"assets/apexsions/models/item/{slug}.json"] = json.dumps(
-                make_flat_vfx_billboard_json(eff_refs[eff_slug], horizontal=False), indent=2
+                make_flat_vfx_billboard_json(eff_refs[eff_slug], horizontal=False, gui_scale=0.42), indent=2
             ).encode("utf-8")
             cosmetic_entries.append((cmd, slug))
 

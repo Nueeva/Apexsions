@@ -239,9 +239,23 @@ public class BountyManager {
         killer.sendMessage(mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <green>Kamu menerima <gold>"
                 + format(net) + "</gold> dari bounty <white>" + tb.getTargetName() + "</white>.</green>"));
         if (broadcastClaim()) {
-            Component msg = mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <white>" + killer.getName()
-                    + "</white> <gray>menjatuhkan</gray> <red>" + tb.getTargetName() + "</red> <gray>dan mengklaim</gray> <gold>" + format(net) + "</gold><gray>.</gray>");
-            Bukkit.broadcast(msg);
+            if (plugin.getApi() != null) {
+                String kRank = plugin.getApi().getPlayerRankKey(killer.getUniqueId());
+                String vRank = plugin.getApi().getPlayerRankKey(victim.getUniqueId());
+                plugin.getApi().broadcastPerViewer(hasPack -> mm.deserialize(
+                        "<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> "
+                                + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(kRank, hasPack)
+                                + " <white>" + mm.escapeTags(killer.getName())
+                                + "</white> <gray>menjatuhkan</gray> "
+                                + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(vRank, hasPack)
+                                + " <red>" + mm.escapeTags(tb.getTargetName())
+                                + "</red> <gray>dan mengklaim</gray> <gold>" + format(net) + "</gold><gray>.</gray>"
+                ));
+            } else {
+                Component msg = mm.deserialize("<#f5c542>Bounty</#f5c542> <dark_gray>·</dark_gray> <white>" + killer.getName()
+                        + "</white> <gray>menjatuhkan</gray> <red>" + tb.getTargetName() + "</red> <gray>dan mengklaim</gray> <gold>" + format(net) + "</gold><gray>.</gray>");
+                Bukkit.broadcast(msg);
+            }
         }
         if (plugin.getWebBridgeService() != null) {
             plugin.getWebBridgeService().publishEventAsync("BOUNTY_CLAIMED", killer.getName(), tb.getTargetName(),

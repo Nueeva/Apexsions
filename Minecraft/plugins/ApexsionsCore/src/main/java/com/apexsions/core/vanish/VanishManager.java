@@ -168,32 +168,63 @@ public class VanishManager {
     }
 
     /**
-     * Broadcasts a fake quit message identical to ApexsionsChat unified format.
+     * Broadcasts a fake quit message identical to ApexsionsChat per-viewer unified format.
      */
     public void broadcastFakeQuit(Player player) {
-        String identity = resolveUnifiedIdentity(player);
-        String safeName = mm.escapeTags(player.getName());
-        String msg = "<red>-</red> " + identity + " <dark_gray>·</dark_gray> <white>" + safeName + "</white> <gray>keluar dari server</gray>";
-        Bukkit.broadcast(mm.deserialize(msg));
+        broadcastPerViewerJoinQuit(player, false);
     }
 
     /**
-     * Broadcasts a fake join message identical to ApexsionsChat unified format.
+     * Broadcasts a fake join message identical to ApexsionsChat per-viewer unified format.
      */
     public void broadcastFakeJoin(Player player) {
-        String identity = resolveUnifiedIdentity(player);
-        String safeName = mm.escapeTags(player.getName());
-        String msg = "<green>+</green> " + identity + " <dark_gray>·</dark_gray> <white>" + safeName + "</white> <gray>bergabung ke server</gray>";
-        Bukkit.broadcast(mm.deserialize(msg));
+        broadcastPerViewerJoinQuit(player, true);
     }
 
-    private String resolveUnifiedIdentity(Player player) {
+    private void broadcastPerViewerJoinQuit(Player player, boolean isJoin) {
+        String rankKey = resolveRankKey(player);
+        String identity = resolveUnifiedIdentity(player, rankKey);
+        String safeName = mm.escapeTags(player.getName());
+        String sign = isJoin ? "<#4ade80>+</#4ade80>" : "<#f87171>-</#f87171>";
+        String verb = isJoin ? "bergabung ke server" : "meninggalkan server";
+
+        String packRank = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, true, false);
+        String fallbackRank = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, false, false);
+
+        Component packMsg = mm.deserialize(sign + " " + packRank + " " + identity + " <#64748b>·</#64748b> <white>" + safeName + "</white> <#94a3b8>" + verb + "</#94a3b8>");
+        Component fallbackMsg = mm.deserialize(sign + " " + fallbackRank + " " + identity + " <#64748b>·</#64748b> <white>" + safeName + "</white> <#94a3b8>" + verb + "</#94a3b8>");
+
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(viewer.getUniqueId());
+            viewer.sendMessage(viewerHasPack ? packMsg : fallbackMsg);
+        }
+        Bukkit.getConsoleSender().sendMessage(fallbackMsg);
+    }
+
+    private String resolveRankKey(Player player) {
         if (plugin.getApi() != null) {
             try {
+                String k = plugin.getApi().getPlayerRankKey(player.getUniqueId());
+                if (k != null && !k.isBlank()) return k;
+            } catch (Throwable ignored) {}
+        }
+        return player.isOp() ? "ancestor" : "wanderer";
+    }
+
+    private String resolveUnifiedIdentity(Player player, String rankKey) {
+        if (plugin.getApi() != null) {
+            try {
+                var prof = plugin.getApi().getPlayerChatProfile(player.getUniqueId());
+                if (prof != null) {
+                    String rawTitle = prof.activeTitle() != null ? prof.activeTitle() : prof.levelTitle();
+                    return com.apexsions.core.api.IdentityFormatter.formatChatIdentityMiniMessage(
+                            rawTitle, prof.kingdomKey(), prof.kingdomDisplayName(), rankKey, prof.isMonarch()
+                    );
+                }
                 return plugin.getApi().getUnifiedTitleOfKingdomFormatted(player.getUniqueId());
             } catch (Throwable ignored) {}
         }
-        return "<#94a3b8>Wanderer</#94a3b8>";
+        return "<#94a3b8>Novice</#94a3b8>";
     }
 
     /**

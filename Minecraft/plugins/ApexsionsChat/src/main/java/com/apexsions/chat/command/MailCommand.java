@@ -109,8 +109,14 @@ public class MailCommand implements CommandExecutor, TabCompleter {
                         ));
 
                         if (target != null && target.isOnline()) {
+                            String senderRank = (plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable())
+                                    ? plugin.getApexsionsCoreHook().getPlayerRankKey(player.getUniqueId())
+                                    : "wanderer";
+                            boolean targetHasPack = plugin.getApexsionsCoreHook() != null
+                                    && plugin.getApexsionsCoreHook().hasCustomResourcePack(target.getUniqueId());
+                            String senderBadge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(senderRank, targetHasPack);
                             target.sendMessage(miniMessage.deserialize(
-                                    "<gold>Surat:</gold> <gray>Kamu menerima surat baru dari</gray> <yellow><sender></yellow><gray>. Ketik</gray> <yellow>/mail</yellow> <gray>untuk membaca.</gray>",
+                                    "<gold>Surat:</gold> <gray>Kamu menerima surat baru dari</gray> " + senderBadge + " <yellow><sender></yellow><gray>. Ketik</gray> <yellow>/mail</yellow> <gray>untuk membaca.</gray>",
                                     Placeholder.unparsed("sender", player.getName())
                             ));
                             try {

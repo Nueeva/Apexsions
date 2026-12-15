@@ -175,12 +175,31 @@ public class FishingDerbyService {
             plugin.getVaultStorage().getStats(s.uuid).addVirtualBait(bait);
             plugin.getVaultStorage().savePlayerData(s.uuid);
 
-            Bukkit.broadcast(mm.deserialize(
-                    "<gold>#" + (i + 1) + "</gold> <white><bold><name></bold></white> <dark_gray>·</dark_gray> <yellow>"
-                            + s.points + " pts</yellow> <gray>(" + s.fishCount + " ekor · Hadiah Rp "
-                            + String.format("%,d", rp) + " + " + bait + " Umpan)</gray>",
-                    Placeholder.unparsed("name", s.playerName)
-            ));
+            boolean sentPerViewer = false;
+            try {
+                if (ApexsionsCoreProvider.isAvailable()) {
+                    var coreApi = ApexsionsCoreProvider.get();
+                    String rKey = coreApi.getPlayerRankKey(s.uuid);
+                    int place = i + 1;
+                    coreApi.broadcastPerViewer(hasPack -> mm.deserialize(
+                            "<gold>#" + place + "</gold> "
+                                    + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, hasPack)
+                                    + " <white><bold><name></bold></white> <dark_gray>·</dark_gray> <yellow>"
+                                    + s.points + " pts</yellow> <gray>(" + s.fishCount + " ekor · Hadiah Rp "
+                                    + String.format("%,d", rp) + " + " + bait + " Umpan)</gray>",
+                            Placeholder.unparsed("name", s.playerName)
+                    ));
+                    sentPerViewer = true;
+                }
+            } catch (Throwable ignored) {}
+            if (!sentPerViewer) {
+                Bukkit.broadcast(mm.deserialize(
+                        "<gold>#" + (i + 1) + "</gold> <white><bold><name></bold></white> <dark_gray>·</dark_gray> <yellow>"
+                                + s.points + " pts</yellow> <gray>(" + s.fishCount + " ekor · Hadiah Rp "
+                                + String.format("%,d", rp) + " + " + bait + " Umpan)</gray>",
+                        Placeholder.unparsed("name", s.playerName)
+                ));
+            }
             Player online = Bukkit.getPlayer(s.uuid);
             if (online != null && online.isOnline()) {
                 online.playSound(online.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.15f);

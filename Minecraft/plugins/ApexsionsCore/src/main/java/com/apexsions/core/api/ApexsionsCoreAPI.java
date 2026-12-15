@@ -152,6 +152,32 @@ public interface ApexsionsCoreAPI {
     }
 
     /**
+     * Formats the target player's rank badge tailored to the viewer (Java pixel-art glyph when
+     * viewer loaded the pack; crisp MiniMessage rank pill for Bedrock, console, or non-pack clients).
+     */
+    @NotNull
+    default String formatRankBadgeForViewer(@NotNull UUID targetUuid, @Nullable UUID viewerUuid) {
+        String rankKey = getPlayerRankKey(targetUuid);
+        boolean viewerHasPack = viewerUuid != null && hasCustomResourcePack(viewerUuid);
+        return IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, false);
+    }
+
+    /**
+     * Broadcasts a viewer-aware component to all online players and console.
+     * Evaluates {@code builder.apply(true)} once for Java RP viewers and {@code builder.apply(false)}
+     * once for Bedrock, non-pack clients, and console.
+     */
+    default void broadcastPerViewer(@NotNull java.util.function.Function<Boolean, net.kyori.adventure.text.Component> builder) {
+        if (org.bukkit.Bukkit.getServer() == null) return;
+        net.kyori.adventure.text.Component packComp = builder.apply(true);
+        net.kyori.adventure.text.Component fallbackComp = builder.apply(false);
+        for (org.bukkit.entity.Player viewer : org.bukkit.Bukkit.getOnlinePlayers()) {
+            viewer.sendMessage(hasCustomResourcePack(viewer.getUniqueId()) ? packComp : fallbackComp);
+        }
+        org.bukkit.Bukkit.getConsoleSender().sendMessage(fallbackComp);
+    }
+
+    /**
      * Retrieves clean decoupled PlayerChatProfile DTO for chat formatting, hover tooltips, and tablists.
      */
     @NotNull
