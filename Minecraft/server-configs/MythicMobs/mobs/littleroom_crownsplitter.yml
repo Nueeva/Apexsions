@@ -6,14 +6,14 @@
 
 crownsplitter:
   Type: IRON_GOLEM
-  Display: '<gradient:#dc2626:#f59e0b><bold>👑 CrownSplitter [APEX BOSS]</bold></gradient> <gray>[Lv.100]</gray>'
+  Display: '<gradient:#dc2626:#f59e0b><bold>✦ CrownSplitter [APEX BOSS]</bold></gradient> <gray>[Lv.100]</gray>'
   Health: 4500
   Damage: 18
   Armor: 18
   Faction: CROWNSPLITTER
   BossBar:
     Enabled: true
-    Title: '<gradient:#dc2626:#f59e0b><bold>👑 CrownSplitter — Sovereign of Ruin</bold></gradient>'
+    Title: '<gradient:#dc2626:#f59e0b><bold>✦ CrownSplitter — Sovereign of Ruin</bold></gradient>'
     Range: 75
     Color: RED
     Style: SEGMENTED_20
