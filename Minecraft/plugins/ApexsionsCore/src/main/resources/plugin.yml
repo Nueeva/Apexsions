@@ -243,13 +243,24 @@ commands:
     usage: /titles
   cosmetics:
     aliases:
+      - cosmetic
+      - wings
+      - sayap
       - aura
       - auras
       - trail
       - trails
-    description: Open the Particle Cosmetics GUI for Head Auras, Footstep Trails, and Kill Effects.
+    description: Open the 3D & Pixel VFX Cosmetics Wardrobe (Wings, Head, Armor Skins, Auras, Trails, Kill Effects).
     permission: apexsions.command.cosmetics
-    usage: /cosmetics
+    usage: /cosmetics [unlock <player> <id>|list]
+  weapon:
+    aliases:
+      - weapons
+      - senjata
+      - evo
+    description: Inspect, evolve, or grant Apexsions Legendary & Evolution Weapons.
+    permission: apexsions.command.weapon
+    usage: /weapon <info|evolve|list|give>
   rank:
     aliases:
       - ranks
@@ -380,7 +391,10 @@ permissions:
     description: Allows accessing the Title Vault GUI.
     default: true
   apexsions.command.cosmetics:
-    description: Allows accessing the Particle Cosmetics GUI.
+    description: Allows accessing the 3D & Particle Cosmetics GUI.
+    default: true
+  apexsions.command.weapon:
+    description: Allows inspecting and evolving held legendary weapons via /weapon.
     default: true
   apexsions.admin.gui:
     description: Allows accessing the Centralized Master Admin Hub (/admingui).

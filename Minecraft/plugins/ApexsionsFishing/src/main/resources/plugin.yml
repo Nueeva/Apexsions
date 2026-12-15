@@ -48,6 +48,9 @@ permissions:
   apexsions.fishing.autofish.depths:
     description: Membuka Auto-Catch Hybrid pada Rod of the Depths (Rank Archon+)
     default: op
+  apexsions.fishing.autofish.galaxy:
+    description: Membuka Auto-Catch Hybrid pada Galaxy Astral Rod (Rank Emperor+)
+    default: op
   apexsions.fishing.autofish.hybrid:
     description: Membuka seluruh joran kelas RANK_HYBRID untuk Auto-Catch
     default: op

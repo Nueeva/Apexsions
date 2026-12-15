@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 class FischMinigameAndRodsTest {
 
     @Test
-    @DisplayName("All 6 Fisch-inspired rods in rods.yml have valid CMD, control, resilience, and passives")
+    @DisplayName("All 7 Fisch-inspired + Galaxy Astral rods in rods.yml have valid CMD, control, resilience, and passives")
     void rodsCatalogMatchesFischSpecs() {
         InputStream stream = getClass().getClassLoader().getResourceAsStream("rods.yml");
         assertNotNull(stream, "rods.yml must exist on test classpath");
@@ -46,16 +46,17 @@ class FischMinigameAndRodsTest {
                 "trident_rod",
                 "rod_of_the_depths",
                 "destiny_rod",
-                "heavens_rod"
+                "heavens_rod",
+                "galaxy_astral_rod"
         );
         Set<String> keys = rodsSec.getKeys(false);
-        assertEquals(6, keys.size(), "Expected 6 rods in rods.yml");
+        assertEquals(7, keys.size(), "Expected 7 rods in rods.yml");
         assertTrue(keys.containsAll(expectedRods), "Missing expected Fisch rod IDs: " + expectedRods);
 
         Set<Integer> cmds = new HashSet<>();
         for (String key : keys) {
             int cmd = rodsSec.getInt(key + ".custom-model-data", 0);
-            assertTrue(cmd >= 1001 && cmd <= 1006, "Rod " + key + " CMD must be in 1001..1006");
+            assertTrue(cmd >= 1001 && cmd <= 1007, "Rod " + key + " CMD must be in 1001..1007");
             assertTrue(cmds.add(cmd), "Duplicate rod CustomModelData " + cmd);
             assertFalse(rodsSec.getString(key + ".display-name", "").isBlank(), "Missing display-name for " + key);
             assertFalse(rodsSec.getString(key + ".passive", "").isBlank(), "Missing passive for " + key);
@@ -65,6 +66,7 @@ class FischMinigameAndRodsTest {
         assertEquals("SHADOW_ECHO", rodsSec.getString("rod_of_the_depths.passive"));
         assertEquals("SHINY_PRISM", rodsSec.getString("destiny_rod.passive"));
         assertEquals("HEAVENLY_BLESSING", rodsSec.getString("heavens_rod.passive"));
+        assertEquals("ASTRAL_VORTEX", rodsSec.getString("galaxy_astral_rod.passive"));
     }
 
     @Test

@@ -1,0 +1,574 @@
+package com.apexsions.core.weapons;
+
+import com.apexsions.core.ApexsionsCorePlugin;
+import com.apexsions.core.player.PlayerData;
+import com.apexsions.core.vfx.VfxDisplayManager;
+import com.apexsions.core.vfx.VfxModel;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Unified Legendary Weapons, Evolution & 4-Layer Combat VFX Engine for ApexsionsCore.
+ *
+ * Implements the complete mapped combat & condition matrix:
+ * - Normal Combo 1 -> 2 -> 3 X-Slash Finisher (1.3s combo window)
+ * - Critical Hit / Backstab anime cross-impact burst
+ * - Skill 1 (Right-Click Active) & Skill 2 (Shift + Right-Click Ultimate for Stage 2+)
+ * - Evolution Ceremony (Stage 1 Base -> Stage 2 Awakened with live .mcmeta aura models)
+ * - Kill Counter PDC tracking + Kill Burst VFX
+ * - Low HP (<35%) Passive Awakening Shield/Heal
+ * - Shield Parry shockwave & knockback
+ */
+public class LegendaryWeaponManager implements Listener {
+
+    public static final long COMBO_WINDOW_MS = 1300L;
+    public static final long LOW_HP_COOLDOWN_MS = 45_000L;
+
+    private final ApexsionsCorePlugin plugin;
+    private final VfxDisplayManager vfx;
+    private final MiniMessage mm = MiniMessage.miniMessage();
+
+    private final NamespacedKey keyWeaponId;
+    private final NamespacedKey keyWeaponKills;
+    private final NamespacedKey keyWeaponStage;
+
+    private final Map<String, LegendaryWeaponDef> registry = new LinkedHashMap<>();
+    private final Map<UUID, ComboState> combos = new ConcurrentHashMap<>();
+    private final Map<String, Long> skillCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lowHpCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> killFxCooldowns = new ConcurrentHashMap<>();
+
+    private record ComboState(int step, long lastHitMs) {}
+
+    public LegendaryWeaponManager(ApexsionsCorePlugin plugin, VfxDisplayManager vfx) {
+        this.plugin = plugin;
+        this.vfx = vfx;
+        this.keyWeaponId = new NamespacedKey(plugin, "weapon_id");
+        this.keyWeaponKills = new NamespacedKey(plugin, "weapon_kills");
+        this.keyWeaponStage = new NamespacedKey(plugin, "weapon_stage");
+        registerDefaultWeapons();
+    }
+
+    private void registerDefaultWeapons() {
+        // --- 4 APEXSIONS V5 SIGNATURE KINGDOM WEAPONS (BASE -> AWAKENED) ---
+        reg(new LegendaryWeaponDef("stormbreaker", "<gradient:#38bdf8:#e0f2fe><bold>Stormbreaker Greatsword</bold></gradient>",
+                Material.NETHERITE_SWORD, 5001, WeaponElement.STORM, 1, "stormbreaker_awakened", 40, 250, 2.0,
+                "Tempest Wave", 9, "Thunder Sovereign", 28, "Pedang petir Kerajaan Zenithar · Stage 1 Base"));
+        reg(new LegendaryWeaponDef("stormbreaker_awakened", "<gradient:#0ea5e9:#fef08a><bold>Stormbreaker [Awakened]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5011, WeaponElement.STORM, 2, null, 0, 0, 4.0,
+                "Tempest Wave", 8, "Thunder Sovereign", 26, "Pedang petir terbangkit dengan aura kilat 40-frame"));
+
+        reg(new LegendaryWeaponDef("solarflare_scythe", "<gradient:#f59e0b:#fef08a><bold>Solarflare Scythe</bold></gradient>",
+                Material.NETHERITE_SWORD, 5002, WeaponElement.SOLAR, 1, "solarflare_scythe_awakened", 40, 250, 2.0,
+                "Solar Cleave", 9, "Solar Nova", 28, "Sabit surya Kerajaan Solterra · Stage 1 Base"));
+        reg(new LegendaryWeaponDef("solarflare_scythe_awakened", "<gradient:#ea580c:#fef08a><bold>Solarflare Scythe [Awakened]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5012, WeaponElement.SOLAR, 2, null, 0, 0, 4.0,
+                "Solar Cleave", 8, "Solar Nova", 26, "Sabit surya terbangkit dengan kobaran api .mcmeta"));
+
+        reg(new LegendaryWeaponDef("sylvan_fang_halberd", "<gradient:#22c55e:#bbf7d0><bold>Sylvan Fang Halberd</bold></gradient>",
+                Material.NETHERITE_SWORD, 5003, WeaponElement.VERDANT, 1, "sylvan_fang_halberd_awakened", 40, 250, 2.0,
+                "Emerald Thorns", 9, "Verdant Sanctuary", 30, "Tombak zamrud Kerajaan Sylvamoor · Stage 1 Base"));
+        reg(new LegendaryWeaponDef("sylvan_fang_halberd_awakened", "<gradient:#16a34a:#fef08a><bold>Sylvan Fang [Awakened]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5013, WeaponElement.VERDANT, 2, null, 0, 0, 4.0,
+                "Emerald Thorns", 8, "Verdant Sanctuary", 28, "Tombak zamrud terbangkit dengan lentera akar kuno"));
+
+        reg(new LegendaryWeaponDef("abyssal_trident", "<gradient:#a855f7:#38bdf8><bold>Abyssal Sovereign Trident</bold></gradient>",
+                Material.NETHERITE_SWORD, 5004, WeaponElement.VOID, 1, "abyssal_trident_awakened", 55, 400, 2.5,
+                "Void Pierce", 10, "Cursed Rift Execution", 32, "Trisula kehampaan Abyssal · Stage 1 Base"));
+        reg(new LegendaryWeaponDef("abyssal_trident_awakened", "<gradient:#9333ea:#67e8f9><bold>Abyssal Trident [Awakened]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5014, WeaponElement.VOID, 2, null, 0, 0, 4.5,
+                "Void Pierce", 9, "Cursed Rift Execution", 30, "Trisula Abyssal terbangkit dengan inti singularitas"));
+
+        // --- 12 BRUTAL LEGENDS F4 & EBT ANIMATED 3D WEAPONS (CMD 5021..5032) ---
+        reg(new LegendaryWeaponDef("doombringer_greatsword", "<gradient:#dc2626:#f59e0b><bold>Doombringer Greatsword</bold></gradient>",
+                Material.NETHERITE_SWORD, 5021, WeaponElement.CRIMSON, 3, null, 0, 0, 5.0,
+                "Satan Strike", 9, "Wrath Cataclysm", 30, "Drop Boss CrownSplitter · Bilah api tengkorak animasi"));
+        reg(new LegendaryWeaponDef("blade_of_pride", "<gradient:#9333ea:#e879f9><bold>Blade of Pride (4/4)</bold></gradient>",
+                Material.NETHERITE_SWORD, 5022, WeaponElement.VOID, 3, null, 0, 0, 5.0,
+                "Shadow Dash Slash", 8, "Void Dominion", 28, "Drop Boss Oathbreaker · Katana aura gelap animasi"));
+        reg(new LegendaryWeaponDef("gluttony_fang", "<gradient:#3b82f6:#a855f7><bold>Gluttony Fang</bold></gradient>",
+                Material.NETHERITE_SWORD, 5023, WeaponElement.VOID, 1, "ravenous_evo", 45, 350, 2.0,
+                "Essence Devour", 10, "Ravenous Feast", 30, "Stage 1 Gluttony · Serap 12% HP musuh"));
+        reg(new LegendaryWeaponDef("ravenous_evo", "<gradient:#06b6d4:#6366f1><bold>Dagger of Ravenous [Evo]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5024, WeaponElement.VOID, 2, null, 0, 0, 4.5,
+                "Essence Devour", 8, "Ravenous Feast", 26, "Evolusi penuh Gluttony dengan rune biru animasi"));
+        reg(new LegendaryWeaponDef("envious_bow", "<gradient:#10b981:#38bdf8><bold>Envious Whisper Bow</bold></gradient>",
+                Material.BOW, 5025, WeaponElement.STORM, 1, "envy_crossbow_evo", 45, 300, 1.5,
+                "Snipersight Volley", 9, "Envy Storm", 28, "Stage 1 Busur Envy · Tembakan kilat cepat"));
+        reg(new LegendaryWeaponDef("envy_crossbow_evo", "<gradient:#22d3ee:#a855f7><bold>Envy Crossbow [Evo]</bold></gradient>",
+                Material.CROSSBOW, 5026, WeaponElement.STORM, 2, null, 0, 0, 3.5,
+                "Snipersight Volley", 8, "Envy Storm", 26, "Evolusi penuh Crossbow Envy beranimasi"));
+        reg(new LegendaryWeaponDef("sloth_scepter", "<gradient:#c084fc:#f472b6><bold>Sloth's Lament Scepter</bold></gradient>",
+                Material.NETHERITE_SWORD, 5027, WeaponElement.FROST, 2, null, 0, 0, 3.5,
+                "Frozen Lament", 10, "Sloth Domain", 30, "Tongkat evolusi Sloth · Bekukan & perlambat area"));
+        reg(new LegendaryWeaponDef("crimson_gladius", "<gradient:#ef4444:#fda4af><bold>Crimson Gladius Prime</bold></gradient>",
+                Material.NETHERITE_SWORD, 5028, WeaponElement.CRIMSON, 2, null, 0, 0, 3.5,
+                "Bloodburst Cleave", 8, "Crimson Execution", 26, "Pedang Gladiator Perang Kerajaan · Aura crimson"));
+        reg(new LegendaryWeaponDef("radiant_gauntlet", "<gradient:#fde047:#fb923c><bold>Radiant Light Gauntlet</bold></gradient>",
+                Material.NETHERITE_SWORD, 5029, WeaponElement.SOLAR, 2, null, 0, 0, 3.5,
+                "Judgement Punch", 8, "Solar Impact", 26, "Sarung tangan cahaya kuno · Pukulan gelombang kejut"));
+        reg(new LegendaryWeaponDef("avarice_greed", "<gradient:#facc15:#4ade80><bold>Avarice Blade (Greed)</bold></gradient>",
+                Material.NETHERITE_SWORD, 5030, WeaponElement.VERDANT, 2, null, 0, 0, 3.0,
+                "Midas Slash", 10, "Golden Vault", 28, "Bilah keserakahan · Ledakan koin emas saat menebas"));
+        reg(new LegendaryWeaponDef("wrath_cleaver", "<gradient:#dc2626:#fb7185><bold>Wrath Cleaver</bold></gradient>",
+                Material.NETHERITE_SWORD, 5031, WeaponElement.CRIMSON, 2, null, 0, 0, 4.0,
+                "Executioner Cut", 9, "Blood Shatter", 28, "Bonus damage besar ke musuh darah <30%"));
+        reg(new LegendaryWeaponDef("imperial_pride", "<gradient:#e2e8f0:#a78bfa><bold>Imperial Pride Sword</bold></gradient>",
+                Material.NETHERITE_SWORD, 5032, WeaponElement.COSMIC, 2, null, 0, 0, 3.5,
+                "Royal Parry Slash", 8, "Sovereign Judgement", 26, "Pedang kehormatan kerajaan · Tajam & elegan"));
+
+        // --- GALAXY COSMIC SET (CMD 5041..5054) ---
+        reg(new LegendaryWeaponDef("galaxy_sword", "<gradient:#818cf8:#f472b6><bold>Galaxy Astral Sword</bold></gradient>",
+                Material.NETHERITE_SWORD, 5041, WeaponElement.COSMIC, 2, null, 0, 0, 3.5,
+                "Starfall Cut", 9, "Cosmic Meteor", 30, "Pedang bintang galaksi · Memanggil meteor kosmik"));
+        reg(new LegendaryWeaponDef("galaxy_hammer", "<gradient:#818cf8:#38bdf8><bold>Galaxy Gravity Hammer</bold></gradient>",
+                Material.NETHERITE_SWORD, 5042, WeaponElement.COSMIC, 2, null, 0, 0, 4.0,
+                "Gravity Slam", 10, "Supernova Crater", 30, "Palu gravitasi kosmik · Hancurkan tanah sekitar"));
+        reg(new LegendaryWeaponDef("galaxy_claws", "<gradient:#c084fc:#f472b6><bold>Galaxy Nebula Claws</bold></gradient>",
+                Material.NETHERITE_SWORD, 5043, WeaponElement.COSMIC, 2, null, 0, 0, 3.0,
+                "Nebula Flurry", 7, "Astral Shred", 24, "Cakar cepat kosmik dengan combo tebasan kilat"));
+        reg(new LegendaryWeaponDef("galaxy_sickle", "<gradient:#6366f1:#22d3ee><bold>Galaxy Eclipse Sickle</bold></gradient>",
+                Material.NETHERITE_SWORD, 5044, WeaponElement.COSMIC, 2, null, 0, 0, 3.5,
+                "Eclipse Reap", 9, "Event Horizon", 28, "Sabit gerhana galaksi · Tarik & tebas musuh"));
+        reg(new LegendaryWeaponDef("galaxy_mace", "<gradient:#a78bfa:#fbbf24><bold>Galaxy Star Mace</bold></gradient>",
+                Material.NETHERITE_SWORD, 5045, WeaponElement.COSMIC, 2, null, 0, 0, 4.0,
+                "Starburst Crush", 10, "Orbital Crash", 30, "Gada bintang jatuh dengan dentuman area"));
+        reg(new LegendaryWeaponDef("galaxy_wand", "<gradient:#38bdf8:#f472b6><bold>Galaxy Arcane Wand</bold></gradient>",
+                Material.NETHERITE_SWORD, 5046, WeaponElement.COSMIC, 2, null, 0, 0, 2.5,
+                "Starlight Bolt", 7, "Celestial Nova", 26, "Tongkat sihir galaksi jarak menengah"));
+        reg(new LegendaryWeaponDef("galaxy_bow", "<gradient:#818cf8:#22d3ee><bold>Galaxy Starlight Bow</bold></gradient>",
+                Material.BOW, 5047, WeaponElement.COSMIC, 2, null, 0, 0, 2.5,
+                "Star Volley", 8, "Meteor Rain", 28, "Busur cahaya bintang beranimasi"));
+        reg(new LegendaryWeaponDef("galaxy_pickaxe", "<gradient:#818cf8:#f472b6><bold>Galaxy Astral Pickaxe</bold></gradient>",
+                Material.NETHERITE_PICKAXE, 5051, WeaponElement.COSMIC, 1, null, 0, 0, 0.0,
+                "Starlight Spark", 12, "Astral Pulse", 30, "Skin Tool Kosmetik Non-P2W · Galaxy Set"));
+        reg(new LegendaryWeaponDef("galaxy_axe", "<gradient:#818cf8:#f472b6><bold>Galaxy Astral Axe</bold></gradient>",
+                Material.NETHERITE_AXE, 5052, WeaponElement.COSMIC, 1, null, 0, 0, 0.0,
+                "Starlight Cleave", 12, "Astral Pulse", 30, "Skin Tool Kosmetik Non-P2W · Galaxy Set"));
+        reg(new LegendaryWeaponDef("galaxy_shovel", "<gradient:#818cf8:#f472b6><bold>Galaxy Astral Shovel</bold></gradient>",
+                Material.NETHERITE_SHOVEL, 5053, WeaponElement.COSMIC, 1, null, 0, 0, 0.0,
+                "Starlight Dig", 12, "Astral Pulse", 30, "Skin Tool Kosmetik Non-P2W · Galaxy Set"));
+        reg(new LegendaryWeaponDef("galaxy_hoe", "<gradient:#818cf8:#f472b6><bold>Galaxy Astral Hoe</bold></gradient>",
+                Material.NETHERITE_HOE, 5054, WeaponElement.COSMIC, 1, null, 0, 0, 0.0,
+                "Starlight Bloom", 12, "Astral Pulse", 30, "Skin Tool Kosmetik Non-P2W · Galaxy Set"));
+    }
+
+    private void reg(LegendaryWeaponDef def) {
+        registry.put(def.id().toLowerCase(Locale.ROOT), def);
+    }
+
+    public Optional<LegendaryWeaponDef> getWeaponDef(String id) {
+        if (id == null) return Optional.empty();
+        return Optional.ofNullable(registry.get(id.toLowerCase(Locale.ROOT)));
+    }
+
+    public Collection<LegendaryWeaponDef> getAllWeapons() {
+        return Collections.unmodifiableCollection(registry.values());
+    }
+
+    public Optional<LegendaryWeaponDef> identifyWeapon(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return Optional.empty();
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return Optional.empty();
+        String id = meta.getPersistentDataContainer().get(keyWeaponId, PersistentDataType.STRING);
+        if (id != null) {
+            return getWeaponDef(id);
+        }
+        // Fallback match by exact material + CustomModelData for MythicMobs-dropped items
+        if (meta.hasCustomModelData()) {
+            int cmd = meta.getCustomModelData();
+            for (LegendaryWeaponDef def : registry.values()) {
+                if (def.material() == item.getType() && def.customModelData() == cmd) {
+                    return Optional.of(def);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    public int getWeaponKills(ItemStack item) {
+        if (item == null || !item.hasItemMeta() || item.getItemMeta() == null) return 0;
+        return item.getItemMeta().getPersistentDataContainer().getOrDefault(keyWeaponKills, PersistentDataType.INTEGER, 0);
+    }
+
+    public ItemStack createWeaponItem(String id) {
+        LegendaryWeaponDef def = getWeaponDef(id).orElse(null);
+        if (def == null) return null;
+        ItemStack stack = new ItemStack(def.material());
+        applyWeaponMetadata(stack, def, 0);
+        return stack;
+    }
+
+    private void applyWeaponMetadata(ItemStack stack, LegendaryWeaponDef def, int kills) {
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null) return;
+        meta.displayName(mm.deserialize("<!i>" + def.displayName()));
+        meta.setCustomModelData(def.customModelData());
+        meta.setUnbreakable(true);
+        meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
+
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        pdc.set(keyWeaponId, PersistentDataType.STRING, def.id());
+        pdc.set(keyWeaponKills, PersistentDataType.INTEGER, Math.max(0, kills));
+        pdc.set(keyWeaponStage, PersistentDataType.INTEGER, def.stage());
+
+        List<Component> lore = new ArrayList<>();
+        lore.add(mm.deserialize("<!i><gray>" + def.loreSubtitle() + "</gray>"));
+        lore.add(Component.empty());
+        lore.add(mm.deserialize("<!i><#f5c542>Elemen:</#f5c542> <white>" + def.element().name() + "</white> <dark_gray>·</dark_gray> <#f5c542>Tahap:</#f5c542> <aqua>Stage " + def.stage() + "</aqua>"));
+        if (def.bonusDamage() > 0) {
+            lore.add(mm.deserialize("<!i><#f5c542>Bonus Serangan:</#f5c542> <red>+" + String.format(Locale.US, "%.1f", def.bonusDamage()) + " DMG</red>"));
+        }
+        lore.add(mm.deserialize("<!i><yellow>Klik Kanan:</yellow> <white>" + def.skill1Name() + "</white> <gray>(" + def.skill1CooldownSec() + " dtk)</gray>"));
+        if (def.hasUltimateUnlocked()) {
+            lore.add(mm.deserialize("<!i><gold>Shift + Klik Kanan:</gold> <white>" + def.skill2Name() + "</white> <gray>(" + def.skill2CooldownSec() + " dtk)</gray>"));
+        } else if (def.canEvolve()) {
+            lore.add(mm.deserialize("<!i><dark_gray>Ultimate terkunci hingga Evolusi Stage 2</dark_gray>"));
+        }
+        if (def.canEvolve()) {
+            lore.add(Component.empty());
+            lore.add(mm.deserialize("<!i><light_purple>Progres Evolusi:</light_purple> <white>" + kills + " / " + def.requiredEvoKills() + " Kill</white> <gray>(Min Lv." + def.requiredEvoLevel() + ")</gray>"));
+            lore.add(mm.deserialize("<!i><gray>Ketik <white>/weapon evolve</white> saat syarat terpenuhi.</gray>"));
+        }
+        meta.lore(lore);
+        stack.setItemMeta(meta);
+    }
+
+    // --- Pure Testable Helpers ---
+
+    public static int computeNextComboStep(int previousStep, long elapsedMs) {
+        if (elapsedMs < 0 || elapsedMs > COMBO_WINDOW_MS) {
+            return 1;
+        }
+        return (previousStep % 3) + 1;
+    }
+
+    public static boolean isEvolutionEligible(LegendaryWeaponDef def, int playerLevel, int weaponKills, boolean adminBypass) {
+        if (def == null || !def.canEvolve()) return false;
+        if (adminBypass) return true;
+        return playerLevel >= def.requiredEvoLevel() && weaponKills >= def.requiredEvoKills();
+    }
+
+    public static long computeCooldownRemainingMs(long readyAtMs, long nowMs) {
+        return Math.max(0L, readyAtMs - nowMs);
+    }
+
+    public boolean tryEvolveHeldWeapon(Player player, boolean adminBypass) {
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        if (def == null) {
+            player.sendMessage(mm.deserialize("<#f5c542>Evolusi</#f5c542> <dark_gray>·</dark_gray> <red>Pegang senjata legendaris di tangan kanan terlebih dahulu.</red>"));
+            return false;
+        }
+        if (!def.canEvolve()) {
+            player.sendMessage(mm.deserialize("<#f5c542>Evolusi</#f5c542> <dark_gray>·</dark_gray> <yellow>Senjata ini sudah berada di tahap evolusi tertinggi.</yellow>"));
+            return false;
+        }
+        PlayerData data = plugin.getPlayerDataService() != null
+                ? plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null)
+                : null;
+        int level = data != null ? data.getLevel() : 1;
+        int kills = getWeaponKills(hand);
+
+        if (!isEvolutionEligible(def, level, kills, adminBypass)) {
+            player.sendMessage(mm.deserialize("<#f5c542>Evolusi</#f5c542> <dark_gray>·</dark_gray> <red>Syarat belum terpenuhi!</red> <gray>Butuh Lv."
+                    + def.requiredEvoLevel() + " (kamu Lv." + level + ") & "
+                    + def.requiredEvoKills() + " Kill (baru " + kills + ").</gray>"));
+            return false;
+        }
+
+        LegendaryWeaponDef next = getWeaponDef(def.evolvesToId()).orElse(null);
+        if (next == null) return false;
+
+        if (hand.getType() != next.material()) {
+            hand.setType(next.material());
+        }
+        applyWeaponMetadata(hand, next, kills);
+        vfx.playForgeEvolutionCeremony(player);
+
+        Bukkit.broadcast(mm.deserialize("<#f5c542><bold>EVOLUSI SENJATA</bold></#f5c542> <dark_gray>·</dark_gray> <white>"
+                + player.getName() + "</white> <gray>berhasil membangkitkan</gray> " + next.displayName() + "<gray>!</gray>"));
+        return true;
+    }
+
+    private boolean isSafeZoneWorld(Location loc) {
+        if (loc == null || loc.getWorld() == null) return true;
+        String wn = loc.getWorld().getName().toLowerCase(Locale.ROOT);
+        return wn.equals("lobby") || wn.equals("spawn");
+    }
+
+    // --- Combat Event Handlers (Mapped 1:1 to Master Blueprint) ---
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onMeleeAttack(EntityDamageByEntityEvent event) {
+        // Shield Parry Detection (defender blocks attacker!)
+        if (event.getEntity() instanceof Player defender && defender.isBlocking()) {
+            Location shieldLoc = defender.getEyeLocation().add(defender.getEyeLocation().getDirection().multiply(1.0)).add(0, -0.35, 0);
+            vfx.spawnBillboardVfx(shieldLoc, VfxModel.IMPACT_PARRY_WHITE, 1.35f, 12, Display.Billboard.CENTER);
+            vfx.playCustomSound(shieldLoc, "littleroom_crownsplitter:shield_bash", 0.9f, 1.15f);
+            if (event.getDamager() instanceof LivingEntity attacker) {
+                Vector push = attacker.getLocation().toVector().subtract(defender.getLocation().toVector()).normalize().multiply(0.55).setY(0.2);
+                attacker.setVelocity(attacker.getVelocity().add(push));
+            }
+            return;
+        }
+
+        if (!(event.getDamager() instanceof Player attacker)) return;
+        if (!(event.getEntity() instanceof LivingEntity target)) return;
+
+        ItemStack hand = attacker.getInventory().getItemInMainHand();
+        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        if (def == null) return;
+
+        long now = System.currentTimeMillis();
+        ComboState prev = combos.get(attacker.getUniqueId());
+        int step = (prev == null) ? 1 : computeNextComboStep(prev.step(), now - prev.lastHitMs());
+        combos.put(attacker.getUniqueId(), new ComboState(step, now));
+
+        double extra = def.bonusDamage();
+        // Wrath Cleaver execution bonus below 30% HP
+        if ("wrath_cleaver".equals(def.id()) && target.getHealth() / Math.max(1.0, target.getMaxHealth()) < 0.30) {
+            extra += 4.5;
+        }
+        // Combo 3 Finisher +25% bonus!
+        if (step == 3) {
+            extra += event.getDamage() * 0.25;
+        }
+        event.setDamage(event.getDamage() + extra);
+
+        // Gluttony lifesteal 12%
+        if ("gluttony_fang".equals(def.id()) || "ravenous_evo".equals(def.id())) {
+            double heal = Math.min(3.5, event.getDamage() * 0.12);
+            attacker.setHealth(Math.min(attacker.getMaxHealth(), attacker.getHealth() + heal));
+        }
+
+        WeaponElement el = def.element();
+        Location hitLoc = target.getLocation().add(0, target.getHeight() * 0.55, 0);
+        float pitchRand = 0.92f + ThreadLocalRandom.current().nextFloat() * 0.22f;
+
+        // Detect vanilla critical (falling) or backstab (>120 deg behind target)
+        boolean isCrit = attacker.getFallDistance() > 0.0f && !attacker.isOnGround() && !attacker.isInWater();
+        Vector toAttacker = attacker.getLocation().toVector().subtract(target.getLocation().toVector()).normalize();
+        boolean isBackstab = target.getLocation().getDirection().dot(toAttacker) < -0.5;
+
+        if (step == 1) {
+            vfx.spawnDiagonalSlash(attacker, el.slash, false, 1.55f);
+            vfx.spawnBillboardVfx(hitLoc, el.hitImpact, 1.35f, 10, Display.Billboard.CENTER);
+            vfx.playCustomSound(hitLoc, el.swingSound, 0.8f, pitchRand);
+        } else if (step == 2) {
+            vfx.spawnDiagonalSlash(attacker, el.slash, true, 1.65f);
+            vfx.spawnBillboardVfx(hitLoc, el.hitImpact, 1.45f, 10, Display.Billboard.CENTER);
+            vfx.playCustomSound(hitLoc, el.swingSound, 0.85f, pitchRand + 0.15f);
+        } else {
+            // Combo 3 X-Slash Finisher!
+            vfx.spawnCrossSlash(attacker, el.slash, 1.85f);
+            vfx.spawnBillboardVfx(hitLoc, el.critImpact, 1.85f, 14, Display.Billboard.CENTER);
+            vfx.playCustomSound(hitLoc, el.impactSound, 0.95f, 1.0f);
+            vfx.applyMicroRecoil(attacker, -1.6f);
+            Vector kb = attacker.getLocation().getDirection().normalize().multiply(0.45).setY(0.18);
+            target.setVelocity(target.getVelocity().add(kb));
+        }
+
+        if (isCrit || isBackstab) {
+            vfx.spawnBillboardVfx(hitLoc.clone().add(0, 0.25, 0), el.critImpact, 1.75f, 12, Display.Billboard.CENTER);
+            vfx.playCustomSound(hitLoc, "littleroom_crownsplitter:halberd_strike", 0.75f, 1.25f);
+        }
+        if ("avarice_greed".equals(def.id())) {
+            vfx.spawnBillboardVfx(hitLoc, VfxModel.COIN_BURST, 1.2f, 14, Display.Billboard.CENTER);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL)
+    public void onWeaponSkillInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        Action action = event.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+
+        Player player = event.getPlayer();
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        if (def == null) return;
+        if (def.material() == Material.BOW || def.material() == Material.CROSSBOW) return; // Keep bow draw intact
+        if (def.bonusDamage() <= 0.0) return; // Cosmetic tool skins don't intercept block tilling/mining
+
+        if (isSafeZoneWorld(player.getLocation())) {
+            player.sendActionBar(mm.deserialize("<yellow>Skill senjata dinonaktifkan di area SafeZone Lobby.</yellow>"));
+            return;
+        }
+
+        boolean wantUltimate = player.isSneaking();
+        if (wantUltimate && !def.hasUltimateUnlocked()) {
+            player.sendActionBar(mm.deserialize("<red>Skill Ultimate terkunci! Evolusikan senjata ke Stage 2 (/weapon evolve).</red>"));
+            return;
+        }
+
+        String cdKey = player.getUniqueId() + ":" + def.id() + ":" + (wantUltimate ? "2" : "1");
+        long now = System.currentTimeMillis();
+        long rem = computeCooldownRemainingMs(skillCooldowns.getOrDefault(cdKey, 0L), now);
+        if (rem > 0) {
+            double sec = rem / 1000.0;
+            player.sendActionBar(mm.deserialize("<red>Cooldown " + (wantUltimate ? def.skill2Name() : def.skill1Name())
+                    + ": <white>" + String.format(Locale.US, "%.1f", sec) + " dtk</white></red>"));
+            return;
+        }
+
+        int cdSec = wantUltimate ? def.skill2CooldownSec() : def.skill1CooldownSec();
+        skillCooldowns.put(cdKey, now + (cdSec * 1000L));
+
+        if (wantUltimate) {
+            castUltimateSkill(player, def);
+        } else {
+            castActiveSkill1(player, def);
+        }
+    }
+
+    private void castActiveSkill1(Player caster, LegendaryWeaponDef def) {
+        WeaponElement el = def.element();
+        Location eye = caster.getEyeLocation();
+        Vector dir = eye.getDirection().normalize();
+        Location impactLoc = eye.clone().add(dir.clone().multiply(3.8));
+        impactLoc.setY(caster.getLocation().getY() + 0.15);
+
+        vfx.spawnDiagonalSlash(caster, el.slash, false, 2.25f);
+        vfx.spawnBillboardVfx(impactLoc.clone().add(0, 1.1, 0), el.skill1Vfx, 2.1f, 18, Display.Billboard.CENTER);
+        vfx.playCustomSound(impactLoc, el.impactSound, 1.0f, 1.0f);
+        vfx.applyMicroRecoil(caster, -1.8f);
+
+        // Apply forward cone/area damage cleanly
+        double skillDmg = 7.5 + def.bonusDamage() * 1.4;
+        for (Entity e : impactLoc.getWorld().getNearbyEntities(impactLoc, 3.6, 2.8, 3.6)) {
+            if (e instanceof LivingEntity target && !e.getUniqueId().equals(caster.getUniqueId())) {
+                if (target instanceof Player && !impactLoc.getWorld().getPVP()) continue;
+                target.damage(skillDmg, caster);
+                applyElementalStatus(el, target, caster, false);
+            }
+        }
+        caster.sendActionBar(mm.deserialize("<#f5c542>" + def.skill1Name() + "</#f5c542> <gray>diaktifkan!</gray>"));
+    }
+
+    private void castUltimateSkill(Player caster, LegendaryWeaponDef def) {
+        WeaponElement el = def.element();
+        Location center = caster.getLocation().add(caster.getLocation().getDirection().setY(0).normalize().multiply(4.2));
+
+        // FULL 4-LAYER ULTIMATE CHOREOGRAPHY!
+        vfx.spawnCrossSlash(caster, el.slash, 2.75f);
+        vfx.spawnGroundShatter(center, el.shatter, 1.65f, 36);
+        vfx.spawnBillboardVfx(center.clone().add(0, 1.6, 0), el.skill2Vfx, 2.85f, 28, Display.Billboard.CENTER);
+        vfx.spawnBillboardVfx(center.clone().add(0, 1.2, 0), el.critImpact, 2.4f, 16, Display.Billboard.CENTER);
+        vfx.playCustomSound(center, el.ultimateSound, 1.1f, 0.95f);
+        vfx.applyMicroRecoil(caster, -3.2f);
+
+        if (el == WeaponElement.VERDANT) {
+            caster.setHealth(Math.min(caster.getMaxHealth(), caster.getHealth() + 6.0));
+            caster.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1, false, false));
+        }
+
+        double ultDmg = 13.0 + def.bonusDamage() * 2.2;
+        for (Entity e : center.getWorld().getNearbyEntities(center, 5.5, 3.5, 5.5)) {
+            if (e instanceof LivingEntity target && !e.getUniqueId().equals(caster.getUniqueId())) {
+                if (target instanceof Player && !center.getWorld().getPVP()) continue;
+                target.damage(ultDmg, caster);
+                applyElementalStatus(el, target, caster, true);
+                if (el == WeaponElement.VOID) {
+                    // Abyssal pull toward rift center!
+                    Vector pull = center.toVector().subtract(target.getLocation().toVector()).normalize().multiply(0.75).setY(0.25);
+                    target.setVelocity(pull);
+                } else {
+                    Vector launch = target.getLocation().toVector().subtract(center.toVector()).normalize().multiply(0.65).setY(0.45);
+                    target.setVelocity(launch);
+                }
+            }
+        }
+        caster.sendActionBar(mm.deserialize("<gold><bold>ULTIMATE:</bold></gold> <white>" + def.skill2Name() + "</white>"));
+    }
+
+    private void applyElementalStatus(WeaponElement el, LivingEntity target, Player caster, boolean ultimate) {
+        int dur = ultimate ? 100 : 60;
+        switch (el) {
+            case SOLAR, CRIMSON -> target.setFireTicks(Math.max(target.getFireTicks(), dur));
+            case VERDANT -> target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, dur, ultimate ? 1 : 0));
+            case FROST -> target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, dur, ultimate ? 2 : 1));
+            case VOID -> target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, dur, 0));
+            case STORM -> target.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, target.getLocation().add(0, 1, 0), 16, 0.4, 0.5, 0.4, 0.1);
+            case COSMIC -> target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, dur, 0));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWeaponKill(EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer == null) return;
+        ItemStack hand = killer.getInventory().getItemInMainHand();
+        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        if (def == null) return;
+
+        int newKills = getWeaponKills(hand) + 1;
+        if (def.canEvolve()) {
+            applyWeaponMetadata(hand, def, newKills);
+            if (newKills == def.requiredEvoKills()) {
+                killer.sendMessage(mm.deserialize("<#f5c542>Evolusi Siap!</#f5c542> <gray>Senjatamu mencapai <white>"
+                        + newKills + " Kill</white>. Ketik <yellow>/weapon evolve</yellow> untuk membangkitkannya!</gray>"));
+            }
+        }
+
+        // Anti-spam 1s kill VFX burst
+        long now = System.currentTimeMillis();
+        if (now - killFxCooldowns.getOrDefault(killer.getUniqueId(), 0L) >= 1000L) {
+            killFxCooldowns.put(killer.getUniqueId(), now);
+            vfx.spawnBillboardVfx(event.getEntity().getLocation().add(0, 1.0, 0), def.element().critImpact, 1.55f, 14, Display.Billboard.CENTER);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLowHpAwakening(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+        double afterHp = player.getHealth() - event.getFinalDamage();
+        if (afterHp <= 0.0 || afterHp / Math.max(1.0, player.getMaxHealth()) >= 0.35) return;
+
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        if (def == null || !def.hasUltimateUnlocked()) return;
+
+        long now = System.currentTimeMillis();
+        if (now < lowHpCooldowns.getOrDefault(player.getUniqueId(), 0L)) return;
+        lowHpCooldowns.put(player.getUniqueId(), now + LOW_HP_COOLDOWN_MS);
+
+        player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 100, 1, false, false));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 80, 1, false, false));
+        vfx.spawnBillboardVfx(player.getLocation().add(0, 1.1, 0), VfxModel.SPELL_DEFENSE, 1.9f, 22, Display.Billboard.CENTER);
+        vfx.spawnBillboardVfx(player.getLocation().add(0, 1.0, 0), VfxModel.SPELL_HEAL, 1.6f, 20, Display.Billboard.CENTER);
+        player.sendActionBar(mm.deserialize("<gold><bold>AWAKENING SHIELD</bold></gold> <gray>aktif saat HP <35%!</gray>"));
+    }
+}

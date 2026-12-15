@@ -19,6 +19,9 @@ public class PlayerData {
     private String activeAura;
     private String activeTrail;
     private String activeKillEffect;
+    private String activeWings;
+    private String activeHead;
+    private String activeArmorSkin;
     private final Set<String> unlockedTitles = ConcurrentHashMap.newKeySet();
     private final Set<String> unlockedCosmetics = ConcurrentHashMap.newKeySet();
     private final Set<Integer> claimedRewards = ConcurrentHashMap.newKeySet();
@@ -121,6 +124,33 @@ public class PlayerData {
 
     public void setActiveKillEffect(String activeKillEffect) {
         this.activeKillEffect = activeKillEffect;
+        this.updatedAt = Instant.now();
+    }
+
+    public String getActiveWings() {
+        return activeWings;
+    }
+
+    public void setActiveWings(String activeWings) {
+        this.activeWings = activeWings;
+        this.updatedAt = Instant.now();
+    }
+
+    public String getActiveHead() {
+        return activeHead;
+    }
+
+    public void setActiveHead(String activeHead) {
+        this.activeHead = activeHead;
+        this.updatedAt = Instant.now();
+    }
+
+    public String getActiveArmorSkin() {
+        return activeArmorSkin;
+    }
+
+    public void setActiveArmorSkin(String activeArmorSkin) {
+        this.activeArmorSkin = activeArmorSkin;
         this.updatedAt = Instant.now();
     }
 

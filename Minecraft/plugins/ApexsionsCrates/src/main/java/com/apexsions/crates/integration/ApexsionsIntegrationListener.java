@@ -68,6 +68,9 @@ public class ApexsionsIntegrationListener implements Listener {
                     try {
                         ApexsionsCoreAPI coreApi = ApexsionsCoreProvider.get();
                         coreApi.addXp(player.getUniqueId(), 100L, XpSource.CUSTOM);
+                        if (player.getLocation() != null) {
+                            coreApi.playJackpotBurst(player.getLocation());
+                        }
                         player.sendActionBar(mm.deserialize("<#f5c542><bold>JACKPOT!</bold></#f5c542> <white>+100 Bonus Core XP</white>"));
                         String crateName = event.getCrate() != null ? event.getCrate().getName() : "Crate";
                         String rewardName = event.getReward().getName() != null ? event.getReward().getName().replaceAll("§[0-9a-fk-orxA-FK-ORX]", "") : "Hadiah Langka";

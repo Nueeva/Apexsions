@@ -15,9 +15,12 @@ ZenitharLightningSlam:
   Skills:
     - message{m="<#38bdf8>⚡ Storm Golem mengisi petir! Menjauh dalam 1 detik!</#38bdf8>"} @PlayersInRadius{r=18}
     - sound{s=item.trident.thunder;v=1.0;p=1.2} @PlayersInRadius{r=24}
+    - sound{s=littleroom_crownsplitter:aoe_spell;v=1.1;p=1.1} @PlayersInRadius{r=28}
     - effect:particlering{particle=electric_spark;radius=6;points=24;amount=3;hS=0.1;vS=0.2} @self
     - delay 20
     - effect:lightning @PlayersInRadius{r=8}
+    - sound{s=littleroom_crownsplitter:ground_break;v=1.2;p=1.0} @PlayersInRadius{r=28}
+    - recoil{r=14;pitch=0.04;yaw=0.02} @PlayersInRadius{r=14}
     - damage{amount=8;ignoreArmor=false} @PlayersInRadius{r=8}
     - throw{velocity=6;velocityY=6} @PlayersInRadius{r=8}
 
@@ -44,6 +47,7 @@ ZenitharBossDeath:
     - command{c="ecoadmin give <trigger.name> 25000 rupiah"} @self
     - command{c="crates key give <trigger.name> rare 2"} @self
     - command{c="ac addxp <trigger.name> 400"} @self
+    - command{c="weapon give <trigger.name> stormbreaker"} @self 0.25
     - message{m="<#38bdf8><bold>[WORLD BOSS]</bold></#38bdf8> <white><trigger.name></white> <gray>menumbangkan Storm Golem Zenithar! Hadiah:</gray> <gold>2x Rare Key + Rp 25.000 + 400 XP</gold>"} @PlayersInRadius{r=200}
     - command{c="ac discord 🏆 **[BOSS TUMBANG]** **<trigger.name>** menaklukkan **Storm Golem Zenithar** (+2x Rare Key & Rp 25.000)!"} @self
 
@@ -60,8 +64,11 @@ SolterraSolarNova:
   Skills:
     - message{m="<#f59e0b>☀ Solar Warden melepaskan Solar Nova!</#f59e0b>"} @PlayersInRadius{r=18}
     - sound{s=entity.blaze.shoot;v=1.1;p=0.7} @PlayersInRadius{r=24}
+    - sound{s=littleroom_oathbreaker:ground_slash;v=1.2;p=0.9} @PlayersInRadius{r=28}
     - effect:particlering{particle=flame;radius=7;points=30;amount=4;hS=0.1;vS=0.4} @self
     - delay 20
+    - sound{s=littleroom_crownsplitter:ground_break;v=1.2;p=0.85} @PlayersInRadius{r=28}
+    - recoil{r=14;pitch=0.04;yaw=-0.02} @PlayersInRadius{r=14}
     - damage{amount=10;ignoreArmor=false} @PlayersInRadius{r=8}
     - ignite{ticks=60} @PlayersInRadius{r=8}
     - effect:particles{particle=explosion_emitter;amount=2;hS=1;vS=1} @self
@@ -89,6 +96,7 @@ SolterraBossDeath:
     - command{c="crates key give <trigger.name> epic 1"} @self
     - command{c="crates key give <trigger.name> rare 1"} @self
     - command{c="ac addxp <trigger.name> 600"} @self
+    - command{c="weapon give <trigger.name> solarflare_scythe"} @self 0.25
     - message{m="<#f59e0b><bold>[WORLD BOSS]</bold></#f59e0b> <white><trigger.name></white> <gray>menumbangkan Solar Warden Solterra! Hadiah:</gray> <light_purple>1x Epic Key + 1x Rare Key + Rp 35.000</light_purple>"} @PlayersInRadius{r=200}
     - command{c="ac discord 🏆 **[BOSS TUMBANG]** **<trigger.name>** menaklukkan **Solar Warden Solterra** (+Epic Key & Rp 35.000)!"} @self
 
@@ -105,6 +113,7 @@ SylvamoorRootSnare:
   Skills:
     - message{m="<#22c55e>🌿 Akar Sylvamoor mengikat langkahmu!</#22c55e>"} @PlayersInRadius{r=16}
     - sound{s=block.amethyst_block.chime;v=1.0;p=0.6} @PlayersInRadius{r=20}
+    - sound{s=littleroom_crownsplitter:spell_1;v=1.1;p=0.95} @PlayersInRadius{r=24}
     - effect:particlering{particle=happy_villager;radius=8;points=26;amount=3;hS=0.2;vS=0.4} @self
     - potion{type=SLOWNESS;duration=60;level=2} @PlayersInRadius{r=9}
     - potion{type=POISON;duration=60;level=1} @PlayersInRadius{r=9}
@@ -131,6 +140,7 @@ SylvamoorBossDeath:
     - command{c="crates key give <trigger.name> rare 2"} @self
     - command{c="fish bait give <trigger.name> 40"} @self
     - command{c="ac addxp <trigger.name> 500"} @self
+    - command{c="weapon give <trigger.name> sylvan_fang_halberd"} @self 0.25
     - message{m="<#22c55e><bold>[WORLD BOSS]</bold></#22c55e> <white><trigger.name></white> <gray>menumbangkan Elder Guardian Sylvamoor! Hadiah:</gray> <gold>2x Rare Key + 40 Umpan + Rp 30.000</gold>"} @PlayersInRadius{r=200}
     - command{c="ac discord 🏆 **[BOSS TUMBANG]** **<trigger.name>** menaklukkan **Elder Guardian Sylvamoor** (+2x Rare Key & 40 Umpan)!"} @self
 
@@ -147,9 +157,11 @@ LeviathanAbyssalWhirlpool:
   Skills:
     - message{m="<#06b6d4>🌊 Abyssal Leviathan menciptakan pusaran palung laut!</#06b6d4>"} @PlayersInRadius{r=22}
     - sound{s=entity.elder_guardian.curse;v=0.9;p=1.2} @PlayersInRadius{r=28}
+    - sound{s=littleroom_oathbreaker:ghostsword_strike;v=1.2;p=0.8} @PlayersInRadius{r=32}
     - effect:particlering{particle=reverse_portal;radius=10;points=32;amount=4;hS=0.2;vS=0.5} @self
     - pull{velocity=0.8} @PlayersInRadius{r=14}
     - delay 20
+    - recoil{r=16;pitch=0.05;yaw=0.02} @PlayersInRadius{r=16}
     - damage{amount=10;ignoreArmor=false} @PlayersInRadius{r=10}
 
 LeviathanTidalSurge:
@@ -177,5 +189,6 @@ LeviathanBossDeath:
     - command{c="fish bait give <trigger.name> 80"} @self
     - command{c="ac addxp <trigger.name> 1000"} @self
     - command{c="fish surge start 5 Leviathan"} @self
+    - command{c="weapon give <trigger.name> abyssal_trident"} @self 0.30
     - message{m="<#6366f1><bold>[APEX WORLD BOSS]</bold></#6366f1> <white><trigger.name></white> <gray>menumbangkan Abyssal Leviathan! Hadiah:</gray> <gold>1x Legendary Key + Rp 60.000 + Global Fishing Surge 5 Menit!</gold>"} @PlayersInRadius{r=300}
     - command{c="ac discord 👑 **[APEX BOSS TUMBANG]** **<trigger.name>** menaklukkan **Abyssal Leviathan (Lv.90)**! Seluruh server mendapat **Global Fishing Surge 5 Menit**!"} @self

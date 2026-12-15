@@ -216,6 +216,9 @@ public class VotePartyManager {
             }
             if (online.getLocation() != null) {
                 online.playSound(online.getLocation(), "minecraft:ui.toast.challenge_complete", 0.95f, 1.15f);
+                if (plugin != null && plugin.getVfxDisplayManager() != null) {
+                    plugin.getVfxDisplayManager().playJackpotBurst(online.getLocation());
+                }
             }
         }
 

@@ -1,0 +1,90 @@
+﻿# ==============================================================================
+# LittleRoom Oathbreaker Skills — 100% MythicMobs 5.14 Free + BetterModel 3.9
+# ==============================================================================
+
+oathbreaker_spawn:
+  Skills:
+    - state{s=awaken} @self
+    - sound{s=littleroom_oathbreaker:awaken;v=4.0;p=1.0} @PlayersInRadius{r=65}
+    - effect:particlering{particle=soul_fire_flame;radius=8;points=32;amount=4;hS=0.2;vS=0.6} @self
+    - message{m="<#9333ea><bold>[APEX WORLD BOSS]</bold></#9333ea> <light_purple><bold>Oathbreaker (Lv.95)</bold></light_purple> <gray>telah bangkit! Kalahkan untuk 2x Legendary Key, Rp 100.000 & peluang Blade of Pride!</gray>"} @PlayersInRadius{r=250}
+    - command{c="ac discord ⚔️ **[APEX WORLD BOSS]** **Oathbreaker (Lv.95)** baru saja bangkit di `apexsions.com`!"} @self
+
+oathbreaker_swing1:
+  Conditions:
+    - targetwithin{d=10} true
+  Skills:
+    - state{s=swing_1} @self
+    - sound{s=littleroom_oathbreaker:cloth_foley;v=2.5;p=1.0} @PlayersInRadius{r=28}
+    - delay 16
+    - sound{s=littleroom_oathbreaker:sword_swing;v=4.0;p=1.0} @PlayersInRadius{r=32}
+    - sound{s=littleroom_oathbreaker:sword_impact;v=3.5;p=0.95} @PlayersInRadius{r=32}
+    - effect:particlering{particle=sweep_attack;radius=4.5;points=10;amount=1} @self
+    - damage{amount=12;ignoreArmor=false} @PlayersInRadius{r=5.5}
+    - throw{velocity=5;velocityY=3} @PlayersInRadius{r=5.5}
+    - recoil{r=12;pitch=0.04;yaw=0.02} @PlayersInRadius{r=12}
+
+oathbreaker_swing2:
+  Conditions:
+    - targetwithin{d=12} true
+  Skills:
+    - state{s=swing_2} @self
+    - sound{s=littleroom_oathbreaker:cloth_foley;v=2.5;p=0.9} @PlayersInRadius{r=28}
+    - delay 18
+    - sound{s=littleroom_oathbreaker:sword_swing;v=4.0;p=0.85} @PlayersInRadius{r=32}
+    - sound{s=littleroom_oathbreaker:ground_break;v=3.5;p=0.9} @PlayersInRadius{r=32}
+    - effect:particlering{particle=reverse_portal;radius=6;points=24;amount=3;hS=0.2;vS=0.5} @self
+    - damage{amount=14;ignoreArmor=false} @PlayersInRadius{r=6.5}
+    - potion{type=WEAKNESS;duration=80;level=0} @PlayersInRadius{r=6.5}
+    - recoil{r=14;pitch=0.05;yaw=-0.02} @PlayersInRadius{r=14}
+
+oathbreaker_ghostsword_barrage:
+  Conditions:
+    - targetwithin{d=28} true
+  Skills:
+    - state{s=swing_3} @self
+    - message{m="<#a855f7>⚔ Oathbreaker memanggil Pedang Arwah di bawah kakimu!</#a855f7>"} @PlayersInRadius{r=28}
+    - sound{s=littleroom_oathbreaker:ghostsword_summon;v=4.0;p=0.9} @PlayersInRadius{r=35}
+    - delay 12
+    - summon{type=oathbreaker_ghostsword;amount=1;radius=1} @PlayersInRadius{r=24}
+    - delay 14
+    - summon{type=oathbreaker_ghostsword;amount=1;radius=2} @target
+
+oathbreaker_groundslash_wave:
+  Conditions:
+    - targetwithin{d=24} true
+  Skills:
+    - state{s=swing_4} @self
+    - sound{s=littleroom_oathbreaker:sword_drag;v=3.5;p=0.9} @PlayersInRadius{r=35}
+    - delay 24
+    - summon{type=oathbreaker_groundslash;amount=1;radius=1} @target
+    - delay 12
+    - summon{type=oathbreaker_groundslash;amount=1;radius=2} @PlayersInRadius{r=16}
+
+oathbreaker_phase_two:
+  Skills:
+    - state{s=awaken} @self
+    - message{m="<#9333ea><bold>⚔ OATHBREAKER MEMBUKA SEGEL ARWAH (50% HP)!</bold></#9333ea>"} @PlayersInRadius{r=60}
+    - sound{s=littleroom_oathbreaker:awaken;v=4.5;p=0.85} @PlayersInRadius{r=60}
+    - summon{type=oathbreaker_constituent;amount=3;radius=5} @self
+    - effect:particlering{particle=soul_fire_flame;radius=10;points=36;amount=5;hS=0.3;vS=0.8} @self
+    - potion{type=SPEED;duration=260;level=1} @self
+
+oathbreaker_death_fx:
+  Skills:
+    - state{s=death} @self
+    - sound{s=littleroom_oathbreaker:body_fall;v=4.5;p=0.95} @PlayersInRadius{r=48}
+    - sound{s=littleroom_oathbreaker:ghostsword_strike;v=4.0;p=0.85;delay=10} @PlayersInRadius{r=48}
+    - effect:particlering{particle=sculk_soul;radius=6;points=28;amount=4;hS=0.3;vS=0.8} @self
+
+oathbreaker_apex_rewards:
+  Conditions:
+    - isplayer true
+  Skills:
+    - command{c="ecoadmin give <trigger.name> 100000 rupiah"} @self
+    - command{c="crates key give <trigger.name> legendary 2"} @self
+    - command{c="ac addxp <trigger.name> 1500"} @self
+    - command{c="weapon give <trigger.name> blade_of_pride"} @self 0.35
+    - command{c="cosmetics unlock <trigger.name> wings_abyssal_rift"} @self 0.50
+    - message{m="<#9333ea><bold>[APEX WORLD BOSS]</bold></#9333ea> <white><trigger.name></white> <gray>menaklukkan <light_purple>Oathbreaker (Lv.95)</light_purple>! Hadiah:</gray> <gold>2x Legendary Key + Rp 100.000 + Peluang Blade of Pride!</gold>"} @PlayersInRadius{r=300}
+    - command{c="ac discord ⚔️ **[APEX BOSS TUMBANG]** **<trigger.name>** menaklukkan **Oathbreaker (Lv.95)** di `apexsions.com`! (+2x Legendary Key & Rp 100.000)"} @self

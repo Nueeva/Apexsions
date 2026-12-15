@@ -214,4 +214,14 @@ public interface ApexsionsCoreAPI {
     default boolean sendDiscordAnnouncement(@NotNull String markdown) {
         return false;
     }
+
+    /**
+     * Plays the custom pixel-art fishing catch VFX burst at the given catch location.
+     */
+    default void playFishingCatchVfx(@NotNull org.bukkit.Location location, boolean secretOrLegendary) {}
+
+    /**
+     * Plays the custom pixel-art jackpot burst VFX (Crate Jackpot, Vote Party, etc.).
+     */
+    default void playJackpotBurst(@NotNull org.bukkit.Location location) {}
 }

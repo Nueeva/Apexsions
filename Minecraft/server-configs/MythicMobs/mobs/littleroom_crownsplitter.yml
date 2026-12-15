@@ -1,0 +1,72 @@
+﻿# ==============================================================================
+# LittleRoom CrownSplitter — Apexsions AAA World Boss (BetterModel 3.9 + MythicMobs 5.14)
+# 100% MythicMobs Free + Paper 26.3 compatible (0 warnings, full 3D animations + SFX)
+# Spawn: /mm mobs spawn crownsplitter 1
+# ==============================================================================
+
+crownsplitter:
+  Type: IRON_GOLEM
+  Display: '<gradient:#dc2626:#f59e0b><bold>👑 CrownSplitter [APEX BOSS]</bold></gradient> <gray>[Lv.100]</gray>'
+  Health: 4500
+  Damage: 18
+  Armor: 18
+  Faction: CROWNSPLITTER
+  BossBar:
+    Enabled: true
+    Title: '<gradient:#dc2626:#f59e0b><bold>👑 CrownSplitter — Sovereign of Ruin</bold></gradient>'
+    Range: 75
+    Color: RED
+    Style: SEGMENTED_20
+  Modules:
+    ThreatTable: true
+  Options:
+    PreventOtherDrops: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 0.95
+    Collidable: true
+    Silent: true
+    MovementSpeed: 0.30
+    FollowRange: 64
+    Despawn: false
+    AlwaysShowName: true
+  DamageModifiers:
+    - FALL 0
+    - FIRE 0
+    - FIRE_TICK 0
+    - LAVA 0
+  AITargetSelectors:
+    - clear
+    - players
+  AIGoalSelectors:
+    - clear
+    - meleeattack
+    - randomstroll
+  Skills:
+    - model{mid=crownsplitter;step=3;d=false;h=true} @self ~onSpawnOrLoad
+    - skill{s=crownsplitter_spawn} @self ~onSpawn
+    - skill{s=crownsplitter_halberd_cleave} @target ~onTimer:90
+    - skill{s=crownsplitter_shockwave_slam} @target ~onTimer:150
+    - skill{s=crownsplitter_shatter_erupt} @target ~onTimer:210
+    - skill{s=crownsplitter_royal_charge} @target ~onTimer:270
+    - skill{s=crownsplitter_phase_two} @self ~onDamaged =45%
+    - skill{s=crownsplitter_death_fx} @self ~onDeath
+    - skill{s=crownsplitter_apex_rewards} @trigger ~onDeath
+
+crownsplitter_groundbreak:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Marker: true
+    NoGravity: true
+  Skills:
+    - model{mid=crownsplitter_groundbreak;step=3;d=false;h=false;scale=0.85} @self ~onSpawnOrLoad
+    - state{s=spawn} @self ~onSpawn
+    - sound{s=littleroom_crownsplitter:ground_break;v=4.0;p=1.0} @PlayersInRadius{r=32} ~onSpawn
+    - effect:particles{particle=trial_spawner_detection_ominous;amount=18;hS=0.6;vS=0.4} @self ~onSpawn
+    - damage{amount=12;ignoreArmor=false;delay=6} @PlayersInRadius{r=3.5} ~onSpawn
+    - throw{velocity=5;velocityY=6;delay=6} @PlayersInRadius{r=3.5} ~onSpawn
+    - recoil{r=12;pitch=0.05;yaw=0.02;delay=6} @PlayersInRadius{r=12} ~onSpawn
+    - sound{s=littleroom_crownsplitter:spell_1;v=3.5;p=1.0;delay=65} @PlayersInRadius{r=32} ~onSpawn
+    - effect:particles{particle=flash;amount=1;delay=68} @self ~onSpawn
+    - damage{amount=10;ignoreArmor=false;delay=68} @PlayersInRadius{r=4.5} ~onSpawn
+    - remove{delay=95} @self ~onSpawn

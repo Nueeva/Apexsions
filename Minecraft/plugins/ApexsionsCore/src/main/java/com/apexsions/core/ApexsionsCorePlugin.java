@@ -104,10 +104,13 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     private CitizensHook citizensHook;
     private TerritoryListener territoryListener;
 
-    // Rank, Titles & Cosmetics
+    // Rank, Titles, VFX, Legendary Weapons & 3D Cosmetics
     private com.apexsions.core.rank.RankAnimationManager rankAnimationManager;
     private com.apexsions.core.title.TitleManager titleManager;
+    private com.apexsions.core.vfx.VfxDisplayManager vfxDisplayManager;
+    private com.apexsions.core.cosmetics.CosmeticDisplayManager cosmeticDisplayManager;
     private com.apexsions.core.cosmetics.CosmeticsManager cosmeticsManager;
+    private com.apexsions.core.weapons.LegendaryWeaponManager legendaryWeaponManager;
     private com.apexsions.core.motd.MotdManager motdManager;
     private com.apexsions.core.maintenance.MaintenanceManager maintenanceManager;
 
@@ -300,16 +303,25 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(playerAttributeService, this);
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.combat.PlayerCombatProgressionListener(this), this);
 
-            // 7. Rank Animation, Titles & Particle Cosmetics Engine
+            // 7. Rank Animation, Titles, 4-Layer Pixel VFX, Legendary Weapons & 3D Cosmetics Engine
             this.rankAnimationManager = new com.apexsions.core.rank.RankAnimationManager(this);
             this.rankAnimationManager.start();
 
             this.titleManager = new com.apexsions.core.title.TitleManager(this);
 
+            this.vfxDisplayManager = new com.apexsions.core.vfx.VfxDisplayManager(this);
+            this.vfxDisplayManager.start();
+
+            this.cosmeticDisplayManager = new com.apexsions.core.cosmetics.CosmeticDisplayManager(this);
+            Bukkit.getPluginManager().registerEvents(this.cosmeticDisplayManager, this);
+
             this.cosmeticsManager = new com.apexsions.core.cosmetics.CosmeticsManager(this);
             this.cosmeticsManager.start();
             Bukkit.getPluginManager().registerEvents(this.cosmeticsManager, this);
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.cosmetics.gui.CosmeticsGUIListener(), this);
+
+            this.legendaryWeaponManager = new com.apexsions.core.weapons.LegendaryWeaponManager(this, this.vfxDisplayManager);
+            Bukkit.getPluginManager().registerEvents(this.legendaryWeaponManager, this);
 
             // Death Coordinates Subsystem
             this.deathCoordinateManager = new com.apexsions.core.player.DeathCoordinateManager(this);
@@ -528,6 +540,12 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         if (cosmeticsManager != null) {
             safeShutdown("cosmeticsManager", cosmeticsManager::stop);
         }
+        if (cosmeticDisplayManager != null) {
+            safeShutdown("cosmeticDisplayManager", cosmeticDisplayManager::stop);
+        }
+        if (vfxDisplayManager != null) {
+            safeShutdown("vfxDisplayManager", vfxDisplayManager::stop);
+        }
         if (kingdomBuffManager != null) {
             safeShutdown("kingdomBuffManager", kingdomBuffManager::stop);
         }
@@ -711,12 +729,20 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             titlesCmd.setTabCompleter(titlesHandler);
         }
 
-        // /cosmetics (aliases: /aura, /auras, /trail, /trails)
+        // /cosmetics (aliases: /cosmetic, /wings, /sayap, /aura, /auras, /trail, /trails)
         com.apexsions.core.command.CosmeticsCommand cosmeticsHandler = new com.apexsions.core.command.CosmeticsCommand(this);
         PluginCommand cosmeticsCmd = getCommand("cosmetics");
         if (cosmeticsCmd != null) {
             cosmeticsCmd.setExecutor(cosmeticsHandler);
             cosmeticsCmd.setTabCompleter(cosmeticsHandler);
+        }
+
+        // /weapon (aliases: /weapons, /senjata, /evo)
+        com.apexsions.core.weapons.WeaponCommand weaponHandler = new com.apexsions.core.weapons.WeaponCommand(this);
+        PluginCommand weaponCmd = getCommand("weapon");
+        if (weaponCmd != null) {
+            weaponCmd.setExecutor(weaponHandler);
+            weaponCmd.setTabCompleter(weaponHandler);
         }
 
         // /rank (aliases: /ranks, /ranklist)
@@ -996,7 +1022,10 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.admin.AdminHubManager getAdminHubManager() { return adminHubManager; }
     public com.apexsions.core.rank.RankAnimationManager getRankAnimationManager() { return rankAnimationManager; }
     public com.apexsions.core.title.TitleManager getTitleManager() { return titleManager; }
+    public com.apexsions.core.vfx.VfxDisplayManager getVfxDisplayManager() { return vfxDisplayManager; }
+    public com.apexsions.core.cosmetics.CosmeticDisplayManager getCosmeticDisplayManager() { return cosmeticDisplayManager; }
     public com.apexsions.core.cosmetics.CosmeticsManager getCosmeticsManager() { return cosmeticsManager; }
+    public com.apexsions.core.weapons.LegendaryWeaponManager getLegendaryWeaponManager() { return legendaryWeaponManager; }
     public LevelRewardsGUI getLevelRewardsGUI() { return levelRewardsGUI; }
     public com.apexsions.core.region.gui.MilestoneRewardPreviewGUI getMilestoneRewardPreviewGUI() { return milestoneRewardPreviewGUI; }
     public com.apexsions.core.region.gui.StandardLevelRewardPreviewGUI getStandardLevelRewardPreviewGUI() { return standardLevelRewardPreviewGUI; }

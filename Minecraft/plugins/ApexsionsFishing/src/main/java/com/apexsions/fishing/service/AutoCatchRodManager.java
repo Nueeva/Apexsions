@@ -283,6 +283,7 @@ public class AutoCatchRodManager {
     public static @NotNull String formatRequiredRankLabel(@Nullable String perm) {
         if (perm == null || perm.isBlank()) return "Ascendant+";
         String low = perm.toLowerCase(Locale.ROOT);
+        if (low.contains("galaxy")) return "Emperor+";
         if (low.contains("depths")) return "Archon+";
         if (low.contains("trident")) return "Ascendant+";
         return "Donator";

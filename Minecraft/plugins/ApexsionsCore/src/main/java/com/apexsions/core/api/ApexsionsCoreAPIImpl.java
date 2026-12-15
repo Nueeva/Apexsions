@@ -355,4 +355,18 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
     public boolean sendDiscordAnnouncement(@NotNull String markdown) {
         return com.apexsions.core.integration.DiscordBridgeUtil.sendGlobalAnnouncement(markdown);
     }
+
+    @Override
+    public void playFishingCatchVfx(@NotNull org.bukkit.Location location, boolean secretOrLegendary) {
+        if (plugin.getVfxDisplayManager() != null) {
+            plugin.getVfxDisplayManager().playFishingCatchVfx(location, secretOrLegendary);
+        }
+    }
+
+    @Override
+    public void playJackpotBurst(@NotNull org.bukkit.Location location) {
+        if (plugin.getVfxDisplayManager() != null) {
+            plugin.getVfxDisplayManager().playJackpotBurst(location);
+        }
+    }
 }
