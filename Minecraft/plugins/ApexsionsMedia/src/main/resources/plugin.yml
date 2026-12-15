@@ -14,7 +14,7 @@ commands:
   creator:
     description: Master command for Content Creator verification, linking, video submit, and rewards.
     permission: apexsionsmedia.creator
-    usage: /creator <menu|submit|link|verify|unlink|tiers|admin>
+    usage: /creator <menu|submit|link|verify|unlink|tiers>
     aliases: [kreator, contentcreator, mediacreator]
 
 permissions:

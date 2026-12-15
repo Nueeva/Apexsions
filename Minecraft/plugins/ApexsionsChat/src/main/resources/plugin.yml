@@ -20,7 +20,7 @@ commands:
       - ch
     description: Switch or speak in a specific chat channel.
     permission: apexsionschat.channel
-    usage: /channel <global|kingdom|staff>
+    usage: /channel <global|kingdom|settings|profile>
   global:
     aliases:
       - g

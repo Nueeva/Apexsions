@@ -21,7 +21,7 @@ commands:
     aliases: [fishvault, fvault]
     permission: apexsions.fishing.vault
   fishingarea:
-    description: Teleport langsung ke lokasi Fishing Area (Admin bisa set koordinat)
+    description: Teleport langsung ke lokasi Fishing Area
     aliases: [fisharea, areamancing]
     permission: apexsions.fishing.area
   autofish:

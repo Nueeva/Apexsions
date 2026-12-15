@@ -70,6 +70,11 @@ public class SellCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
+        if (!com.apexsions.shop.util.InventoryUtil.isVanillaSellable(held)) {
+            player.sendMessage(miniMessage.deserialize("<red>Item kustom, ber-enchant, atau bernama khusus tidak dapat dijual melalui /sell!</red>"));
+            return;
+        }
+
         ShopItem item = plugin.getItemRegistry().getItem(held.getType());
         if (item == null) {
             player.sendMessage(miniMessage.deserialize(plugin.getConfigManager().getMessage("cannot-sell-item",
@@ -92,6 +97,10 @@ public class SellCommand implements CommandExecutor, TabCompleter {
         }
         String kingdomKey = plugin.getKingdomCoreHook().getPlayerKingdom(player);
         plugin.getSupplyScannerService().recordSale(kingdomKey, item.getMaterial(), amount);
+        if (res.taxAmount() > 0 && kingdomKey != null && !kingdomKey.equalsIgnoreCase("NONE")) {
+            plugin.getEconomyHook().depositKingdomTreasury(kingdomKey, res.taxAmount());
+            org.bukkit.Bukkit.getPluginManager().callEvent(new com.apexsions.shop.api.event.KingdomTaxCollectEvent(player, kingdomKey, res.taxAmount()));
+        }
 
         player.sendMessage(miniMessage.deserialize(plugin.getConfigManager().getMessage("sell-success",
                 "<green>Berhasil menjual item!</green>")
@@ -113,7 +122,7 @@ public class SellCommand implements CommandExecutor, TabCompleter {
         List<ItemStack> soldStacks = new ArrayList<>();
         for (int i = 0; i < contents.length; i++) {
             ItemStack is = contents[i];
-            if (is == null || is.getType() == Material.AIR) continue;
+            if (is == null || is.getType() == Material.AIR || !com.apexsions.shop.util.InventoryUtil.isVanillaSellable(is)) continue;
 
             ShopItem item = plugin.getItemRegistry().getItem(is.getType());
             if (item != null) {
@@ -141,6 +150,10 @@ public class SellCommand implements CommandExecutor, TabCompleter {
                 if (item != null) {
                     plugin.getSupplyScannerService().recordSale(kingdomKey, item.getMaterial(), is.getAmount());
                 }
+            }
+            if (totalTax > 0 && kingdomKey != null && !kingdomKey.equalsIgnoreCase("NONE")) {
+                plugin.getEconomyHook().depositKingdomTreasury(kingdomKey, totalTax);
+                org.bukkit.Bukkit.getPluginManager().callEvent(new com.apexsions.shop.api.event.KingdomTaxCollectEvent(player, kingdomKey, totalTax));
             }
 
             player.sendMessage(miniMessage.deserialize(plugin.getConfigManager().getMessage("sell-success",

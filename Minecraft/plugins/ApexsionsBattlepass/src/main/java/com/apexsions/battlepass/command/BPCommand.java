@@ -64,9 +64,8 @@ public class BPCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage("§7Tier / Level: §e" + data.getLevel() + " §8/ §f" + plugin.getRewardManager().getMaxLevel());
                     player.sendMessage("§7Progress XP: §a" + data.getXp() + " §8/ §f" + reqXp);
                     player.sendMessage("§7Battle Coins: §e" + plugin.getCurrencyService().format(data.getCurrency()));
-                    player.sendMessage("§7Pass Aktif: §b" + String.join(", ", data.getPasses()).toUpperCase());
+                    player.sendMessage("§7Pass Aktif: §b" + String.join(", ", plugin.getPassManager().getEffectivePasses(data.getPasses())).toUpperCase());
                     player.sendMessage("§7Sisa Waktu Season: §a" + plugin.getSeasonManager().getTimeLeftFormatted());
-                    player.sendMessage("§8» §7Ketik §e/sync §7untuk sinkronkan data ke website.");
                     player.sendMessage("§8=======================================");
                 }
                 return true;
@@ -79,7 +78,6 @@ public class BPCommand implements CommandExecutor, TabCompleter {
                 player.sendMessage("§e/bp rewards §7- Buka Menu Klaim Hadiah Tier Pass");
                 player.sendMessage("§e/bp quests §7- Buka Menu Quests Harian & Mingguan");
                 player.sendMessage("§e/bp shop §7- Buka BattlePass Shop");
-                player.sendMessage("§e/sync §7- Sinkronkan data ke web portal");
                 player.sendMessage("§8=======================================");
                 return true;
             }
@@ -92,15 +90,10 @@ public class BPCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 1) {
-            List<String> list = new ArrayList<>();
-            list.add("open");
-            list.add("info");
-            list.add("tier");
-            list.add("rewards");
-            list.add("quests");
-            list.add("shop");
-            list.add("help");
-            return list;
+            String query = args[0].toLowerCase();
+            return List.of("open", "info", "tier", "rewards", "quests", "shop", "help").stream()
+                    .filter(s -> s.startsWith(query))
+                    .toList();
         }
         return List.of();
     }

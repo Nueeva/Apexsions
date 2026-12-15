@@ -115,6 +115,7 @@ ranks:
       - "essentials.anvil"
       - "essentials.smithing"
       - "essentials.nick"
+      - "apexsions.nick.gradient"
       - "apexsions.kit.sovereign"
       - "apexsions.fishing.bait.save.30"
       - "apexsions.fishing.speed.15"
@@ -159,6 +160,7 @@ ranks:
       - "apexsions.shop.sellbonus.ascendant"
       - "apexsions.exp.bonus.ascendant"
       - "apexsions.kit.ascendant"
+      - "apexsions.nick.color"
       - "apexsions.fishing.autofish.trident"
       - "apexsions.fishing.bait.save.10"
 
@@ -198,6 +200,7 @@ ranks:
       - "essentials.sethome.multiple.default"
       # --- Apexsions Suite Whitelist ---
       - "apexsions.core.user"
+      - "apexsions.command.kits"
       - "apexsions.kingdom.choose"
       - "apexsions.kingdom.menu"
       - "apexsions.kingdom.info"

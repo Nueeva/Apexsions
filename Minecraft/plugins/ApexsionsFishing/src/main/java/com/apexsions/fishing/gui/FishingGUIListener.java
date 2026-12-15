@@ -63,6 +63,19 @@ public class FishingGUIListener implements Listener {
             gui.handleDrag(event);
         } else if (holder instanceof FishSellGUI gui) {
             gui.handleDrag(event);
+        } else if (holder instanceof VaultShopGUI
+                || holder instanceof RodShopGUI
+                || holder instanceof BaitShopGUI
+                || holder instanceof FishingProfileGUI
+                || holder instanceof FishingLeaderboardGUI
+                || holder instanceof FishingJournalGUI
+                || holder instanceof FishingAdminHubGUI
+                || holder instanceof AdminRodCreatorGUI
+                || holder instanceof FishingZoneListGUI
+                || holder instanceof FishingBountyGUI
+                || holder instanceof FishingBobberGUI
+                || holder instanceof NumericAdjusterGUI) {
+            event.setCancelled(true);
         }
     }
 

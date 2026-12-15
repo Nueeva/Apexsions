@@ -312,7 +312,9 @@ public class TradeContractService {
                 try {
                     UUID u = UUID.fromString(uuidStr);
                     List<String> done = dataConfig.getStringList("completed." + uuidStr);
-                    completedContracts.put(u, new HashSet<>(done));
+                    Set<String> set = ConcurrentHashMap.newKeySet();
+                    set.addAll(done);
+                    completedContracts.put(u, set);
                 } catch (Exception ignored) {}
             }
         }
@@ -322,6 +324,8 @@ public class TradeContractService {
         synchronized (saveLock) {
             if (dataConfig == null) dataConfig = new YamlConfiguration();
             dataConfig.set("nextResetTime", nextResetTime);
+            dataConfig.set("progress", null);
+            dataConfig.set("completed", null);
 
             for (Map.Entry<UUID, Map<String, Integer>> entry : playerProgress.entrySet()) {
                 for (Map.Entry<String, Integer> prog : entry.getValue().entrySet()) {

@@ -230,21 +230,25 @@ public class KitsCommand implements CommandExecutor, TabCompleter {
             return filter(list, args[0]);
         }
 
+        boolean isAdmin = sender.hasPermission(Permissions.ADMIN);
         if (args.length == 2) {
             String sub = args[0].toLowerCase();
-            if (sub.equals("preview") || sub.equals("claim") || sub.equals("edit") || sub.equals("delete")) {
+            if (sub.equals("preview") || sub.equals("claim") || (isAdmin && (sub.equals("edit") || sub.equals("delete")))) {
                 for (Kit k : plugin.getKitManager().getAllKits()) {
                     list.add(k.getId());
                 }
-            } else if (sub.equals("give") || sub.equals("resetcooldown")) {
+            } else if (isAdmin && (sub.equals("give") || sub.equals("resetcooldown"))) {
+                Player viewer = sender instanceof Player p ? p : null;
                 for (Player p : Bukkit.getOnlinePlayers()) {
-                    list.add(p.getName());
+                    if (viewer == null || viewer.canSee(p)) {
+                        list.add(p.getName());
+                    }
                 }
             }
             return filter(list, args[1]);
         }
 
-        if (args.length == 3) {
+        if (args.length == 3 && isAdmin) {
             String sub = args[0].toLowerCase();
             if (sub.equals("give") || sub.equals("resetcooldown")) {
                 for (Kit k : plugin.getKitManager().getAllKits()) {

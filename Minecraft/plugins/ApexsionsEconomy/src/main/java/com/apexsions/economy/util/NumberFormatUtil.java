@@ -103,6 +103,10 @@ public final class NumberFormatUtil {
 
         clean = clean.replace(",", ".");
         double val = Double.parseDouble(clean);
-        return val * multiplier;
+        double result = val * multiplier;
+        if (!Double.isFinite(val) || !Double.isFinite(result)) {
+            throw new NumberFormatException("Angka tidak valid");
+        }
+        return result;
     }
 }

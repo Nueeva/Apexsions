@@ -204,17 +204,17 @@ public class CreatorCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
 
-                sender.sendMessage(mm.deserialize("<yellow>Penggunaan Admin: <white>/creator admin &lt;reload|info|reset&gt; [pemain]</white></yellow>"));
+                sender.sendMessage(mm.deserialize("<yellow>Penggunaan Admin: <white>/creator admin \\<reload|info|reset> [pemain]</white></yellow>"));
                 return true;
             }
 
             default -> {
                 sender.sendMessage(mm.deserialize("<yellow>Perintah Creator:</yellow>"));
                 sender.sendMessage(mm.deserialize("<gray>/creator menu</gray> - <white>Buka Creator Hub GUI</white>"));
-                sender.sendMessage(mm.deserialize("<gray>/creator submit &lt;url&gt;</gray> - <white>Submit video untuk verifikasi</white>"));
-                sender.sendMessage(mm.deserialize("<gray>/creator link &lt;youtube|tiktok&gt; &lt;id&gt;</gray> - <white>Tautkan akun</white>"));
-                sender.sendMessage(mm.deserialize("<gray>/creator verify &lt;youtube&gt;</gray> - <white>Verifikasi kode YouTube</white>"));
-                sender.sendMessage(mm.deserialize("<gray>/creator unlink &lt;youtube|tiktok&gt;</gray> - <white>Putuskan tautan</white>"));
+                sender.sendMessage(mm.deserialize("<gray>/creator submit \\<url></gray> - <white>Submit video untuk verifikasi</white>"));
+                sender.sendMessage(mm.deserialize("<gray>/creator link \\<youtube|tiktok> \\<id></gray> - <white>Tautkan akun</white>"));
+                sender.sendMessage(mm.deserialize("<gray>/creator verify \\<youtube></gray> - <white>Verifikasi kode YouTube</white>"));
+                sender.sendMessage(mm.deserialize("<gray>/creator unlink \\<youtube|tiktok></gray> - <white>Putuskan tautan</white>"));
                 sender.sendMessage(mm.deserialize("<gray>/creator tiers</gray> - <white>Lihat daftar tier & reward</white>"));
                 return true;
             }
@@ -244,7 +244,8 @@ public class CreatorCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 3) {
-            if (args[0].equalsIgnoreCase("admin") && (args[1].equalsIgnoreCase("info") || args[1].equalsIgnoreCase("reset"))) {
+            if (args[0].equalsIgnoreCase("admin") && sender.hasPermission("apexsionsmedia.creator.admin")
+                    && (args[1].equalsIgnoreCase("info") || args[1].equalsIgnoreCase("reset"))) {
                 return PlayerResolver.completePlayerNames(sender, args[2]);
             }
         }

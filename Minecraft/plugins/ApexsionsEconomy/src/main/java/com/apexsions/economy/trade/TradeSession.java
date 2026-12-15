@@ -179,14 +179,23 @@ public class TradeSession {
         state = TradeState.COMPLETED;
         this.temporarilyClosing = true;
 
-        plugin.getCurrencyService().getLockManager().executeWithDualAccountLock(player1.getUniqueId(), player2.getUniqueId(), () -> {
-            // 3. Swap Currency
+        boolean transferSuccess = plugin.getCurrencyService().getLockManager().executeWithDualAccountLock(player1.getUniqueId(), player2.getUniqueId(), () -> {
+            // 3. Swap Currency atomically & verify both transfers
+            boolean p1Paid = false;
             if (offer1.getCurrency() != null && offer1.getMoneyAmount() > 0) {
-                cs.transferAtomic(player1.getUniqueId(), player2.getUniqueId(), offer1.getCurrency().getId(), offer1.getMoneyAmount());
+                if (!cs.transferAtomic(player1.getUniqueId(), player2.getUniqueId(), offer1.getCurrency().getId(), offer1.getMoneyAmount())) {
+                    return false;
+                }
+                p1Paid = true;
             }
 
             if (offer2.getCurrency() != null && offer2.getMoneyAmount() > 0) {
-                cs.transferAtomic(player2.getUniqueId(), player1.getUniqueId(), offer2.getCurrency().getId(), offer2.getMoneyAmount());
+                if (!cs.transferAtomic(player2.getUniqueId(), player1.getUniqueId(), offer2.getCurrency().getId(), offer2.getMoneyAmount())) {
+                    if (p1Paid) {
+                        cs.transferAtomic(player2.getUniqueId(), player1.getUniqueId(), offer1.getCurrency().getId(), offer1.getMoneyAmount());
+                    }
+                    return false;
+                }
             }
 
             // 4. Swap Items (Player 1 receives Offer 2, Player 2 receives Offer 1)
@@ -211,7 +220,15 @@ public class TradeSession {
                     }
                 }
             }
+            return true;
         });
+
+        if (!transferSuccess) {
+            state = TradeState.NEGOTIATING;
+            this.temporarilyClosing = false;
+            cancelTrade(null, "Saldo salah satu pemain tidak mencukupi saat penyelesaian trade");
+            return;
+        }
 
         // 5. Sound & Messages
         try {

@@ -92,18 +92,32 @@ public class AuctionService {
     }
 
     public boolean createAuction(Player seller, ItemStack item, Currency currency, double price, int durationHours) {
-        if (seller == null || item == null || currency == null || price <= 0) return false;
+        return createAuction(seller, item, currency, price, durationHours, true);
+    }
+
+    public boolean createAuction(Player seller, ItemStack item, Currency currency, double price, int durationHours, boolean takeFromInventory) {
+        if (seller == null || item == null || item.getType().isAir() || currency == null || !Double.isFinite(price) || price <= 0) return false;
 
         int limit = getPlayerListingLimit(seller);
-        int current = getPlayerActiveListingCount(seller.getUniqueId());
-        if (current >= limit) {
-            seller.sendMessage("§c[✖] Anda telah mencapai batas maksimal listing lelang aktif (" + limit + " barang)!");
-            return false;
-        }
 
         return plugin.getCurrencyService().getLockManager().executeWithAccountLock(seller.getUniqueId(), () -> {
-            // Take item safely from seller
-            seller.getInventory().removeItem(item);
+            int current = getPlayerActiveListingCount(seller.getUniqueId());
+            if (current >= limit) {
+                seller.sendMessage("§c[✖] Anda telah mencapai batas maksimal listing lelang aktif (" + limit + " barang)!");
+                return false;
+            }
+
+            if (takeFromInventory) {
+                if (!seller.getInventory().containsAtLeast(item, item.getAmount())) {
+                    seller.sendMessage("§c[✖] Item di inventori tidak mencukupi untuk dilelang!");
+                    return false;
+                }
+                Map<Integer, ItemStack> leftover = seller.getInventory().removeItem(item.clone());
+                if (!leftover.isEmpty()) {
+                    seller.sendMessage("§c[✖] Gagal mengambil item dari inventori!");
+                    return false;
+                }
+            }
 
             String id = UUID.randomUUID().toString().substring(0, 8);
             String itemData = ItemSerializer.toBase64(item);

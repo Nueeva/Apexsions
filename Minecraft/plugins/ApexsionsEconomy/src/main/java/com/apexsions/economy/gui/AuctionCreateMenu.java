@@ -43,8 +43,11 @@ public class AuctionCreateMenu extends Gui {
                 ))
                 .build()));
 
-        // Slot 13 is the input slot (empty)
-        inventory.setItem(13, null);
+        // Preserve item placed in Slot 13 across UI redraws
+        ItemStack existingInput = inventory.getItem(13);
+        if (existingInput == null || existingInput.getType() == Material.GRAY_STAINED_GLASS_PANE || existingInput.getType() == Material.BLACK_STAINED_GLASS_PANE) {
+            inventory.setItem(13, null);
+        }
 
         // 2. Select Currency (Slot 19)
         setButton(19, new GuiButton(new ItemBuilder(currency.getIcon())
@@ -114,20 +117,82 @@ public class AuctionCreateMenu extends Gui {
 
             ItemStack finalItem = placed.clone();
             inventory.setItem(13, null); // Clear slot before passing to escrow
-            plugin.getAuctionService().createAuction(player, finalItem, currency, price, durationHours);
+            boolean created = plugin.getAuctionService().createAuction(player, finalItem, currency, price, durationHours, false);
+            if (!created) {
+                var overflow = player.getInventory().addItem(finalItem);
+                for (ItemStack drop : overflow.values()) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), drop);
+                }
+            }
             if (parent != null) parent.open();
         }));
 
         // Back Button (Returns item if placed)
-        setButton(18, new BackButton(this, parent));
+        setButton(18, new GuiButton(new ItemBuilder(Material.ARROW).name("&c&l« Kembali").build(), ev -> {
+            returnPlacedItem();
+            if (parent != null) parent.open();
+            else player.closeInventory();
+        }));
+    }
+
+    private ItemStack stashedInputItem;
+    private boolean reopening = false;
+
+    @Override
+    public void open() {
+        ItemStack current = inventory.getItem(13);
+        if (current != null && !current.getType().isAir()
+                && current.getType() != Material.GRAY_STAINED_GLASS_PANE
+                && current.getType() != Material.BLACK_STAINED_GLASS_PANE) {
+            stashedInputItem = current.clone();
+        }
+        reopening = true;
+        try {
+            super.open();
+            if (stashedInputItem != null && !stashedInputItem.getType().isAir()) {
+                inventory.setItem(13, stashedInputItem);
+                stashedInputItem = null;
+            }
+        } finally {
+            reopening = false;
+        }
+    }
+
+    private void returnPlacedItem() {
+        ItemStack placed = inventory.getItem(13);
+        if (placed != null && !placed.getType().isAir()
+                && placed.getType() != Material.GRAY_STAINED_GLASS_PANE
+                && placed.getType() != Material.BLACK_STAINED_GLASS_PANE) {
+            inventory.setItem(13, null);
+            var overflow = player.getInventory().addItem(placed);
+            for (ItemStack drop : overflow.values()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), drop);
+            }
+        }
+        if (stashedInputItem != null && !stashedInputItem.getType().isAir()) {
+            ItemStack stashed = stashedInputItem;
+            stashedInputItem = null;
+            var overflow = player.getInventory().addItem(stashed);
+            for (ItemStack drop : overflow.values()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), drop);
+            }
+        }
     }
 
     @Override
     public void handleClick(InventoryClickEvent event) {
         int rawSlot = event.getRawSlot();
         if (rawSlot == 13 || rawSlot >= size) {
+            event.setCancelled(false);
             return;
         }
         super.handleClick(event);
+    }
+
+    @Override
+    public void onInventoryClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (!reopening) {
+            returnPlacedItem();
+        }
     }
 }

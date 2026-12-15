@@ -70,29 +70,15 @@ public class PayService {
         double taxAmount = (amount * (taxPercent / 100.0));
         double netAmount = amount - taxAmount;
 
-        // Atomic principal transfer: single dual-account-locked operation
-        // (M-19) instead of separate has() -> removeBalance() -> addBalance().
-        // transferAtomic re-validates the sender balance under the lock, so the
-        // has() check above is only for the friendly message, not for safety.
-        if (!cs.transferAtomic(sender.getUniqueId(), receiverUuid, currency.getId(), netAmount)) {
+        // Atomic gross debit & net credit under a single dual-account lock so
+        // kingdom transfer tax can never be bypassed or partially settled.
+        if (!cs.transferWithTaxAtomic(sender.getUniqueId(), receiverUuid, currency.getId(), amount, netAmount)) {
             sender.sendMessage("§cGagal memproses transfer! Periksa saldo Anda kembali.");
             return false;
         }
 
-        // Settle the kingdom tax separately: it is collected from the sender
-        // even when there is no kingdom to receive it (burned, as before), but
-        // it is only deposited into the treasury when actually collected —
-        // tax is never minted from nothing.
-        if (taxAmount > 0) {
-            if (cs.removeBalance(sender.getUniqueId(), currency.getId(), taxAmount)) {
-                if (kingdomKey != null && !kingdomKey.equalsIgnoreCase("NONE")) {
-                    plugin.getRepository().depositKingdomTreasury(kingdomKey, currency.getId(), taxAmount);
-                }
-            } else {
-                plugin.getLogger().warning("Failed to collect transfer tax of " + taxAmount
-                        + " " + currency.getId() + " from " + sender.getName()
-                        + " after successful transfer; tax skipped.");
-            }
+        if (taxAmount > 0 && kingdomKey != null && !kingdomKey.equalsIgnoreCase("NONE")) {
+            plugin.getRepository().depositKingdomTreasury(kingdomKey, currency.getId(), taxAmount);
         }
 
         String grossFormatted = NumberFormatUtil.format(amount, currency);

@@ -546,9 +546,9 @@ public class ClaimGUI implements Listener {
                 // Rename instruction
                 player.closeInventory();
                 player.sendMessage(mm.deserialize("<#f5c542>Klaim</#f5c542> <dark_gray>·</dark_gray> <gray>Beri nama khusus untuk petak ini:</gray>"));
-                player.sendMessage(mm.deserialize("<yellow>/claim name " + claim.getChunkX() + " " + claim.getChunkZ() + " &lt;NamaPetak&gt;</yellow>"));
+                player.sendMessage(mm.deserialize("<yellow>/claim name " + claim.getChunkX() + " " + claim.getChunkZ() + " <nama></yellow>"));
                 player.sendMessage(mm.deserialize("<gray>Contoh: <white>/claim name " + claim.getChunkX() + " " + claim.getChunkZ() + " Markas Utama</white></gray>"));
-                player.sendMessage(mm.deserialize("<gray>Atau cukup berdiri di petak ini lalu ketik: <white>/claim name &lt;NamaPetak&gt;</white></gray>"));
+                player.sendMessage(mm.deserialize("<gray>Atau cukup berdiri di petak ini lalu ketik: <white>/claim name <nama></white></gray>"));
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
             } else if (slot == 13) {
                 // Deposit Rp1,000 to this chunk

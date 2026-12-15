@@ -270,21 +270,20 @@ public class NickCommand implements CommandExecutor, TabCompleter {
             return completions;
         }
 
-        if (args.length == 2 && args[0].equalsIgnoreCase("token")) {
-            if (sender.hasPermission("apexsions.nick.admin") || sender.isOp()) {
-                return Arrays.asList("give", "item");
-            }
+        boolean isNickAdmin = sender.hasPermission("apexsions.nick.admin") || sender.isOp();
+        if (isNickAdmin && args.length == 2 && args[0].equalsIgnoreCase("token")) {
+            return Arrays.asList("give", "item");
         }
 
-        if (args.length == 3 && args[0].equalsIgnoreCase("token") && (args[1].equalsIgnoreCase("give") || args[1].equalsIgnoreCase("item"))) {
+        if (isNickAdmin && args.length == 3 && args[0].equalsIgnoreCase("token") && (args[1].equalsIgnoreCase("give") || args[1].equalsIgnoreCase("item"))) {
             return PlayerResolver.completePlayerNames(sender, args[2]);
         }
 
-        if (args.length == 4 && args[0].equalsIgnoreCase("token")) {
+        if (isNickAdmin && args.length == 4 && args[0].equalsIgnoreCase("token")) {
             return Arrays.asList("1", "2", "5", "10");
         }
 
-        if (args.length == 2 && (args[0].equalsIgnoreCase("setother") || args[0].equalsIgnoreCase("resetother"))) {
+        if (isNickAdmin && args.length == 2 && (args[0].equalsIgnoreCase("setother") || args[0].equalsIgnoreCase("resetother"))) {
             return PlayerResolver.completePlayerNames(sender, args[1]);
         }
 

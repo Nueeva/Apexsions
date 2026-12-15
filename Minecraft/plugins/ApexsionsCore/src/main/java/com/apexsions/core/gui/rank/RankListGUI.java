@@ -57,13 +57,14 @@ public class RankListGUI implements InventoryHolder {
         inventory.setItem(52, goldDecor);
 
         String currentRank = plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(player) : "wanderer";
-        String currentRankDisplay = com.apexsions.core.api.IdentityFormatter.formatRankBadgeMiniMessage(currentRank);
+        boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
+        String currentRankDisplay = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(currentRank, viewerHasPack);
 
         // Header Slot 4: Overview
         ItemStack header = new ItemStack(Material.NETHER_STAR);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<#f5c542><bold>Hierarki Rank Apexsions</bold></#f5c542>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Daftar Rank Apexsions</bold></#f5c542>"));
             hMeta.lore(List.of(
                     mm.deserialize("<gray>5 Tingkat & 11 Rank resmi Apexsions.</gray>"),
                     Component.empty(),
@@ -76,107 +77,99 @@ public class RankListGUI implements InventoryHolder {
         }
         inventory.setItem(4, header);
 
-        // Row 1: Tingkat V — Puncak Kedaulatan (The Ancestor - Weight 100)
-        inventory.setItem(13, createRankCard("ancestor", Material.NETHER_STAR, "<gradient:#8B0000:#FF0000><bold>[ANCESTOR]</bold></gradient>", "100",
-                "Tingkat V — Pendiri & Tahta Tertinggi Peradaban",
+        // Row 1: Tingkat V — Pendiri (Ancestor)
+        inventory.setItem(13, createRankCard("ancestor", Material.NETHER_STAR, viewerHasPack,
+                "Tingkat V · Pendiri Apexsions",
                 List.of(
-                        "<gray>Tingkat:</gray> <gold>Tingkat V (Puncak Kedaulatan)</gold>",
-                        "<gray>Hak Akses:</gray> <red>Full Console & Server Authority</red>",
-                        "<gray>Fokus:</gray> <yellow>Pengembangan & Arah Strategis Apexsions</yellow>"
+                        "<gray>Kategori:</gray> <gold>Tingkat V (Pendiri)</gold>",
+                        "<gray>Peran:</gray> <yellow>Pengembangan & arah utama Apexsions</yellow>"
                 ), currentRank));
 
-        // Row 2: Tingkat IV — Dewan Otoritas (Architect & Overseer - Weight 95, Kedudukan Setara)
-        inventory.setItem(21, createRankCard("architect", Material.AMETHYST_CLUSTER, "<gradient:#8E2DE2:#4A00E0><bold>[ARCHITECT]</bold></gradient>", "95",
-                "Tingkat IV — Perancang & Arsitek Realm",
+        // Row 2: Tingkat IV — Dewan Otoritas (Architect & Overseer)
+        inventory.setItem(21, createRankCard("architect", Material.AMETHYST_CLUSTER, viewerHasPack,
+                "Tingkat IV · Dewan Otoritas",
                 List.of(
-                        "<gray>Tingkat:</gray> <light_purple>Tingkat IV (Dewan Otoritas - Setara)</light_purple>",
-                        "<gray>Hak Akses:</gray> <light_purple>Otoritas Cetak Biru & Pembangunan Realm</light_purple>",
-                        "<gray>Fokus:</gray> <yellow>Desain Tata Ruang, Estetika & Kedaulatan Kota</yellow>"
+                        "<gray>Kategori:</gray> <light_purple>Tingkat IV (Dewan Otoritas)</light_purple>",
+                        "<gray>Peran:</gray> <yellow>Perancangan dunia, bangunan & estetika realm</yellow>"
                 ), currentRank));
 
-        inventory.setItem(23, createRankCard("overseer", Material.ENDER_EYE, "<gradient:#FFD700:#FFA500><bold>[OVERSEER]</bold></gradient>", "95",
-                "Tingkat IV — Pengawas Kedaulatan Realm",
+        inventory.setItem(23, createRankCard("overseer", Material.ENDER_EYE, viewerHasPack,
+                "Tingkat IV · Dewan Otoritas",
                 List.of(
-                        "<gray>Tingkat:</gray> <gold>Tingkat IV (Dewan Otoritas - Setara)</gold>",
-                        "<gray>Hak Akses:</gray> <gold>Audit Kedaulatan, Transaksi & Keadilan</gold>",
-                        "<gray>Fokus:</gray> <yellow>Stabilitas Ekonomi & Integritas Peradaban</yellow>"
+                        "<gray>Kategori:</gray> <gold>Tingkat IV (Dewan Otoritas)</gold>",
+                        "<gray>Peran:</gray> <yellow>Stabilitas ekonomi & keseimbangan permainan</yellow>"
                 ), currentRank));
 
-        // Row 3: Tingkat III — Administrasi & Penegak Hukum (Warden & Herald - Weight 90 & 80)
-        inventory.setItem(30, createRankCard("warden", Material.SHIELD, "<gradient:#1e3c72:#2a5298><bold>[WARDEN]</bold></gradient>", "90",
-                "Tingkat III — Head Staff & Administrator",
+        // Row 3: Tingkat III — Staf (Warden & Herald)
+        inventory.setItem(30, createRankCard("warden", Material.SHIELD, viewerHasPack,
+                "Tingkat III · Head Staff",
                 List.of(
-                        "<gray>Tingkat:</gray> <aqua>Tingkat III (Administrasi & Penegak Hukum)</aqua>",
-                        "<gray>Hak Akses:</gray> <aqua>Master Admin Panel & Manajemen Server</aqua>",
-                        "<gray>Fokus:</gray> <yellow>Penegakan Aturan & Pengawasan Sistem</yellow>"
+                        "<gray>Kategori:</gray> <aqua>Tingkat III (Staf)</aqua>",
+                        "<gray>Peran:</gray> <yellow>Pengawasan sistem & penegakan aturan</yellow>"
                 ), currentRank));
 
-        inventory.setItem(32, createRankCard("herald", Material.WRITABLE_BOOK, "<gradient:#f857a6:#ff5858><bold>[HERALD]</bold></gradient>", "80",
-                "Tingkat III — Staff & Moderator / Helper",
+        inventory.setItem(32, createRankCard("herald", Material.WRITABLE_BOOK, viewerHasPack,
+                "Tingkat III · Staff & Moderator",
                 List.of(
-                        "<gray>Tingkat:</gray> <light_purple>Tingkat III (Administrasi & Penegak Hukum)</light_purple>",
-                        "<gray>Hak Akses:</gray> <light_purple>Moderasi Chat, Laporan Tiket, & Event</light_purple>",
-                        "<gray>Fokus:</gray> <yellow>Membantu Warga & Menjaga Kenyamanan Realm</yellow>"
+                        "<gray>Kategori:</gray> <light_purple>Tingkat III (Staf)</light_purple>",
+                        "<gray>Peran:</gray> <yellow>Moderasi chat, bantuan warga & event</yellow>"
                 ), currentRank));
 
-        // Row 4: Tingkat II — Ordo Bangsawan (Sions to Ascendant - Weight 70 to 30)
-        inventory.setItem(38, createRankCard("sions", Material.BEACON, "<gradient:#00FFFF:#FFD700><bold>[SIONS]</bold></gradient>", "70",
-                "Tingkat II — Apex Donator",
+        // Row 4: Tingkat II — Rank Donatur (Sions to Ascendant)
+        inventory.setItem(38, createRankCard("sions", Material.BEACON, viewerHasPack,
+                "Tingkat II · Apex Donator",
                 List.of(
-                        "<gray>Tingkat:</gray> <gold>Tingkat II (Ordo Bangsawan)</gold>",
-                        "<green>·</green> <yellow>Slot Auction House: 20 Barang</yellow>",
-                        "<green>·</green> <yellow>Bonus XP & Multi-Currency: +50% Boost</yellow>",
-                        "<green>·</green> <yellow>Akses Title Eksklusif & Partikel Khusus</yellow>",
-                        "<green>·</green> <yellow>RTP Cooldown: Instan (0 Detik)</yellow>",
-                        "<green>·</green> <yellow>Akses /fly di Wilayah Kerajaan Sendiri</yellow>"
+                        "<gray>Mewarisi seluruh benefit Emperor +</gray>",
+                        "<green>·</green> <yellow>Bonus XP, Jual Toko, Bank & Limit AH Tertinggi</yellow>",
+                        "<green>·</green> <yellow>Fishing: Hemat Umpan 50% & Kecepatan +25%</yellow>",
+                        "<green>·</green> <yellow>Auto-Sell Ikan saat Tas Penuh (Aman Legendary/Secret)</yellow>",
+                        "<green>·</green> <yellow>Nickname Format & Gradient + Kit Sions</yellow>"
                 ), currentRank));
 
-        inventory.setItem(39, createRankCard("emperor", Material.NETHERITE_SWORD, "<gradient:#e52d27:#b31217><bold>[EMPEROR]</bold></gradient>", "60",
-                "Tingkat II — Donator Tier 4",
+        inventory.setItem(39, createRankCard("emperor", Material.NETHERITE_SWORD, viewerHasPack,
+                "Tingkat II · Donator Tier 4",
                 List.of(
-                        "<gray>Tingkat:</gray> <gold>Tingkat II (Ordo Bangsawan)</gold>",
-                        "<green>·</green> <yellow>Slot Auction House: 15 Barang</yellow>",
-                        "<green>·</green> <yellow>Bonus XP & Multi-Currency: +35% Boost</yellow>",
-                        "<green>·</green> <yellow>Akses Warna Chat Kustom & Glow Partikel</yellow>",
-                        "<green>·</green> <yellow>RTP Cooldown: 10 Detik</yellow>"
+                        "<gray>Mewarisi seluruh benefit Sovereign +</gray>",
+                        "<green>·</green> <yellow>Akses /repair, /feed & /hat</yellow>",
+                        "<green>·</green> <yellow>Fishing: Hemat Umpan 40% & Kecepatan +20%</yellow>",
+                        "<green>·</green> <yellow>Warna & Gradient Nickname + Kit Emperor</yellow>",
+                        "<green>·</green> <yellow>Bonus XP, Bank, Jual Toko & Slot AH lebih besar</yellow>"
                 ), currentRank));
 
-        inventory.setItem(40, createRankCard("sovereign", Material.GOLD_BLOCK, "<gradient:#f39c12:#f1c40f><bold>[SOVEREIGN]</bold></gradient>", "50",
-                "Tingkat II — Donator Tier 3",
+        inventory.setItem(40, createRankCard("sovereign", Material.GOLD_BLOCK, viewerHasPack,
+                "Tingkat II · Donator Tier 3",
                 List.of(
-                        "<gray>Tingkat:</gray> <gold>Tingkat II (Ordo Bangsawan)</gold>",
-                        "<green>·</green> <yellow>Slot Auction House: 10 Barang</yellow>",
-                        "<green>·</green> <yellow>Bonus XP & Multi-Currency: +25% Boost</yellow>",
-                        "<green>·</green> <yellow>Akses Emote & Animasi Rank</yellow>",
-                        "<green>·</green> <yellow>RTP Cooldown: 20 Detik</yellow>"
+                        "<gray>Mewarisi seluruh benefit Archon +</gray>",
+                        "<green>·</green> <yellow>Fishing: Auto-Sell Ikan saat Tas Penuh</yellow>",
+                        "<green>·</green> <yellow>Fishing: Hemat Umpan 30% & Kecepatan +15%</yellow>",
+                        "<green>·</green> <yellow>Akses /anvil, /smithing, /nick Gradient & Kit Sovereign</yellow>"
                 ), currentRank));
 
-        inventory.setItem(41, createRankCard("archon", Material.DIAMOND, "<gradient:#00c6ff:#0072ff><bold>[ARCHON]</bold></gradient>", "40",
-                "Tingkat II — Donator Tier 2",
+        inventory.setItem(41, createRankCard("archon", Material.DIAMOND, viewerHasPack,
+                "Tingkat II · Donator Tier 2",
                 List.of(
-                        "<gray>Tingkat:</gray> <gold>Tingkat II (Ordo Bangsawan)</gold>",
-                        "<green>·</green> <yellow>Slot Auction House: 8 Barang</yellow>",
-                        "<green>·</green> <yellow>Bonus XP & Multi-Currency: +15% Boost</yellow>",
-                        "<green>·</green> <yellow>RTP Cooldown: 30 Detik</yellow>"
+                        "<gray>Mewarisi seluruh benefit Ascendant +</gray>",
+                        "<green>·</green> <yellow>Akses /workbench & /enderchest portabel</yellow>",
+                        "<green>·</green> <yellow>Fishing: Auto-Fish Rod of the Depths, Hemat Umpan 20%, Speed +10%</yellow>",
+                        "<green>·</green> <yellow>Bonus Bank & Kit Archon</yellow>"
                 ), currentRank));
 
-        inventory.setItem(42, createRankCard("ascendant", Material.EMERALD, "<gradient:#11998e:#38ef7d><bold>[ASCENDANT]</bold></gradient>", "30",
-                "Tingkat II — Donator Tier 1",
+        inventory.setItem(42, createRankCard("ascendant", Material.EMERALD, viewerHasPack,
+                "Tingkat II · Donator Tier 1",
                 List.of(
-                        "<gray>Tingkat:</gray> <gold>Tingkat II (Ordo Bangsawan)</gold>",
-                        "<green>·</green> <yellow>Slot Auction House: 6 Barang</yellow>",
-                        "<green>·</green> <yellow>Bonus XP & Multi-Currency: +10% Boost</yellow>",
-                        "<green>·</green> <yellow>RTP Cooldown: 45 Detik</yellow>"
+                        "<gray>Mewarisi seluruh akses Wanderer +</gray>",
+                        "<green>·</green> <yellow>Warna Nickname (/nick color) & Kit Ascendant</yellow>",
+                        "<green>·</green> <yellow>Fishing: Auto-Fish Trident Rod & Hemat Umpan 10%</yellow>",
+                        "<green>·</green> <yellow>Bonus XP, Jual Toko, Limit AH & Cooldown RTP lebih singkat</yellow>"
                 ), currentRank));
 
-        // Row 5: Tingkat I — Fondasi Peradaban (Wanderer - Weight 10), Close Button, & Panduan
-        inventory.setItem(47, createRankCard("wanderer", Material.COMPASS, "<gradient:#bdc3c7:#7f8c8d>[Wanderer]</gradient>", "10",
-                "Tingkat I — Fondasi Peradaban (Warga Baru)",
+        // Row 5: Tingkat I — Warga Standar (Wanderer), Close Button, & Panduan
+        inventory.setItem(47, createRankCard("wanderer", Material.COMPASS, viewerHasPack,
+                "Tingkat I · Warga Standar",
                 List.of(
-                        "<gray>Tingkat:</gray> <gray>Tingkat I (Fondasi Peradaban)</gray>",
-                        "<green>·</green> <gray>Akses Penuh Seluruh Fitur Kerajaan & Quest</gray>",
-                        "<green>·</green> <gray>Slot Auction House: 4 Barang</gray>",
-                        "<green>·</green> <gray>RTP Cooldown Standar: 60 Detik</gray>"
+                        "<green>·</green> <gray>Akses penuh Kerajaan, Quest, BattlePass & Klaim Tanah</gray>",
+                        "<green>·</green> <gray>Akses /fishing, Auto-Trash Sampah & /daily Streak</gray>",
+                        "<green>·</green> <gray>Akses /kits, /ah, /shop, /trade & /tpa</gray>"
                 ), currentRank));
 
         // Close Button (Slot 49)
@@ -184,23 +177,25 @@ public class RankListGUI implements InventoryHolder {
         inventory.setItem(49, closeBtn);
 
         // Panduan Kasta (Slot 51)
-        ItemStack guideBtn = createActionItem(Material.BOOK, "<#f5c542><bold>Panduan 5 Tingkat Kasta</bold></#f5c542>", List.of(
+        ItemStack guideBtn = createActionItem(Material.BOOK, "<#f5c542><bold>Ringkasan Tingkatan Rank</bold></#f5c542>", List.of(
                 "<gray>Klik untuk menampilkan ringkasan</gray>",
-                "<gray>struktur 5 tingkat kasta di chat.</gray>"
+                "<gray>struktur 5 tingkat rank di chat.</gray>"
         ));
         inventory.setItem(51, guideBtn);
     }
 
-    private ItemStack createRankCard(String rankKey, Material icon, String title, String weight, String subtitle, List<String> perks, String playerRank) {
+    private ItemStack createRankCard(String rankKey, Material icon, boolean viewerHasPack, String subtitle, List<String> perks, String playerRank) {
         ItemStack item = new ItemStack(icon);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize(title));
+            String badge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
+            String hex = com.apexsions.core.api.IdentityFormatter.getRankHex(rankKey);
+            String plain = com.apexsions.core.api.IdentityFormatter.getRankPlainName(rankKey);
+            meta.displayName(mm.deserialize(badge + " <" + hex + "><bold>" + plain + "</bold></" + hex + ">"));
             List<Component> lore = new ArrayList<>();
-            lore.add(mm.deserialize("<gray>Jabatan / Peran:</gray> <white>" + subtitle + "</white>"));
-            lore.add(mm.deserialize("<gray>Bobot Hierarki:</gray> <yellow>" + weight + "</yellow>"));
+            lore.add(mm.deserialize("<gray>Peran:</gray> <white>" + subtitle + "</white>"));
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<gold><bold>Keuntungan & Hak Istimewa:</bold></gold>"));
+            lore.add(mm.deserialize("<gold><bold>Benefit & Fitur:</bold></gold>"));
             for (String perk : perks) {
                 lore.add(mm.deserialize(" " + perk));
             }
@@ -208,10 +203,10 @@ public class RankListGUI implements InventoryHolder {
 
             boolean isCurrent = playerRank.equalsIgnoreCase(rankKey) || (rankKey.equalsIgnoreCase("wanderer") && playerRank.equalsIgnoreCase("default"));
             if (isCurrent) {
-                lore.add(mm.deserialize("<green><bold>Rank Anda Saat Ini</bold></green>"));
+                lore.add(mm.deserialize("<green><bold>● Rank Anda Saat Ini</bold></green>"));
                 meta.setEnchantmentGlintOverride(true);
             } else if (isDonatorRank(rankKey)) {
-                lore.add(mm.deserialize("<yellow>Klik untuk membuka info toko donasi</yellow>"));
+                lore.add(mm.deserialize("<yellow>Klik untuk membuka link toko donasi</yellow>"));
             }
 
             meta.lore(lore);
@@ -247,9 +242,9 @@ public class RankListGUI implements InventoryHolder {
         if (slot == 51) {
             player.closeInventory();
             player.sendMessage(mm.deserialize("<#f5c542>Daftar Tingkat Rank Apexsions</#f5c542>"));
-            player.sendMessage(mm.deserialize("<gray>· Tier V:</gray> <#e53935>Ancestor</#e53935> <dark_gray>(100)</dark_gray>"));
-            player.sendMessage(mm.deserialize("<gray>· Tier IV:</gray> <#a855f7>Architect</#a855f7> & <#f59e0b>Overseer</#f59e0b> <dark_gray>(95)</dark_gray>"));
-            player.sendMessage(mm.deserialize("<gray>· Tier III:</gray> <#3b82f6>Warden</#3b82f6> <dark_gray>(90)</dark_gray> & <#f43f5e>Herald</#f43f5e> <dark_gray>(80)</dark_gray>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier V:</gray> <#e53935>Ancestor</#e53935>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier IV:</gray> <#a855f7>Architect</#a855f7> & <#f59e0b>Overseer</#f59e0b>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier III:</gray> <#3b82f6>Warden</#3b82f6> & <#f43f5e>Herald</#f43f5e>"));
             player.sendMessage(mm.deserialize("<gray>· Tier II (Donatur):</gray> <#22d3ee>Sions</#22d3ee>, <#ef4444>Emperor</#ef4444>, <#f59e0b>Sovereign</#f59e0b>, <#38bdf8>Archon</#38bdf8>, <#34d399>Ascendant</#34d399>"));
             player.sendMessage(mm.deserialize("<gray>· Tier I:</gray> <#94a3b8>Wanderer</#94a3b8> <dark_gray>(Default)</dark_gray>"));
         }

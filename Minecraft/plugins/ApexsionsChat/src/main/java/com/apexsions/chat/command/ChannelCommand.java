@@ -52,7 +52,7 @@ public class ChannelCommand implements CommandExecutor, TabCompleter {
 
         if (args[0].equalsIgnoreCase("profile") && args.length > 1) {
             Player target = PlayerResolver.resolveOnline(args[1]);
-            if (target != null) {
+            if (target != null && (player.canSee(target) || player.hasPermission("apexsionschat.admin") || player.isOp())) {
                 player.openInventory(new com.apexsions.chat.gui.SocialProfileGUI(plugin, player, target).getInventory());
             } else {
                 player.sendMessage(miniMessage.deserialize("<red>Pemain target tidak ditemukan atau sedang offline.</red>"));
@@ -118,10 +118,9 @@ public class ChannelCommand implements CommandExecutor, TabCompleter {
                     }
                 }
             }
-            if (sender.hasPermission("apexsionschat.admin") || sender.isOp()) {
-                list.add("profile");
-                list.add("settings");
-            }
+            String query = args[0].toLowerCase();
+            if ("profile".startsWith(query)) list.add("profile");
+            if ("settings".startsWith(query)) list.add("settings");
             return list;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("profile")) {

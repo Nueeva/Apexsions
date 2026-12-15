@@ -506,20 +506,20 @@ public class ApexsionsCorePlugin extends JavaPlugin {
 
         // Stop Sions Temporal Service
         if (sionsTemporalService != null) {
-            sionsTemporalService.onDisable();
+            safeShutdown("sionsTemporalService", sionsTemporalService::onDisable);
         }
 
         if (vanishManager != null) {
-            vanishManager.shutdown();
+            safeShutdown("vanishManager", vanishManager::shutdown);
         }
 
         // Stop Web Bridge Service
         if (webBridgeService != null) {
-            webBridgeService.stop();
+            safeShutdown("webBridgeService", webBridgeService::stop);
         }
 
         // Unregister Public API
-        ApexsionsCoreProvider.unregister();
+        safeShutdown("ApexsionsCoreProvider", ApexsionsCoreProvider::unregister);
 
         // Stop Cosmetics and Rank Animation
         if (rankAnimationManager != null) {

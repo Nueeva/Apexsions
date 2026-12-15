@@ -53,14 +53,14 @@ commands:
       - cor
     description: Lihat koordinat lokasi kematian terakhir dan panduan navigasi kompas.
     permission: apexsions.core.deathcoords
-    usage: /deathcoords [compass|<player>|tp <player>]
+    usage: /deathcoords [compass]
   grave:
     aliases:
       - tombstone
       - nisan
     description: Ambil kembali item & XP dari nisan kematian Anda.
     permission: apexsions.grave.use
-    usage: /grave [open|list|compass|admin remove <player>]
+    usage: /grave [open|list|compass]
   bounty:
     aliases:
       - bounties
@@ -68,7 +68,7 @@ commands:
       - headhunt
     description: Sistem hadiah kepala (bounty) antar pemain dan papan buronan.
     permission: apexsions.bounty.use
-    usage: /bounty [list|add <player> <amount>|check <player>|top|hunters|admin]
+    usage: /bounty [list|add <player> <amount>|check <player>|top|hunters]
   sort:
     aliases:
       - chestsort
@@ -90,7 +90,7 @@ commands:
       - blackmarket
     description: Buka pasar gelap kafilah keliling dan lihat status kemunculannya.
     permission: apexsions.caravan.use
-    usage: /caravan [status|open|admin spawn|reroll|tp|despawn|reload]
+    usage: /caravan [status|open]
   vanish:
     aliases:
       - v
@@ -122,8 +122,8 @@ commands:
     aliases:
       - voting
       - votes
-    description: Dukung kedaulatan server Apexsions dan klaim imbalan Vote Keys serta saldo.
-    usage: /vote [party|trigger|startparty]
+    description: Dukung server Apexsions dan klaim imbalan Vote Keys serta saldo.
+    usage: /vote [party]
   daily:
     aliases:
       - harian
@@ -131,7 +131,7 @@ commands:
       - streak
     description: Klaim hadiah login harian bertingkat 7 hari berturut-turut (reset 00:00 WIB).
     permission: apexsions.daily.use
-    usage: /daily [claim|reset <pemain>]
+    usage: /daily [claim]
   lobby:
     description: Teleport to the main server lobby.
     permission: apexsions.command.lobby
@@ -275,11 +275,11 @@ commands:
       - kit
     description: Open the Kingdom Kits menu to claim or preview equipment sets.
     permission: apexsions.command.kits
-    usage: /kits [preview|claim|create|edit|delete|give|resetcooldown|list]
+    usage: /kits [preview|claim|list]
   kit:
     description: Alias for /kits.
     permission: apexsions.command.kits
-    usage: /kit [preview|claim|create|edit|delete|give|resetcooldown|list]
+    usage: /kit [preview|claim|list]
   kitadmin:
     aliases:
       - kitsadmin
@@ -480,3 +480,6 @@ permissions:
   apexsions.vote.admin:
     description: Allows manually triggering votes, starting Vote Party, or changing target.
     default: op
+  apexsions.command.kits:
+    description: Allows players to open the Kits menu and claim kits.
+    default: true

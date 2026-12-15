@@ -102,47 +102,54 @@ public class BankDepositMenu extends Gui {
 
         // 5. Active Deposits List in Bottom Center (Slots 28..34)
         plugin.getBankDepositService().getActiveDeposits(player.getUniqueId()).thenAccept(deposits -> {
-            int[] depositSlots = {28, 29, 30, 31, 32, 33, 34};
-            int idx = 0;
+            org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) return;
+                int[] depositSlots = {28, 29, 30, 31, 32, 33, 34};
+                int idx = 0;
 
-            for (BankDeposit dep : deposits) {
-                if (idx >= depositSlots.length) break;
+                for (BankDeposit dep : deposits) {
+                    if (idx >= depositSlots.length) break;
 
-                boolean ready = dep.isMatured();
-                Material mat = ready ? Material.EMERALD : Material.CLOCK;
-                String status = ready ? "<green><bold>Siap Dicairkan</bold></green>" : "<yellow>Sisa: " + dep.getTimeRemainingFormatted() + "</yellow>";
+                    boolean ready = dep.isMatured();
+                    Material mat = ready ? Material.EMERALD : Material.CLOCK;
+                    String status = ready ? "<green><bold>Siap Dicairkan</bold></green>" : "<yellow>Sisa: " + dep.getTimeRemainingFormatted() + "</yellow>";
 
-                ItemStack item = new ItemBuilder(mat)
-                        .miniName("<yellow>Deposito #" + dep.getId() + "</yellow> <dark_gray>-</dark_gray> " + status)
-                        .miniLore(List.of(
-                                "<gray>Pokok: <yellow>" + NumberFormatUtil.format(dep.getAmount(), rupiah) + "</yellow></gray>",
-                                "<gray>Hasil Akhir: <green><bold>" + NumberFormatUtil.format(dep.getExpectedReturn(), rupiah) + "</bold></green> <gray>(+" + String.format("%.1f", dep.getInterestRate() * 100) + "%)</gray></gray>",
-                                "<gray>Status: " + status + "</gray>",
-                                "",
-                                ready ? "<green>Klik untuk mencairkan saldo sekarang</green>" : "<red>Belum jatuh tempo.</red>"
-                        ))
-                        .build();
+                    ItemStack item = new ItemBuilder(mat)
+                            .miniName("<yellow>Deposito #" + dep.getId() + "</yellow> <dark_gray>-</dark_gray> " + status)
+                            .miniLore(List.of(
+                                    "<gray>Pokok: <yellow>" + NumberFormatUtil.format(dep.getAmount(), rupiah) + "</yellow></gray>",
+                                    "<gray>Hasil Akhir: <green><bold>" + NumberFormatUtil.format(dep.getExpectedReturn(), rupiah) + "</bold></green> <gray>(+" + String.format("%.1f", dep.getInterestRate() * 100) + "%)</gray></gray>",
+                                    "<gray>Status: " + status + "</gray>",
+                                    "",
+                                    ready ? "<green>Klik untuk mencairkan saldo sekarang</green>" : "<red>Belum jatuh tempo.</red>"
+                            ))
+                            .build();
 
-                setButton(depositSlots[idx++], new GuiButton(item, ev -> {
-                    if (ready) {
-                        plugin.getBankDepositService().claimDeposit(player, dep).thenAccept(success -> {
-                            if (success) {
-                                new BankDepositMenu(plugin, player, parent).open();
-                            }
-                        });
-                    }
-                }));
-            }
+                    setButton(depositSlots[idx++], new GuiButton(item, ev -> {
+                        if (ready) {
+                            plugin.getBankDepositService().claimDeposit(player, dep).thenAccept(success -> {
+                                if (success) {
+                                    org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                                        if (player.isOnline()) {
+                                            new BankDepositMenu(plugin, player, parent).open();
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    }));
+                }
 
-            if (deposits.isEmpty()) {
-                setButton(31, new GuiButton(new ItemBuilder(Material.BARRIER)
-                        .miniName("<gray>Belum Ada Deposito Aktif</gray>")
-                        .miniLore(List.of(
-                                "<gray>Pilih salah satu paket di atas untuk</gray>",
-                                "<gray>mulai menabung di brankas bank.</gray>"
-                        ))
-                        .build()));
-            }
+                if (deposits.isEmpty()) {
+                    setButton(31, new GuiButton(new ItemBuilder(Material.BARRIER)
+                            .miniName("<gray>Belum Ada Deposito Aktif</gray>")
+                            .miniLore(List.of(
+                                    "<gray>Pilih salah satu paket di atas untuk</gray>",
+                                    "<gray>mulai menabung di brankas bank.</gray>"
+                            ))
+                            .build()));
+                }
+            });
         });
 
         // 6. Navigation
@@ -173,21 +180,9 @@ public class BankDepositMenu extends Gui {
     }
 
     private double parseAmount(String input) {
-        if (input == null) return 0;
-        String clean = input.trim().toLowerCase().replace(",", "").replace(".", "");
-        double mult = 1.0;
-        if (clean.endsWith("k")) {
-            mult = 1_000;
-            clean = clean.substring(0, clean.length() - 1);
-        } else if (clean.endsWith("m") || clean.endsWith("jt")) {
-            mult = 1_000_000;
-            clean = clean.substring(0, clean.length() - (clean.endsWith("jt") ? 2 : 1));
-        } else if (clean.endsWith("b") || clean.endsWith("mly")) {
-            mult = 1_000_000_000;
-            clean = clean.substring(0, clean.length() - (clean.endsWith("mly") ? 3 : 1));
-        }
         try {
-            return Double.parseDouble(clean) * mult;
+            double val = NumberFormatUtil.parse(input);
+            return Double.isFinite(val) && val > 0 ? val : 0;
         } catch (Exception e) {
             return 0;
         }

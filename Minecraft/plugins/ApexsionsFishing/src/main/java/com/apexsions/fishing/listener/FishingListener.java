@@ -237,6 +237,12 @@ public class FishingListener implements Listener {
                                 res.isSecret
                         );
                         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+                        if (plugin.getDerbyService() != null) {
+                            plugin.getDerbyService().recordCatch(player, res.lootItem, res.weightKg, res.isSecret);
+                        }
+                        if (plugin.getTutorialService() != null) {
+                            plugin.getTutorialService().promptOnFirstCatch(player);
+                        }
                         player.sendActionBar(mm.deserialize("<green>Tangkapan:</green> ")
                                 .append(mm.deserialize(res.lootItem.getDisplayName()))
                                 .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", res.weightKg) + " kg)</gold>")));

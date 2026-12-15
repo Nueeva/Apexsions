@@ -34,7 +34,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (!sender.hasPermission(Permissions.ADMIN)) {
+        // Allow an admin currently in a self rank-test session to run /ac rank or /ac rank restore
+        boolean isRankTestRestore = sender instanceof Player p
+                && plugin.getLuckPermsHook() != null
+                && plugin.getLuckPermsHook().hasActiveRankTest(p.getUniqueId())
+                && args.length >= 1
+                && (args[0].equalsIgnoreCase("rank") || args[0].equalsIgnoreCase("setrank"));
+
+        if (!sender.hasPermission(Permissions.ADMIN) && !isRankTestRestore) {
             sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin untuk perintah admin ini.</red>"));
             return true;
         }
@@ -67,6 +74,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
             case "war":
                 handleWar(sender, args);
+                break;
+
+            case "rank":
+            case "setrank":
+                handleRank(sender, args);
                 break;
 
             case "setlevel":
@@ -584,11 +596,68 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handleRank(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(miniMessage.deserialize("<red>Perintah /ac rank hanya dapat dijalankan oleh pemain (GUI).</red>"));
+            return;
+        }
+        var lp = plugin.getLuckPermsHook();
+        if (args.length >= 2 && args[1].equalsIgnoreCase("restore")) {
+            if (lp == null || !lp.hasActiveRankTest(player.getUniqueId())) {
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Rank Tester</#f5c542> <dark_gray>·</dark_gray> <yellow>Kamu tidak sedang dalam mode uji rank.</yellow>"));
+                return;
+            }
+            lp.restoreOriginalRank(player.getUniqueId()).thenAccept(ok -> {
+                if (!plugin.isEnabled()) return;
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (!player.isOnline()) return;
+                    if (ok) {
+                        String restored = lp.getPlayerRankKey(player);
+                        boolean hasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
+                        player.sendMessage(miniMessage.deserialize("<#f5c542>Rank Tester</#f5c542> <dark_gray>·</dark_gray> <green>Rank asli dipulihkan ke </green>"
+                                + com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(restored, hasPack)));
+                    } else {
+                        player.sendMessage(miniMessage.deserialize("<#f5c542>Rank Tester</#f5c542> <dark_gray>·</dark_gray> <red>Gagal memulihkan rank asli.</red>"));
+                    }
+                });
+            });
+            return;
+        }
+        if (args.length >= 2) {
+            if (!player.hasPermission(Permissions.ADMIN)) {
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <red>Gunakan <yellow>/ac rank restore</yellow> untuk mengembalikan rank asli.</red>"));
+                return;
+            }
+            Player target = Bukkit.getPlayerExact(args[1]);
+            if (target == null) {
+                player.sendMessage(miniMessage.deserialize("<#f5c542>Rank Switcher</#f5c542> <dark_gray>·</dark_gray> <red>Pemain <white><target></white> sedang offline.</red>",
+                        Placeholder.unparsed("target", args[1])));
+                return;
+            }
+            new com.apexsions.core.gui.admin.AdminRankSwitcherGUI(plugin, player, target, false).open();
+            return;
+        }
+        new com.apexsions.core.gui.admin.AdminRankSwitcherGUI(plugin, player).open();
+    }
+
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!sender.hasPermission(Permissions.ADMIN)) {
+            if (sender instanceof Player p && plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().hasActiveRankTest(p.getUniqueId())) {
+                if (args.length == 1) return filter(Collections.singletonList("rank"), args[0]);
+                if (args.length == 2 && args[0].equalsIgnoreCase("rank")) return filter(Collections.singletonList("restore"), args[1]);
+            }
+            return Collections.emptyList();
+        }
         if (args.length == 1) {
-            List<String> list = Arrays.asList("reload", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
+            List<String> list = Arrays.asList("reload", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
             return filter(list, args[0]);
+        }
+        if (args.length == 2 && (args[0].equalsIgnoreCase("rank") || args[0].equalsIgnoreCase("setrank"))) {
+            List<String> opts = new ArrayList<>();
+            opts.add("restore");
+            opts.addAll(PlayerResolver.completePlayerNames(sender, args[1]));
+            return filter(opts, args[1]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("war")) {
             return filter(Arrays.asList("start", "stop", "status"), args[1]);

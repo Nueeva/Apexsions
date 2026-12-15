@@ -112,7 +112,8 @@ public class SocialProfileGUI extends BaseChatGUI {
             String rankKey = coreAvailable
                     ? plugin.getApexsionsCoreHook().getPlayerRankKey(target.getUniqueId())
                     : (plugin.getLuckPermsHook() != null ? plugin.getLuckPermsHook().getPlayerRankKey(target) : "wanderer");
-            String rankBadge = IdentityFormatter.formatRankBadgeMiniMessage(rankKey);
+            boolean viewerHasPack = coreAvailable && plugin.getApexsionsCoreHook().hasCustomResourcePack(viewer.getUniqueId());
+            String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack);
             String identity = coreAvailable
                     ? plugin.getApexsionsCoreHook().getUnifiedTitleOfKingdomFormatted(target.getUniqueId())
                     : IdentityFormatter.formatTitleOfKingdomMiniMessage("Wanderer", "NONE", null, rankKey, false);
@@ -166,8 +167,13 @@ public class SocialProfileGUI extends BaseChatGUI {
         }
 
         if (slot == 11) { // Death Coords
+            boolean isSelf = viewer.getUniqueId().equals(target.getUniqueId());
+            boolean isStaff = viewer.hasPermission(Permissions.STAFF) || viewer.hasPermission(Permissions.ADMIN) || viewer.isOp();
+            if (!isSelf && !isStaff) {
+                return;
+            }
             viewer.closeInventory();
-            if (viewer.getUniqueId().equals(target.getUniqueId())) {
+            if (isSelf) {
                 viewer.performCommand("deathcoords");
             } else {
                 viewer.performCommand("deathcoords " + target.getName());

@@ -11,13 +11,13 @@ commands:
     aliases: [battlepass]
     usage: /bp [info|quests|rewards|shop]
     permission: apexsionsbattlepass.use
-    permission-message: "&cAnda tidak memiliki izin untuk menggunakan perintah ini."
+    permission-message: "Anda tidak memiliki izin untuk menggunakan perintah ini."
   abp:
     description: Admin BattlePass Control Panel
     aliases: [apexsionsbattlepass, adminbp, bpadmin]
     usage: /abp [menu|givepass|setlevel|addxp|currency|reset|reload|season]
     permission: apexsionsbattlepass.admin
-    permission-message: "&cAnda tidak memiliki izin untuk menggunakan perintah admin BattlePass."
+    permission-message: "Anda tidak memiliki izin untuk menggunakan perintah admin BattlePass."
 permissions:
   apexsionsbattlepass.use:
     description: Allows accessing basic player battle pass features

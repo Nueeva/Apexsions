@@ -106,8 +106,13 @@ public class AdminEconomyCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!sender.hasPermission("apexsionseconomy.admin")) {
+            return List.of();
+        }
         if (args.length == 1) {
-            return List.of("give", "take", "set", "reload");
+            return List.of("give", "take", "set", "reload").stream()
+                    .filter(s -> s.startsWith(args[0].toLowerCase()))
+                    .toList();
         }
         if (args.length == 2 && !args[0].equalsIgnoreCase("reload")) {
             return PlayerResolver.completePlayerNames(sender, args[1]);

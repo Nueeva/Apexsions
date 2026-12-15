@@ -413,7 +413,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
                 }
             }
             return result;
-        } else if (args.length == 2 && (args[0].equalsIgnoreCase("setking") || args[0].equalsIgnoreCase("unsetking") || args[0].equalsIgnoreCase("removeking") || args[0].equalsIgnoreCase("setspawn") || args[0].equalsIgnoreCase("setcapital"))) {
+        } else if (args.length == 2 && sender.hasPermission(Permissions.ADMIN) && (args[0].equalsIgnoreCase("setking") || args[0].equalsIgnoreCase("unsetking") || args[0].equalsIgnoreCase("removeking") || args[0].equalsIgnoreCase("setspawn") || args[0].equalsIgnoreCase("setcapital"))) {
             return Arrays.asList("ZENITHAR", "SOLTERRA", "SYLVAMOOR");
         } else if (args.length == 2 && (args[0].equalsIgnoreCase("spawn") || args[0].equalsIgnoreCase("capital") || args[0].equalsIgnoreCase("ibukota") || args[0].equalsIgnoreCase("tp"))) {
             if (sender instanceof Player p && ((plugin.getLuckPermsHook() != null && plugin.getLuckPermsHook().isConclaveStaff(p)) || p.hasPermission(Permissions.ADMIN))) {
@@ -423,7 +423,7 @@ public class KingdomCommand implements CommandExecutor, TabCompleter {
             if (sender.hasPermission(Permissions.ADMIN)) {
                 return Collections.singletonList("admin");
             }
-        } else if (args.length == 3 && args[0].equalsIgnoreCase("setking")) {
+        } else if (args.length == 3 && sender.hasPermission(Permissions.ADMIN) && args[0].equalsIgnoreCase("setking")) {
             return null; // suggest online players
         }
         return Collections.emptyList();

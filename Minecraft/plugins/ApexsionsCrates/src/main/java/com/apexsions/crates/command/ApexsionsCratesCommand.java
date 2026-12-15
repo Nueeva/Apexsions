@@ -183,8 +183,12 @@ public class ApexsionsCratesCommand extends HubCommand {
 
             // key give/take/set <player> <key> [amount]
             if (keyAction.equals("give") || keyAction.equals("take") || keyAction.equals("set")) {
+                boolean allowed = (keyAction.equals("give") && sender.hasPermission(Perms.COMMAND_KEY_GIVE))
+                        || (keyAction.equals("take") && sender.hasPermission(Perms.COMMAND_KEY_TAKE))
+                        || (keyAction.equals("set") && sender.hasPermission(Perms.COMMAND_KEY_SET));
+                if (!allowed) return Collections.emptyList();
                 if (args.length == 3) {
-                    return filterAndSort(current, getOnlinePlayerNames());
+                    return filterAndSort(current, getOnlinePlayerNames(sender));
                 }
                 if (args.length == 4) {
                     return filterAndSort(current, getKeyIds());
@@ -197,6 +201,7 @@ public class ApexsionsCratesCommand extends HubCommand {
 
             // key giveall <key> [amount]
             if (keyAction.equals("giveall")) {
+                if (!sender.hasPermission(Perms.COMMAND_KEY_GIVE)) return Collections.emptyList();
                 if (args.length == 3) {
                     return filterAndSort(current, getKeyIds());
                 }
@@ -209,13 +214,14 @@ public class ApexsionsCratesCommand extends HubCommand {
             // key inspect [player]
             if (keyAction.equals("inspect")) {
                 if (args.length == 3 && sender.hasPermission(Perms.COMMAND_KEY_INSPECT_OTHERS)) {
-                    return filterAndSort(current, getOnlinePlayerNames());
+                    return filterAndSort(current, getOnlinePlayerNames(sender));
                 }
                 return Collections.emptyList();
             }
 
             // key drop <key> <x> <y> <z> <world>
             if (keyAction.equals("drop")) {
+                if (!sender.hasPermission(Perms.COMMAND_DROP_KEY)) return Collections.emptyList();
                 if (args.length == 3) {
                     return filterAndSort(current, getKeyIds());
                 }
@@ -264,15 +270,21 @@ public class ApexsionsCratesCommand extends HubCommand {
         return list;
     }
 
-    private List<String> getOnlinePlayerNames() {
+    private List<String> getOnlinePlayerNames(CommandSender sender) {
         List<String> list = new ArrayList<>();
+        Player viewer = sender instanceof Player pl ? pl : null;
         for (Player p : Bukkit.getOnlinePlayers()) {
+            if (viewer != null && !viewer.canSee(p)) continue;
             list.add(p.getName());
             if (p.getName().startsWith(".")) {
                 list.add(p.getName().substring(1));
             }
         }
         return list;
+    }
+
+    private List<String> getOnlinePlayerNames() {
+        return getOnlinePlayerNames(null);
     }
 
     private List<String> getWorldNames() {

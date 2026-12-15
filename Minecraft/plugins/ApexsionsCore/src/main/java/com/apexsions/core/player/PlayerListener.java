@@ -182,6 +182,9 @@ public class PlayerListener implements Listener {
 
     @EventHandler(priority = EventPriority.NORMAL)
     public void onQuit(PlayerQuitEvent event) {
+        if (plugin.getLuckPermsHook() != null) {
+            plugin.getLuckPermsHook().handleQuit(event.getPlayer().getUniqueId());
+        }
         if (plugin.getMortalEmulationManager() != null) {
             plugin.getMortalEmulationManager().handleQuit(event.getPlayer().getUniqueId());
         }

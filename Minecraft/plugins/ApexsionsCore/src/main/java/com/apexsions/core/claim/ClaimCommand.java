@@ -667,7 +667,7 @@ public class ClaimCommand implements CommandExecutor, TabCompleter {
             return completions;
         }
 
-        if (args.length == 2 && args[0].equalsIgnoreCase("admin")) {
+        if (args.length == 2 && args[0].equalsIgnoreCase("admin") && sender.hasPermission(Permissions.ADMIN)) {
             for (String a : List.of("unclaim", "unclaimall", "sync", "collecttax", "deposit")) {
                 if (a.startsWith(args[1].toLowerCase())) completions.add(a);
             }

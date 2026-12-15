@@ -33,20 +33,17 @@ public class CustomItemApplyListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
-        // Do not process in plugin browsing/shop GUIs
-        if (event.getInventory().getHolder() instanceof EnchanterGUI ||
-                event.getInventory().getHolder() instanceof SpecificBookShopGUI ||
-                event.getInventory().getHolder() instanceof ShopCategorySelectGUI ||
-                event.getInventory().getHolder() instanceof AdminPresetsGUI ||
-                event.getInventory().getHolder() instanceof AdminTierPricingGUI ||
-                event.getInventory().getHolder() instanceof AceAdminHubGUI ||
-                event.getInventory().getHolder() instanceof AceEnchantsCatalogGUI ||
-                event.getInventory().getHolder() instanceof AceBookLevelsSubGUI ||
-                event.getInventory().getHolder() instanceof TinkererComingSoonGUI) {
+        // Only allow drag-apply inside the player's own inventory (never inside custom plugin GUIs)
+        if (event.getClickedInventory() == null
+                || event.getClickedInventory().getType() != org.bukkit.event.inventory.InventoryType.PLAYER) {
+            return;
+        }
+        if (event.getView().getTopInventory().getHolder() != null
+                && !(event.getView().getTopInventory().getHolder() instanceof Player)) {
             return;
         }
 

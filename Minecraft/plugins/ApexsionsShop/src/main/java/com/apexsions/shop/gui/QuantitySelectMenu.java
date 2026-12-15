@@ -84,10 +84,11 @@ public class QuantitySelectMenu extends ShopGui {
                 }));
             }
 
-            // Buy Max Button (Slot 14)
+            // Buy Max Button (Slot 14) - capped to available inventory space
             int rawAffordable = buy1.effectiveUnitPrice() > 0 ? (int) (balance / (buy1.effectiveUnitPrice() * (1.0 + buy1.taxPercent() / 100.0))) : 0;
-            final int maxAffordable = Math.max(0, rawAffordable);
-            PriceResult maxBuyRes = plugin.getDynamicPriceCalculator().calculateBuyPrice(shopItem, player, Math.max(1, maxAffordable));
+            int freeSpace = InventoryUtil.getFreeSpace(player, shopItem.getMaterial());
+            final int maxAffordable = Math.max(0, Math.min(rawAffordable, freeSpace));
+            PriceResult maxBuyRes = plugin.getDynamicPriceCalculator().calculateBuyPrice(shopItem, player, Math.max(1, maxAffordable), kingdomOverride);
             setButton(14, new ShopGuiButton(new ShopItemBuilder(Material.EMERALD)
                     .name("<green><bold>BELI MAKSIMAL (" + maxAffordable + "x)</bold></green>")
                     .lore(List.of(
@@ -122,7 +123,7 @@ public class QuantitySelectMenu extends ShopGui {
         for (int i = 0; i < sellAmounts.length; i++) {
             int qty = sellAmounts[i];
             int slot = sellSlots[i];
-            PriceResult res = plugin.getDynamicPriceCalculator().calculateSellPrice(shopItem, player, qty);
+            PriceResult res = plugin.getDynamicPriceCalculator().calculateSellPrice(shopItem, player, qty, kingdomOverride);
 
             setButton(slot, new ShopGuiButton(new ShopItemBuilder(Material.RED_DYE, Math.min(64, qty))
                     .name("<red><bold>JUAL " + qty + "x</bold></red>")
@@ -138,7 +139,7 @@ public class QuantitySelectMenu extends ShopGui {
         }
 
         // Sell All Button (Slot 23)
-        PriceResult maxSellRes = plugin.getDynamicPriceCalculator().calculateSellPrice(shopItem, player, Math.max(1, playerHas));
+        PriceResult maxSellRes = plugin.getDynamicPriceCalculator().calculateSellPrice(shopItem, player, Math.max(1, playerHas), kingdomOverride);
         setButton(23, new ShopGuiButton(new ShopItemBuilder(Material.CHEST)
                 .name("<red><bold>JUAL SEMUA (" + playerHas + "x)</bold></red>")
                 .lore(List.of(
@@ -173,8 +174,7 @@ public class QuantitySelectMenu extends ShopGui {
             return;
         }
 
-        ItemStack toAdd = new ItemStack(shopItem.getMaterial(), quantity);
-        if (!InventoryUtil.hasEnoughSpace(player, toAdd)) {
+        if (InventoryUtil.getFreeSpace(player, shopItem.getMaterial()) < quantity) {
             player.sendMessage(MM.deserialize(plugin.getConfigManager().getMessage("inventory-full",
                     "<red>Inventori penuh!</red>")));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
@@ -182,7 +182,7 @@ public class QuantitySelectMenu extends ShopGui {
         }
 
         if (plugin.getEconomyHook().withdraw(player, totalCost)) {
-            player.getInventory().addItem(toAdd);
+            InventoryUtil.giveItems(player, shopItem.getMaterial(), quantity);
             long xpEarned = Math.min(20, Math.max(1, (long) (totalCost / 1000.0)));
             plugin.getKingdomCoreHook().addXp(player.getUniqueId(), xpEarned);
 

@@ -97,7 +97,9 @@ public class MediaInteractListener implements Listener {
 
         String link = banner.getLinkUrl();
         if (link == null || link.isBlank()) {
-            player.sendMessage(miniMessage.deserialize("<yellow>Banner <gold>" + banner.getId() + "</gold> tidak memiliki tautan URL yang terpasang.</yellow>"));
+            if (player.hasPermission("apexsionsmedia.admin")) {
+                player.sendMessage(miniMessage.deserialize("<yellow>Banner <gold>" + miniMessage.escapeTags(banner.getId()) + "</gold> belum memiliki tautan URL.</yellow>"));
+            }
             return;
         }
 
