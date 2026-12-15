@@ -345,10 +345,11 @@ public class LegendaryWeaponManager implements Listener {
         applyWeaponMetadata(hand, next, kills);
         vfx.playForgeEvolutionCeremony(player);
 
-        ApexsionsCoreAPI api = ApexsionsCoreProvider.getOrNull();
-        if (api != null) {
-            api.broadcastPerViewer(viewerUuid -> {
-                String badge = api.formatRankBadgeForViewer(player.getUniqueId(), viewerUuid);
+        if (ApexsionsCoreProvider.isAvailable()) {
+            ApexsionsCoreAPI api = ApexsionsCoreProvider.get();
+            String rankKey = api.getPlayerRankKey(player.getUniqueId());
+            api.broadcastPerViewer(viewerHasPack -> {
+                String badge = com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, false);
                 String rankPrefix = (badge != null && !badge.isBlank()) ? badge + " " : "";
                 return mm.deserialize("<#f5c542><bold>EVOLUSI SENJATA</bold></#f5c542> <dark_gray>·</dark_gray> "
                         + rankPrefix + "<white>" + player.getName()
