@@ -323,8 +323,10 @@ public class WeaponSkillEngine {
     private void execCrescentWave(Player caster, LegendaryWeaponDef def, double rawDmg, boolean ultimate, boolean visualOnly) {
         WeaponElement el = def.element();
         Location eye = caster.getEyeLocation();
-        Vector dir = eye.getDirection().setY(0).normalize();
-        if (dir.lengthSquared() < 0.01) dir = caster.getLocation().getDirection().normalize();
+        Vector rawDir = eye.getDirection().setY(0);
+        final Vector dir = (rawDir.lengthSquared() < 0.01
+                ? caster.getLocation().getDirection()
+                : rawDir).normalize();
         Location start = caster.getLocation().add(0, 1.15, 0).add(dir.clone().multiply(1.0));
 
         vfx.spawnDiagonalSlash(caster, el.slash, false, 2.15f);
