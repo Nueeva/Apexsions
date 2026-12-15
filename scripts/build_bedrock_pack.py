@@ -24,9 +24,9 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 import build_resource_pack as jrp
 
-TILE = 64
+TILE = 16
 GRID = 16
-SHEET_SIZE = TILE * GRID  # 1024 x 1024
+SHEET_SIZE = TILE * GRID  # 256 x 256 (standard 1x Bedrock glyph_E1.png line height!)
 
 # Deterministic UUIDs for Apexsions Bedrock Resource Pack
 HEADER_UUID = "a4e51001-b3d0-4c9a-9f11-202612150001"
@@ -72,13 +72,12 @@ def build_glyph_e1() -> tuple[Image.Image, dict[str, str]]:
         # 3a. Also place a centered square icon crest at the original Java codepoint (0xE101..0xE10B)
         #     as safety fallback in case any plugin emits the single char to Bedrock.
         badge_raw = jrp.make_rank_badge(label, primary, accent, icon_key, ornate=ornate, muted=muted)
-        # badge_raw is already 2x-retina (22px tall); scale 2x -> 44px tall inside 64px tile
-        # (cleanly proportioned to Bedrock chat line height, only 3-5 tiles wide!)
+        # badge_raw is 2x-retina (22px tall); downsample 0.5x -> 11px tall inside standard 16px Bedrock cell
+        # so glyphs match standard 1x Bedrock chat line height instead of rendering 4x oversized!
         badge_clean = badge_raw.crop((0, 0, max(1, badge_raw.width - 4), badge_raw.height))
 
-        scale = 2
-        sw = badge_clean.width * scale
-        sh = badge_clean.height * scale
+        sw = max(1, badge_clean.width // 2)
+        sh = max(1, min(TILE, badge_clean.height // 2))
         scaled_badge = badge_clean.resize((sw, sh), Image.Resampling.NEAREST)
         y_off = max(0, (TILE - sh) // 2)
 

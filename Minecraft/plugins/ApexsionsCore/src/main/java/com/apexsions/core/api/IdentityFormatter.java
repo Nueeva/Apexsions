@@ -203,19 +203,16 @@ public final class IdentityFormatter {
 
     /**
      * Per-viewer rank badge: Java pixel-art glyph if viewer loaded Java RP,
-     * Bedrock multi-tile pixel-art card if viewer is on Bedrock (Geyser pack),
-     * otherwise crisp styled MiniMessage pill fallback.
+     * otherwise crisp styled MiniMessage pill fallback (for Bedrock, console, DiscordSRV,
+     * and non-pack Java clients — prevents oversized multi-tile Bedrock PUA overlap & truncation).
      */
     public static @NotNull String formatRankBadgeForViewer(@Nullable String rankKey, boolean viewerHasPack) {
         return viewerHasPack ? formatRankBadgeGlyphMiniMessage(rankKey) : formatRankPillFallbackMiniMessage(rankKey);
     }
 
     public static @NotNull String formatRankBadgeForViewer(@Nullable String rankKey, boolean viewerHasJavaPack, boolean viewerIsBedrock) {
-        if (viewerHasJavaPack) {
+        if (viewerHasJavaPack && !viewerIsBedrock) {
             return formatRankBadgeGlyphMiniMessage(rankKey);
-        }
-        if (viewerIsBedrock) {
-            return formatBedrockRankCardMiniMessage(rankKey);
         }
         return formatRankPillFallbackMiniMessage(rankKey);
     }
@@ -468,11 +465,8 @@ public final class IdentityFormatter {
     }
 
     public static @NotNull String formatNameplateRankPrefixMiniMessage(@Nullable String rankKey, boolean useJavaCard, boolean useBedrockCard) {
-        if (useJavaCard) {
+        if (useJavaCard && !useBedrockCard) {
             return formatRankBadgeGlyphMiniMessage(rankKey) + " ";
-        }
-        if (useBedrockCard) {
-            return formatBedrockRankCardMiniMessage(rankKey) + " ";
         }
         return formatNameplateRankPrefixMiniMessage(rankKey);
     }

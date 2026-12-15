@@ -324,8 +324,7 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
             case "rank_glyph": {
                 String rKey = plugin.getApi().getPlayerRankKey(data.getUuid());
                 boolean hasPack = plugin.getApi().hasCustomResourcePack(data.getUuid());
-                boolean isBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(data.getUuid());
-                return com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, hasPack, isBedrock);
+                return com.apexsions.core.api.IdentityFormatter.formatRankBadgeForViewer(rKey, hasPack, false);
             }
 
             case "kingdom_glyph": {
@@ -461,7 +460,7 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
     }
 
     private String getCurrencyBalance(OfflinePlayer player, String currencyId, boolean formatted) {
-        if (player == null || player.getUniqueId() == null) return formatted ? (currencyId.equalsIgnoreCase("rupiah") ? "Rp 0" : "0 💎") : "0";
+        if (player == null || player.getUniqueId() == null) return formatted ? (currencyId.equalsIgnoreCase("rupiah") ? "Rp. 0" : "0 ◆") : "0";
         UUID uuid = player.getUniqueId();
 
         // 1. Try ApexsionsEconomyProvider
@@ -477,7 +476,7 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
                     if (currencyId.equalsIgnoreCase("rupiah")) {
                         return "Rp. " + String.format("%,.0f", bal);
                     } else {
-                        return String.format("%,.0f", bal) + " 💎";
+                        return String.format("%,.0f", bal) + " ◆";
                     }
                 } else {
                     return String.format("%.0f", bal);
@@ -491,7 +490,7 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
             return formatted ? ("Rp. " + String.format("%,.0f", bal)) : String.format("%.0f", bal);
         }
 
-        return formatted ? (currencyId.equalsIgnoreCase("rupiah") ? "Rp. 0" : "0 💎") : "0";
+        return formatted ? (currencyId.equalsIgnoreCase("rupiah") ? "Rp. 0" : "0 ◆") : "0";
     }
 
     /**

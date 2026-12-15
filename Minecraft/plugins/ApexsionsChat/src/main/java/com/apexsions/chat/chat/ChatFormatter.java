@@ -69,7 +69,7 @@ public class ChatFormatter {
                 : (profile != null ? profile.levelTitle() : "Wanderer");
         String rankKey = resolveRankKey(player, uuid, coreAvailable);
         String rankBadge = IdentityFormatter.formatRankBadgeForViewer(rankKey, viewerHasPack, viewerIsBedrock);
-        String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack || viewerIsBedrock);
+        String channelPrefix = IdentityFormatter.formatChannelPrefixForViewer(channel.getId(), channel.getPrefix(), viewerHasPack && !viewerIsBedrock);
         int level = profile != null ? profile.level() : 1;
         String regionKey = profile != null ? profile.kingdomKey() : "NONE";
         String kingdomTag = getKingdomTag(regionKey);
