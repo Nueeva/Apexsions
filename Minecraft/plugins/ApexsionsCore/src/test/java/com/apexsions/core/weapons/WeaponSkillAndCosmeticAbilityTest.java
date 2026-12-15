@@ -7,7 +7,6 @@ import com.apexsions.core.vfx.SkillVfxModel;
 import com.apexsions.core.vfx.VfxDisplayManager;
 import com.apexsions.core.vfx.VfxModel;
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -96,14 +95,9 @@ class WeaponSkillAndCosmeticAbilityTest {
         assertTrue(CosmeticAbilityManager.isCooldownReady(1000L, 1000L));
         assertFalse(CosmeticAbilityManager.isCooldownReady(2000L, 1999L));
 
-        ItemStack helm = mock(ItemStack.class);
-        when(helm.getType()).thenReturn(Material.NETHERITE_HELMET);
-        ItemStack chest = mock(ItemStack.class);
-        when(chest.getType()).thenReturn(Material.DIAMOND_CHESTPLATE);
-        ItemStack sword = mock(ItemStack.class);
-        when(sword.getType()).thenReturn(Material.NETHERITE_SWORD);
-
-        assertEquals(2, CosmeticAbilityManager.countEquippedArmorPieces(new ItemStack[]{helm, chest, sword, null}));
+        assertEquals(2, CosmeticAbilityManager.countEquippedArmorMaterials(
+                Material.NETHERITE_HELMET, Material.DIAMOND_CHESTPLATE, Material.NETHERITE_SWORD, Material.AIR, null));
+        assertEquals(0, CosmeticAbilityManager.countEquippedArmorMaterials((Material[]) null));
         assertEquals(0, CosmeticAbilityManager.countEquippedArmorPieces(null));
 
         MovementSecurityListener msl = new MovementSecurityListener(mockPlugin());

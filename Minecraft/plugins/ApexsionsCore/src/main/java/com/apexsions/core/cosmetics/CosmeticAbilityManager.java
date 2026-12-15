@@ -92,15 +92,24 @@ public class CosmeticAbilityManager implements Listener {
         return nowMs >= readyAtMs;
     }
 
-    public static int countEquippedArmorPieces(ItemStack[] armorContents) {
-        if (armorContents == null) return 0;
+    public static int countEquippedArmorMaterials(org.bukkit.Material... materials) {
+        if (materials == null) return 0;
         int count = 0;
-        for (ItemStack piece : armorContents) {
-            if (piece != null && !piece.getType().isAir() && CosmeticDisplayManager.isArmorMaterial(piece.getType())) {
+        for (org.bukkit.Material mat : materials) {
+            if (mat != null && CosmeticDisplayManager.isArmorMaterial(mat)) {
                 count++;
             }
         }
         return count;
+    }
+
+    public static int countEquippedArmorPieces(ItemStack[] armorContents) {
+        if (armorContents == null) return 0;
+        org.bukkit.Material[] mats = new org.bukkit.Material[armorContents.length];
+        for (int i = 0; i < armorContents.length; i++) {
+            mats[i] = armorContents[i] != null ? armorContents[i].getType() : null;
+        }
+        return countEquippedArmorMaterials(mats);
     }
 
     private boolean isSafeZoneWorld(Location loc) {
