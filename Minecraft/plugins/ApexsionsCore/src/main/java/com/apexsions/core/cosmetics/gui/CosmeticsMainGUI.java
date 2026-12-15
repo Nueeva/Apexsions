@@ -3,24 +3,34 @@ package com.apexsions.core.cosmetics.gui;
 import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.cosmetics.CosmeticItem;
 import com.apexsions.core.cosmetics.CosmeticType;
+import com.apexsions.core.cosmetics.CosmeticsManager;
+import com.apexsions.core.resourcepack.ResourcePackTracker;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
 /**
- * 54-Slot Paginated 6-Tab Cosmetics GUI for 3D Wings/Capes, 3D Crowns/Halos,
- * Native 1.21.4+ Armor Skins, Pixel/Particle Auras, Sprint Trails, and Kill FX.
+ * V5.2 54-Slot Paginated 6-Tab Cosmetics GUI (Java Custom Icons + Bedrock Expressive Fallback Icons).
+ *
+ * Features:
+ * - High-contrast dark title readable on vanilla grey chest headers.
+ * - Slot 4 Active Loadout Summary using cached PlayerProfile (0ms, zero Mojang lookup blocking) + Shift-Click Clear All.
+ * - All 6 tabs & all items use bespoke custom pixel/3D icons on Java, and expressive colored vanilla icons on Bedrock.
  */
 public class CosmeticsMainGUI implements InventoryHolder {
 
@@ -31,6 +41,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
 
     private final ApexsionsCorePlugin plugin;
     private final Player player;
+    private final boolean bedrockViewer;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
     private CosmeticType activeTab = CosmeticType.WINGS;
@@ -40,7 +51,8 @@ public class CosmeticsMainGUI implements InventoryHolder {
     public CosmeticsMainGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Koleksi Kosmetik 3D Apexsions</bold></#f5c542>"));
+        this.bedrockViewer = ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#1e293b><bold>Koleksi Kosmetik 3D Apexsions</bold></#1e293b>"));
         buildGUI();
     }
 
@@ -60,16 +72,18 @@ public class CosmeticsMainGUI implements InventoryHolder {
             }
         }
 
-        // --- 6 CATEGORY TABS (Top Row: Slots 1, 2, 3, 5, 6, 7) ---
-        inventory.setItem(1, createTabItem(Material.PAPER, 7001, "<#f5c542><bold>Sayap & Jubah 3D</bold></#f5c542>", activeTab == CosmeticType.WINGS));
-        inventory.setItem(2, createTabItem(Material.PAPER, 7101, "<gold><bold>Mahkota & Halo 3D</bold></gold>", activeTab == CosmeticType.HEAD));
-        inventory.setItem(3, createTabItem(Material.NETHERITE_CHESTPLATE, 0, "<light_purple><bold>Skin Armor</bold></light_purple>", activeTab == CosmeticType.ARMOR_SKIN));
-        inventory.setItem(5, createTabItem(Material.GLOWSTONE, 0, "<yellow><bold>Aura Tubuh</bold></yellow>", activeTab == CosmeticType.AURA));
-        inventory.setItem(6, createTabItem(Material.LEATHER_BOOTS, 0, "<aqua><bold>Jejak Kaki</bold></aqua>", activeTab == CosmeticType.TRAIL));
-        inventory.setItem(7, createTabItem(Material.DIAMOND_SWORD, 0, "<red><bold>Efek Kill</bold></red>", activeTab == CosmeticType.KILL_EFFECT));
+        // --- 6 CATEGORY TABS (Slots 1, 2, 3, 5, 6, 7) + SLOT 4 ACTIVE LOADOUT SUMMARY ---
+        inventory.setItem(1, createTabItem(Material.PAPER, 7001, Material.ELYTRA, "<#f5c542><bold>Sayap & Jubah 3D</bold></#f5c542>", activeTab == CosmeticType.WINGS));
+        inventory.setItem(2, createTabItem(Material.PAPER, 7101, Material.GOLDEN_HELMET, "<gold><bold>Mahkota & Halo 3D</bold></gold>", activeTab == CosmeticType.HEAD));
+        inventory.setItem(3, createTabItem(Material.PAPER, 7152, Material.DIAMOND_CHESTPLATE, "<light_purple><bold>Skin Armor</bold></light_purple>", activeTab == CosmeticType.ARMOR_SKIN));
+        inventory.setItem(4, createLoadoutSummaryHead());
+        inventory.setItem(5, createTabItem(Material.PAPER, 7202, Material.NETHER_STAR, "<yellow><bold>Aura Tubuh</bold></yellow>", activeTab == CosmeticType.AURA));
+        inventory.setItem(6, createTabItem(Material.PAPER, 7171, Material.GOLDEN_BOOTS, "<aqua><bold>Jejak Kaki</bold></aqua>", activeTab == CosmeticType.TRAIL));
+        inventory.setItem(7, createTabItem(Material.PAPER, 7181, Material.NETHERITE_SWORD, "<red><bold>Efek Kill</bold></red>", activeTab == CosmeticType.KILL_EFFECT));
 
-        String currentActiveId = plugin.getCosmeticsManager().getActiveCosmeticId(player.getUniqueId(), activeTab);
-        List<CosmeticItem> items = plugin.getCosmeticsManager().getCosmeticsByType(activeTab);
+        CosmeticsManager cm = plugin.getCosmeticsManager();
+        String currentActiveId = cm.getActiveCosmeticId(player.getUniqueId(), activeTab);
+        List<CosmeticItem> items = cm.getCosmeticsByType(activeTab);
         int perPage = DISPLAY_SLOTS.length;
         int totalPages = Math.max(1, (int) Math.ceil(items.size() / (double) perPage));
         page = Math.max(0, Math.min(page, totalPages - 1));
@@ -80,16 +94,17 @@ public class CosmeticsMainGUI implements InventoryHolder {
             CosmeticItem item = items.get(start + i);
             slotItemMap.put(slot, item);
 
-            boolean unlocked = plugin.getCosmeticsManager().isCosmeticUnlocked(player, item);
+            boolean unlocked = cm.isCosmeticUnlocked(player, item);
             boolean equipped = (currentActiveId != null && currentActiveId.equalsIgnoreCase(item.getId()));
 
-            ItemStack displayItem = new ItemStack(item.getIcon() != null ? item.getIcon() : Material.PAPER);
+            ItemStack displayItem = buildItemIconForViewer(item);
             ItemMeta meta = displayItem.getItemMeta();
             if (meta != null) {
-                if (item.getCustomModelData() > 0) {
-                    meta.setCustomModelData(item.getCustomModelData());
-                }
                 meta.displayName(mm.deserialize("<!i>" + item.getDisplayName()));
+                meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_DYE);
+                if (equipped) {
+                    meta.setEnchantmentGlintOverride(true);
+                }
                 List<Component> lore = new ArrayList<>();
                 lore.add(mm.deserialize("<!i><gray>" + item.getDescription() + "</gray>"));
                 lore.add(Component.empty());
@@ -99,7 +114,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
                 }
                 lore.add(Component.empty());
                 if (equipped) {
-                    lore.add(mm.deserialize("<!i><green><bold>Sedang Dipakai</bold></green>"));
+                    lore.add(mm.deserialize("<!i><green><bold>✦ Sedang Dipakai</bold></green>"));
                     lore.add(mm.deserialize("<!i><yellow>Klik untuk melepas kosmetik ini</yellow>"));
                 } else if (unlocked) {
                     lore.add(mm.deserialize("<!i><aqua><bold>Terbuka</bold></aqua>"));
@@ -114,7 +129,6 @@ public class CosmeticsMainGUI implements InventoryHolder {
             inventory.setItem(slot, displayItem);
         }
 
-        // Pagination buttons (Slots 46 & 52)
         if (page > 0) {
             inventory.setItem(46, createSimpleBtn(Material.ARROW, "<yellow><bold>Halaman Sebelumnya</bold></yellow>", "<gray>Hal " + page + " / " + totalPages + "</gray>"));
         }
@@ -122,20 +136,117 @@ public class CosmeticsMainGUI implements InventoryHolder {
             inventory.setItem(52, createSimpleBtn(Material.ARROW, "<yellow><bold>Halaman Berikutnya</bold></yellow>", "<gray>Hal " + (page + 2) + " / " + totalPages + "</gray>"));
         }
 
-        // Slot 48: Clear Active
         inventory.setItem(48, createSimpleBtn(Material.LAVA_BUCKET, "<red><bold>Lepas Kategori Ini</bold></red>",
                 "<gray>Matikan kosmetik yang aktif di tab ini (Hal " + (page + 1) + "/" + totalPages + ").</gray>"));
-        // Slot 50: Close
         inventory.setItem(50, createSimpleBtn(Material.OAK_DOOR, "<red><bold>Tutup Menu</bold></red>", "<gray>Kembali ke permainan.</gray>"));
     }
 
-    private ItemStack createTabItem(Material mat, int cmd, String name, boolean selected) {
-        ItemStack item = new ItemStack(mat);
+    private ItemStack buildItemIconForViewer(CosmeticItem item) {
+        if (!bedrockViewer) {
+            ItemStack stack = new ItemStack(item.getIcon() != null ? item.getIcon() : Material.PAPER);
+            ItemMeta meta = stack.getItemMeta();
+            if (meta != null && item.getCustomModelData() > 0) {
+                meta.setCustomModelData(item.getCustomModelData());
+                stack.setItemMeta(meta);
+            }
+            return stack;
+        }
+        return createBedrockFallbackIcon(item);
+    }
+
+    /**
+     * Expressive vanilla fallback icons for Bedrock/Geyser players so /cosmetics NEVER shows blank sheets of paper.
+     */
+    public static Material resolveBedrockFallbackMaterial(CosmeticItem item) {
+        String id = item.getId().toLowerCase(Locale.ROOT);
+        if (item.getType() == CosmeticType.ARMOR_SKIN) {
+            return Material.LEATHER_CHESTPLATE;
+        }
+        return switch (item.getType()) {
+            case WINGS -> id.startsWith("cape_") ? Material.RED_BANNER : Material.ELYTRA;
+            case HEAD -> id.contains("crown") || id.contains("diadem") || id.contains("halo")
+                    ? Material.GOLDEN_HELMET
+                    : (id.contains("mask") || id.contains("flower") ? Material.CHERRY_SAPLING : Material.DIAMOND_HELMET);
+            case AURA -> {
+                if (id.contains("solar") || id.contains("flame")) yield Material.BLAZE_POWDER;
+                if (id.contains("tempest") || id.contains("lightning") || id.contains("celestial")) yield Material.LIGHTNING_ROD;
+                if (id.contains("verdant") || id.contains("blossom")) yield Material.EMERALD;
+                if (id.contains("ocean") || id.contains("bubble")) yield Material.HEART_OF_THE_SEA;
+                if (id.contains("frost")) yield Material.BLUE_ICE;
+                if (id.contains("midas")) yield Material.GOLD_INGOT;
+                yield Material.ENDER_EYE;
+            }
+            case TRAIL -> {
+                if (id.contains("flame")) yield Material.FIRE_CHARGE;
+                if (id.contains("cherry")) yield Material.CHERRY_LEAVES;
+                if (id.contains("rune")) yield Material.ENCHANTING_TABLE;
+                if (id.contains("spark")) yield Material.LIGHTNING_ROD;
+                yield Material.GOLD_BLOCK;
+            }
+            case KILL_EFFECT -> {
+                if (id.contains("lightning")) yield Material.TRIDENT;
+                if (id.contains("confetti")) yield Material.FIREWORK_ROCKET;
+                if (id.contains("blood")) yield Material.REDSTONE;
+                yield Material.WITHER_SKELETON_SKULL;
+            }
+            default -> Material.NETHER_STAR;
+        };
+    }
+
+    public static ItemStack createBedrockFallbackIcon(CosmeticItem item) {
+        Material mat = resolveBedrockFallbackMaterial(item);
+        ItemStack stack = new ItemStack(mat);
+        if (item.getType() == CosmeticType.ARMOR_SKIN && stack.getItemMeta() instanceof LeatherArmorMeta lam) {
+            String id = item.getId().toLowerCase(Locale.ROOT);
+            Color col = switch (id) {
+                case "armor_envy_knight" -> Color.fromRGB(16, 185, 129);
+                case "armor_vel_crimson" -> Color.fromRGB(220, 38, 38);
+                case "armor_sloth_evo" -> Color.fromRGB(147, 51, 234);
+                default -> Color.fromRGB(100, 116, 139);
+            };
+            lam.setColor(col);
+            stack.setItemMeta(lam);
+        }
+        return stack;
+    }
+
+    private ItemStack createLoadoutSummaryHead() {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        if (head.getItemMeta() instanceof SkullMeta sm) {
+            sm.setPlayerProfile(player.getPlayerProfile());
+            sm.displayName(mm.deserialize("<!i><#38bdf8><bold>✦ Kosmetik Aktif Kamu</bold></#38bdf8>"));
+            CosmeticsManager cm = plugin.getCosmeticsManager();
+            UUID uuid = player.getUniqueId();
+            List<Component> lore = new ArrayList<>();
+            lore.add(formatLoadoutLine("Sayap & Jubah", cm.getActiveCosmeticItem(uuid, CosmeticType.WINGS)));
+            lore.add(formatLoadoutLine("Mahkota & Kepala", cm.getActiveCosmeticItem(uuid, CosmeticType.HEAD)));
+            lore.add(formatLoadoutLine("Skin Armor", cm.getActiveCosmeticItem(uuid, CosmeticType.ARMOR_SKIN)));
+            lore.add(formatLoadoutLine("Aura Tubuh", cm.getActiveCosmeticItem(uuid, CosmeticType.AURA)));
+            lore.add(formatLoadoutLine("Jejak Kaki", cm.getActiveCosmeticItem(uuid, CosmeticType.TRAIL)));
+            lore.add(formatLoadoutLine("Efek Kill", cm.getActiveCosmeticItem(uuid, CosmeticType.KILL_EFFECT)));
+            lore.add(Component.empty());
+            lore.add(mm.deserialize("<!i><gray>• Tekan <white>Shift di udara</white> untuk Wing Dash!</gray>"));
+            lore.add(mm.deserialize("<!i><red>• Shift + Klik untuk melepas semua kosmetik.</red>"));
+            sm.lore(lore);
+            head.setItemMeta(sm);
+        }
+        return head;
+    }
+
+    private Component formatLoadoutLine(String label, CosmeticItem active) {
+        String val = (active != null) ? active.getDisplayName() : "<dark_gray>Tidak aktif</dark_gray>";
+        return mm.deserialize("<!i><gray>• " + label + ":</gray> " + val);
+    }
+
+    private ItemStack createTabItem(Material javaMat, int javaCmd, Material bedrockMat, String name, boolean selected) {
+        ItemStack item = new ItemStack(bedrockViewer ? bedrockMat : javaMat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            if (cmd > 0) meta.setCustomModelData(cmd);
+            if (!bedrockViewer && javaCmd > 0) meta.setCustomModelData(javaCmd);
+            if (selected) meta.setEnchantmentGlintOverride(true);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             meta.displayName(mm.deserialize("<!i>" + name));
-            meta.lore(List.of(mm.deserialize(selected ? "<!i><green><bold>Tab Aktif</bold></green>" : "<!i><gray>Klik untuk membuka kategori ini.</gray>")));
+            meta.lore(List.of(mm.deserialize(selected ? "<!i><green><bold>✦ Tab Aktif</bold></green>" : "<!i><gray>Klik untuk membuka kategori ini.</gray>")));
             item.setItemMeta(meta);
         }
         return item;
@@ -156,6 +267,18 @@ public class CosmeticsMainGUI implements InventoryHolder {
         event.setCancelled(true);
         int slot = event.getRawSlot();
 
+        if (slot == 4) {
+            if (event.isShiftClick()) {
+                for (CosmeticType t : CosmeticType.values()) {
+                    plugin.getCosmeticsManager().clearCosmetic(player, t);
+                }
+                player.sendMessage(mm.deserialize("<#f5c542>Kosmetik</#f5c542> <dark_gray>·</dark_gray> <yellow>Seluruh kosmetik aktif telah dilepas.</yellow>"));
+                player.playSound(player.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 0.8f, 1.15f);
+                buildGUI();
+            }
+            return;
+        }
+
         if (slot == 50) {
             player.closeInventory();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.0f);
@@ -174,7 +297,6 @@ public class CosmeticsMainGUI implements InventoryHolder {
             return;
         }
 
-        // Tab Switching
         CosmeticType clickedTab = switch (slot) {
             case 1 -> CosmeticType.WINGS;
             case 2 -> CosmeticType.HEAD;

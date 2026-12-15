@@ -1,6 +1,7 @@
 package com.apexsions.core.cosmetics;
 
 import com.apexsions.core.ApexsionsCorePlugin;
+import com.apexsions.core.resourcepack.ResourcePackTracker;
 import com.apexsions.core.vfx.VfxDisplayManager;
 import com.apexsions.core.vfx.VfxModel;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
@@ -11,6 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -38,10 +40,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * Paper 26.2/26.3 Safe 3D Wearable Cosmetics Renderer (Wings, Capes, Crowns, Horns, Orbiting Planet Halo)
  * + Native 1.21.4+ Equippable Custom Armor Skin Applier (ZERO OptiFine!).
  *
- * CRITICAL INVARIANT:
- * NEVER calls player.addPassenger(display) — Paper rejects Entity#teleport whenever a player
- * has passengers (breaking /lobby, /home, /warp, /rtp, /mvtp). Instead, displays follow smoothly
- * via setTeleportDuration(1) updated on ServerTickEndEvent (exact proven NameplateManager pattern).
+ * CRITICAL INVARIANTS:
+ * 1. NEVER calls player.addPassenger(display) — Paper rejects Entity#teleport whenever a player
+ *    has passengers (breaking /lobby, /home, /warp, /rtp, /mvtp).
+ * 2. Bedrock Zero-Glitch Isolation: ALL cosmetic ItemDisplays spawn with setVisibleByDefault(false)
+ *    and call viewer.showEntity(plugin, display) strictly for Java viewers — Bedrock players NEVER
+ *    see giant floating sheets of paper stuck to heads or backs!
  */
 public class CosmeticDisplayManager implements Listener {
 
@@ -55,6 +59,14 @@ public class CosmeticDisplayManager implements Listener {
 
     public CosmeticDisplayManager(ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
+    }
+
+    public static double computeWingYOffset(boolean sneaking) {
+        return sneaking ? 1.15 : 1.42;
+    }
+
+    public static double computeHeadYOffset(boolean sneaking) {
+        return sneaking ? 1.25 : 1.55;
     }
 
     public void stop() {
@@ -81,6 +93,30 @@ public class CosmeticDisplayManager implements Listener {
         ItemDisplay old = map.remove(uuid);
         if (old != null && !old.isDead()) {
             old.remove();
+        }
+    }
+
+    private void showDisplayToJavaViewers(ItemDisplay display) {
+        if (display == null || !display.isValid() || display.isDead() || !plugin.isEnabled()) return;
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (!ResourcePackTracker.isBedrockPlayer(viewer.getUniqueId())) {
+                viewer.showEntity(plugin, display);
+            }
+        }
+    }
+
+    private void revealAllActiveToJavaPlayer(Player javaViewer) {
+        if (javaViewer == null || !javaViewer.isOnline() || !plugin.isEnabled()) return;
+        if (ResourcePackTracker.isBedrockPlayer(javaViewer.getUniqueId())) return;
+        for (ItemDisplay d : wingDisplays.values()) {
+            if (d != null && d.isValid() && !d.isDead()) {
+                javaViewer.showEntity(plugin, d);
+            }
+        }
+        for (ItemDisplay d : headDisplays.values()) {
+            if (d != null && d.isValid() && !d.isDead()) {
+                javaViewer.showEntity(plugin, d);
+            }
         }
     }
 
@@ -113,10 +149,12 @@ public class CosmeticDisplayManager implements Listener {
         ItemDisplay existing = map.get(player.getUniqueId());
         if (existing != null && existing.isValid() && !existing.isDead() && existing.getWorld().equals(player.getWorld())) {
             existing.setItemStack(stack);
+            showDisplayToJavaViewers(existing);
             return;
         }
         removeOne(map, player.getUniqueId());
         ItemDisplay spawned = player.getWorld().spawn(loc, ItemDisplay.class, entity -> {
+            entity.setVisibleByDefault(false);
             entity.setItemStack(stack);
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.HEAD);
             entity.setBillboard(Display.Billboard.FIXED);
@@ -134,6 +172,7 @@ public class CosmeticDisplayManager implements Listener {
                     new Quaternionf()
             ));
         });
+        showDisplayToJavaViewers(spawned);
         map.put(player.getUniqueId(), spawned);
     }
 
@@ -150,8 +189,7 @@ public class CosmeticDisplayManager implements Listener {
     private Location computeWingLocation(Player player) {
         Location loc = player.getLocation().clone();
         float bodyYaw = loc.getYaw();
-        double yOff = player.isSneaking() ? 1.15 : 1.42;
-        loc.add(0.0, yOff, 0.0);
+        loc.add(0.0, computeWingYOffset(player.isSneaking()), 0.0);
         loc.setYaw(bodyYaw);
         loc.setPitch(0f);
         return loc;
@@ -159,8 +197,7 @@ public class CosmeticDisplayManager implements Listener {
 
     private Location computeHeadLocation(Player player) {
         Location loc = player.getLocation().clone();
-        double yOff = player.isSneaking() ? 1.38 : 1.68;
-        loc.add(0.0, yOff, 0.0);
+        loc.add(0.0, computeHeadYOffset(player.isSneaking()), 0.0);
         loc.setYaw(loc.getYaw());
         loc.setPitch(loc.getPitch() * 0.45f);
         return loc;
@@ -219,7 +256,7 @@ public class CosmeticDisplayManager implements Listener {
         VfxDisplayManager vfx = plugin.getVfxDisplayManager();
         if (vfx != null) {
             vfx.spawnBillboardVfx(player.getLocation().add(0, 1.1, 0), VfxModel.SPARKLE_BURST, 1.15f, 12, Display.Billboard.CENTER);
-            vfx.playCustomSound(player.getLocation(), "littleroom_oathbreaker:flap", 0.35f, 1.1f);
+            vfx.playLayeredSound(player.getLocation(), "littleroom_oathbreaker:flap", Sound.ENTITY_ENDER_DRAGON_FLAP, 0.35f, 1.1f);
         }
     }
 
@@ -262,6 +299,7 @@ public class CosmeticDisplayManager implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             Player p = event.getPlayer();
             if (!p.isOnline() || plugin.getCosmeticsManager() == null) return;
+            revealAllActiveToJavaPlayer(p);
             refreshPlayer(p,
                     plugin.getCosmeticsManager().getActiveCosmeticItem(p.getUniqueId(), CosmeticType.WINGS),
                     plugin.getCosmeticsManager().getActiveCosmeticItem(p.getUniqueId(), CosmeticType.HEAD));
@@ -285,6 +323,7 @@ public class CosmeticDisplayManager implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWorldChange(PlayerChangedWorldEvent event) {
         detachAll(event.getPlayer().getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> revealAllActiveToJavaPlayer(event.getPlayer()), 5L);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

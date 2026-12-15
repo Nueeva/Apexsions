@@ -5,10 +5,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.InventoryHolder;
 
 /**
- * Click listener for TitleVaultGUI and CosmeticsMainGUI.
+ * Click & drag listener for TitleVaultGUI and CosmeticsMainGUI.
  */
 public class CosmeticsGUIListener implements Listener {
 
@@ -20,6 +21,14 @@ public class CosmeticsGUIListener implements Listener {
             cosmeticsGUI.handleClick(event);
         } else if (holder instanceof TitleVaultGUI titleGUI) {
             titleGUI.handleClick(event);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInventoryDrag(InventoryDragEvent event) {
+        InventoryHolder holder = event.getInventory().getHolder();
+        if (holder instanceof CosmeticsMainGUI || holder instanceof TitleVaultGUI) {
+            event.setCancelled(true);
         }
     }
 }

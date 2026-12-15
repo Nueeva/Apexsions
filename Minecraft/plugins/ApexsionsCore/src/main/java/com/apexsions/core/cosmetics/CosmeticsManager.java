@@ -22,6 +22,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.io.IOException;
@@ -56,13 +57,13 @@ public class CosmeticsManager implements Listener {
         // 1. WINGS & CAPES 3D (CMD 7001..7021 — 19 Items, Paper 26.3 Safe)
         // =========================================================================
         regWing("wings_solar_seraphim", 7001, "<gradient:#f59e0b:#fef08a><bold>Solar Seraphim Wings</bold></gradient>",
-                "Sayap phoenix 4-lapis emas-merah Solterra dengan bara api.", new KingdomCondition("SOLTERRA", 30));
+                "Sayap phoenix 4-lapis Solterra. Aktif: Shift di udara (Phoenix Updraft).", new KingdomCondition("SOLTERRA", 30));
         regWing("wings_storm_valkyrie", 7002, "<gradient:#38bdf8:#e0f2fe><bold>Storm Valkyrie Dragon Wings</bold></gradient>",
-                "Sayap naga kristal petir Zenithar 4-lapis.", new KingdomCondition("ZENITHAR", 30));
+                "Sayap naga petir Zenithar. Aktif: Shift di udara (Tempest Gale Dash).", new KingdomCondition("ZENITHAR", 30));
         regWing("wings_sylvamoor_verdant", 7003, "<gradient:#22c55e:#bbf7d0><bold>Sylvamoor Verdant Wings</bold></gradient>",
-                "Sayap daun zamrud pelindung hutan Sylvamoor.", new KingdomCondition("SYLVAMOOR", 30));
+                "Sayap daun zamrud Sylvamoor. Aktif: Shift di udara (Sylvan Breeze Vault).", new KingdomCondition("SYLVAMOOR", 30));
         regWing("wings_abyssal_rift", 7004, "<gradient:#9333ea:#38bdf8><bold>Abyssal Rift Wings</bold></gradient>",
-                "Sayap naga retakan dimensi Abyssal bercahaya cyan.", new LevelCondition(65));
+                "Sayap naga dimensi Abyssal. Aktif: Shift di udara (Rift Phase Blink).", new LevelCondition(65));
         regWing("wings_crimson_demon", 7005, "<gradient:#dc2626:#f97316><bold>Crimson Demon Wings</bold></gradient>",
                 "Sayap iblis merah menyala beranimasi (Brutal Legends).", new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"));
         regWing("wings_lucifer_night", 7006, "<gradient:#7e22ce:#e879f9><bold>Lucifer Night Wings</bold></gradient>",
@@ -117,8 +118,8 @@ public class CosmeticsManager implements Listener {
                 "Tudung bertanduk dengan lidah api animasi.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
         regHead("head_sloth_hat", 7107, "<gradient:#a855f7:#f472b6><bold>Sloth Mystic Hat</bold></gradient>",
                 "Topi sihir Sloth dengan aksen rune animasi.", new LevelCondition(35));
-        regHead("head_mystic_eye", 7108, "<gradient:#38bdf8:#a78bfa><bold>Mystic Eye Mask</bold></gradient>",
-                "Topeng mata bertanduk elegan.", new LevelCondition(20));
+        regHead("head_mystic_eye", 7108, "<gradient:#38bdf8:#a78bfa><bold>Mystic Bunny Hood</bold></gradient>",
+                "Topi telinga kelinci mistik elegan.", new LevelCondition(20));
         regHead("head_night_goddess_crown", 7109, "<gradient:#fbbf24:#c084fc><bold>Night Goddess Crown</bold></gradient>",
                 "Mahkota bulan sabit emas dengan rantai elegan.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
         regHead("head_star_fairy_crown", 7110, "<gradient:#f472b6:#fef08a><bold>Star Fairy Crown</bold></gradient>",
@@ -135,22 +136,22 @@ public class CosmeticsManager implements Listener {
                 "Helm ksatria galaksi 3D.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmic Crate / Webstore"));
 
         // =========================================================================
-        // 3. NATIVE 1.21.4-26.4 ARMOR SKINS (ZERO OPTIFINE, KEEP NETHERITE STATS!)
+        // 3. NATIVE 1.21.4-26.4 ARMOR SKINS (ZERO OPTIFINE, BESPOKE 32x32 ICONS + SET PASSIVES)
         // =========================================================================
         registerCosmetic(new CosmeticItem("armor_envy_knight", CosmeticType.ARMOR_SKIN,
                 "<gradient:#10b981:#38bdf8><bold>Skin Armor: Envy Knight</bold></gradient>",
-                "Ubah tampilan armor Diamond/Netherite menjadi Envy Knight (stats tetap utuh).",
-                Material.NETHERITE_CHESTPLATE, 0, null, null, "envy_knight",
+                "Set Pasif Emerald Gale: saat terkena hit, pulih +1.5 hati & perlambat monster sekitar.",
+                Material.PAPER, 7151, null, null, "envy_knight",
                 new LevelCondition(35), 20));
         registerCosmetic(new CosmeticItem("armor_vel_crimson", CosmeticType.ARMOR_SKIN,
                 "<gradient:#dc2626:#f59e0b><bold>Skin Armor: Crimson Sovereign</bold></gradient>",
-                "Ubah tampilan armor menjadi Crimson Sovereign (100% vanilla, tanpa OptiFine).",
-                Material.NETHERITE_CHESTPLATE, 0, null, null, "vel_crimson",
+                "Set Pasif Bloodthirst: kumpulkan 5 pukulan untuk ledakan darah & pulih +2.5 hati.",
+                Material.PAPER, 7152, null, null, "vel_crimson",
                 new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"), 20));
         registerCosmetic(new CosmeticItem("armor_sloth_evo", CosmeticType.ARMOR_SKIN,
                 "<gradient:#a855f7:#f472b6><bold>Skin Armor: Sloth Evolution</bold></gradient>",
-                "Ubah tampilan armor menjadi Sloth Evolution ungu elegan.",
-                Material.NETHERITE_CHESTPLATE, 0, null, null, "sloth_evo",
+                "Set Pasif Dark Matter Aegis: aktifkan Void Shield & dorong monster saat HP <40%.",
+                Material.PAPER, 7153, null, null, "sloth_evo",
                 new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"), 20));
 
         // =========================================================================
@@ -173,71 +174,71 @@ public class CosmeticsManager implements Listener {
         regPixelAura("aura_frost_sovereign", 7208, "<gradient:#7dd3fc:#ffffff><bold>Aura Kristal Es</bold></gradient>",
                 "Kristal salju piksel melingkari ksatria.", Particle.SNOWFLAKE, VfxModel.SPELL_ICE, new LevelCondition(30));
 
-        // Legacy Particle Auras (100% preserved for existing player selections!)
+        // Legacy Particle Auras (100% preserved IDs + bespoke V5.2 32x32 pixel emblem icons 7161..7165)
         registerCosmetic(new CosmeticItem("zenith_halo", CosmeticType.AURA,
                 "<gradient:#ffe900:#f39c12><bold>Zenithar Sun Halo</bold></gradient>",
                 "Cincin cahaya surya keemasan berputar di atas kepala.",
-                Material.GLOWSTONE, Particle.END_ROD, new KingdomCondition("ZENITHAR", 10), 3));
+                Material.PAPER, 7161, Particle.END_ROD, null, null, new KingdomCondition("ZENITHAR", 10), 3));
         registerCosmetic(new CosmeticItem("sol_flame", CosmeticType.AURA,
                 "<gradient:#ff4d4d:#c0392b><bold>Solterra Flame Crown</bold></gradient>",
                 "Mahkota api abadi yang menyala gagah perkasa.",
-                Material.BLAZE_POWDER, Particle.FLAME, new KingdomCondition("SOLTERRA", 10), 3));
+                Material.PAPER, 7162, Particle.FLAME, null, null, new KingdomCondition("SOLTERRA", 10), 3));
         registerCosmetic(new CosmeticItem("sylva_blossom", CosmeticType.AURA,
                 "<gradient:#87ceeb:#2ecc71><bold>Sylvamoor Petal Breeze</bold></gradient>",
                 "Pusaran kelopak bunga sakura dan angin segar alam.",
-                Material.CHERRY_LEAVES, Particle.CHERRY_LEAVES, new KingdomCondition("SYLVAMOOR", 10), 3));
+                Material.PAPER, 7163, Particle.CHERRY_LEAVES, null, null, new KingdomCondition("SYLVAMOOR", 10), 3));
         registerCosmetic(new CosmeticItem("void_orbit", CosmeticType.AURA,
                 "<gradient:#9b59b6:#34495e><bold>Void Star Orbit</bold></gradient>",
                 "Partikel bintang kehampaan berputar di sekitar kepalamu.",
-                Material.ENDER_EYE, Particle.PORTAL, new LevelCondition(35), 3));
+                Material.PAPER, 7164, Particle.PORTAL, null, null, new LevelCondition(35), 3));
         registerCosmetic(new CosmeticItem("celestial_halo", CosmeticType.AURA,
                 "<gradient:#00dfd8:#007adf><bold>Celestial Spark Halo</bold></gradient>",
                 "Lingkaran petir kosmik surgawi berenergi tinggi.",
-                Material.BEACON, Particle.ELECTRIC_SPARK, new LevelCondition(60), 3));
+                Material.PAPER, 7165, Particle.ELECTRIC_SPARK, null, null, new LevelCondition(60), 3));
 
         // =========================================================================
-        // 5. FOOTSTEP & SPRINT TRAILS (Upgraded with effects1 sprint bursts!)
+        // 5. FOOTSTEP & SPRINT TRAILS (Bespoke 32x32 winged-boot icons 7171..7175)
         // =========================================================================
         registerCosmetic(new CosmeticItem("flame_step", CosmeticType.TRAIL,
                 "<gradient:#ff9f43:#ee5253><bold>Jejak Api Berkobar</bold></gradient>",
                 "Meninggalkan jejak bara api & ledakan api saat berlari.",
-                Material.FIRE_CHARGE, 0, Particle.FLAME, VfxModel.FIRE_BURST, null, new LevelCondition(15), 2));
+                Material.PAPER, 7171, Particle.FLAME, VfxModel.FIRE_BURST, null, new LevelCondition(15), 2));
         registerCosmetic(new CosmeticItem("cherry_step", CosmeticType.TRAIL,
                 "<gradient:#ff9ff3:#f368e0><bold>Jejak Kelopak Sakura</bold></gradient>",
                 "Guguran daun bunga sakura yang elok di setiap jejak langkah.",
-                Material.CHERRY_SAPLING, 0, Particle.CHERRY_LEAVES, VfxModel.SPARKLE_BURST, null, new LevelCondition(20), 2));
+                Material.PAPER, 7172, Particle.CHERRY_LEAVES, VfxModel.SPARKLE_BURST, null, new LevelCondition(20), 2));
         registerCosmetic(new CosmeticItem("rune_step", CosmeticType.TRAIL,
                 "<gradient:#54a0ff:#5f27cd><bold>Jejak Runic Mystic</bold></gradient>",
                 "Huruf rune sihir kuno terpancar di lantai saat berlari.",
-                Material.ENCHANTING_TABLE, 0, Particle.ENCHANT, VfxModel.ARCANE_ABSORB, null, new LevelCondition(30), 2));
+                Material.PAPER, 7173, Particle.ENCHANT, VfxModel.ARCANE_ABSORB, null, new LevelCondition(30), 2));
         registerCosmetic(new CosmeticItem("spark_step", CosmeticType.TRAIL,
                 "<gradient:#feca57:#ff9f43><bold>Jejak Listrik Kilat</bold></gradient>",
                 "Percikan kilat statis berkecepatan tinggi di kakimu.",
-                Material.LIGHTNING_ROD, 0, Particle.ELECTRIC_SPARK, VfxModel.LIGHTNING_BURST, null, new LevelCondition(45), 2));
+                Material.PAPER, 7174, Particle.ELECTRIC_SPARK, VfxModel.LIGHTNING_BURST, null, new LevelCondition(45), 2));
         registerCosmetic(new CosmeticItem("gold_step", CosmeticType.TRAIL,
                 "<gradient:#ffeaa7:#fdcb6e><bold>Jejak Kilau Emas VIP</bold></gradient>",
                 "Partikel debu emas & semburan koin mengikuti langkahmu.",
-                Material.GOLD_BLOCK, 0, Particle.WAX_ON, VfxModel.COIN_BURST, null, new PermissionCondition(Permissions.COSMETICS_VIP, "Rank VIP / Donatur"), 2));
+                Material.PAPER, 7175, Particle.WAX_ON, VfxModel.COIN_BURST, null, new PermissionCondition(Permissions.COSMETICS_VIP, "Rank VIP / Donatur"), 2));
 
         // =========================================================================
-        // 6. KILL EFFECTS (Upgraded with effects1 20FPS bursts!)
+        // 6. KILL EFFECTS (Bespoke 32x32 kill-emblem icons 7181..7184 + 20FPS bursts)
         // =========================================================================
         registerCosmetic(new CosmeticItem("lightning_kill", CosmeticType.KILL_EFFECT,
                 "<gradient:#00d2d3:#54a0ff><bold>Sambaran Petir Kosmetik</bold></gradient>",
                 "Petir piksel menyambar lokasi musuh yang kamu kalahkan.",
-                Material.NETHERITE_SWORD, 0, Particle.ELECTRIC_SPARK, VfxModel.LIGHTNING_STRIKE, null, new LevelCondition(25), 1));
+                Material.PAPER, 7181, Particle.ELECTRIC_SPARK, VfxModel.LIGHTNING_STRIKE, null, new LevelCondition(25), 1));
         registerCosmetic(new CosmeticItem("confetti_kill", CosmeticType.KILL_EFFECT,
                 "<gradient:#ff9ff3:#feca57><bold>Ledakan Kembang Api Emas</bold></gradient>",
                 "Ledakan bintang & koin emas meriah saat eliminasi musuh.",
-                Material.FIREWORK_ROCKET, 0, Particle.TOTEM_OF_UNDYING, VfxModel.SPARKLE_BURST, null, new LevelCondition(50), 1));
+                Material.PAPER, 7182, Particle.TOTEM_OF_UNDYING, VfxModel.SPARKLE_BURST, null, new LevelCondition(50), 1));
         registerCosmetic(new CosmeticItem("blood_kill", CosmeticType.KILL_EFFECT,
                 "<gradient:#ee5253:#c0392b><bold>Ledakan Nova Ksatria</bold></gradient>",
                 "Ledakan api nova meletup dramatis saat musuh tersungkur.",
-                Material.REDSTONE, 0, Particle.CRIMSON_SPORE, VfxModel.NOVA_EXPLOSION, null, new LevelCondition(70), 1));
+                Material.PAPER, 7183, Particle.CRIMSON_SPORE, VfxModel.NOVA_EXPLOSION, null, new LevelCondition(70), 1));
         registerCosmetic(new CosmeticItem("void_skull_kill", CosmeticType.KILL_EFFECT,
                 "<gradient:#a855f7:#e879f9><bold>Pilar Tengkorak Terkutuk</bold></gradient>",
                 "Pilar tengkorak piksel ungu bangkit dari lokasi eliminasi!",
-                Material.WITHER_SKELETON_SKULL, 0, Particle.PORTAL, VfxModel.VOID_SKULL, null, new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Boss Drop"), 1));
+                Material.PAPER, 7184, Particle.PORTAL, VfxModel.VOID_SKULL, null, new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Boss Drop"), 1));
     }
 
     private void regWing(String id, int cmd, String name, String desc, UnlockCondition cond) {
@@ -390,11 +391,21 @@ public class CosmeticsManager implements Listener {
             if (!player.isValid() || player.isDead()) continue;
             if (plugin.getVanishManager() != null && plugin.getVanishManager().isVanished(player)) continue;
 
-            // 1. Tick Head / Pixel Aura
+            // 1. Tick Head / Pixel Aura (spawn behind player back so face & held weapon remain unobstructed)
             CosmeticItem aura = getActiveCosmeticItem(player.getUniqueId(), CosmeticType.AURA);
             if (aura != null && tickCounter % aura.getIntervalTicks() == 0) {
                 if (aura.getVfxModel() != null && vfx != null) {
-                    vfx.spawnBillboardVfx(player.getLocation().add(0, 1.15, 0), aura.getVfxModel(), 1.35f, 14, Display.Billboard.CENTER);
+                    Vector fwd = player.getLocation().getDirection().setY(0);
+                    if (fwd.lengthSquared() < 0.001) {
+                        fwd = new Vector(0, 0, 1);
+                    } else {
+                        fwd.normalize();
+                    }
+                    Location behindBack = player.getLocation().clone().subtract(fwd.multiply(0.48)).add(0, 1.05, 0);
+                    vfx.spawnBillboardVfx(behindBack, aura.getVfxModel(), 1.02f, 14, Display.Billboard.CENTER);
+                    if (aura.getParticle() != null) {
+                        player.getWorld().spawnParticle(aura.getParticle(), behindBack, 3, 0.28, 0.32, 0.28, 0.01);
+                    }
                 } else if (aura.getParticle() != null) {
                     spawnAuraParticles(player, aura.getParticle());
                 }

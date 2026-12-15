@@ -28,6 +28,7 @@ import io
 import json
 import math
 import re
+import sys
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -35,8 +36,19 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from PIL import Image, ImageDraw
 
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from weapon_3d_sculptor import (
+    build_3d_skill_props,
+    build_bespoke_cosmetic_icons,
+    build_hybrid_3d_kingdom_weapon,
+)
+
 STD_ANGLES = (-45.0, -22.5, 0.0, 22.5, 45.0)
 VALID_PATH_RE = re.compile(r"^[a-z0-9/._-]+$")
+HEAD_DISPLAY_UNIT = 0.625 / 16.0  # Exact blocks per model unit for ItemDisplayTransform.HEAD
 
 
 # ==============================================================================
@@ -738,7 +750,210 @@ EFFECTS1_CURATED: List[Tuple[int, str, str, int, bool, bool]] = [
     (6034, "vfx_bubble_burst",         "effects/PNG/Magic Bursts/round_bubble_burst_001/round_bubble_burst_001_large_blue/", 1, False, False),
     (6035, "vfx_coin_burst",           "effects/PNG/Magic Bursts/directional_coin_burst_001/directional_coin_burst_001_large_yellow/", 1, False, False),
     (6036, "vfx_sparkle_burst",        "effects/PNG/Magic Bursts/round_sparkle_burst_001/round_sparkle_burst_001_large_yellow/", 1, False, False),
+    # V5.2: 16 New Choreographed Skill Animations (SkillVfxModel CMD 6037..6052 — all paths verified verbatim in effects1.zip)
+    (6037, "vfx_lightning_pillar",      "effects/PNG/Lightning/lightning_strike_002A/lightning_strike_002A_large_blue/",             1, False, True),
+    (6038, "vfx_lightning_pillar_gold", "effects/PNG/Lightning/lightning_strike_003A/lightning_strike_003A_large_yellow/",           1, False, True),
+    (6039, "vfx_warp_portal_violet",    "effects/PNG/Sci-fi/scifi_warp_001/scifi_warp_001_large_violet/",                            1, False, False),
+    (6040, "vfx_warp_portal_cyan",      "effects/PNG/Sci-fi/scifi_warp_002/scifi_warp_002_large_blue/",                              1, False, False),
+    (6041, "vfx_charge_ring_violet",    "effects/PNG/Sci-fi/scifi_charge_up_001/scifi_charge_up_001_large_violet/",                  1, False, False),
+    (6042, "vfx_charge_ring_gold",      "effects/PNG/Sci-fi/scifi_charge_up_003/scifi_charge_up_003_large_orange/",                  1, False, False),
+    (6043, "vfx_explosion_crimson",     "effects/PNG/Explosions/stylized_explosion_001/stylized_explosion_001_large_red/",           1, False, True),
+    (6044, "vfx_explosion_cosmic",      "effects/PNG/Explosions/stylized_explosion_003/stylized_explosion_003_large_violet/",        1, False, True),
+    (6045, "vfx_explosion_solar",       "effects/PNG/Explosions/stylized_explosion_005/stylized_explosion_005_large_yellow/",        1, False, True),
+    (6046, "vfx_fire_wave",             "effects/PNG/Fire/directional_fire_burst_002/directional_fire_burst_002_large_orange/",      1, False, False),
+    (6047, "vfx_death_mark",            "effects/PNG/Fantasy Spells/spell_death_001/spell_death_001_large_violet/",                  1, False, False),
+    (6048, "vfx_reaper_seal",           "effects/PNG/Fantasy Spells/spell_death_003/spell_death_003_large_violet/",                  1, False, True),
+    (6049, "vfx_buff_attack",           "effects/PNG/Fantasy Spells/spell_attack_up_001/spell_attack_up_001_large_orange/",          1, False, False),
+    (6050, "vfx_buff_haste",            "effects/PNG/Fantasy Spells/spell_haste_001/spell_haste_001_large_blue/",                    1, False, False),
+    (6051, "vfx_blood_splatter",        "effects/PNG/Splatters/burst_splatter_001/burst_splatter_001_large_red/",                    1, False, False),
+    (6052, "vfx_radiant_burst",         "effects/PNG/Magic Bursts/round_light_burst_001/round_light_burst_001_large_yellow/",        1, False, False),
 ]
+
+
+# ==============================================================================
+# 5B. MATHEMATICAL COSMETIC WORLD-BOUNDS CALIBRATOR (15 HEAD + 19 WINGS/CAPES)
+# ==============================================================================
+
+def compute_rotated_head_world_bounds(doc: Dict[str, Any], entity_y_off: float) -> Optional[Dict[str, float]]:
+    """
+    Computes exact world-space bounding box of an ItemDisplay(HEAD) model after applying
+    display.head rotation (XYZ), scale, translation, and ItemDisplay HEAD base factor (0.625/16).
+    """
+    els = doc.get("elements") or []
+    if not els:
+        return None
+    xs = [float(v) for e in els for v in (e["from"][0], e["to"][0])]
+    ys = [float(v) for e in els for v in (e["from"][1], e["to"][1])]
+    zs = [float(v) for e in els for v in (e["from"][2], e["to"][2])]
+    head = (doc.get("display") or {}).get("head") or {}
+    rx, ry, rz = [math.radians(float(a)) for a in head.get("rotation", [0.0, 0.0, 0.0])]
+    tx, ty, tz = [float(v) for v in head.get("translation", [0.0, 0.0, 0.0])]
+    sx, sy, sz = [float(v) for v in head.get("scale", [1.0, 1.0, 1.0])]
+
+    cx, sx_r = math.cos(rx), math.sin(rx)
+    cy, sy_r = math.cos(ry), math.sin(ry)
+    cz, sz_r = math.cos(rz), math.sin(rz)
+
+    corners = []
+    for x in (min(xs), max(xs)):
+        for y in (min(ys), max(ys)):
+            for z in (min(zs), max(zs)):
+                px, py, pz = (x - 8.0) * sx, (y - 8.0) * sy, (z - 8.0) * sz
+                # Apply Rz -> Ry -> Rx (Minecraft ItemTransform XYZ convention)
+                px1 = px * cz - py * sz_r
+                py1 = px * sz_r + py * cz
+                pz1 = pz
+                px2 = px1 * cy + pz1 * sy_r
+                py2 = py1
+                pz2 = -px1 * sy_r + pz1 * cy
+                px3 = px2
+                py3 = py2 * cx - pz2 * sx_r
+                pz3 = py2 * sx_r + pz2 * cx
+                corners.append((
+                    (px3 + tx) * HEAD_DISPLAY_UNIT,
+                    entity_y_off + (py3 + ty) * HEAD_DISPLAY_UNIT,
+                    (pz3 + tz) * HEAD_DISPLAY_UNIT,
+                ))
+
+    wx = [c[0] for c in corners]
+    wy = [c[1] for c in corners]
+    wz = [c[2] for c in corners]
+    return {
+        "min_x": min(wx), "max_x": max(wx), "width": max(wx) - min(wx),
+        "min_y": min(wy), "max_y": max(wy), "height": max(wy) - min(wy),
+        "min_z": min(wz), "max_z": max(wz), "depth": max(wz) - min(wz),
+    }
+
+
+def normalize_cosmetic_model_bytes(slug: str, raw_json_bytes: bytes) -> bytes:
+    """
+    Calibrates 15 Head Cosmetics (CMD 7101..7115) & 19 Wings/Capes (CMD 7001..7021) so:
+      - Zero oversized crowns/veils swallowing player faces (target width 0.62..1.05 blocks)
+      - Mystic Bunny Hood (head_mystic_eye) trims extreme chest drape below y=-2.0
+      - Zero giant ground-clipping Brutal Legends wings (Lucifer/Crimson scaled cleanly to ~2.2-2.55 blocks)
+      - Every cosmetic has a well-centered display.gui icon transform.
+    """
+    doc = json.loads(raw_json_bytes.decode("utf-8"))
+    els = doc.get("elements") or []
+    if not els:
+        return raw_json_bytes
+
+    if slug == "cosmetic_head_mystic_eye":
+        trimmed = [e for e in els if float(e["to"][1]) >= 2.0 and float(e["from"][1]) >= -3.0]
+        if len(trimmed) >= 4:
+            els = trimmed
+            doc["elements"] = els
+
+    xs = [float(v) for e in els for v in (e["from"][0], e["to"][0])]
+    ys = [float(v) for e in els for v in (e["from"][1], e["to"][1])]
+    zs = [float(v) for e in els for v in (e["from"][2], e["to"][2])]
+    bw = max(1.0, max(xs) - min(xs))
+    bh = max(1.0, max(ys) - min(ys))
+    bd = max(1.0, max(zs) - min(zs))
+    cy = (min(ys) + max(ys)) * 0.5
+
+    disp = doc.setdefault("display", {})
+    doc["gui_light"] = "front"
+
+    HEAD_PROFILES: Dict[str, Tuple[float, float, float, Optional[List[float]]]] = {
+        "cosmetic_head_night_goddess_crown": (0.88, 1.66, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_star_fairy_crown":    (0.92, 1.68, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_celestial_veil":      (0.76, 1.48, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_mystic_eye":          (0.66, 1.56, -1.5, [0.0, 0.0, 0.0]),
+        "cosmetic_head_pearl_diadem":        (0.72, 1.72, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_flower_mask":         (0.68, 1.44, -2.5, [0.0, 0.0, 0.0]),
+        "cosmetic_head_flower_mask_high":    (0.72, 1.50, -2.5, [0.0, 0.0, 0.0]),
+        "cosmetic_head_galaxy_helm":         (0.74, 1.38, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_planet_halo":         (0.98, 1.66, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_sloth_hat":           (0.86, 1.68, 0.0, [0.0, -90.0, 0.0]),
+        "cosmetic_head_crimson_horns":       (0.82, 1.68, 0.0, None),
+        "cosmetic_head_void_antlers":        (0.96, 1.68, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_flame_veil":          (0.86, 1.62, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_crown_solar_halo":         (0.74, 1.66, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_crown_tempest_horns":      (0.74, 1.68, 0.0, [0.0, 0.0, 0.0]),
+    }
+
+    WING_OVERRIDES: Dict[str, Dict[str, Any]] = {
+        "cosmetic_wings_lucifer_night": {
+            "rotation": [0.0, 0.0, 0.0],
+            "translation": [0.0, -2.0, 7.5],
+            "scale": [1.85, 1.85, 1.65],
+        },
+        "cosmetic_wings_crimson_demon": {
+            "rotation": [0.0, 0.0, 0.0],
+            "translation": [0.0, -6.5, 7.5],
+            "scale": [1.55, 1.55, 1.55],
+        },
+        "cosmetic_cape_sloth_rune": {
+            "rotation": [180.0, -90.0, 180.0],
+            "translation": [0.0, -3.5, 6.0],
+            "scale": [0.88, 0.85, 0.88],
+        },
+        "cosmetic_cape_vel_crimson": {
+            "rotation": [0.0, 0.0, 0.0],
+            "translation": [0.0, -7.5, 5.5],
+            "scale": [0.92, 0.85, 0.92],
+        },
+        "cosmetic_wings_galaxy_nebula": {
+            "rotation": [90.0, 90.0, -80.0],
+            "translation": [0.0, -10.0, 6.5],
+            "scale": [1.28, 1.28, 1.28],
+        },
+        "cosmetic_cape_galaxy_quiver": {
+            "rotation": [143.4, 86.57, -143.3],
+            "translation": [-0.5, -2.5, 5.5],
+            "scale": [0.72, 0.72, 0.72],
+        },
+    }
+
+    if slug in HEAD_PROFILES:
+        target_w, target_bot_y, z_off, rot_ov = HEAD_PROFILES[slug]
+        existing_head = disp.get("head") or {}
+        rot = rot_ov if rot_ov is not None else existing_head.get("rotation", [0.0, 0.0, 0.0])
+        raw_span = max(bw, bd) if abs(rot[1]) > 45.0 else bw
+        sc = round(max(0.32, min(1.35, target_w / (raw_span * HEAD_DISPLAY_UNIT))), 3)
+        tmp = {"elements": els, "display": {"head": {"rotation": rot, "translation": [0.0, 0.0, 0.0], "scale": [sc, sc, sc]}}}
+        wb = compute_rotated_head_world_bounds(tmp, entity_y_off=1.55)
+        if wb:
+            cx_w = (wb["min_x"] + wb["max_x"]) * 0.5
+            tx = max(-24.0, min(24.0, round(-cx_w / HEAD_DISPLAY_UNIT, 2)))
+            ty = max(-24.0, min(24.0, round((target_bot_y - wb["min_y"]) / HEAD_DISPLAY_UNIT, 2)))
+            disp["head"] = {
+                "rotation": [round(float(v), 2) for v in rot],
+                "translation": [tx, ty, round(z_off, 2)],
+                "scale": [sc, sc, sc],
+            }
+    elif slug in WING_OVERRIDES:
+        disp["head"] = WING_OVERRIDES[slug]
+    elif slug.startswith("cosmetic_wings_") or slug.startswith("cosmetic_cape_"):
+        wb = compute_rotated_head_world_bounds(doc, entity_y_off=1.42)
+        if wb:
+            h_disp = dict(disp.get("head") or {"rotation": [0, 0, 0], "translation": [0, -10.0, 8.0], "scale": [1.5, 1.5, 1.5]})
+            sc_list = list(h_disp.get("scale", [1.0, 1.0, 1.0]))
+            tr_list = list(h_disp.get("translation", [0.0, 0.0, 0.0]))
+            if wb["width"] > 2.65:
+                fac = 2.55 / wb["width"]
+                sc_list = [round(v * fac, 3) for v in sc_list]
+                h_disp["scale"] = sc_list
+            tmp = {"elements": els, "display": {"head": h_disp}}
+            wb2 = compute_rotated_head_world_bounds(tmp, entity_y_off=1.42)
+            if wb2 and wb2["min_y"] < 0.35:
+                lift = (0.38 - wb2["min_y"]) / HEAD_DISPLAY_UNIT
+                tr_list[1] = round(tr_list[1] + lift, 2)
+                h_disp["translation"] = tr_list
+            disp["head"] = h_disp
+
+    max_dim = max(bw, bh, bd)
+    if "gui" not in disp or slug in HEAD_PROFILES or slug in WING_OVERRIDES:
+        gui_sc = round(max(0.28, min(0.88, 13.5 / max_dim)), 3)
+        ty_gui = round((8.0 - cy) * gui_sc * 0.45, 2)
+        disp["gui"] = {
+            "rotation": [18, 155, 0] if (slug.startswith("cosmetic_wings_") or slug.startswith("cosmetic_cape_")) else [18, 25, 0],
+            "translation": [0.0, max(-6.0, min(6.0, ty_gui)), 0.0],
+            "scale": [gui_sc, gui_sc, gui_sc],
+        }
+
+    return json.dumps(doc, indent=2).encode("utf-8")
 
 
 def compile_effects1(effects_zip: Path, files: Dict[str, bytes], vfx_entries: List[Tuple[int, str]]) -> Dict[str, str]:
@@ -918,6 +1133,19 @@ def validate_pack(files: Dict[str, bytes]) -> Dict[str, Any]:
                 tr = dv.get("translation")
                 if tr and any(abs(v) > 80.0 for v in tr):
                     errors.append(f"Display translation > 80 in {rel} {dk}: {tr}")
+            # V5.2 Hard Cosmetic World-Bounds Gate (prevents oversized crowns or ground-clipping wings!)
+            base_name = Path(rel).stem
+            if base_name.startswith("cosmetic_head_") or base_name.startswith("cosmetic_crown_"):
+                wb = compute_rotated_head_world_bounds(doc, entity_y_off=1.55)
+                if wb and wb["width"] > 1.25:
+                    errors.append(f"Oversized head cosmetic {base_name}: world width={wb['width']:.2f}m > 1.25m")
+            elif base_name.startswith("cosmetic_wings_") or base_name.startswith("cosmetic_cape_"):
+                wb = compute_rotated_head_world_bounds(doc, entity_y_off=1.42)
+                if wb:
+                    if wb["width"] > 2.90:
+                        errors.append(f"Oversized wing cosmetic {base_name}: world width={wb['width']:.2f}m > 2.90m")
+                    if wb["min_y"] < 0.25:
+                        errors.append(f"Ground-clipping wing cosmetic {base_name}: min_y={wb['min_y']:.2f}m < 0.25m")
         elif rel.startswith("assets/minecraft/items/"):
             seen_t = set()
             for entry in doc.get("model", {}).get("entries", []):
@@ -940,16 +1168,20 @@ def validate_pack(files: Dict[str, bytes]) -> Dict[str, Any]:
                             errors.append(f"Missing model {mp} referenced by {rel}")
         elif rel.endswith("sounds.json"):
             ns = rel.split("/")[1]
-            for ev, cfg in doc.items():
-                for s in cfg.get("sounds", []):
-                    sname = s["name"] if isinstance(s, dict) else s
-                    if ":" in sname:
-                        sns, sp = sname.split(":", 1)
-                    else:
-                        sns, sp = ns, sname
-                    ogg_p = f"assets/{sns}/sounds/{sp}.ogg"
-                    if ogg_p not in files:
-                        errors.append(f"Missing sound {ogg_p} referenced by {rel}:{ev}")
+            # Only enforce bundled .ogg existence for custom namespaces (vanilla minecraft/stellarity reference client-JAR sounds)
+            if ns in ("apexsions", "littleroom_oathbreaker", "littleroom_crownsplitter", "bettermodel"):
+                for ev, cfg in doc.items():
+                    for s in cfg.get("sounds", []):
+                        sname = s["name"] if isinstance(s, dict) else s
+                        if ":" in sname:
+                            sns, sp = sname.split(":", 1)
+                        else:
+                            sns, sp = ns, sname
+                        if sns == "minecraft":
+                            continue
+                        ogg_p = f"assets/{sns}/sounds/{sp}.ogg"
+                        if ogg_p not in files:
+                            errors.append(f"Missing sound {ogg_p} referenced by {rel}:{ev}")
 
     if errors:
         raise RuntimeError(f"Resource pack validation FAILED ({len(errors)} errors):\n" + "\n".join(errors[:25]))
@@ -1055,34 +1287,32 @@ def build_master_layer(
     files["assets/apexsions/textures/item/vfx/gem_void.png"] = img_to_png_bytes(make_shard_tex((168, 85, 247), (245, 208, 254)))
 
     # ------------------------------------------------------------------
-    # STEP 4: 4 ORIGINAL V5 KINGDOM WEAPONS (BASE 5001..5004 & AWAKENED 5011..5014)
+    # STEP 3B: 8 SCULPTED 3D SKILL PROP MODELS (CMD 6053..6060)
+    # ------------------------------------------------------------------
+    skill_prop_entries = build_3d_skill_props(files)
+    vfx_entries.extend(skill_prop_entries)
+
+    # ------------------------------------------------------------------
+    # STEP 4: 4 ORIGINAL V5.2 HYBRID-3D KINGDOM WEAPONS (BASE 5001..5004 & AWAKENED 5011..5014)
     # ------------------------------------------------------------------
     v5_weapons = [
-        (5001, 5011, "stormbreaker_greatsword", "vfx_lightning_aura", "apexsions:item/vfx/gem_storm",   1.85),
-        (5002, 5012, "solarflare_scythe",       "vfx_fire_aura",      "apexsions:item/vfx/gem_solar",   1.90),
-        (5003, 5013, "sylvan_fang_halberd",     "vfx_spell_thorns",   "apexsions:item/vfx/gem_verdant", 1.88),
-        (5004, 5014, "abyssal_sovereign_trident","vfx_arcane_absorb", "apexsions:item/vfx/gem_void",    1.88),
+        (5001, 5011, "stormbreaker_greatsword", "vfx_lightning_aura"),
+        (5002, 5012, "solarflare_scythe",       "vfx_fire_aura"),
+        (5003, 5013, "sylvan_fang_halberd",     "vfx_spell_thorns"),
+        (5004, 5014, "abyssal_sovereign_trident","vfx_arcane_absorb"),
     ]
-    for base_cmd, awak_cmd, slug, aura_slug, gem_ref, sc3p in v5_weapons:
+    for base_cmd, awak_cmd, slug, aura_slug in v5_weapons:
         sp = v5_assets_dir / f"{slug}.png"
         if not sp.exists():
             continue
-        tex_ref = f"apexsions:item/{slug}"
-        files[f"assets/apexsions/textures/item/{slug}.png"] = sp.read_bytes()
+        b_slug, b_doc = build_hybrid_3d_kingdom_weapon(slug, sp, None, awakened=False, files=files)
+        files[f"assets/apexsions/models/item/{b_slug}.json"] = json.dumps(b_doc, indent=2).encode("utf-8")
+        by_mat.setdefault("netherite_sword", []).append((base_cmd, b_slug))
 
-        # Stage 1 Base
-        files[f"assets/apexsions/models/item/{slug}.json"] = json.dumps(
-            make_v5_handheld_base_json(tex_ref, scale_3p=sc3p), indent=2
-        ).encode("utf-8")
-        by_mat.setdefault("netherite_sword", []).append((base_cmd, slug))
-
-        # Stage 2 Awakened (live .mcmeta aura wrap + 3D floating crystal runes!)
-        aura_ref = eff_refs.get(aura_slug, gem_ref)
-        awak_slug = f"{slug}_awakened"
-        files[f"assets/apexsions/models/item/{awak_slug}.json"] = json.dumps(
-            make_v5_awakened_weapon_json(tex_ref, aura_ref, gem_ref, scale_3p=sc3p + 0.08), indent=2
-        ).encode("utf-8")
-        by_mat.setdefault("netherite_sword", []).append((awak_cmd, awak_slug))
+        aura_ref = eff_refs.get(aura_slug)
+        a_slug, a_doc = build_hybrid_3d_kingdom_weapon(slug, sp, aura_ref, awakened=True, files=files)
+        files[f"assets/apexsions/models/item/{a_slug}.json"] = json.dumps(a_doc, indent=2).encode("utf-8")
+        by_mat.setdefault("netherite_sword", []).append((awak_cmd, a_slug))
 
     # ------------------------------------------------------------------
     # STEP 5: 4 ORIGINAL V5 3D WINGS (7001..7004) + 2 SCULPTED CROWNS (7101..7102)
@@ -1139,6 +1369,7 @@ def build_master_layer(
     # STEP 6: IMPORT ALL 11 EXTERNAL USER PACKS (BRUTAL LEGENDS F4 + CELESTIAL + GALAXY)
     # ------------------------------------------------------------------
     imported_counts = {"bl_weapons": 0, "bl_cosmetics": 0, "celestial": 0, "galaxy": 0, "armor_skins": 0}
+    armor_layer1_map: Dict[str, Optional[bytes]] = {}
     if packs_dir and packs_dir.exists():
         def find_zip(substr: str) -> Optional[Path]:
             for p in packs_dir.glob("*.zip"):
@@ -1221,7 +1452,9 @@ def build_master_layer(
                 continue
             with zipfile.ZipFile(zp) as zf:
                 if l1 in zf.namelist() and l2 in zf.namelist():
-                    files[f"assets/apexsions/textures/entity/equipment/humanoid/{aid}.png"] = zf.read(l1)
+                    l1_bytes = zf.read(l1)
+                    armor_layer1_map[aid] = l1_bytes
+                    files[f"assets/apexsions/textures/entity/equipment/humanoid/{aid}.png"] = l1_bytes
                     files[f"assets/apexsions/textures/entity/equipment/humanoid_leggings/{aid}.png"] = zf.read(l2)
                     files[f"assets/apexsions/equipment/{aid}.json"] = json.dumps({
                         "layers": {
@@ -1319,6 +1552,17 @@ def build_master_layer(
                     rel = ogg.relative_to(ns_dir).as_posix()
                     files[f"assets/{ns}/{rel}"] = ogg.read_bytes()
                     sounds_added += 1
+
+    # ------------------------------------------------------------------
+    # STEP 7B: 17 BESPOKE GUI ICONS (7151..7184) & COSMETIC WORLD-BOUNDS CALIBRATION
+    # ------------------------------------------------------------------
+    cosmetic_entries.extend(build_bespoke_cosmetic_icons(files, armor_layer1_map))
+
+    for _cmd, c_slug in cosmetic_entries:
+        if c_slug.startswith(("cosmetic_head_", "cosmetic_crown_", "cosmetic_wings_", "cosmetic_cape_")):
+            mp = f"assets/apexsions/models/item/{c_slug}.json"
+            if mp in files:
+                files[mp] = normalize_cosmetic_model_bytes(c_slug, files[mp])
 
     # ------------------------------------------------------------------
     # STEP 8: EMIT DUAL 1.21.4+ items/*.json AND LEGACY models/item/*.json
