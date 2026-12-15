@@ -321,7 +321,7 @@ public class CustomItemApplyListener implements Listener {
                 player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
             }
 
-            int roll = random.nextInt(100) + 1;
+            int roll = ThreadLocalRandom.current().nextInt(100) + 1;
             if (roll <= successRate) {
                 ItemStack upgraded = plugin.getEnchantmentRegistry().applyEnchant(offhand, enchant, level);
                 player.getInventory().setItemInOffHand(upgraded);
@@ -329,7 +329,7 @@ public class CustomItemApplyListener implements Listener {
                 player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memasang " + enchant.getFormattedName() + " <yellow>" + CustomEnchant.toRoman(level) + "</yellow>!</green>"));
                 notifyBattlepassEnchantQuest(player, upgraded);
             } else {
-                int destroyRoll = random.nextInt(100) + 1;
+                int destroyRoll = ThreadLocalRandom.current().nextInt(100) + 1;
                 if (destroyRoll <= destroyRate) {
                     if (plugin.getScrollManager().isProtectedByWhiteScroll(offhand)) {
                         ItemStack protectedItem = plugin.getScrollManager().removeWhiteScrollProtection(offhand);
