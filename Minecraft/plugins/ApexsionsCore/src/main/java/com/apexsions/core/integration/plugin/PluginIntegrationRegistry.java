@@ -108,6 +108,16 @@ public class PluginIntegrationRegistry {
                         new PluginCapability("enchants.reload", "Reload Enchants", "ACTION", "ADMIN", "AVAILABLE", "Muat ulang sihir kustom", true, true)
                 )
         ));
+
+        // 9. ApexsionsFishing
+        manifests.put("ApexsionsFishing", new PluginIntegrationManifest(
+                "apexsions-fishing", "ApexsionsFishing", "1.0.0", "GAMEPLAY", "PARTIAL",
+                "3D Fisch rods, 36 custom fish, 10 cosmetic bobbers, Derby, Global Surge & Fishing Vault.",
+                List.of(
+                        new PluginCapability("fishing.stats.read", "Fishing Stats & Leaderboard", "READ", "PUBLIC_INTERNAL", "AVAILABLE", "Statistik & Top Angler memancing", false, false),
+                        new PluginCapability("fishing.reload", "Reload Fishing", "ACTION", "ADMIN", "AVAILABLE", "Muat ulang sistem memancing", true, true)
+                )
+        ));
     }
 
     /**

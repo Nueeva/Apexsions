@@ -510,6 +510,7 @@ public class AFKFishingService {
             if (plugin.getTutorialService() != null) {
                 plugin.getTutorialService().promptOnFirstCatch(player);
             }
+            notifyBattlepassFishQuest(player);
         }
         plugin.getVaultStorage().savePlayerData(uuid);
 
@@ -790,6 +791,18 @@ public class AFKFishingService {
             Object action = channel.getClass().getMethod("sendMessage", CharSequence.class).invoke(channel, markdown);
             if (action != null) {
                 action.getClass().getMethod("queue").invoke(action);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void notifyBattlepassFishQuest(Player player) {
+        if (player == null) return;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.battlepass.api.ApexsionsBattlepassProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                api.getClass().getMethod("incrementQuestProgress", Player.class, String.class, String.class, int.class)
+                        .invoke(api, player, "FISH", null, 1);
             }
         } catch (Throwable ignored) {}
     }

@@ -59,7 +59,9 @@ permissions:
     default: op
 
 softdepend:
+  - Vault
+  - PlaceholderAPI
   - nightcore
   - NightCore
-  - ExcellentCrates
+  - ApexsionsCrates
   - ApexsionsCore

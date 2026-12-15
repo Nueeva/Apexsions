@@ -16,7 +16,7 @@ softdepend:
   - Floodgate
   - nightcore
   - NightCore
-  - ExcellentCrates
+  - ApexsionsCrates
   - DiscordSRV
 
 
@@ -132,6 +132,12 @@ commands:
     description: Klaim hadiah login harian bertingkat 7 hari berturut-turut (reset 00:00 WIB).
     permission: apexsions.daily.use
     usage: /daily [claim]
+  events:
+    aliases:
+      - event
+      - jadwal
+    description: Buka Kalender Event Live Apexsions (Vote Party, Daily, Caravan, War, Fishing, Boss).
+    usage: /events
   lobby:
     description: Teleport to the main server lobby.
     permission: apexsions.command.lobby

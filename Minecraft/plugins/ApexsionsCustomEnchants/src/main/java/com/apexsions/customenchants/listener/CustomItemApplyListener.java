@@ -327,6 +327,7 @@ public class CustomItemApplyListener implements Listener {
                 player.getInventory().setItemInOffHand(upgraded);
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f);
                 player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memasang " + enchant.getFormattedName() + " <yellow>" + CustomEnchant.toRoman(level) + "</yellow>!</green>"));
+                notifyBattlepassEnchantQuest(player, upgraded);
             } else {
                 int destroyRoll = random.nextInt(100) + 1;
                 if (destroyRoll <= destroyRate) {
@@ -436,6 +437,19 @@ public class CustomItemApplyListener implements Listener {
                 };
                 long totalXp = baseTierXp * Math.max(1, level);
                 api.addXp(player.getUniqueId(), totalXp, com.apexsions.core.level.xp.XpSource.ENCHANTING);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void notifyBattlepassEnchantQuest(Player player, ItemStack targetItem) {
+        if (player == null) return;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.battlepass.api.ApexsionsBattlepassProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                String targetMat = targetItem != null ? targetItem.getType().name() : null;
+                api.getClass().getMethod("incrementQuestProgress", Player.class, String.class, String.class, int.class)
+                        .invoke(api, player, "ENCHANT_ITEM", targetMat, 1);
             }
         } catch (Throwable ignored) {}
     }

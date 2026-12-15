@@ -200,4 +200,18 @@ public interface ApexsionsCoreAPI {
      */
     @Nullable
     com.apexsions.core.player.DeathRecord getLatestDeathRecord(@NotNull UUID uuid);
+
+    /**
+     * Checks if a player is currently in PvP combat tag state.
+     */
+    default boolean isCombatTagged(@NotNull UUID uuid) {
+        return false;
+    }
+
+    /**
+     * Forwards a sanitized Markdown announcement to DiscordSRV's global channel (if active).
+     */
+    default boolean sendDiscordAnnouncement(@NotNull String markdown) {
+        return false;
+    }
 }

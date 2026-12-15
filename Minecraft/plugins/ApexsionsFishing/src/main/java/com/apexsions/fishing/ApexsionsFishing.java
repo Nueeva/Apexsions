@@ -130,6 +130,23 @@ public class ApexsionsFishing extends JavaPlugin {
             getLogger().info("PlaceholderAPI terdeteksi: %apexsionsfishing_*% berhasil didaftarkan.");
         }
 
+        // Register AdminModule with ApexsionsCore Master Admin Hub
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                com.apexsions.core.api.ApexsionsCoreProvider.get().registerAdminModule(new com.apexsions.core.admin.AdminModule() {
+                    @Override public String getId() { return "fishing"; }
+                    @Override public net.kyori.adventure.text.Component getDisplayName() { return net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<aqua><bold>ApexsionsFishing</bold></aqua>"); }
+                    @Override public org.bukkit.Material getIcon() { return org.bukkit.Material.FISHING_ROD; }
+                    @Override public java.util.List<net.kyori.adventure.text.Component> getDescription(org.bukkit.entity.Player p) {
+                        return java.util.List.of(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<gray>Kelola zona, loot, rod creator & global surge memancing.</gray>"));
+                    }
+                    @Override public String getPermission() { return "apexsions.fishing.admin"; }
+                    @Override public int getPriority() { return 85; }
+                    @Override public void open(org.bukkit.entity.Player player) { player.performCommand("fish admin"); }
+                });
+            }
+        } catch (Throwable ignored) {}
+
         getLogger().info("ApexsionsFishing v" + getDescription().getVersion() + " aktif (Apexsions - The Peak Civilizations).");
     }
 

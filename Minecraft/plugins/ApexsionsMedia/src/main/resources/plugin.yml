@@ -32,7 +32,5 @@ permissions:
     default: op
 
 softdepend:
-  - nightcore
-  - NightCore
-  - ExcellentCrates
   - ApexsionsCore
+  - Floodgate

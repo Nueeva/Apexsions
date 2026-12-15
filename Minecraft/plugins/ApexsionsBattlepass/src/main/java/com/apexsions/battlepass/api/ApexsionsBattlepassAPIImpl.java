@@ -93,4 +93,19 @@ public class ApexsionsBattlepassAPIImpl implements ApexsionsBattlepassAPI {
     public boolean removePlayerPoints(@NotNull UUID uuid, int points) {
         return plugin.getCurrencyService().removeCurrency(uuid, points);
     }
+
+    @Override
+    public void incrementQuestProgress(@NotNull org.bukkit.entity.Player player, @NotNull String objectiveType, @org.jetbrains.annotations.Nullable String target, int amount) {
+        if (amount <= 0 || plugin.getQuestManager() == null) return;
+        try {
+            com.apexsions.battlepass.quest.model.QuestObjectiveType type =
+                    com.apexsions.battlepass.quest.model.QuestObjectiveType.valueOf(objectiveType.toUpperCase(java.util.Locale.ROOT));
+            Object targetObj = target;
+            if (target != null && !target.isBlank()) {
+                org.bukkit.Material mat = org.bukkit.Material.matchMaterial(target);
+                if (mat != null) targetObj = mat;
+            }
+            plugin.getQuestManager().incrementProgress(player, type, targetObj, amount);
+        } catch (IllegalArgumentException ignored) {}
+    }
 }

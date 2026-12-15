@@ -46,6 +46,8 @@ public class AdminHubListener implements Listener {
             rewardEditorGUI.handleClick(event);
         } else if (holder instanceof AdminRankSwitcherGUI rankSwitcherGUI) {
             rankSwitcherGUI.handleClick(event);
+        } else if (holder instanceof com.apexsions.core.gui.event.EventCalendarGUI eventCalendarGUI) {
+            eventCalendarGUI.handleClick(event);
         }
     }
 
@@ -66,7 +68,8 @@ public class AdminHubListener implements Listener {
                 || holder instanceof com.apexsions.core.gui.rank.RankListGUI
                 || holder instanceof AdminLevelRewardListGUI
                 || holder instanceof AdminLevelRewardEditorGUI
-                || holder instanceof AdminRankSwitcherGUI) {
+                || holder instanceof AdminRankSwitcherGUI
+                || holder instanceof com.apexsions.core.gui.event.EventCalendarGUI) {
             event.setCancelled(true);
         }
     }

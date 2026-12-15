@@ -32,4 +32,10 @@ public interface ApexsionsBattlepassAPI {
     void addPlayerPoints(@NotNull UUID uuid, int points);
 
     boolean removePlayerPoints(@NotNull UUID uuid, int points);
+
+    /**
+     * Advances matching Battlepass quests from external plugins (e.g. ApexsionsFishing FISH,
+     * ApexsionsCustomEnchants ENCHANT_ITEM, ApexsionsCrates CUSTOM).
+     */
+    default void incrementQuestProgress(@NotNull org.bukkit.entity.Player player, @NotNull String objectiveType, @org.jetbrains.annotations.Nullable String target, int amount) {}
 }

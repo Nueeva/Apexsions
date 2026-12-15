@@ -238,7 +238,7 @@ public class FishingListener implements Listener {
                         );
                         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
                         if (plugin.getDerbyService() != null) {
-                            plugin.getDerbyService().recordCatch(player, res.lootItem, res.weightKg, res.isSecret);
+                            plugin.getDerbyService().recordCatch(player, res.lootItem.getRarity(), res.weightKg);
                         }
                         if (plugin.getTutorialService() != null) {
                             plugin.getTutorialService().promptOnFirstCatch(player);

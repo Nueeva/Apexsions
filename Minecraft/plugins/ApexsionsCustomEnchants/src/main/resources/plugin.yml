@@ -10,7 +10,7 @@ depend:
 softdepend:
   - nightcore
   - NightCore
-  - ExcellentCrates
+  - ApexsionsCrates
   - ApexsionsEconomy
   - Vault
 

@@ -26,12 +26,9 @@ public class ApexsionsIntegrationListener implements Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onCratePreOpen(CrateOpenEvent event) {
         Player player = event.getPlayer();
-        if (com.apexsions.core.ApexsionsCorePlugin.getInstance() != null) {
-            var combatService = com.apexsions.core.ApexsionsCorePlugin.getInstance().getCombatTagService();
-            if (combatService != null && combatService.isCombatTagged(player.getUniqueId())) {
-                event.setCancelled(true);
-                player.sendMessage(mm.deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak dapat membuka crate saat sedang dalam status Combat Tag.</red>"));
-            }
+        if (ApexsionsCoreProvider.isAvailable() && ApexsionsCoreProvider.get().isCombatTagged(player.getUniqueId())) {
+            event.setCancelled(true);
+            player.sendMessage(mm.deserialize("<#f5c542>Crates</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak dapat membuka crate saat sedang dalam status Combat Tag.</red>"));
         }
     }
 
@@ -69,8 +66,12 @@ public class ApexsionsIntegrationListener implements Listener {
             if (rarityChance > 0 && rarityChance <= 5.0) { // Rare / Jackpot reward (rarity chance <= 5%)
                 if (ApexsionsCoreProvider.isAvailable()) {
                     try {
-                        ApexsionsCoreProvider.get().addXp(player.getUniqueId(), 100L, XpSource.CUSTOM);
+                        ApexsionsCoreAPI coreApi = ApexsionsCoreProvider.get();
+                        coreApi.addXp(player.getUniqueId(), 100L, XpSource.CUSTOM);
                         player.sendActionBar(mm.deserialize("<#f5c542><bold>JACKPOT!</bold></#f5c542> <white>+100 Bonus Core XP</white>"));
+                        String crateName = event.getCrate() != null ? event.getCrate().getName() : "Crate";
+                        String rewardName = event.getReward().getName() != null ? event.getReward().getName().replaceAll("§[0-9a-fk-orxA-FK-ORX]", "") : "Hadiah Langka";
+                        coreApi.sendDiscordAnnouncement("🎁 **CRATE JACKPOT!** **" + player.getName() + "** mendapatkan **" + rewardName + "** dari **" + crateName + "**!");
                     } catch (Exception ignored) {}
                 }
                 if (ApexsionsBattlepassProvider.isAvailable()) {

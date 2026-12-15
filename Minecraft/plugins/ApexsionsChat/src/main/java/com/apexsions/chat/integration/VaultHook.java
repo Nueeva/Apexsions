@@ -38,18 +38,46 @@ public class VaultHook {
     }
 
     public boolean hasEconomy() {
-        return isAvailable();
+        return isApexsionsEconomyAvailable() || isAvailable();
+    }
+
+    private boolean isApexsionsEconomyAvailable() {
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            return (boolean) provider.getMethod("isAvailable").invoke(null);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public double getBalance(Player player) {
-        if (isAvailable() && player != null) {
+        if (player == null) return 0.0;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                return (double) api.getClass().getMethod("getBalance", java.util.UUID.class, String.class)
+                        .invoke(api, player.getUniqueId(), "rupiah");
+            }
+        } catch (Throwable ignored) {}
+        if (isAvailable()) {
             return economy.getBalance(player);
         }
         return 0.0;
     }
 
     public void deposit(Player player, double amount) {
-        if (isAvailable() && player != null && amount > 0) {
+        if (player == null || amount <= 0) return;
+        try {
+            Class<?> provider = Class.forName("com.apexsions.economy.api.ApexsionsEconomyProvider");
+            if ((boolean) provider.getMethod("isAvailable").invoke(null)) {
+                Object api = provider.getMethod("get").invoke(null);
+                api.getClass().getMethod("deposit", java.util.UUID.class, String.class, double.class)
+                        .invoke(api, player.getUniqueId(), "rupiah", amount);
+                return;
+            }
+        } catch (Throwable ignored) {}
+        if (isAvailable()) {
             economy.depositPlayer(player, amount);
         }
     }

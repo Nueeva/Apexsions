@@ -753,6 +753,14 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             dailyCmd.setTabCompleter(dailyHandler);
         }
 
+        // /events (aliases: /event, /jadwal)
+        com.apexsions.core.command.EventsCommand eventsHandler = new com.apexsions.core.command.EventsCommand(this);
+        PluginCommand eventsCmd = getCommand("events");
+        if (eventsCmd != null) {
+            eventsCmd.setExecutor(eventsHandler);
+            eventsCmd.setTabCompleter(eventsHandler);
+        }
+
         // /enchant (aliases: /customenchant, /apexenchant)
         com.apexsions.core.command.EnchantCommand enchantHandler = new com.apexsions.core.command.EnchantCommand(this);
         PluginCommand enchantCmd = getCommand("enchant");

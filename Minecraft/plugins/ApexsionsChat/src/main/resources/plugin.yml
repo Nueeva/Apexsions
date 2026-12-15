@@ -7,8 +7,9 @@ description: Dedicated chat, community communication, moderation, reports, chat 
 softdepend:
   - nightcore
   - NightCore
-  - ExcellentCrates
+  - ApexsionsCrates
   - ApexsionsCore
+  - ApexsionsEconomy
   - LuckPerms
   - Vault
   - PlaceholderAPI

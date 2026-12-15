@@ -23,14 +23,14 @@ public enum NickColorStyle {
     ORANGE("orange", "<#ff793f>Senja Oranye</#ff793f>", "<#ff793f>{name}</#ff793f>", Material.COPPER_INGOT, false, "apexsions.nick.color", "Rank Ascendant+"),
     CYAN("cyan", "<aqua>Aqua Kristal</aqua>", "<aqua>{name}</aqua>", Material.PRISMARINE_SHARD, false, "apexsions.nick.color", "Rank Ascendant+"),
 
-    // --- Premium Gradients (Donator Tier 2+ / Archon, Sovereign, Emperor, Sions) ---
-    SOLAR_GOLD("solar_gold", "<gradient:#ffeaa7:#f39c12>Solar Gold</gradient>", "<gradient:#ffeaa7:#f39c12>{name}</gradient>", Material.RAW_GOLD, true, "apexsions.nick.gradient", "Rank Archon+"),
-    CRIMSON_FIRE("crimson_fire", "<gradient:#f12711:#f5af19>Crimson Fire</gradient>", "<gradient:#f12711:#f5af19>{name}</gradient>", Material.BLAZE_POWDER, true, "apexsions.nick.gradient", "Rank Archon+"),
-    DEEP_OCEAN("deep_ocean", "<gradient:#00c6ff:#0072ff>Deep Ocean</gradient>", "<gradient:#00c6ff:#0072ff>{name}</gradient>", Material.HEART_OF_THE_SEA, true, "apexsions.nick.gradient", "Rank Archon+"),
+    // --- Premium Gradients (Donator Tier 3+ / Sovereign, Emperor, Sions) ---
+    SOLAR_GOLD("solar_gold", "<gradient:#ffeaa7:#f39c12>Solar Gold</gradient>", "<gradient:#ffeaa7:#f39c12>{name}</gradient>", Material.RAW_GOLD, true, "apexsions.nick.gradient", "Rank Sovereign+"),
+    CRIMSON_FIRE("crimson_fire", "<gradient:#f12711:#f5af19>Crimson Fire</gradient>", "<gradient:#f12711:#f5af19>{name}</gradient>", Material.BLAZE_POWDER, true, "apexsions.nick.gradient", "Rank Sovereign+"),
+    DEEP_OCEAN("deep_ocean", "<gradient:#00c6ff:#0072ff>Deep Ocean</gradient>", "<gradient:#00c6ff:#0072ff>{name}</gradient>", Material.HEART_OF_THE_SEA, true, "apexsions.nick.gradient", "Rank Sovereign+"),
     NEON_VIOLET("neon_violet", "<gradient:#e056fd:#686de0>Neon Violet</gradient>", "<gradient:#e056fd:#686de0>{name}</gradient>", Material.ECHO_SHARD, true, "apexsions.nick.gradient", "Rank Sovereign+"),
     SUNSET_HORIZON("sunset_horizon", "<gradient:#ff9a9e:#fecfef>Sunset Horizon</gradient>", "<gradient:#ff9a9e:#fecfef>{name}</gradient>", Material.NETHER_STAR, true, "apexsions.nick.gradient", "Rank Sovereign+"),
-    EMERALD_FOREST("emerald_forest", "<gradient:#11998e:#38ef7d>Emerald Forest</gradient>", "<gradient:#11998e:#38ef7d>{name}</gradient>", Material.EXPERIENCE_BOTTLE, true, "apexsions.nick.gradient", "Rank Emperor+"),
-    CYBERPUNK("cyberpunk", "<gradient:#f857a6:#ff5858>Cyberpunk Rose</gradient>", "<gradient:#f857a6:#ff5858>{name}</gradient>", Material.DRAGON_BREATH, true, "apexsions.nick.gradient", "Rank Sions+");
+    EMERALD_FOREST("emerald_forest", "<gradient:#11998e:#38ef7d>Emerald Forest</gradient>", "<gradient:#11998e:#38ef7d>{name}</gradient>", Material.EXPERIENCE_BOTTLE, true, "apexsions.nick.gradient", "Rank Sovereign+"),
+    CYBERPUNK("cyberpunk", "<gradient:#f857a6:#ff5858>Cyberpunk Rose</gradient>", "<gradient:#f857a6:#ff5858>{name}</gradient>", Material.DRAGON_BREATH, true, "apexsions.nick.gradient", "Rank Sovereign+");
 
     private static final Map<String, NickColorStyle> BY_ID = new HashMap<>();
 
