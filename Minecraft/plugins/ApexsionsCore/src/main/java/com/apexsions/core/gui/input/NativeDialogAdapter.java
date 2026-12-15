@@ -83,7 +83,7 @@ public class NativeDialogAdapter {
 
     public static boolean showInput(Plugin plugin, Player player, String title, String prompt, String defaultText,
                                     Consumer<String> onInput, Runnable onCancel) {
-        if (!isSupported()) return false;
+        if (BedrockFormAdapter.isBedrockPlayer(player) || !isSupported()) return false;
 
         // 1. Prioritize NightCore Dialogs (exact mechanism used by ExcellentCrates)
         if (isNightCoreSupported()) {

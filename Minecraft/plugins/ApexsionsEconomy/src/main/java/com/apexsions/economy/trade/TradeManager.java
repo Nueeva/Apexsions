@@ -135,7 +135,8 @@ public class TradeManager implements Listener {
         target.sendMessage(mm.deserialize(
                 " <click:run_command:'/trade accept " + sender.getName() + "'><hover:show_text:'<green>Terima trade dari " + mm.escapeTags(sender.getName()) + "</green>'><green><bold>[Terima]</bold></green></hover></click>" +
                 "  " +
-                "<click:run_command:'/trade deny " + sender.getName() + "'><hover:show_text:'<red>Tolak trade dari " + mm.escapeTags(sender.getName()) + "</red>'><red><bold>[Tolak]</bold></red></hover></click>"
+                "<click:run_command:'/trade deny " + sender.getName() + "'><hover:show_text:'<red>Tolak trade dari " + mm.escapeTags(sender.getName()) + "</red>'><red><bold>[Tolak]</bold></red></hover></click>" +
+                " <dark_gray>·</dark_gray> <gray>Ketik <yellow>/trade accept</yellow> atau <yellow>/trade deny</yellow></gray>"
         ));
 
         try {
@@ -155,8 +156,10 @@ public class TradeManager implements Listener {
 
         TradeRequest matchingRequest = null;
         if (senderName != null && !senderName.isEmpty()) {
+            String strippedInput = com.apexsions.economy.util.PlayerResolver.stripBedrockPrefix(senderName);
             for (TradeRequest req : requests.values()) {
-                if (req.getSenderName().equalsIgnoreCase(senderName)) {
+                if (req.getSenderName().equalsIgnoreCase(senderName)
+                        || com.apexsions.economy.util.PlayerResolver.stripBedrockPrefix(req.getSenderName()).equalsIgnoreCase(strippedInput)) {
                     matchingRequest = req;
                     break;
                 }
@@ -208,8 +211,10 @@ public class TradeManager implements Listener {
 
         TradeRequest matchingRequest = null;
         if (senderName != null && !senderName.isEmpty()) {
+            String strippedInput = com.apexsions.economy.util.PlayerResolver.stripBedrockPrefix(senderName);
             for (TradeRequest req : requests.values()) {
-                if (req.getSenderName().equalsIgnoreCase(senderName)) {
+                if (req.getSenderName().equalsIgnoreCase(senderName)
+                        || com.apexsions.economy.util.PlayerResolver.stripBedrockPrefix(req.getSenderName()).equalsIgnoreCase(strippedInput)) {
                     matchingRequest = req;
                     break;
                 }

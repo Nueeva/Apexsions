@@ -52,27 +52,38 @@ public class BedrockFormAdapter {
             Method builderMethod = customFormClass.getMethod("builder");
             Object builder = builderMethod.invoke(null);
 
-            builder.getClass().getMethod("title", String.class).invoke(builder, title != null ? title : "Item Rename Input");
+            String cleanTitle = (title != null ? title : "Item Rename Input").replaceAll("<[^>]+>", "").trim();
+            builder.getClass().getMethod("title", String.class).invoke(builder, cleanTitle);
 
-            String cleanPrompt = prompt != null ? prompt : "Masukkan nama item baru:";
-            String cleanDefault = defaultText != null ? defaultText : "";
-            builder.getClass().getMethod("input", String.class, String.class, String.class, String.class)
-                    .invoke(builder, "input_field", cleanPrompt, cleanDefault, cleanDefault);
+            String cleanPrompt = (prompt != null ? prompt : "Masukkan nama item baru:").replaceAll("<[^>]+>", "").trim();
+            String cleanDefault = (defaultText != null ? defaultText : "").replaceAll("<[^>]+>", "").trim();
+            try {
+                builder.getClass().getMethod("input", String.class, String.class, String.class)
+                        .invoke(builder, cleanPrompt, cleanDefault, cleanDefault);
+            } catch (NoSuchMethodException legacy) {
+                builder.getClass().getMethod("input", String.class, String.class, String.class, String.class)
+                        .invoke(builder, "input_field", cleanPrompt, cleanDefault, cleanDefault);
+            }
 
-            Class<?> responseClass = Class.forName("org.geysermc.cumulus.response.CustomFormResponse");
             java.lang.reflect.InvocationHandler validHandler = (proxy, method, args) -> {
                 if (method.getName().equals("accept") || method.getName().equals("handle")) {
                     Object response = args[0];
                     if (response != null) {
-                        Method asInput = response.getClass().getMethod("asInput", String.class);
-                        String value = (String) asInput.invoke(response, "input_field");
+                        String value;
+                        try {
+                            Method asInputInt = response.getClass().getMethod("asInput", int.class);
+                            value = (String) asInputInt.invoke(response, 0);
+                        } catch (NoSuchMethodException legacy) {
+                            Method asInputStr = response.getClass().getMethod("asInput", String.class);
+                            value = (String) asInputStr.invoke(response, "input_field");
+                        }
                         if (value == null) value = "";
                         final String finalVal = value.trim();
                         Bukkit.getScheduler().runTask(plugin, () -> {
                             try {
                                 onInput.accept(finalVal);
                             } catch (Exception ex) {
-                                player.sendMessage("§cError: " + ex.getMessage());
+                                player.sendMessage("§cGagal memproses input.");
                             }
                         });
                     }

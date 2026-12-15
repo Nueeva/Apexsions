@@ -288,6 +288,104 @@ public class CustomItemApplyListener implements Listener {
             player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.2f);
             player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Kamu membuka Mystery Dust dan menemukan item sihir.</green>"));
             player.updateInventory();
+            return;
+        }
+
+        // Bedrock-friendly Offhand Apply: hold Book / Magic Dust / White Scroll / Black Scroll in Main Hand
+        // and target Equipment (or Book for Dust) in Offhand, then Right-Click to apply cleanly.
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        ItemStack offhand = player.getInventory().getItemInOffHand();
+        if (offhand == null || offhand.getType().isAir()) return;
+
+        // A. Custom Enchant Book (Main) -> Equipment (Offhand)
+        if (plugin.getEnchantBookManager().isEnchantBook(item) && isEquipment(offhand)) {
+            CustomEnchant enchant = plugin.getEnchantBookManager().getBookEnchant(item);
+            if (enchant == null || !enchant.canApplyTo(offhand)) {
+                event.setCancelled(true);
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Buku sihir ini tidak cocok untuk item di tangan kiri (offhand)!</red>"));
+                return;
+            }
+            if (!plugin.getEnchantLimitManager().canApplyEnchant(player, offhand, enchant)) {
+                event.setCancelled(true);
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Batas maksimal custom enchant pada item ini sudah tercapai!</red>"));
+                return;
+            }
+            event.setCancelled(true);
+            int level = plugin.getEnchantBookManager().getBookLevel(item);
+            int successRate = plugin.getEnchantBookManager().getSuccessRate(item);
+            int destroyRate = plugin.getEnchantBookManager().getDestroyRate(item);
+
+            if (item.getAmount() > 1) {
+                item.setAmount(item.getAmount() - 1);
+            } else {
+                player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
+            }
+
+            int roll = random.nextInt(100) + 1;
+            if (roll <= successRate) {
+                ItemStack upgraded = plugin.getEnchantmentRegistry().applyEnchant(offhand, enchant, level);
+                player.getInventory().setItemInOffHand(upgraded);
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f);
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memasang " + enchant.getFormattedName() + " <yellow>" + CustomEnchant.toRoman(level) + "</yellow>!</green>"));
+            } else {
+                int destroyRoll = random.nextInt(100) + 1;
+                if (destroyRoll <= destroyRate) {
+                    if (plugin.getScrollManager().hasWhiteScroll(offhand)) {
+                        ItemStack protectedItem = plugin.getScrollManager().removeWhiteScroll(offhand);
+                        player.getInventory().setItemInOffHand(protectedItem);
+                        player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BREAK, 1.0f, 1.0f);
+                        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <yellow>Enchant gagal, tetapi White Scroll menyelamatkan itemmu!</yellow>"));
+                    } else {
+                        player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
+                        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 0.8f);
+                        player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <red>Enchant gagal dan itemmu hancur!</red>"));
+                    }
+                } else {
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                    player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <yellow>Pemasangan enchant gagal, tetapi itemmu masih aman.</yellow>"));
+                }
+            }
+            player.updateInventory();
+            return;
+        }
+
+        // B. Magic Dust (Main) -> Custom Enchant Book (Offhand)
+        if (plugin.getMagicDustManager().isMagicDust(item) && plugin.getEnchantBookManager().isEnchantBook(offhand) && offhand.getAmount() == 1) {
+            event.setCancelled(true);
+            int bonus = plugin.getMagicDustManager().getDustBonus(item);
+            CustomEnchant enchant = plugin.getEnchantBookManager().getBookEnchant(offhand);
+            if (enchant == null) return;
+            int level = plugin.getEnchantBookManager().getBookLevel(offhand);
+            int newSuccess = Math.min(100, plugin.getEnchantBookManager().getSuccessRate(offhand) + bonus);
+            int newDestroy = Math.max(0, 100 - newSuccess);
+            if (item.getAmount() > 1) {
+                item.setAmount(item.getAmount() - 1);
+            } else {
+                player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
+            }
+            player.getInventory().setItemInOffHand(plugin.getEnchantBookManager().createBook(enchant, level, newSuccess, newDestroy));
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.5f);
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>Magic Dust meningkatkan peluang sukses buku menjadi <yellow>" + newSuccess + "%</yellow>!</green>"));
+            player.updateInventory();
+            return;
+        }
+
+        // C. White Scroll (Main) -> Equipment (Offhand)
+        if (plugin.getScrollManager().isWhiteScroll(item) && isEquipment(offhand)) {
+            event.setCancelled(true);
+            if (plugin.getScrollManager().hasWhiteScroll(offhand)) {
+                player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <yellow>Item di tangan kiri sudah dilindungi White Scroll!</yellow>"));
+                return;
+            }
+            if (item.getAmount() > 1) {
+                item.setAmount(item.getAmount() - 1);
+            } else {
+                player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
+            }
+            player.getInventory().setItemInOffHand(plugin.getScrollManager().applyWhiteScroll(offhand));
+            player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.9f, 1.4f);
+            player.sendMessage(mm.deserialize("<#f5c542>Enchants</#f5c542> <dark_gray>·</dark_gray> <green>White Scroll berhasil dipasang untuk melindungi itemmu!</green>"));
+            player.updateInventory();
         }
     }
 

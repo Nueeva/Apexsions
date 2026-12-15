@@ -177,6 +177,20 @@ public class ResourcePackTracker implements Listener {
     }
 
     public static boolean isBedrockPlayer(@Nullable UUID uuid) {
-        return uuid != null && uuid.getMostSignificantBits() == 0L;
+        if (uuid == null) return false;
+        if (uuid.getMostSignificantBits() == 0L) return true;
+        // Also detect globally-linked Floodgate Bedrock players (Java UUID, MSB != 0)
+        try {
+            Class<?> apiClass = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+            Object api = apiClass.getMethod("getInstance").invoke(null);
+            Object result = apiClass.getMethod("isFloodgatePlayer", UUID.class).invoke(api, uuid);
+            if (Boolean.TRUE.equals(result)) return true;
+        } catch (Throwable ignored) {}
+        Server server = Bukkit.getServer();
+        if (server != null) {
+            Player p = server.getPlayer(uuid);
+            if (p != null && p.getName().startsWith(".")) return true;
+        }
+        return false;
     }
 }

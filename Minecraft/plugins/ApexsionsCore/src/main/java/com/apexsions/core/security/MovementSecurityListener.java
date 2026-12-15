@@ -131,7 +131,7 @@ public class MovementSecurityListener implements Listener {
         double horizontalDistSq = (deltaX * deltaX) + (deltaZ * deltaZ);
 
         long now = System.currentTimeMillis();
-        boolean isBedrock = player.getName().startsWith(".");
+        boolean isBedrock = com.apexsions.core.gui.input.BedrockFormAdapter.isBedrockPlayer(player);
 
         // Comprehensive environment checks
         boolean inLiquid = isPhysicallyInOrNearLiquid(player, from, to);

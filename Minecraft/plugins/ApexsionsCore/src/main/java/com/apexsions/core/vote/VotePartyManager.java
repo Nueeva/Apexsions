@@ -95,12 +95,15 @@ public class VotePartyManager {
         String targetUser = username.trim();
         String safeService = (serviceName == null || serviceName.isBlank()) ? "Apexsions Vote" : serviceName.trim();
 
+        Player resolvedOnline = com.apexsions.core.util.PlayerResolver.resolveOnline(targetUser);
+        String resolvedName = resolvedOnline != null ? resolvedOnline.getName() : targetUser;
+
         // 1. Grant 3x Vote Crate Keys + Rp 1.000
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crates key give " + targetUser + " vote 3");
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ecoadmin give " + targetUser + " 1000 rupiah");
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crates key give " + resolvedName + " vote 3");
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ecoadmin give " + resolvedName + " 1000 rupiah");
 
         // 2. Personal notification if online
-        Player player = Bukkit.getPlayerExact(targetUser);
+        Player player = resolvedOnline != null ? resolvedOnline : Bukkit.getPlayerExact(targetUser);
         if (player != null && player.isOnline()) {
             Component alert = mm.deserialize(
                     "<#f5c542>Vote</#f5c542> <dark_gray>·</dark_gray> <green>Terima kasih telah mendukung Apexsions!</green> " +

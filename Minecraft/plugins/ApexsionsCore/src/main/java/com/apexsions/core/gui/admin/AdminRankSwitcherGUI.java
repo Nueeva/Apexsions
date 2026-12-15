@@ -264,7 +264,7 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
                         admin,
                         "Ketik nama pemain online untuk ubah rank-nya:",
                         input -> {
-                            Player found = Bukkit.getPlayerExact(input.trim());
+                            Player found = com.apexsions.core.util.PlayerResolver.resolveOnline(input.trim());
                             if (found == null) {
                                 admin.sendMessage(mm.deserialize("<#f5c542>Rank Switcher</#f5c542> <dark_gray>·</dark_gray> <red>Pemain tidak ditemukan atau sedang offline.</red>"));
                                 open();

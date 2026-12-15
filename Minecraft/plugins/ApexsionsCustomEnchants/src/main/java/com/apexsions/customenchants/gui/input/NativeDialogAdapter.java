@@ -84,7 +84,7 @@ public class NativeDialogAdapter {
 
     public static boolean showInput(Plugin plugin, Player player, String title, String prompt, String defaultText,
                                     Consumer<String> onInput, Runnable onCancel) {
-        if (!isSupported()) return false;
+        if (BedrockFormAdapter.isBedrockPlayer(player) || !isSupported()) return false;
 
         // 1. Prioritize NightCore Dialogs (exact mechanism used by ExcellentCrates)
         if (isNightCoreSupported()) {
@@ -1004,11 +1004,9 @@ public class NativeDialogAdapter {
             player.closeInventory();
         }
 
-        // 1. Bedrock Floodgate Simple Form
+        // 1. Bedrock Floodgate Simple Form (never fall through to Java-only Native Dialog)
         if (BedrockFormAdapter.isBedrockPlayer(player)) {
-            if (BedrockFormAdapter.openMultiActionForm(plugin, player, item, title, description, buttons, exitButton)) {
-                return true;
-            }
+            return BedrockFormAdapter.openMultiActionForm(plugin, player, item, title, description, buttons, exitButton);
         }
 
         // 2. NightCore Native Dialog (Exact engine used by ExcellentCrates on 26.2)

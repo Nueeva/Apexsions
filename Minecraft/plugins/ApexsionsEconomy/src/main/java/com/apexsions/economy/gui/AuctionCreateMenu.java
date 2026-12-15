@@ -73,6 +73,14 @@ public class AuctionCreateMenu extends Gui {
                         "&eKlik untuk mengubah harga via GUI >"
                 ))
                 .build(), event -> {
+            ItemStack current = inventory.getItem(13);
+            if (current != null && !current.getType().isAir()
+                    && current.getType() != Material.GRAY_STAINED_GLASS_PANE
+                    && current.getType() != Material.BLACK_STAINED_GLASS_PANE) {
+                stashedInputItem = current.clone();
+                inventory.setItem(13, null);
+            }
+            reopening = true;
             plugin.getChatInputManager().startInput(player, "Masukkan harga lelang (contoh: 1000, 10k, 1.5jt, 2m):", input -> {
                 try {
                     double p = NumberFormatUtil.parse(input);

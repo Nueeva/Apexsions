@@ -168,7 +168,8 @@ public class DeathCoordinateManager {
                 .clickEvent(ClickEvent.openUrl(blueMapUrl))
                 .hoverEvent(HoverEvent.showText(mm.deserialize("<aqua>Buka BlueMap di browser: <white>" + blueMapUrl + "</white></aqua>")));
 
-        Component actions = Component.text(" ").append(btnCompass).append(Component.text("  ")).append(btnMap);
+        Component actions = Component.text(" ").append(btnCompass).append(Component.text("  ")).append(btnMap)
+                .append(mm.deserialize(" <dark_gray>·</dark_gray> <gray>Ketik <yellow>/deathcoords compass</yellow></gray>"));
 
         player.sendMessage(title);
         player.sendMessage(worldLine);

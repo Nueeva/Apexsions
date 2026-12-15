@@ -66,7 +66,7 @@ public class NativeDialogAdapter {
 
     public static boolean showInput(Plugin plugin, Player player, String title, String prompt, String defaultText,
                                     Consumer<String> onInput, Runnable onCancel) {
-        if (!isNightCoreSupported()) return false;
+        if (BedrockFormAdapter.isBedrockPlayer(player) || !isNightCoreSupported()) return false;
         return showNightCoreInput(plugin, player, title, prompt, defaultText, onInput, onCancel);
     }
 

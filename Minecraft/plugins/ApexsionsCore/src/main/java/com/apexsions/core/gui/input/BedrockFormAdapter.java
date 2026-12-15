@@ -116,30 +116,49 @@ public class BedrockFormAdapter {
             Method builderMethod = customFormClass.getMethod("builder");
             Object builder = builderMethod.invoke(null);
 
-            // Set title
-            builder.getClass().getMethod("title", String.class).invoke(builder, title != null ? title : "Input Diperlukan");
+            // Strip MiniMessage tags cleanly since Cumulus Forms only support plain text / § codes
+            String cleanTitle = stripMiniMessage(title != null ? title : "Input Diperlukan");
+            String cleanPrompt = stripMiniMessage(prompt != null ? prompt : "Masukkan nilai:");
+            String cleanDefault = stripMiniMessage(defaultText != null ? defaultText : "");
 
-            // Set text input field
-            String cleanPrompt = prompt != null ? prompt : "Masukkan nilai:";
-            String cleanDefault = defaultText != null ? defaultText : "";
-            builder.getClass().getMethod("input", String.class, String.class, String.class, String.class)
-                    .invoke(builder, "input_field", cleanPrompt, cleanDefault, cleanDefault);
+            // Set title
+            builder.getClass().getMethod("title", String.class).invoke(builder, cleanTitle);
+
+            // Set text input field (Cumulus 1.1+ uses 3-arg input(label, placeholder, defaultText))
+            try {
+                builder.getClass().getMethod("input", String.class, String.class, String.class)
+                        .invoke(builder, cleanPrompt, cleanDefault, cleanDefault);
+            } catch (NoSuchMethodException legacy) {
+                builder.getClass().getMethod("input", String.class, String.class, String.class, String.class)
+                        .invoke(builder, "input_field", cleanPrompt, cleanDefault, cleanDefault);
+            }
 
             // Set valid result handler
-            Class<?> responseClass = Class.forName("org.geysermc.cumulus.response.CustomFormResponse");
             java.lang.reflect.InvocationHandler validHandler = (proxy, method, args) -> {
                 if (method.getName().equals("accept") || method.getName().equals("handle")) {
                     Object response = args[0];
                     if (response != null) {
-                        Method asInput = response.getClass().getMethod("asInput", String.class);
-                        String value = (String) asInput.invoke(response, "input_field");
+                        String value = null;
+                        try {
+                            Method asInputInt = response.getClass().getMethod("asInput", int.class);
+                            value = (String) asInputInt.invoke(response, 0);
+                        } catch (NoSuchMethodException legacy) {
+                            try {
+                                Method asInputStr = response.getClass().getMethod("asInput", String.class);
+                                value = (String) asInputStr.invoke(response, "input_field");
+                            } catch (NoSuchMethodException ignored2) {
+                                Method nextMethod = response.getClass().getMethod("next");
+                                Object nextVal = nextMethod.invoke(response);
+                                value = nextVal != null ? nextVal.toString() : "";
+                            }
+                        }
                         if (value == null) value = "";
                         final String finalVal = value.trim();
                         Bukkit.getScheduler().runTask(plugin, () -> {
                             try {
                                 onInput.accept(finalVal);
                             } catch (Exception ex) {
-                                player.sendMessage("§cGagal memproses input: " + ex.getMessage());
+                                player.sendMessage("§cGagal memproses input.");
                             }
                         });
                     }
@@ -177,15 +196,27 @@ public class BedrockFormAdapter {
                 } catch (NoSuchMethodException ignored2) {}
             }
 
-            // Build form and send
+            // Build form and send (close any open chest GUI first so Geyser displays the modal)
             Object form = builder.getClass().getMethod("build").invoke(builder);
             Class<?> formClass = Class.forName("org.geysermc.cumulus.form.Form");
-            apiClass.getMethod("sendForm", UUID.class, formClass).invoke(api, player.getUniqueId(), form);
+            Method sendFormMethod = apiClass.getMethod("sendForm", UUID.class, formClass);
+            player.closeInventory();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline()) return;
+                try {
+                    sendFormMethod.invoke(api, player.getUniqueId(), form);
+                } catch (Throwable ignored) {}
+            }, 1L);
             return true;
         } catch (Throwable t) {
-            // If reflection fails, fallback to virtual GUI
+            // If reflection fails, fallback to chat input
             return false;
         }
+    }
+
+    private static String stripMiniMessage(String text) {
+        if (text == null) return "";
+        return text.replaceAll("<[^>]+>", "").trim();
     }
 
     /**
