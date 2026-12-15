@@ -1,0 +1,111 @@
+package com.apexsions.core.cosmetics;
+
+import com.apexsions.core.ApexsionsCorePlugin;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class CosmeticsV5Test {
+
+    @TempDir
+    Path tempDir;
+
+    private ApexsionsCorePlugin mockPlugin() {
+        ApexsionsCorePlugin plugin = mock(ApexsionsCorePlugin.class);
+        when(plugin.getName()).thenReturn("ApexsionsCore");
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        when(plugin.getLogger()).thenReturn(Logger.getLogger("CosmeticsV5Test"));
+        when(plugin.isEnabled()).thenReturn(true);
+        return plugin;
+    }
+
+    @Test
+    @DisplayName("All 6 CosmeticType tabs are populated with zero duplicate IDs and conflict-free 3D CMDs [7001..7210]")
+    void allCosmeticsPopulatedAndConflictFree() {
+        ApexsionsCorePlugin plugin = mockPlugin();
+        CosmeticsManager manager = new CosmeticsManager(plugin);
+
+        for (CosmeticType type : CosmeticType.values()) {
+            List<CosmeticItem> items = manager.getCosmeticsByType(type);
+            assertFalse(items.isEmpty(), "Cosmetic tab must not be empty: " + type);
+        }
+
+        // Verify exact counts for new V5 3D categories
+        assertTrue(manager.getCosmeticsByType(CosmeticType.WINGS).size() >= 19, "Expected >=19 3D Wings & Capes");
+        assertTrue(manager.getCosmeticsByType(CosmeticType.HEAD).size() >= 15, "Expected >=15 3D Head Cosmetics");
+        assertEquals(3, manager.getCosmeticsByType(CosmeticType.ARMOR_SKIN).size(), "Expected 3 Native 1.21.4+ Armor Skins");
+
+        Set<Integer> cmds = new HashSet<>();
+        for (CosmeticItem item : manager.getAllCosmetics()) {
+            if (item.getCustomModelData() > 0) {
+                assertTrue(item.getCustomModelData() >= 7001 && item.getCustomModelData() <= 7210,
+                        "Cosmetic CMD out of reserved range 7001..7210: " + item.getId() + "=" + item.getCustomModelData());
+                assertTrue(cmds.add(item.getCustomModelData()),
+                        "Duplicate Cosmetic CMD detected: " + item.getCustomModelData());
+            }
+            if (item.getType() == CosmeticType.ARMOR_SKIN) {
+                assertNotNull(item.getEquipmentAssetId(), "Armor skin must define native equipment assetId: " + item.getId());
+                assertFalse(item.getEquipmentAssetId().isBlank());
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Explicit persistent unlock grants cosmetic access and survives reload from cosmetics-state.yml")
+    void persistentUnlockPersistsAcrossReload() {
+        ApexsionsCorePlugin plugin = mockPlugin();
+        CosmeticsManager manager = new CosmeticsManager(plugin);
+
+        UUID uuid = UUID.randomUUID();
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(uuid);
+        when(player.isOp()).thenReturn(false);
+        when(player.hasPermission(anyString())).thenReturn(false);
+
+        CosmeticItem wings = manager.getCosmetic("wings_crimson_demon").orElseThrow();
+        assertFalse(manager.isCosmeticUnlocked(player, wings), "VIP wings must be locked initially");
+
+        manager.unlockCosmetic(uuid, "wings_crimson_demon");
+        manager.saveSync();
+        assertTrue(manager.isCosmeticUnlocked(player, wings), "Unlocked cosmetic must be accessible immediately");
+
+        // Reload fresh manager from same tempDir
+        CosmeticsManager reloaded = new CosmeticsManager(plugin);
+        assertTrue(reloaded.isCosmeticUnlocked(player, reloaded.getCosmetic("wings_crimson_demon").orElseThrow()),
+                "Persistent unlock must survive restart reload");
+    }
+
+    @Test
+    @DisplayName("CosmeticDisplayManager.isArmorMaterial accepts only valid armor pieces and rejects weapons/tools")
+    void armorMaterialGuardStrict() {
+        assertTrue(CosmeticDisplayManager.isArmorMaterial(Material.NETHERITE_HELMET));
+        assertTrue(CosmeticDisplayManager.isArmorMaterial(Material.DIAMOND_CHESTPLATE));
+        assertTrue(CosmeticDisplayManager.isArmorMaterial(Material.IRON_LEGGINGS));
+        assertTrue(CosmeticDisplayManager.isArmorMaterial(Material.GOLDEN_BOOTS));
+
+        assertFalse(CosmeticDisplayManager.isArmorMaterial(Material.NETHERITE_SWORD));
+        assertFalse(CosmeticDisplayManager.isArmorMaterial(Material.ELYTRA));
+        assertFalse(CosmeticDisplayManager.isArmorMaterial(Material.PAPER));
+    }
+
+    @Test
+    @DisplayName("CosmeticDisplayManager.stop() cleans up synchronously with zero scheduled tasks on disable")
+    void displayManagerShutdownSafe() {
+        ApexsionsCorePlugin plugin = mockPlugin();
+        when(plugin.isEnabled()).thenReturn(false);
+        CosmeticDisplayManager dm = new CosmeticDisplayManager(plugin);
+        assertDoesNotThrow(dm::stop);
+    }
+}

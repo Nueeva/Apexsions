@@ -58,6 +58,9 @@ class HybridAutofishAndEcosystemTest {
 
         assertEquals(AutoCatchMode.MANUAL_ONLY, AutoCatchMode.fromConfig(rods.getString("destiny_rod.auto-mode"), false));
         assertEquals(AutoCatchMode.MANUAL_ONLY, AutoCatchMode.fromConfig(rods.getString("heavens_rod.auto-mode"), false));
+
+        assertEquals(AutoCatchMode.RANK_HYBRID, AutoCatchMode.fromConfig(rods.getString("galaxy_astral_rod.auto-mode"), false));
+        assertEquals("apexsions.fishing.autofish.galaxy", rods.getString("galaxy_astral_rod.autofish-permission"));
     }
 
     @Test
@@ -72,6 +75,7 @@ class HybridAutofishAndEcosystemTest {
         assertEquals("false", String.valueOf(cfg.get("permissions.apexsions.fishing.speed.25.default")));
         assertEquals("op", String.valueOf(cfg.get("permissions.apexsions.fishing.autofish.trident.default")));
         assertEquals("op", String.valueOf(cfg.get("permissions.apexsions.fishing.autofish.depths.default")));
+        assertEquals("op", String.valueOf(cfg.get("permissions.apexsions.fishing.autofish.galaxy.default")));
     }
 
     @Test

@@ -130,3 +130,26 @@ rods:
     description:
       - "<gray>Relik kristal puncak gletser dengan bar kontrol paling lebar.</gray>"
       - "<white>Pasif Heavenly Blessing:</white> <gold>progres minigame cepat & mutasi Surgawi 2x.</gold>"
+
+  galaxy_astral_rod:
+    display-name: "<gradient:#a855f7:#38bdf8><bold>Galaxy Astral Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.galaxy"
+    luck-bonus: 1.35
+    weight-bonus: 0.65
+    catch-speed-seconds: 10
+    control: 0.28
+    resilience: 0.30
+    passive: "ASTRAL_VORTEX"
+    min-level: 65
+    price-rupiah: 1450000
+    price-diamond: 2400
+    unbreakable: true
+    custom-model-data: 1007
+    enchants:
+      lure: 3
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Pancingan kosmik berkilau bintang dengan cincin galaksi 3D.</gray>"
+      - "<light_purple>Pasif Astral Vortex:</light_purple> <aqua>progres tarikan tertinggi & mutasi Astral 2.5x.</aqua>"

@@ -1,0 +1,108 @@
+﻿# ==============================================================================
+# LittleRoom Oathbreaker — Apexsions AAA World Boss (BetterModel 3.9 + MythicMobs 5.14)
+# 100% MythicMobs Free + Paper 26.3 compatible (0 warnings, full 3D animations + SFX)
+# Spawn: /mm mobs spawn oathbreaker 1
+# ==============================================================================
+
+oathbreaker:
+  Type: IRON_GOLEM
+  Display: '<gradient:#9333ea:#e879f9><bold>⚔ Oathbreaker [APEX BOSS]</bold></gradient> <gray>[Lv.95]</gray>'
+  Health: 4000
+  Damage: 16
+  Armor: 16
+  Faction: OATHBREAKER
+  BossBar:
+    Enabled: true
+    Title: '<gradient:#9333ea:#e879f9><bold>⚔ Oathbreaker — Lord of the Broken Vow</bold></gradient>'
+    Range: 75
+    Color: PURPLE
+    Style: SEGMENTED_20
+  Modules:
+    ThreatTable: true
+  Options:
+    PreventOtherDrops: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 0.95
+    Collidable: true
+    Silent: true
+    MovementSpeed: 0.28
+    FollowRange: 64
+    Despawn: false
+    AlwaysShowName: true
+  DamageModifiers:
+    - FALL 0
+    - DROWNING 0
+    - WITHER 0
+  AITargetSelectors:
+    - clear
+    - players
+  AIGoalSelectors:
+    - clear
+    - meleeattack
+    - randomstroll
+  Skills:
+    - model{mid=oathbreaker;step=3;d=false;h=true} @self ~onSpawnOrLoad
+    - skill{s=oathbreaker_spawn} @self ~onSpawn
+    - skill{s=oathbreaker_swing1} @target ~onTimer:95
+    - skill{s=oathbreaker_swing2} @target ~onTimer:145
+    - skill{s=oathbreaker_ghostsword_barrage} @target ~onTimer:200
+    - skill{s=oathbreaker_groundslash_wave} @target ~onTimer:250
+    - skill{s=oathbreaker_phase_two} @self ~onDamaged =50%
+    - skill{s=oathbreaker_death_fx} @self ~onDeath
+    - skill{s=oathbreaker_apex_rewards} @trigger ~onDeath
+
+oathbreaker_ghostsword:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Marker: true
+    NoGravity: true
+  Skills:
+    - model{mid=oathbreaker_ghostsword;step=3;d=false;h=false;scale=0.8} @self ~onSpawnOrLoad
+    - state{s=spawn} @self ~onSpawn
+    - sound{s=littleroom_oathbreaker:ghostsword_summon;v=3.5;p=1.0;delay=10} @PlayersInRadius{r=28} ~onSpawn
+    - sound{s=littleroom_oathbreaker:ghostsword_strike;v=4.0;p=0.95;delay=26} @PlayersInRadius{r=28} ~onSpawn
+    - effect:particles{particle=ominous_spawning;amount=12;hS=0.6;vS=0.8;delay=12} @self ~onSpawn
+    - effect:particles{particle=flash;amount=1;delay=26} @self ~onSpawn
+    - damage{amount=11;ignoreArmor=false;delay=26} @PlayersInRadius{r=3} ~onSpawn
+    - recoil{r=10;pitch=0.04;yaw=0.02;delay=26} @PlayersInRadius{r=10} ~onSpawn
+    - remove{delay=58} @self ~onSpawn
+
+oathbreaker_groundslash:
+  Type: ARMOR_STAND
+  Options:
+    Invisible: true
+    Marker: true
+    NoGravity: true
+  Skills:
+    - model{mid=oathbreaker_slashfx;step=3;d=false;h=false;scale=0.85} @self ~onSpawnOrLoad
+    - state{s=spawn} @self ~onSpawn
+    - sound{s=littleroom_oathbreaker:ground_slash;v=4.0;p=1.0;delay=18} @PlayersInRadius{r=32} ~onSpawn
+    - sound{s=littleroom_oathbreaker:ground_break;v=3.5;p=0.95;delay=20} @PlayersInRadius{r=32} ~onSpawn
+    - effect:particlering{particle=soul_fire_flame;radius=3.5;points=18;amount=2;delay=18} @self ~onSpawn
+    - damage{amount=13;ignoreArmor=false;delay=20} @PlayersInRadius{r=4} ~onSpawn
+    - throw{velocity=6;velocityY=5;delay=20} @PlayersInRadius{r=4} ~onSpawn
+    - recoil{r=12;pitch=0.05;yaw=-0.02;delay=20} @PlayersInRadius{r=12} ~onSpawn
+    - remove{delay=46} @self ~onSpawn
+
+oathbreaker_constituent:
+  Type: ZOMBIE
+  Display: '<#a855f7>Oathbreaker Wraith</#a855f7>'
+  Health: 45
+  Damage: 7
+  Faction: OATHBREAKER
+  Options:
+    PreventOtherDrops: true
+    PreventRandomEquipment: true
+    PreventSunburn: true
+    Silent: true
+    MovementSpeed: 0.31
+  AITargetSelectors:
+    - clear
+    - players
+  Skills:
+    - model{mid=oathbreaker_minion;step=3;d=false;h=true} @self ~onSpawnOrLoad
+    - state{s=spawn} @self ~onSpawn
+    - sound{s=littleroom_oathbreaker:zombie;v=2.0;p=1.0} @PlayersInRadius{r=20} ~onTimer:60
+    - effect:particles{particle=smoke;amount=4;hS=0.4;vS=0.5} @self ~onTimer:8
+    - effect:particles{particle=sculk_soul;amount=12;hS=0.3;vS=0.4} @self ~onDeath

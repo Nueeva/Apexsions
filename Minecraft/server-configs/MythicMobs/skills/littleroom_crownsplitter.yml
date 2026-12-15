@@ -1,0 +1,96 @@
+﻿# ==============================================================================
+# LittleRoom CrownSplitter Skills — 100% MythicMobs 5.14 Free + BetterModel 3.9
+# ==============================================================================
+
+crownsplitter_spawn:
+  Skills:
+    - sound{s=littleroom_crownsplitter:horse_vox;v=4.5;p=0.95} @PlayersInRadius{r=65}
+    - sound{s=littleroom_crownsplitter:aoe_spell;v=4.0;p=0.9;delay=10} @PlayersInRadius{r=65}
+    - effect:particlering{particle=flame;radius=9;points=34;amount=4;hS=0.2;vS=0.7} @self
+    - message{m="<#dc2626><bold>[APEX WORLD BOSS]</bold></#dc2626> <gold><bold>CrownSplitter (Lv.100)</bold></gold> <gray>telah memasuki arena! Kalahkan untuk 2x Legendary Key, Rp 120.000 & peluang Doombringer Greatsword!</gray>"} @PlayersInRadius{r=250}
+    - command{c="ac discord 👑 **[APEX WORLD BOSS]** **CrownSplitter (Lv.100)** baru saja muncul di `apexsions.com`!"} @self
+
+crownsplitter_halberd_cleave:
+  Conditions:
+    - targetwithin{d=11} true
+  Skills:
+    - state{s=attack_1} @self
+    - sound{s=littleroom_crownsplitter:swing;v=4.0;p=1.0;delay=14} @PlayersInRadius{r=32}
+    - sound{s=littleroom_crownsplitter:halberd_strike;v=4.0;p=0.95;delay=18} @PlayersInRadius{r=32}
+    - delay 18
+    - effect:particlering{particle=flame;radius=5;points=20;amount=3;hS=0.2;vS=0.4} @self
+    - damage{amount=14;ignoreArmor=false} @PlayersInRadius{r=6}
+    - throw{velocity=6;velocityY=3} @PlayersInRadius{r=6}
+    - recoil{r=14;pitch=0.04;yaw=0.02} @PlayersInRadius{r=14}
+
+crownsplitter_shockwave_slam:
+  Conditions:
+    - targetwithin{d=14} true
+  Skills:
+    - state{s=attack_2} @self
+    - sound{s=littleroom_crownsplitter:swing;v=4.0;p=0.85;delay=12} @PlayersInRadius{r=32}
+    - delay 18
+    - sound{s=littleroom_crownsplitter:ground_break;v=4.5;p=0.9} @PlayersInRadius{r=36}
+    - effect:particlering{particle=soul_fire_flame;radius=7;points=28;amount=4;hS=0.2;vS=0.5} @self
+    - damage{amount=15;ignoreArmor=false} @PlayersInRadius{r=7.5}
+    - ignite{ticks=60} @PlayersInRadius{r=7.5}
+    - recoil{r=16;pitch=0.06;yaw=-0.02} @PlayersInRadius{r=16}
+
+crownsplitter_shatter_erupt:
+  Conditions:
+    - targetwithin{d=28} true
+  Skills:
+    - state{s=attack_3} @self
+    - message{m="<#f59e0b>👑 CrownSplitter menghantam bumi! Hindari retakan tanah!</#f59e0b>"} @PlayersInRadius{r=28}
+    - sound{s=littleroom_crownsplitter:aoe_spell;v=4.5;p=0.95} @PlayersInRadius{r=40}
+    - delay 24
+    - summon{type=crownsplitter_groundbreak;amount=1;radius=1} @PlayersInRadius{r=24}
+    - delay 14
+    - summon{type=crownsplitter_groundbreak;amount=1;radius=2} @target
+
+crownsplitter_royal_charge:
+  Conditions:
+    - targetwithin{d=26} true
+  Skills:
+    - state{s=charge_start} @self
+    - sound{s=littleroom_crownsplitter:horse_vox;v=4.0;p=1.1} @PlayersInRadius{r=36}
+    - delay 20
+    - state{s=charge_run} @self
+    - leap{velocity=1.65} @target
+    - sound{s=littleroom_crownsplitter:gallop;v=4.0;p=1.0} @PlayersInRadius{r=36}
+    - effect:particles{particle=flame;amount=35;hS=0.8;vS=0.6} @self
+    - delay 14
+    - state{s=charge_end} @self
+    - sound{s=littleroom_crownsplitter:ground_break;v=4.0;p=0.9} @PlayersInRadius{r=36}
+    - damage{amount=16;ignoreArmor=false} @PlayersInRadius{r=6}
+    - throw{velocity=7;velocityY=5} @PlayersInRadius{r=6}
+    - recoil{r=16;pitch=0.06;yaw=0.03} @PlayersInRadius{r=16}
+
+crownsplitter_phase_two:
+  Skills:
+    - message{m="<#dc2626><bold>👑 CROWNSPLITTER MEMBANGKITKAN AMARAH PENGUASA (45% HP)!</bold></#dc2626>"} @PlayersInRadius{r=65}
+    - sound{s=littleroom_crownsplitter:horse_vox;v=5.0;p=0.8} @PlayersInRadius{r=65}
+    - sound{s=littleroom_crownsplitter:aoe_spell;v=4.5;p=0.85} @PlayersInRadius{r=65}
+    - potion{type=STRENGTH;duration=260;level=0} @self
+    - potion{type=SPEED;duration=260;level=1} @self
+    - effect:particlering{particle=flame;radius=10;points=36;amount=5;hS=0.3;vS=0.8} @self
+    - summon{type=crownsplitter_groundbreak;amount=2;radius=6} @self
+
+crownsplitter_death_fx:
+  Skills:
+    - state{s=death} @self
+    - sound{s=littleroom_crownsplitter:horse_vox;v=4.5;p=0.85} @PlayersInRadius{r=48}
+    - sound{s=littleroom_crownsplitter:bodyfall;v=4.5;p=0.95;delay=30} @PlayersInRadius{r=48}
+    - effect:particles{particle=glow_squid_ink;amount=80;hS=1.2;vS=0.8;delay=35} @self
+
+crownsplitter_apex_rewards:
+  Conditions:
+    - isplayer true
+  Skills:
+    - command{c="ecoadmin give <trigger.name> 120000 rupiah"} @self
+    - command{c="crates key give <trigger.name> legendary 2"} @self
+    - command{c="ac addxp <trigger.name> 2000"} @self
+    - command{c="weapon give <trigger.name> doombringer_greatsword"} @self 0.35
+    - command{c="cosmetics unlock <trigger.name> head_crimson_horns"} @self 0.50
+    - message{m="<#dc2626><bold>[APEX WORLD BOSS]</bold></#dc2626> <white><trigger.name></white> <gray>menaklukkan <gold>CrownSplitter (Lv.100)</gold>! Hadiah:</gray> <gold>2x Legendary Key + Rp 120.000 + Peluang Doombringer Greatsword!</gold>"} @PlayersInRadius{r=300}
+    - command{c="ac discord 👑 **[APEX BOSS TUMBANG]** **<trigger.name>** menaklukkan **CrownSplitter (Lv.100)** di `apexsions.com`! (+2x Legendary Key & Rp 120.000)"} @self

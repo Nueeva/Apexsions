@@ -424,6 +424,13 @@ public class FishingMinigameService {
                     player.sendMessage(plugin.prefixedMessage("<gold><bold>Heavenly Blessing!</bold></gold> <gray>Tangkapan surgawi bernilai <yellow>2.0x</yellow>.</gray>"));
                 }
             }
+            case "ASTRAL_VORTEX" -> {
+                if (res.isFish && rng.nextDouble() < 0.30) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Astral Cosmic", "#c084fc", 2.50);
+                    player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.75f, 1.75f);
+                    player.sendMessage(plugin.prefixedMessage("<gradient:#a855f7:#38bdf8><bold>Astral Vortex!</bold></gradient> <gray>Tangkapan kosmik bernilai <light_purple>2.5x</light_purple>.</gray>"));
+                }
+            }
             default -> {}
         }
     }
@@ -606,7 +613,9 @@ public class FishingMinigameService {
         boolean inside = Math.abs(state.fishPos - state.barPos) <= (state.barHalfWidth + 0.025);
         state.graceRemainingSec = Math.max(0.0, state.graceRemainingSec - clampedDt);
 
-        double progressGainRate = "HEAVENLY_BLESSING".equalsIgnoreCase(passive) ? 0.33 : 0.26;
+        double progressGainRate = "ASTRAL_VORTEX".equalsIgnoreCase(passive)
+                ? 0.36
+                : ("HEAVENLY_BLESSING".equalsIgnoreCase(passive) ? 0.33 : 0.26);
         if (inside) {
             state.progress = Math.min(1.0, state.progress + progressGainRate * clampedDt);
         } else if (state.graceRemainingSec <= 0.0) {

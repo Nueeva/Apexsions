@@ -226,6 +226,7 @@ public class FishingRodData {
             case "SHADOW_ECHO" -> "<light_purple>Shadow Entity</light_purple> <dark_gray>(Bonus ikan tiap 3 tangkapan)</dark_gray>";
             case "SHINY_PRISM" -> "<#f5c542>Destiny Prism</#f5c542> <dark_gray>(Peluang Berkilau +25% harga)</dark_gray>";
             case "HEAVENLY_BLESSING" -> "<white>Heavenly Blessing</white> <dark_gray>(Progres cepat & mutasi 2x)</dark_gray>";
+            case "ASTRAL_VORTEX" -> "<light_purple>Astral Vortex</light_purple> <dark_gray>(Progres puncak & mutasi Astral 2.5x)</dark_gray>";
             default -> "";
         };
     }

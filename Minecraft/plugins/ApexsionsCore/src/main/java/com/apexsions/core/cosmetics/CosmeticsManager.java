@@ -4,108 +4,252 @@ import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.api.Permissions;
 import com.apexsions.core.cosmetics.condition.*;
 import com.apexsions.core.player.PlayerData;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import com.apexsions.core.vfx.VfxDisplayManager;
+import com.apexsions.core.vfx.VfxModel;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * High-performance Particle Cosmetics Engine.
- * Synchronously and safely renders Head Auras, Footstep Trails, and Kill Effects on active players with zero TPS overhead.
+ * Unified 3D Wearable & Particle/Pixel VFX Cosmetics Engine.
+ * Manages 19 Wings/Capes, 15 Crowns/Horns/Halos, 3 Native 1.21.4+ Armor Skins,
+ * 10 Animated .mcmeta Pixel Auras, plus classic Particle Auras, Trails, and Kill FX.
  */
 public class CosmeticsManager implements Listener {
 
     private final ApexsionsCorePlugin plugin;
     private final Map<String, CosmeticItem> cosmetics = new LinkedHashMap<>();
-    private final MiniMessage mm = MiniMessage.miniMessage();
+    private final Map<UUID, Map<CosmeticType, String>> equippedState = new ConcurrentHashMap<>();
+    private final Map<UUID, Set<String>> persistentUnlocks = new ConcurrentHashMap<>();
+    private final File stateFile;
     private BukkitTask particleTask;
     private double currentAngle = 0.0;
     private long tickCounter = 0;
 
     public CosmeticsManager(ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
+        this.stateFile = new File(plugin.getDataFolder(), "cosmetics-state.yml");
         registerDefaultCosmetics();
+        loadState();
     }
 
     private void registerDefaultCosmetics() {
-        // --- HEAD AURAS (Interval: 3 ticks) ---
+        // =========================================================================
+        // 1. WINGS & CAPES 3D (CMD 7001..7021 — 19 Items, Paper 26.3 Safe)
+        // =========================================================================
+        regWing("wings_solar_seraphim", 7001, "<gradient:#f59e0b:#fef08a><bold>Solar Seraphim Wings</bold></gradient>",
+                "Sayap phoenix 4-lapis emas-merah Solterra dengan bara api.", new KingdomCondition("SOLTERRA", 30));
+        regWing("wings_storm_valkyrie", 7002, "<gradient:#38bdf8:#e0f2fe><bold>Storm Valkyrie Dragon Wings</bold></gradient>",
+                "Sayap naga kristal petir Zenithar 4-lapis.", new KingdomCondition("ZENITHAR", 30));
+        regWing("wings_sylvamoor_verdant", 7003, "<gradient:#22c55e:#bbf7d0><bold>Sylvamoor Verdant Wings</bold></gradient>",
+                "Sayap daun zamrud pelindung hutan Sylvamoor.", new KingdomCondition("SYLVAMOOR", 30));
+        regWing("wings_abyssal_rift", 7004, "<gradient:#9333ea:#38bdf8><bold>Abyssal Rift Wings</bold></gradient>",
+                "Sayap naga retakan dimensi Abyssal bercahaya cyan.", new LevelCondition(65));
+        regWing("wings_crimson_demon", 7005, "<gradient:#dc2626:#f97316><bold>Crimson Demon Wings</bold></gradient>",
+                "Sayap iblis merah menyala beranimasi (Brutal Legends).", new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"));
+        regWing("wings_lucifer_night", 7006, "<gradient:#7e22ce:#e879f9><bold>Lucifer Night Wings</bold></gradient>",
+                "Sayap malam ungu gelap bersigil kuno.", new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"));
+        regWing("cape_sloth_rune", 7007, "<gradient:#c084fc:#f472b6><bold>Sloth Animated Rune Cape</bold></gradient>",
+                "Jubah ungu beranimasi + 3 kubus elemen melayang.", new LevelCondition(45));
+        regWing("cape_vel_crimson", 7008, "<gradient:#ef4444:#fb923c><bold>Vel Crimson Royal Robe</bold></gradient>",
+                "Jubah ksatria merah menyala dengan animasi bara.", new LevelCondition(40));
+        regWing("wings_galaxy_nebula", 7009, "<gradient:#818cf8:#f472b6><bold>Galaxy Nebula Wings</bold></gradient>",
+                "Sayap nebula galaksi dengan rune bintang melayang.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmic Crate / Webstore"));
+        regWing("cape_galaxy_quiver", 7010, "<gradient:#6366f1:#38bdf8><bold>Galaxy Astral Quiver</bold></gradient>",
+                "Tabung panah kosmik 3D untuk pemanah elit.", new LevelCondition(25));
+
+        // 11 Celestial Cosmetics Wings
+        regWing("wings_moon_angel", 7011, "<gradient:#93c5fd:#e0e7ff><bold>Moon Angel Wings</bold></gradient>",
+                "Sayap malaikat bulan purnama berkilau.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regWing("wings_star_angel", 7012, "<gradient:#c4b5fd:#fef08a><bold>Star Angel Wings</bold></gradient>",
+                "Sayap malaikat bintang surgawi.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regWing("wings_night_goddess", 7013, "<gradient:#4f46e5:#c084fc><bold>Night Goddess Wings</bold></gradient>",
+                "Sayap dewi malam elegan bertabur bintang.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regWing("wings_star_spirit", 7014, "<gradient:#7dd3fc:#f0f9ff><bold>Star Spirit Wings</bold></gradient>",
+                "Sayap roh bintang transparan nan halus.", new LevelCondition(35));
+        regWing("wings_amber_butterfly", 7015, "<gradient:#f59e0b:#fde68a><bold>Amber Butterfly Wings</bold></gradient>",
+                "Sayap kupu-kupu amber keemasan.", new LevelCondition(20));
+        regWing("wings_crystal_butterfly", 7016, "<gradient:#67e8f9:#c4b5fd><bold>Crystal Butterfly Wings</bold></gradient>",
+                "Sayap kupu-kupu kristal berkilau.", new LevelCondition(25));
+        regWing("wings_neon_butterfly", 7017, "<gradient:#ec4899:#38bdf8><bold>Neon Butterfly Wings</bold></gradient>",
+                "Sayap kupu-kupu neon menyala cerah.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regWing("wings_neon_fairy", 7018, "<gradient:#a855f7:#22d3ee><bold>Neon Fairy Wings</bold></gradient>",
+                "Sayap peri neon beranimasi cahaya.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regWing("wings_neon_celestial", 7019, "<gradient:#38bdf8:#f472b6><bold>Neon Celestial Wings</bold></gradient>",
+                "Sayap energi neon futuristik.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regWing("wings_pearl_butterfly", 7020, "<gradient:#f8fafc:#fbcfe8><bold>Pearl Butterfly Wings</bold></gradient>",
+                "Sayap kupu-kupu mutiara putih bersih.", new LevelCondition(15));
+        regWing("wings_star_butterfly", 7021, "<gradient:#f472b6:#fde047><bold>Star Butterfly Wings</bold></gradient>",
+                "Sayap kupu-kupu bintang merah muda.", new LevelCondition(22));
+
+        // =========================================================================
+        // 2. HEAD COSMETICS 3D — CROWNS, HORNS, MASKS & PLANET HALO (CMD 7101..7115)
+        // =========================================================================
+        regHead("head_solar_halo", 7101, "<gradient:#f59e0b:#fef08a><bold>Solar Sun-Halo Crown</bold></gradient>",
+                "Mahkota tanduk emas dengan cincin halo matahari melayang.", new KingdomCondition("SOLTERRA", 25));
+        regHead("head_tempest_horns", 7102, "<gradient:#38bdf8:#e0f2fe><bold>Tempest Horn Crown</bold></gradient>",
+                "Mahkota ksatria badai bertanduk kristal petir.", new KingdomCondition("ZENITHAR", 25));
+        regHead("head_planet_halo", 7103, "<gradient:#f97316:#38bdf8><bold>Orbiting Solar Planet Halo</bold></gradient>",
+                "Syal merah & miniatur planet tata surya mengorbit kepala!", new PermissionCondition(Permissions.COSMETICS_VIP, "Prestige Crate / Webstore"));
+        regHead("head_crimson_horns", 7104, "<gradient:#dc2626:#f59e0b><bold>Crimson Demon Horns</bold></gradient>",
+                "Tanduk iblis merah menyala ala World Boss.", new LevelCondition(50));
+        regHead("head_void_antlers", 7105, "<gradient:#6366f1:#c084fc><bold>Void Antler Horns</bold></gradient>",
+                "Tanduk kehampaan gelap misterius.", new LevelCondition(50));
+        regHead("head_flame_veil", 7106, "<gradient:#ea580c:#fde047><bold>Flame Veil Hood</bold></gradient>",
+                "Tudung bertanduk dengan lidah api animasi.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regHead("head_sloth_hat", 7107, "<gradient:#a855f7:#f472b6><bold>Sloth Mystic Hat</bold></gradient>",
+                "Topi sihir Sloth dengan aksen rune animasi.", new LevelCondition(35));
+        regHead("head_mystic_eye", 7108, "<gradient:#38bdf8:#a78bfa><bold>Mystic Eye Mask</bold></gradient>",
+                "Topeng mata bertanduk elegan.", new LevelCondition(20));
+        regHead("head_night_goddess_crown", 7109, "<gradient:#fbbf24:#c084fc><bold>Night Goddess Crown</bold></gradient>",
+                "Mahkota bulan sabit emas dengan rantai elegan.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regHead("head_star_fairy_crown", 7110, "<gradient:#f472b6:#fef08a><bold>Star Fairy Crown</bold></gradient>",
+                "Mahkota peri bintang berkilau.", new LevelCondition(30));
+        regHead("head_pearl_diadem", 7111, "<gradient:#e2e8f0:#93c5fd><bold>Pearl Royal Diadem</bold></gradient>",
+                "Tiara mutiara bangsawan.", new LevelCondition(18));
+        regHead("head_flower_mask", 7112, "<gradient:#4ade80:#f472b6><bold>Blossom Flower Mask</bold></gradient>",
+                "Topeng bunga taman surgawi.", new KingdomCondition("SYLVAMOOR", 15));
+        regHead("head_flower_mask_high", 7113, "<gradient:#22c55e:#fbbf24><bold>Royal Flower Mask</bold></gradient>",
+                "Topeng bunga bertingkat megah.", new KingdomCondition("SYLVAMOOR", 35));
+        regHead("head_celestial_veil", 7114, "<gradient:#93c5fd:#f8fafc><bold>Celestial Veil Hat</bold></gradient>",
+                "Topi tudung cahaya bintang.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
+        regHead("head_galaxy_helm", 7115, "<gradient:#818cf8:#22d3ee><bold>Galaxy Astral Helm</bold></gradient>",
+                "Helm ksatria galaksi 3D.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmic Crate / Webstore"));
+
+        // =========================================================================
+        // 3. NATIVE 1.21.4-26.4 ARMOR SKINS (ZERO OPTIFINE, KEEP NETHERITE STATS!)
+        // =========================================================================
+        registerCosmetic(new CosmeticItem("armor_envy_knight", CosmeticType.ARMOR_SKIN,
+                "<gradient:#10b981:#38bdf8><bold>Skin Armor: Envy Knight</bold></gradient>",
+                "Ubah tampilan armor Diamond/Netherite menjadi Envy Knight (stats tetap utuh).",
+                Material.NETHERITE_CHESTPLATE, 0, null, null, "envy_knight",
+                new LevelCondition(35), 20));
+        registerCosmetic(new CosmeticItem("armor_vel_crimson", CosmeticType.ARMOR_SKIN,
+                "<gradient:#dc2626:#f59e0b><bold>Skin Armor: Crimson Sovereign</bold></gradient>",
+                "Ubah tampilan armor menjadi Crimson Sovereign (100% vanilla, tanpa OptiFine).",
+                Material.NETHERITE_CHESTPLATE, 0, null, null, "vel_crimson",
+                new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"), 20));
+        registerCosmetic(new CosmeticItem("armor_sloth_evo", CosmeticType.ARMOR_SKIN,
+                "<gradient:#a855f7:#f472b6><bold>Skin Armor: Sloth Evolution</bold></gradient>",
+                "Ubah tampilan armor menjadi Sloth Evolution ungu elegan.",
+                Material.NETHERITE_CHESTPLATE, 0, null, null, "sloth_evo",
+                new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"), 20));
+
+        // =========================================================================
+        // 4. PIXEL-ART ANIMATED AURAS (effects1.zip .mcmeta) + CLASSIC HEAD AURAS
+        // =========================================================================
+        regPixelAura("aura_solar_ember", 7201, "<gradient:#f97316:#fef08a><bold>Aura Bara Surya (.mcmeta)</bold></gradient>",
+                "Kobaran api piksel animasi mengelilingi tubuhmu.", Particle.FLAME, VfxModel.FIRE_AURA, new KingdomCondition("SOLTERRA", 15));
+        regPixelAura("aura_tempest_lightning", 7202, "<gradient:#38bdf8:#e0f2fe><bold>Aura Cincin Petir 40-Frame</bold></gradient>",
+                "Cincin petir listrik 40-frame berputar dinamis.", Particle.ELECTRIC_SPARK, VfxModel.LIGHTNING_AURA, new KingdomCondition("ZENITHAR", 15));
+        regPixelAura("aura_verdant_thorns", 7203, "<gradient:#22c55e:#bbf7d0><bold>Aura Duri Zamrud</bold></gradient>",
+                "Aura alam zamrud berkilau khas Sylvamoor.", Particle.HAPPY_VILLAGER, VfxModel.SPELL_THORNS, new KingdomCondition("SYLVAMOOR", 15));
+        regPixelAura("aura_abyssal_void", 7204, "<gradient:#9333ea:#38bdf8><bold>Aura Orb Void Abyssal</bold></gradient>",
+                "Bola energi dimensi void mengorbit sekelilingmu.", Particle.PORTAL, VfxModel.ARCANE_ABSORB, new LevelCondition(45));
+        regPixelAura("aura_celestial_stars", 7205, "<gradient:#fef08a:#f472b6><bold>Aura Bintang Celestial</bold></gradient>",
+                "Ledakan kilau bintang piksel lembut.", Particle.END_ROD, VfxModel.SPARKLE_BURST, new LevelCondition(20));
+        regPixelAura("aura_midas_coins", 7206, "<gradient:#facc15:#f59e0b><bold>Aura Koin Emas Royal</bold></gradient>",
+                "Semburan koin emas prestisius ala Sultan Apexsions.", Particle.WAX_ON, VfxModel.COIN_BURST, new PermissionCondition(Permissions.COSMETICS_VIP, "Rank VIP / Donatur"));
+        regPixelAura("aura_ocean_bubbles", 7207, "<gradient:#06b6d4:#bae6fd><bold>Aura Gelembung Samudra</bold></gradient>",
+                "Gelembung laut animasi khas Top Angler /fish.", Particle.BUBBLE_POP, VfxModel.BUBBLE_BURST, new LevelCondition(12));
+        regPixelAura("aura_frost_sovereign", 7208, "<gradient:#7dd3fc:#ffffff><bold>Aura Kristal Es</bold></gradient>",
+                "Kristal salju piksel melingkari ksatria.", Particle.SNOWFLAKE, VfxModel.SPELL_ICE, new LevelCondition(30));
+
+        // Legacy Particle Auras (100% preserved for existing player selections!)
         registerCosmetic(new CosmeticItem("zenith_halo", CosmeticType.AURA,
                 "<gradient:#ffe900:#f39c12><bold>Zenithar Sun Halo</bold></gradient>",
                 "Cincin cahaya surya keemasan berputar di atas kepala.",
                 Material.GLOWSTONE, Particle.END_ROD, new KingdomCondition("ZENITHAR", 10), 3));
-
         registerCosmetic(new CosmeticItem("sol_flame", CosmeticType.AURA,
                 "<gradient:#ff4d4d:#c0392b><bold>Solterra Flame Crown</bold></gradient>",
                 "Mahkota api abadi yang menyala gagah perkasa.",
                 Material.BLAZE_POWDER, Particle.FLAME, new KingdomCondition("SOLTERRA", 10), 3));
-
         registerCosmetic(new CosmeticItem("sylva_blossom", CosmeticType.AURA,
                 "<gradient:#87ceeb:#2ecc71><bold>Sylvamoor Petal Breeze</bold></gradient>",
                 "Pusaran kelopak bunga sakura dan angin segar alam.",
                 Material.CHERRY_LEAVES, Particle.CHERRY_LEAVES, new KingdomCondition("SYLVAMOOR", 10), 3));
-
         registerCosmetic(new CosmeticItem("void_orbit", CosmeticType.AURA,
                 "<gradient:#9b59b6:#34495e><bold>Void Star Orbit</bold></gradient>",
                 "Partikel bintang kehampaan berputar di sekitar kepalamu.",
                 Material.ENDER_EYE, Particle.PORTAL, new LevelCondition(35), 3));
-
         registerCosmetic(new CosmeticItem("celestial_halo", CosmeticType.AURA,
                 "<gradient:#00dfd8:#007adf><bold>Celestial Spark Halo</bold></gradient>",
                 "Lingkaran petir kosmik surgawi berenergi tinggi.",
                 Material.BEACON, Particle.ELECTRIC_SPARK, new LevelCondition(60), 3));
 
-        // --- FOOTSTEP TRAILS (Interval: 2 ticks) ---
+        // =========================================================================
+        // 5. FOOTSTEP & SPRINT TRAILS (Upgraded with effects1 sprint bursts!)
+        // =========================================================================
         registerCosmetic(new CosmeticItem("flame_step", CosmeticType.TRAIL,
                 "<gradient:#ff9f43:#ee5253><bold>Jejak Api Berkobar</bold></gradient>",
-                "Meninggalkan jejak bara api setiap kali melangkah.",
-                Material.FIRE_CHARGE, Particle.FLAME, new LevelCondition(15), 2));
-
+                "Meninggalkan jejak bara api & ledakan api saat berlari.",
+                Material.FIRE_CHARGE, 0, Particle.FLAME, VfxModel.FIRE_BURST, null, new LevelCondition(15), 2));
         registerCosmetic(new CosmeticItem("cherry_step", CosmeticType.TRAIL,
                 "<gradient:#ff9ff3:#f368e0><bold>Jejak Kelopak Sakura</bold></gradient>",
                 "Guguran daun bunga sakura yang elok di setiap jejak langkah.",
-                Material.CHERRY_SAPLING, Particle.CHERRY_LEAVES, new LevelCondition(20), 2));
-
+                Material.CHERRY_SAPLING, 0, Particle.CHERRY_LEAVES, VfxModel.SPARKLE_BURST, null, new LevelCondition(20), 2));
         registerCosmetic(new CosmeticItem("rune_step", CosmeticType.TRAIL,
                 "<gradient:#54a0ff:#5f27cd><bold>Jejak Runic Mystic</bold></gradient>",
                 "Huruf rune sihir kuno terpancar di lantai saat berlari.",
-                Material.ENCHANTING_TABLE, Particle.ENCHANT, new LevelCondition(30), 2));
-
+                Material.ENCHANTING_TABLE, 0, Particle.ENCHANT, VfxModel.ARCANE_ABSORB, null, new LevelCondition(30), 2));
         registerCosmetic(new CosmeticItem("spark_step", CosmeticType.TRAIL,
                 "<gradient:#feca57:#ff9f43><bold>Jejak Listrik Kilat</bold></gradient>",
                 "Percikan kilat statis berkecepatan tinggi di kakimu.",
-                Material.LIGHTNING_ROD, Particle.ELECTRIC_SPARK, new LevelCondition(45), 2));
-
+                Material.LIGHTNING_ROD, 0, Particle.ELECTRIC_SPARK, VfxModel.LIGHTNING_BURST, null, new LevelCondition(45), 2));
         registerCosmetic(new CosmeticItem("gold_step", CosmeticType.TRAIL,
                 "<gradient:#ffeaa7:#fdcb6e><bold>Jejak Kilau Emas VIP</bold></gradient>",
-                "Partikel debu emas bertaburan mengikuti pergerakanmu.",
-                Material.GOLD_BLOCK, Particle.WAX_ON, new PermissionCondition(Permissions.COSMETICS_VIP, "Rank VIP / Donatur"), 2));
+                "Partikel debu emas & semburan koin mengikuti langkahmu.",
+                Material.GOLD_BLOCK, 0, Particle.WAX_ON, VfxModel.COIN_BURST, null, new PermissionCondition(Permissions.COSMETICS_VIP, "Rank VIP / Donatur"), 2));
 
-        // --- KILL EFFECTS ---
+        // =========================================================================
+        // 6. KILL EFFECTS (Upgraded with effects1 20FPS bursts!)
+        // =========================================================================
         registerCosmetic(new CosmeticItem("lightning_kill", CosmeticType.KILL_EFFECT,
                 "<gradient:#00d2d3:#54a0ff><bold>Sambaran Petir Kosmetik</bold></gradient>",
-                "Petir kosmik menyambar lokasi musuh yang kamu kalahkan.",
-                Material.NETHERITE_SWORD, Particle.ELECTRIC_SPARK, new LevelCondition(25), 1));
-
+                "Petir piksel menyambar lokasi musuh yang kamu kalahkan.",
+                Material.NETHERITE_SWORD, 0, Particle.ELECTRIC_SPARK, VfxModel.LIGHTNING_STRIKE, null, new LevelCondition(25), 1));
         registerCosmetic(new CosmeticItem("confetti_kill", CosmeticType.KILL_EFFECT,
                 "<gradient:#ff9ff3:#feca57><bold>Ledakan Kembang Api Emas</bold></gradient>",
-                "Ledakan konfeti kembang api emas meriah saat eliminasi musuh.",
-                Material.FIREWORK_ROCKET, Particle.TOTEM_OF_UNDYING, new LevelCondition(50), 1));
-
+                "Ledakan bintang & koin emas meriah saat eliminasi musuh.",
+                Material.FIREWORK_ROCKET, 0, Particle.TOTEM_OF_UNDYING, VfxModel.SPARKLE_BURST, null, new LevelCondition(50), 1));
         registerCosmetic(new CosmeticItem("blood_kill", CosmeticType.KILL_EFFECT,
-                "<gradient:#ee5253:#c0392b><bold>Kabut Darah Ksatria</bold></gradient>",
-                "Kabut darah merah pekat meletup saat musuh tersungkur.",
-                Material.REDSTONE, Particle.CRIMSON_SPORE, new LevelCondition(70), 1));
+                "<gradient:#ee5253:#c0392b><bold>Ledakan Nova Ksatria</bold></gradient>",
+                "Ledakan api nova meletup dramatis saat musuh tersungkur.",
+                Material.REDSTONE, 0, Particle.CRIMSON_SPORE, VfxModel.NOVA_EXPLOSION, null, new LevelCondition(70), 1));
+        registerCosmetic(new CosmeticItem("void_skull_kill", CosmeticType.KILL_EFFECT,
+                "<gradient:#a855f7:#e879f9><bold>Pilar Tengkorak Terkutuk</bold></gradient>",
+                "Pilar tengkorak piksel ungu bangkit dari lokasi eliminasi!",
+                Material.WITHER_SKELETON_SKULL, 0, Particle.PORTAL, VfxModel.VOID_SKULL, null, new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Boss Drop"), 1));
+    }
+
+    private void regWing(String id, int cmd, String name, String desc, UnlockCondition cond) {
+        registerCosmetic(new CosmeticItem(id, CosmeticType.WINGS, name, desc, Material.PAPER, cmd, null, null, null, cond, 2));
+    }
+
+    private void regHead(String id, int cmd, String name, String desc, UnlockCondition cond) {
+        registerCosmetic(new CosmeticItem(id, CosmeticType.HEAD, name, desc, Material.PAPER, cmd, null, null, null, cond, 2));
+    }
+
+    private void regPixelAura(String id, int cmd, String name, String desc, Particle fallbackParticle, VfxModel vfx, UnlockCondition cond) {
+        registerCosmetic(new CosmeticItem(id, CosmeticType.AURA, name, desc, Material.PAPER, cmd, fallbackParticle, vfx, null, cond, 16));
     }
 
     public void registerCosmetic(CosmeticItem item) {
@@ -117,6 +261,10 @@ public class CosmeticsManager implements Listener {
     public Optional<CosmeticItem> getCosmetic(String id) {
         if (id == null) return Optional.empty();
         return Optional.ofNullable(cosmetics.get(id.toLowerCase(Locale.ROOT)));
+    }
+
+    public Collection<CosmeticItem> getAllCosmetics() {
+        return Collections.unmodifiableCollection(cosmetics.values());
     }
 
     public List<CosmeticItem> getCosmeticsByType(CosmeticType type) {
@@ -131,7 +279,6 @@ public class CosmeticsManager implements Listener {
 
     public void start() {
         stop();
-        // Sync repeating task on Main Server Thread (every 2 ticks = 100ms)
         particleTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickParticles, 10L, 2L);
     }
 
@@ -140,40 +287,130 @@ public class CosmeticsManager implements Listener {
             particleTask.cancel();
             particleTask = null;
         }
+        saveSync();
+    }
+
+    private void loadState() {
+        if (!stateFile.exists()) return;
+        YamlConfiguration cfg = YamlConfiguration.loadConfiguration(stateFile);
+        ConfigurationSection playersSec = cfg.getConfigurationSection("players");
+        if (playersSec == null) return;
+        for (String uuidStr : playersSec.getKeys(false)) {
+            try {
+                UUID uuid = UUID.fromString(uuidStr);
+                ConfigurationSection pSec = playersSec.getConfigurationSection(uuidStr);
+                if (pSec == null) continue;
+                Map<CosmeticType, String> eq = new ConcurrentHashMap<>();
+                for (CosmeticType t : CosmeticType.values()) {
+                    String v = pSec.getString("equipped." + t.name());
+                    if (v != null && !v.isBlank()) eq.put(t, v.toLowerCase(Locale.ROOT));
+                }
+                if (!eq.isEmpty()) equippedState.put(uuid, eq);
+                List<String> unl = pSec.getStringList("unlocked");
+                if (!unl.isEmpty()) {
+                    Set<String> set = ConcurrentHashMap.newKeySet();
+                    for (String s : unl) set.add(s.toLowerCase(Locale.ROOT));
+                    persistentUnlocks.put(uuid, set);
+                }
+            } catch (IllegalArgumentException ignored) {}
+        }
+    }
+
+    public void saveSync() {
+        YamlConfiguration cfg = new YamlConfiguration();
+        Set<UUID> allUuids = new HashSet<>();
+        allUuids.addAll(equippedState.keySet());
+        allUuids.addAll(persistentUnlocks.keySet());
+        for (UUID uuid : allUuids) {
+            String base = "players." + uuid;
+            Map<CosmeticType, String> eq = equippedState.get(uuid);
+            if (eq != null) {
+                for (Map.Entry<CosmeticType, String> e : eq.entrySet()) {
+                    if (e.getValue() != null) cfg.set(base + ".equipped." + e.getKey().name(), e.getValue());
+                }
+            }
+            Set<String> unl = persistentUnlocks.get(uuid);
+            if (unl != null && !unl.isEmpty()) {
+                cfg.set(base + ".unlocked", new ArrayList<>(unl));
+            }
+        }
+        try {
+            if (stateFile.getParentFile() != null) stateFile.getParentFile().mkdirs();
+            cfg.save(stateFile);
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Gagal menyimpan cosmetics-state.yml: " + ex.getMessage());
+        }
+    }
+
+    public void unlockCosmetic(UUID uuid, String cosmeticId) {
+        if (uuid == null || cosmeticId == null) return;
+        String norm = cosmeticId.toLowerCase(Locale.ROOT);
+        persistentUnlocks.computeIfAbsent(uuid, k -> ConcurrentHashMap.newKeySet()).add(norm);
+        PlayerData data = plugin.getPlayerDataService() != null
+                ? plugin.getPlayerDataService().getCached(uuid).orElse(null)
+                : null;
+        if (data != null) {
+            data.unlockCosmetic(norm);
+        }
+        saveSync();
+    }
+
+    public String getActiveCosmeticId(UUID uuid, CosmeticType type) {
+        if (uuid == null || type == null) return null;
+        Map<CosmeticType, String> eq = equippedState.get(uuid);
+        if (eq != null && eq.containsKey(type)) {
+            return eq.get(type);
+        }
+        PlayerData data = plugin.getPlayerDataService() != null
+                ? plugin.getPlayerDataService().getCached(uuid).orElse(null)
+                : null;
+        if (data == null) return null;
+        return switch (type) {
+            case AURA -> data.getActiveAura();
+            case TRAIL -> data.getActiveTrail();
+            case KILL_EFFECT -> data.getActiveKillEffect();
+            case WINGS -> data.getActiveWings();
+            case HEAD -> data.getActiveHead();
+            case ARMOR_SKIN -> data.getActiveArmorSkin();
+        };
+    }
+
+    public CosmeticItem getActiveCosmeticItem(UUID uuid, CosmeticType type) {
+        String id = getActiveCosmeticId(uuid, type);
+        return id == null ? null : cosmetics.get(id.toLowerCase(Locale.ROOT));
     }
 
     private void tickParticles() {
         tickCounter++;
         currentAngle += 0.25;
-        if (currentAngle > Math.PI * 2) {
-            currentAngle = 0.0;
-        }
+        if (currentAngle > Math.PI * 2) currentAngle = 0.0;
+        VfxDisplayManager vfx = plugin.getVfxDisplayManager();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!player.isValid() || player.isDead()) continue;
+            if (plugin.getVanishManager() != null && plugin.getVanishManager().isVanished(player)) continue;
 
-            PlayerData data = plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null);
-            if (data == null) continue;
-
-            // 1. Tick Head Aura (Interval check)
-            if (data.getActiveAura() != null) {
-                CosmeticItem aura = cosmetics.get(data.getActiveAura().toLowerCase(Locale.ROOT));
-                if (aura != null && aura.getType() == CosmeticType.AURA) {
-                    if (tickCounter % aura.getIntervalTicks() == 0) {
-                        spawnAuraParticles(player, aura.getParticle());
-                    }
+            // 1. Tick Head / Pixel Aura
+            CosmeticItem aura = getActiveCosmeticItem(player.getUniqueId(), CosmeticType.AURA);
+            if (aura != null && tickCounter % aura.getIntervalTicks() == 0) {
+                if (aura.getVfxModel() != null && vfx != null) {
+                    vfx.spawnBillboardVfx(player.getLocation().add(0, 1.15, 0), aura.getVfxModel(), 1.35f, 14, Display.Billboard.CENTER);
+                } else if (aura.getParticle() != null) {
+                    spawnAuraParticles(player, aura.getParticle());
                 }
             }
 
-            // 2. Tick Footstep Trail (Interval check & motion check)
-            if (data.getActiveTrail() != null) {
-                CosmeticItem trail = cosmetics.get(data.getActiveTrail().toLowerCase(Locale.ROOT));
-                if (trail != null && trail.getType() == CosmeticType.TRAIL) {
-                    if (tickCounter % trail.getIntervalTicks() == 0) {
-                        if (player.getVelocity().lengthSquared() > 0.001 || player.isSprinting()) {
-                            player.getWorld().spawnParticle(trail.getParticle(), player.getLocation().add(0, 0.1, 0), 2, 0.15, 0.05, 0.15, 0.02);
-                        }
-                    }
+            // 2. Tick Footstep & Sprint Trail
+            CosmeticItem trail = getActiveCosmeticItem(player.getUniqueId(), CosmeticType.TRAIL);
+            if (trail != null && (player.getVelocity().lengthSquared() > 0.002 || player.isSprinting())) {
+                if (tickCounter % trail.getIntervalTicks() == 0 && trail.getParticle() != null) {
+                    player.getWorld().spawnParticle(trail.getParticle(), player.getLocation().add(0, 0.1, 0), 2, 0.15, 0.05, 0.15, 0.02);
+                }
+                // Crisp effects1 pixel burst behind boots while sprinting (every 8 ticks = 0.4s)
+                if (player.isSprinting() && !player.isSneaking() && tickCounter % 8 == 0
+                        && trail.getVfxModel() != null && vfx != null) {
+                    Location behind = player.getLocation().subtract(player.getLocation().getDirection().setY(0).normalize().multiply(0.55)).add(0, 0.35, 0);
+                    vfx.spawnBillboardVfx(behind, trail.getVfxModel(), 0.95f, 10, Display.Billboard.CENTER);
                 }
             }
         }
@@ -182,15 +419,32 @@ public class CosmeticsManager implements Listener {
     private void spawnAuraParticles(Player player, Particle particle) {
         Location headLoc = player.getLocation().add(0, 2.15, 0);
         double radius = 0.45;
-
-        // Dual-orbit geometry
         double x1 = Math.cos(currentAngle) * radius;
         double z1 = Math.sin(currentAngle) * radius;
-        double x2 = Math.cos(currentAngle + Math.PI) * radius;
-        double z2 = Math.sin(currentAngle + Math.PI) * radius;
-
         player.getWorld().spawnParticle(particle, headLoc.clone().add(x1, 0, z1), 1, 0, 0, 0, 0);
-        player.getWorld().spawnParticle(particle, headLoc.clone().add(x2, 0, z2), 1, 0, 0, 0, 0);
+        player.getWorld().spawnParticle(particle, headLoc.clone().add(-x1, 0, -z1), 1, 0, 0, 0, 0);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        UUID uuid = event.getPlayer().getUniqueId();
+        PlayerData data = plugin.getPlayerDataService() != null
+                ? plugin.getPlayerDataService().getCached(uuid).orElse(null)
+                : null;
+        if (data == null) return;
+        Set<String> unl = persistentUnlocks.get(uuid);
+        if (unl != null) {
+            unl.forEach(data::unlockCosmetic);
+        }
+        Map<CosmeticType, String> eq = equippedState.get(uuid);
+        if (eq != null) {
+            if (eq.containsKey(CosmeticType.WINGS)) data.setActiveWings(eq.get(CosmeticType.WINGS));
+            if (eq.containsKey(CosmeticType.HEAD)) data.setActiveHead(eq.get(CosmeticType.HEAD));
+            if (eq.containsKey(CosmeticType.ARMOR_SKIN)) data.setActiveArmorSkin(eq.get(CosmeticType.ARMOR_SKIN));
+            if (eq.containsKey(CosmeticType.AURA)) data.setActiveAura(eq.get(CosmeticType.AURA));
+            if (eq.containsKey(CosmeticType.TRAIL)) data.setActiveTrail(eq.get(CosmeticType.TRAIL));
+            if (eq.containsKey(CosmeticType.KILL_EFFECT)) data.setActiveKillEffect(eq.get(CosmeticType.KILL_EFFECT));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -199,56 +453,106 @@ public class CosmeticsManager implements Listener {
         Player killer = victim.getKiller();
         if (killer == null) return;
 
-        PlayerData data = plugin.getPlayerDataService().getCached(killer.getUniqueId()).orElse(null);
-        if (data == null || data.getActiveKillEffect() == null) return;
-
-        CosmeticItem killFx = cosmetics.get(data.getActiveKillEffect().toLowerCase(Locale.ROOT));
-        if (killFx == null || killFx.getType() != CosmeticType.KILL_EFFECT) return;
+        CosmeticItem killFx = getActiveCosmeticItem(killer.getUniqueId(), CosmeticType.KILL_EFFECT);
+        if (killFx == null) return;
 
         Location deathLoc = victim.getLocation();
+        VfxDisplayManager vfx = plugin.getVfxDisplayManager();
+        if (killFx.getVfxModel() != null && vfx != null) {
+            vfx.spawnBillboardVfx(deathLoc.clone().add(0, 1.2, 0), killFx.getVfxModel(), 2.1f, 22, Display.Billboard.CENTER);
+        }
         switch (killFx.getId()) {
             case "lightning_kill" -> {
                 deathLoc.getWorld().strikeLightningEffect(deathLoc);
-                deathLoc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, deathLoc.add(0, 1, 0), 25, 0.5, 0.5, 0.5, 0.1);
+                deathLoc.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, deathLoc.clone().add(0, 1, 0), 25, 0.5, 0.5, 0.5, 0.1);
             }
             case "confetti_kill" -> {
-                deathLoc.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, deathLoc.add(0, 1, 0), 40, 0.6, 0.8, 0.6, 0.2);
-                deathLoc.getWorld().spawnParticle(Particle.FIREWORK, deathLoc, 20, 0.4, 0.4, 0.4, 0.05);
+                deathLoc.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, deathLoc.clone().add(0, 1, 0), 40, 0.6, 0.8, 0.6, 0.2);
                 killer.playSound(killer.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_BLAST, 0.8f, 1.2f);
             }
             case "blood_kill" -> {
-                deathLoc.getWorld().spawnParticle(Particle.CRIMSON_SPORE, deathLoc.add(0, 1, 0), 50, 0.5, 0.7, 0.5, 0.1);
+                deathLoc.getWorld().spawnParticle(Particle.CRIMSON_SPORE, deathLoc.clone().add(0, 1, 0), 50, 0.5, 0.7, 0.5, 0.1);
                 killer.playSound(killer.getLocation(), Sound.ENTITY_WITHER_HURT, 0.7f, 1.4f);
             }
-            default -> deathLoc.getWorld().spawnParticle(killFx.getParticle(), deathLoc.add(0, 1, 0), 20, 0.5, 0.5, 0.5, 0.05);
+            default -> {
+                if (killFx.getParticle() != null) {
+                    deathLoc.getWorld().spawnParticle(killFx.getParticle(), deathLoc.clone().add(0, 1, 0), 20, 0.5, 0.5, 0.5, 0.05);
+                }
+            }
         }
     }
 
     public boolean isCosmeticUnlocked(Player player, CosmeticItem item) {
         if (player == null || item == null) return false;
-        PlayerData data = plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null);
+        if (player.hasPermission(Permissions.ADMIN)) return true;
+        Set<String> unl = persistentUnlocks.get(player.getUniqueId());
+        if (unl != null && unl.contains(item.getId().toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        PlayerData data = plugin.getPlayerDataService() != null
+                ? plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null)
+                : null;
         return item.isUnlocked(player, data, plugin);
     }
 
     public void setCosmetic(Player player, CosmeticItem item) {
-        PlayerData data = plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null);
-        if (data == null || item == null) return;
+        if (player == null || item == null) return;
+        UUID uuid = player.getUniqueId();
+        equippedState.computeIfAbsent(uuid, k -> new ConcurrentHashMap<>()).put(item.getType(), item.getId().toLowerCase(Locale.ROOT));
 
-        switch (item.getType()) {
-            case AURA -> data.setActiveAura(item.getId());
-            case TRAIL -> data.setActiveTrail(item.getId());
-            case KILL_EFFECT -> data.setActiveKillEffect(item.getId());
+        PlayerData data = plugin.getPlayerDataService() != null
+                ? plugin.getPlayerDataService().getCached(uuid).orElse(null)
+                : null;
+        if (data != null) {
+            switch (item.getType()) {
+                case AURA -> data.setActiveAura(item.getId());
+                case TRAIL -> data.setActiveTrail(item.getId());
+                case KILL_EFFECT -> data.setActiveKillEffect(item.getId());
+                case WINGS -> data.setActiveWings(item.getId());
+                case HEAD -> data.setActiveHead(item.getId());
+                case ARMOR_SKIN -> data.setActiveArmorSkin(item.getId());
+            }
         }
+
+        CosmeticDisplayManager dm = plugin.getCosmeticDisplayManager();
+        if (dm != null) {
+            if (item.getType() == CosmeticType.WINGS || item.getType() == CosmeticType.HEAD) {
+                dm.refreshPlayer(player, getActiveCosmeticItem(uuid, CosmeticType.WINGS), getActiveCosmeticItem(uuid, CosmeticType.HEAD));
+            } else if (item.getType() == CosmeticType.ARMOR_SKIN) {
+                dm.applyArmorSkin(player, item.getEquipmentAssetId());
+            }
+        }
+        saveSync();
     }
 
     public void clearCosmetic(Player player, CosmeticType type) {
-        PlayerData data = plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null);
-        if (data == null) return;
+        if (player == null || type == null) return;
+        UUID uuid = player.getUniqueId();
+        Map<CosmeticType, String> eq = equippedState.get(uuid);
+        if (eq != null) eq.remove(type);
 
-        switch (type) {
-            case AURA -> data.setActiveAura(null);
-            case TRAIL -> data.setActiveTrail(null);
-            case KILL_EFFECT -> data.setActiveKillEffect(null);
+        PlayerData data = plugin.getPlayerDataService() != null
+                ? plugin.getPlayerDataService().getCached(uuid).orElse(null)
+                : null;
+        if (data != null) {
+            switch (type) {
+                case AURA -> data.setActiveAura(null);
+                case TRAIL -> data.setActiveTrail(null);
+                case KILL_EFFECT -> data.setActiveKillEffect(null);
+                case WINGS -> data.setActiveWings(null);
+                case HEAD -> data.setActiveHead(null);
+                case ARMOR_SKIN -> data.setActiveArmorSkin(null);
+            }
         }
+
+        CosmeticDisplayManager dm = plugin.getCosmeticDisplayManager();
+        if (dm != null) {
+            if (type == CosmeticType.WINGS || type == CosmeticType.HEAD) {
+                dm.refreshPlayer(player, getActiveCosmeticItem(uuid, CosmeticType.WINGS), getActiveCosmeticItem(uuid, CosmeticType.HEAD));
+            } else if (type == CosmeticType.ARMOR_SKIN) {
+                dm.applyArmorSkin(player, null);
+            }
+        }
+        saveSync();
     }
 }

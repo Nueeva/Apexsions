@@ -180,10 +180,13 @@ public class LevelManager {
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
 
-            // Particle Halo & Burst
+            // Particle Halo & Burst + Custom V5 Pixel-Art Level-Up VFX
             org.bukkit.Location pLoc = player.getLocation().clone();
             pLoc.getWorld().spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, pLoc.add(0, 1, 0), 60, 0.6, 0.8, 0.6, 0.15);
             pLoc.getWorld().spawnParticle(org.bukkit.Particle.FIREWORK, pLoc, 35, 0.5, 0.5, 0.5, 0.1);
+            if (plugin.getVfxDisplayManager() != null) {
+                plugin.getVfxDisplayManager().playLevelUpCelebration(player);
+            }
 
             // Chat Announcement (clean, concise, zero border walls)
             String unified = plugin.getApi() != null

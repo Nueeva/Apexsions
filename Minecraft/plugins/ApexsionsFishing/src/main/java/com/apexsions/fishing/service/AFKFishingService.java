@@ -715,6 +715,7 @@ public class AFKFishingService {
                 world.spawnParticle(Particle.REVERSE_PORTAL, burst, 24, 0.45, 0.65, 0.45, 0.12);
                 world.spawnParticle(Particle.END_ROD, burst, 18, 0.40, 0.65, 0.40, 0.06);
                 world.spawnParticle(Particle.FIREWORK, burst, 12, 0.35, 0.50, 0.35, 0.06);
+                triggerCoreFishingVfx(origin, true);
             }
         } else if (rarity == FishRarity.LEGENDARY) {
             if (plugin.getConfig().getBoolean("settings.broadcasts.legendary-catch", true)) {
@@ -744,6 +745,7 @@ public class AFKFishingService {
                 Location burst = origin.clone().add(0.0, 1.0, 0.0);
                 world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 20, 0.40, 0.50, 0.40, 0.14);
                 world.spawnParticle(Particle.END_ROD, burst, 10, 0.32, 0.45, 0.32, 0.05);
+                triggerCoreFishingVfx(origin, true);
             } else if (origin != null) {
                 player.playSound(origin, "minecraft:entity.player.levelup", 0.8f, 1.35f);
             }
@@ -761,8 +763,18 @@ public class AFKFishingService {
                 Location burst = origin.clone().add(0.0, 1.0, 0.0);
                 world.spawnParticle(Particle.WITCH, burst, 12, 0.35, 0.35, 0.35, 0.02);
                 world.spawnParticle(Particle.END_ROD, burst, 6, 0.25, 0.35, 0.25, 0.03);
+                triggerCoreFishingVfx(origin, false);
             }
         }
+    }
+
+    private void triggerCoreFishingVfx(Location loc, boolean secretOrLegendary) {
+        if (loc == null) return;
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                com.apexsions.core.api.ApexsionsCoreProvider.get().playFishingCatchVfx(loc, secretOrLegendary);
+            }
+        } catch (Throwable ignored) {}
     }
 
     /**
