@@ -729,7 +729,7 @@ public class NameplateManager implements Listener {
         boolean monarch = resolveIsMonarch(player, kingdomKey);
 
         Component line1 = mm.deserialize(
-                IdentityFormatter.formatNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
+                IdentityFormatter.formatTieredNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
         );
         Component line2 = mm.deserialize(
                 IdentityFormatter.formatNameplateRankPrefixMiniMessage(rankKey, useCardGlyph)

@@ -1,57 +1,60 @@
 # ==============================================================================
-# Apexsions — Level & Prestige Titles Configuration (titles.yml)
-# Gelar murni yang otomatis dipadukan menjadi "{Title} of {Kingdom}"
-# Contoh: Warrior of Zenithar, Knight of Solterra, Warden of Sylvamoor
+# Apexsions — RPG Kingdom Level & Prestige Titles Configuration (titles.yml)
+# Gelar RPG berbasis lore kerajaan, otomatis dipadukan menjadi "{Title} of {Kingdom}"
+# Contoh: Stormguard of Zenithar, Sunblade of Solterra, Archdruid of Sylvamoor
 # ==============================================================================
 
 level-titles:
   default:
-    "1-10": "Novice"
-    "11-20": "Scout"
-    "21-30": "Warrior"
-    "31-40": "Knight"
+    "1-10": "Drifter"
+    "11-20": "Wayfarer"
+    "21-30": "Pathfinder"
+    "31-40": "Sellsword"
     "41-50": "Vanguard"
-    "51-60": "Commander"
-    "61-70": "Champion"
-    "71-80": "Hero"
-    "81-90": "Legend"
-    "91-100": "Paragon"
+    "51-60": "Battlemaster"
+    "61-70": "Highblade"
+    "71-80": "Mythbreaker"
+    "81-90": "Grand Champion"
+    "91-100": "Eternal Paragon"
 
+  # ZENITHAR — Kerajaan Langit, Badai & Benteng Emas
   ZENITHAR:
-    "1-10": "Acolyte"
-    "11-20": "Scout"
-    "21-30": "Warrior"
-    "31-40": "Knight"
-    "41-50": "Templar"
-    "51-60": "Commander"
-    "61-70": "Archon"
-    "71-80": "Celestial"
-    "81-90": "Paragon"
-    "91-100": "Emperor"
+    "1-10": "Squire"
+    "11-20": "Galeblade"
+    "21-30": "Stormguard"
+    "31-40": "Skyknight"
+    "41-50": "Tempest Templar"
+    "51-60": "Thunder Marshal"
+    "61-70": "Aegis Paladin"
+    "71-80": "Valiant Seraph"
+    "81-90": "Celestial Paragon"
+    "91-100": "Stormborne Primarch"
 
+  # SOLTERRA — Kerajaan Surya, Api & Dinasti Gurun
   SOLTERRA:
-    "1-10": "Nomad"
-    "11-20": "Scout"
-    "21-30": "Warrior"
-    "31-40": "Knight"
-    "41-50": "Vanguard"
-    "51-60": "Warlord"
-    "61-70": "Champion"
-    "71-80": "Sovereign"
-    "81-90": "Overlord"
-    "91-100": "Lord"
+    "1-10": "Emberkin"
+    "11-20": "Dunerider"
+    "21-30": "Sunblade"
+    "31-40": "Cinder Knight"
+    "41-50": "Pyre Vanguard"
+    "51-60": "Crimson Warlord"
+    "61-70": "Solar Champion"
+    "71-80": "Phoenix Legate"
+    "81-90": "Radiant Imperator"
+    "91-100": "Solaris Exarch"
 
+  # SYLVAMOOR — Kerajaan Rimba Purba, Akar & Roh Alam
   SYLVAMOOR:
-    "1-10": "Citizen"
-    "11-20": "Keeper"
-    "21-30": "Warden"
-    "31-40": "Knight"
-    "41-50": "Ranger"
-    "51-60": "Druid"
-    "61-70": "Guardian"
-    "71-80": "Elder"
-    "81-90": "Sovereign"
-    "91-100": "Avatar"
+    "1-10": "Briarborn"
+    "11-20": "Wildrunner"
+    "21-30": "Thornblade"
+    "31-40": "Grove Sentinel"
+    "41-50": "Verdant Ranger"
+    "51-60": "Archdruid"
+    "61-70": "Oathkeeper"
+    "71-80": "Elder Sage"
+    "81-90": "Sylvan Oracle"
+    "91-100": "Primordial Avatar"
 
 # ==============================================================================
 # Prestige Honorific Titles Vault (/titles, /gelar, /tags)
@@ -60,87 +63,87 @@ level-titles:
 
 prestige-titles:
   novice:
-    display: "Novice"
-    description: "Gelar awal untuk pemain baru di Apexsions."
+    display: "Oathbound"
+    description: "Langkah pertama seorang petualang di tanah Apexsions."
     permission: "apexsions.title.novice"
     level: 1
 
   apprentice:
-    display: "Apprentice"
-    description: "Mulai memahami kehidupan di wilayah kerajaan."
+    display: "Wayfarer"
+    description: "Penjelajah yang mulai menorehkan nama di wilayah kerajaan."
     permission: "apexsions.title.apprentice"
     level: 10
 
   warrior:
-    display: "Warrior"
-    description: "Prajurit teruji di medan tempur kerajaan."
+    display: "Vanguard"
+    description: "Garda tempur teruji di medan pertempuran kerajaan."
     permission: "apexsions.title.warrior"
     level: 25
 
   champion:
-    display: "Champion"
-    description: "Juara yang diakui di seluruh wilayah kerajaan."
+    display: "Highblade"
+    description: "Pendekar pilihan yang disegani di seluruh penjuru realm."
     permission: "apexsions.title.champion"
     level: 50
 
   legend:
-    display: "Legend"
-    description: "Nama yang dikenang dalam sejarah Apexsions."
+    display: "Dawnbreaker"
+    description: "Pahlawan legendaris yang namanya tercatat dalam sejarah Apexsions."
     permission: "apexsions.title.legend"
     level: 75
 
   mythic:
-    display: "Mythic"
-    description: "Pencapaian tertinggi di level maksimal 100."
+    display: "Eternal Paragon"
+    description: "Puncak kejayaan bagi legenda hidup Level 100."
     permission: "apexsions.title.mythic"
     level: 100
 
   zenith_blade:
-    display: "Blade"
-    description: "Ksatria pelindung kota emas Zenithar."
+    display: "Stormblade"
+    description: "Ksatria pedang badai penjaga benteng emas Zenithar."
     permission: "apexsions.title.zenith_blade"
     kingdom: "ZENITHAR"
     kingdom-level: 20
 
   sol_flame:
-    display: "Flame"
-    description: "Garda depan peradaban api Solterra."
+    display: "Sunforged"
+    description: "Ksatria ditempa bara surya dari dinasti Solterra."
     permission: "apexsions.title.sol_flame"
     kingdom: "SOLTERRA"
     kingdom-level: 20
 
   sylva_warden:
-    display: "Warden"
-    description: "Penjaga alam dan rimba Sylvamoor."
+    display: "Thornheart"
+    description: "Penjaga rahasia rimba purba dan roh alam Sylvamoor."
     permission: "apexsions.title.sylva_warden"
     kingdom: "SYLVAMOOR"
     kingdom-level: 20
 
   sultan:
-    display: "Sultan"
-    description: "Gelar khusus bagi pedagang besar dan donatur."
+    display: "Grand Tycoon"
+    description: "Gelar kehormatan bagi saudagar besar dan patron kerajaan."
     permission: "apexsions.title.sultan"
 
   raja_zenithar:
     display: "Monarch of Zenithar"
-    description: "Penguasa tertinggi Kerajaan Zenithar."
+    description: "Penguasa tertinggi tahta Kerajaan Zenithar."
     permission: "apexsions.title.raja_zenithar"
     monarch: "ZENITHAR"
 
   raja_solterra:
     display: "Monarch of Solterra"
-    description: "Penguasa tertinggi Kerajaan Solterra."
+    description: "Penguasa tertinggi tahta Kerajaan Solterra."
     permission: "apexsions.title.raja_solterra"
     monarch: "SOLTERRA"
 
   raja_sylvamoor:
     display: "Monarch of Sylvamoor"
-    description: "Penguasa tertinggi Kerajaan Sylvamoor."
+    description: "Penguasa tertinggi tahta Kerajaan Sylvamoor."
     permission: "apexsions.title.raja_sylvamoor"
     monarch: "SYLVAMOOR"
 
   monarch:
     display: "Monarch"
-    description: "Gelar resmi pemegang tahta kerajaan."
+    description: "Gelar resmi pemegang mahkota kerajaan."
     permission: "apexsions.title.monarch"
     monarch: "ANY"

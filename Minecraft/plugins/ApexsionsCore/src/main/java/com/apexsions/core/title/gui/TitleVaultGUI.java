@@ -59,19 +59,26 @@ public class TitleVaultGUI implements InventoryHolder {
         inventory.setItem(46, decor);
         inventory.setItem(52, decor);
 
-        // Header Slot 4: Info Active Title
+        // Header Slot 4: Info Active Title & RPG Level Title
         PlayerData data = plugin.getPlayerDataService().getCached(player.getUniqueId()).orElse(null);
-        String activeTitle = (data != null && data.getActiveTitle() != null) ? data.getActiveTitle() : "<gray>Tidak Ada (Polos)</gray>";
+        String activeTitle = (data != null && data.getActiveTitle() != null && !data.getActiveTitle().isBlank())
+                ? data.getActiveTitle()
+                : "<gray>Otomatis (Gelar Level Kerajaan)</gray>";
+        String liveIdentity = plugin.getApi() != null
+                ? plugin.getApi().getUnifiedTitleOfKingdomFormatted(player.getUniqueId())
+                : plugin.getLevelManager().getLevelTitle(player.getUniqueId());
+        int level = data != null ? data.getLevel() : 1;
 
         ItemStack header = new ItemStack(Material.NAME_TAG);
         ItemMeta hMeta = header.getItemMeta();
         if (hMeta != null) {
-            hMeta.displayName(mm.deserialize("<#f5c542><bold>Status Gelar Aktif</bold></#f5c542>"));
+            hMeta.displayName(mm.deserialize("<#f5c542><bold>Status Gelar & Identitas Kerajaan</bold></#f5c542>"));
             List<Component> lore = new ArrayList<>();
-            lore.add(mm.deserialize("<gray>Gelar Terpasang:</gray> " + activeTitle));
-            lore.add(mm.deserialize("<gray>Gelar akan tampil di samping namamu di chat dan di atas kepala!</gray>"));
+            lore.add(mm.deserialize("<gray>Identitas Aktif:</gray> " + liveIdentity));
+            lore.add(mm.deserialize("<gray>Level Kerajaan:</gray> <#f5c542>Lv. " + level + "</#f5c542> <dark_gray>(warna gelar berevolusi tiap tier!)</dark_gray>"));
+            lore.add(mm.deserialize("<gray>Gelar Kehormatan:</gray> " + activeTitle));
             lore.add(Component.empty());
-            lore.add(mm.deserialize("<yellow>Pilih salah satu gelar yang terbuka di bawah untuk memasangnya.</yellow>"));
+            lore.add(mm.deserialize("<yellow>Pilih gelar kehormatan di bawah untuk menimpa gelar level.</yellow>"));
             hMeta.lore(lore);
             header.setItemMeta(hMeta);
         }

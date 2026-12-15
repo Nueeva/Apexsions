@@ -314,6 +314,79 @@ public final class IdentityFormatter {
     }
 
     /**
+     * Builds a progressive RPG visual "{Title} of {Kingdom}" whose MiniMessage palette
+     * evolves with the player's level tier (1-20 clean tint, 21-60 kingdom gradient,
+     * 61-80 luminous bold gradient, 81-100 royal gold-infused apex gradient).
+     * 100% MiniMessage (crisp on both Java & Bedrock, zero PUA boxes or emoji clutter).
+     */
+    public static @NotNull String formatTieredTitleOfKingdomMiniMessage(
+            @Nullable String activeOrLevelTitle,
+            @Nullable String kingdomKey,
+            @Nullable String kingdomDisplayFallback,
+            @Nullable String rankKey,
+            int level,
+            boolean isMonarch
+    ) {
+        String plain = formatTitleOfKingdomPlain(activeOrLevelTitle, kingdomKey, kingdomDisplayFallback, rankKey, isMonarch);
+        String kKey = kingdomKey != null ? kingdomKey.toUpperCase(Locale.ROOT).trim() : "NONE";
+        int lvl = Math.max(1, level);
+
+        if (isMonarch) {
+            return "<gradient:#fef08a:#f5c542:#ea580c><bold>" + plain + "</bold></gradient>";
+        }
+        if ("AETHERION".equals(kKey)) {
+            return "<gradient:#7dd3fc:#38bdf8:#818cf8><bold>" + plain + "</bold></gradient>";
+        }
+
+        String[] grad = switch (kKey) {
+            case "ZENITHAR" -> lvl >= 81 ? new String[]{"#fef9c3", "#f5c542", "#38bdf8"}
+                    : lvl >= 61 ? new String[]{"#fde047", "#f59e0b", "#fbbf24"}
+                    : lvl >= 21 ? new String[]{"#fde68a", "#f5c542"}
+                    : null;
+            case "SOLTERRA" -> lvl >= 81 ? new String[]{"#fef08a", "#f97316", "#ef4444"}
+                    : lvl >= 61 ? new String[]{"#fb923c", "#ef4444", "#dc2626"}
+                    : lvl >= 21 ? new String[]{"#fca5a5", "#ef5350"}
+                    : null;
+            case "SYLVAMOOR" -> lvl >= 81 ? new String[]{"#fef08a", "#34d399", "#059669"}
+                    : lvl >= 61 ? new String[]{"#6ee7b7", "#2ecc71", "#10b981"}
+                    : lvl >= 21 ? new String[]{"#86efac", "#2ecc71"}
+                    : null;
+            default -> lvl >= 81 ? new String[]{"#fef08a", "#cbd5e1", "#94a3b8"}
+                    : lvl >= 61 ? new String[]{"#e2e8f0", "#94a3b8"}
+                    : null;
+        };
+
+        if (grad == null) {
+            String hex = getKingdomHex(kKey);
+            return "<" + hex + ">" + plain + "</" + hex + ">";
+        }
+        String tag = "<gradient:" + String.join(":", grad) + ">";
+        return lvl >= 61 ? tag + "<bold>" + plain + "</bold></gradient>" : tag + plain + "</gradient>";
+    }
+
+    /**
+     * Builds Line 1 of the overhead floating nameplate with progressive RPG level-tier visuals.
+     */
+    public static @NotNull String formatTieredNameplateLine1MiniMessage(
+            @Nullable String activeOrLevelTitle,
+            @Nullable String kingdomKey,
+            @Nullable String kingdomDisplayFallback,
+            int level,
+            boolean isMonarch
+    ) {
+        int lvl = Math.max(1, level);
+        String lvlTag = lvl >= 81
+                ? "<gradient:#fef08a:#f5c542><bold>Lv. " + lvl + "</bold></gradient>"
+                : lvl >= 51
+                ? "<#f5c542><bold>Lv. " + lvl + "</bold></#f5c542>"
+                : "<#f5c542>Lv. " + lvl + "</#f5c542>";
+        String styledIdentity = formatTieredTitleOfKingdomMiniMessage(
+                activeOrLevelTitle, kingdomKey, kingdomDisplayFallback, null, lvl, isMonarch
+        );
+        return lvlTag + " <#94a3b8>·</#94a3b8> " + styledIdentity;
+    }
+
+    /**
      * Builds Line 1 of the overhead floating nameplate: "Lv. {level} · {Title} of {Kingdom}".
      * Places Level cleanly upfront in warm gold so players immediately spot progression without clutter.
      */

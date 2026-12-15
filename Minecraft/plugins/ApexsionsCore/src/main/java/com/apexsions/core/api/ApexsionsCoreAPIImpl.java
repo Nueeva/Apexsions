@@ -166,10 +166,20 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
 
     @Override
     public @NotNull String getUnifiedTitleOfKingdomFormatted(@NotNull UUID uuid) {
+        PlayerData data = plugin.getPlayerDataService().getCached(uuid).orElse(null);
+        org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(uuid);
+        String pName = player != null ? player.getName() : (data != null ? data.getUsername() : "Player");
+        int level = data != null ? data.getLevel() : 1;
+        String rankKey = getPlayerRankKey(uuid);
         String kingdomKey = getPlayerRegionKey(uuid);
-        String plain = getUnifiedTitleOfKingdom(uuid);
-        String hex = IdentityFormatter.getKingdomHex(kingdomKey);
-        return "<" + hex + ">" + plain + "</" + hex + ">";
+        String kingdomDisplay = getRegion(uuid) != null ? getRegion(uuid).getDisplayName() : kingdomKey;
+        String activeTitle = (data != null && data.getActiveTitle() != null && !data.getActiveTitle().isBlank()
+                && !data.getActiveTitle().equalsIgnoreCase("none") && !data.getActiveTitle().equalsIgnoreCase("wanderer"))
+                ? data.getActiveTitle()
+                : plugin.getLevelManager().getLevelTitle(uuid);
+        String kingName = plugin.getConfigManager().getKingdomKing(kingdomKey);
+        boolean isMonarch = kingName != null && pName.equalsIgnoreCase(kingName);
+        return IdentityFormatter.formatTieredTitleOfKingdomMiniMessage(activeTitle, kingdomKey, kingdomDisplay, rankKey, level, isMonarch);
     }
 
     @Override
