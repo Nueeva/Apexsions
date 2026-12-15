@@ -224,7 +224,7 @@ public class TradeSession {
         });
 
         if (!transferSuccess) {
-            state = TradeState.NEGOTIATING;
+            state = TradeState.ACTIVE;
             this.temporarilyClosing = false;
             cancelTrade(null, "Saldo salah satu pemain tidak mencukupi saat penyelesaian trade");
             return;
