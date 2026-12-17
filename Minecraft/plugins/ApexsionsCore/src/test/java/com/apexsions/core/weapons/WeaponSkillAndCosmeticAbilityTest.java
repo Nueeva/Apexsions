@@ -68,9 +68,9 @@ class WeaponSkillAndCosmeticAbilityTest {
                         "Bow/Crossbow weapon must use ARCANE_VOLLEY skill1: " + def.id());
             }
         }
-        assertEquals(SignaturePassive.STARMARKED_EXPLOSION, engine.getProfile("galaxy_dagger").passive());
-        assertEquals(SignaturePassive.HEMORRHAGE_BLEED, engine.getProfile("samurai_katana").passive());
-        assertEquals(SignaturePassive.EXECUTE_BELOW_30, engine.getProfile("oni_kanabo").passive());
+        assertEquals(WeaponSkillArchetype.SignaturePassive.STARMARKED_EXPLOSION, engine.getProfile("galaxy_dagger").passive());
+        assertEquals(WeaponSkillArchetype.SignaturePassive.HEMORRHAGE_BLEED, engine.getProfile("samurai_katana").passive());
+        assertEquals(WeaponSkillArchetype.SignaturePassive.EXECUTE_BELOW_30, engine.getProfile("oni_kanabo").passive());
     }
 
     @Test
