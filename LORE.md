@@ -72,6 +72,12 @@ Dahulu dikenal sebagai ranah bayang-bayang yang tenang (*The Umbral Realm*). Nam
 * **Karakter Filosofis:** Terlalu banyak entropi akan menghancurkan wujud fisik materi menjadi kekacauan tanpa bentuk (*Infinite Decay*).
 * **Energi Kehampaan:** Dikenal sebagai **Void Energy**. Ketika portal buatan manusia meledak di masa lampau, Umbra terdistorsi menjadi **Dark Dimension**, melahirkan mutasi mengerikan pada makhluk hidup yang terpapar (*The Corrupted Legion*).
 
+### 4. Lapisan Ambang Dimensi & Segel Conclave (*Threshold Realms*)
+Di antara benua fana dan samudra entropi Umbra, terbentang dua lapisan ambang yang mengatur keseimbangan peradaban:
+* **The Cinder Veil (*Nether* — Lapisan Kerak Bawah):** Lapisan penyangga vulkanik yang menahan luapan panas entropi di bawah kerak benua Apexsions. Pada **Fase 1 (Fajar Tiga Kerajaan)**, **The Aetherial Conclave menyegel seluruh gerbang portal menuju Cinder Veil** agar peradaban fana fokus menata tiga kerajaan terlebih dahulu sebelum panas bawah tanah dilepaskan pada **Fase 2**.
+* **The Fractured Edge (*The End* — Tepian Kehampaan):** Gugusan pulau terluar realitas tempat energi Umbra merembes paling parah melalui Stronghold tua. Kebocoran tersebut memancarkan kutukan **Void Corrosion** (*Korosi Kehampaan*) yang menggerogoti raga fana di sekitar gerbang maupun di dalamnya. Hanya pengelana yang menempa sihir pelindung **Void Ward** serta merakit relik **Aegis Stabilizer** (perpaduan sumber daya 3 kerajaan & bahan langka *Cinder Veil*) yang sanggup menembusnya pada **Fase 3**.
+* **Kebangkitan Celah Umbra (*Umbra Rising*):** Tumbangnya *Corrupted Void Sovereign Drake* di Tepian Kehampaan mematahkan penyangga terluar realitas, membuat celah-celah kecil **Umbra** (*Dynamic Rift Anchors*) mulai muncul dan melebar di alam liar benua. Untuk mencegah benua tenggelam dalam entropi, koalisi tiga kerajaan wajib meracik penawar personal (**Aetherial Draught**) serta menggelar **Ritual of Equilibrium** hingga puncak **The Second Rift (Fase 4)**.
+
 ---
 
 ## 📖 Bab II: Kejayaan Kuno Sions & Tragedi Sang Kaisar (The Fall of Sions)
@@ -482,9 +488,14 @@ ERA OF TRIARCH AWAKENING        THE FRACTURED CONCORD           THE SECOND RIFT 
 ```
 
 ### 🟢 SEASON I: Era of Triarch Awakening & Resonant Surge (Fajar Tiga Kedaulatan)
-* **Periode:** Bulan 1 s.d. Bulan 4 *(Musim Berjalan Saat Ini - 120 Hari)*
-* **Fokus Narasi:** Masa konsolidasi peradaban fana pasca-eksodus. Tiga kerajaan mendirikan fondasi ibukota, memperkuat benteng perbatasan, membuka rute perdagangan awal, hingga di bulan ke-3 dan ke-4 gelombang resonansi kehampaan (*Void Resonance*) mulai memunculkan *Umbral Shards* di gua bawah tanah terdalam (`Y < -40`).
-* **Gameplay:** Pemain memilih kerajaan (`/k choose`), mengklaim teritori (`/k claim`), memacu ekonomi perbendaharaan, dan berlomba mengamankan deposit mineral langka sebelum bencana retakan meluas.
+* **Periode:** Bulan 1 s.d. Bulan 4 *(Musim Berjalan Saat Ini - 120 Hari, terbagi menjadi 4 Fase Berjenjang)*
+* **Fokus Narasi:** Masa konsolidasi peradaban fana pasca-eksodus di bawah pengawasan Segel Conclave. Tiga kerajaan mendirikan fondasi ibukota, memperkuat benteng perbatasan, membuka rute perdagangan awal, hingga perlahan membuka segel *Cinder Veil* (Nether), menembus *Fractured Edge* (The End) yang terkorosi, dan menghadapi perluasan awal celah **Umbra** di penghujung musim.
+* **Peta 4 Fase Season I (120 Hari):**
+  * **Fase 1 — *Triarch Dawn* (Minggu 1–3 / Hari 1–21):** Gerbang Nether & The End disegel Conclave (`/ac portal`). Pemain fokus membangun 3 kerajaan, ekonomi, memancing 3D, World Boss Overworld, dan dungeon Terra Interdicta hingga target komunitas pembuka segel tercapai.
+  * **Fase 2 — *Cinder Veil* (Minggu 4–6 / Hari 22–42):** Gerbang Nether resmi dibuka. Ekspedisi menghadapi monster Tier 4 untuk mengumpulkan bahan penempaan enchant **Void Ward** dan relik **Aegis Stabilizer**.
+  * **Fase 3 — *Fractured Edge & Umbra Rising* (Minggu 7–10 / Hari 43–70):** The End ditembus dengan pelindung anti-**Void Corrosion**. Runtuhnya *Void Sovereign Drake* memicu munculnya celah-celah **Umbra** di alam liar; pemain berburu penawar (**Aetherial Draught** & **Ritual of Equilibrium**).
+  * **Fase 4 — *The Second Rift* (Minggu 11–16 / Hari 71–120):** Gerbang utama menuju dimensi **Umbra** terbuka penuh di Terra Interdicta; koalisi tiga kerajaan menyerbu Boss Inti untuk menuntaskan penawar global dan menutup siklus Season I.
+* **Gameplay:** Pemain baru dibimbing lewat **Kompas Panduan (`/menu`)**, memilih kerajaan (`/k choose`), mengklaim teritori (`/claim`), memacu ekonomi perbendaharaan, dan menaklukkan fase demi fase bersama komunitas.
 * **Akhir Musim (Hari ke-120):** Ledakan anomali perbatasan menutup siklus Season I dan memicu rekonstruksi dunia baru.
 
 ### 🟡 SEASON II: The Fractured Concord & War of Sovereignty (Retakan Aliansi & Perang Kedaulatan)
@@ -546,6 +557,8 @@ Setiap kali pergantian Season 4 Bulanan (120 Hari) tiba, server melakukan **Rese
 | Sistem / Fitur | Berkas Kode & Konfigurasi Utama | Data / Logika Lore yang Terhubung |
 | :--- | :--- | :--- |
 | **Identitas & Koordinat Kerajaan** | `Minecraft/plugins/ApexsionsCore/src/main/resources/kingdoms/kingdoms.yml` | Nama display, icon, koordinat ibukota, bioma khas, raja, pajak wilayah, buff, nerf, dan titles. |
+| **Segel Dimensi Musiman (Fase 1–4)** | `com.apexsions.core.phase.PhaseGateManager` & `PhaseGateListener` | Mengunci penyalaan/masuk portal Nether (*Cinder Veil*) & The End (*Fractured Edge*) serta teleport lintas-dimensi via `config.yml` (`phase-gate.*`) dan perintah live `/ac portal`. |
+| **Onboarding Hub & Tips Kontekstual** | `com.apexsions.core.onboarding.OnboardingManager` & `OnboardingHubGUI` | Menu Utama 27-slot ramah Bedrock (`/menu`, `/panduan`), Kompas Panduan hotbar bertanda PDC, dan 6 tips *Just-in-Time* sekali seumur hidup di `onboarding.yml`. |
 | **Modifikasi Atribut Fisik (Paper)** | `com.apexsions.core.kingdom.KingdomBuffManager` | Injeksi atribut Paper: `MAX_HEALTH`, `MOVEMENT_SPEED`, `LUCK`, `BLOCK_BREAK_SPEED`, heartbeat task altitude sickness `Y > 110`. |
 | **Kalkulasi Tempur & Pertanian** | `com.apexsions.core.kingdom.KingdomBuffListener` | `EntityPotionEffectEvent` (racun), `EntityDamageEvent` (api/defense), `EntityDamageByEntityEvent` (damage/crit), `MoistureChangeEvent` (farmland), `FoodLevelChangeEvent` (lapar), `PlayerItemConsumeEvent` (santapan higienis). |
 | **RPG Stat Scaling & Diminishing Curves** | `com.apexsions.core.level.stat.PlayerStatCalculator` & `PlayerAttributeService` | Pertumbuhan fisik berkala per level: Max HP (maks +12.0 HP $\rightarrow$ 32 HP / 16 hati), Attack (maks +1.90), Pengali PvE (+50.0%), dan Resistensi monster (10%). |

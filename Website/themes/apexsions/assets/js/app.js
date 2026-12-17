@@ -273,7 +273,7 @@ const APX_I18N = {
         // World & Lore
         world_kicker: 'LORE & TIGA KERAJAAN',
         world_title: 'Runtuhnya Kekaisaran Sions & Eksodus Tiga Kerajaan',
-        world_lead: 'Dahulu kala, satu peradaban tunggal yang mahaluas, <strong>Kekaisaran Sions</strong>, menaungi seluruh benua Apexsions dalam kemakmuran tanpa pernah menyentuh ilmu hitam. Namun kehancuran tak terelakkan tiba ketika ambisi kaisar terakhir memaksakan pembukaan portal ke <strong>Dimensi Kegelapan Umbra</strong> demi meraih keabadian. Kekuatan gelap yang meluap meremukkan ibukota agung kekaisaran dan memicu <em>Eksodus Akbar</em> ke tiga penjuru: dinasti kerajaan melarikan diri ke timur (<strong>Zenithar</strong>), kaum pekerja dan penjaga rimba ke barat (<strong>Sylvamoor</strong>), serta para pesulap agung dan prajurit tempur terkuat ke cadas selatan (<strong>Solterra</strong>).',
+        world_lead: 'Dahulu kala, satu peradaban tunggal yang mahaluas, <strong>Kekaisaran Sions</strong>, menaungi seluruh benua Apexsions. Kehancuran tiba ketika sang kaisar terakhir memprakarsai <em>Operasi Tabula Obscura</em> dan membuka celah ke <strong>Dimensi Kegelapan Umbra</strong> demi membebaskan manusia dari pengawasan Aetherion. Ledakan <em>Dark Rift</em> menenggelamkan ibukota menjadi <strong>Laut Interdicta</strong> dan memicu <em>Eksodus Akbar</em> ke tiga penjuru: <strong>Zenithar</strong> (Timur Laut), <strong>Solterra</strong> (Timur), dan <strong>Sylvamoor</strong> (Barat). Kini pada <strong>Fase 1</strong>, <em>Aetherial Conclave</em> menyegel gerbang Nether (<em>Cinder Veil</em>) dan The End (<em>Fractured Edge</em>) hingga tiga kerajaan cukup kuat menahan <strong>Void Corrosion</strong> dan kebangkitan celah Umbra.',
 
         // Kingdoms
         label_characteristics: 'Karakteristik Wilayah',
@@ -1359,7 +1359,7 @@ const APX_I18N = {
         // World & Lore
         world_kicker: 'LORE & THREE KINGDOMS',
         world_title: 'Fall of the Sions Empire & Exodus of the Three Kingdoms',
-        world_lead: 'Long ago, a single vast civilization, the <strong>Sions Empire</strong>, ruled over the entire continent of Apexsions in prosperity without ever touching dark arts. Yet inevitable doom struck when the final emperor\'s ambition forced the opening of a portal to the <strong>Umbra Dark Dimension</strong> to attain immortality. The surging chaotic darkness shattered the imperial capital and triggered the <em>Great Exodus</em> in three directions: the royal dynasty fled eastward (<strong>Zenithar</strong>), the laborers and wildwood guardians westward (<strong>Sylvamoor</strong>), and supreme battle arcanists and veteran warriors to the southern crags (<strong>Solterra</strong>).',
+        world_lead: 'Long ago, a single vast civilization, the <strong>Sions Empire</strong>, united the entire continent of Apexsions. Ruin arrived when the final emperor launched <em>Operation Tabula Obscura</em>, tearing open a rift to the <strong>Umbra Dark Dimension</strong> to break free from Aetherion\'s oversight. The <em>Dark Rift</em> sank the capital into the <strong>Sea of Interdicta</strong> and sparked the <em>Great Exodus</em> of <strong>Zenithar</strong> (Northeast), <strong>Solterra</strong> (East), and <strong>Sylvamoor</strong> (West). In <strong>Phase 1</strong>, the <em>Aetherial Conclave</em> seals both the Nether (<em>Cinder Veil</em>) and The End (<em>Fractured Edge</em>) until the three realms grow strong enough to withstand <strong>Void Corrosion</strong> and the awakening Umbra rifts.',
 
         // Kingdoms
         label_characteristics: 'Territory Characteristics',
@@ -3934,31 +3934,26 @@ const WIKI_DATA = {
         '1': `<h1>First 15 Minutes Guide: From Wanderer to Sovereign Citizen</h1>
 <p>Welcome to <strong>Apexsions: The Peak Civilizations</strong>! You might feel the vastness of this kingdom universe is overwhelming at first glance. Fear not! Simply follow this 15-minute roadmap to become self-sufficient, establish your first shelter, and earn your initial Rupiah:</p>
 <hr>
-<h3>⏱ Minutes 0–2: Arrival at Spawn &amp; Claim Starter Kit</h3>
+<h3>⏱ Minutes 0–2: Arrival at Spawn &amp; Open Guide Compass (<code>/menu</code>)</h3>
 <ol>
-<li>You will materialize at the grand court of <strong>Spawn Nexus</strong>.</li>
-<li>Immediately execute the command:
-<div class="apx-code-block-wrap"><pre><code>/kit starter</code></pre></div></li>
-<li>You will receive a complete set of foundational tools, torches, nutritious bread, and the kingdom guidebook.</li>
-<li><em>Tip:</em> Never discard your guidebook; keep it as your initial compass!</li>
+<li>You will materialize at the grand court of <strong>Spawn Nexus</strong> and automatically receive the <strong>Apexsions Guide Compass</strong> in hotbar slot 9.</li>
+<li>Right-click the compass or type <code>/menu</code> (or <code>/guide</code>) to open the <strong>Main Hub GUI</strong> — one-click access to Kingdoms, Land Claims, Shop/AH, 3D Fishing, Daily Rewards, and Cosmetics with zero command memorization!</li>
+<li>Claim your starter gear via <code>/kits</code> and collect your Day 1 streak reward in <code>/daily</code>.</li>
 </ol>
 <hr>
-<h3>⏱ Minutes 2–5: Teleport to Wilderness with Random Teleport (/rtp)</h3>
-<ol>
-<li>Do not waste precious time walking hundreds of blocks away from spawn!</li>
-<li>Type:
-<div class="apx-code-block-wrap"><pre><code>/rtp</code></pre></div></li>
-<li>The <code>ApexsionsCore</code> engine automatically finds safe wilderness coordinates (free of steep drops or lava pools) in seconds.</li>
-</ol>
-<hr>
-<h3>⏱ Minutes 5–8: Swear Allegiance to a Kingdom (/k)</h3>
-<p>In Apexsions, your power multiplies upon joining one of the Three Sovereign Kingdoms. Type <code>/k</code> to open the selection interface:</p>
+<h3>⏱ Minutes 2–5: Swear Allegiance to a Kingdom (<code>/k</code>)</h3>
+<p>In Apexsions, your power multiplies upon joining one of the Three Sovereign Kingdoms. Click <strong>Choose Kingdom</strong> in <code>/menu</code> or type <code>/k</code>:</p>
 <ul>
-<li>☀️ <strong>Zenithar (Celestial Horizon):</strong> Realm of nobility and royal cavalry. Grants <code>+8%</code> Speed, <code>+15%</code> Luck, <code>+6%</code> Damage, and <code>20%</code> Royal Aegis Damage Reduction.</li>
-<li>🔥 <strong>Solterra (Crimson Flames &amp; Sands):</strong> Tailored for aggressive combat and conquerors. Grants <code>+15%</code> Damage, <code>+10%</code> Crit Damage, <code>+10%</code> Mining Speed, and 30% Ore Sell Ratio.</li>
-<li>🌿 <strong>Sylvamoor (Living Canopy &amp; Oceans):</strong> Perfect for agrarians and deep canopy rangers. Grants <code>+2</code> Max HP (11 Hearts), <code>+12%</code> Luck, <code>+15%</code> Forest Defense, and Eternal Soil Hydration.</li>
+<li>☀️ <strong>Zenithar (Northeast · Celestial Horizon):</strong> Realm of nobility, banking, and duelists. Grants <code>+8%</code> Speed, <code>+15%</code> Luck, <code>+6%</code> Damage, <strong>Royal Aegis</strong> (<code>-20%</code> incoming damage), and 30% AH tax discount.</li>
+<li>🔥 <strong>Solterra (East · Volcanic Crags):</strong> Tailored for aggressive combat and heavy mining. Grants <code>+15%</code> Damage, <code>+10%</code> Crit Damage, <code>+10%</code> Mining Speed, and 30% Ore Sell Ratio.</li>
+<li>🌿 <strong>Sylvamoor (West · Ancient Canopy):</strong> Perfect for survival, agrarians, and anglers. Grants <code>+2</code> Max HP (11 Hearts), <code>+15%</code> Forest Defense, poison cap at 3 hearts, and Eternal Soil Hydration.</li>
 </ul>
-<p><em>Choose the realm that best aligns with your playstyle!</em></p>
+<hr>
+<h3>⏱ Minutes 5–8: Teleport to Kingdom Wilderness (<code>/rtp</code>)</h3>
+<ol>
+<li>Click <strong>Wilderness RTP</strong> in <code>/menu</code> or type <code>/rtp</code> to land safely inside your sworn kingdom's territory.</li>
+<li><strong>Phase 1 Seal Notice:</strong> During Phase 1 (<em>Triarch Dawn</em>), portals to the <strong>Nether (<em>Cinder Veil</em>)</strong> and <strong>The End (<em>Fractured Edge</em>)</strong> are sealed by the Aetherial Conclave so all three kingdoms build their Overworld foundations before dimensional phases unlock.</li>
+</ol>
 <hr>
 <h3>⏱ Minutes 8–12: Plant Your Home Banner (/sethome)</h3>
 <ol>
@@ -4023,8 +4018,13 @@ const WIKI_DATA = {
 <hr>
 <h3>1. Navigation &amp; Basic Exploration</h3>
 <ul>
-<li><code>/spawn</code> — Teleport back to the primary civilization hub.</li>
-<li><code>/rtp</code> — Randomly teleport into safe wilderness to found a settlement.</li>
+<li><code>/menu</code> (aliases <code>/hub</code>, <code>/guide</code>, <code>/panduan</code>) — Open the Java &amp; Bedrock 1-click Main Hub (use <code>/menu compass</code> to reclaim your Guide Compass or <code>/menu status</code> to inspect active world phase).</li>
+<li><code>/daily</code> &amp; <code>/events</code> — Claim 7-day WIB login streak rewards and view the Live Event Calendar.</li>
+<li><code>/spawn</code> or <code>/lobby</code> — Teleport back to the primary civilization hub.</li>
+<li><code>/rtp</code> — Randomly teleport into safe wilderness inside your kingdom territory.</li>
+<li><code>/claim</code> — Open the Sovereign Land Claim GUI to protect builds and chests.</li>
+<li><code>/grave</code> &amp; <code>/deathcoords</code> — Recover death loot from your tombstone and check last death coordinates.</li>
+<li><code>/cosmetics</code>, <code>/titles</code>, <code>/weapon</code> — Access 3D cosmetics wardrobe, prestige titles, and legendary weapon evolutions.</li>
 <li><code>/sethome &lt;name&gt;</code> — Set coordinates for your personal outpost.</li>
 <li><code>/home &lt;name&gt;</code> — Teleport back to your marked home waypoint.</li>
 <li><code>/tpa &lt;player&gt;</code> — Send a friendly teleport request to another citizen.</li>
@@ -4126,7 +4126,16 @@ const WIKI_DATA = {
 <p>The supreme battle arcanists and hardened frontline veterans migrated south into volcanic calderas and arid canyons. There, they erected <em>Ignis Bastion Fortress</em>, fusing flame sorcery with brutal martial prowess to conquer a deadly frontier.</p>
 <hr>
 <h3>The Central Epicenter Mystery (Terra Interdicta)</h3>
-<p>In the exact center of the uncharted wilderness lies the colossal sunken ruins of the old imperial palace. Veiled in dimensional anomalies and anomaly fogs, it holds legendary treasures guarded by <strong>high-tier mutated legions</strong> exposed to eternal dark energy.</p>`,
+<p>In the exact center of the continent lies the colossal sunken ruins of the old imperial palace beneath the <strong>Sea of Interdicta</strong>. Veiled in dimensional anomalies, it holds legendary treasures guarded by <strong>Emperor Valerius (Raid Boss Lv. 100)</strong> and mutated legions exposed to eternal dark energy.</p>
+<hr>
+<h3>Four Dimensions, Conclave Seals &amp; Awakening Umbra Rifts (Season I — 4 Phases)</h3>
+<p>To prevent a second Sions catastrophe, the <strong>Aetherial Conclave</strong> unlocks outer dimensions across four structured phases during the 120-day season:</p>
+<ol>
+<li><strong>Phase 1 — <em>Triarch Dawn</em> (Overworld · Sealed Gates):</strong> Portals to the <strong>Nether (<em>Cinder Veil</em>)</strong> and <strong>The End (<em>Fractured Edge</em>)</strong> are sealed by the Conclave while the three kingdoms establish capitals, trade routes, 3D fishing, and Overworld raids.</li>
+<li><strong>Phase 2 — <em>Cinder Veil</em> (Nether Unsealed):</strong> The volcanic buffer layer opens. Citizens battle Tier 4 infernal threats to harvest rare materials needed to forge the <strong>Void Ward</strong> enchantment and <strong>Aegis Stabilizer</strong> relic.</li>
+<li><strong>Phase 3 — <em>Fractured Edge &amp; Umbra Rising</em> (The End &amp; Corrosion):</strong> Energy leaking through ancient Strongholds inflicts <strong>Void Corrosion</strong> on unprotected mortals. Defeating the <em>Corrupted Void Sovereign Drake</em> fractures the outer ward, causing creeping <strong>Umbra</strong> rifts to expand into the wilderness — rallying citizens to brew <strong>Aetherial Draught</strong> and perform the <strong>Ritual of Equilibrium</strong>.</li>
+<li><strong>Phase 4 — <em>The Second Rift</em> (Umbra Dimension):</strong> The main rift into <strong>Umbra</strong> opens at Terra Interdicta for the season-ending coalition raid.</li>
+</ol>`,
 
         '6': `<h1>Encyclopedia of 3 Sovereign Kingdoms &amp; Territorial Conditions</h1>
 <div class="table-responsive mb-4"><table class="table fandom-stat-table">

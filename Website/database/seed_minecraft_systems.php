@@ -857,34 +857,32 @@ Selamat datang di **Apexsions: The Peak Civilizations**! Anda mungkin merasa sem
 
 ---
 
-### ⏱ Menit 0–2: Tiba di Spawn & Ambil Bekal Perintis
-1. Anda akan mendarat di pelataran agung **Spawn Nexus**.
-2. Segera ketik perintah:
-   ```text
-   /kit starter
-   ```
-3. Anda akan menerima satu set perkakas awal, obor, roti makanan bergizi, dan buku panduan kerajaan.
-4. *Tip:* Jangan membuang buku panduan; simpan di inventory Anda sebagai kompas awal!
+### ⏱ Menit 0–2: Tiba di Spawn & Buka Kompas Panduan (`/menu`)
+1. Anda akan mendarat di pelataran agung **Spawn Nexus** dan otomatis menerima **Kompas Panduan Apexsions** di hotbar (slot 9).
+2. Klik kanan kompas atau ketik `/menu` (bisa juga `/panduan`) untuk membuka **Menu Utama** — semua fitur (Kerajaan, Klaim, Toko, Memancing 3D, Hadiah Harian, Kosmetik) cukup 1 klik tanpa perlu hafal command!
+3. Jangan lupa klaim bekal awal lewat tombol **Kit Awal (`/kits`)** dan ambil hadiah login hari pertama di **`/daily`**.
 
 ---
 
-### ⏱ Menit 2–5: Menuju Alam Bebas dengan Teleportasi Acak (/rtp)
-1. Jangan menghabiskan waktu berjalan kaki ratusan blok untuk keluar dari area spawn!
-2. Ketik perintah:
+### ⏱ Menit 2–5: Menentukan Sumpah Kerajaan (`/k`)
+Di Apexsions, kekuatan Anda berlipat ganda saat bergabung dengan salah satu dari Tiga Kerajaan Berdaulat. Klik ikon **Pilih Kerajaan** di `/menu` atau ketik `/k`:
+- ☀️ **Zenithar (Puncak Cakrawala · Timur Laut):** Cocok untuk saudagar & duelist. Buff `+8%` Speed, `+15%` Luck, `+6%` Damage, **Royal Aegis** (`-20%` Damage masuk), diskon `30%` pajak lelang & bunga bank `+25%`.
+- 🔥 **Solterra (Cadas Api · Timur):** Cocok untuk pejuang tempur & penambang berat. Buff `+15%` Total Damage, `+10%` Critical Damage, `+10%` Mining Speed, dan rasio jual ore tinggi (`30%`).
+- 🌿 **Sylvamoor (Rimba Purba · Barat):** Cocok untuk bertahan hidup, petani, & pemancing. Buff `+2 HP` (11 Hati), `+15%` Defense Rimba, racun berhenti di 3 hati, `+12%` Luck, dan lahan anti-kering.
+
+*Pilihlah kerajaan yang paling sesuai dengan gaya bermain favorit Anda!*
+
+---
+
+### ⏱ Menit 5–8: Menuju Alam Bebas Wilayah Kerajaan (`/rtp`)
+1. Setelah bersumpah setia, jangan menghabiskan waktu berjalan kaki ratusan blok dari ibukota!
+2. Klik **Jelajah Alam Liar** di `/menu` atau ketik:
    ```text
    /rtp
    ```
-3. Sistem `ApexsionsCore` akan secara otomatis mencari koordinat alam liar yang aman (bebas tebing curam dan genangan lahar) dalam hitungan detik.
+3. Sistem `ApexsionsCore` otomatis mencarikan koordinat aman tepat di dalam wilayah kerajaan pilihan Anda.
 
----
-
-### ⏱ Menit 5–8: Menentukan Sumpah Kerajaan (/k)
-Di Apexsions, kekuatan Anda berlipat ganda saat bergabung dengan salah satu dari Tiga Kerajaan Berdaulat. Ketik `/k` untuk membuka antarmuka pemilihan:
-- ☀️ **Zenithar (Puncak Cakrawala):** Cocok untuk penambang & pembangun kastil. Memiliki buff `+15%` Kecepatan Menambang & Experience.
-- 🔥 **Solterra (Bara Api & Pasir):** Cocok untuk pejuang duel PvP & penakluk. Memiliki buff `+15%` Melee Damage & Kebal Api di wilayah sendiri.
-- 🌿 **Sylvamoor (Hutan Hayat & Laut):** Cocok untuk petani, peternak, dan saudagar. Memiliki buff `+20%` Hasil Panen & Regenerasi Nyawa.
-
-*Pilihlah kerajaan yang paling sesuai dengan gaya bermain favorit Anda!*
+> **Catatan Fase 1 (Segel Conclave):** Pada awal musim (Fase 1), gerbang menuju **Nether (*Cinder Veil*)** dan **The End (*Fractured Edge*)** disegel sementara oleh Aetherial Conclave agar seluruh kerajaan fokus membangun fondasi di Overworld terlebih dahulu sebelum segel dibuka bertahap pada Fase 2–4.
 
 ---
 
@@ -987,8 +985,14 @@ Seluruh perintah resmi terdaftar aktif dan aman di bawah 9 plugin modular ekosis
 ---
 
 ### 1. Navigasi, Kenyamanan & Kedaulatan Dasar
-- `/spawn` — Teleportasi kembali ke titik pusat Spawn Nexus peradaban utama.
-- `/rtp` — Teleportasi acak ke alam liar (*Wilderness*) yang aman untuk mendirikan pemukiman baru.
+- `/menu` (alias `/hub`, `/panduan`, `/guide`) — Membuka Menu Utama 1-klik ramah Java & Bedrock (gunakan `/menu compass` untuk mengambil ulang Kompas Panduan, atau `/menu status` untuk cek fase dunia).
+- `/daily` — Mengklaim hadiah login harian bertingkat 7 hari (reset 00:00 WIB).
+- `/events` — Membuka Kalender Event Live (Vote Party, Caravan, War, Fishing, Boss).
+- `/spawn` atau `/lobby` — Teleportasi kembali ke titik pusat Spawn Nexus peradaban utama.
+- `/rtp` — Teleportasi acak ke alam liar (*Wilderness*) yang aman di dalam wilayah kerajaanmu.
+- `/claim` — Membuka GUI klaim lahan aman (16x16 blok) untuk melindungi bangunan dan peti.
+- `/grave` & `/deathcoords` — Mengambil kembali item dari nisan kematian dan melacak koordinat kematian terakhir.
+- `/cosmetics`, `/titles`, `/weapon` — Membuka lemari kosmetik 3D/VFX, gelar kehormatan, dan evolusi senjata legendaris.
 - `/sethome <nama>` — Menandai koordinat rumah atau markas pribadi Anda.
 - `/home <nama>` — Teleportasi kembali ke titik rumah yang telah ditandai.
 - `/tpa <player>` — Mengirimkan permintaan teleportasi ramah ke pemain lain.
@@ -1186,8 +1190,18 @@ Di kedalaman reruntuhan ini, bersemayam **Raid Boss Lv. 100: Valerius — Sang K
 
 ---
 
+### Empat Dimensi, Segel Conclave & Kebangkitan Celah Umbra (Peta 4 Fase Season I)
+Untuk mencegah tragedi Sions terulang, **The Aetherial Conclave** menetapkan pembukaan dimensi secara bertahap sepanjang siklus 120 hari Season I:
+
+1. **Fase 1 — *Triarch Dawn* (Overworld · Segel Aktif):** Gerbang menuju **Nether (*The Cinder Veil*)** dan **The End (*The Fractured Edge*)** disegel sementara oleh Conclave. Ketiga kerajaan membangun ibukota, ekonomi, memancing 3D, serta menaklukkan ancaman Overworld & Terra Interdicta.
+2. **Fase 2 — *Cinder Veil* (Nether Terbuka):** Segel lapisan kerak bawah terbuka. Pengelana menantang monster infernal Tier 4 demi mengumpulkan bahan langka penempaan sihir pelindung **Void Ward** dan relik **Aegis Stabilizer**.
+3. **Fase 3 — *Fractured Edge & Umbra Rising* (The End & Korosi):** Kebocoran energi Umbra di sekitar Stronghold dan The End memancarkan kutukan **Void Corrosion** (*Korosi Kehampaan*) yang menggerogoti raga fana tanpa pelindung. Begitu *Corrupted Void Sovereign Drake* ditumbangkan, penyangga terluar realitas melemah dan celah-celah **Umbra** mulai melebar di alam liar benua — menuntut warga meracik penawar (**Aetherial Draught** & **Ritual of Equilibrium**).
+4. **Fase 4 — *The Second Rift* (Dimensi Umbra):** Gerbang utama menuju ranah entropi **Umbra** terbuka penuh di Terra Interdicta sebagai klimaks pertempuran koalisi tiga kerajaan di penghujung musim.
+
+---
+
 ### Ikrar Sumpah Warga Baru
-Kini, setiap pengelana baru (*Wanderer*) yang menginjakkan kaki di tanah Apexsions harus memilih jalannya: Apakah Anda akan menjunjung martabat dinasti di **Zenithar**, menaklukkan cadas api di **Solterra**, atau merengkuh kedamaian rimba di **Sylvamoor**? Ketik `/k` di dalam game untuk mengikat sumpah!
+Kini, setiap pengelana baru (*Wanderer*) yang menginjakkan kaki di tanah Apexsions harus memilih jalannya: Apakah Anda akan menjunjung martabat dinasti di **Zenithar**, menaklukkan cadas api di **Solterra**, atau merengkuh kedamaian rimba di **Sylvamoor**? Klik kanan **Kompas Panduan (`/menu`)** atau ketik `/k` di dalam game untuk mengikat sumpah!
 MARKDOWN
         ,
         'created_at' => $now,

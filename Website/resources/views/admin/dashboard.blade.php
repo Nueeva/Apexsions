@@ -234,7 +234,9 @@
             $dbConnected = false;
         }
         $pendingDeliveries = 0;
-        if (\Illuminate\Support\Facades\Schema::hasTable('apexsions_pending_deliveries')) {
+        if (\Illuminate\Support\Facades\Schema::hasTable('deliveries')) {
+            $pendingDeliveries = \Illuminate\Support\Facades\DB::table('deliveries')->whereIn('status', ['PENDING', 'PROCESSING'])->count();
+        } elseif (\Illuminate\Support\Facades\Schema::hasTable('apexsions_pending_deliveries')) {
             $pendingDeliveries = \Illuminate\Support\Facades\DB::table('apexsions_pending_deliveries')->where('status', 'PENDING')->count();
         }
     @endphp

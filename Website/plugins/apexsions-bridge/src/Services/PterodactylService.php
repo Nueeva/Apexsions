@@ -232,6 +232,7 @@ class PterodactylService
             $res = Http::withHeaders([
                 'Authorization' => 'Bearer ' . self::getApiKey(),
                 'Accept' => 'text/plain',
+                'User-Agent' => 'ApexsionsBridge/1.0',
             ])->withoutVerifying()->timeout(15)->get($url);
 
             if ($res->successful()) {
@@ -258,6 +259,7 @@ class PterodactylService
             $res = Http::withHeaders([
                 'Authorization' => 'Bearer ' . self::getApiKey(),
                 'Content-Type' => 'text/plain',
+                'User-Agent' => 'ApexsionsBridge/1.0',
             ])->withBody($content, 'text/plain')->withoutVerifying()->timeout(20)->post($url);
 
             if ($res->successful() || $res->status() === 204) {
@@ -362,7 +364,9 @@ class PterodactylService
 
             $targetUrl = $signedUrl . '&directory=' . urlencode($directory);
 
-            $uploadRes = Http::withoutVerifying()->timeout(120)->attach(
+            $uploadRes = Http::withHeaders([
+                'User-Agent' => 'ApexsionsBridge/1.0',
+            ])->withoutVerifying()->timeout(120)->attach(
                 'files',
                 $fileContent,
                 $filename
