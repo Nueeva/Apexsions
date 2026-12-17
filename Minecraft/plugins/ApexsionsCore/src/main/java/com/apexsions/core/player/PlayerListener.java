@@ -103,7 +103,10 @@ public class PlayerListener implements Listener {
                     );
                     player.showTitle(welcomeTitle);
 
-                    player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Pilih kerajaanmu (<#f5c542>Zenithar</#f5c542>, <#ef5350>Solterra</#ef5350>, atau <#2ecc71>Sylvamoor</#2ecc71>) dengan <yellow>/kingdom choose</yellow>: </gray><gold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Klik untuk membuka menu pilihan kerajaan</yellow>'>[Pilih Kerajaan]</click></gold>"));
+                    // If OnboardingManager is disabled, fall back to a concise single kingdom prompt
+                    if (plugin.getOnboardingManager() == null || !plugin.getOnboardingManager().isEnabled()) {
+                        player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Pilih kerajaanmu (<#f5c542>Zenithar</#f5c542>, <#ef5350>Solterra</#ef5350>, atau <#2ecc71>Sylvamoor</#2ecc71>) dengan <yellow>/kingdom choose</yellow>: </gray><gold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Klik untuk membuka menu pilihan kerajaan</yellow>'>[Pilih Kerajaan]</hover></click></gold>"));
+                    }
                 }
             }, 30L); // 1.5 seconds delay after initial spawn
         }

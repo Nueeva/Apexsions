@@ -526,3 +526,32 @@ sleep:
   broadcast-morning: true
   clear-weather-on-morning: true
 
+# ==============================================================================
+# Seasonal Dimension Phase Gate (Fase 1: Nether & The End Tersegel oleh Conclave)
+# Toggle langsung di game: /ac portal status | lock | unlock | phase <1-4>
+# ==============================================================================
+phase-gate:
+  enabled: true
+  # Fase aktif (1 = Nether & End terkunci, 2 = Nether terbuka & End terkunci, 3+ = Semua terbuka)
+  current-phase: 1
+  lock-nether: true
+  lock-end: true
+  # Batalkan penyalaan portal Nether (flint & steel / fire) selama Nether disegel
+  block-nether-portal-ignition: true
+  # Blokir teleport non-portal (/home, /tpa, dll.) menuju dimensi terkunci (admin tetap bisa /mvtp)
+  block-non-portal-teleport: true
+  messages:
+    nether-locked: "<#f5c542>Segel Conclave</#f5c542> <dark_gray>·</dark_gray> <red>Gerbang <gold>Nether (Cinder Veil)</gold> masih disegel pada <yellow>Fase 1</yellow>. Perkuat kerajaanmu di Overworld terlebih dahulu!</red>"
+    end-locked: "<#f5c542>Segel Conclave</#f5c542> <dark_gray>·</dark_gray> <dark_purple>Gerbang <light_purple>The End (Fractured Edge)</light_purple> terhalang <red>Void Corrosion</red>. Pelindung khusus baru tersedia di fase berikutnya!</dark_purple>"
+    nether-ignition-blocked: "<#f5c542>Segel Conclave</#f5c542> <dark_gray>·</dark_gray> <yellow>Api portal padam oleh Segel Conclave — gerbang <gold>Nether</gold> belum dibuka pada <white>Fase 1</white>.</yellow>"
+
+# ==============================================================================
+# First-Minute Onboarding Hub (/menu, /panduan) & Just-in-Time Contextual Tips
+# ==============================================================================
+onboarding:
+  enabled: true
+  # Kirim 1 baris tips kontekstual sekali seumur hidup tepat saat pemain menyentuh fitur
+  contextual-tips: true
+  # Berikan Kompas Panduan di hotbar slot 9 (jika kosong) saat pertama kali bergabung
+  give-compass-on-first-join: true
+

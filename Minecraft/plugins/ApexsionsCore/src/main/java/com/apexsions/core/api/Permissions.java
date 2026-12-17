@@ -118,6 +118,14 @@ public final class Permissions {
     public static final String COMMAND_COSMETICS = "apexsions.command.cosmetics";
     public static final String COMMAND_LINK = "apexsions.command.link";
     public static final String COMMAND_KITS = "apexsions.command.kits";
+    public static final String COMMAND_MENU = "apexsions.command.menu";
+
+    // ------------------------------------------------------------------
+    // Phase Gate (Seasonal dimension seals)
+    // ------------------------------------------------------------------
+
+    /** Bypass seasonal dimension portal locks (default: false in plugin.yml so OPs can playtest). */
+    public static final String PHASE_BYPASS = "apexsions.phase.bypass";
 
     // ------------------------------------------------------------------
     // Warp

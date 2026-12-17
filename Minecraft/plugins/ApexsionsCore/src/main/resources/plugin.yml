@@ -138,6 +138,14 @@ commands:
       - jadwal
     description: Buka Kalender Event Live Apexsions (Vote Party, Daily, Caravan, War, Fishing, Boss).
     usage: /events
+  menu:
+    aliases:
+      - hub
+      - panduan
+      - guide
+    description: Buka Menu Utama Apexsions (Kerajaan, Klaim, Pasar, Pancing, Hadiah & Status Fase).
+    permission: apexsions.command.menu
+    usage: /menu [compass|status]
   lobby:
     description: Teleport to the main server lobby.
     permission: apexsions.command.lobby
@@ -503,3 +511,9 @@ permissions:
   apexsions.command.kits:
     description: Allows players to open the Kits menu and claim kits.
     default: true
+  apexsions.command.menu:
+    description: Allows players to open the Apexsions Main Hub menu (/menu, /panduan).
+    default: true
+  apexsions.phase.bypass:
+    description: Allows bypassing seasonal Nether and End portal locks (non-OP by default for playtesting).
+    default: false

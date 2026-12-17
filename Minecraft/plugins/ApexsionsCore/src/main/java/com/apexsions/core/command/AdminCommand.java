@@ -69,7 +69,15 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                     plugin.getWebBridgeService().reload();
                     plugin.getWebBridgeService().syncAllStoredPlayersAsync();
                 }
-                sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Konfigurasi Core, WebBridge, rank LuckPerms, penanda BlueMap, dan Hadiah Level berhasil dimuat ulang.</green>"));
+                if (plugin.getPhaseGateManager() != null) {
+                    plugin.getPhaseGateManager().reload();
+                }
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>Konfigurasi Core, Phase Gate, WebBridge, rank LuckPerms, penanda BlueMap, dan Hadiah Level berhasil dimuat ulang.</green>"));
+                break;
+
+            case "portal":
+            case "phase":
+                handlePortalPhase(sender, args);
                 break;
 
             case "war":
@@ -522,7 +530,70 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(miniMessage.deserialize("<gold>/ac rtp [kerajaan]</gold> <gray>- Teleport acak ke wilayah kerajaan</gray>"));
         sender.sendMessage(miniMessage.deserialize("<gold>/ac emulate <kerajaan|off></gold> <gray>- Aktifkan atau matikan emulasi kerajaan</gray>"));
         sender.sendMessage(miniMessage.deserialize("<gold>/ac info <pemain></gold> <gray>- Periksa data progresi pemain</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<gold>/ac portal <status|lock|unlock|phase></gold> <gray>- Kelola segel portal Nether/The End</gray>"));
         sender.sendMessage(miniMessage.deserialize("<gold>/ac discord <pesan></gold> <gray>- Kirim pengumuman ke kanal global Discord</gray>"));
+    }
+
+    private void handlePortalPhase(CommandSender sender, String[] args) {
+        com.apexsions.core.phase.PhaseGateManager mgr = plugin.getPhaseGateManager();
+        if (mgr == null) {
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <red>PhaseGateManager belum aktif.</red>"));
+            return;
+        }
+        if (args.length < 2 || args[1].equalsIgnoreCase("status")) {
+            String nether = mgr.isNetherLocked() ? "<red>TERSEGEL</red>" : "<green>TERBUKA</green>";
+            String end = mgr.isEndLocked() ? "<red>TERSEGEL</red>" : "<green>TERBUKA</green>";
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <white>" + mgr.getPhaseDisplayName() + "</white>"));
+            sender.sendMessage(miniMessage.deserialize("<gray>Nether: " + nether + " <dark_gray>|</dark_gray> The End: " + end + " <dark_gray>|</dark_gray> Ignition Lock: <white>" + mgr.isBlockNetherPortalIgnition() + "</white></gray>"));
+            sender.sendMessage(miniMessage.deserialize("<gray>Gunakan: <white>/ac portal lock|unlock <nether|end|all></white> atau <white>/ac portal phase <1|2|3|4></white></gray>"));
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        if (action.equals("lock") || action.equals("unlock")) {
+            if (args.length < 3) {
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac portal " + action + " <nether|end|all></white></gray>"));
+                return;
+            }
+            boolean lock = action.equals("lock");
+            String dim = args[2].toLowerCase(Locale.ROOT);
+            switch (dim) {
+                case "nether" -> mgr.setNetherLocked(lock, true);
+                case "end", "the_end" -> mgr.setEndLocked(lock, true);
+                case "all" -> {
+                    mgr.setNetherLocked(lock, false);
+                    mgr.setEndLocked(lock, true);
+                }
+                default -> {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <red>Target tidak valid. Pilih: <white>nether</white>, <white>end</white>, atau <white>all</white>.</red>"));
+                    return;
+                }
+            }
+            String stateLabel = lock ? "<red>DISEGEL</red>" : "<green>DIBUKA</green>";
+            sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <gray>Gerbang <white>" + dim.toUpperCase(Locale.ROOT) + "</white> berhasil " + stateLabel + " dan disimpan ke config.yml.</gray>"));
+            return;
+        }
+
+        if (action.equals("phase") || action.equals("set")) {
+            if (args.length < 3) {
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac portal phase <1|2|3|4></white></gray>"));
+                return;
+            }
+            try {
+                int targetPhase = Integer.parseInt(args[2]);
+                if (targetPhase < 1 || targetPhase > 4) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <red>Fase harus antara 1 sampai 4.</red>"));
+                    return;
+                }
+                mgr.applyPhasePreset(targetPhase, true);
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil beralih ke <white>" + mgr.getPhaseDisplayName() + "</white>.</green>"));
+            } catch (NumberFormatException e) {
+                sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <red>Angka fase tidak valid (1-4).</red>"));
+            }
+            return;
+        }
+
+        sender.sendMessage(miniMessage.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac portal <status|lock|unlock|phase></white></gray>"));
     }
 
     private void handleAdminSpawn(CommandSender sender, String[] args) {
@@ -655,8 +726,19 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            List<String> list = Arrays.asList("reload", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
+            List<String> list = Arrays.asList("reload", "portal", "phase", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
             return filter(list, args[0]);
+        }
+        if (args.length == 2 && (args[0].equalsIgnoreCase("portal") || args[0].equalsIgnoreCase("phase"))) {
+            return filter(Arrays.asList("status", "lock", "unlock", "phase"), args[1]);
+        }
+        if (args.length == 3 && (args[0].equalsIgnoreCase("portal") || args[0].equalsIgnoreCase("phase"))) {
+            if (args[1].equalsIgnoreCase("lock") || args[1].equalsIgnoreCase("unlock")) {
+                return filter(Arrays.asList("nether", "end", "all"), args[2]);
+            }
+            if (args[1].equalsIgnoreCase("phase") || args[1].equalsIgnoreCase("set")) {
+                return filter(Arrays.asList("1", "2", "3", "4"), args[2]);
+            }
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("rank") || args[0].equalsIgnoreCase("setrank"))) {
             List<String> opts = new ArrayList<>();

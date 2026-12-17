@@ -195,6 +195,11 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     private com.apexsions.core.vote.VotePartyManager votePartyManager;
     private com.apexsions.core.daily.DailyRewardManager dailyRewardManager;
 
+    // Seasonal Dimension Phase Gate & First-Minute Onboarding Hub
+    private com.apexsions.core.phase.PhaseGateManager phaseGateManager;
+    private com.apexsions.core.onboarding.OnboardingManager onboardingManager;
+    private com.apexsions.core.onboarding.OnboardingHubGUI onboardingHubGUI;
+
     @Override
     public void onLoad() {
         applyDisableChannelLimit();
@@ -495,6 +500,14 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             this.sleepManager.initialize();
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.sleep.SleepListener(this, sleepManager), this);
 
+            // 18b. Seasonal Dimension Phase Gate (Nether/End Locks) & Onboarding Hub + Just-in-Time Tips
+            this.phaseGateManager = new com.apexsions.core.phase.PhaseGateManager(this);
+            Bukkit.getPluginManager().registerEvents(new com.apexsions.core.phase.PhaseGateListener(phaseGateManager), this);
+            this.onboardingManager = new com.apexsions.core.onboarding.OnboardingManager(this);
+            this.onboardingHubGUI = new com.apexsions.core.onboarding.OnboardingHubGUI(this);
+            Bukkit.getPluginManager().registerEvents(onboardingHubGUI, this);
+            Bukkit.getPluginManager().registerEvents(new com.apexsions.core.onboarding.OnboardingListener(this, onboardingManager, onboardingHubGUI), this);
+
             // 19. Command Registration (All subsystems and managers are fully active)
             registerCommands();
 
@@ -567,6 +580,9 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         }
         if (dailyRewardManager != null) {
             safeShutdown("dailyRewardManager", dailyRewardManager::saveSync);
+        }
+        if (onboardingManager != null) {
+            safeShutdown("onboardingManager", onboardingManager::saveSync);
         }
 
         // Cleanup active seats & reset poses
@@ -797,6 +813,16 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             eventsCmd.setTabCompleter(eventsHandler);
         }
 
+        // /menu (aliases: /hub, /panduan, /guide)
+        if (onboardingManager != null && onboardingHubGUI != null) {
+            com.apexsions.core.onboarding.MenuCommand menuHandler = new com.apexsions.core.onboarding.MenuCommand(this, onboardingManager, onboardingHubGUI);
+            PluginCommand menuCmd = getCommand("menu");
+            if (menuCmd != null) {
+                menuCmd.setExecutor(menuHandler);
+                menuCmd.setTabCompleter(menuHandler);
+            }
+        }
+
         // /enchant (aliases: /customenchant, /apexenchant)
         com.apexsions.core.command.EnchantCommand enchantHandler = new com.apexsions.core.command.EnchantCommand(this);
         PluginCommand enchantCmd = getCommand("enchant");
@@ -1002,6 +1028,9 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.sleep.SleepManager getSleepManager() { return sleepManager; }
     public com.apexsions.core.vote.VotePartyManager getVotePartyManager() { return votePartyManager; }
     public com.apexsions.core.daily.DailyRewardManager getDailyRewardManager() { return dailyRewardManager; }
+    public com.apexsions.core.phase.PhaseGateManager getPhaseGateManager() { return phaseGateManager; }
+    public com.apexsions.core.onboarding.OnboardingManager getOnboardingManager() { return onboardingManager; }
+    public com.apexsions.core.onboarding.OnboardingHubGUI getOnboardingHubGUI() { return onboardingHubGUI; }
     public com.apexsions.core.integration.EconomyBridge getEconomyBridge() { return economyBridge; }
     public com.apexsions.core.caravan.CaravanManager getCaravanManager() { return caravanManager; }
     public ConfigManager getConfigManager() { return configManager; }
