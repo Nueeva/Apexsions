@@ -19,7 +19,7 @@ rods:
     unbreakable: true
     custom-model-data: 1001
     description:
-      - "<gray>Pancingan seimbang yang mendukung Auto-Catch dan Mode Manual.</gray>"
+      - "<gray>Pancingan kayu hutan 3D yang mendukung Auto-Catch dan Mode Manual.</gray>"
       - "<gray>Memerlukan saldo kuota umpan virtual saat Auto-Catch (/fish bait).</gray>"
 
   lucky_autocatch:
@@ -38,7 +38,7 @@ rods:
     unbreakable: true
     custom-model-data: 1002
     description:
-      - "<gray>Pancingan otomatis kelas lanjut dengan tarikan cepat dan reel emas.</gray>"
+      - "<gray>Pancingan Valkyrie emas 3D dengan tarikan cepat dan reel berukir.</gray>"
       - "<gray>Meningkatkan peluang ikan langka (+25%) dan bobot (+20%).</gray>"
 
   trident_rod:
@@ -61,7 +61,7 @@ rods:
       lure: 1
       luck_of_the_sea: 2
     description:
-      - "<gray>Trisula kuno bergaya Fisch untuk pemburu tangkapan cepat.</gray>"
+      - "<gray>Joran kristal biru Auselly 3D bergaya Fisch untuk pemburu cepat.</gray>"
       - "<aqua>Pasif Atlantean Slash:</aqua> <white>tebasan ikan +12% progres instan.</white>"
 
   rod_of_the_depths:
@@ -84,7 +84,7 @@ rods:
       lure: 2
       luck_of_the_sea: 2
     description:
-      - "<gray>Tongkat obsidian palung laut dengan kristal arwah melayang.</gray>"
+      - "<gray>Joran bara palung Blaze 3D dengan inti magma menyala.</gray>"
       - "<light_purple>Pasif Shadow Entity:</light_purple> <white>bonus ikan ekstra tiap 3 tangkapan.</white>"
 
   destiny_rod:
@@ -106,7 +106,7 @@ rods:
       lure: 2
       luck_of_the_sea: 3
     description:
-      - "<gray>Pancingan bersayap putih dengan cincin halo emas di atas gagang.</gray>"
+      - "<gray>Joran gerhana Darkworld 3D berukir rune dimensi gelap.</gray>"
       - "<#f5c542>Pasif Destiny Prism:</#f5c542> <white>peluang mutasi Berkilau (+25% harga jual).</white>"
 
   heavens_rod:
@@ -128,7 +128,7 @@ rods:
       lure: 3
       luck_of_the_sea: 3
     description:
-      - "<gray>Relik kristal puncak gletser dengan bar kontrol paling lebar.</gray>"
+      - "<gray>Relik bersayap Archangel 3D dengan kontrol tarikan paling mantap.</gray>"
       - "<white>Pasif Heavenly Blessing:</white> <gold>progres minigame cepat & mutasi Surgawi 2x.</gold>"
 
   galaxy_astral_rod:
@@ -153,3 +153,184 @@ rods:
     description:
       - "<gray>Pancingan kosmik berkilau bintang dengan cincin galaksi 3D.</gray>"
       - "<light_purple>Pasif Astral Vortex:</light_purple> <aqua>progres tarikan tertinggi & mutasi Astral 2.5x.</aqua>"
+
+  solterra_sunfire_rod:
+    display-name: "<gradient:#f97316:#fef08a><bold>Solterra Sunfire Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.trident"
+    luck-bonus: 0.50
+    weight-bonus: 0.30
+    catch-speed-seconds: 12
+    control: 0.12
+    resilience: 0.14
+    passive: "SOLAR_FLARE"
+    min-level: 20
+    price-rupiah: 260000
+    price-diamond: 480
+    unbreakable: true
+    custom-model-data: 1008
+    enchants:
+      lure: 2
+      luck_of_the_sea: 2
+    description:
+      - "<gray>Joran surya Terra 3D tempaan Kerajaan Solterra berpercik api.</gray>"
+      - "<#f97316>Pasif Solar Flare:</#f97316> <yellow>mutasi Surya 1.6x & percikan api lempar.</yellow>"
+
+  verdant_earth_rod:
+    display-name: "<gradient:#22c55e:#a3e635><bold>Verdant Earth Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.depths"
+    luck-bonus: 0.65
+    weight-bonus: 0.45
+    catch-speed-seconds: 11
+    control: 0.16
+    resilience: 0.20
+    passive: "VERDANT_BLOOM"
+    min-level: 30
+    price-rupiah: 440000
+    price-diamond: 800
+    unbreakable: true
+    custom-model-data: 1009
+    enchants:
+      lure: 2
+      luck_of_the_sea: 2
+    description:
+      - "<gray>Joran batu-zamrud The Earth 3D khas Kerajaan Sylvamoor.</gray>"
+      - "<#22c55e>Pasif Verdant Bloom:</#22c55e> <white>mutasi Gaia 1.8x & kilau kelopak alam.</white>"
+
+  jade_mystic_rod:
+    display-name: "<gradient:#10b981:#67e8f9><bold>Jade Mystic Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.depths"
+    luck-bonus: 0.60
+    weight-bonus: 0.35
+    catch-speed-seconds: 11
+    control: 0.18
+    resilience: 0.18
+    passive: "JADE_SERENITY"
+    min-level: 28
+    price-rupiah: 420000
+    price-diamond: 760
+    unbreakable: true
+    custom-model-data: 1010
+    enchants:
+      lure: 2
+      luck_of_the_sea: 2
+    description:
+      - "<gray>Joran giok mistik 3D dengan kestabilan bar yang sangat lembut.</gray>"
+      - "<#10b981>Pasif Jade Serenity:</#10b981> <white>tarikan tenang & mutasi Giok 1.75x.</white>"
+
+  emerald_emissary_rod:
+    display-name: "<gradient:#84cc16:#22c55e><bold>Emerald Emissary Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.depths"
+    luck-bonus: 0.85
+    weight-bonus: 0.42
+    catch-speed-seconds: 11
+    control: 0.19
+    resilience: 0.22
+    passive: "TOXIC_SURGE"
+    min-level: 40
+    price-rupiah: 640000
+    price-diamond: 1150
+    unbreakable: true
+    custom-model-data: 1011
+    enchants:
+      lure: 2
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Joran utusan kristal zamrud 3D dengan sentakan racun cepat.</gray>"
+      - "<#84cc16>Pasif Toxic Surge:</#84cc16> <white>sentakan +10% & mutasi Venom 1.9x.</white>"
+
+  stellar_nebula_rod:
+    display-name: "<gradient:#38bdf8:#c084fc><bold>Stellar Nebula Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "RANK_HYBRID"
+    autofish-permission: "apexsions.fishing.autofish.galaxy"
+    luck-bonus: 1.20
+    weight-bonus: 0.58
+    catch-speed-seconds: 10
+    control: 0.26
+    resilience: 0.28
+    passive: "STELLAR_TIDE"
+    min-level: 55
+    price-rupiah: 1150000
+    price-diamond: 1950
+    unbreakable: true
+    custom-model-data: 1012
+    enchants:
+      lure: 3
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Joran nebula bintang 3D berenergi pasang surut kosmik.</gray>"
+      - "<#38bdf8>Pasif Stellar Tide:</#38bdf8> <white>tarikan cepat & mutasi Nebula 2.2x.</white>"
+
+  crimson_rose_rod:
+    display-name: "<gradient:#f43f5e:#fbcfe8><bold>Crimson Rose Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "MANUAL_ONLY"
+    luck-bonus: 0.88
+    weight-bonus: 0.38
+    catch-speed-seconds: 12
+    control: 0.22
+    resilience: 0.18
+    passive: "PETAL_CHARM"
+    min-level: 38
+    price-rupiah: 590000
+    price-diamond: 1050
+    unbreakable: true
+    custom-model-data: 1013
+    enchants:
+      lure: 2
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Joran mawar crimson 3D dengan pesona kelopak bunga gugur.</gray>"
+      - "<#f472b6>Pasif Petal Charm:</#f472b6> <white>mutasi Crimson Rose 1.85x.</white>"
+
+  wukong_imperial_rod:
+    display-name: "<gradient:#facc15:#ef4444><bold>Wukong Imperial Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "MANUAL_ONLY"
+    luck-bonus: 1.45
+    weight-bonus: 0.72
+    catch-speed-seconds: 10
+    control: 0.30
+    resilience: 0.32
+    passive: "MONKEY_KING_LUCK"
+    min-level: 70
+    price-rupiah: 1750000
+    price-diamond: 2900
+    unbreakable: true
+    custom-model-data: 1014
+    enchants:
+      lure: 3
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Tongkat emas Raja Kera Wukong 3D penuh aura kekaisaran.</gray>"
+      - "<#facc15>Pasif Monkey King Luck:</#facc15> <gold>tarikan cepat & mutasi Imperial 2.4x.</gold>"
+
+  dragonic_born_rod:
+    display-name: "<gradient:#dc2626:#f59e0b><bold>Dragonic Born Rod</bold></gradient>"
+    auto-catch: false
+    auto-mode: "MANUAL_ONLY"
+    luck-bonus: 1.65
+    weight-bonus: 0.85
+    catch-speed-seconds: 9
+    control: 0.34
+    resilience: 0.38
+    passive: "DRAGON_FURY"
+    min-level: 80
+    price-rupiah: 2450000
+    price-diamond: 3900
+    unbreakable: true
+    custom-model-data: 1015
+    enchants:
+      lure: 3
+      luck_of_the_sea: 3
+    description:
+      - "<gray>Joran puncak Dragonic Born 3D dengan taring & api naga kuno.</gray>"
+      - "<red>Pasif Dragon Fury:</red> <gold>sentakan naga +14% & mutasi Dragonborn 2.75x.</gold>"

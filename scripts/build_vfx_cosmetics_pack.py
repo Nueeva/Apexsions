@@ -31,7 +31,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -522,6 +522,7 @@ def import_external_json_model(
     max_elements: int = 240,
     max_frame_w: int = 256,
     override_display: Optional[Dict[str, Any]] = None,
+    post_transform: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> str:
     """
     Imports an external Blockbench/CIT/ItemsAdder JSON model into assets/apexsions/models/item/<out_model_slug>.json:
@@ -715,6 +716,9 @@ def import_external_json_model(
     if disp:
         out_model["display"] = disp
 
+    if post_transform is not None:
+        post_transform(out_model)
+
     dest_model = f"assets/apexsions/models/item/{out_model_slug}.json"
     files[dest_model] = json.dumps(out_model, indent=2).encode("utf-8")
     return f"apexsions:item/{out_model_slug}"
@@ -871,6 +875,11 @@ def normalize_cosmetic_model_bytes(slug: str, raw_json_bytes: bytes) -> bytes:
         "cosmetic_head_flame_veil":          (0.86, 1.62, 0.0, [0.0, 0.0, 0.0]),
         "cosmetic_crown_solar_halo":         (0.74, 1.66, 0.0, [0.0, 0.0, 0.0]),
         "cosmetic_crown_tempest_horns":      (0.74, 1.68, 0.0, [0.0, 0.0, 0.0]),
+        # V5.3 Heads (The Earth + Japanese Legends)
+        "cosmetic_head_earth_crown":         (0.76, 1.66, 0.0, [0.0, -90.0, 0.0]),
+        "cosmetic_head_samurai_kabuto":      (0.86, 1.48, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_kitsune_mask":        (0.72, 1.46, -1.5, [0.0, 0.0, 0.0]),
+        "cosmetic_head_oni_horns":           (0.78, 1.66, -1.0, [0.0, 0.0, 0.0]),
     }
 
     WING_OVERRIDES: Dict[str, Dict[str, Any]] = {
@@ -904,6 +913,22 @@ def normalize_cosmetic_model_bytes(slug: str, raw_json_bytes: bytes) -> bytes:
             "translation": [-0.5, -2.5, 5.5],
             "scale": [0.72, 0.72, 0.72],
         },
+        # V5.3 Wings / Back Cosmetics (HMCCosmetics -57.75/-59.5/-73 offsets normalized!)
+        "cosmetic_wings_the_earth": {
+            "rotation": [0.0, -90.0, 0.0],
+            "translation": [0.0, -2.0, -6.0],
+            "scale": [1.85, 1.85, 1.85],
+        },
+        "cosmetic_wings_kitsune_tails": {
+            "rotation": [10.0, 0.0, 0.0],
+            "translation": [0.0, -10.5, 1.5],
+            "scale": [1.55, 1.55, 1.55],
+        },
+        "cosmetic_wings_samurai_banner": {
+            "rotation": [0.0, 0.0, 0.0],
+            "translation": [0.0, -5.0, 11.5],
+            "scale": [1.45, 1.45, 1.45],
+        },
     }
 
     if slug in HEAD_PROFILES:
@@ -911,7 +936,7 @@ def normalize_cosmetic_model_bytes(slug: str, raw_json_bytes: bytes) -> bytes:
         existing_head = disp.get("head") or {}
         rot = rot_ov if rot_ov is not None else existing_head.get("rotation", [0.0, 0.0, 0.0])
         raw_span = max(bw, bd) if abs(rot[1]) > 45.0 else bw
-        sc = round(max(0.32, min(1.35, target_w / (raw_span * HEAD_DISPLAY_UNIT))), 3)
+        sc = round(max(0.32, min(3.2, target_w / (raw_span * HEAD_DISPLAY_UNIT))), 3)
         tmp = {"elements": els, "display": {"head": {"rotation": rot, "translation": [0.0, 0.0, 0.0], "scale": [sc, sc, sc]}}}
         wb = compute_rotated_head_world_bounds(tmp, entity_y_off=1.55)
         if wb:
@@ -944,7 +969,14 @@ def normalize_cosmetic_model_bytes(slug: str, raw_json_bytes: bytes) -> bytes:
             disp["head"] = h_disp
 
     max_dim = max(bw, bh, bd)
-    if "gui" not in disp or slug in HEAD_PROFILES or slug in WING_OVERRIDES:
+    if slug == "cosmetic_head_kitsune_mask":
+        # Painted fox face points toward -Z; rotate 175 deg so GUI faces straight at the player!
+        disp["gui"] = {"rotation": [12.0, 175.0, 0.0], "translation": [0.0, 1.2, 0.0], "scale": [0.86, 0.86, 0.86]}
+    elif slug == "cosmetic_head_earth_crown":
+        disp["gui"] = {"rotation": [18.0, 115.0, 0.0], "translation": [0.0, 4.5, 0.0], "scale": [1.65, 1.65, 1.65]}
+    elif slug == "cosmetic_wings_the_earth":
+        disp["gui"] = {"rotation": [15.0, 72.0, 0.0], "translation": [0.0, -1.5, 0.0], "scale": [0.44, 0.44, 0.44]}
+    elif "gui" not in disp or slug in HEAD_PROFILES or slug in WING_OVERRIDES:
         gui_sc = round(max(0.28, min(0.88, 13.5 / max_dim)), 3)
         ty_gui = round((8.0 - cy) * gui_sc * 0.45, 2)
         disp["gui"] = {
@@ -1000,44 +1032,129 @@ def merge_range_dispatch(
     material: str,
     new_entries: List[Tuple[int, str]],
     parent_legacy: str = "minecraft:item/generated",
+    fallback_obj: Optional[Dict[str, Any]] = None,
 ) -> None:
-    """Safely merges new (CMD, model_name) entries into BOTH 1.21.4+ items/*.json and legacy models/item/*.json."""
-    existing: Dict[int, str] = {}
+    """Safely merges new (CMD, model_name) entries into BOTH 1.21.4+ items/*.json and legacy models/item/*.json,
+    preserving any existing complex (condition/select/range_dispatch) threshold entries."""
+    existing_entries: Dict[int, Dict[str, Any]] = {}
+    existing_fallback: Optional[Dict[str, Any]] = None
     item_path = f"assets/minecraft/items/{material}.json"
     if item_path in files:
         doc = json.loads(files[item_path].decode("utf-8"))
+        existing_fallback = doc.get("model", {}).get("fallback")
         for e in doc.get("model", {}).get("entries", []):
-            m = e.get("model", {}).get("model", "")
-            if m:
-                existing[int(e["threshold"])] = m
+            existing_entries[int(e["threshold"])] = e["model"]
 
     for cmd, model_name in new_entries:
         ref = model_name if ":" in model_name else f"apexsions:item/{model_name}"
-        if cmd in existing and existing[cmd] != ref:
-            raise ValueError(f"CMD collision on {material} threshold {cmd}: {existing[cmd]} vs {ref}")
-        existing[cmd] = ref
+        if cmd in existing_entries:
+            prev_ref = existing_entries[cmd].get("model") if isinstance(existing_entries[cmd], dict) else None
+            if prev_ref != ref:
+                raise ValueError(f"CMD collision on {material} threshold {cmd}: {existing_entries[cmd]} vs {ref}")
+        existing_entries[cmd] = {"type": "minecraft:model", "model": ref}
 
-    sorted_items = sorted(existing.items(), key=lambda x: x[0])
+    sorted_items = sorted(existing_entries.items(), key=lambda x: x[0])
+    chosen_fb = fallback_obj or existing_fallback or {"type": "minecraft:model", "model": f"minecraft:item/{material}"}
     files[item_path] = json.dumps({
         "model": {
             "type": "minecraft:range_dispatch",
             "property": "minecraft:custom_model_data",
-            "fallback": {"type": "minecraft:model", "model": f"minecraft:item/{material}"},
+            "fallback": chosen_fb,
             "entries": [
-                {"threshold": cmd, "model": {"type": "minecraft:model", "model": ref}}
-                for cmd, ref in sorted_items
+                {"threshold": cmd, "model": m_obj}
+                for cmd, m_obj in sorted_items
             ],
         }
     }, indent=2).encode("utf-8")
 
-    files[f"assets/minecraft/models/item/{material}.json"] = json.dumps({
-        "parent": parent_legacy,
-        "textures": {"layer0": f"minecraft:item/{material}"},
-        "overrides": [
-            {"predicate": {"custom_model_data": cmd}, "model": ref}
-            for cmd, ref in sorted_items
-        ],
+    # Preserve complex legacy overrides (e.g., pulling/blocking) while adding simple ones
+    legacy_path = f"assets/minecraft/models/item/{material}.json"
+    legacy_ov: List[Dict[str, Any]] = []
+    if legacy_path in files:
+        try:
+            legacy_ov = list(json.loads(files[legacy_path].decode("utf-8")).get("overrides", []))
+        except Exception:
+            legacy_ov = []
+    new_cmds = {cmd for cmd, _ in new_entries}
+    legacy_ov = [o for o in legacy_ov if o.get("predicate", {}).get("custom_model_data") not in new_cmds]
+    for cmd, model_name in sorted(new_entries, key=lambda x: x[0]):
+        ref = model_name if ":" in model_name else f"apexsions:item/{model_name}"
+        legacy_ov.append({"predicate": {"custom_model_data": cmd}, "model": ref})
+    legacy_ov.sort(key=lambda o: (o.get("predicate", {}).get("custom_model_data", 0), len(o.get("predicate", {}))))
+    if material not in ("shield", "chest"):
+        files[legacy_path] = json.dumps({
+            "parent": parent_legacy,
+            "textures": {"layer0": f"minecraft:item/{material}"},
+            "overrides": legacy_ov,
+        }, indent=2).encode("utf-8")
+
+
+def merge_complex_item_entry(
+    files: Dict[str, bytes],
+    material: str,
+    cmd: int,
+    model_obj: Dict[str, Any],
+    legacy_overrides: List[Dict[str, Any]],
+    fallback_obj: Optional[Dict[str, Any]] = None,
+    parent_legacy: str = "minecraft:item/generated",
+) -> None:
+    """Merges a complex 1.21.4+ composite item model (bow pulling, crossbow charge, shield blocking) into items/*.json."""
+    item_path = f"assets/minecraft/items/{material}.json"
+    existing_entries: Dict[int, Dict[str, Any]] = {}
+    existing_fb: Optional[Dict[str, Any]] = None
+    if item_path in files:
+        doc = json.loads(files[item_path].decode("utf-8"))
+        existing_fb = doc.get("model", {}).get("fallback")
+        for e in doc.get("model", {}).get("entries", []):
+            existing_entries[int(e["threshold"])] = e["model"]
+
+    existing_entries[cmd] = model_obj
+    sorted_items = sorted(existing_entries.items(), key=lambda x: x[0])
+    chosen_fb = fallback_obj or existing_fb or {"type": "minecraft:model", "model": f"minecraft:item/{material}"}
+    files[item_path] = json.dumps({
+        "model": {
+            "type": "minecraft:range_dispatch",
+            "property": "minecraft:custom_model_data",
+            "fallback": chosen_fb,
+            "entries": [{"threshold": k, "model": v} for k, v in sorted_items],
+        }
     }, indent=2).encode("utf-8")
+
+    if material not in ("shield", "chest"):
+        legacy_path = f"assets/minecraft/models/item/{material}.json"
+        ov: List[Dict[str, Any]] = []
+        if legacy_path in files:
+            try:
+                ov = list(json.loads(files[legacy_path].decode("utf-8")).get("overrides", []))
+            except Exception:
+                ov = []
+        ov = [o for o in ov if o.get("predicate", {}).get("custom_model_data") != cmd]
+        ov.extend(legacy_overrides)
+        ov.sort(key=lambda o: (o.get("predicate", {}).get("custom_model_data", 0), len(o.get("predicate", {}))))
+        files[legacy_path] = json.dumps({
+            "parent": parent_legacy,
+            "textures": {"layer0": f"minecraft:item/{material}"},
+            "overrides": ov,
+        }, indent=2).encode("utf-8")
+
+
+def _collect_item_model_refs(node: Any, out: List[str]) -> None:
+    if not isinstance(node, dict):
+        return
+    t = node.get("type")
+    if t == "minecraft:model" and isinstance(node.get("model"), str):
+        out.append(node["model"])
+    elif t == "minecraft:condition":
+        _collect_item_model_refs(node.get("on_true"), out)
+        _collect_item_model_refs(node.get("on_false"), out)
+    elif t == "minecraft:select":
+        for c in node.get("cases", []):
+            _collect_item_model_refs(c.get("model"), out)
+        _collect_item_model_refs(node.get("fallback"), out)
+    elif t == "minecraft:range_dispatch":
+        for e in node.get("entries", []):
+            _collect_item_model_refs(e.get("model"), out)
+        _collect_item_model_refs(node.get("fallback"), out)
 
 
 def merge_fishing_rod_entry(files: Dict[str, bytes], cmd: int, idle_ref: str, cast_ref: str) -> None:
@@ -1153,14 +1270,8 @@ def validate_pack(files: Dict[str, bytes]) -> Dict[str, Any]:
                 if t in seen_t:
                     errors.append(f"Duplicate CMD {t} in {rel}")
                 seen_t.add(t)
-                m_obj = entry.get("model", {})
-                refs = []
-                if m_obj.get("type") == "minecraft:model":
-                    refs.append(m_obj["model"])
-                elif m_obj.get("type") == "minecraft:condition":
-                    for br in ("on_true", "on_false"):
-                        if m_obj.get(br, {}).get("model"):
-                            refs.append(m_obj[br]["model"])
+                refs: List[str] = []
+                _collect_item_model_refs(entry.get("model"), refs)
                 for ref in refs:
                     if ref.startswith("apexsions:"):
                         mp = f"assets/apexsions/models/{ref.split(':', 1)[1]}.json"
@@ -1368,7 +1479,10 @@ def build_master_layer(
     # ------------------------------------------------------------------
     # STEP 6: IMPORT ALL 11 EXTERNAL USER PACKS (BRUTAL LEGENDS F4 + CELESTIAL + GALAXY)
     # ------------------------------------------------------------------
-    imported_counts = {"bl_weapons": 0, "bl_cosmetics": 0, "celestial": 0, "galaxy": 0, "armor_skins": 0}
+    imported_counts = {
+        "bl_weapons": 0, "bl_cosmetics": 0, "celestial": 0, "galaxy": 0, "armor_skins": 0,
+        "v53_rods": 0, "v53_baits": 0, "v53_earth": 0, "v53_japanese": 0, "v53_corepack": 0, "v53_crates": 0,
+    }
     armor_layer1_map: Dict[str, Optional[bytes]] = {}
     if packs_dir and packs_dir.exists():
         def find_zip(substr: str) -> Optional[Path]:
@@ -1389,7 +1503,15 @@ def build_master_layer(
             "vel":      find_zip("231f4d43") or find_zip("FULL_SET_VEL"),
             "sloth":    find_zip("cf344a2e") or find_zip("SLOTH_EVOLUTION"),
             "celestial":find_zip("a2923999") or find_zip("Celestial_Cosmetics"),
-            "galaxy":   find_zip("3f9ecf27") or find_zip("Galaxy_Weapon"),
+            "galaxy":   find_zip("0e11ae4b") or find_zip("3f9ecf27") or find_zip("Galaxy_Weapon"),
+            # V5.3 Grand Expansion Packs
+            "earth":    find_zip("956fef41") or find_zip("the_earth"),
+            "japanese": find_zip("9648dfcd") or find_zip("japanese_legends"),
+            "corepack": find_zip("17824d77") or find_zip("CorePack"),
+            "ec_vol1":  find_zip("94e944cd") or find_zip("ec_fishing_rods_vol1"),
+            "ec_vol2":  find_zip("4f4b84d7") or find_zip("ec_fishing_rods_vol2"),
+            "ec_vol3":  find_zip("5c9b58b1") or find_zip("ec_fishing_rods_vol3"),
+            "fishpack": find_zip("d851514a") or find_zip("fishing_pack"),
         }
 
         # 6a. 12 Brutal Legends F4 / EBT Weapons (CMD 5021..5032)
@@ -1536,6 +1658,328 @@ def build_master_layer(
                         cosmetic_entries.append((cmd, slug))
                         imported_counts["galaxy"] += 1
 
+                # V5.3 Galaxy Extras: Astral Dagger (5076) + Galaxy Crate Key (8003) & Chest (8004)
+                if (gal_pref + "knife.json") in zf.namelist():
+                    import_external_json_model(zf, gal_pref + "knife.json", "galaxy_dagger", "galaxy", files)
+                    by_mat.setdefault("netherite_sword", []).append((5076, "galaxy_dagger"))
+                    imported_counts["galaxy"] += 1
+                if (gal_pref + "key.json") in zf.namelist():
+                    import_external_json_model(zf, gal_pref + "key.json", "crate_key_galaxy", "galaxy", files)
+                    by_mat.setdefault("tripwire_hook", []).append((8003, "crate_key_galaxy"))
+                    imported_counts["v53_crates"] += 1
+                if (gal_pref + "chest.json") in zf.namelist():
+                    import_external_json_model(zf, gal_pref + "chest.json", "crate_chest_galaxy", "galaxy", files)
+                    by_mat.setdefault("chest", []).append((8004, "crate_chest_galaxy"))
+                    imported_counts["v53_crates"] += 1
+
+        # ------------------------------------------------------------------
+        # 6f. V5.3 FISHING 3D OVERHAUL (13 EC RODS + THE EARTH ROD = 14 NEW/UPGRADED RODS + 4 BAIT LURES)
+        # ------------------------------------------------------------------
+        def _strip_archangel_cast_line(doc: Dict[str, Any]) -> None:
+            # Removes static white vertical line planes & static bobber cube left in archangel_fishing_rod_cast.json
+            cleaned = []
+            for el in doc.get("elements", []):
+                f, t = el["from"], el["to"]
+                if f[1] >= 10.5 and t[2] >= 9.5 and ((t[1] - f[1]) >= 15.0 or f[2] >= 9.9):
+                    continue
+                cleaned.append(el)
+            if len(cleaned) >= 20:
+                doc["elements"] = cleaned
+
+        def _sync_stellar_idle_scale(doc: Dict[str, Any]) -> None:
+            # Syncs missing thirdperson scale [1.287, 1.287, 1.287] from stellar_fishing_rod_cast.json
+            disp = doc.setdefault("display", {})
+            for hand in ("thirdperson_righthand", "thirdperson_lefthand"):
+                if hand in disp and "scale" not in disp[hand]:
+                    disp[hand]["scale"] = [1.287, 1.287, 1.287]
+
+        ec_rods = [
+            # Upgrade 6 legacy rods (CMD 1001..1006 — keep Galaxy 1007 100% untouched!)
+            ("ec_vol3", "ec_fishing_rods_vol3/models/forest",        1001, "rod_forest_steady",     None, None),
+            ("ec_vol1", "ec_fishing_rods_vol1/models/valkyrie",      1002, "rod_valkyrie_fortune",  None, None),
+            ("ec_vol1", "ec_fishing_rods_vol1/models/auselly",       1003, "rod_auselly_trident",   None, None),
+            ("ec_vol2", "ec_fishing_rods_vol2/models/blaze",         1004, "rod_blaze_depths",      None, None),
+            ("ec_vol2", "ec_fishing_rods_vol2/models/darkworld",     1005, "rod_darkworld_destiny", None, None),
+            ("ec_vol1", "ec_fishing_rods_vol1/models/archangel",     1006, "rod_archangel_heavens", None, _strip_archangel_cast_line),
+            # 7 EC Expansion rods (CMD 1008, 1010..1015; 1009 is The Earth rod below!)
+            ("ec_vol3", "ec_fishing_rods_vol3/models/terra",         1008, "rod_solterra_sunfire",  None, None),
+            ("ec_vol1", "ec_fishing_rods_vol1/models/mystic",        1010, "rod_jade_mystic",       None, None),
+            ("ec_vol2", "ec_fishing_rods_vol2/models/emissary",      1011, "rod_emerald_emissary",  None, None),
+            ("ec_vol1", "ec_fishing_rods_vol1/models/stellar",       1012, "rod_stellar_nebula",    _sync_stellar_idle_scale, None),
+            ("ec_vol3", "ec_fishing_rods_vol3/models/rose",          1013, "rod_crimson_rose",      None, None),
+            ("ec_vol3", "ec_fishing_rods_vol3/models/wukong",        1014, "rod_wukong_imperial",   None, None),
+            ("ec_vol3", "ec_fishing_rods_vol3/models/dragonic_born", 1015, "rod_dragonic_born",     None, None),
+        ]
+        for pk, base_prefix, cmd, slug, idle_hook, cast_hook in ec_rods:
+            zp = pack_zips.get(pk)
+            if not zp:
+                continue
+            with zipfile.ZipFile(zp) as zf:
+                ij = f"{base_prefix}_fishing_rod.json"
+                cj = f"{base_prefix}_fishing_rod_cast.json"
+                if ij in zf.namelist() and cj in zf.namelist():
+                    idle_r = import_external_json_model(zf, ij, slug, "ec_rods", files, post_transform=idle_hook)
+                    cast_r = import_external_json_model(zf, cj, f"{slug}_cast", "ec_rods", files, post_transform=cast_hook)
+                    merge_fishing_rod_entry(files, cmd, idle_r, cast_r)
+                    imported_counts["v53_rods"] += 1
+
+        # 4 Progressive Rarity Lure Icons from fishing_pack.zip (replaces bait_starter..bait_ocean_master CMD 2001..2004)
+        fp_zp = pack_zips.get("fishpack")
+        if fp_zp:
+            bait_lure_map = [
+                ("bait_starter",      "common_fishing_bait.png"),
+                ("bait_standard",     "rare_fishing_bait.png"),
+                ("bait_expert",       "epic_fishing_bait.png"),
+                ("bait_ocean_master", "legendary_fishing_bait.png"),
+            ]
+            with zipfile.ZipFile(fp_zp) as zf:
+                fp_names = zf.namelist()
+                for model_slug, png_fn in bait_lure_map:
+                    hits = [n for n in fp_names if n.endswith("/textures/item/" + png_fn)]
+                    if not hits:
+                        hits = [n for n in fp_names if n.endswith("/" + png_fn)]
+                    if hits:
+                        tex_rel = f"item/fishing/lure_{model_slug}"
+                        files[f"assets/apexsions/textures/{tex_rel}.png"] = zf.read(hits[0])
+                        files[f"assets/apexsions/models/item/{model_slug}.json"] = json.dumps({
+                            "parent": "minecraft:item/generated",
+                            "textures": {"layer0": f"apexsions:{tex_rel}"},
+                        }, indent=2).encode("utf-8")
+                        imported_counts["v53_baits"] += 1
+
+        # ------------------------------------------------------------------
+        # 6g. V5.3 FULL THE EARTH SET (Nexo 1.21.2+: 15 Weapons/Tools/Shield + Rod 1009 + 2 Cosmetics + 4th Armor + 2 Crates)
+        # ------------------------------------------------------------------
+        earth_zp = pack_zips.get("earth")
+        if earth_zp:
+            epref = "Nexo Setup (1.21.2+)/pack/models/the_earth/"
+            with zipfile.ZipFile(earth_zp) as zf:
+                enames = set(zf.namelist())
+
+                # Fishing Rod (CMD 1009 + cast!)
+                if (epref + "fishing_rod.json") in enames and (epref + "fishing_rod_cast.json") in enames:
+                    idle_r = import_external_json_model(zf, epref + "fishing_rod.json", "rod_verdant_earth", "the_earth", files)
+                    cast_r = import_external_json_model(zf, epref + "fishing_rod_cast.json", "rod_verdant_earth_cast", "the_earth", files)
+                    merge_fishing_rod_entry(files, 1009, idle_r, cast_r)
+                    imported_counts["v53_rods"] += 1
+
+                # 8 Melee / Staff Weapons (CMD 5061..5068)
+                earth_melee = [
+                    ("sword.json",        "earth_greatsword", "netherite_sword", 5061),
+                    ("rapier_sword.json", "earth_rapier",     "netherite_sword", 5062),
+                    ("dagger.json",       "earth_dagger",     "netherite_sword", 5063),
+                    ("scythe.json",       "earth_scythe",     "netherite_sword", 5064),
+                    ("spear.json",        "earth_spear",      "netherite_sword", 5065),
+                    ("trident.json",      "earth_trident",    "netherite_sword", 5066),
+                    ("hammer.json",       "earth_hammer",     "netherite_sword", 5067),
+                    ("staff.json",        "earth_staff",      "netherite_sword", 5068),
+                ]
+                for jf, slug, mat, cmd in earth_melee:
+                    if (epref + jf) in enames:
+                        import_external_json_model(zf, epref + jf, slug, "the_earth", files)
+                        by_mat.setdefault(mat, []).append((cmd, slug))
+                        imported_counts["v53_earth"] += 1
+
+                # 4 Tools (CMD 5072..5075 — fix Nexo stretched gui.scale [4, 0.7, 0.7] -> [0.7, 0.7, 0.7]!)
+                def _fix_earth_tool_gui(doc: Dict[str, Any]) -> None:
+                    gui = doc.get("display", {}).get("gui")
+                    if isinstance(gui, dict) and isinstance(gui.get("scale"), list) and gui["scale"][0] > 1.5:
+                        gui["scale"] = [0.7, 0.7, 0.7]
+
+                earth_tools = [
+                    ("pickaxe.json", "earth_pickaxe", "netherite_pickaxe", 5072),
+                    ("axe.json",     "earth_axe",     "netherite_axe",     5073),
+                    ("shovel.json",  "earth_shovel",  "netherite_shovel",  5074),
+                    ("hoe.json",     "earth_hoe",     "netherite_hoe",     5075),
+                ]
+                for jf, slug, mat, cmd in earth_tools:
+                    if (epref + jf) in enames:
+                        import_external_json_model(zf, epref + jf, slug, "the_earth", files, post_transform=_fix_earth_tool_gui)
+                        by_mat.setdefault(mat, []).append((cmd, slug))
+                        imported_counts["v53_earth"] += 1
+
+                # Bow (CMD 5069 — 4-stage pulling 1.21.4+ composite!)
+                if all((epref + f) in enames for f in ("bow.json", "bow_0.json", "bow_1.json", "bow_2.json")):
+                    r_idle = import_external_json_model(zf, epref + "bow.json", "earth_bow", "the_earth", files)
+                    r_p0 = import_external_json_model(zf, epref + "bow_0.json", "earth_bow_0", "the_earth", files)
+                    r_p1 = import_external_json_model(zf, epref + "bow_1.json", "earth_bow_1", "the_earth", files)
+                    r_p2 = import_external_json_model(zf, epref + "bow_2.json", "earth_bow_2", "the_earth", files)
+                    merge_complex_item_entry(
+                        files, "bow", 5069,
+                        model_obj={
+                            "type": "minecraft:condition",
+                            "property": "minecraft:using_item",
+                            "on_false": {"type": "minecraft:model", "model": r_idle},
+                            "on_true": {
+                                "type": "minecraft:range_dispatch",
+                                "property": "minecraft:use_duration",
+                                "scale": 0.05,
+                                "fallback": {"type": "minecraft:model", "model": r_p0},
+                                "entries": [
+                                    {"threshold": 0.65, "model": {"type": "minecraft:model", "model": r_p1}},
+                                    {"threshold": 0.9,  "model": {"type": "minecraft:model", "model": r_p2}},
+                                ],
+                            },
+                        },
+                        legacy_overrides=[
+                            {"predicate": {"custom_model_data": 5069}, "model": r_idle},
+                            {"predicate": {"custom_model_data": 5069, "pulling": 1}, "model": r_p0},
+                            {"predicate": {"custom_model_data": 5069, "pulling": 1, "pull": 0.65}, "model": r_p1},
+                            {"predicate": {"custom_model_data": 5069, "pulling": 1, "pull": 0.9}, "model": r_p2},
+                        ],
+                    )
+                    imported_counts["v53_earth"] += 1
+
+                # Crossbow (CMD 5070 — 5-stage pulling + charged 1.21.4+ composite!)
+                if all((epref + f) in enames for f in ("crossbow.json", "crossbow_0.json", "crossbow_1.json", "crossbow_2.json", "crossbow_charged.json")):
+                    rc_idle = import_external_json_model(zf, epref + "crossbow.json", "earth_crossbow", "the_earth", files)
+                    rc_p0 = import_external_json_model(zf, epref + "crossbow_0.json", "earth_crossbow_0", "the_earth", files)
+                    rc_p1 = import_external_json_model(zf, epref + "crossbow_1.json", "earth_crossbow_1", "the_earth", files)
+                    rc_p2 = import_external_json_model(zf, epref + "crossbow_2.json", "earth_crossbow_2", "the_earth", files)
+                    rc_ch = import_external_json_model(zf, epref + "crossbow_charged.json", "earth_crossbow_charged", "the_earth", files)
+                    merge_complex_item_entry(
+                        files, "crossbow", 5070,
+                        model_obj={
+                            "type": "minecraft:select",
+                            "property": "minecraft:charge_type",
+                            "cases": [
+                                {"when": "arrow",  "model": {"type": "minecraft:model", "model": rc_ch}},
+                                {"when": "rocket", "model": {"type": "minecraft:model", "model": rc_ch}},
+                            ],
+                            "fallback": {
+                                "type": "minecraft:condition",
+                                "property": "minecraft:using_item",
+                                "on_false": {"type": "minecraft:model", "model": rc_idle},
+                                "on_true": {
+                                    "type": "minecraft:range_dispatch",
+                                    "property": "minecraft:crossbow/pull",
+                                    "fallback": {"type": "minecraft:model", "model": rc_p0},
+                                    "entries": [
+                                        {"threshold": 0.58, "model": {"type": "minecraft:model", "model": rc_p1}},
+                                        {"threshold": 1.0,  "model": {"type": "minecraft:model", "model": rc_p2}},
+                                    ],
+                                },
+                            },
+                        },
+                        legacy_overrides=[
+                            {"predicate": {"custom_model_data": 5070}, "model": rc_idle},
+                            {"predicate": {"custom_model_data": 5070, "pulling": 1}, "model": rc_p0},
+                            {"predicate": {"custom_model_data": 5070, "pulling": 1, "pull": 0.58}, "model": rc_p1},
+                            {"predicate": {"custom_model_data": 5070, "pulling": 1, "pull": 1.0}, "model": rc_p2},
+                            {"predicate": {"custom_model_data": 5070, "charged": 1}, "model": rc_ch},
+                        ],
+                    )
+                    imported_counts["v53_earth"] += 1
+
+                # Shield (CMD 5071 — idle + blocking + safe vanilla minecraft:special shield fallback!)
+                if (epref + "shield.json") in enames and (epref + "shield_blocking.json") in enames:
+                    rs_idle = import_external_json_model(zf, epref + "shield.json", "earth_shield", "the_earth", files)
+                    rs_blk = import_external_json_model(zf, epref + "shield_blocking.json", "earth_shield_blocking", "the_earth", files)
+                    merge_complex_item_entry(
+                        files, "shield", 5071,
+                        model_obj={
+                            "type": "minecraft:condition",
+                            "property": "minecraft:using_item",
+                            "on_false": {"type": "minecraft:model", "model": rs_idle},
+                            "on_true":  {"type": "minecraft:model", "model": rs_blk},
+                        },
+                        legacy_overrides=[],
+                        fallback_obj={
+                            "type": "minecraft:condition",
+                            "property": "minecraft:using_item",
+                            "on_false": {"type": "minecraft:special", "base": "minecraft:item/shield", "model": {"type": "minecraft:shield"}},
+                            "on_true":  {"type": "minecraft:special", "base": "minecraft:item/shield_blocking", "model": {"type": "minecraft:shield"}},
+                        },
+                    )
+                    imported_counts["v53_earth"] += 1
+
+                # The Earth Cosmetics: Wings (7022) + Crown (7116)
+                if (epref + "wing.json") in enames:
+                    import_external_json_model(zf, epref + "wing.json", "cosmetic_wings_the_earth", "the_earth", files)
+                    cosmetic_entries.append((7022, "cosmetic_wings_the_earth"))
+                    imported_counts["v53_earth"] += 1
+                if (epref + "hat.json") in enames:
+                    import_external_json_model(zf, epref + "hat.json", "cosmetic_head_earth_crown", "the_earth", files)
+                    cosmetic_entries.append((7116, "cosmetic_head_earth_crown"))
+                    imported_counts["v53_earth"] += 1
+
+                # The Earth 4th Native 1.21.4-26.4 Armor Skin (equipment/the_earth.json — 0 OptiFine!)
+                ea1 = "Nexo Setup (1.21.2+)/pack/textures/the_earth/armors/the_earth_armor_layer_1.png"
+                ea2 = "Nexo Setup (1.21.2+)/pack/textures/the_earth/armors/the_earth_armor_layer_2.png"
+                if ea1 in enames and ea2 in enames:
+                    l1_b = zf.read(ea1)
+                    armor_layer1_map["the_earth"] = l1_b
+                    files["assets/apexsions/textures/entity/equipment/humanoid/the_earth.png"] = l1_b
+                    files["assets/apexsions/textures/entity/equipment/humanoid_leggings/the_earth.png"] = zf.read(ea2)
+                    files["assets/apexsions/equipment/the_earth.json"] = json.dumps({
+                        "layers": {
+                            "humanoid": [{"texture": "apexsions:the_earth"}],
+                            "humanoid_leggings": [{"texture": "apexsions:the_earth"}],
+                        }
+                    }, indent=2).encode("utf-8")
+                    imported_counts["armor_skins"] += 1
+
+                # The Earth Crate Key (8001) & Chest (8002)
+                if (epref + "key.json") in enames:
+                    import_external_json_model(zf, epref + "key.json", "crate_key_earth", "the_earth", files)
+                    by_mat.setdefault("tripwire_hook", []).append((8001, "crate_key_earth"))
+                    imported_counts["v53_crates"] += 1
+                if (epref + "chest.json") in enames:
+                    import_external_json_model(zf, epref + "chest.json", "crate_chest_earth", "the_earth", files)
+                    by_mat.setdefault("chest", []).append((8002, "crate_chest_earth"))
+                    imported_counts["v53_crates"] += 1
+
+        # ------------------------------------------------------------------
+        # 6h. V5.3 JAPANESE LEGENDS CURATED (3 Weapons 5081..5083 + 2 Back 7023..7024 + 3 Heads 7117..7119)
+        # ------------------------------------------------------------------
+        jp_zp = pack_zips.get("japanese")
+        if jp_zp:
+            jpref = "ItemsAdder/contents/japanese_legends/resourcepack/assets/japanese_legends/models/"
+
+            def _clean_oni_horns(doc: Dict[str, Any]) -> None:
+                # Strips degenerate zero-area faces on thin horn planes (prevents 1px stray edge artifact!)
+                for el in doc.get("elements", []):
+                    f, t = el["from"], el["to"]
+                    if abs(t[0] - f[0]) < 1e-4:
+                        for fk in ("north", "south", "up", "down"):
+                            el.get("faces", {}).pop(fk, None)
+
+            with zipfile.ZipFile(jp_zp) as zf:
+                jnames = set(zf.namelist())
+                for jf, slug, cmd in [
+                    ("samurai_katana.json",  "samurai_katana",  5081),
+                    ("kitsune_shakujo.json", "kitsune_shakujo", 5082),
+                    ("oni_bat.json",         "oni_kanabo",      5083),
+                ]:
+                    if (jpref + jf) in jnames:
+                        import_external_json_model(zf, jpref + jf, slug, "japanese_legends", files)
+                        by_mat.setdefault("netherite_sword", []).append((cmd, slug))
+                        imported_counts["v53_japanese"] += 1
+
+                for jf, slug, cmd, hook in [
+                    ("kitsune_tails.json", "cosmetic_wings_kitsune_tails",  7023, None),
+                    ("samurai_back.json",  "cosmetic_wings_samurai_banner", 7024, None),
+                    ("samurai_hat.json",   "cosmetic_head_samurai_kabuto",  7117, None),
+                    ("kitsune_mask.json",  "cosmetic_head_kitsune_mask",    7118, None),
+                    ("oni_horns.json",     "cosmetic_head_oni_horns",       7119, _clean_oni_horns),
+                ]:
+                    if (jpref + jf) in jnames:
+                        import_external_json_model(zf, jpref + jf, slug, "japanese_legends", files, post_transform=hook)
+                        cosmetic_entries.append((cmd, slug))
+                        imported_counts["v53_japanese"] += 1
+
+        # ------------------------------------------------------------------
+        # 6i. V5.3 COREPACK-V27 CURATED (Sole A-Tier Weapon: Magma Staff CMD 5084)
+        # ------------------------------------------------------------------
+        cp_zp = pack_zips.get("corepack")
+        if cp_zp:
+            cp_magma = "CorePack-v27/MyCorePack/assets/minecraft/models/staff/magma_staff.json"
+            with zipfile.ZipFile(cp_zp) as zf:
+                if cp_magma in zf.namelist():
+                    import_external_json_model(zf, cp_magma, "magma_staff", "corepack", files)
+                    by_mat.setdefault("netherite_sword", []).append((5084, "magma_staff"))
+                    imported_counts["v53_corepack"] += 1
+
     # ------------------------------------------------------------------
     # STEP 7: MERGE LITTLEROOM OATHBREAKER & CROWNSPLITTER 52 OGG SOUNDS
     # ------------------------------------------------------------------
@@ -1574,7 +2018,14 @@ def build_master_layer(
 
     for mat, entries in by_mat.items():
         parent_leg = "minecraft:item/handheld" if any(k in mat for k in ("sword", "pickaxe", "axe", "shovel", "hoe")) else "minecraft:item/generated"
-        merge_range_dispatch(files, mat, entries, parent_legacy=parent_leg)
+        fb_obj = None
+        if mat == "chest":
+            fb_obj = {
+                "type": "minecraft:special",
+                "base": "minecraft:item/chest",
+                "model": {"type": "minecraft:chest", "texture": "minecraft:normal"},
+            }
+        merge_range_dispatch(files, mat, entries, parent_legacy=parent_leg, fallback_obj=fb_obj)
 
     # ------------------------------------------------------------------
     # STEP 9: STRICT VALIDATION GATE + DETERMINISTIC ZIP OUTPUT

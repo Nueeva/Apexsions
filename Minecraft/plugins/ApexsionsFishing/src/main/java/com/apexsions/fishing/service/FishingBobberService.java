@@ -143,6 +143,83 @@ public class FishingBobberService {
         return active != null && active.display != null && active.display.isValid();
     }
 
+    public static boolean isBedrockViewer(@Nullable Player player) {
+        if (player == null) return false;
+        String name = player.getName();
+        if (name != null && name.startsWith(".")) {
+            return true;
+        }
+        UUID uuid = player.getUniqueId();
+        if (uuid != null && uuid.getMostSignificantBits() == 0L) {
+            return true;
+        }
+        if (uuid != null) {
+            try {
+                Class<?> apiClass = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+                Object api = apiClass.getMethod("getInstance").invoke(null);
+                if (api != null) {
+                    Boolean res = (Boolean) apiClass.getMethod("isFloodgatePlayer", UUID.class).invoke(api, uuid);
+                    if (Boolean.TRUE.equals(res)) {
+                        return true;
+                    }
+                }
+            } catch (Throwable ignored) {}
+        }
+        return false;
+    }
+
+    private void showDisplayToJavaViewers(@Nullable ItemDisplay display) {
+        if (display == null || !display.isValid() || display.isDead() || !plugin.isEnabled() || Bukkit.getServer() == null) {
+            return;
+        }
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (viewer != null && viewer.isOnline() && !isBedrockViewer(viewer)) {
+                try {
+                    viewer.showEntity(plugin, display);
+                } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    public void revealAllActiveToJavaPlayer(@Nullable Player javaViewer) {
+        if (javaViewer == null || !javaViewer.isOnline() || !plugin.isEnabled() || isBedrockViewer(javaViewer)) {
+            return;
+        }
+        for (ActiveBobber ab : activeBobbers.values()) {
+            if (ab.display != null && ab.display.isValid() && !ab.display.isDead()) {
+                try {
+                    javaViewer.showEntity(plugin, ab.display);
+                } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    public static void applyBaseBobberDisplaySettings(@NotNull ItemDisplay entity, @NotNull BobberCosmetic cosmetic) {
+        // Bedrock Zero-Glitch Isolation: hide 3D clay_ball ItemDisplay by default and reveal strictly to Java RP viewers.
+        // Bedrock/Geyser players keep clean native fishing hook + full RGB bobber particles & sounds!
+        entity.setVisibleByDefault(false);
+        entity.setPersistent(false);
+        entity.setInvulnerable(true);
+        entity.setGravity(false);
+        entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+        entity.setBillboard(Display.Billboard.FIXED);
+        entity.setTeleportDuration(2);
+        entity.setInterpolationDuration(2);
+        entity.setViewRange(2.4f);
+        entity.setShadowRadius(0.0f);
+        entity.setShadowStrength(0.0f);
+        if (cosmetic.isEmissiveGlow()) {
+            entity.setBrightness(new Display.Brightness(15, 15));
+        }
+        float s = resolveDisplayScale(cosmetic);
+        entity.setTransformation(new Transformation(
+                new Vector3f(0f, 0f, 0f),
+                new Quaternionf(),
+                new Vector3f(s, s, s),
+                new Quaternionf()
+        ));
+    }
+
     private void spawnBobberNow(@NotNull Player player, @NotNull FishHook hook,
                                 @NotNull BobberCosmetic cosmetic, long expectedGen) {
         UUID uuid = player.getUniqueId();
@@ -171,28 +248,10 @@ public class FishingBobberService {
 
         try {
             ItemDisplay display = liveHook.getWorld().spawn(spawnLoc, ItemDisplay.class, entity -> {
-                entity.setPersistent(false);
-                entity.setInvulnerable(true);
-                entity.setGravity(false);
+                applyBaseBobberDisplaySettings(entity, cosmetic);
                 entity.setItemStack(createBobberDisplayItem(cosmetic));
-                entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                entity.setBillboard(Display.Billboard.FIXED);
-                entity.setTeleportDuration(2);
-                entity.setInterpolationDuration(2);
-                entity.setViewRange(2.4f);
-                entity.setShadowRadius(0.0f);
-                entity.setShadowStrength(0.0f);
-                if (cosmetic.isEmissiveGlow()) {
-                    entity.setBrightness(new Display.Brightness(15, 15));
-                }
-                float s = resolveDisplayScale(cosmetic);
-                entity.setTransformation(new Transformation(
-                        new Vector3f(0f, 0f, 0f),
-                        new Quaternionf(),
-                        new Vector3f(s, s, s),
-                        new Quaternionf()
-                ));
             });
+            showDisplayToJavaViewers(display);
             ActiveBobber ab = new ActiveBobber(uuid, liveHook, display, cosmetic);
             activeBobbers.put(uuid, ab);
             emitAmbientParticles(ab, spawnLoc);

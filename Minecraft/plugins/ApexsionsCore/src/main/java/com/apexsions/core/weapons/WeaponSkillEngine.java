@@ -62,10 +62,10 @@ public class WeaponSkillEngine {
     public WeaponSkillEngine(ApexsionsCorePlugin plugin, VfxDisplayManager vfx) {
         this.plugin = plugin;
         this.vfx = vfx;
-        registerAll31WeaponProfiles();
+        registerAllWeaponProfiles();
     }
 
-    private void registerAll31WeaponProfiles() {
+    private void registerAllWeaponProfiles() {
         // 4 Apexsions V5.2 Hybrid-3D Signature Kingdom Weapons (Base + Awakened)
         reg("stormbreaker",               CRESCENT_WAVE,   SKY_SWORD_RAIN,  SignaturePassive.CHAIN_LIGHTNING);
         reg("stormbreaker_awakened",      CRESCENT_WAVE,   SKY_SWORD_RAIN,  SignaturePassive.CHAIN_LIGHTNING);
@@ -102,6 +102,30 @@ public class WeaponSkillEngine {
         reg("galaxy_axe",                 COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
         reg("galaxy_shovel",              COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
         reg("galaxy_hoe",                 COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+
+        // V5.3 Full The Earth Set (15 items: 10 Weapons/Bow/Crossbow + Shield + 4 Tools)
+        reg("earth_greatsword",           CRESCENT_WAVE,   PILLAR_DOMAIN,   SignaturePassive.NONE);
+        reg("earth_rapier",               SHADOW_DASH,     WHIRLWIND_BURST, SignaturePassive.NONE);
+        reg("earth_dagger",               SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.NONE);
+        reg("earth_scythe",               WHIRLWIND_BURST, PILLAR_DOMAIN,   SignaturePassive.NONE);
+        reg("earth_spear",                SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.NONE);
+        reg("earth_trident",              CRESCENT_WAVE,   PILLAR_DOMAIN,   SignaturePassive.NONE);
+        reg("earth_hammer",               SEISMIC_LEAP,    SEISMIC_LEAP,    SignaturePassive.NONE);
+        reg("earth_staff",                ARCANE_VOLLEY,   PILLAR_DOMAIN,   SignaturePassive.NONE);
+        reg("earth_bow",                  ARCANE_VOLLEY,   PILLAR_DOMAIN,   SignaturePassive.NONE);
+        reg("earth_crossbow",             ARCANE_VOLLEY,   SKY_SWORD_RAIN,  SignaturePassive.NONE);
+        reg("earth_shield",               COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+        reg("earth_pickaxe",              COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+        reg("earth_axe",                  COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+        reg("earth_shovel",               COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+        reg("earth_hoe",                  COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+
+        // V5.3 Galaxy Astral Dagger + Japanese Legends (3) + CorePack Magma Staff
+        reg("galaxy_dagger",              SHADOW_DASH,     BLACK_HOLE,      SignaturePassive.STARMARKED_EXPLOSION);
+        reg("samurai_katana",             SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.HEMORRHAGE_BLEED);
+        reg("kitsune_shakujo",            ARCANE_VOLLEY,   METEOR_CRASH,    SignaturePassive.NONE);
+        reg("oni_kanabo",                 SEISMIC_LEAP,    SEISMIC_LEAP,    SignaturePassive.EXECUTE_BELOW_30);
+        reg("magma_staff",                ARCANE_VOLLEY,   METEOR_CRASH,    SignaturePassive.NONE);
     }
 
     private void reg(String id, WeaponSkillArchetype s1, WeaponSkillArchetype s2, SignaturePassive passive) {
@@ -298,13 +322,27 @@ public class WeaponSkillEngine {
 
         if (ultimate && "galaxy_bow".equals(def.id())) {
             castMeteorsAt(shooter, impactLoc, def, rawDmg, visualOnly);
+        } else if (ultimate && "earth_bow".equals(def.id())) {
+            vfx.spawnSkillProp(impactLoc.clone().add(0, 0.25, 0), SkillVfxModel.THORN_SPIRE, 2.35f, 24, Display.Billboard.FIXED);
+            vfx.spawnBillboardVfx(impactLoc.clone().add(0, 1.0, 0), VfxModel.SPELL_THORNS, 2.1f, 20, Display.Billboard.CENTER);
+            vfx.spawnParticleRing(impactLoc.clone().add(0, 0.25, 0), dust, 3.4, 28);
+            vfx.playLayeredSound(impactLoc, el.impactSound, Sound.BLOCK_ROOTED_DIRT_BREAK, 0.95f, 0.9f);
+            for (Entity e : impactLoc.getWorld().getNearbyEntities(impactLoc, 4.0, 3.0, 4.0)) {
+                if (e instanceof LivingEntity t) {
+                    applySkillDamage(t, shooter, el, rawDmg, true, visualOnly);
+                }
+            }
         } else if (ultimate) {
             castSkySwordsAt(shooter, impactLoc, def, rawDmg, visualOnly);
         } else {
-            // Skill 1 Arrow Volley Impact: Lightning / Cosmic burst
-            vfx.spawnSkillProp(impactLoc.clone().add(0, 1.1, 0),
-                    el == WeaponElement.COSMIC ? SkillVfxModel.EXPLOSION_COSMIC : SkillVfxModel.LIGHTNING_PILLAR,
-                    1.85f, 16, Display.Billboard.CENTER);
+            // Skill 1 Arrow Volley Impact: Verdant Thorn Spire / Cosmic / Lightning burst
+            if (el == WeaponElement.VERDANT) {
+                vfx.spawnSkillProp(impactLoc.clone().add(0, 0.2, 0), SkillVfxModel.THORN_SPIRE, 1.75f, 18, Display.Billboard.FIXED);
+            } else {
+                vfx.spawnSkillProp(impactLoc.clone().add(0, 1.1, 0),
+                        el == WeaponElement.COSMIC ? SkillVfxModel.EXPLOSION_COSMIC : SkillVfxModel.LIGHTNING_PILLAR,
+                        1.85f, 16, Display.Billboard.CENTER);
+            }
             vfx.spawnParticleRing(impactLoc.clone().add(0, 0.2, 0), dust, 2.4, 20);
             vfx.playLayeredSound(impactLoc, el.impactSound,
                     el == WeaponElement.STORM ? Sound.ENTITY_LIGHTNING_BOLT_THUNDER : Sound.ENTITY_FIREWORK_ROCKET_BLAST, 0.85f, 1.1f);

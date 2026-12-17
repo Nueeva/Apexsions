@@ -163,7 +163,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
             return Material.LEATHER_CHESTPLATE;
         }
         return switch (item.getType()) {
-            case WINGS -> id.startsWith("cape_") ? Material.RED_BANNER : Material.ELYTRA;
+            case WINGS -> (id.startsWith("cape_") || id.contains("banner")) ? Material.RED_BANNER : Material.ELYTRA;
             case HEAD -> id.contains("crown") || id.contains("diadem") || id.contains("halo")
                     ? Material.GOLDEN_HELMET
                     : (id.contains("mask") || id.contains("flower") ? Material.CHERRY_SAPLING : Material.DIAMOND_HELMET);
@@ -202,6 +202,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
                 case "armor_envy_knight" -> Color.fromRGB(16, 185, 129);
                 case "armor_vel_crimson" -> Color.fromRGB(220, 38, 38);
                 case "armor_sloth_evo" -> Color.fromRGB(147, 51, 234);
+                case "armor_the_earth" -> Color.fromRGB(44, 154, 78);
                 default -> Color.fromRGB(100, 116, 139);
             };
             lam.setColor(col);

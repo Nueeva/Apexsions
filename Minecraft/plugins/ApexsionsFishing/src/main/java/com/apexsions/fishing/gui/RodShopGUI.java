@@ -27,28 +27,49 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Official Fishing Rod Shop GUI.
+ * V5.3 54-Slot Paginated Official Fishing Rod Shop GUI (14 rods/page).
  * Supports Bedrock tap via clickable Currency Mode toggle + Java Right-Click shortcut,
  * validates cost > 0 & eco.withdraw() return value, and respects bypasslevel permission.
  */
 public class RodShopGUI implements InventoryHolder {
 
-    private static final int SLOT_BAIT_SHOP = 29;
-    private static final int SLOT_BACK = 31;
-    private static final int SLOT_CURRENCY_TOGGLE = 33;
+    public static final int[] DISPLAY_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16,
+            19, 20, 21, 22, 23, 24, 25
+    };
+    private static final int SLOT_PREV_PAGE = 46;
+    private static final int SLOT_BAIT_SHOP = 47;
+    private static final int SLOT_BACK = 49;
+    private static final int SLOT_CURRENCY_TOGGLE = 51;
+    private static final int SLOT_NEXT_PAGE = 52;
 
     private final ApexsionsFishing plugin;
     private final Player player;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
+    private int page = 0;
 
     private final Map<Integer, FishingRodData> slotToRod = new HashMap<>();
 
     public RodShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Toko Pancingan Apexsions</bold></#38bdf8>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#1e293b><bold>Toko Pancingan 3D Apexsions</bold></#1e293b>"));
         render();
+    }
+
+    public static int computeTotalPages(int totalItems, int pageSize) {
+        if (pageSize <= 0) return 1;
+        return Math.max(1, (int) Math.ceil(Math.max(0, totalItems) / (double) pageSize));
+    }
+
+    public static <T> List<T> slicePage(List<T> items, int requestedPage, int pageSize) {
+        if (items == null || items.isEmpty() || pageSize <= 0) return List.of();
+        int totalPages = computeTotalPages(items.size(), pageSize);
+        int clamped = Math.max(0, Math.min(requestedPage, totalPages - 1));
+        int from = clamped * pageSize;
+        int to = Math.min(items.size(), from + pageSize);
+        return items.subList(from, to);
     }
 
     public void open() {
@@ -66,30 +87,32 @@ public class RodShopGUI implements InventoryHolder {
         slotToRod.clear();
 
         boolean diamondMode = plugin.getVaultStorage().getStats(player.getUniqueId()).isPreferDiamondCurrency();
+        List<FishingRodData> allRods = new ArrayList<>(plugin.getRodManager().getAllRods());
+        int totalPages = computeTotalPages(allRods.size(), DISPLAY_SLOTS.length);
+        page = Math.max(0, Math.min(page, totalPages - 1));
+        List<FishingRodData> pageRods = slicePage(allRods, page, DISPLAY_SLOTS.length);
 
-        ItemStack cyanGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
-        for (int i = 0; i < 36; i++) {
-            if (i < 9 || i >= 27 || i % 9 == 0 || i % 9 == 8) {
-                inventory.setItem(i, cyanGlass);
+        ItemStack borderGlass = createGuiItem(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
+        for (int i = 0; i < 54; i++) {
+            if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
+                inventory.setItem(i, borderGlass);
             }
         }
 
         // Slot 4: Header Info
         inventory.setItem(4, createGuiItem(Material.NETHER_STAR,
-                "<#38bdf8><bold>Katalog Pancingan Resmi</bold></#38bdf8>",
+                "<#38bdf8><bold>Katalog Pancingan 3D Resmi</bold></#38bdf8>",
                 List.of(
-                        "<gray>Pancingan resmi bergaya Fisch dengan skill pasif,</gray>",
+                        "<gray>Total <white>" + allRods.size() + " joran 3D</white> dengan skill pasif unik,</gray>",
                         "<gray>dukungan Auto-Catch, dan upgrade Anvil.</gray>",
                         "",
+                        "<gray>Halaman:</gray> <yellow>" + (page + 1) + " / " + totalPages + "</yellow>",
                         "<gray>Mode bayar aktif:</gray> " + (diamondMode ? "<aqua><bold>Diamond</bold></aqua>" : "<gold><bold>Rupiah</bold></gold>")
                 )));
 
-        int[] displaySlots = {10, 11, 12, 13, 14, 15, 16};
-        int index = 0;
-
-        for (FishingRodData rod : plugin.getRodManager().getAllRods()) {
-            if (index >= displaySlots.length) break;
-            int slot = displaySlots[index++];
+        for (int i = 0; i < pageRods.size() && i < DISPLAY_SLOTS.length; i++) {
+            int slot = DISPLAY_SLOTS[i];
+            FishingRodData rod = pageRods.get(i);
             slotToRod.put(slot, rod);
 
             ItemStack preview = plugin.getRodManager().createRod(rod);
@@ -125,7 +148,18 @@ public class RodShopGUI implements InventoryHolder {
             inventory.setItem(slot, preview);
         }
 
-        // Slot 29: Bait Shop shortcut
+        if (page > 0) {
+            inventory.setItem(SLOT_PREV_PAGE, createGuiItem(Material.ARROW,
+                    "<yellow><bold>Halaman Sebelumnya</bold></yellow>",
+                    List.of("<gray>Ke halaman " + page + " / " + totalPages + "</gray>")));
+        }
+        if (page + 1 < totalPages) {
+            inventory.setItem(SLOT_NEXT_PAGE, createGuiItem(Material.ARROW,
+                    "<yellow><bold>Halaman Berikutnya</bold></yellow>",
+                    List.of("<gray>Ke halaman " + (page + 2) + " / " + totalPages + "</gray>")));
+        }
+
+        // Slot 47: Bait Shop shortcut
         ItemStack baitBtn = createGuiItem(Material.GLOW_BERRIES,
                 "<#38bdf8><bold>Toko Kuota Umpan</bold></#38bdf8>",
                 List.of(
@@ -140,12 +174,12 @@ public class RodShopGUI implements InventoryHolder {
         }
         inventory.setItem(SLOT_BAIT_SHOP, baitBtn);
 
-        // Slot 31: Back button to FishingProfileGUI
-        inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,
+        // Slot 49: Back button to FishingProfileGUI
+        inventory.setItem(SLOT_BACK, createGuiItem(Material.OAK_DOOR,
                 "<yellow><bold>Kembali ke Profil</bold></yellow>",
                 List.of("<gray>Kembali ke menu utama memancing.</gray>")));
 
-        // Slot 33: Persistent Tap-Friendly Currency Toggle
+        // Slot 51: Persistent Tap-Friendly Currency Toggle
         inventory.setItem(SLOT_CURRENCY_TOGGLE, createGuiItem(
                 diamondMode ? Material.DIAMOND : Material.GOLD_INGOT,
                 "<yellow><bold>Mata Uang Aktif: " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</bold></yellow>",
@@ -162,6 +196,23 @@ public class RodShopGUI implements InventoryHolder {
             return;
         }
         int slot = event.getRawSlot();
+
+        if (slot == SLOT_PREV_PAGE && page > 0) {
+            page--;
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.15f);
+            render();
+            return;
+        }
+
+        if (slot == SLOT_NEXT_PAGE) {
+            int totalPages = computeTotalPages(plugin.getRodManager().getAllRods().size(), DISPLAY_SLOTS.length);
+            if (page + 1 < totalPages) {
+                page++;
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.15f);
+                render();
+            }
+            return;
+        }
 
         if (slot == SLOT_BAIT_SHOP) {
             new BaitShopGUI(plugin, player).open();

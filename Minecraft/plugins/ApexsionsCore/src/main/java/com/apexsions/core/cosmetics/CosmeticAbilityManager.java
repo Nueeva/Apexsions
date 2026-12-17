@@ -53,6 +53,7 @@ public class CosmeticAbilityManager implements Listener {
     public static final long BLOODTHIRST_COOLDOWN_MS = 20_000L;
     public static final long EMERALD_GALE_COOLDOWN_MS = 25_000L;
     public static final long DARK_MATTER_COOLDOWN_MS = 40_000L;
+    public static final long GAIA_BULWARK_COOLDOWN_MS = 28_000L;
     public static final int MAX_STACKS = 5;
 
     private final ApexsionsCorePlugin plugin;
@@ -66,6 +67,7 @@ public class CosmeticAbilityManager implements Listener {
     private final Map<UUID, Long> emeraldGaleCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> darkMatterStacks = new ConcurrentHashMap<>();
     private final Map<UUID, Long> darkMatterCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> gaiaBulwarkCooldowns = new ConcurrentHashMap<>();
 
     public CosmeticAbilityManager(ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
@@ -80,6 +82,7 @@ public class CosmeticAbilityManager implements Listener {
         emeraldGaleCooldowns.clear();
         darkMatterStacks.clear();
         darkMatterCooldowns.clear();
+        gaiaBulwarkCooldowns.clear();
     }
 
     // --- Pure Testable Helpers ---
@@ -221,6 +224,42 @@ public class CosmeticAbilityManager implements Listener {
                 vfx.playLayeredSound(dest, "littleroom_oathbreaker:ghostsword_strike", Sound.ENTITY_ENDERMAN_TELEPORT, 0.85f, 1.2f);
                 player.sendActionBar(mm.deserialize("<light_purple><bold>Rift Phase Blink</bold></light_purple> <dark_gray>·</dark_gray> <gray>Sayap Abyssal</gray>"));
             }
+            case "wings_the_earth" -> {
+                wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
+                grantMobilityGrace(player, 3400L);
+                player.setVelocity(fwd.multiply(0.70).setY(0.76));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 50, 0, false, false));
+                vfx.spawnSkillProp(loc.clone().add(0, 0.15, 0), SkillVfxModel.THORN_SPIRE, 1.75f, 16, Display.Billboard.FIXED);
+                vfx.spawnBillboardVfx(loc.clone().add(0, 0.6, 0), VfxModel.SPELL_THORNS, 1.7f, 14, Display.Billboard.CENTER);
+                vfx.spawnParticleRing(loc.clone().add(0, 0.4, 0), new Particle.DustOptions(Color.fromRGB(34, 197, 94), 1.35f), 1.8, 18);
+                vfx.playLayeredSound(loc, "littleroom_oathbreaker:flap", Sound.BLOCK_AZALEA_LEAVES_BREAK, 0.9f, 1.15f);
+                player.sendActionBar(mm.deserialize("<green><bold>Terra Surge</bold></green> <dark_gray>·</dark_gray> <gray>Sayap The Earth</gray>"));
+            }
+            case "wings_kitsune_tails" -> {
+                wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
+                grantMobilityGrace(player, 3200L);
+                Location dest = computeSafeBlinkDestination(loc, fwd, 5);
+                vfx.spawnSkillProp(loc.clone().add(0, 0.8, 0), SkillVfxModel.FIRE_WAVE, 1.7f, 14, Display.Billboard.CENTER);
+                vfx.spawnParticleRing(loc.clone().add(0, 0.8, 0), new Particle.DustOptions(Color.fromRGB(249, 115, 22), 1.3f), 1.3, 16);
+                player.teleport(dest);
+                player.setVelocity(fwd.multiply(0.35).setY(0.22));
+                vfx.spawnBillboardVfx(dest.clone().add(0, 0.8, 0), VfxModel.SPARKLE_BURST, 1.7f, 14, Display.Billboard.CENTER);
+                vfx.spawnParticleRing(dest.clone().add(0, 0.8, 0), new Particle.DustOptions(Color.fromRGB(254, 240, 138), 1.3f), 1.3, 16);
+                vfx.playLayeredSound(dest, "littleroom_crownsplitter:spell_1", Sound.ENTITY_FOX_TELEPORT, 0.9f, 1.25f);
+                player.sendActionBar(mm.deserialize("<gold><bold>Foxfire Blink</bold></gold> <dark_gray>·</dark_gray> <gray>Kitsune Nine-Tails</gray>"));
+            }
+            case "wings_samurai_banner" -> {
+                wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
+                grantMobilityGrace(player, 3200L);
+                player.setVelocity(fwd.multiply(1.10).setY(0.30));
+                if (!safeZone) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 50, 1, false, false));
+                }
+                vfx.spawnSkillProp(loc.clone().add(0, 0.7, 0), SkillVfxModel.BUFF_HASTE, 1.6f, 14, Display.Billboard.CENTER);
+                vfx.spawnParticleRing(loc.clone().add(0, 0.8, 0), new Particle.DustOptions(Color.fromRGB(220, 38, 38), 1.3f), 1.6, 16);
+                vfx.playLayeredSound(loc, "littleroom_crownsplitter:halberd_strike", Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.85f, 1.3f);
+                player.sendActionBar(mm.deserialize("<red><bold>Shogun Gale</bold></red> <dark_gray>·</dark_gray> <gray>Panji Samurai</gray>"));
+            }
             default -> {
                 wingCooldowns.put(uuid, now + STANDARD_WING_COOLDOWN_MS);
                 grantMobilityGrace(player, 2800L);
@@ -357,6 +396,28 @@ public class CosmeticAbilityManager implements Listener {
                 }
             }
             player.sendActionBar(mm.deserialize("<light_purple><bold>VOID SHIELD!</bold></light_purple> <gray>(Sloth Evolution Set)</gray>"));
+            return;
+        }
+
+        // The Earth Gaia: Gaia Bulwark on heavy hit (>= 3.0 damage or below 60% HP)
+        if ("armor_the_earth".equals(armorId)
+                && afterHp > 0.0
+                && (event.getFinalDamage() >= 3.0 || (afterHp / Math.max(1.0, player.getMaxHealth())) < 0.60)
+                && isCooldownReady(gaiaBulwarkCooldowns.getOrDefault(uuid, 0L), now)) {
+            gaiaBulwarkCooldowns.put(uuid, now + GAIA_BULWARK_COOLDOWN_MS);
+            Location loc = player.getLocation().clone();
+            player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 80, 0, false, false));
+            player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + 4.0));
+            vfx.spawnSkillProp(loc.clone().add(0, 0.2, 0), SkillVfxModel.THORN_SPIRE, 1.95f, 22, Display.Billboard.FIXED);
+            vfx.spawnBillboardVfx(loc.clone().add(0, 1.1, 0), VfxModel.SPELL_HEAL, 1.75f, 18, Display.Billboard.CENTER);
+            vfx.spawnParticleRing(loc.clone().add(0, 0.25, 0), new Particle.DustOptions(Color.fromRGB(34, 197, 94), 1.4f), 3.2, 26);
+            vfx.playLayeredSound(loc, "littleroom_crownsplitter:spell_1", Sound.ITEM_SHIELD_BLOCK, 0.9f, 1.05f);
+            for (Entity e : loc.getWorld().getNearbyEntities(loc, 3.5, 2.5, 3.5)) {
+                if (e instanceof Monster mob) {
+                    mob.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
+                }
+            }
+            player.sendActionBar(mm.deserialize("<green><bold>GAIA BULWARK!</bold></green> <gray>(+2 Hati · The Earth Set)</gray>"));
         }
     }
 
@@ -371,5 +432,6 @@ public class CosmeticAbilityManager implements Listener {
         emeraldGaleCooldowns.remove(uuid);
         darkMatterStacks.remove(uuid);
         darkMatterCooldowns.remove(uuid);
+        gaiaBulwarkCooldowns.remove(uuid);
     }
 }

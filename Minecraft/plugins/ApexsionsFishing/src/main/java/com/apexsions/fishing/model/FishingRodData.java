@@ -227,6 +227,14 @@ public class FishingRodData {
             case "SHINY_PRISM" -> "<#f5c542>Destiny Prism</#f5c542> <dark_gray>(Peluang Berkilau +25% harga)</dark_gray>";
             case "HEAVENLY_BLESSING" -> "<white>Heavenly Blessing</white> <dark_gray>(Progres cepat & mutasi 2x)</dark_gray>";
             case "ASTRAL_VORTEX" -> "<light_purple>Astral Vortex</light_purple> <dark_gray>(Progres puncak & mutasi Astral 2.5x)</dark_gray>";
+            case "SOLAR_FLARE" -> "<#f97316>Solar Flare</#f97316> <dark_gray>(Mutasi Surya 1.6x & percikan api)</dark_gray>";
+            case "VERDANT_BLOOM" -> "<#22c55e>Verdant Bloom</#22c55e> <dark_gray>(Mutasi Gaia 1.8x & kelopak alam)</dark_gray>";
+            case "JADE_SERENITY" -> "<#10b981>Jade Serenity</#10b981> <dark_gray>(Tarikan tenang & mutasi Giok 1.75x)</dark_gray>";
+            case "TOXIC_SURGE" -> "<#84cc16>Toxic Surge</#84cc16> <dark_gray>(Sentakan +10% & mutasi Venom 1.9x)</dark_gray>";
+            case "STELLAR_TIDE" -> "<#38bdf8>Stellar Tide</#38bdf8> <dark_gray>(Tarikan cepat & mutasi Nebula 2.2x)</dark_gray>";
+            case "PETAL_CHARM" -> "<#f472b6>Petal Charm</#f472b6> <dark_gray>(Mutasi Crimson Rose 1.85x)</dark_gray>";
+            case "MONKEY_KING_LUCK" -> "<#facc15>Monkey King Luck</#facc15> <dark_gray>(Tarikan cepat & mutasi Imperial 2.4x)</dark_gray>";
+            case "DRAGON_FURY" -> "<red>Dragon Fury</red> <dark_gray>(Sentakan +14% & mutasi Dragonborn 2.75x)</dark_gray>";
             default -> "";
         };
     }

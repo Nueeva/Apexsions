@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 class FischMinigameAndRodsTest {
 
     @Test
-    @DisplayName("All 7 Fisch-inspired + Galaxy Astral rods in rods.yml have valid CMD, control, resilience, and passives")
+    @DisplayName("All 15 V5.3 3D Fishing rods in rods.yml have valid CMD (1001..1015), control, resilience, and passives")
     void rodsCatalogMatchesFischSpecs() {
         InputStream stream = getClass().getClassLoader().getResourceAsStream("rods.yml");
         assertNotNull(stream, "rods.yml must exist on test classpath");
@@ -47,16 +47,24 @@ class FischMinigameAndRodsTest {
                 "rod_of_the_depths",
                 "destiny_rod",
                 "heavens_rod",
-                "galaxy_astral_rod"
+                "galaxy_astral_rod",
+                "solterra_sunfire_rod",
+                "verdant_earth_rod",
+                "jade_mystic_rod",
+                "emerald_emissary_rod",
+                "stellar_nebula_rod",
+                "crimson_rose_rod",
+                "wukong_imperial_rod",
+                "dragonic_born_rod"
         );
         Set<String> keys = rodsSec.getKeys(false);
-        assertEquals(7, keys.size(), "Expected 7 rods in rods.yml");
+        assertEquals(15, keys.size(), "Expected 15 rods in V5.3 rods.yml");
         assertTrue(keys.containsAll(expectedRods), "Missing expected Fisch rod IDs: " + expectedRods);
 
         Set<Integer> cmds = new HashSet<>();
         for (String key : keys) {
             int cmd = rodsSec.getInt(key + ".custom-model-data", 0);
-            assertTrue(cmd >= 1001 && cmd <= 1007, "Rod " + key + " CMD must be in 1001..1007");
+            assertTrue(cmd >= 1001 && cmd <= 1015, "Rod " + key + " CMD must be in 1001..1015");
             assertTrue(cmds.add(cmd), "Duplicate rod CustomModelData " + cmd);
             assertFalse(rodsSec.getString(key + ".display-name", "").isBlank(), "Missing display-name for " + key);
             assertFalse(rodsSec.getString(key + ".passive", "").isBlank(), "Missing passive for " + key);
@@ -67,6 +75,14 @@ class FischMinigameAndRodsTest {
         assertEquals("SHINY_PRISM", rodsSec.getString("destiny_rod.passive"));
         assertEquals("HEAVENLY_BLESSING", rodsSec.getString("heavens_rod.passive"));
         assertEquals("ASTRAL_VORTEX", rodsSec.getString("galaxy_astral_rod.passive"));
+        assertEquals("SOLAR_FLARE", rodsSec.getString("solterra_sunfire_rod.passive"));
+        assertEquals("VERDANT_BLOOM", rodsSec.getString("verdant_earth_rod.passive"));
+        assertEquals("JADE_SERENITY", rodsSec.getString("jade_mystic_rod.passive"));
+        assertEquals("TOXIC_SURGE", rodsSec.getString("emerald_emissary_rod.passive"));
+        assertEquals("STELLAR_TIDE", rodsSec.getString("stellar_nebula_rod.passive"));
+        assertEquals("PETAL_CHARM", rodsSec.getString("crimson_rose_rod.passive"));
+        assertEquals("MONKEY_KING_LUCK", rodsSec.getString("wukong_imperial_rod.passive"));
+        assertEquals("DRAGON_FURY", rodsSec.getString("dragonic_born_rod.passive"));
     }
 
     @Test
@@ -132,6 +148,20 @@ class FischMinigameAndRodsTest {
         assertEquals(0.08, trident.getControl(), 1e-6);
         assertEquals(0.12, trident.getResilience(), 1e-6);
         assertTrue(trident.getPassiveDisplayLabel().contains("Atlantean Slash"));
+
+        for (String passive : List.of("SOLAR_FLARE", "VERDANT_BLOOM", "JADE_SERENITY", "TOXIC_SURGE",
+                "STELLAR_TIDE", "PETAL_CHARM", "MONKEY_KING_LUCK", "DRAGON_FURY")) {
+            FishingRodData expRod = new FishingRodData(
+                    "test_" + passive, "Test Rod", false, 0.5, 0.5, 10, 20,
+                    1000, 0, true, 1015, List.of("Desc"), java.util.Map.of(),
+                    0.2, 0.2, passive
+            );
+            assertFalse(expRod.getPassiveDisplayLabel().isBlank(), "Missing passive label for " + passive);
+            assertTrue(FishingMinigameService.resolvePassiveProgressGainRate(passive) > 0.26,
+                    "V5.3 expansion passive should improve reel progress rate: " + passive);
+        }
+        assertTrue(FishingMinigameService.resolvePassiveProgressGainRate("DRAGON_FURY")
+                > FishingMinigameService.resolvePassiveProgressGainRate("ASTRAL_VORTEX"));
     }
 
     @Test

@@ -1153,11 +1153,12 @@ def build_bespoke_cosmetic_icons(
         }, indent=2).encode("utf-8")
         entries.append((cmd, slug))
 
-    # 7151..7153: 3 High-Contrast RPG Armor Skin Chestplate Icons (vivid emerald, crimson-gold, sloth-violet!)
+    # 7151..7154: 4 High-Contrast RPG Armor Skin Chestplate Icons (Envy, Crimson, Sloth, The Earth!)
     armor_specs = [
-        (7151, "cosmetic_icon_armor_envy",    "envy_knight", ((26, 146, 102), (134, 239, 172), (34, 211, 238))),
-        (7152, "cosmetic_icon_armor_crimson", "vel_crimson", ((182, 32, 46),  (245, 188, 52),  (254, 240, 138))),
-        (7153, "cosmetic_icon_armor_sloth",   "sloth_evo",   ((108, 46, 168), (196, 181, 253), (244, 114, 182))),
+        (7151, "cosmetic_icon_armor_envy",      "envy_knight", ((26, 146, 102), (134, 239, 172), (34, 211, 238))),
+        (7152, "cosmetic_icon_armor_crimson",   "vel_crimson", ((182, 32, 46),  (245, 188, 52),  (254, 240, 138))),
+        (7153, "cosmetic_icon_armor_sloth",     "sloth_evo",   ((108, 46, 168), (196, 181, 253), (244, 114, 182))),
+        (7154, "cosmetic_icon_armor_the_earth", "the_earth",   ((44, 134, 72),  (218, 174, 58),  (56, 218, 178))),
     ]
     for cmd, slug, aid, fb in armor_specs:
         p, tr, ac = sample_armor_palette(armor_layer1_map.get(aid), fb)
