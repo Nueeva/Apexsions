@@ -47,12 +47,50 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            sendHelp(sender);
+            if (sender instanceof Player player) {
+                new com.apexsions.core.gui.admin.MasterAdminGUI(plugin, player).open();
+            } else {
+                sendHelp(sender);
+            }
             return true;
         }
 
         String sub = args[0].toLowerCase();
         switch (sub) {
+            case "gui":
+            case "hub":
+            case "panel":
+                if (!(sender instanceof Player pGui)) {
+                    sendHelp(sender);
+                    return true;
+                }
+                new com.apexsions.core.gui.admin.MasterAdminGUI(plugin, pGui).open();
+                break;
+
+            case "help":
+                sendHelp(sender);
+                break;
+
+            case "weapon":
+            case "weapons":
+            case "senjata":
+                if (!(sender instanceof Player pWeapon)) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/weapon give <pemain> <id></white> atau <white>/weapon list</white></gray>"));
+                    return true;
+                }
+                new com.apexsions.core.weapons.gui.WeaponArmoryGUI(plugin, pWeapon, true).open();
+                break;
+
+            case "cosmetic":
+            case "cosmetics":
+            case "kosmetik":
+                if (!(sender instanceof Player pCosm)) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Admin</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/cosmetics unlock <pemain> <id></white></gray>"));
+                    return true;
+                }
+                new com.apexsions.core.cosmetics.gui.CosmeticsMainGUI(plugin, pCosm, true).open();
+                break;
+
             case "reload":
                 plugin.getConfigManager().load();
                 plugin.getRegionManager().loadRegions();
@@ -517,21 +555,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <white>Perintah Admin Core</white>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac reload</gold> <gray>- Muat ulang konfigurasi & penanda peta</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac war <start|stop|status></gold> <gray>- Kelola perang kerajaan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac setlevel <pemain> <level></gold> <gray>- Atur level pemain (1-100)</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac addxp <pemain> <jumlah></gold> <gray>- Tambah XP progresi</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac setkingdom <pemain> <kerajaan></gold> <gray>- Pindahkan kerajaan pemain</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac resetkingdom <pemain></gold> <gray>- Reset afiliasi kerajaan pemain</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac setlobby</gold> <gray>- Atur titik spawn Lobby di posisimu</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac setspawn <kerajaan></gold> <gray>- Atur titik spawn ibukota kerajaan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac spawn <kerajaan|lobby></gold> <gray>- Teleport langsung ke ibukota atau Lobby</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac rtp [kerajaan]</gold> <gray>- Teleport acak ke wilayah kerajaan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac emulate <kerajaan|off></gold> <gray>- Aktifkan atau matikan emulasi kerajaan</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac info <pemain></gold> <gray>- Periksa data progresi pemain</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac portal <status|lock|unlock|phase></gold> <gray>- Kelola segel portal Nether/The End</gray>"));
-        sender.sendMessage(miniMessage.deserialize("<gold>/ac discord <pesan></gold> <gray>- Kirim pengumuman ke kanal global Discord</gray>"));
+        sender.sendMessage(miniMessage.deserialize("<#f5c542><bold>Apexsions Admin Core</bold></#f5c542> <dark_gray>·</dark_gray> <gray>Ketik <white>/ac</white> untuk membuka Panel GUI</gray>"));
+        sender.sendMessage(miniMessage.deserialize(" <aqua>Panel Cepat:</aqua> <gold>/ac gui</gold> <dark_gray>·</dark_gray> <gold>/ac weapons</gold> <dark_gray>·</dark_gray> <gold>/ac cosmetics</gold> <dark_gray>·</dark_gray> <gold>/ac rank [pemain|restore]</gold> <dark_gray>·</dark_gray> <gold>/ac rewards</gold>"));
+        sender.sendMessage(miniMessage.deserialize(" <aqua>Pemain:</aqua> <gold>/ac info</gold> <dark_gray>·</dark_gray> <gold>/ac setlevel</gold> <dark_gray>·</dark_gray> <gold>/ac addxp</gold> <dark_gray>·</dark_gray> <gold>/ac setkingdom</gold> <dark_gray>·</dark_gray> <gold>/ac resetkingdom</gold>"));
+        sender.sendMessage(miniMessage.deserialize(" <aqua>Kerajaan & Dunia:</aqua> <gold>/ac war <start|stop|status></gold> <dark_gray>·</dark_gray> <gold>/ac portal <status|lock|unlock|phase></gold> <dark_gray>·</dark_gray> <gold>/ac setlobby</gold> <dark_gray>·</dark_gray> <gold>/ac setspawn</gold> <dark_gray>·</dark_gray> <gold>/ac spawn</gold> <dark_gray>·</dark_gray> <gold>/ac rtp</gold>"));
+        sender.sendMessage(miniMessage.deserialize(" <aqua>Sistem:</aqua> <gold>/ac reload</gold> <dark_gray>·</dark_gray> <gold>/ac sync [pemain]</gold> <dark_gray>·</dark_gray> <gold>/ac syncall</gold> <dark_gray>·</dark_gray> <gold>/ac emulate <kerajaan|off></gold> <dark_gray>·</dark_gray> <gold>/ac discord <pesan></gold>"));
     }
 
     private void handlePortalPhase(CommandSender sender, String[] args) {
@@ -726,7 +754,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            List<String> list = Arrays.asList("reload", "portal", "phase", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
+            List<String> list = Arrays.asList("gui", "help", "weapons", "cosmetics", "reload", "portal", "phase", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
             return filter(list, args[0]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("portal") || args[0].equalsIgnoreCase("phase"))) {

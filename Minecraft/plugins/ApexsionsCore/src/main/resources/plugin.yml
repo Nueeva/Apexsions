@@ -170,9 +170,9 @@ commands:
       - ac
       - kingdomcore
       - kc
-    description: Administrative management for ApexsionsCore.
+    description: Master Admin Hub GUI & administrative management for ApexsionsCore.
     permission: apexsions.admin
-    usage: /apexsionscore <reload|setlevel|addxp|setkingdom|info>
+    usage: /ac [gui|help|weapons|cosmetics|reload|portal|rank|rewards|war|info]
   kingdomcore:
     aliases:
       - kc
@@ -266,9 +266,9 @@ commands:
       - weapons
       - senjata
       - evo
-    description: Inspect, evolve, or grant Apexsions Legendary & Evolution Weapons.
+    description: Open the 3D Weapons Armory GUI or inspect, evolve, and grant legendary weapons.
     permission: apexsions.command.weapon
-    usage: /weapon <info|evolve|list|give>
+    usage: /weapon [gui|info|evolve|list|give]
   rank:
     aliases:
       - ranks

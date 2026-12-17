@@ -67,8 +67,8 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
         this.target = target != null ? target : admin;
         this.returnToInspector = returnToInspector;
         String title = this.target.getUniqueId().equals(admin.getUniqueId())
-                ? "<#f5c542><bold>Admin Rank Switcher (Self)</bold></#f5c542>"
-                : "<#f5c542><bold>Rank Switcher:</bold></#f5c542> <white>" + mm.escapeTags(this.target.getName()) + "</white>";
+                ? "<#1e293b><bold>Rank Switcher · Mode Uji Diri</bold></#1e293b>"
+                : "<#1e293b><bold>Rank Switcher · " + mm.escapeTags(this.target.getName()) + "</bold></#1e293b>";
         this.inventory = Bukkit.createInventory(this, 54, mm.deserialize(title));
         buildGUI();
     }

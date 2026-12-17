@@ -1,8 +1,12 @@
 package com.apexsions.core.gui.admin;
 
 import com.apexsions.core.ApexsionsCorePlugin;
+import com.apexsions.core.cosmetics.gui.CosmeticsMainGUI;
 import com.apexsions.core.gui.warp.WarpAdminGUI;
+import com.apexsions.core.phase.PhaseGateManager;
 import com.apexsions.core.region.Region;
+import com.apexsions.core.resourcepack.ResourcePackTracker;
+import com.apexsions.core.weapons.gui.WeaponArmoryGUI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -12,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
@@ -26,13 +31,15 @@ public class CoreAdminSubGUI implements InventoryHolder {
 
     private final ApexsionsCorePlugin plugin;
     private final Player player;
+    private final boolean bedrockViewer;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
 
     public CoreAdminSubGUI(ApexsionsCorePlugin plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Manajemen ApexsionsCore</bold></#f5c542>"));
+        this.bedrockViewer = ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#1e293b><bold>Panel ApexsionsCore</bold></#1e293b>"));
         buildGUI();
     }
 
@@ -46,10 +53,13 @@ public class CoreAdminSubGUI implements InventoryHolder {
 
         ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
         ItemStack decor = createGlass(Material.ORANGE_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
+        ItemStack fill = createGlass(Material.GRAY_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
 
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
                 inventory.setItem(i, border);
+            } else {
+                inventory.setItem(i, fill);
             }
         }
         inventory.setItem(1, decor);
@@ -148,14 +158,50 @@ public class CoreAdminSubGUI implements InventoryHolder {
         inventory.setItem(34, createActionItem(Material.REDSTONE, "<red><bold>Muat Ulang ApexsionsCore</bold></red>",
                 List.of("<gray>Muat ulang seluruh berkas konfigurasi Core.</gray>", "<#f5c542>Klik untuk memuat ulang.</#f5c542>")));
 
-        // Row 5 Slot 37: Admin Rank Switcher
+        // Row 5 (37..40): Rank Switcher, Weapons 3D, Cosmetics 3D, Phase Gate
         inventory.setItem(37, createActionItem(Material.NAME_TAG, "<#f5c542><bold>Rank Switcher & Tester</bold></#f5c542>",
                 List.of(
-                        "<gray>Uji cepat 11 rank & visual card-nya (Ancestor s/d Wanderer).</gray>",
-                        "<gray>Mendukung mode uji diri sendiri + tombol restore instan.</gray>",
+                        "<gray>Uji cepat 11 rank resmi & preview badge card.</gray>",
                         "",
-                        "<#f5c542>Klik untuk membuka Rank Switcher.</#f5c542>"
+                        "<#f5c542>▸ Klik</#f5c542> <white>Buka Rank Switcher</white>"
                 )));
+
+        int weaponCount = plugin.getLegendaryWeaponManager() != null
+                ? plugin.getLegendaryWeaponManager().getAllWeapons().size()
+                : 0;
+        inventory.setItem(38, createActionItem(Material.NETHERITE_SWORD, bedrockViewer ? 0 : 5001,
+                "<#f5c542><bold>Armory Senjata 3D</bold></#f5c542>",
+                List.of(
+                        "<gray>Katalog <white>" + weaponCount + " senjata & tool 3D</white> berhalaman.</gray>",
+                        "<gray>Ambil langsung, beri ke pemain & paksa evolusi.</gray>",
+                        "",
+                        "<#f5c542>▸ Klik</#f5c542> <white>Buka Armory (/weapon)</white>"
+                )));
+
+        int cosmeticCount = plugin.getCosmeticsManager() != null
+                ? plugin.getCosmeticsManager().getAllCosmetics().size()
+                : 0;
+        inventory.setItem(39, createActionItem(bedrockViewer ? Material.ELYTRA : Material.PAPER, bedrockViewer ? 0 : 7001,
+                "<light_purple><bold>Koleksi Kosmetik 3D</bold></light_purple>",
+                List.of(
+                        "<gray>Kelola & uji <white>" + cosmeticCount + " kosmetik</white> (Sayap, Mahkota, Aura).</gray>",
+                        "",
+                        "<#f5c542>▸ Klik</#f5c542> <white>Buka /cosmetics</white>"
+                )));
+
+        PhaseGateManager gate = plugin.getPhaseGateManager();
+        List<String> gateLore = new ArrayList<>();
+        if (gate != null) {
+            gateLore.add("<gray>Fase:</gray> <white>" + gate.getPhaseDisplayName() + "</white>");
+            gateLore.add("<gray>Nether:</gray> " + (gate.isNetherLocked() ? "<red>TERSEGEL</red>" : "<green>TERBUKA</green>")
+                    + " <dark_gray>·</dark_gray> <gray>End:</gray> " + (gate.isEndLocked() ? "<red>TERSEGEL</red>" : "<green>TERBUKA</green>"));
+            gateLore.add("");
+            gateLore.add("<#f5c542>▸ Klik Kiri</#f5c542> <white>Toggle Segel Nether</white>");
+            gateLore.add("<aqua>▸ Klik Kanan</aqua> <white>Toggle Segel The End</white>");
+        } else {
+            gateLore.add("<red>PhaseGateManager belum aktif.</red>");
+        }
+        inventory.setItem(40, createActionItem(Material.END_PORTAL_FRAME, "<light_purple><bold>Segel Dimensi</bold></light_purple>", gateLore));
 
         // Slot 49: Back to Master Hub
         ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
@@ -316,17 +362,57 @@ public class CoreAdminSubGUI implements InventoryHolder {
         if (slot == 37) { // Admin Rank Switcher
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
             new AdminRankSwitcherGUI(plugin, player).open();
+            return;
+        }
+
+        if (slot == 38) { // 3D Weapons Armory
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
+            new WeaponArmoryGUI(plugin, player, true).open();
+            return;
+        }
+
+        if (slot == 39) { // 3D Cosmetics
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
+            new CosmeticsMainGUI(plugin, player, true).open();
+            return;
+        }
+
+        if (slot == 40) { // Phase Gate Toggle
+            PhaseGateManager gate = plugin.getPhaseGateManager();
+            if (gate != null) {
+                if (event.isRightClick()) {
+                    boolean nextLock = !gate.isEndLocked();
+                    gate.setEndLocked(nextLock, true);
+                    player.sendMessage(mm.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <gray>Portal The End kini "
+                            + (nextLock ? "<red>DISEGEL</red>" : "<green>DIBUKA</green>") + ".</gray>"));
+                } else {
+                    boolean nextLock = !gate.isNetherLocked();
+                    gate.setNetherLocked(nextLock, true);
+                    player.sendMessage(mm.deserialize("<#f5c542>Segel Dimensi</#f5c542> <dark_gray>·</dark_gray> <gray>Portal Nether kini "
+                            + (nextLock ? "<red>DISEGEL</red>" : "<green>DIBUKA</green>") + ".</gray>"));
+                }
+                player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.2f);
+                buildGUI();
+            }
         }
     }
 
     private ItemStack createActionItem(Material mat, String name, List<String> loreLines) {
+        return createActionItem(mat, 0, name, loreLines);
+    }
+
+    private ItemStack createActionItem(Material mat, int customModelData, String name, List<String> loreLines) {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize(name));
+            meta.displayName(mm.deserialize("<!i>" + name));
+            if (customModelData > 0) {
+                meta.setCustomModelData(customModelData);
+            }
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_ENCHANTS);
             List<Component> components = new ArrayList<>();
             for (String l : loreLines) {
-                components.add(mm.deserialize(l));
+                components.add(l.isEmpty() ? Component.empty() : mm.deserialize("<!i>" + l));
             }
             meta.lore(components);
             item.setItemMeta(meta);
