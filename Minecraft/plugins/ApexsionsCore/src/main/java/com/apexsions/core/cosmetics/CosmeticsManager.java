@@ -100,6 +100,13 @@ public class CosmeticsManager implements Listener {
                 "Sayap kupu-kupu mutiara putih bersih.", new LevelCondition(15));
         regWing("wings_star_butterfly", 7021, "<gradient:#f472b6:#fde047><bold>Star Butterfly Wings</bold></gradient>",
                 "Sayap kupu-kupu bintang merah muda.", new LevelCondition(22));
+        // V5.3 Expansion Wings / Back (CMD 7022..7024)
+        regWing("wings_the_earth", 7022, "<gradient:#22c55e:#a3e635><bold>Gaia Earth Wings</bold></gradient>",
+                "Sayap alam batu-zamrud The Earth. Aktif: Shift di udara (Terra Surge).", new KingdomCondition("SYLVAMOOR", 35));
+        regWing("wings_kitsune_tails", 7023, "<gradient:#f97316:#fef08a><bold>Kitsune Nine-Tails</bold></gradient>",
+                "Ekor rubah sembilan surgawi 3D. Aktif: Shift di udara (Foxfire Blink).", new PermissionCondition(Permissions.COSMETICS_VIP, "Japanese Crate / Webstore"));
+        regWing("wings_samurai_banner", 7024, "<gradient:#dc2626:#fde047><bold>Shogun Samurai Banner</bold></gradient>",
+                "Panji perang Sashimono Shogun 3D. Aktif: Shift di udara (Shogun Gale).", new LevelCondition(45));
 
         // =========================================================================
         // 2. HEAD COSMETICS 3D — CROWNS, HORNS, MASKS & PLANET HALO (CMD 7101..7115)
@@ -134,6 +141,15 @@ public class CosmeticsManager implements Listener {
                 "Topi tudung cahaya bintang.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
         regHead("head_galaxy_helm", 7115, "<gradient:#818cf8:#22d3ee><bold>Galaxy Astral Helm</bold></gradient>",
                 "Helm ksatria galaksi 3D.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmic Crate / Webstore"));
+        // V5.3 Expansion Heads (CMD 7116..7119)
+        regHead("head_earth_crown", 7116, "<gradient:#22c55e:#fde047><bold>Gaia Earth Crown</bold></gradient>",
+                "Mahkota zamrud purba The Earth.", new KingdomCondition("SYLVAMOOR", 25));
+        regHead("head_samurai_kabuto", 7117, "<gradient:#dc2626:#fde047><bold>Shogun Samurai Kabuto</bold></gradient>",
+                "Helm perang Kabuto Shogun berlapis emas.", new LevelCondition(40));
+        regHead("head_kitsune_mask", 7118, "<gradient:#f97316:#f8fafc><bold>Kitsune Spirit Mask</bold></gradient>",
+                "Topeng roh rubah Kitsune legendaris.", new LevelCondition(30));
+        regHead("head_oni_horns", 7119, "<gradient:#b91c1c:#fb923c><bold>Crimson Oni Horns</bold></gradient>",
+                "Tanduk Oni merah membara.", new LevelCondition(55));
 
         // =========================================================================
         // 3. NATIVE 1.21.4-26.4 ARMOR SKINS (ZERO OPTIFINE, BESPOKE 32x32 ICONS + SET PASSIVES)
@@ -153,6 +169,11 @@ public class CosmeticsManager implements Listener {
                 "Set Pasif Dark Matter Aegis: aktifkan Void Shield & dorong monster saat HP <40%.",
                 Material.PAPER, 7153, null, null, "sloth_evo",
                 new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"), 20));
+        registerCosmetic(new CosmeticItem("armor_the_earth", CosmeticType.ARMOR_SKIN,
+                "<gradient:#22c55e:#fde047><bold>Skin Armor: The Earth Gaia</bold></gradient>",
+                "Set Pasif Gaia Bulwark: perisai daun Resistance I + 3D Thorn Spire + pulih +2 hati saat menerima hit berat.",
+                Material.PAPER, 7154, null, null, "the_earth",
+                new KingdomCondition("SYLVAMOOR", 35), 20));
 
         // =========================================================================
         // 4. PIXEL-ART ANIMATED AURAS (effects1.zip .mcmeta) + CLASSIC HEAD AURAS

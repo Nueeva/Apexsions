@@ -45,20 +45,20 @@ class LegendaryWeaponAndVfxTest {
     }
 
     @Test
-    @DisplayName("All 31 legendary weapons register with unique IDs, unique CMDs in [5001..5054], and valid evolution chains")
+    @DisplayName("All 51 legendary weapons/tools/shield register with unique IDs, unique CMDs in [5001..5084], and valid evolution chains")
     void allWeaponsRegisteredWithValidEvolutionChains() {
         ApexsionsCorePlugin plugin = mockPlugin();
         VfxDisplayManager vfx = new VfxDisplayManager(plugin);
         LegendaryWeaponManager manager = new LegendaryWeaponManager(plugin, vfx);
 
-        assertEquals(31, manager.getAllWeapons().size(), "Expected all 31 V5 + Brutal Legends + Galaxy weapons");
+        assertEquals(51, manager.getAllWeapons().size(), "Expected all 51 V5.3 Kingdom + BL + Galaxy + Earth + Japanese + CorePack items");
 
         Set<String> ids = new HashSet<>();
         Set<Integer> cmds = new HashSet<>();
         for (LegendaryWeaponDef def : manager.getAllWeapons()) {
             assertTrue(ids.add(def.id()), "Duplicate weapon ID: " + def.id());
-            assertTrue(def.customModelData() >= 5001 && def.customModelData() <= 5054,
-                    "Weapon CMD out of reserved range 5001..5054: " + def.id() + "=" + def.customModelData());
+            assertTrue(def.customModelData() >= 5001 && def.customModelData() <= 5084,
+                    "Weapon CMD out of reserved range 5001..5084: " + def.id() + "=" + def.customModelData());
             assertTrue(cmds.add(def.customModelData()), "Duplicate weapon CMD: " + def.customModelData());
             assertNotNull(def.material());
             assertNotNull(def.element());
@@ -73,7 +73,7 @@ class LegendaryWeaponAndVfxTest {
             }
         }
 
-        // Verify signature Kingdom weapons + LittleRoom Boss drops exist
+        // Verify signature Kingdom weapons + LittleRoom Boss drops + V5.3 Expansion sets
         assertTrue(manager.getWeaponDef("stormbreaker").isPresent());
         assertTrue(manager.getWeaponDef("stormbreaker_awakened").isPresent());
         assertTrue(manager.getWeaponDef("solarflare_scythe").isPresent());
@@ -83,6 +83,16 @@ class LegendaryWeaponAndVfxTest {
         assertTrue(manager.getWeaponDef("blade_of_pride").isPresent());
         assertEquals(Material.BOW, manager.getWeaponDef("envious_bow").orElseThrow().material());
         assertEquals(Material.CROSSBOW, manager.getWeaponDef("envy_crossbow_evo").orElseThrow().material());
+        assertEquals(Material.BOW, manager.getWeaponDef("earth_bow").orElseThrow().material());
+        assertEquals(Material.CROSSBOW, manager.getWeaponDef("earth_crossbow").orElseThrow().material());
+        assertEquals(Material.SHIELD, manager.getWeaponDef("earth_shield").orElseThrow().material());
+        assertEquals(0.0, manager.getWeaponDef("earth_shield").orElseThrow().bonusDamage(), 1e-6);
+        assertEquals(0.0, manager.getWeaponDef("earth_pickaxe").orElseThrow().bonusDamage(), 1e-6);
+        assertTrue(manager.getWeaponDef("galaxy_dagger").isPresent());
+        assertTrue(manager.getWeaponDef("samurai_katana").isPresent());
+        assertTrue(manager.getWeaponDef("kitsune_shakujo").isPresent());
+        assertTrue(manager.getWeaponDef("oni_kanabo").isPresent());
+        assertTrue(manager.getWeaponDef("magma_staff").isPresent());
     }
 
     @Test

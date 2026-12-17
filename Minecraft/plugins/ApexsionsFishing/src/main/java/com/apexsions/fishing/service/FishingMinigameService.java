@@ -247,16 +247,29 @@ public class FishingMinigameService {
         MinigameStepOutcome outcome = advanceStep(session.physics, 0.10, pulling, randomSigned, session.passive);
         session.elapsedTicks += 2;
 
-        // Trident Rod active Fisch passive: periodic Atlantean Slash +12% instant reel progress
-        if ("ATLANTEAN_SLASH".equals(session.passive)
-                && outcome.status == StepStatus.RUNNING
-                && session.elapsedTicks % 14 == 0
-                && ThreadLocalRandom.current().nextDouble() < 0.35) {
-            session.physics.progress = Math.min(1.0, session.physics.progress + 0.12);
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.55f, 1.5f);
-            if (player.getLocation().getWorld() != null) {
-                player.getLocation().getWorld().spawnParticle(
-                        Particle.BUBBLE_POP, player.getLocation().add(0, 1.1, 0), 8, 0.3, 0.2, 0.3, 0.04);
+        // Periodic Fisch active-rod slash/surge triggers during reel minigame
+        if (outcome.status == StepStatus.RUNNING && session.elapsedTicks % 14 == 0) {
+            if ("ATLANTEAN_SLASH".equals(session.passive) && ThreadLocalRandom.current().nextDouble() < 0.35) {
+                session.physics.progress = Math.min(1.0, session.physics.progress + 0.12);
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.55f, 1.5f);
+                if (player.getLocation().getWorld() != null) {
+                    player.getLocation().getWorld().spawnParticle(
+                            Particle.BUBBLE_POP, player.getLocation().add(0, 1.1, 0), 8, 0.3, 0.2, 0.3, 0.04);
+                }
+            } else if ("TOXIC_SURGE".equals(session.passive) && ThreadLocalRandom.current().nextDouble() < 0.34) {
+                session.physics.progress = Math.min(1.0, session.physics.progress + 0.10);
+                player.playSound(player.getLocation(), Sound.ENTITY_PUFFER_FISH_BLOW_UP, 0.45f, 1.35f);
+                if (player.getLocation().getWorld() != null) {
+                    player.getLocation().getWorld().spawnParticle(
+                            Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.1, 0), 8, 0.3, 0.2, 0.3, 0.04);
+                }
+            } else if ("DRAGON_FURY".equals(session.passive) && ThreadLocalRandom.current().nextDouble() < 0.38) {
+                session.physics.progress = Math.min(1.0, session.physics.progress + 0.14);
+                player.playSound(player.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 0.50f, 1.25f);
+                if (player.getLocation().getWorld() != null) {
+                    player.getLocation().getWorld().spawnParticle(
+                            Particle.FLAME, player.getLocation().add(0, 1.1, 0), 10, 0.32, 0.22, 0.32, 0.04);
+                }
             }
             if (session.physics.progress >= 1.0 - 1e-6) {
                 outcome = new MinigameStepOutcome(StepStatus.CAUGHT, outcome.inside);
@@ -430,6 +443,124 @@ public class FishingMinigameService {
                     player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.75f, 1.75f);
                     player.sendMessage(plugin.prefixedMessage("<gradient:#a855f7:#38bdf8><bold>Astral Vortex!</bold></gradient> <gray>Tangkapan kosmik bernilai <light_purple>2.5x</light_purple>.</gray>"));
                 }
+            }
+            case "SOLAR_FLARE" -> {
+                if (res.isFish && rng.nextDouble() < 0.26) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Solar Flare", "#f97316", 1.60);
+                    player.playSound(player.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 0.6f, 1.35f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.FLAME, player.getLocation().add(0, 1.1, 0), 14, 0.35, 0.3, 0.35, 0.04);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<#f97316><bold>Solar Flare!</bold></#f97316> <gray>Ikan bermutasi Surya bernilai <gold>1.6x</gold>.</gray>"));
+                }
+            }
+            case "VERDANT_BLOOM" -> {
+                if (res.isFish && rng.nextDouble() < 0.26) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Verdant Gaia", "#22c55e", 1.80);
+                    player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.85f, 1.25f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.1, 0), 16, 0.4, 0.35, 0.4, 0.04);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<#22c55e><bold>Verdant Bloom!</bold></#22c55e> <gray>Tangkapan Gaia alam bernilai <green>1.8x</green>.</gray>"));
+                }
+            }
+            case "JADE_SERENITY" -> {
+                if (res.isFish && rng.nextDouble() < 0.26) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Jade Mystic", "#10b981", 1.75);
+                    player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_CLUSTER_HIT, 0.8f, 1.4f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.GLOW, player.getLocation().add(0, 1.1, 0), 14, 0.35, 0.3, 0.35, 0.03);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<#10b981><bold>Jade Serenity!</bold></#10b981> <gray>Tangkapan Giok mistik bernilai <aqua>1.75x</aqua>.</gray>"));
+                }
+            }
+            case "TOXIC_SURGE" -> {
+                if (res.isFish && rng.nextDouble() < 0.27) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Venom Surge", "#84cc16", 1.90);
+                    player.playSound(player.getLocation(), Sound.ENTITY_PUFFER_FISH_BLOW_UP, 0.65f, 1.25f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.WITCH, player.getLocation().add(0, 1.1, 0), 14, 0.35, 0.3, 0.35, 0.03);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<#84cc16><bold>Toxic Surge!</bold></#84cc16> <gray>Tangkapan Venom zamrud bernilai <green>1.9x</green>.</gray>"));
+                }
+            }
+            case "STELLAR_TIDE" -> {
+                if (res.isFish && rng.nextDouble() < 0.28) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Stellar Nebula", "#38bdf8", 2.20);
+                    player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.65f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1.1, 0), 16, 0.4, 0.35, 0.4, 0.05);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<#38bdf8><bold>Stellar Tide!</bold></#38bdf8> <gray>Tangkapan Nebula bintang bernilai <aqua>2.2x</aqua>.</gray>"));
+                }
+            }
+            case "PETAL_CHARM" -> {
+                if (res.isFish && rng.nextDouble() < 0.27) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Crimson Rose", "#f472b6", 1.85);
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.85f, 1.45f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.CHERRY_LEAVES, player.getLocation().add(0, 1.2, 0), 18, 0.4, 0.35, 0.4, 0.03);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<#f472b6><bold>Petal Charm!</bold></#f472b6> <gray>Tangkapan Mawar Crimson bernilai <light_purple>1.85x</light_purple>.</gray>"));
+                }
+            }
+            case "MONKEY_KING_LUCK" -> {
+                if (res.isFish && rng.nextDouble() < 0.30) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Imperial Sun", "#facc15", 2.40);
+                    player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.65f, 1.35f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1.1, 0), 18, 0.4, 0.4, 0.4, 0.10);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<#facc15><bold>Monkey King Luck!</bold></#facc15> <gray>Tangkapan Kekaisaran bernilai <gold>2.4x</gold>.</gray>"));
+                }
+            }
+            case "DRAGON_FURY" -> {
+                if (res.isFish && rng.nextDouble() < 0.32) {
+                    plugin.getLootGenerator().applyCatchMutation(res.item, "Dragonborn", "#ef4444", 2.75);
+                    player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.45f, 1.45f);
+                    if (player.getLocation().getWorld() != null) {
+                        player.getLocation().getWorld().spawnParticle(Particle.FLAME, player.getLocation().add(0, 1.1, 0), 20, 0.45, 0.35, 0.45, 0.06);
+                        player.getLocation().getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1.2, 0), 10, 0.35, 0.3, 0.35, 0.05);
+                    }
+                    player.sendMessage(plugin.prefixedMessage("<gradient:#dc2626:#f59e0b><bold>Dragon Fury!</bold></gradient> <gray>Tangkapan Dragonborn puncak bernilai <red>2.75x</red>.</gray>"));
+                }
+            }
+            default -> {}
+        }
+    }
+
+    /**
+     * Plays crisp thematic cast particles & subtle sound when casting signature 3D expansion rods
+     * (matching Galaxy Astral Rod's signature polish across Java & Bedrock!).
+     */
+    public void playRodCastVfx(@NotNull Player player, @Nullable ItemStack rod) {
+        if (rod == null || player.getLocation().getWorld() == null) return;
+        String passive = plugin.getRodManager().getPassive(rod);
+        if ("NONE".equals(passive)) return;
+        Location loc = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(0.9));
+        var w = loc.getWorld();
+        if (w == null) return;
+        switch (passive) {
+            case "ASTRAL_VORTEX", "STELLAR_TIDE" -> {
+                w.spawnParticle(Particle.END_ROD, loc, 8, 0.25, 0.2, 0.25, 0.03);
+                w.spawnParticle(Particle.PORTAL, loc, 10, 0.25, 0.2, 0.25, 0.08);
+                player.playSound(loc, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.45f, 1.6f);
+            }
+            case "SOLAR_FLARE", "DRAGON_FURY" -> {
+                w.spawnParticle(Particle.FLAME, loc, 10, 0.25, 0.2, 0.25, 0.03);
+                player.playSound(loc, Sound.ITEM_FIRECHARGE_USE, 0.35f, 1.45f);
+            }
+            case "VERDANT_BLOOM", "JADE_SERENITY", "TOXIC_SURGE" -> {
+                w.spawnParticle(Particle.HAPPY_VILLAGER, loc, 8, 0.28, 0.2, 0.28, 0.02);
+                player.playSound(loc, Sound.BLOCK_AZALEA_LEAVES_BREAK, 0.45f, 1.35f);
+            }
+            case "PETAL_CHARM" -> {
+                w.spawnParticle(Particle.CHERRY_LEAVES, loc, 10, 0.28, 0.2, 0.28, 0.02);
+                player.playSound(loc, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.4f, 1.55f);
+            }
+            case "MONKEY_KING_LUCK", "HEAVENLY_BLESSING" -> {
+                w.spawnParticle(Particle.WAX_ON, loc, 10, 0.25, 0.2, 0.25, 0.03);
+                player.playSound(loc, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.45f, 1.4f);
             }
             default -> {}
         }
@@ -613,9 +744,7 @@ public class FishingMinigameService {
         boolean inside = Math.abs(state.fishPos - state.barPos) <= (state.barHalfWidth + 0.025);
         state.graceRemainingSec = Math.max(0.0, state.graceRemainingSec - clampedDt);
 
-        double progressGainRate = "ASTRAL_VORTEX".equalsIgnoreCase(passive)
-                ? 0.36
-                : ("HEAVENLY_BLESSING".equalsIgnoreCase(passive) ? 0.33 : 0.26);
+        double progressGainRate = resolvePassiveProgressGainRate(passive);
         if (inside) {
             state.progress = Math.min(1.0, state.progress + progressGainRate * clampedDt);
         } else if (state.graceRemainingSec <= 0.0) {
@@ -630,6 +759,18 @@ public class FishingMinigameService {
             status = StepStatus.LOST;
         }
         return new MinigameStepOutcome(status, inside);
+    }
+
+    public static double resolvePassiveProgressGainRate(@Nullable String passive) {
+        if (passive == null) return 0.26;
+        return switch (passive.toUpperCase(Locale.ROOT)) {
+            case "DRAGON_FURY" -> 0.38;
+            case "ASTRAL_VORTEX", "MONKEY_KING_LUCK" -> 0.36;
+            case "HEAVENLY_BLESSING", "STELLAR_TIDE" -> 0.33;
+            case "VERDANT_BLOOM", "JADE_SERENITY", "TOXIC_SURGE", "PETAL_CHARM" -> 0.30;
+            case "SOLAR_FLARE" -> 0.28;
+            default -> 0.26;
+        };
     }
 
     public static @NotNull String renderBarTrack(double barPos,

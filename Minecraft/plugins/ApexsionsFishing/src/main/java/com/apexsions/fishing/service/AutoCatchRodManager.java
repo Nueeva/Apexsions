@@ -22,6 +22,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -75,6 +78,7 @@ public class AutoCatchRodManager {
             plugin.saveResource("rods.yml", false);
         }
         FileConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+        mergeMissingDefaultRods(file, cfg);
         ConfigurationSection sec = cfg.getConfigurationSection("rods");
         int defaultSpeed = plugin.getDefaultCatchDelaySeconds();
         if (sec != null) {
@@ -118,8 +122,37 @@ public class AutoCatchRodManager {
         }
     }
 
+    /**
+     * Safely merges newly added default rods from bundled rods.yml into an existing disk rods.yml
+     * without overwriting any customized existing rod entries on live servers.
+     */
+    public boolean mergeMissingDefaultRods(@NotNull File diskFile, @NotNull FileConfiguration diskCfg) {
+        try (InputStream in = plugin.getResource("rods.yml")) {
+            if (in == null) return false;
+            YamlConfiguration defaults = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+            ConfigurationSection defRods = defaults.getConfigurationSection("rods");
+            if (defRods == null) return false;
+
+            boolean added = false;
+            for (String key : defRods.getKeys(false)) {
+                String path = "rods." + key;
+                if (!diskCfg.contains(path)) {
+                    diskCfg.set(path, defRods.getConfigurationSection(key));
+                    added = true;
+                }
+            }
+            if (added && diskFile.getParentFile() != null) {
+                diskFile.getParentFile().mkdirs();
+                diskCfg.save(diskFile);
+            }
+            return added;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private @Nullable Enchantment resolveEnchantment(@Nullable String rawKey) {
-        if (rawKey == null || rawKey.isBlank()) return null;
+        if (rawKey == null || rawKey.isBlank() || org.bukkit.Bukkit.getServer() == null) return null;
         String clean = rawKey.trim().toLowerCase(Locale.ROOT);
         NamespacedKey nk = clean.contains(":") ? NamespacedKey.fromString(clean) : NamespacedKey.minecraft(clean);
         if (nk == null) return null;

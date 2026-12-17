@@ -460,4 +460,103 @@ class HybridAutofishAndEcosystemTest {
             verify(buyer, times(1)).sendMessage(any(Component.class));
         }
     }
+
+    @Test
+    @DisplayName("V5.3 RodShopGUI pagination (14/page), Bobber expansion mapping, and live rods.yml missing-rod merge")
+    void v53RodShopPaginationAndCatalogMerge(@org.junit.jupiter.api.io.TempDir java.nio.file.Path tempDir) throws Exception {
+        assertEquals(1, com.apexsions.fishing.gui.RodShopGUI.computeTotalPages(14, 14));
+        assertEquals(2, com.apexsions.fishing.gui.RodShopGUI.computeTotalPages(15, 14));
+        List<Integer> sample = java.util.stream.IntStream.rangeClosed(1, 15).boxed().toList();
+        assertEquals(14, com.apexsions.fishing.gui.RodShopGUI.slicePage(sample, 0, 14).size());
+        assertEquals(List.of(15), com.apexsions.fishing.gui.RodShopGUI.slicePage(sample, 1, 14));
+
+        // Verify thematic AUTO bobber mapping for V5.3 expansion rods
+        assertEquals(BobberCosmetic.BLACK_HOLE, BobberCosmetic.forRodId("galaxy_astral_rod"));
+        assertEquals(BobberCosmetic.BLACK_HOLE, BobberCosmetic.forRodId("stellar_nebula_rod"));
+        assertEquals(BobberCosmetic.CLOVER_COIN, BobberCosmetic.forRodId("verdant_earth_rod"));
+        assertEquals(BobberCosmetic.SAKURA_LANTERN, BobberCosmetic.forRodId("crimson_rose_rod"));
+        assertEquals(BobberCosmetic.HALO_PEARL, BobberCosmetic.forRodId("solterra_sunfire_rod"));
+        assertEquals(BobberCosmetic.ROYAL_CROWN, BobberCosmetic.forRodId("dragonic_born_rod"));
+
+        // Verify AutoCatchRodManager.mergeMissingDefaultRods preserves custom existing rod while adding missing V5.3 rods
+        java.io.File diskFile = tempDir.resolve("rods.yml").toFile();
+        YamlConfiguration existing = new YamlConfiguration();
+        existing.set("rods.standard_autocatch.price-rupiah", 99999.0);
+        existing.save(diskFile);
+
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        when(plugin.getName()).thenReturn("ApexsionsFishing");
+        when(plugin.getDataFolder()).thenReturn(tempDir.toFile());
+        when(plugin.getDefaultCatchDelaySeconds()).thenReturn(15);
+        when(plugin.getResource("rods.yml")).thenAnswer(inv -> getClass().getClassLoader().getResourceAsStream("rods.yml"));
+
+        AutoCatchRodManager rodMgr = new AutoCatchRodManager(plugin);
+        assertEquals(15, rodMgr.getAllRods().size(), "Merged catalog must contain all 15 rods");
+        assertEquals(99999.0, rodMgr.getRodData("standard_autocatch").getPriceRupiah(), 1e-6,
+                "Existing live server custom price must NOT be overwritten");
+        assertNotNull(rodMgr.getRodData("dragonic_born_rod"), "Newly added V5.3 rod must be auto-merged");
+    }
+
+    @Test
+    @DisplayName("V5.3 FishingBobberService isolates 3D clay_ball ItemDisplay strictly to Java viewers (Bedrock zero-glitch)")
+    @SuppressWarnings("unchecked")
+    void v53BobberServiceEnforcesBedrockZeroGlitchIsolation() {
+        UUID javaUuid = UUID.randomUUID();
+        UUID bedrockUuid = new UUID(0L, 123456789L);
+
+        Player javaPlayer = mock(Player.class);
+        when(javaPlayer.getUniqueId()).thenReturn(javaUuid);
+        when(javaPlayer.getName()).thenReturn("NuevaID");
+        when(javaPlayer.isOnline()).thenReturn(true);
+
+        Player bedrockPlayer = mock(Player.class);
+        when(bedrockPlayer.getUniqueId()).thenReturn(bedrockUuid);
+        when(bedrockPlayer.getName()).thenReturn(".BedrockAngler");
+        when(bedrockPlayer.isOnline()).thenReturn(true);
+
+        assertFalse(FishingBobberService.isBedrockViewer(javaPlayer));
+        assertTrue(FishingBobberService.isBedrockViewer(bedrockPlayer));
+
+        ApexsionsFishing plugin = mock(ApexsionsFishing.class);
+        VaultStorageManager vault = mock(VaultStorageManager.class);
+        PlayerFishingStats stats = new PlayerFishingStats(javaUuid);
+        when(plugin.isEnabled()).thenReturn(true);
+        when(plugin.getVaultStorage()).thenReturn(vault);
+        when(vault.getStats(javaUuid)).thenReturn(stats);
+        when(plugin.getLogger()).thenReturn(java.util.logging.Logger.getLogger("test"));
+
+        org.bukkit.World world = mock(org.bukkit.World.class);
+        org.bukkit.Location loc = new org.bukkit.Location(world, 10.0, 64.0, 10.0);
+        org.bukkit.entity.FishHook hook = mock(org.bukkit.entity.FishHook.class);
+        when(hook.getWorld()).thenReturn(world);
+        when(hook.getLocation()).thenReturn(loc);
+        when(hook.isValid()).thenReturn(true);
+        when(hook.isDead()).thenReturn(false);
+
+        org.bukkit.entity.ItemDisplay display = mock(org.bukkit.entity.ItemDisplay.class);
+        when(display.isValid()).thenReturn(true);
+        when(display.isDead()).thenReturn(false);
+        when(world.spawn(any(org.bukkit.Location.class), eq(org.bukkit.entity.ItemDisplay.class), any(java.util.function.Consumer.class)))
+                .thenReturn(display);
+
+        FishingBobberService.applyBaseBobberDisplaySettings(display, BobberCosmetic.BLACK_HOLE);
+        verify(display, times(1)).setVisibleByDefault(false);
+
+        org.bukkit.Server mockServer = mock(org.bukkit.Server.class);
+        try (var bukkitMock = org.mockito.Mockito.mockStatic(org.bukkit.Bukkit.class)) {
+            bukkitMock.when(org.bukkit.Bukkit::getServer).thenReturn(mockServer);
+            bukkitMock.when(org.bukkit.Bukkit::getOnlinePlayers).thenAnswer(inv -> List.of(javaPlayer, bedrockPlayer));
+
+            FishingBobberService svc = new FishingBobberService(plugin);
+            svc.attachBobber(javaPlayer, hook, null);
+
+            verify(javaPlayer, times(1)).showEntity(plugin, display);
+            verify(bedrockPlayer, never()).showEntity(any(), any());
+
+            svc.revealAllActiveToJavaPlayer(javaPlayer);
+            svc.revealAllActiveToJavaPlayer(bedrockPlayer);
+            verify(javaPlayer, times(2)).showEntity(plugin, display);
+            verify(bedrockPlayer, never()).showEntity(any(), any());
+        }
+    }
 }

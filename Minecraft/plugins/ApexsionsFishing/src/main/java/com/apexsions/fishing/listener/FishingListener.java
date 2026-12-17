@@ -56,6 +56,10 @@ public class FishingListener implements Listener {
         if (plugin.getDerbyService() != null) {
             plugin.getDerbyService().showBarToPlayer(player);
         }
+        if (plugin.getBobberService() != null && plugin.isEnabled()) {
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin,
+                    () -> plugin.getBobberService().revealAllActiveToJavaPlayer(player), 10L);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -73,6 +77,7 @@ public class FishingListener implements Listener {
             case FISHING -> {
                 if (plugin.getRodManager().isCustomRod(rod)) {
                     plugin.getRodManager().refreshRodLore(rod);
+                    plugin.getMinigameService().playRodCastVfx(player, rod);
                 }
                 var autoMode = plugin.getRodManager().getAutoMode(rod);
                 boolean canAuto = plugin.getRodManager().canPlayerAutoCatch(player, rod);
@@ -439,6 +444,10 @@ public class FishingListener implements Listener {
         Player player = event.getPlayer();
         cancelActiveFishing(player, null);
         plugin.getZoneManager().updatePlayerZone(player);
+        if (plugin.getBobberService() != null && plugin.isEnabled()) {
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin,
+                    () -> plugin.getBobberService().revealAllActiveToJavaPlayer(player), 5L);
+        }
     }
 
     @EventHandler

@@ -42,10 +42,10 @@ class CosmeticsV5Test {
             assertFalse(items.isEmpty(), "Cosmetic tab must not be empty: " + type);
         }
 
-        // Verify exact counts for new V5 3D categories
-        assertTrue(manager.getCosmeticsByType(CosmeticType.WINGS).size() >= 19, "Expected >=19 3D Wings & Capes");
-        assertTrue(manager.getCosmeticsByType(CosmeticType.HEAD).size() >= 15, "Expected >=15 3D Head Cosmetics");
-        assertEquals(3, manager.getCosmeticsByType(CosmeticType.ARMOR_SKIN).size(), "Expected 3 Native 1.21.4+ Armor Skins");
+        // Verify exact counts for V5.3 3D categories (22 Wings/Capes, 19 Heads, 4 Native Armor Skins)
+        assertTrue(manager.getCosmeticsByType(CosmeticType.WINGS).size() >= 22, "Expected >=22 3D Wings & Capes");
+        assertTrue(manager.getCosmeticsByType(CosmeticType.HEAD).size() >= 19, "Expected >=19 3D Head Cosmetics");
+        assertEquals(4, manager.getCosmeticsByType(CosmeticType.ARMOR_SKIN).size(), "Expected 4 Native 1.21.4+ Armor Skins");
 
         Set<Integer> cmds = new HashSet<>();
         for (CosmeticItem item : manager.getAllCosmetics()) {
@@ -119,10 +119,22 @@ class CosmeticsV5Test {
         CosmeticItem bunny = manager.getCosmetic("head_mystic_eye").orElseThrow();
         assertTrue(bunny.getDisplayName().contains("Mystic Bunny Hood"), "Expected renamed Mystic Bunny Hood");
 
-        // All 3 Armor Skins, 5 Legacy Auras, 5 Trails, 4 Kill FX now use Material.PAPER + bespoke CMDs
+        // All 4 Armor Skins, 5 Legacy Auras, 5 Trails, 4 Kill FX now use Material.PAPER + bespoke CMDs
         assertEquals(7151, manager.getCosmetic("armor_envy_knight").orElseThrow().getCustomModelData());
         assertEquals(7152, manager.getCosmetic("armor_vel_crimson").orElseThrow().getCustomModelData());
         assertEquals(7153, manager.getCosmetic("armor_sloth_evo").orElseThrow().getCustomModelData());
+        CosmeticItem earthArmor = manager.getCosmetic("armor_the_earth").orElseThrow();
+        assertEquals(7154, earthArmor.getCustomModelData());
+        assertEquals("the_earth", earthArmor.getEquipmentAssetId());
+
+        // V5.3 Expansion Wings/Backs (7022..7024) & Heads (7116..7119)
+        assertEquals(7022, manager.getCosmetic("wings_the_earth").orElseThrow().getCustomModelData());
+        assertEquals(7023, manager.getCosmetic("wings_kitsune_tails").orElseThrow().getCustomModelData());
+        assertEquals(7024, manager.getCosmetic("wings_samurai_banner").orElseThrow().getCustomModelData());
+        assertEquals(7116, manager.getCosmetic("head_earth_crown").orElseThrow().getCustomModelData());
+        assertEquals(7117, manager.getCosmetic("head_samurai_kabuto").orElseThrow().getCustomModelData());
+        assertEquals(7118, manager.getCosmetic("head_kitsune_mask").orElseThrow().getCustomModelData());
+        assertEquals(7119, manager.getCosmetic("head_oni_horns").orElseThrow().getCustomModelData());
         assertEquals(7161, manager.getCosmetic("zenith_halo").orElseThrow().getCustomModelData());
         assertEquals(7165, manager.getCosmetic("celestial_halo").orElseThrow().getCustomModelData());
         assertEquals(7171, manager.getCosmetic("flame_step").orElseThrow().getCustomModelData());

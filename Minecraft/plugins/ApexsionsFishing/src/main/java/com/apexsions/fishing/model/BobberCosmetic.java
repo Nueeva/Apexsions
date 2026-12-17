@@ -153,6 +153,14 @@ public enum BobberCosmetic {
                     return b;
                 }
             }
+            return switch (clean) {
+                case "galaxy_astral_rod", "stellar_nebula_rod" -> BLACK_HOLE;
+                case "verdant_earth_rod", "emerald_emissary_rod", "jade_mystic_rod" -> CLOVER_COIN;
+                case "crimson_rose_rod" -> SAKURA_LANTERN;
+                case "solterra_sunfire_rod" -> HALO_PEARL;
+                case "wukong_imperial_rod", "dragonic_born_rod" -> ROYAL_CROWN;
+                default -> AQUA_ORB;
+            };
         }
         return AQUA_ORB;
     }

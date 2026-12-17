@@ -208,6 +208,74 @@ public class LegendaryWeaponManager implements Listener {
         reg(new LegendaryWeaponDef("galaxy_hoe", "<gradient:#818cf8:#f472b6><bold>Galaxy Astral Hoe</bold></gradient>",
                 Material.NETHERITE_HOE, 5054, WeaponElement.COSMIC, 1, null, 0, 0, 0.0,
                 "Starlight Bloom", 12, "Astral Pulse", 30, "Skin Tool Kosmetik Non-P2W · Galaxy Set"));
+
+        // --- V5.3 FULL THE EARTH SET (CMD 5061..5075) ---
+        reg(new LegendaryWeaponDef("earth_greatsword", "<gradient:#22c55e:#a3e635><bold>Gaia Earth Greatsword</bold></gradient>",
+                Material.NETHERITE_SWORD, 5061, WeaponElement.VERDANT, 2, null, 0, 0, 3.8,
+                "Verdant Cleave", 9, "Gaia Pillar Domain", 28, "Pedang besar batu zamrud The Earth · Set Sylvamoor"));
+        reg(new LegendaryWeaponDef("earth_rapier", "<gradient:#4ade80:#22d3ee><bold>Gaia Verdant Rapier</bold></gradient>",
+                Material.NETHERITE_SWORD, 5062, WeaponElement.VERDANT, 2, null, 0, 0, 3.2,
+                "Bramble Lunge", 8, "Emerald Cyclone", 25, "Rapier lincah berbilah kristal zamrud"));
+        reg(new LegendaryWeaponDef("earth_dagger", "<gradient:#16a34a:#86efac><bold>Gaia Thorn Dagger</bold></gradient>",
+                Material.NETHERITE_SWORD, 5063, WeaponElement.VERDANT, 2, null, 0, 0, 3.0,
+                "Vine Shadow Step", 7, "Emerald Blade Rain", 24, "Belati cepat berlapis lumut kristal"));
+        reg(new LegendaryWeaponDef("earth_scythe", "<gradient:#15803d:#4ade80><bold>Gaia Harvest Scythe</bold></gradient>",
+                Material.NETHERITE_SWORD, 5064, WeaponElement.VERDANT, 2, null, 0, 0, 3.8,
+                "Root Whirlwind", 9, "Overgrowth Sanctuary", 28, "Sabit purba penuai akar & duri zamrud"));
+        reg(new LegendaryWeaponDef("earth_spear", "<gradient:#22c55e:#fde047><bold>Gaia Sovereign Spear</bold></gradient>",
+                Material.NETHERITE_SWORD, 5065, WeaponElement.VERDANT, 2, null, 0, 0, 3.5,
+                "Spear Dash", 8, "Thorn Sky Rain", 26, "Tombak panjang penembus zirah bumi"));
+        reg(new LegendaryWeaponDef("earth_trident", "<gradient:#10b981:#38bdf8><bold>Gaia Primal Trident</bold></gradient>",
+                Material.NETHERITE_SWORD, 5066, WeaponElement.VERDANT, 2, null, 0, 0, 3.8,
+                "Primal Wave", 9, "Earthbound Spire", 28, "Trisula alam zamrud dengan kristal cyan"));
+        reg(new LegendaryWeaponDef("earth_hammer", "<gradient:#65a30d:#ca8a04><bold>Gaia Tectonic Hammer</bold></gradient>",
+                Material.NETHERITE_SWORD, 5067, WeaponElement.VERDANT, 2, null, 0, 0, 4.2,
+                "Tectonic Slam", 10, "Earthquake Crater", 30, "Palu tektonik pemecah tanah berdaya kejut"));
+        reg(new LegendaryWeaponDef("earth_staff", "<gradient:#22c55e:#67e8f9><bold>Gaia Druid Staff</bold></gradient>",
+                Material.NETHERITE_SWORD, 5068, WeaponElement.VERDANT, 2, null, 0, 0, 3.0,
+                "Verdant Volley", 8, "Ancient Grove Domain", 26, "Tongkat sihir druid pengendali akar kuno"));
+        reg(new LegendaryWeaponDef("earth_bow", "<gradient:#22c55e:#a3e635><bold>Gaia Verdant Bow</bold></gradient>",
+                Material.BOW, 5069, WeaponElement.VERDANT, 2, null, 0, 0, 2.5,
+                "Thorn Arrow Volley", 8, "Emerald Pillar Storm", 28, "Busur 3D 4-tahap The Earth · Panah duri"));
+        reg(new LegendaryWeaponDef("earth_crossbow", "<gradient:#16a34a:#22d3ee><bold>Gaia Rune Crossbow</bold></gradient>",
+                Material.CROSSBOW, 5070, WeaponElement.VERDANT, 2, null, 0, 0, 3.0,
+                "Verdant Bolt Burst", 8, "Sky Thorn Barrage", 28, "Crossbow 3D 5-tahap The Earth · Muatan rune"));
+        reg(new LegendaryWeaponDef("earth_shield", "<gradient:#15803d:#fde047><bold>Gaia Bastion Shield</bold></gradient>",
+                Material.SHIELD, 5071, WeaponElement.VERDANT, 2, null, 0, 0, 0.0,
+                "Emerald Parry", 6, "Gaia Aegis", 20, "Perisai 3D The Earth · Parry duri zamrud saat menangkis"));
+        reg(new LegendaryWeaponDef("earth_pickaxe", "<gradient:#22c55e:#86efac><bold>Gaia Earth Pickaxe</bold></gradient>",
+                Material.NETHERITE_PICKAXE, 5072, WeaponElement.VERDANT, 1, null, 0, 0, 0.0,
+                "Verdant Spark", 12, "Earth Pulse", 30, "Skin Tool Kosmetik Non-P2W · The Earth Set"));
+        reg(new LegendaryWeaponDef("earth_axe", "<gradient:#22c55e:#86efac><bold>Gaia Earth Axe</bold></gradient>",
+                Material.NETHERITE_AXE, 5073, WeaponElement.VERDANT, 1, null, 0, 0, 0.0,
+                "Verdant Cleave", 12, "Earth Pulse", 30, "Skin Tool Kosmetik Non-P2W · The Earth Set"));
+        reg(new LegendaryWeaponDef("earth_shovel", "<gradient:#22c55e:#86efac><bold>Gaia Earth Shovel</bold></gradient>",
+                Material.NETHERITE_SHOVEL, 5074, WeaponElement.VERDANT, 1, null, 0, 0, 0.0,
+                "Verdant Dig", 12, "Earth Pulse", 30, "Skin Tool Kosmetik Non-P2W · The Earth Set"));
+        reg(new LegendaryWeaponDef("earth_hoe", "<gradient:#22c55e:#86efac><bold>Gaia Earth Hoe</bold></gradient>",
+                Material.NETHERITE_HOE, 5075, WeaponElement.VERDANT, 1, null, 0, 0, 0.0,
+                "Verdant Bloom", 12, "Earth Pulse", 30, "Skin Tool Kosmetik Non-P2W · The Earth Set"));
+
+        // --- V5.3 GALAXY ASTRAL DAGGER (CMD 5076) ---
+        reg(new LegendaryWeaponDef("galaxy_dagger", "<gradient:#818cf8:#22d3ee><bold>Galaxy Astral Dagger</bold></gradient>",
+                Material.NETHERITE_SWORD, 5076, WeaponElement.COSMIC, 2, null, 0, 0, 3.2,
+                "Astral Blink Cut", 7, "Singularity Horizon", 26, "Belati kosmik Galaxy Set · Tanda Starmarked meledak"));
+
+        // --- V5.3 JAPANESE LEGENDS CURATED WEAPONS (CMD 5081..5083) ---
+        reg(new LegendaryWeaponDef("samurai_katana", "<gradient:#ef4444:#fde047><bold>Shogun Crimson Katana</bold></gradient>",
+                Material.NETHERITE_SWORD, 5081, WeaponElement.CRIMSON, 2, null, 0, 0, 3.8,
+                "Iaijutsu Flash", 8, "Thousand Petal Slash", 26, "Katana Shogun 3D · Menumpuk Hemorrhage Bleed 5x"));
+        reg(new LegendaryWeaponDef("kitsune_shakujo", "<gradient:#f97316:#fef08a><bold>Kitsune Spirit Shakujo</bold></gradient>",
+                Material.NETHERITE_SWORD, 5082, WeaponElement.SOLAR, 2, null, 0, 0, 3.4,
+                "Foxfire Volley", 8, "Nine-Tail Meteor", 28, "Tongkat biksu Kitsune · Semburan api rubah surgawi"));
+        reg(new LegendaryWeaponDef("oni_kanabo", "<gradient:#b91c1c:#fb923c><bold>Oni War Kanabo</bold></gradient>",
+                Material.NETHERITE_SWORD, 5083, WeaponElement.CRIMSON, 2, null, 0, 0, 4.4,
+                "Demon Earthshaker", 10, "Oni Cataclysm", 30, "Gada perang Oni · Eksekusi ekstra ke musuh HP <30%"));
+
+        // --- V5.3 COREPACK-V27 CURATED (CMD 5084) ---
+        reg(new LegendaryWeaponDef("magma_staff", "<gradient:#ea580c:#facc15><bold>Obsidian Magma Staff</bold></gradient>",
+                Material.NETHERITE_SWORD, 5084, WeaponElement.SOLAR, 2, null, 0, 0, 3.6,
+                "Magma Orb Volley", 9, "Volcanic Meteor", 28, "Tongkat obsidian-lava terukir · Hujan meteor vulkanik"));
     }
 
     private void reg(LegendaryWeaponDef def) {
@@ -379,11 +447,20 @@ public class LegendaryWeaponManager implements Listener {
         // Shield Parry Detection (defender blocks attacker!)
         if (event.getEntity() instanceof Player defender && defender.isBlocking()) {
             Location shieldLoc = defender.getEyeLocation().add(defender.getEyeLocation().getDirection().multiply(1.0)).add(0, -0.35, 0);
-            vfx.spawnBillboardVfx(shieldLoc, VfxModel.IMPACT_PARRY_WHITE, 1.35f, 12, Display.Billboard.CENTER);
-            vfx.playCustomSound(shieldLoc, "littleroom_crownsplitter:shield_bash", 0.9f, 1.15f);
+            boolean holdingEarthShield = isEarthShieldEquipped(defender);
+            vfx.spawnBillboardVfx(shieldLoc, holdingEarthShield ? VfxModel.SPELL_THORNS : VfxModel.IMPACT_PARRY_WHITE,
+                    holdingEarthShield ? 1.55f : 1.35f, 12, Display.Billboard.CENTER);
+            if (holdingEarthShield) {
+                vfx.spawnParticleRing(shieldLoc, WeaponSkillEngine.elementDust(WeaponElement.VERDANT, 1.25f), 1.4, 16);
+            }
+            vfx.playCustomSound(shieldLoc, "littleroom_crownsplitter:shield_bash", 0.9f, holdingEarthShield ? 1.05f : 1.15f);
             if (event.getDamager() instanceof LivingEntity attacker) {
-                Vector push = attacker.getLocation().toVector().subtract(defender.getLocation().toVector()).normalize().multiply(0.55).setY(0.2);
+                Vector push = attacker.getLocation().toVector().subtract(defender.getLocation().toVector()).normalize()
+                        .multiply(holdingEarthShield ? 0.70 : 0.55).setY(0.22);
                 attacker.setVelocity(attacker.getVelocity().add(push));
+                if (holdingEarthShield && !isSafeZoneWorld(defender.getLocation())) {
+                    attacker.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 1));
+                }
             }
             return;
         }
@@ -401,8 +478,9 @@ public class LegendaryWeaponManager implements Listener {
         combos.put(attacker.getUniqueId(), new ComboState(step, now));
 
         double extra = def.bonusDamage();
-        // Wrath Cleaver execution bonus below 30% HP
-        if ("wrath_cleaver".equals(def.id()) && target.getHealth() / Math.max(1.0, target.getMaxHealth()) < 0.30) {
+        // Wrath Cleaver & Oni Kanabo execution bonus below 30% HP
+        if (("wrath_cleaver".equals(def.id()) || "oni_kanabo".equals(def.id()))
+                && target.getHealth() / Math.max(1.0, target.getMaxHealth()) < 0.30) {
             extra += 4.5;
         }
         // Combo 3 Finisher +25% bonus!
@@ -452,6 +530,11 @@ public class LegendaryWeaponManager implements Listener {
             vfx.spawnBillboardVfx(hitLoc, VfxModel.COIN_BURST, 1.2f, 14, Display.Billboard.CENTER);
         }
         skillEngine.handleMeleePassive(attacker, target, def, isSafeZoneWorld(attacker.getLocation()));
+    }
+
+    private boolean isEarthShieldEquipped(Player player) {
+        return identifyWeapon(player.getInventory().getItemInMainHand()).map(d -> "earth_shield".equals(d.id())).orElse(false)
+                || identifyWeapon(player.getInventory().getItemInOffHand()).map(d -> "earth_shield".equals(d.id())).orElse(false);
     }
 
     @EventHandler(priority = EventPriority.NORMAL)

@@ -46,15 +46,15 @@ class WeaponSkillAndCosmeticAbilityTest {
     }
 
     @Test
-    @DisplayName("All 31 registered weapons have explicit WeaponSkillEngine profiles and bows use ARCANE_VOLLEY")
-    void all31WeaponsMappedToChoreographedSkills() {
+    @DisplayName("All 51 registered weapons have explicit WeaponSkillEngine profiles and bows use ARCANE_VOLLEY")
+    void allRegisteredWeaponsMappedToChoreographedSkills() {
         ApexsionsCorePlugin plugin = mockPlugin();
         VfxDisplayManager vfx = mock(VfxDisplayManager.class);
         LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, vfx);
         WeaponSkillEngine engine = new WeaponSkillEngine(plugin, vfx);
 
-        assertEquals(31, wm.getAllWeapons().size());
-        assertEquals(31, engine.getAllProfiles().size());
+        assertEquals(51, wm.getAllWeapons().size());
+        assertEquals(51, engine.getAllProfiles().size());
 
         for (LegendaryWeaponDef def : wm.getAllWeapons()) {
             assertTrue(engine.getAllProfiles().containsKey(def.id()),
@@ -68,6 +68,9 @@ class WeaponSkillAndCosmeticAbilityTest {
                         "Bow/Crossbow weapon must use ARCANE_VOLLEY skill1: " + def.id());
             }
         }
+        assertEquals(WeaponSkillArchetype.SignaturePassive.STARMARKED_EXPLOSION, engine.getProfile("galaxy_dagger").passive());
+        assertEquals(WeaponSkillArchetype.SignaturePassive.HEMORRHAGE_BLEED, engine.getProfile("samurai_katana").passive());
+        assertEquals(WeaponSkillArchetype.SignaturePassive.EXECUTE_BELOW_30, engine.getProfile("oni_kanabo").passive());
     }
 
     @Test
@@ -92,6 +95,7 @@ class WeaponSkillAndCosmeticAbilityTest {
     void cosmeticAbilityAndMobilityGrace() {
         assertEquals(1, CosmeticAbilityManager.advanceStack(0, 5));
         assertEquals(5, CosmeticAbilityManager.advanceStack(5, 5));
+        assertEquals(28_000L, CosmeticAbilityManager.GAIA_BULWARK_COOLDOWN_MS);
         assertTrue(CosmeticAbilityManager.isCooldownReady(1000L, 1000L));
         assertFalse(CosmeticAbilityManager.isCooldownReady(2000L, 1999L));
 
