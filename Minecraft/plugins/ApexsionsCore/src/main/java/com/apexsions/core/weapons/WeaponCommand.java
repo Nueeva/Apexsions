@@ -2,7 +2,9 @@ package com.apexsions.core.weapons;
 
 import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.api.Permissions;
+import com.apexsions.core.weapons.gui.WeaponArmoryGUI;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -19,7 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Handles /weapon <evolve|info|list|give> for Apexsions legendary & evolution weapons.
+ * Handles /weapon [gui|info|evolve|list|give] for Apexsions legendary & evolution weapons.
  */
 public class WeaponCommand implements CommandExecutor, TabCompleter {
 
@@ -38,7 +40,16 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
+        if (args.length == 0 || args[0].equalsIgnoreCase("gui") || args[0].equalsIgnoreCase("menu") || args[0].equalsIgnoreCase("armory")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(mm.deserialize("<gray>Gunakan: <white>/weapon give <pemain> <id></white> atau <white>/weapon list</white></gray>"));
+                return true;
+            }
+            new WeaponArmoryGUI(plugin, player, false).open();
+            return true;
+        }
+
+        if (args[0].equalsIgnoreCase("info")) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(mm.deserialize("<gray>Gunakan: <white>/weapon give <pemain> <id></white> atau <white>/weapon list</white></gray>"));
                 return true;
@@ -46,7 +57,7 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
             ItemStack hand = player.getInventory().getItemInMainHand();
             LegendaryWeaponDef def = wm.identifyWeapon(hand).orElse(null);
             if (def == null) {
-                player.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <gray>Pegang senjata legendaris untuk melihat info, atau ketik <white>/weapon evolve</white>.</gray>"));
+                player.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <gray>Pegang senjata legendaris untuk melihat info, atau buka <white>/weapon</white> untuk Armory GUI.</gray>"));
                 return true;
             }
             int kills = wm.getWeaponKills(hand);
@@ -93,24 +104,27 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
                 }
                 Player target = Bukkit.getPlayerExact(args[1]);
                 if (target == null) {
-                    sender.sendMessage(mm.deserialize("<red>Pemain <white>" + args[1] + "</white> sedang offline.</red>"));
+                    sender.sendMessage(mm.deserialize("<red>Pemain <white><target></white> sedang offline.</red>",
+                            Placeholder.unparsed("target", args[1])));
                     return true;
                 }
                 ItemStack item = wm.createWeaponItem(args[2]);
                 if (item == null) {
-                    sender.sendMessage(mm.deserialize("<red>ID senjata tidak ditemukan. Gunakan <white>/weapon list</white>.</red>"));
+                    sender.sendMessage(mm.deserialize("<red>ID senjata tidak ditemukan. Gunakan <white>/weapon</white> atau <white>/weapon list</white>.</red>"));
                     return true;
                 }
                 Map<Integer, ItemStack> leftover = target.getInventory().addItem(item);
                 if (!leftover.isEmpty()) {
                     leftover.values().forEach(rem -> target.getWorld().dropItemNaturally(target.getLocation(), rem));
                 }
-                sender.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memberikan <white>" + args[2] + "</white> ke <white>" + target.getName() + "</white>.</green>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <green>Berhasil memberikan <white><id></white> ke <white><target></white>.</green>",
+                        Placeholder.unparsed("id", args[2]),
+                        Placeholder.unparsed("target", target.getName())));
                 target.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <green>Kamu menerima senjata legendaris baru!</green>"));
                 return true;
             }
             default -> {
-                sender.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/weapon <info|evolve|list|give></white></gray>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/weapon [gui|info|evolve|list|give]</white></gray>"));
                 return true;
             }
         }
@@ -121,9 +135,13 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
         LegendaryWeaponManager wm = plugin.getLegendaryWeaponManager();
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            for (String s : List.of("info", "evolve", "list", "give")) {
+            for (String s : List.of("gui", "info", "evolve", "list", "give")) {
                 if (s.equals("give") && !sender.hasPermission(Permissions.ADMIN)) continue;
                 if (s.startsWith(args[0].toLowerCase(Locale.ROOT))) out.add(s);
+            }
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("evolve") && sender.hasPermission(Permissions.ADMIN)) {
+            if ("force".startsWith(args[1].toLowerCase(Locale.ROOT))) {
+                out.add("force");
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("give") && sender.hasPermission(Permissions.ADMIN)) {
             for (Player p : Bukkit.getOnlinePlayers()) {

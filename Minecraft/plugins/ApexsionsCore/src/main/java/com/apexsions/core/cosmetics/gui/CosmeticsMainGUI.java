@@ -41,6 +41,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
 
     private final ApexsionsCorePlugin plugin;
     private final Player player;
+    private final boolean returnToAdminHub;
     private final boolean bedrockViewer;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
@@ -49,8 +50,13 @@ public class CosmeticsMainGUI implements InventoryHolder {
     private final Map<Integer, CosmeticItem> slotItemMap = new HashMap<>();
 
     public CosmeticsMainGUI(ApexsionsCorePlugin plugin, Player player) {
+        this(plugin, player, false);
+    }
+
+    public CosmeticsMainGUI(ApexsionsCorePlugin plugin, Player player, boolean returnToAdminHub) {
         this.plugin = plugin;
         this.player = player;
+        this.returnToAdminHub = returnToAdminHub;
         this.bedrockViewer = ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
         this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#1e293b><bold>Koleksi Kosmetik 3D Apexsions</bold></#1e293b>"));
         buildGUI();
@@ -138,7 +144,11 @@ public class CosmeticsMainGUI implements InventoryHolder {
 
         inventory.setItem(48, createSimpleBtn(Material.LAVA_BUCKET, "<red><bold>Lepas Kategori Ini</bold></red>",
                 "<gray>Matikan kosmetik yang aktif di tab ini (Hal " + (page + 1) + "/" + totalPages + ").</gray>"));
-        inventory.setItem(50, createSimpleBtn(Material.OAK_DOOR, "<red><bold>Tutup Menu</bold></red>", "<gray>Kembali ke permainan.</gray>"));
+        if (returnToAdminHub) {
+            inventory.setItem(50, createSimpleBtn(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>", "<gray>Kembali ke panel utama /ac.</gray>"));
+        } else {
+            inventory.setItem(50, createSimpleBtn(Material.OAK_DOOR, "<red><bold>Tutup Menu</bold></red>", "<gray>Kembali ke permainan.</gray>"));
+        }
     }
 
     private ItemStack buildItemIconForViewer(CosmeticItem item) {
@@ -281,8 +291,12 @@ public class CosmeticsMainGUI implements InventoryHolder {
         }
 
         if (slot == 50) {
-            player.closeInventory();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.0f);
+            if (returnToAdminHub && player.hasPermission(com.apexsions.core.api.Permissions.ADMIN)) {
+                new com.apexsions.core.gui.admin.MasterAdminGUI(plugin, player).open();
+            } else {
+                player.closeInventory();
+            }
             return;
         }
         if (slot == 46 && page > 0) {

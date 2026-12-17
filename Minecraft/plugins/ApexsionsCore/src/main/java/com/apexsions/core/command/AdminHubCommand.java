@@ -55,6 +55,16 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (sub.equals("weapon") || sub.equals("weapons") || sub.equals("senjata")) {
+            new com.apexsions.core.weapons.gui.WeaponArmoryGUI(plugin, player, true).open();
+            return true;
+        }
+
+        if (sub.equals("cosmetic") || sub.equals("cosmetics")) {
+            new com.apexsions.core.cosmetics.gui.CosmeticsMainGUI(plugin, player, true).open();
+            return true;
+        }
+
         if (sub.equals("rank") || sub.equals("setrank")) {
             if (args.length >= 2) {
                 Player target = Bukkit.getPlayerExact(args[1]);
@@ -111,6 +121,8 @@ public class AdminHubCommand implements CommandExecutor, TabCompleter {
             list.add("player");
             list.add("inspect");
             list.add("rank");
+            list.add("weapons");
+            list.add("cosmetics");
             for (AdminModule m : plugin.getAdminHubManager().getAllModules()) {
                 list.add(m.getId());
             }
