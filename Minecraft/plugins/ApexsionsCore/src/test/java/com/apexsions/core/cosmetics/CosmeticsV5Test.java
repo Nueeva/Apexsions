@@ -165,4 +165,34 @@ class CosmeticsV5Test {
             assertNotEquals(Material.PAPER, fb, "Bedrock fallback must never show blank PAPER for " + item.getId());
         }
     }
+
+    @Test
+    @DisplayName("PacketEvents 0ms mounted Y-translations, passenger merge, calibrated scales, and Vulcan deferral")
+    void packetEventsMountCalibrationAndVulcanDeferral() {
+        assertEquals(-0.38f, CosmeticDisplayManager.computeMountedYTranslation(true, 0.0f), 1e-4f);
+        assertEquals(-0.25f, CosmeticDisplayManager.computeMountedYTranslation(false, 0.0f), 1e-4f);
+        assertArrayEquals(new int[]{10, 20, 30},
+                CosmeticDisplayManager.mergePassengerIds(new int[]{10, 20}, new int[]{20, 30}));
+        assertArrayEquals(new int[]{99},
+                CosmeticDisplayManager.mergePassengerIds(null, new int[]{99}));
+
+        ApexsionsCorePlugin plugin = mockPlugin();
+        CosmeticsManager manager = new CosmeticsManager(plugin);
+        for (CosmeticItem item : manager.getAllCosmetics()) {
+            if (item.getType() == CosmeticType.WINGS || item.getType() == CosmeticType.HEAD) {
+                CosmeticDisplayManager.CosmeticCalibration cal = CosmeticDisplayManager.getCalibration(item);
+                assertTrue(cal.scale() >= 0.65f && cal.scale() <= 0.90f,
+                        "Calibrated scale out of safe visual bounds [0.65..0.90] for " + item.getId() + "=" + cal.scale());
+            }
+        }
+
+        // Giant previously-oversized items specifically scaled down
+        assertTrue(CosmeticDisplayManager.getCalibration(manager.getCosmetic("wings_lucifer_night").orElseThrow()).scale() <= 0.72f);
+        assertTrue(CosmeticDisplayManager.getCalibration(manager.getCosmetic("wings_the_earth").orElseThrow()).scale() <= 0.72f);
+        assertTrue(CosmeticDisplayManager.getCalibration(manager.getCosmetic("head_celestial_veil").orElseThrow()).scale() <= 0.78f);
+
+        // External Vulcan anti-cheat deferral
+        assertTrue(com.apexsions.core.security.MovementSecurityListener.shouldDeferToExternalAntiCheat(true));
+        assertFalse(com.apexsions.core.security.MovementSecurityListener.shouldDeferToExternalAntiCheat(false));
+    }
 }
