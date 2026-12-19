@@ -18,6 +18,9 @@ softdepend:
   - NightCore
   - ApexsionsCrates
   - DiscordSRV
+  - packetevents
+  - Oraxen
+  - Vulcan
 
 
 commands:

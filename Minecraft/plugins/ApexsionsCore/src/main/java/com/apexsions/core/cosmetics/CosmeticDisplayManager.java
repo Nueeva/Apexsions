@@ -32,7 +32,10 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -42,23 +45,51 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * CRITICAL INVARIANTS:
  * 1. NEVER calls player.addPassenger(display) — Paper rejects Entity#teleport whenever a player
- *    has passengers (breaking /lobby, /home, /warp, /rtp, /mvtp).
- * 2. Bedrock Zero-Glitch Isolation: ALL cosmetic ItemDisplays spawn with setVisibleByDefault(false)
- *    and call viewer.showEntity(plugin, display) strictly for Java viewers — Bedrock players NEVER
- *    see giant floating sheets of paper stuck to heads or backs!
+ *    has server-side passengers (breaking /lobby, /home, /warp, /rtp, /mvtp).
+ * 2. When PacketEvents is installed, mounts Java-only ItemDisplays via client-side SET_PASSENGERS
+ *    packets (0ms lag, body-yaw locked wings, auto-sneak drop, calibrated per-item scale) while
+ *    keeping server-side player.getPassengers() empty.
+ * 3. Bedrock Zero-Glitch Isolation: ALL cosmetic ItemDisplays spawn with setVisibleByDefault(false)
+ *    and are shown + mounted strictly for Java viewers — Bedrock players NEVER see floating paper.
  */
 public class CosmeticDisplayManager implements Listener {
 
+    public static final float PLAYER_PASSENGER_ANCHOR_Y = 1.80f;
+
     private static final double RESPAWN_JUMP_SQ = 256.0; // 16 blocks
+    private static final double CHUNK_SYNC_SQ = 16.0;    // 4 blocks when client-side mounted
     private static final long FLAP_COOLDOWN_MS = 1500L;
+    private static final int MOUNT_REFRESH_INTERVAL_TICKS = 20;
+
+    public record CosmeticCalibration(float scale, float yAdjust) {}
 
     private final ApexsionsCorePlugin plugin;
     private final Map<UUID, ItemDisplay> wingDisplays = new ConcurrentHashMap<>();
     private final Map<UUID, ItemDisplay> headDisplays = new ConcurrentHashMap<>();
+    private final Map<UUID, String> wingItemIds = new ConcurrentHashMap<>();
+    private final Map<UUID, String> headItemIds = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> playerEntityIds = new ConcurrentHashMap<>();
     private final Map<UUID, Long> flapCooldowns = new ConcurrentHashMap<>();
+
+    private final PacketEventsPassengerBridge passengerBridge;
+    private int tickCounter = 0;
 
     public CosmeticDisplayManager(ApexsionsCorePlugin plugin) {
         this.plugin = plugin;
+        PacketEventsPassengerBridge bridge = null;
+        try {
+            if (Bukkit.getServer() != null && Bukkit.getPluginManager().isPluginEnabled("packetevents")) {
+                PacketEventsPassengerBridge candidate = new PacketEventsPassengerBridge(plugin);
+                if (candidate.isActive()) {
+                    bridge = candidate;
+                }
+            }
+        } catch (Throwable ignored) {}
+        this.passengerBridge = bridge;
+    }
+
+    public boolean isClientSidePassengerActive() {
+        return passengerBridge != null && passengerBridge.isActive();
     }
 
     public static double computeWingYOffset(boolean sneaking) {
@@ -69,9 +100,80 @@ public class CosmeticDisplayManager implements Listener {
         return sneaking ? 1.25 : 1.55;
     }
 
+    /**
+     * Exact local Y translation from the Minecraft client's player-passenger riding anchor (1.80 blocks)
+     * down to the torso/back anchor (1.42) or head anchor (1.55).
+     */
+    public static float computeMountedYTranslation(boolean isWing, float yAdjust) {
+        float targetBase = isWing ? 1.42f : 1.55f;
+        return (targetBase - PLAYER_PASSENGER_ANCHOR_Y) + yAdjust;
+    }
+
+    /**
+     * Per-cosmetic calibrated scale & height tuning so third-party pack models (Celestial, Lucifer,
+     * The Earth, Japanese Legends, Brutal Legends) never look oversized or detached from the player's back.
+     */
+    public static CosmeticCalibration getCalibration(CosmeticItem item) {
+        if (item == null || item.getId() == null) {
+            return new CosmeticCalibration(0.80f, 0.0f);
+        }
+        String id = item.getId().toLowerCase(Locale.ROOT);
+        if (item.getType() == CosmeticType.WINGS) {
+            return switch (id) {
+                case "wings_lucifer_night" -> new CosmeticCalibration(0.68f, -0.04f);
+                case "wings_the_earth" -> new CosmeticCalibration(0.68f, -0.02f);
+                case "wings_samurai_banner" -> new CosmeticCalibration(0.72f, 0.02f);
+                case "wings_crimson_demon" -> new CosmeticCalibration(0.74f, -0.02f);
+                case "wings_kitsune_tails" -> new CosmeticCalibration(0.74f, -0.10f);
+                case "wings_galaxy_nebula" -> new CosmeticCalibration(0.78f, 0.0f);
+                case "cape_sloth_rune", "cape_vel_crimson", "cape_galaxy_quiver" -> new CosmeticCalibration(0.84f, 0.0f);
+                case "wings_solar_seraphim", "wings_storm_valkyrie", "wings_sylvamoor_verdant", "wings_abyssal_rift" ->
+                        new CosmeticCalibration(0.84f, 0.0f);
+                default -> new CosmeticCalibration(0.76f, 0.0f); // All 11 Celestial butterfly/angel/neon wings
+            };
+        }
+        if (item.getType() == CosmeticType.HEAD) {
+            return switch (id) {
+                case "head_celestial_veil" -> new CosmeticCalibration(0.76f, 0.02f);
+                case "head_planet_halo" -> new CosmeticCalibration(0.80f, 0.04f);
+                case "head_flower_mask", "head_flower_mask_high" -> new CosmeticCalibration(0.80f, 0.02f);
+                case "head_star_fairy_crown", "head_night_goddess_crown", "head_void_antlers",
+                     "head_samurai_kabuto", "head_flame_veil", "head_sloth_hat", "head_mystic_eye" ->
+                        new CosmeticCalibration(0.82f, 0.0f);
+                default -> new CosmeticCalibration(0.86f, 0.0f);
+            };
+        }
+        return new CosmeticCalibration(0.84f, 0.0f);
+    }
+
+    /**
+     * Merges real Bukkit passenger entity IDs with virtual cosmetic entity IDs without duplicates.
+     */
+    public static int[] mergePassengerIds(int[] existing, int[] virtualIds) {
+        Set<Integer> merged = new LinkedHashSet<>();
+        if (existing != null) {
+            for (int id : existing) merged.add(id);
+        }
+        if (virtualIds != null) {
+            for (int id : virtualIds) merged.add(id);
+        }
+        int[] out = new int[merged.size()];
+        int idx = 0;
+        for (int id : merged) {
+            out[idx++] = id;
+        }
+        return out;
+    }
+
     public void stop() {
+        if (passengerBridge != null) {
+            passengerBridge.stop();
+        }
         removeAll(wingDisplays);
         removeAll(headDisplays);
+        wingItemIds.clear();
+        headItemIds.clear();
+        playerEntityIds.clear();
         flapCooldowns.clear();
     }
 
@@ -85,11 +187,23 @@ public class CosmeticDisplayManager implements Listener {
     }
 
     public void detachAll(UUID uuid) {
-        removeOne(wingDisplays, uuid);
-        removeOne(headDisplays, uuid);
+        if (passengerBridge != null) {
+            Player online = Bukkit.getServer() != null ? Bukkit.getPlayer(uuid) : null;
+            if (online != null) {
+                passengerBridge.clearMountedCosmetics(online);
+            } else {
+                Integer entityId = playerEntityIds.get(uuid);
+                if (entityId != null) {
+                    passengerBridge.clearVehicleId(entityId);
+                }
+            }
+        }
+        removeOne(wingDisplays, wingItemIds, uuid);
+        removeOne(headDisplays, headItemIds, uuid);
     }
 
-    private void removeOne(Map<UUID, ItemDisplay> map, UUID uuid) {
+    private void removeOne(Map<UUID, ItemDisplay> map, Map<UUID, String> idMap, UUID uuid) {
+        idMap.remove(uuid);
         ItemDisplay old = map.remove(uuid);
         if (old != null && !old.isDead()) {
             old.remove();
@@ -108,6 +222,9 @@ public class CosmeticDisplayManager implements Listener {
     private void revealAllActiveToJavaPlayer(Player javaViewer) {
         if (javaViewer == null || !javaViewer.isOnline() || !plugin.isEnabled()) return;
         if (ResourcePackTracker.isBedrockPlayer(javaViewer.getUniqueId())) return;
+        if (passengerBridge != null) {
+            passengerBridge.trackJavaViewer(javaViewer);
+        }
         for (ItemDisplay d : wingDisplays.values()) {
             if (d != null && d.isValid() && !d.isDead()) {
                 javaViewer.showEntity(plugin, d);
@@ -118,16 +235,26 @@ public class CosmeticDisplayManager implements Listener {
                 javaViewer.showEntity(plugin, d);
             }
         }
+        if (isClientSidePassengerActive()) {
+            for (Player owner : Bukkit.getOnlinePlayers()) {
+                passengerBridge.sendCurrentMountToViewer(owner, javaViewer);
+            }
+        }
     }
 
     public void refreshPlayer(Player player, CosmeticItem wings, CosmeticItem head) {
         if (player == null || !player.isOnline() || !plugin.isEnabled()) return;
+        playerEntityIds.put(player.getUniqueId(), player.getEntityId());
         if (shouldHide(player)) {
             detachAll(player.getUniqueId());
             return;
         }
-        updateSlotDisplay(player, wingDisplays, wings, computeWingLocation(player), 1.0f, true);
-        updateSlotDisplay(player, headDisplays, head, computeHeadLocation(player), 1.0f, false);
+        boolean mounted = isClientSidePassengerActive();
+        updateSlotDisplay(player, wingDisplays, wingItemIds, wings, computeWingLocation(player, mounted), true, mounted);
+        updateSlotDisplay(player, headDisplays, headItemIds, head, computeHeadLocation(player, mounted), false, mounted);
+        if (mounted) {
+            broadcastMountState(player);
+        }
     }
 
     private boolean shouldHide(Player player) {
@@ -140,40 +267,78 @@ public class CosmeticDisplayManager implements Listener {
         return plugin.getVanishManager() != null && plugin.getVanishManager().isVanished(player);
     }
 
-    private void updateSlotDisplay(Player player, Map<UUID, ItemDisplay> map, CosmeticItem item, Location loc, float scale, boolean isWing) {
+    private void updateSlotDisplay(Player player,
+                                   Map<UUID, ItemDisplay> map,
+                                   Map<UUID, String> idMap,
+                                   CosmeticItem item,
+                                   Location loc,
+                                   boolean isWing,
+                                   boolean mounted) {
         if (item == null || item.getCustomModelData() <= 0) {
-            removeOne(map, player.getUniqueId());
+            removeOne(map, idMap, player.getUniqueId());
             return;
         }
+        CosmeticCalibration cal = getCalibration(item);
+        float yTrans = mounted ? computeMountedYTranslation(isWing, cal.yAdjust()) : cal.yAdjust();
+        Transformation tx = new Transformation(
+                new Vector3f(0f, yTrans, 0f),
+                new Quaternionf(),
+                new Vector3f(cal.scale(), cal.scale(), cal.scale()),
+                new Quaternionf()
+        );
+
         ItemStack stack = createCosmeticDisplayItem(item);
         ItemDisplay existing = map.get(player.getUniqueId());
         if (existing != null && existing.isValid() && !existing.isDead() && existing.getWorld().equals(player.getWorld())) {
-            existing.setItemStack(stack);
+            String prevId = idMap.get(player.getUniqueId());
+            if (!item.getId().equals(prevId)) {
+                existing.setItemStack(stack);
+                existing.setTransformation(tx);
+                idMap.put(player.getUniqueId(), item.getId());
+            }
             showDisplayToJavaViewers(existing);
             return;
         }
-        removeOne(map, player.getUniqueId());
+        removeOne(map, idMap, player.getUniqueId());
         ItemDisplay spawned = player.getWorld().spawn(loc, ItemDisplay.class, entity -> {
             entity.setVisibleByDefault(false);
             entity.setItemStack(stack);
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.HEAD);
             entity.setBillboard(Display.Billboard.FIXED);
-            entity.setTeleportDuration(1);
+            entity.setTeleportDuration(mounted ? 0 : 1);
             entity.setInterpolationDelay(0);
-            entity.setInterpolationDuration(2);
+            entity.setInterpolationDuration(1);
             entity.setShadowRadius(0f);
             entity.setShadowStrength(0f);
-            entity.setViewRange(0.75f);
+            entity.setViewRange(0.85f);
             entity.setPersistent(false);
-            entity.setTransformation(new Transformation(
-                    new Vector3f(0f, 0f, 0f),
-                    new Quaternionf(),
-                    new Vector3f(scale, scale, scale),
-                    new Quaternionf()
-            ));
+            entity.setTransformation(tx);
         });
         showDisplayToJavaViewers(spawned);
         map.put(player.getUniqueId(), spawned);
+        idMap.put(player.getUniqueId(), item.getId());
+    }
+
+    private void broadcastMountState(Player owner) {
+        if (!isClientSidePassengerActive() || owner == null || !owner.isOnline()) return;
+        ItemDisplay w = wingDisplays.get(owner.getUniqueId());
+        ItemDisplay h = headDisplays.get(owner.getUniqueId());
+        boolean hasW = w != null && w.isValid() && !w.isDead();
+        boolean hasH = h != null && h.isValid() && !h.isDead();
+
+        if (!hasW && !hasH) {
+            passengerBridge.clearMountedCosmetics(owner);
+            return;
+        }
+        int[] ids;
+        if (hasW && hasH) {
+            ids = new int[]{w.getEntityId(), h.getEntityId()};
+        } else if (hasW) {
+            ids = new int[]{w.getEntityId()};
+        } else {
+            ids = new int[]{h.getEntityId()};
+        }
+        passengerBridge.setMountedCosmetics(owner, ids);
     }
 
     public static ItemStack createCosmeticDisplayItem(CosmeticItem item) {
@@ -186,20 +351,24 @@ public class CosmeticDisplayManager implements Listener {
         return stack;
     }
 
-    private Location computeWingLocation(Player player) {
+    private Location computeWingLocation(Player player, boolean mounted) {
         Location loc = player.getLocation().clone();
-        float bodyYaw = loc.getYaw();
-        loc.add(0.0, computeWingYOffset(player.isSneaking()), 0.0);
+        float bodyYaw = player.getBodyYaw();
+        if (!mounted) {
+            loc.add(0.0, computeWingYOffset(player.isSneaking()), 0.0);
+        }
         loc.setYaw(bodyYaw);
         loc.setPitch(0f);
         return loc;
     }
 
-    private Location computeHeadLocation(Player player) {
+    private Location computeHeadLocation(Player player, boolean mounted) {
         Location loc = player.getLocation().clone();
-        loc.add(0.0, computeHeadYOffset(player.isSneaking()), 0.0);
+        if (!mounted) {
+            loc.add(0.0, computeHeadYOffset(player.isSneaking()), 0.0);
+        }
         loc.setYaw(loc.getYaw());
-        loc.setPitch(loc.getPitch() * 0.45f);
+        loc.setPitch(loc.getPitch() * 0.55f);
         return loc;
     }
 
@@ -209,8 +378,13 @@ public class CosmeticDisplayManager implements Listener {
         CosmeticsManager cm = plugin.getCosmeticsManager();
         if (cm == null) return;
 
+        tickCounter++;
+        boolean periodicMountSync = (tickCounter % MOUNT_REFRESH_INTERVAL_TICKS) == 0;
+        boolean mounted = isClientSidePassengerActive();
+
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID uuid = player.getUniqueId();
+            playerEntityIds.put(uuid, player.getEntityId());
             if (shouldHide(player)) {
                 detachAll(uuid);
                 continue;
@@ -218,30 +392,61 @@ public class CosmeticDisplayManager implements Listener {
             CosmeticItem wings = cm.getActiveCosmeticItem(uuid, CosmeticType.WINGS);
             CosmeticItem head = cm.getActiveCosmeticItem(uuid, CosmeticType.HEAD);
 
+            boolean needsRemount = false;
             if (wings != null) {
-                syncDisplay(player, wingDisplays, wings, computeWingLocation(player), true);
+                if (syncDisplay(player, wingDisplays, wingItemIds, wings, computeWingLocation(player, mounted), true, mounted)) {
+                    needsRemount = true;
+                }
                 checkWingFlap(player);
-            } else {
-                removeOne(wingDisplays, uuid);
+            } else if (wingDisplays.containsKey(uuid)) {
+                removeOne(wingDisplays, wingItemIds, uuid);
+                needsRemount = true;
             }
 
             if (head != null) {
-                syncDisplay(player, headDisplays, head, computeHeadLocation(player), false);
-            } else {
-                removeOne(headDisplays, uuid);
+                if (syncDisplay(player, headDisplays, headItemIds, head, computeHeadLocation(player, mounted), false, mounted)) {
+                    needsRemount = true;
+                }
+            } else if (headDisplays.containsKey(uuid)) {
+                removeOne(headDisplays, headItemIds, uuid);
+                needsRemount = true;
+            }
+
+            if (mounted && (needsRemount || (periodicMountSync && (wings != null || head != null)))) {
+                broadcastMountState(player);
             }
         }
     }
 
-    private void syncDisplay(Player player, Map<UUID, ItemDisplay> map, CosmeticItem item, Location target, boolean isWing) {
+    /**
+     * Synchronizes display position & rotation. Returns true when display was newly spawned or
+     * chunk-teleported and requires a client-side SET_PASSENGERS re-attachment packet.
+     */
+    private boolean syncDisplay(Player player,
+                                Map<UUID, ItemDisplay> map,
+                                Map<UUID, String> idMap,
+                                CosmeticItem item,
+                                Location target,
+                                boolean isWing,
+                                boolean mounted) {
         ItemDisplay display = map.get(player.getUniqueId());
         if (display == null || !display.isValid() || display.isDead()
                 || !display.getWorld().equals(target.getWorld())
                 || display.getLocation().distanceSquared(target) > RESPAWN_JUMP_SQ) {
-            updateSlotDisplay(player, map, item, target, 1.0f, isWing);
-            return;
+            updateSlotDisplay(player, map, idMap, item, target, isWing, mounted);
+            return true;
+        }
+        if (mounted) {
+            // Client already locks XYZ to player at 0ms FPS; only rotate smoothly & sync chunk every ~4 blocks
+            display.setRotation(target.getYaw(), target.getPitch());
+            if (display.getLocation().distanceSquared(target) > CHUNK_SYNC_SQ) {
+                display.teleport(target);
+                return true;
+            }
+            return false;
         }
         display.teleport(target);
+        return false;
     }
 
     private void checkWingFlap(Player player) {
@@ -296,6 +501,10 @@ public class CosmeticDisplayManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
+        if (passengerBridge != null) {
+            passengerBridge.trackJavaViewer(event.getPlayer());
+        }
+        playerEntityIds.put(event.getPlayer().getUniqueId(), event.getPlayer().getEntityId());
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             Player p = event.getPlayer();
             if (!p.isOnline() || plugin.getCosmeticsManager() == null) return;
@@ -308,8 +517,13 @@ public class CosmeticDisplayManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
-        detachAll(event.getPlayer().getUniqueId());
-        flapCooldowns.remove(event.getPlayer().getUniqueId());
+        UUID uuid = event.getPlayer().getUniqueId();
+        detachAll(uuid);
+        if (passengerBridge != null) {
+            passengerBridge.untrackViewer(uuid);
+        }
+        playerEntityIds.remove(uuid);
+        flapCooldowns.remove(uuid);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

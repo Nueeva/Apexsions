@@ -74,6 +74,14 @@ public class MovementSecurityListener implements Listener {
         return System.currentTimeMillis() < skillMobilityGraceUntil.getOrDefault(uuid, 0L);
     }
 
+    /**
+     * Defers duplicate movement anti-cheat enforcement when Vulcan is active to avoid
+     * double rubberbanding during legitimate mobility skills & Bedrock play.
+     */
+    public static boolean shouldDeferToExternalAntiCheat(boolean vulcanEnabled) {
+        return vulcanEnabled;
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player) {
@@ -118,9 +126,12 @@ public class MovementSecurityListener implements Listener {
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
 
-        // 0. Configuration Master Toggles
+        // 0. Configuration Master Toggles & External Anti-Cheat Deferral (Vulcan)
         if (!plugin.getConfig().getBoolean("security.enabled", true) ||
             !plugin.getConfig().getBoolean("security.movement.enabled", true)) {
+            return;
+        }
+        if (shouldDeferToExternalAntiCheat(Bukkit.getPluginManager().isPluginEnabled("Vulcan"))) {
             return;
         }
 
