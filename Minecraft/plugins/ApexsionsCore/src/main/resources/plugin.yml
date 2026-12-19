@@ -21,6 +21,8 @@ softdepend:
   - packetevents
   - Oraxen
   - Vulcan
+  - MythicLib
+  - MMOItems
 
 
 commands:

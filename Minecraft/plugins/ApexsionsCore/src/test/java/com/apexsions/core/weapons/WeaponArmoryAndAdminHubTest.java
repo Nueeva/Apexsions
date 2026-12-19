@@ -174,4 +174,24 @@ class WeaponArmoryAndAdminHubTest {
         when(regular.hasPermission(Permissions.ADMIN)).thenReturn(false);
         assertTrue(ac.onTabComplete(regular, mockCmd, "ac", new String[]{""}).isEmpty());
     }
+
+    @Test
+    @DisplayName("LegendaryWeaponManager skips MMOItems-managed items to prevent double skill triggers")
+    void mmoItemsGuardPreventsDoubleTrigger() {
+        assertTrue(LegendaryWeaponManager.shouldSkipLegacyWeaponHandling(true));
+        assertFalse(LegendaryWeaponManager.shouldSkipLegacyWeaponHandling(false));
+        assertFalse(LegendaryWeaponManager.isMmoItemsItem(null));
+    }
+
+    @Test
+    @DisplayName("MasterAdminGUI routes /ac weapon & cosmetic slots to MMOItems/Oraxen with safe fallback")
+    void masterAdminGuiRoutesExternalCatalogsWithFallback() {
+        assertEquals("mi browse", MasterAdminGUI.resolveWeaponsSlotAction(false, true));
+        assertEquals("armory_gui", MasterAdminGUI.resolveWeaponsSlotAction(true, true));
+        assertEquals("armory_gui", MasterAdminGUI.resolveWeaponsSlotAction(false, false));
+
+        assertEquals("cosmetics_gui", MasterAdminGUI.resolveCosmeticsSlotAction(false, true));
+        assertEquals("o inv", MasterAdminGUI.resolveCosmeticsSlotAction(true, true));
+        assertEquals("cosmetics_gui", MasterAdminGUI.resolveCosmeticsSlotAction(true, false));
+    }
 }

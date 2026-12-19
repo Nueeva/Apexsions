@@ -88,6 +88,22 @@ public class MasterAdminGUI implements InventoryHolder {
         return map;
     }
 
+    public static String resolveWeaponsSlotAction(boolean rightClick, boolean mmoItemsEnabled) {
+        return (!rightClick && mmoItemsEnabled) ? "mi browse" : "armory_gui";
+    }
+
+    public static String resolveCosmeticsSlotAction(boolean rightClick, boolean oraxenEnabled) {
+        return (rightClick && oraxenEnabled) ? "o inv" : "cosmetics_gui";
+    }
+
+    private static boolean isExternalPluginEnabled(String pluginName) {
+        try {
+            return Bukkit.getServer() != null && Bukkit.getPluginManager().isPluginEnabled(pluginName);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private final ApexsionsCorePlugin plugin;
     private final Player player;
     private final boolean bedrockViewer;
@@ -193,25 +209,42 @@ public class MasterAdminGUI implements InventoryHolder {
         int weaponCount = plugin.getLegendaryWeaponManager() != null
                 ? plugin.getLegendaryWeaponManager().getAllWeapons().size()
                 : 0;
+        boolean mmoItemsEnabled = isExternalPluginEnabled("MMOItems");
         inventory.setItem(SLOT_WEAPONS, createModuleItem(Material.NETHERITE_SWORD, bedrockViewer ? 0 : 5001,
-                "<#f5c542><bold>Armory Senjata 3D</bold></#f5c542>",
-                List.of(
-                        "<gray>Katalog <white>" + weaponCount + " senjata & tool 3D</white> berhalaman.</gray>",
-                        "<gray>Ambil 1 klik, beri ke pemain & paksa evolusi.</gray>",
-                        "",
-                        "<#f5c542>▸ Klik</#f5c542> <white>Buka Armory (/weapon)</white>"
-                )));
+                "<#f5c542><bold>Senjata 3D & MMOItems</bold></#f5c542>",
+                mmoItemsEnabled
+                        ? List.of(
+                                "<gray>Katalog RPG <white>" + weaponCount + " senjata & tool 3D</white> + 33 skill pro.</gray>",
+                                "<gray>Didukung penuh <aqua>MMOItems + MythicMobs</aqua>.</gray>",
+                                "",
+                                "<#f5c542>▸ Klik Kiri</#f5c542> <white>Katalog MMOItems (/mi browse)</white>",
+                                "<aqua>▸ Klik Kanan</aqua> <white>Armory Legacy (/weapon)</white>"
+                        )
+                        : List.of(
+                                "<gray>Katalog <white>" + weaponCount + " senjata & tool 3D</white> berhalaman.</gray>",
+                                "<gray>Ambil 1 klik, beri ke pemain & paksa evolusi.</gray>",
+                                "",
+                                "<#f5c542>▸ Klik</#f5c542> <white>Buka Armory (/weapon)</white>"
+                        )));
 
         int cosmeticCount = plugin.getCosmeticsManager() != null
                 ? plugin.getCosmeticsManager().getAllCosmetics().size()
                 : 0;
+        boolean oraxenEnabled = isExternalPluginEnabled("Oraxen");
         inventory.setItem(SLOT_COSMETICS, createModuleItem(bedrockViewer ? Material.ELYTRA : Material.PAPER, bedrockViewer ? 0 : 7001,
-                "<light_purple><bold>Kosmetik 3D</bold></light_purple>",
-                List.of(
-                        "<gray>Koleksi <white>" + cosmeticCount + " kosmetik</white> (Sayap, Mahkota, Armor, Aura).</gray>",
-                        "",
-                        "<#f5c542>▸ Klik</#f5c542> <white>Buka Lemari Kosmetik (/cosmetics)</white>"
-                )));
+                oraxenEnabled ? "<light_purple><bold>Kosmetik 3D & Oraxen</bold></light_purple>" : "<light_purple><bold>Kosmetik 3D</bold></light_purple>",
+                oraxenEnabled
+                        ? List.of(
+                                "<gray>Koleksi <white>" + cosmeticCount + " kosmetik</white> (Sayap 0ms, Mahkota, Armor).</gray>",
+                                "",
+                                "<#f5c542>▸ Klik Kiri</#f5c542> <white>Lemari Kosmetik (/cosmetics)</white>",
+                                "<aqua>▸ Klik Kanan</aqua> <white>Katalog Oraxen (/o inv)</white>"
+                        )
+                        : List.of(
+                                "<gray>Koleksi <white>" + cosmeticCount + " kosmetik</white> (Sayap, Mahkota, Armor, Aura).</gray>",
+                                "",
+                                "<#f5c542>▸ Klik</#f5c542> <white>Buka Lemari Kosmetik (/cosmetics)</white>"
+                        )));
 
         inventory.setItem(SLOT_FISHING, createModuleItem(Material.FISHING_ROD, 0,
                 "<aqua><bold>ApexsionsFishing</bold></aqua>",
@@ -458,11 +491,23 @@ public class MasterAdminGUI implements InventoryHolder {
             }
             case SLOT_WEAPONS -> {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
-                new WeaponArmoryGUI(plugin, player, true).open();
+                String action = resolveWeaponsSlotAction(event.isRightClick(), isExternalPluginEnabled("MMOItems"));
+                if ("mi browse".equals(action)) {
+                    player.closeInventory();
+                    player.performCommand("mi browse");
+                } else {
+                    new WeaponArmoryGUI(plugin, player, true).open();
+                }
             }
             case SLOT_COSMETICS -> {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
-                new CosmeticsMainGUI(plugin, player, true).open();
+                String action = resolveCosmeticsSlotAction(event.isRightClick(), isExternalPluginEnabled("Oraxen"));
+                if ("o inv".equals(action)) {
+                    player.closeInventory();
+                    player.performCommand("o inv");
+                } else {
+                    new CosmeticsMainGUI(plugin, player, true).open();
+                }
             }
             case SLOT_FISHING -> {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);

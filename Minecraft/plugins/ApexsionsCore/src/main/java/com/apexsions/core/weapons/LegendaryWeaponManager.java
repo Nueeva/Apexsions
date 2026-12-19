@@ -61,6 +61,10 @@ public class LegendaryWeaponManager implements Listener {
     public static final long COMBO_WINDOW_MS = 1300L;
     public static final long LOW_HP_COOLDOWN_MS = 45_000L;
 
+    private static volatile boolean mythicLibChecked = false;
+    private static volatile java.lang.reflect.Method mythicNbtGet = null;
+    private static volatile java.lang.reflect.Method mythicNbtHasType = null;
+
     private final ApexsionsCorePlugin plugin;
     private final VfxDisplayManager vfx;
     private final WeaponSkillEngine skillEngine;
@@ -291,8 +295,60 @@ public class LegendaryWeaponManager implements Listener {
         return Collections.unmodifiableCollection(registry.values());
     }
 
+    /**
+     * Pure testable guard: any item managed by MMOItems must bypass legacy ApexsionsCore
+     * weapon skills/damage/lore mutations so skills never double-fire on shared CustomModelData.
+     */
+    public static boolean shouldSkipLegacyWeaponHandling(boolean isMmoItem) {
+        return isMmoItem;
+    }
+
+    /**
+     * Detects whether an ItemStack is managed by MMOItems via cached reflection on MythicLib's
+     * {@code NBTItem#hasType()}. Returns {@code false} safely when MythicLib is not installed
+     * or when running inside unit tests without a live Bukkit server.
+     */
+    public static boolean isMmoItemsItem(ItemStack item) {
+        if (item == null || item.getType().isAir()) {
+            return false;
+        }
+        try {
+            if (Bukkit.getServer() == null || !Bukkit.getPluginManager().isPluginEnabled("MythicLib")) {
+                return false;
+            }
+            if (!mythicLibChecked) {
+                synchronized (LegendaryWeaponManager.class) {
+                    if (!mythicLibChecked) {
+                        try {
+                            Class<?> nbtClass = Class.forName("io.lumine.mythic.lib.api.item.NBTItem");
+                            mythicNbtGet = nbtClass.getMethod("get", ItemStack.class);
+                            mythicNbtHasType = nbtClass.getMethod("hasType");
+                        } catch (Throwable ignored) {
+                            mythicNbtGet = null;
+                            mythicNbtHasType = null;
+                        } finally {
+                            mythicLibChecked = true;
+                        }
+                    }
+                }
+            }
+            java.lang.reflect.Method getMethod = mythicNbtGet;
+            java.lang.reflect.Method hasTypeMethod = mythicNbtHasType;
+            if (getMethod == null || hasTypeMethod == null) {
+                return false;
+            }
+            Object nbtItem = getMethod.invoke(null, item);
+            return nbtItem != null && Boolean.TRUE.equals(hasTypeMethod.invoke(nbtItem));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public Optional<LegendaryWeaponDef> identifyWeapon(ItemStack item) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return Optional.empty();
+        }
+        if (shouldSkipLegacyWeaponHandling(isMmoItemsItem(item))) {
             return Optional.empty();
         }
         ItemMeta meta = item.getItemMeta();
