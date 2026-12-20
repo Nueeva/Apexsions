@@ -4,10 +4,10 @@
 > **Repository:** `Nueeva/Apexsions`  
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom)  
 > **Tagline:** `The Peak Civilizations`  
-> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 9 Desember 2026)
+> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 20 Desember 2026)
 > **Format:** Berdasarkan standar [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
-Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (9 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
+Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (20 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
 
 ---
 
@@ -23,16 +23,88 @@ Bagi AI Agent atau developer yang melanjutkan pekerjaan di repositori ini, perha
    - **🔥 Solterra (Timur / Pesisir Timur):** Ibukota *Ignis Bastion Fortress*, Pajak Kas `20.0%`. Spesialisasi: Penyerang Agresif, [Battle Momentum] (+15% Damage), (+10% Crit Damage), (+2% Defense), (+10% Mining Speed), Rasio Jual Ore Tinggi (30%). Debuff: -2 HP (9 Hati), Vulnerability (+8% Damage Masuk), Cepat Lapar (+7%), Lahan Cepat Kering.
    - **🌿 Sylvamoor (Barat):** Ibukota *Eldergrove Sanctuary*, Pajak Kas `15.0%`. Spesialisasi: Ketahanan Fisik, [Nature's Blessing] (+2 HP / 11 Hati), (+12% Luck), (+7% Mob Drops), Pertahanan Rimba (+15%), [Forest Grace] Racun Stop di 3 Hati, Lahan Abadi Basah. Debuff: Mabuk Ketinggian di Y > 110 (Hunger/Weakness), Kerentanan Terbakar Api (+15%), Mining -10%, Serangan PvP -10% & PvE -5%.
    - **✦ Dimensi Atas Aetherion (`The Aetherial Conclave`):** Seluruh staf (Weight $\ge 80$), operator (OP), dan entitas kosmik tidak terikat pada sistem 3 kerajaan fana, bebas pajak wilayah, dan memiliki klaim tanah tak terbatas.
-3. **Standar Kompilasi & Build:**
-   - Build spesifik per-plugin: `powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 <PluginName>` (e.g. `Core`, `Chat`, `Fishing`).
-   - Hindari full build `-all` kecuali terdapat perubahan arsitektur global pada parent pom.
+3. **Standar Kompilasi & Build (Cloud-First):**
+   - Utama: GitHub Actions (`.github/workflows/build.yml`) via `python scripts/cloud_deploy.py trigger <Plugin|changed>` & `pull <Plugin>`.
+   - Fallback lokal (offline / single-test debug): `powershell -ExecutionPolicy Bypass -File .\Minecraft\build.ps1 <PluginName> -Offline` (hindari full build `-All`).
 4. **Deploy & Sinkronisasi Langsung:**
-   - **Game Server (Raznar Pterodactyl & SFTP):** Panel `https://console-ptero.raznar.id` (Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`), SFTP `game-gnl-sgp13.raznar-server.uk:2022`, Java `apexsions.com` (SRV → `25089`) / Bedrock `play.apexsions.com:25089`, BlueMap HTTPS `https://maps.apexsions.com/` (node `:10039`), Discord `https://discord.gg/4HzntXKYXg`.
-   - **Web Platform (Azuriom):** `https://web.apexsions.com` & `https://apexsions.com` (melalui Cloudflare Tunnel `apexsions-web-sg`).
+   - **Game Server (Raznar Pterodactyl & SFTP):** Panel `https://console-ptero.raznar.id` (Server ID `3de1ccf2`, Node `GAME-GNL-SGP13`), SFTP `game-gnl-sgp13.raznar-server.uk:2022`, Java `apexsions.com` (`25565`, DNS SRV → `25089`) / Bedrock `apexsions.com` (`19132`, Geyser NetherNet + WebRTC hybrid → `19221`), BlueMap HTTPS `https://maps.apexsions.com/` (node `:10039`), Discord `https://discord.gg/4HzntXKYXg`.
+   - **Web Platform (Azuriom):** `https://web.apexsions.com` & `https://apexsions.com` (Nevacloud Jakarta 02 Public VPS `160.19.166.100`, sync via `bash scripts/vps_sync_web.sh`).
    - **WebBridge Deliveries:** Perintah in-game dari web atau script dijalankan via antrean tabel database `deliveries` (`action_id`, `command`, `status: PENDING`).
 5. **Kebijakan Git & Git Safety Mandate:**
    - Selalu lakukan validasi lokal sebelum commit.
    - **DILARANG push langsung ke branch main/master.** Mandate lama auto-push dicabut dan diganti. Seluruh pekerjaan wajib menggunakan branch baru (`audit/YYYY-MM-roundN`, `feat/...`, `fix/...`) dan diajukan lewat Pull Request (PR). Pengecualian satu-satunya adalah apabila user secara eksplisit memberikan instruksi tertulis "push ke main" di pesan pada saat itu.
+
+---
+
+## ✨ Native Java RPG UX Suite & 7-Zone `ScreenChoreographer` [v5.6.0]
+> **Tanggal:** 20 Desember 2026 · **Commit:** `a906e848` (PR #19) · **Status:** Live on Raznar (`0` Errors), Cloud CI Run #94/#95 **`201/201` JUnit 5 PASS**
+
+### Added
+- **7-Zone `ScreenChoreographer` (`ApexsionsCore`):** Orkestrasi layar anti-tabrakan terpusat di seluruh 9 plugin suite (Top HUD BossBar, ActionBar Priority, Toast FIFO, Floating 3D Combat Text, Native Dialog, Ornate Tooltip Frames, & Audio Ducking).
+- **6 Nine-Slice `minecraft:tooltip_style` Frames (`TooltipStyleManager`):** Bingkai tooltip ornamen rarity (`legendary`, `mythic`, `secret`, `boss`, `arcane`, `royal`) sambil menjaga filler menu lukis (`PAPER` CMD `9901` / `HIDE_TOOLTIP`) tetap 100% tak terlihat.
+- **`ActionBarArbiter` (`P4 > P3 > P2 > P1`):** Penengah prioritas tunggal agar minigame memancing, kombo tempur, XP gain, dan notifikasi tidak saling menimpa.
+- **Zero-Disk `NativeToastManager`:** Pengiriman advancement toast via paket memori (`UpdateAdvancements`, antrean FIFO maks-2 / 2,5 detik anti-tabrakan TAB) lengkap dengan cadangan chat rapi untuk Bedrock/Geyser.
+- **`NativeDialogManager` + `PacketEventsDialogSender`:** Dialog native Java `>=1.21.6` (`WrapperPlayServerShowDialog`) terisolasi dari headless unit test, dengan token callback sekali pakai (`/apexdialogcb`) dan handoff tutup GUI 1-tick (termasuk dialog konfirmasi tunggal pemilihan kerajaan).
+- **`FloatingCombatTextManager` & `CombatHudService`:** Angka damage 3D `TextDisplay` (cap 80 entitas: elemental, Crit `✦`, Heal, Block) menggantikan indikator abu-abu ganda `MythicLib` (`damage_indicators.enabled: false`), plus combo counter I–III & bar cooldown.
+- **`ServerLinksManager` & `ApexsionsAudioManager`:** Menu tautan resmi di layar ESC Pause (`/links`) serta audio ducking 4-level + musik boss radius 60 blok (`/music on|off|status|toggle`).
+- **UI & Perintah Baru:** Menu lukis `/hud` diperluas menjadi 36-slot (11 toggle preferensi `HudPreferenceStore`), perintah `/guide`, `/rules`, `/ac toast`, `/ac dialog`, `/ac tooltip`, dan koreografi `/ac bossbanner` (`~onSpawn` pada 6 World Boss MythicMobs).
+- **Integrasi Lintas 9 Plugin via `ApexsionsCoreProvider.get()`:** Seluruh 8 plugin saudara (`Fishing`, `Economy`, `Battlepass`, `Crates`, `Shop`, `CustomEnchants`, `Chat` dengan `announcements.yml` `delivery: toast`, dan `Media`) terhubung tanpa coupling `PacketEvents` di luar `Core`.
+- **Resource Pack Java V5.6 (`apexsions-rp-55f7bd90.zip`):** `19,520,269 B`, SHA-1 `55f7bd900714cd8aa99f53bb91eb5e0a6513f04d`, UUID `dfc6a329-b764-4c23-a7e6-18ee8411b5ae`, `5,379` file (`56` `ui_hud` providers, `72` `paper.json` entries, `14` audio OGG Vorbis via `scripts/build_ui_hud_v56_layer.py`).
+
+### Fixed
+- **Test & Mirror Stability:** Mengganti mirror dead `repo.luckperms.net` dan `repo.extendedclip.com` di 7 POM menjadi mirror release stabil (`glaremasters` + `scarsz`), serta menambah penjagaan `isAirMaterial()` dan isolasi `DialogLike` agar `201/201` JUnit 5 PASS (`Core 102`, `Fishing 50`, `Chat 23`, `Shop 12`, `Media 6`, `Battlepass 5`, `Economy 3`).
+
+---
+
+## 🛠️ HUD Font Isolation, Slim BattlePass, Smooth Wings & 51 Unique Weapon Skills [v5.5.1]
+> **Tanggal:** 20 Desember 2026 · **Commit:** `197d35fe` (PR #18) · **Status:** Live on Raznar & Merged to `main`
+
+### Fixed & Changed
+- **Top HUD Font Isolation:** Teks zona/kompas di BossBar atas diisolasi memakai `minecraft:default` ASCII sehingga tidak terpotong font kustom.
+- **BattlePass JAR Slimming:** Memindah dependensi `ApexsionsCore` di `ApexsionsBattlepass/pom.xml` ke `<scope>provided</scope>` (ukuran JAR turun **`27.9 MB → 14.7 MB`**).
+- **Smooth Cosmetic Wings & Instant Virtual Armor Skins:** Tracking sayap halus mengikuti rotasi badan dan turun otomatis saat jongkok (`sneak`), ditambah skin armor virtual berbasis paket instan (`PlayerArmorChangeEvent`).
+- **51 Unique Weapon Skills & 3D Slash VFX:** Menambahkan efek tebasan 3D serangan dasar bergaya Brutal Legends untuk seluruh 51 senjata MMOItems dan 18 skill MythicMobs baru (total **`51` skill senjata unik**, **`128` skill MythicMobs** aktif tanpa error).
+
+---
+
+## 🧭 Custom HUD Compass, `/hud`, Ribbon Banners, 16 Chat Emojis & Painted Menus [v5.5.0]
+> **Tanggal:** 20 Desember 2026 · **Commit:** `f2e83227` (PR #17) · **Status:** Live on Raznar & Merged to `main`
+
+### Added
+- **Custom HUD Compass BossBar & Ribbon Banners:** Kompas arah 16-sektor + nama zona aktif di BossBar atas, serta pita banner wilayah & World Boss.
+- **16 Pixel-Art Chat Emojis (`/emoji`):** Palet pemilih emoji pixel-art (`ApexsionsChat`) dengan cadangan teks/Unicode bagi pemain Bedrock.
+- **8 Painted Chest Menus:** Judul menu berlukis (`U+E40x`) dengan filler `PAPER` CMD `9901` transparan dan cadangan kaca berwarna bagi Bedrock.
+- **5 PlaceholderAPI Baru + TAB Scoreboard:** `%apexsions_icon_rupiah%`, `%apexsions_icon_diamond%`, `%apexsions_icon_entropy%`, `%apexsions_hud_zone%`, `%apexsions_hud_compass%`, serta baris `ENTROPY` di TAB Java & Bedrock.
+- **Builder Layer V5.5:** `scripts/build_ui_hud_v55_layer.py`.
+
+---
+
+## 🎣 Ultimate Fusion Fishing [v5.4.0]
+> **Tanggal:** 20 Desember 2026 · **Commit:** `2395fa2f` (PR #16) · **Status:** Live on Raznar & Merged to `main`
+
+### Added
+- **Pixel-Art 3-Mode Minigame HUD:** Mode `BAR_BALANCE`, `REEL_TENSION`, dan `TIMING_ZONE` dengan penguncian `ActionBarArbiter` P4.
+- **54-Slot Painted Fishing Hub, Scales, Entropy & 8 Rod Augments:** Sistem skala/bobot ikan, mata uang `Entropy` (`/fish gut`), 8 Augment Joran (`/fish augment`), serta integrasi placeholder `%apexsionsfishing_entropy%`, `%apexsionsfishing_combo%`, `%apexsionsfishing_pity%`, `%apexsionsfishing_surge_active%`, dan `%apexsionsfishing_derby_active%`.
+
+---
+
+## ⚔️ Grand 3D Expansion, `/weapon` Armory & PacketEvents 0ms Cosmetics [v5.3.0 – v5.3.3]
+> **Periode:** 17 – 19 Desember 2026 · **Commits:** `cc0b43c5` (PR #12), `83a05f38` (PR #13), `57a50afb` (PR #14), `21cff25d` (PR #15)
+
+### Added & Fixed
+- **Ekspansi Aset 3D V5.3 (`PR #12`):** 15 joran 3D, 36 spesies ikan 3D (`CMD 3001–3036`), 10 pelampung kosmetik 3D (`CMD 2101–2110`), 51 senjata/alat/perisai 3D, 4 skin armor, 7 kosmetik, serta isolasi pelampung untuk Bedrock.
+- **3D Armory GUI (`/weapon`) & Pembersihan `/ac` (`PR #13`, `PR #15`):** Menu manajemen senjata 3D terintegrasi shortcut `/ac`, plus pencegahan *double-trigger* skill senjata MMOItems.
+- **PacketEvents 0ms Cosmetics & Stack RPG Live (`PR #14`):** `CosmeticPacketTracker` bebas lag, kalibrasi skala kosmetik, serta deferral anti-cheat `Vulcan` untuk integrasi aktif bersama `MythicLib 1.7.1`, `MMOItems 6.10.1`, `Oraxen 1.222.1`, `Vulcan 2.9.7.30`, `BetterModel`, dan `PacketEvents 2.15.0`.
+
+---
+
+## 🛡️ Per-Viewer Badges, Bedrock Bosses, Phase 1 Portal & V5.2 Hybrid-3D [v5.1.0 – v5.2.0]
+> **Periode:** 14 – 16 Desember 2026 · **Commits:** `20792268` (PR #9), `87f19596` (PR #10), `841bbaef` (PR #11), `4714891d`, `0b0d5fd6`
+
+### Added & Fixed
+- **Per-Viewer Rank Badges & Bedrock Boss Converter (`PR #9`, `PR #10`):** Badge rank bitmap `9px` khusus penonton Java RP (`%rel_apexsions_rank_glyph%`) & pill MiniMessage rapi untuk penonton Bedrock, konverter `scripts/convert_bbmodel_to_geyser.py` untuk 6 rig boss `GeyserModelEngine`, serta ikon BossBar `CrownSplitter` aman untuk Bedrock.
+- **Hybrid-3D Weapons & Abilities (`PR #11`):** 31 skill senjata awal, kemampuan sayap/armor, dan isolasi nol-glitch Bedrock.
+- **Phase 1 Portal Gate & Onboarding (`4714891d`, `0b0d5fd6`):** Penguncian musiman portal Nether/End (`/ac portal`), menu onboarding menit pertama (`/menu` + contextual tips), sinkronisasi lore 4-fase ke web, dan perbaikan `User-Agent` launcher Pterodactyl.
 
 ---
 

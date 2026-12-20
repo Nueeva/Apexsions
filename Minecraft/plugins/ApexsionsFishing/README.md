@@ -3,16 +3,17 @@
 > **Brand:** `Apexsions` — `The Peak Civilizations`  
 > **Game Server:** `apexsions.com` (Java `25565` · Bedrock `19132`)  
 > **Web Platform:** `https://web.apexsions.com`  
-> **Target Runtime:** Paper 26.2+ (Java 21 LTS)
+> **Target Runtime:** Paper 26.2 compile / **Paper 26.3 live** (Java 21 LTS)
 
-Modul memancing resmi untuk **Apexsions**. Mencakup memancing manual & AFK Auto-Catch, 15 spesies ikan 6-tier (`COMMON` hingga `SECRET`), Fishing Vault hingga 30 halaman, pasar jual ikan, toko pancingan & kuota umpan virtual (Java & Bedrock), zona memancing WorldEdit, progresi XP `ApexsionsCore`, serta papan peringkat Top Angler.
+Modul memancing resmi untuk **Apexsions** (**Ultimate Fusion Fishing V5.4–V5.6**). Mencakup memancing manual dengan **Minigame HUD Pixel-Art 3-Mode** (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`), **3-class Hybrid Auto-Catch** (`/autofish`), **`36` spesies ikan 3D** (`CMD 3001–3036`), **`15` joran 3D**, **`10` pelampung kosmetik 3D** (`CMD 2101–2110`), Hub 54-slot berlukis, **Scales**, **Entropy** (`/fish gut`), **8 Rod Augments** (`/fish augment`), Daily Bounties, Global Surge, Derby, Fishing Vault hingga 30 halaman, dan Top Angler leaderboard.
 
 ---
 
 ## Fitur Utama
 
 - **AFK Auto-Catch & Memancing Manual:** Joran Auto-Catch menarik kail secara otomatis dengan konsumsi 1 kuota umpan virtual per tangkapan, memvalidasi kedalaman `Material.WATER` asli, dan memberikan XP progresi `ApexsionsCore` (`XpSource.FISHING`).
-- **Rarity & Weight Engine 6-Tier (`loot.yml`):** 15 spesies ikan dengan bobot distribusi Gaussian, harga jual satu-pengali (`1.0x`–`1.5x` normal, maks `1.75x` bobot kritis), dan proteksi terhadap konsumsi/crafting tidak sengaja.
+- **Rarity & Weight Engine 6-Tier (`loot.yml`):** `36` spesies ikan 3D (`CMD 3001–3036`) dengan bobot distribusi Gaussian, harga jual satu-pengali (`1.0x`–`1.5x` normal, maks `1.75x` bobot kritis), dan proteksi terhadap konsumsi/crafting tidak sengaja.
+- **Ultimate Fusion Mechanics (V5.4–V5.6):** Minigame HUD pixel-art 3-mode (mengunci `ActionBarArbiter` P4), Scales (`/fish scales`), Entropy (`/fish gut`), 8 Rod Augments (`/fish augment`), 10 pelampung kosmetik 3D (`/fish bobber`), Daily Bounties (`/fish bounty`), Surge (`/fish surge`), Derby (`/fish derby`), F2P Auto-Trash + Sovereign+ Auto-Sell overflow, serta integrasi V5.6 (tooltip rarity, toast tangkapan langka, & 3D floating catch text).
 - **Fishing Vault (`/vault`):** Penyimpanan 1–30 halaman (45 slot/halaman) khusus barang memancing dengan proteksi `SWAP_OFFHAND`, penguncian sesi ganda, sinkronisasi auto-deposit live, dan penyimpanan YAML asynchronous.
 - **Toko Ramah Bedrock (`/fish shop`, `/fish bait`, `/fish vaultshop`):** Dilengkapi tombol ganti mode pembayaran (Rupiah/Diamond) dan dukungan tap langsung pada halaman Diamond-only (6–30).
 - **Zona Memancing WorldEdit (`/fish zone`):** Area kuboid bervolume 64-bit (`long`) dengan pengaturan izin AFK serta pengganda Rate, Rarity, Weight, dan XP.
@@ -24,7 +25,10 @@ Modul memancing resmi untuk **Apexsions**. Mencakup memancing manual & AFK Auto-
 
 | Perintah | Deskripsi | Konsol | Permission | Default |
 | :--- | :--- | :---: | :--- | :---: |
-| `/fish` | Menu utama & profil memancing | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish` / `/autofish` | Menu Hub 54-slot & toggle mode Auto-Catch | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish scales` / `gut` / `augment` / `bounty` / `bobber` | Scales, Entropy, 8 Rod Augments, Daily Bounties, & Pelampung 3D | `bobber give`: Ya | `use` / `admin` | `true` / `op` |
+| `/fish surge` / `derby` | Event Global Fishing Surge & turnamen Derby | Ya | `apexsions.fishing.admin` | `op` |
+| `/fishingarea` | Teleport ke Fishing Area (`set`/`info`/`unset` admin) | `set <xyz>`: Ya | `area` / `admin` | `true` / `op` |
 | `/vault [hal]` | Membuka Fishing Vault | Tidak | `apexsions.fishing.vault` | `true` |
 | `/fish shop` / `bait` / `vaultshop` / `sell` | Toko pancingan, umpan, brankas, dan jual ikan | Tidak | `apexsions.fishing.use` | `true` |
 | `/fish top` / `journal` | Papan peringkat & jurnal spesies ikan | Tidak | `apexsions.fishing.use` | `true` |

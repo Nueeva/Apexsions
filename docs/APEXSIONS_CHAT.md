@@ -79,6 +79,7 @@ Pemain dapat beralih channel atau membuka GUI pengaturan personal:
 | `/apexsionschat clear`| - | Membersihkan tampilan layar obrolan pemain | `apexsionschat.admin` | `op` |
 | `/apexsionschat game start`| - | Memulai paksa chat game mini-event | `apexsionschat.admin` | `op` |
 | `/apexsionschat announce`| - | Menyiarkan pengumuman berkala berikutnya instan | `apexsionschat.admin` | `op` |
+| `/emoji [list]` | `/emojis`, `/emote` | Membuka palet 16 emoji pixel-art Apexsions untuk chat | `apexsionschat.emoji` | `true` |
 
 ---
 
@@ -128,3 +129,10 @@ Menggantikan pesan kematian bawaan vanilla dan EssentialsX dengan format MiniMes
    - Mencakup: `pvp`, `pvp-projectile`, `mob`, `mob-projectile`, `void`, `fall`, `drowning`, `lava`, `fire`, `explosion`, `lightning`, `suffocation`, `starvation`, `magic`, `wither`, dan `generic`.
 5. **Audio Feedback**:
    - Memainkan sound feedback `ENTITY_EXPERIENCE_ORB_PICKUP` (pitch 0.5) saat kematian terjadi.
+
+---
+
+## 🎨 7. 16 Pixel-Art Chat Emojis & Toast Announcements (V5.5–V5.6)
+
+- **Palet 16 Emoji Pixel-Art (`/emoji`):** Izin `apexsionschat.emoji` (`default: true`). Pemain Java yang memuat Resource Pack V5.5+ melihat glyph pixel-art `9px` di chat (mengikuti toggle `/hud`), sedangkan penonton Bedrock/non-pack menerima cadangan teks/Unicode bersih.
+- **Zero-Disk Toast Announcements (V5.6):** File `announcements.yml` mendukung opsi `delivery: toast` untuk menampilkan pengumuman berkala melalui `NativeToastManager` (`ApexsionsCoreProvider.get()`), otomatis mengikuti antrean FIFO anti-tabrakan TAB dan cadangan chat rapi bagi Bedrock.

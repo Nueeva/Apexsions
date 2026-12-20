@@ -4,19 +4,21 @@ Panduan teknis dan operasional untuk modul **`ApexsionsFishing`** pada ekosistem
 
 > **Game Server:** `apexsions.com` (Java `25565` · Bedrock `19132`)  
 > **Web Platform:** `https://web.apexsions.com`  
-> **Target Runtime:** Paper 26.2+ (Java 21 LTS)
+> **Target Runtime:** Paper 26.2 compile / **Paper 26.3 live** (Java 21 LTS)
 
 ---
 
-## 1. Ikhtisar Arsitektur
+## 1. Ikhtisar Arsitektur (Ultimate Fusion Fishing V5.4–V5.6)
 
-`ApexsionsFishing` menyediakan sistem memancing manual dan AFK Auto-Catch, 15 spesies ikan 6-tier berbasis distribusi bobot Gaussian, Fishing Vault multi-halaman (hingga 30 halaman), pasar penjualan ikan, toko pancingan & kuota umpan virtual (mendukung Java & Bedrock), integrasi zona memancing WorldEdit, progresi XP `ApexsionsCore`, serta papan peringkat Top Angler yang disaring dari akun staf/OP.
+`ApexsionsFishing` menyediakan pengalaman **Ultimate Fusion Fishing**: memancing manual dengan **Minigame HUD Pixel-Art 3-Mode** (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`) yang mengunci `ActionBarArbiter` P4, **3-class Hybrid Auto-Catch** (`NATIVE`, `RANK_HYBRID`, `MANUAL_ONLY`), **`36` spesies ikan 3D** (`CMD 3001–3036`), **`15` joran 3D**, **`10` pelampung kosmetik 3D** (`CMD 2101–2110`), Hub 54-slot berlukis, **Scales** (`/fish scales`), mata uang **Entropy** (`/fish gut`), **8 Rod Augments** (`/fish augment`), Daily Bounties (`/fish bounty`), Global Surge (`/fish surge`), turnamen Derby (`/fish derby`), Fishing Vault 1–30 halaman, integrasi zona WorldEdit + Community Aura, F2P Auto-Trash + Sovereign+ Auto-Sell overflow, serta integrasi V5.6 (6 bingkai tooltip rarity, toast tangkapan langka, dan 3D floating catch text via `ApexsionsCoreProvider.get()`).
 
 ---
 
-## 2. Tabel Spesies & Rarity 6-Tier (`loot.yml`)
+## 2. Tabel Spesies & Rarity 6-Tier (`loot.yml` — `36` Spesies 3D)
 
-Setiap lemparan menggulung kategori loot bawaan (`55%` Ikan, `30%` Sampah Laut, `15%` Harta Karun) yang dimodifikasi oleh bonus keberuntungan pancingan dan zona memancing. Harta karun berupa `ENCHANTED_BOOK`, `FISHING_ROD`, dan `BOW` otomatis dibekali enchantment vanilla valid.
+Katalog V5.3–V5.6 memuat **`36` spesies ikan 3D (`CMD 3001–3036`)** lintas 6 tier rarity (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `SECRET`) berbasis distribusi bobot Gaussian. Setiap lemparan menggulung kategori loot bawaan (`55%` Ikan, `30%` Sampah Laut, `15%` Harta Karun) yang dimodifikasi oleh keberuntungan pancingan, augment joran, dan zona memancing. Harta karun berupa `ENCHANTED_BOOK`, `FISHING_ROD`, dan `BOW` otomatis dibekali enchantment vanilla valid.
+
+*(15 spesies inti klasik di bawah tetap menjadi tulang punggung katalog, dilengkapi 21 spesies ekspansi 3D V5.3 di `loot.yml` — total `36` spesies):*
 
 | Tier | Spesies (`loot.yml`) | Rentang Bobot Normal | Harga Dasar (`base-price`) |
 | :--- | :--- | :---: | :---: |
@@ -46,9 +48,20 @@ Penjualan melalui `/fish sell` menyalurkan pendapatan dalam mata uang **Rupiah**
 
 ---
 
-## 4. Pancingan Auto-Catch, Umpan Virtual & Progresi XP
+## 4. Pancingan 3D, Hybrid Auto-Catch, Pelampung 3D, Entropy & 8 Augment
 
-### Katalog Pancingan (`rods.yml`)
+### Ekspansi Katalog V5.3–V5.6 (`rods.yml`, `baits.yml`, & Cosmetics)
+- **`15` Joran 3D (Fisch-Inspired):** Terbagi ke dalam **3 kelas Hybrid Auto-Catch**:
+  - `NATIVE`: Selalu mendukung Auto-Catch (termasuk `standard_autocatch` & `lucky_autocatch`).
+  - `RANK_HYBRID`: Membuka Auto-Catch bertahap berdasarkan rank (`Trident Rod` `Ascendant+`, `Rod of the Depths` `Archon+`, `Galaxy Astral Rod` `Emperor+`).
+  - `MANUAL_ONLY`: Khusus minigame manual (`apexsions.fishing.autofish.bypass`, `default: false` termasuk OP).
+- **`10` Pelampung Kosmetik 3D (`CMD 2101–2110`):** Terpisah dari joran, dibuka/diberikan via `/fish bobber give`, terisolasi aman untuk Bedrock.
+- **Minigame HUD Pixel-Art 3-Mode (V5.4):** `BAR_BALANCE`, `REEL_TENSION`, dan `TIMING_ZONE` dengan penguncian `ActionBarArbiter` P4 (menunda banner wilayah dan toast non-kritis hingga tangkapan selesai).
+- **Scales, Entropy & 8 Rod Augments (V5.4):** Timbang/evaluasi ikan (`/fish scales`), potong ikan menjadi **Entropy** (`/fish gut`), lalu pasang hingga **8 Augment Joran** (`/fish augment`).
+- **Auto-Trash & Overflow Auto-Sell:** Auto-Trash sampah laut gratis untuk semua pemain; Auto-Sell saat Inventori + Vault penuh khusus `Sovereign+` (`apexsions.fishing.autosell.overflow`, selalu melindungi tangkapan `LEGENDARY`/`SECRET`).
+- **Event & Misi:** Daily Bounties (`/fish bounty`), Global Fishing Surge (`/fish surge`), turnamen Derby (`/fish derby`), dan alert DiscordSRV untuk tangkapan langka.
+
+### Katalog Pancingan Auto-Catch Inti (`rods.yml`)
 | ID | Nama | Mode | Jeda | Bonus | Min Level | Ketahanan | Harga |
 | :--- | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
 | `standard_autocatch` | Pancingan Auto-Catch | Auto-Catch | 20 detik | - | Level 1 | Unbreakable | Rp 25.000 / 50 Diamond |
@@ -107,6 +120,15 @@ Penjualan melalui `/fish sell` menyalurkan pendapatan dalam mata uang **Rupiah**
 | `/fish top` | `/fish leaderboard`, `/fish peringkat` | Membuka Papan Peringkat Top Angler | Tidak | `apexsions.fishing.use` | `true` |
 | `/fish journal` | `/fish pedia`, `/fish jurnal` | Membuka Jurnal Spesies Ikan | Tidak | `apexsions.fishing.use` | `true` |
 | `/fish bait` | `/fish umpan` | Membuka Toko Kuota Umpan Virtual | Tidak | `apexsions.fishing.use` | `true` |
+| `/autofish` | `/afish`, `/togglefish`, `/autofishing` | Toggle mode Auto-Catch pribadi | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish scales` | `/fish timbang`, `/fish evaluator` | Evaluasi skala & bobot hasil tangkapan | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish gut` | `/fish potong`, `/fish entropy` | Konversi ikan menjadi Fishing Entropy | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish augment` | `/fish augments`, `/fish socket` | Memasang 8 socket Augment pada joran 3D | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish bounty` | `/fish bounties`, `/fish orders`, `/fish misi` | Pesanan & misi harian memancing | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish bobber` | `/fish pelampung`, `/fish lure` | Memilih / memberi 10 pelampung kosmetik 3D (`give`/`unlock` admin) | `give`: Ya | `apexsions.fishing.use` / `admin` | `true` / `op` |
+| `/fish surge` | `/fish frenzy` | Mengelola event Global Fishing Surge | Ya | `apexsions.fishing.admin` | `op` |
+| `/fish derby` | `/fish lomba`, `/fish turnamen` | Mengelola turnamen Fishing Derby | Ya | `apexsions.fishing.admin` | `op` |
+| `/fish trash` / `autosell` | `/fish autotrash`, `/fish jualotomatis` | Toggle F2P Auto-Trash / Sovereign+ Auto-Sell overflow | Tidak | `use` / `autosell.overflow` | `true` / `false` |
 | `/fish bait <give\|set\|take> <pemain> <jml>` | `/fish umpan ...` | Mengelola saldo umpan virtual pemain | Ya | `apexsions.fishing.admin` | `op` |
 | `/fish give <pemain> <rod_id>` | - | Memberikan pancingan katalog ke pemain | Ya | `apexsions.fishing.admin` | `op` |
 | `/fish zone <subcmd>` | `/fish area` | Mengelola Zona Memancing WorldEdit (`gui`, `wand`, `list`, `create`, `delete`, `info`, `tp`, `set`) | Tidak | `apexsions.fishing.admin` | `op` |
@@ -114,5 +136,9 @@ Penjualan melalui `/fish sell` menyalurkan pendapatan dalam mata uang **Rupiah**
 | `/fish creator` | `/fish create` | Membuka Admin Rod Creator GUI | Tidak | `apexsions.fishing.admin` | `op` |
 | `/fish reload` | - | Memuat ulang semua konfigurasi & cache leaderboard | Ya | `apexsions.fishing.admin` | `op` |
 
-Permission tambahan:
+Permission tambahan (`plugin.yml`):
 - `apexsions.fishing.bypasslevel` (`default: op`) — Mengabaikan syarat minimal level saat membeli atau memakai pancingan kustom.
+- `apexsions.fishing.autofish.trident` / `.depths` / `.galaxy` / `.hybrid` (`default: op`) — Akses kelas `RANK_HYBRID` (Ascendant / Archon / Emperor+).
+- `apexsions.fishing.autofish.bypass` (`default: false`) — Override `MANUAL_ONLY` (default `false` termasuk OP).
+- `apexsions.fishing.bait.save.10..50` & `apexsions.fishing.speed.10..25` (`default: false`) — Perk hemat umpan & percepatan AFK per rank.
+- `apexsions.fishing.autosell.overflow` (`default: false`) — Auto-Sell saat Inventori & Vault penuh (Sovereign+, melindungi `LEGENDARY`/`SECRET`).

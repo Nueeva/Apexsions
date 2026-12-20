@@ -26,10 +26,11 @@ Apexsions/
 ├── .agents/               # Custom rules & workflows untuk Google Antigravity & AI Agents
 ├── analysis/              # Laporan analisis teknis per-plugin (9 modul)
 ├── graphify-out/          # Persistent Knowledge Graph (AST lokal, gitignored)
-├── scripts/               # Cloud deploy (cloud_deploy.py), VPS pull (vps_sync_web.sh), Panel Desktop (panel_lite.py)
+├── scripts/               # Cloud deploy, VPS sync, panel desktop & RP V5.5/V5.6 builders (build_resource_pack.py, build_ui_hud_v55_layer.py, build_ui_hud_v56_layer.py)
 ├── ANALYSIS_REPORT.md     # Ringkasan audit & laporan analisis monorepo
 ├── CHANGELOG.md           # Riwayat perubahan kronologis & panduan handoff AI/dev
 ├── DOKUMENTASI.md         # Master Technical Documentation & Ecosystem State
+├── HANDOFF.md             # Live production baseline & cross-session continuity
 ├── GEMINI.md              # AI Agent Development Guidelines
 ├── AGENTS.md             # Universal Coding Agent Guidelines
 ├── LORE.md                # Kitab kanon kosmologi & tatanan semesta Apexsions
@@ -85,15 +86,15 @@ Apexsions/
 
 | Plugin | Versi | Status | Package Root Java | Deskripsi & Fokus Utama |
 | :--- | :---: | :---: | :--- | :--- |
-| **`ApexsionsCore`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.core.*` | Otoritas Wilayah Kerajaan (*Zenithar*, *Solterra*, *Sylvamoor*), Kedaulatan Wilayah Tanah (`/claim`) dengan Pajak Upkeep Progresif & Brankas Klaim, Hak Istimewa Upper Dimension Conclave, Anti-Griefing, Anti-Xray Monitor, Redstone Watchdog, Sistem Moderasi Terpusat (`/ban`), Sistem Warp Navigasi GUI & Admin Editor GUI, Perlindungan PvP Teritorial Kerajaan, Progresi Leveling (16 XP Sources), BlueMap Polygons, Leaderboard GUI (`/kingdom top`), Kingdom War Manager, PvP Combat Tag (15s), Kingdom-Bounded `/rtp`, Enforcer TPA EssentialsX, dan Sistem Kit Kerajaan Terintegrasi (`/kits`) dengan Armor Set Bonus Berbasis Stat. |
-| **`ApexsionsChat`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.chat.*` | Komunikasi Kyori MiniMessage, Channel (*Global*, *Kingdom*, *Staff*), Chat Settings GUI (`/channel settings`), Pamer Item (`/showitem`), Surat Offline (`/mail`), Chat Games, dan Moderasi Lapis Tiga dengan Staff Reports GUI. |
+| **`ApexsionsCore`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.core.*` | Otoritas Wilayah Kerajaan (*Zenithar*, *Solterra*, *Sylvamoor*), Klaim Tanah (`/claim`) & Upkeep Progresif, Conclave Aetherion, Anti-Griefing/Anti-Xray/Redstone Watchdog, Moderasi Terpusat (`/ban`), Warp GUI, 16 XP Sources, BlueMap Polygons, Kingdom War, Combat Tag, `/rtp`, `/kits`, 3D Armory (`/weapon`), PacketEvents 0ms Cosmetics & Virtual Armor Skins (`/cosmetics`), `/menu` & `/ac portal`, V5.5 Custom HUD/Compass/Ribbon Banners/8 Painted Menus (`/hud`), dan V5.6 Native Java RPG UX 7-Zone `ScreenChoreographer` (6 Tooltip Frames, ActionBarArbiter, Toasts, Native Dialogs, 3D Combat Text, `/links`, `/music`, `/guide`, `/rules`). |
+| **`ApexsionsChat`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.chat.*` | Komunikasi Kyori MiniMessage, Channel (*Global*, *Kingdom*, *Staff*), Chat Settings GUI (`/channel settings`), 16 Emoji Pixel-Art (`/emoji`), Pamer Item (`/showitem`), Surat Offline (`/mail`), Chat Games, V5.6 Toast Announcements, dan Moderasi Lapis Tiga dengan Staff Reports GUI. |
 | **`ApexsionsEconomy`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.economy.*` | Multi-Currency (`Rupiah`, `Diamond`), Transfer Cepat (`/pay`), Pasar Lelang (`/ah`) dengan Escrow Claim, dan Barter/Trade 12-Slot dengan Pajak Transportasi Antar-Kerajaan. |
 | **`ApexsionsBattlepass`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.battlepass.*` | 200 Level BattlePass, Season Management, Quests (Daily, Weekly, Monthly), Tingkatan Pass (`CITIZEN`, `SIO`, `EXSIO`), dan Visual Admin GUI Editor 54-Slot (`/abp`). |
 | **`ApexsionsShop`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.shop.*` | Pasar Dinamis 6 Kategori, Rasio Jual Dasar **20%** (Solterra 30%), Diamond Sell-Only (Rp 250), Formula Dinamis Cuaca & Bioma Kerajaan, Price Clamping (85%-120%), Siaran Tren Pasar Berkelanjutan, Pajak Wilayah Per-Kerajaan (Zenithar 18% / Solterra 20% / Sylvamoor 15%), UI Ramah Sentuh/Bedrock, dan GUI Jual Cepat 45-Slot (`/sell`). |
 | **`ApexsionsMedia`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.media.*` | Render Banner/Logo Gambar Multi-Tile Asinkron (PNG/JPG/URL) dengan deteksi ukuran otomatis, Raytrace Line-of-Sight Hover Glowing, Actionbar Tooltips, Replikasi/Pindah Banner (`/media place`, `/media copy`), dan Interaksi Tautan Konfirmasi Web (`[Buka URL]` & `[Salin Clipboard]`). |
 | **`ApexsionsCustomEnchants`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.customenchants.*` | Sistem Custom Enchantment Mewah: Enchanter Gacha Dual-Currency (`/ce`), Toko Buku Spesifik 3x Harga, Mystery & Magic Dust Booster, White & Black Scrolls, Admin Hub (`/ace`), Replika Katalog `/ae admin` (`/ace enchants`), Interactive Item & Armor Set Builder (`/ace create`), dan Tinkerer Coming Soon. |
 | **`ApexsionsCrates`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.crates.*` | Sistem Peti Hadiah Mewah & Kunci Crate: Toko Pembelian Kunci (`/crateshop`), Milestone Progression, Animasi Pembukaan Mewah, dan Integrasi Hadiah Ekonomi / Kit. |
-| **`ApexsionsFishing`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.fishing.*` | Sistem AFK & Active Reel Fishing interaktif, Rarity & Weight Engine 6-Tier (`COMMON` hingga `SECRET`), Virtual Bait Quota System (`/fish bait`), Native Dialog Admin Rod Creator GUI (`/fish creator`), Fishing Vault Storage (`/vault`), Pasar Ikan & Pengiriman Instan (`/fish sell`), serta Joran Khusus Auto-Catch (`/fish shop`). |
+| **`ApexsionsFishing`** | `1.0.0` | ![Active](https://img.shields.io/badge/Status-Active-brightgreen) | `com.apexsions.fishing.*` | Ultimate Fusion Fishing (V5.4–V5.6): 36 Spesies Ikan 3D (`CMD 3001–3036`), 15 Joran 3D, 10 Pelampung 3D (`CMD 2101–2110`), Minigame HUD Pixel-Art 3-Mode, Hub 54-Slot Painted, Scales, Entropy (`/fish gut`), 8 Rod Augments (`/fish augment`), Hybrid Auto-Catch (`/autofish`), `/fishingarea`, Surge & Derby, Fishing Vault (`/vault`), dan Pasar Ikan (`/fish sell`). |
 
 ---
 
@@ -180,6 +181,12 @@ Apexsions/
   - Perintah otoritatif terpadu: `/ban`, `/tempban`, `/unban`, `/pardon`, `/banip`, `/unbanip`, `/checkban`, `/banlist`.
   - Mengeliminasi redundansi EssentialsX ban/kick commands dan memeriksa status sanksi pada level soket jaringan (`AsyncPlayerPreLoginEvent`) sebelum fase login AuthMe.
   - Terintegrasi penuh secara dua arah dengan Web Admin Azuriom (`/admin/players/{id}`) dan dashboard finansial teritorial (`/admin/claims`).
+- **3D RPG Armory, Cosmetics & V5.5–V5.6 Native Java RPG UX**:
+  - **3D Weapons Armory (`/weapon`) & Combat Stack**: `51` senjata/alat/perisai 3D unik dengan efek tebasan 3D serangan dasar bergaya Brutal Legends & `51` skill unik MythicMobs (`128` skill total aktif bersama `MythicLib 1.7.1`, `MMOItems 6.10.1`, `Oraxen 1.222.1`, `Vulcan 2.9.7.30`, `BetterModel`, `PacketEvents 2.15.0`).
+  - **PacketEvents 0ms Cosmetics (`/cosmetics`)**: Tracking sayap mulus mengikuti badan & turun saat jongkok, plus virtual Armor Skin berbasis paket instan (`PlayerArmorChangeEvent`).
+  - **Onboarding & Portal Gate**: Hub menit pertama (`/menu`), penguncian portal musiman Nether/End (`/ac portal`), Vote Party (`/vote party`), 7-day WIB Daily Streak (`/daily`), dan kalender event (`/events`).
+  - **V5.5 Custom HUD & V5.6 7-Zone `ScreenChoreographer`**: BossBar Kompas 16-sektor, Ribbon Banners, 8 Painted Chest Menus (filler `PAPER` CMD `9901`), menu `/hud` 36-slot (11 toggle preferensi), 6 bingkai tooltip 9-slice (`legendary`, `mythic`, `secret`, `boss`, `arcane`, `royal`), `ActionBarArbiter` (`P4 > P3 > P2 > P1`), zero-disk `NativeToastManager`, `NativeDialogManager` (`/apexdialogcb`), 3D `FloatingCombatTextManager`, `ServerLinksManager` (ESC Pause + `/links`), `ApexsionsAudioManager` (`/music`, `14` audio OGG Vorbis), `/guide`, `/rules`, dan koreografi World Boss (`/ac bossbanner`).
+  - **Live Resource Pack Java V5.6**: `https://web.apexsions.com/pack/apexsions-rp-55f7bd90.zip` (`19.52 MB`, SHA-1 `55f7bd900714cd8aa99f53bb91eb5e0a6513f04d`, UUID `dfc6a329-b764-4c23-a7e6-18ee8411b5ae`).
 - **Sistem Keamanan Anti-Griefing, Anti-Xray & Redstone Watchdog**:
   - **Proteksi Anti-Griefing**: Membatalkan 100% perusakan/penempatan blok, pembakaran, dan pencurian kontainer oleh non-anggota berizin di wilayah berdaulat.
   - **Anti-Xray Ore Spike Tracker**: Memantau lonjakan penambangan bijih langka ($\ge 8$ bijih per 60 detik) serta reach hack ($> 5.8\text{m}$) dengan siaran alert audio-visual ke meja staf.
@@ -195,6 +202,7 @@ Apexsions/
 - **Surat Offline (`/mail`)**: Mengirim dan membaca pesan untuk pemain yang sedang offline.
 - **Chat Games & Siaran**: Mini game tebak kata & matematika berhadiah, serta pengumuman terjadwal.
 - **Moderasi Keamanan Lapis Tiga**: Anti-Spam (Levenshtein rate limiter), Anti-Profanity (sensor kata kotor), Anti-Ad (blocker IP/Link), Exploit Blocker, Notifikasi Staf Real-time, dan Staff Reports Resolution GUI (`/reports`).
+- **16 Pixel-Art Chat Emojis (`/emoji`) & Toast Announcements (V5.5–V5.6)**: Palet emoji pixel-art dengan cadangan Bedrock/Unicode serta opsi pengumuman berkala berbasis zero-disk advancement toast (`announcements.yml` `delivery: toast`).
 
 ### 💰 ApexsionsEconomy
 - **Dual Currency Engine**: `Rupiah` (Rp) dan `Diamond` (♦) dengan pemformatan otomatis (`K`, `Jt`, `M`, `T`).
@@ -716,7 +724,7 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
 
 ## 🧠 5. Navigasi Arsitektur Berbasis Knowledge Graph (`graphify`)
 
-Monorepo Apexsions mengintegrasikan **Graphify Knowledge Graph** (`graphify-out/`) yang memetakan seluruh kelas, service, event listener, dan antarmuka web (**14.808 nodes**, **45.245 edges**, **685 komunitas modul**, diperbarui 9 Desember 2026).
+Monorepo Apexsions mengintegrasikan **Graphify Knowledge Graph** (`graphify-out/`) yang memetakan seluruh kelas, service, event listener, dan antarmuka web (**17,838 nodes**, **56,949 edges**, diperbarui 20 Desember 2026).
 
 ### Perintah Cepat Pengembang:
 - **Visualisasi Interaktif:** `Start-Process "graphify-out/graph.html"` (Buka di browser).
