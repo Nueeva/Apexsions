@@ -35,6 +35,14 @@
         </repository>
         <repository>
             <id>placeholderapi</id>
+            <url>https://repo.glaremasters.me/repository/public/</url>
+        </repository>
+        <repository>
+            <id>placeholderapi-scarsz</id>
+            <url>https://nexus.scarsz.me/content/groups/public/</url>
+        </repository>
+        <repository>
+            <id>placeholderapi-upstream</id>
             <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
         </repository>
         <repository>

@@ -30,11 +30,15 @@
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
         <repository>
-            <id>luckperms</id>
-            <url>https://repo.luckperms.net/</url>
+            <id>placeholderapi</id>
+            <url>https://repo.glaremasters.me/repository/public/</url>
         </repository>
         <repository>
-            <id>placeholderapi</id>
+            <id>placeholderapi-scarsz</id>
+            <url>https://nexus.scarsz.me/content/groups/public/</url>
+        </repository>
+        <repository>
+            <id>placeholderapi-upstream</id>
             <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
         </repository>
         <repository>
