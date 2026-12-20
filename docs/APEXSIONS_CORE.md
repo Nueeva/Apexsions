@@ -149,6 +149,21 @@ $$\text{XP Dibutuhkan}(L) = \lfloor 100 \times L^{1.5} + (L \times 50) \rfloor$$
 | `/sions givekey [p] [qty]` | - | Memberikan Kunci Kuno Sions resmi kepada pemain | `apexsionscore.admin.sions` | `op` |
 | `/sions bypass` | - | Toggle mode bypass admin (modifikasi tanpa direkam) | `apexsionscore.admin.sions` | `op` |
 | `/sions tp` | - | Teleportasi langsung ke titik pusat ibukota Sions | `apexsionscore.admin.sions` | `op` |
+| `/menu [compass\|status]` | `/hub` | Menu utama Apexsions & onboarding menit pertama | `apexsions.command.menu` | `true` |
+| `/hud [toggle\|minimal\|reset]` | `/hudtoggle`, `/kompas` | Menu lukis 36-slot (11 toggle Custom HUD, Damage 3D, Toast, Musik, Dialog) | `apexsions.hud.use` | `true` |
+| `/music [on\|off\|status\|toggle]` | `/musik`, `/bgm` | Kontrol musik latar wilayah & World Boss | - | `true` |
+| `/links` | `/web`, `/discord`, `/map`, `/store` | Tautan resmi Apexsions (juga muncul di layar ESC Pause) | - | `true` |
+| `/guide` | `/panduan`, `/tutorial` | Dialog panduan cepat memulai petualangan | - | `true` |
+| `/rules` | `/aturan` | Dialog ringkasan aturan inti server | - | `true` |
+| `/weapon [gui\|info\|evolve\|list\|give]` | `/weapons`, `/senjata`, `/evo` | Armory GUI & manajemen 51 senjata 3D legendaris | `apexsions.command.weapon` | `true` |
+| `/daily [claim]` | `/harian`, `/checkin`, `/streak` | Hadiah login harian 7 hari (reset 00:00 WIB) | `apexsions.daily.use` | `true` |
+| `/vote [party]` | `/voting`, `/votes` | Dukung server, Vote Keys & Vote Party | - | `true` |
+| `/events` | `/event`, `/jadwal` | Kalender Event Live Apexsions | - | `true` |
+| `/ac portal` | `/ac phase` | Penguncian musiman portal Nether / End (Fase 1) | `apexsions.admin` | `op` |
+| `/ac toast <task\|goal\|challenge> <judul> \| [sub]` | - | Kirim toast global zero-disk (FIFO anti-TAB) | `apexsions.admin` | `op` |
+| `/ac dialog <welcome\|events\|rules\|links> [p\|@a]` | - | Buka dialog native Java `>=1.21.6` ke pemain | `apexsions.admin` | `op` |
+| `/ac tooltip <legendary\|mythic\|secret\|boss\|arcane\|royal\|clear>` | - | Pasang/hapus bingkai tooltip 9-slice pada item di tangan | `apexsions.admin` | `op` |
+| `/ac bossbanner <nama_boss> [subjudul]` | - | Koreografi spawn World Boss lengkap | `apexsions.admin` | `op` |
 
 ---
 
@@ -368,3 +383,18 @@ Engine utilitas resolusi nama pemain serbaguna (`com.apexsions.core.util.PlayerR
    - Kematian akibat perintah `/kill` (`DamageCause.KILL` / `SUICIDE`) menumbangkan seluruh tumpukan mob sekaligus dengan loot dan XP yang diskalakan sesuai ukuran stack, bukan sekadar mengurangi 1 dan respawn ulang.
 3. **Stabilitas SQLite Fallback & Batas Kerajaan**:
    - Saat PostgreSQL tidak terjangkau (`database.auto-fallback: true`), fallback SQLite mengeksekusi migrasi SQL langsung tanpa terhambat pengecekan versi Flyway, menjaga timestamp data pemain agar tidak ter-reset, serta menegakkan batas TPA dan `/sethome` per kerajaan.
+
+---
+
+## ✨ 19. 3D Armory (`/weapon`), 0ms Cosmetics (`/cosmetics`), Custom HUD & Native Java RPG UX (V5.3–V5.6)
+
+- **3D Weapons Armory (`/weapon`) & Skill Stack:** `51` senjata/alat/perisai 3D unik terintegrasi dengan `MythicLib 1.7.1`, `MMOItems 6.10.1`, dan `MythicMobs` (`128` skill aktif, efek tebasan 3D serangan dasar bergaya Brutal Legends, anti double-trigger).
+- **PacketEvents 0ms Cosmetics (`/cosmetics`):** Tracking sayap mulus mengikuti badan & turun saat jongkok, plus virtual Armor Skin berbasis paket instan (`PlayerArmorChangeEvent`), aman bersama deferral `Vulcan 2.9.7.30`.
+- **V5.5 Custom HUD & Painted Menus:** BossBar kompas 16-sektor (isolasi font ASCII `minecraft:default`), Ribbon Banners, 8 Painted Chest Menus (filler `PAPER` CMD `9901` transparan), 5 placeholder PAPI (`%apexsions_icon_rupiah/diamond/entropy%`, `%apexsions_hud_zone/compass%`), dan baris `ENTROPY` di TAB Java/Bedrock.
+- **V5.6 7-Zone `ScreenChoreographer` (Zero `PacketEvents` di Luar Core):**
+  - `TooltipStyleManager` (6 bingkai 9-slice: `legendary`, `mythic`, `secret`, `boss`, `arcane`, `royal`; melindungi filler CMD `9901`).
+  - `ActionBarArbiter` (`P4 > P3 > P2 > P1`) menjaga prioritas minigame memancing & kombo tempur.
+  - `NativeToastManager` (zero-disk `UpdateAdvancements`, FIFO maks-2 / 2,5 detik + fallback chat Bedrock).
+  - `NativeDialogManager` + `PacketEventsDialogSender` (Java `>=1.21.6`, callback sekali pakai `/apexdialogcb`, `/guide`, `/rules`, konfirmasi tunggal `/kingdom`).
+  - `FloatingCombatTextManager` (cap `80`, menggantikan angka abu-abu ganda `MythicLib`), `CombatHudService`, `ServerLinksManager` (ESC Pause + `/links`), `ApexsionsAudioManager` (4-level ducking + `/music`), dan menu `/hud` 36-slot (11 toggle `HudPreferenceStore`).
+  - Resource Pack Java V5.6 live: `https://web.apexsions.com/pack/apexsions-rp-55f7bd90.zip` (`19.52 MB`, SHA-1 `55f7bd900714cd8aa99f53bb91eb5e0a6513f04d`, `14` OGG SFX/BGM).

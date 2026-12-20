@@ -58,3 +58,9 @@ Sistem chat games berjalan otomatis setiap 5–10 menit sekali dengan dua jenis 
 - Menampilkan prefix rank korban dan pembunuh secara otomatis.
 - Deteksi custom name bos/mob (MythicMobs) dan panah jarak jauh.
 - Interaktif: nama senjata dapat di-hover untuk melihat metadata, lore, dan enchantments secara langsung.
+
+---
+
+## 🎨 16 Pixel-Art Chat Emojis & Toast Announcements (V5.5–V5.6)
+- **`/emoji [list]` (`apexsionschat.emoji`, `default: true`):** Palet 16 emoji pixel-art untuk penonton Java RP V5.5+ dengan cadangan teks/Unicode bersih bagi Bedrock.
+- **`announcements.yml` (`delivery: toast`):** Mengirim pengumuman berkala sebagai zero-disk advancement toast melalui `ApexsionsCoreProvider.get()` (FIFO anti-TAB + cadangan chat Bedrock).

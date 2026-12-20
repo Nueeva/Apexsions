@@ -11,7 +11,8 @@ Plugin komunikasi, obrolan interaktif, pamer item, permainan obrolan, dan sistem
 - **Channel Terstruktur**: Obrolan Global (`/g`), Kerajaan (`/kc`), dan Staf (`/sc`).
 - **Showcase Item Modern**: `/showitem` menampilkan kartu item hover & klik aman berbasis Adventure tanpa kebocoran tag.
 - **Surat Offline (*Mail*)**: `/mail` untuk mengirim dan membaca pesan saat pemain sedang offline.
-- **Chat Games & Pengumuman**: Game matematika dan unscramble otomatis dengan hadiah uang/item, serta broadcast informasi terjadwal.
+- **Chat Games & Pengumuman**: Game matematika dan unscramble otomatis dengan hadiah uang/item, serta broadcast informasi terjadwal (mendukung V5.6 zero-disk advancement toast via `announcements.yml` `delivery: toast`).
+- **16 Pixel-Art Chat Emojis (`/emoji`)**: Palet emoji pixel-art (`apexsionschat.emoji`) untuk pemain Java RP V5.5+ dengan cadangan teks/Unicode bersih bagi Bedrock.
 - **Sistem Keamanan & Moderasi Lapis Tiga**:
   - Deteksi Spam: Sliding window rate limit, near-duplicate checking (Levenshtein), dan auto temp-mute.
   - Filter Kata Kotor (*Profanity*) & Toksisitas multi-bahasa.

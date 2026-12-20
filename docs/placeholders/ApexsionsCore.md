@@ -50,6 +50,9 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 | `%apexsions_rank_color%` | - | Hex Color | `#8B0000`, `#00FFFF`, `#808080` | Kode warna Hex resmi dari pangkat pemain. |
 | `%apexsions_rank_animated%` | `%apexsions_animated_rank%`<br>`%apexsions_prefix%` | String / MiniMessage | *Animasi bergerak/gradien* | Prefix rank beranimasi dinamis sesuai konfigurasi modul animasi Apexsions. |
 | `%apexsions_rank_badge%` | `%apexsions_badge%` | MiniMessage | `<#e53935>Ancestor</#e53935>` | Badge pangkat bersih sesuai palet resmi `IdentityFormatter` (tanpa emoji berlebih). |
+| `%apexsions_rank_pill%` | - | MiniMessage | `[ANCESTOR]` | Pill MiniMessage rapi untuk penonton Bedrock / tanpa Resource Pack. |
+| `%apexsions_rank_glyph%` | - | Glyph / MiniMessage | `<white>\uE101</white>` / pill | Glyph bitmap `9px` bila pemain memakai Java RP, atau pill fallback otomatis untuk Bedrock/non-pack. |
+| `%apexsions_kingdom_glyph%` | - | Glyph | `<white>\uE120</white>` / kosong | Ikon bitmap kerajaan bila pemain memakai Java RP (kosong bila tanpa pack). |
 
 #### Daftar Warna `%apexsions_rank_badge%` Berdasarkan Pangkat:
 - **Ancestor**: `#e53935` · **Architect**: `#a855f7` · **Overseer**: `#f59e0b` · **Warden**: `#3b82f6` · **Herald**: `#f43f5e`
@@ -116,15 +119,26 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 
 ---
 
-### 9. Custom HUD & Ikon Mata Uang (V5.5 — Auto Fallback Bedrock)
+### 9. Custom HUD & Ikon Mata Uang (V5.5–V5.6 — Auto Fallback Bedrock)
 
-| Placeholder | Tipe Nilai | Output Java RP V5.5 | Fallback Bedrock / Tanpa RP | Keterangan Lengkap |
+| Placeholder | Tipe Nilai | Output Java RP V5.5–V5.6 | Fallback Bedrock / Tanpa RP | Keterangan Lengkap |
 | :--- | :--- | :--- | :--- | :--- |
 | `%apexsions_icon_rupiah%` | MiniMessage / Glyph | `<white>\uE420</white>` | `<green>Rp</green>` | Ikon koin emas Rupiah (9×9 px) untuk Scoreboard & pesan ekonomi (mengikuti toggle `/hud`). |
 | `%apexsions_icon_diamond%` | MiniMessage / Glyph | `<white>\uE421</white>` | `<aqua>♦</aqua>` | Ikon permata biru Diamond (9×9 px) untuk Scoreboard & pesan ekonomi (mengikuti toggle `/hud`). |
 | `%apexsions_icon_entropy%` | MiniMessage / Glyph | `<white>\uE422</white>` | `<light_purple>✦</light_purple>` | Ikon kristal ungu Entropy Fishing (9×9 px) untuk Scoreboard (mengikuti toggle `/hud`). |
 | `%apexsions_hud_zone%` | Teks | `Lobby Apexsions`, `Zenithar`, `Alam Liar` | Sama | Nama zona/wilayah aktif yang sedang dipijak pemain di HUD atas. |
 | `%apexsions_hud_compass%` | Arah | `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW` | Sama | Arah mata angin kompas 16-sektor berdasarkan arah hadap pemain. |
+
+---
+
+### 10. Relational Placeholders — Per-Viewer Java RP vs Bedrock (TAB v6.1+)
+
+Gunakan placeholder relasional agar pemain **Java (dengan RP)** melihat badge bitmap `9px` bahkan pada baris pemain Bedrock, sedangkan pemain **Bedrock** tetap melihat pill MiniMessage bersih:
+
+| Relational Placeholder | Alias | Keterangan Lengkap |
+| :--- | :--- | :--- |
+| `%rel_apexsions_rank_glyph%` | `%rel_apexsions_rank_card%`<br>`%rel_apexsions_rank_badge%` | Merender badge pangkat *target* menyesuaikan status Resource Pack & platform *viewer*. |
+| `%rel_apexsions_kingdom_glyph%` | - | Merender ikon bitmap kerajaan *target* jika *viewer* memuat Java RP (kosong untuk Bedrock/non-pack). |
 
 ---
 

@@ -48,6 +48,24 @@ Setiap plugin mengekspos public API melalui pattern singleton provider yang aman
 - `setLevel(UUID uuid, int level)` & `setXp(UUID uuid, long xp)`: Mengatur level/XP pemain secara terisolasi.
 - `getAdminHubManager()` & `registerAdminModule(AdminModule module)`: Mendaftarkan kartu modul ke Master Admin Hub (`/admingui`).
 - `getPlayerChatProfile(UUID uuid)`: Mengambil DTO profil chat untuk tooltip hover, tablist, dan ID-card.
+- **Per-Viewer Badges & Resource Pack (V5.1+):**
+  - `getPlayerRankKey(UUID uuid)`: Kunci rank LuckPerms huruf kecil kanonikal.
+  - `hasCustomResourcePack(UUID uuid)`: Mengecek apakah penonton Java telah memuat Resource Pack Apexsions (`false` untuk Bedrock/non-pack).
+  - `formatRankBadgeForViewer(UUID targetUuid, UUID viewerUuid)`: Mengembalikan glyph bitmap `9px` untuk penonton Java RP atau pill MiniMessage untuk Bedrock/konsol.
+  - `broadcastPerViewer(Function<Boolean, Component> builder)`: Menyiarkan komponen terpisah untuk penonton Java RP vs fallback.
+- **V5.5 Custom HUD, Painted Menus & Banners:**
+  - `buildPaintedMenuTitle(String menuKey, String fallbackMiniMessage, UUID viewerUuid)`: Judul chest menu berlukis untuk Java RP atau fallback MiniMessage.
+  - `createMenuFiller(UUID viewerUuid, Material fallbackGlass)`: Filler `PAPER` CMD `9901` tersembunyi untuk Java RP atau kaca berwarna fallback.
+  - `isHudChatEmojiEnabled(UUID uuid)` & `isHudCurrencyIconsEnabled(UUID uuid)`: Membaca preferensi `/hud`.
+  - `broadcastBossBanner(String bossName, String subtitle)` & `showRegionBanner(Player player, String zoneKey, String subtitle)`: Menampilkan pita banner boss/wilayah.
+- **V5.6 Native Java RPG UX Cross-Plugin SPI (Zero `PacketEvents` Coupling Outside `Core`):**
+  - `applyTooltipStyle(ItemStack item, String tierKey)` & `clearTooltipStyle(ItemStack item)`: Memasang/menghapus bingkai tooltip 9-slice (`legendary`, `mythic`, `secret`, `boss`, `arcane`, `royal`).
+  - `sendToast(Player player, String frame, ItemStack icon, String titleMm, String descMm)` & `broadcastToast(String frame, ItemStack icon, String titleMm, String descMm, boolean critical, String dedupKey)`: Zero-disk advancement toast dengan antrean FIFO & fallback Bedrock.
+  - `showConfirmDialog(...)`, `showNoticeDialog(...)`, & `showServerLinksDialog(...)`: Dialog native Java `>=1.21.6` dengan runnable `fallback` otomatis untuk klien lama/Bedrock.
+  - `sendActionBar(Player player, int priority, Component message, int holdTicks)` & `setFishingMinigameActive(UUID uuid, boolean active)`: Penengah prioritas `ActionBarArbiter` (`P4 > P3 > P2 > P1`) dan kunci minigame memancing.
+  - `spawnFloatingText(Location location, String miniMessage, float scale, int durationTicks)`: Angka damage / teks tangkapan 3D `TextDisplay`.
+  - `playCustomSound(Player player, String soundKey, float volume, float pitch)`: Memutar SFX/BGM custom OGG dengan audio ducking 4-level.
+  - `triggerWorldBossChoreography(String bossName, String subtitle, ItemStack icon)`: Menjalankan koreografi spawn World Boss lengkap (Banner + War Horn + Toast + Top HUD + Musik).
 
 ### 2. `ApexsionsChatAPI`
 - `sendMail(UUID senderUuid, String senderName, UUID recipientUuid, String recipientName, String subject, String body)`: Mengirim surat offline asinkron.
@@ -97,10 +115,11 @@ Setiap plugin mengekspos public API melalui pattern singleton provider yang aman
 - `getUserManager()`: Pelacakan statistik pembukaan peti, pencatat pity progression, dan jaminan milestone.
 
 ### 9. `ApexsionsFishing.getInstance()`
-- `getAfkFishingService()`: Layanan automasi jeda strike dan deteksi auto-reel.
-- `getLootGenerator()`: Generator tangkapan ikan dinamis berbasis distribusi Gaussian bobot spesimen, 6 tier rarity, dan formula harga jual.
-- `getVaultStorageManager()`: Akses brankas penyimpanan ikan persisten multi-halaman (hingga 30 halaman).
-- `getRodManager()`: Pengelolaan atribut joran kustom Auto-Catch, durabilitas, dan syarat level pemain.
+- `getAfkFishingService()`: Layanan automasi jeda strike dan deteksi auto-reel (3-class Hybrid Auto-Fish: `NATIVE`, `RANK_HYBRID`, `MANUAL_ONLY`).
+- `getLootGenerator()`: Generator tangkapan ikan dinamis (`36` spesies 3D `CMD 3001–3036`, distribusi Gaussian, 6 tier rarity, dan formula harga jual).
+- `getVaultStorageManager()`: Akses brankas penyimpanan ikan persisten multi-halaman (hingga 30 halaman) + cache Entropy & Top Angler.
+- `getRodManager()`: Pengelolaan `15` joran kustom 3D, `10` pelampung kosmetik 3D (`CMD 2101–2110`), durability, dan syarat level.
+- **Layanan Ultimate Fusion (V5.4–V5.6):** Minigame HUD pixel-art 3-mode (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`) dengan kunci `ActionBarArbiter` P4, Scales, Entropy (`/fish gut`), 8 Rod Augments (`/fish augment`), `FishingSurgeService` (`/fish surge`), dan `FishingDerbyService` (`/fish derby`).
 
 ---
 

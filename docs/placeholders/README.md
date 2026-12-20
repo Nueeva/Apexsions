@@ -2,7 +2,7 @@
 
 > **Server:** Apexsions  
 > **Tagline:** *The Peak Civilizations*  
-> **Target Runtime:** Paper 26.2 (Minecraft 26.2, Java 21 LTS)  
+> **Target Runtime:** Paper 26.2 compile / **Paper 26.3 live** (Java 21 LTS)
 > **Framework:** PlaceholderAPI (PAPI) v2.11.x  
 
 Selamat datang di direktori dokumentasi resmi **PlaceholderAPI (PAPI)** untuk seluruh modul plugin dalam ekosistem **Apexsions**. Direktori ini menyajikan daftar placeholder terlengkap, format nilai, contoh output di dalam server, dan contoh integrasi pada TAB, Scoreboard, Hologram, Actionbar, serta Menu GUI.
@@ -15,7 +15,7 @@ Klik tautan berkas di bawah untuk membuka dokumentasi mendalam masing-masing plu
 
 | Berkas Dokumentasi | Plugin Target | Identifier PAPI | Ringkasan Fungsi Placeholder |
 | :--- | :--- | :--- | :--- |
-| [ApexsionsCore.md](./ApexsionsCore.md) | **ApexsionsCore** | `%apexsions_*%`<br>`%apexsionscore_*%` | Level, XP, Progress Bar, Kerajaan (Kingdom/Region), Rank LuckPerms beranimasi, Custom Title, Territory, Combat Tag, Status Perang, Online per Kingdom, Staff Online, dan Kosmetik. |
+| [ApexsionsCore.md](./ApexsionsCore.md) | **ApexsionsCore** | `%apexsions_*%`<br>`%apexsionscore_*%`<br>`%rel_apexsions_*%` | Level, XP, Progress Bar, Kerajaan (Kingdom/Region), Rank LuckPerms beranimasi, Badge per-viewer (`rank_glyph`/`rank_pill` & relational `%rel_apexsions_rank_glyph%`), Custom HUD & Ikon Mata Uang (`icon_rupiah/diamond/entropy`, `hud_zone`, `hud_compass`), Territory, Combat Tag, War, Online counts, dan Kosmetik. |
 | [ApexsionsEconomy.md](./ApexsionsEconomy.md) | **ApexsionsEconomy** | `%apexsionseconomy_*%` | Multi-Currency (`rupiah` = `Rp.`, `diamond` = `💎`), saldo mentah, saldo terformat, dan total lelang aktif di Auction House. |
 | [ApexsionsBattlepass.md](./ApexsionsBattlepass.md) | **ApexsionsBattlepass** | `%apexsionsbattlepass_*%` | Level Battlepass, XP, Required XP, Battle Coins mentah & terformat (`🪙`), Persentase Progres, Progress Bar visual, Tipe Pass (`CITIZEN`/`SIO`/`EXSIO`), Season aktif, dan sisa waktu season. |
 | [ApexsionsChat.md](./ApexsionsChat.md) | **ApexsionsChat** | `%apexsionschat_*%` | Channel obrolan aktif pemain (`Global`, `Staff`, `Kingdom`), jumlah surat/mail belum terbaca di kotak pos, dan jumlah laporan (`open_reports`) staf. |
@@ -23,7 +23,7 @@ Klik tautan berkas di bawah untuk membuka dokumentasi mendalam masing-masing plu
 | [ApexsionsShop.md](./ApexsionsShop.md) | **ApexsionsShop** | `%apexsionsshop_*%` | Tarif pajak pasar kerajaan (`tax_rate`), pajak murni, total item terdaftar, jumlah kategori toko, serta kondisi cuaca dinamis pengubah harga pasar. |
 | [ApexsionsMedia.md](./ApexsionsMedia.md) | **ApexsionsMedia** | Status & Integrasi | Integrasi banner interaktif, raytrace hover glow, URL action links, serta konsumsi placeholder PAPI dalam metadata banner. |
 | [ApexsionsCustomEnchants.md](./ApexsionsCustomEnchants.md) | **ApexsionsCustomEnchants** | Status & Integrasi | Status integrasi placeholder untuk sistem custom enchantment, trigger set perlengkapan, dan lore item. |
-| [ApexsionsFishing.md](./ApexsionsFishing.md) | **ApexsionsFishing** | `%apexsionsfishing_*%` | Statistik tangkapan ikan, jumlah jenis ikan ditemukan di jurnal, kapasitas & halaman Fishing Vault, kuota umpan virtual, dan rank Top Angler. |
+| [ApexsionsFishing.md](./ApexsionsFishing.md) | **ApexsionsFishing** | `%apexsionsfishing_*%` | Statistik tangkapan `36` ikan 3D, jurnal, brankas, umpan virtual, **Entropy**, **Combo**, **Pity**, status **Global Surge** & **Derby**, zona memancing, tier Auto-Fish, dan rank Top Angler. |
 
 ---
 

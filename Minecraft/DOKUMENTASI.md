@@ -37,15 +37,15 @@ Dokumentasi resmi yang merangkum arsitektur menyeluruh, interaksi antar-plugin, 
                                                     └───────────────────────┘
 ```
 
-1. **`ApexsionsCore`** (`com.apexsions.core.*`): Otoritas wilayah 3 Kerajaan (`Zenithar`, `Solterra`, `Sylvamoor`), progresi level (1-100) & 16 sumber XP, BlueMap polygon rendering, sistem `/rtp` terikat kerajaan, Kingdom War Manager, PvP Combat Tag (15s), proteksi PvP teritorial kerajaan, Title Vault GUI, Particle Cosmetics GUI, sistem Warp GUI & Admin Warp Manager, Player Inspector GUI, kit kerajaan terintegrasi (`/kits`), WebBridge asynchronous delivery queue (Online & Offline), NightCore Native Dialog Input GUI (`CustomInputTextGUI`) untuk Paper 26.2, dan Smart Stacking Engine (Mob Stacking & Dropped Item Stacking uncapped 64+ dengan native floating hologram).
-2. **`ApexsionsChat`** (`com.apexsions.chat.*`): Sistem komunikasi Adventure/MiniMessage dengan channel (`Global`, `Kingdom`, `Staff`), preferensi obrolan GUI (`/channel settings`), ID-Card sosial (`/channel profile <p>`), pamer item (`/showitem`), surat offline (`/mail`), chat games, pengumuman otomatis, sistem nickname kustom & token rename (`/nick`, `/realname`), dan sistem moderasi lapis tiga dengan Staff Reports Investigation Desk 54-slot (`/reports`).
+1. **`ApexsionsCore`** (`com.apexsions.core.*`): Otoritas wilayah 3 Kerajaan (`Zenithar`, `Solterra`, `Sylvamoor`), progresi level (1-100) & 16 sumber XP, BlueMap polygon rendering, `/rtp`, Kingdom War, PvP Combat Tag (15s), proteksi PvP teritorial, Title Vault, Warp GUI & Admin Warp Manager, Player Inspector, `/kits`, WebBridge async, Smart Stacking, `/menu` & `/ac portal`, **3D Weapons Armory (`/weapon`)**, **PacketEvents 0ms Cosmetics & Virtual Armor Skins (`/cosmetics`)**, **V5.5 Custom HUD/Compass/Ribbon Banners/8 Painted Chest Menus (`/hud`)**, serta **V5.6 Native Java RPG UX 7-Zone `ScreenChoreographer`** (6 bingkai tooltip 9-slice, `ActionBarArbiter`, zero-disk `NativeToastManager`, `NativeDialogManager` + `/apexdialogcb`, `FloatingCombatTextManager`, `CombatHudService`, `ServerLinksManager` `/links`, `ApexsionsAudioManager` `/music`, `/guide`, `/rules`, dan `/ac toast|dialog|tooltip|bossbanner`).
+2. **`ApexsionsChat`** (`com.apexsions.chat.*`): Sistem komunikasi Adventure/MiniMessage dengan channel (`Global`, `Kingdom`, `Staff`), preferensi obrolan GUI (`/channel settings`), ID-Card sosial (`/channel profile <p>`), pamer item (`/showitem`), surat offline (`/mail`), **16 pixel-art chat emojis (`/emoji`)**, chat games, **pengumuman zero-disk toast** (`announcements.yml` `delivery: toast`), nickname (`/nick`, `/realname`), dan moderasi lapis tiga dengan Staff Reports Desk 54-slot (`/reports`).
 3. **`ApexsionsEconomy`** (`com.apexsions.economy.*`): Multi-Currency atomic (`Rupiah`, `Diamond`), Transfer (`/pay`), Pasar Lelang (`/ah`) dengan Escrow Claim, Sistem Barter/Trade 12-Slot terintegrasi kerajaan & pajak transportasi lintas-kerajaan, serta dukungan penuh console / web delivery (`/eco give/take/set/reload`).
 4. **`ApexsionsBattlepass`** (`com.apexsions.battlepass.*`): Season battlepass 200 level, Quests (Daily, Weekly, Monthly), Tingkatan Pass (`Citizen`, `Sio`, `Exsio`), Toko Rotasi (*Dynamic Shop*), dan Editor Admin GUI 54-Slot (`/abp`).
 5. **`ApexsionsShop`** (`com.apexsions.shop.*`): Pasar & toko dinamis 6 kategori (`blocks`, `farming`, `food`, `ores`, `mob_drops`, `dyes`), rasio jual dasar **20%**, formula multiplier cuaca & bioma kerajaan, price clamping (85%-120%), siaran tren pasar berkala, dashboard tren `/shop trends`, pajak wilayah per-kerajaan (18%/20%/15%), UI ramah sentuh/Bedrock, dan GUI jual cepat 45-slot (`/sell`).
 6. **`ApexsionsMedia`** (`com.apexsions.media.*`): Sistem render banner/logo gambar multi-tile asinkron (PNG/JPG/URL), raytrace line-of-sight hover glowing & actionbar tooltip, serta aksi interaksi tautan URL web/salin clipboard terkonfirmasi (100% vanilla & Bedrock compatible).
 7. **`ApexsionsCustomEnchants`** (`com.apexsions.customenchants.*`): Dual-Currency Enchanter Gacha GUI (`/ce`), Toko Buku Sihir Spesifik 54-Slot (`/ce shop`), 182 Custom Enchantments lintas 7 tier kekuatan, Mystery & Magic Dust, White & Black Scrolls, Central Admin Hub (`/ace`), Katalog `/ace enchants`, dan Interactive Armor Set Builder (`/ace create`) dengan sinkronisasi ID otomatis.
 8. **`ApexsionsCrates`** (`com.apexsions.crates.*`): Toko Kunci Crate (`/crateshop`), sistem animasi pembukaan berbasis paket (PacketEvents/ProtocolLib), milestone progression, unified tiered effective weight chance formula, dan integrasi hadiah ekonomi / kit.
-9. **`ApexsionsFishing`** (`com.apexsions.fishing.*`): Sistem AFK Fishing interaktif & Active Reel Engine, Rarity & Weight Engine 6-tier (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `SECRET`), Fishing Vault brankas penyimpanan (`/vault`), Toko Penjualan Ikan & Delivery Market (`/fish sell`), Auto-Catch Rods Creator & Upgrade Engine (`/fish shop`), dan Leaderboard Top Angler (`/fish top`) terintegrasi kebijakan pengecualian staf.
+9. **`ApexsionsFishing`** (`com.apexsions.fishing.*`): **Ultimate Fusion Fishing (V5.4–V5.6)**: `36` spesies ikan 3D (`CMD 3001–3036`), `15` joran 3D, `10` pelampung kosmetik 3D (`CMD 2101–2110`), Minigame HUD Pixel-Art 3-Mode (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`) dengan kunci `ActionBarArbiter` P4, Hub 54-slot berlukis, Scales, Entropy (`/fish gut`), 8 Rod Augments (`/fish augment`), 3-class Hybrid Auto-Catch (`/autofish`), Daily Bounties, Global Surge, Derby, Fishing Vault 1–30 halaman (`/vault`), Pasar Ikan (`/fish sell`), serta integrasi V5.6 (tooltip rarity, toast tangkapan langka, & 3D floating catch text).
 
 ---
 
@@ -129,6 +129,21 @@ Dokumentasi resmi yang merangkum arsitektur menyeluruh, interaksi antar-plugin, 
 | `/deathcoords compass` | - | Mengarahkan jarum kompas held-item ke titik kematian | `apexsions.core.deathcoords` | `true` |
 | `/deathcoords <player>`| - | Memeriksa koordinat kematian pemain lain (Staf/Admin) | `apexsions.core.deathcoords.others` | `op` |
 | `/deathcoords tp <p>` | - | Teleportasi cepat staf ke koordinat kematian pemain | `apexsions.core.deathcoords.tp` | `op` |
+| `/menu [compass\|status]` | `/hub` | Menu Utama Apexsions & onboarding menit pertama | `apexsions.command.menu` | `true` |
+| `/hud [toggle\|minimal\|reset]` | `/hudtoggle`, `/kompas` | Menu lukis 36-slot (11 toggle Custom HUD, Damage 3D, Toast, Musik, Dialog) | `apexsions.hud.use` | `true` |
+| `/music [on\|off\|status\|toggle]` | `/musik`, `/bgm` | Kontrol musik latar wilayah & World Boss (4-level ducking) | - | `true` |
+| `/links` | `/web`, `/discord`, `/map`, `/store` | Tautan resmi Apexsions (tersedia juga di layar ESC Pause) | - | `true` |
+| `/guide` | `/panduan`, `/tutorial` | Dialog panduan cepat memulai petualangan | - | `true` |
+| `/rules` | `/aturan` | Dialog ringkasan aturan inti server | - | `true` |
+| `/weapon [gui\|info\|evolve\|list\|give]` | `/weapons`, `/senjata`, `/evo` | Armory GUI & manajemen 51 senjata 3D legendaris | `apexsions.command.weapon` | `true` |
+| `/daily [claim]` | `/harian`, `/checkin`, `/streak` | Hadiah login harian 7 hari berturut-turut (reset 00:00 WIB) | `apexsions.daily.use` | `true` |
+| `/vote [party]` | `/voting`, `/votes` | Dukung server & klaim Vote Keys / Vote Party | - | `true` |
+| `/events` | `/event`, `/jadwal` | Kalender Event Live Apexsions | - | `true` |
+| `/ac portal` | `/ac phase` | Penguncian musiman portal Nether / End (Fase 1) | `apexsions.admin` | `op` |
+| `/ac toast <task\|goal\|challenge> <judul> \| [sub]` | - | Kirim toast global zero-disk (FIFO anti-TAB) | `apexsions.admin` | `op` |
+| `/ac dialog <welcome\|events\|rules\|links> [p\|@a]` | - | Buka dialog native Java `>=1.21.6` ke pemain | `apexsions.admin` | `op` |
+| `/ac tooltip <legendary\|mythic\|secret\|boss\|arcane\|royal\|clear>` | - | Pasang/hapus bingkai tooltip 9-slice pada item di tangan | `apexsions.admin` | `op` |
+| `/ac bossbanner <nama_boss> [subjudul]` | - | Koreografi spawn World Boss (Banner + Horn + Toast + Top HUD + Musik) | `apexsions.admin` | `op` |
 
 ---
 
@@ -154,6 +169,7 @@ Dokumentasi resmi yang merangkum arsitektur menyeluruh, interaksi antar-plugin, 
 | `/apexsionschat clear`| - | Membersihkan layar obrolan server (100 baris kosong) | `apexsionschat.admin` | `op` |
 | `/apexsionschat game start`| - | Memulai paksa chat game mini-event | `apexsionschat.admin` | `op` |
 | `/apexsionschat announce`| - | Menyiarkan pengumuman berkala berikutnya secara instan | `apexsionschat.admin` | `op` |
+| `/emoji [list]` | `/emojis`, `/emote` | Membuka palet 16 emoji pixel-art Apexsions untuk chat | `apexsionschat.emoji` | `true` |
 
 ---
 
@@ -269,6 +285,15 @@ Dokumentasi resmi yang merangkum arsitektur menyeluruh, interaksi antar-plugin, 
 | `/fish top` | `/fish leaderboard`, `/fish peringkat` | Papan peringkat Top Angler | `apexsions.fishing.use` | `true` |
 | `/fish journal` | `/fish pedia`, `/fish jurnal` | Ensiklopedia spesies ikan & hasil tangkapan | `apexsions.fishing.use` | `true` |
 | `/fish bait` | `/fish umpan` | Membuka Toko Kuota Umpan Virtual (`BaitShopGUI`) | `apexsions.fishing.use` | `true` |
+| `/autofish` | `/afish`, `/togglefish`, `/autofishing` | Menyalakan / mematikan mode Auto-Catch Hybrid | `apexsions.fishing.use` | `true` |
+| `/fishingarea [set\|info\|unset]` | `/fisharea`, `/areamancing` | Teleport ke area memancing (`set`/`unset` admin) | `apexsions.fishing.area` / `admin` | `true` / `op` |
+| `/fish scales` | `/fish timbang`, `/fish evaluator` | Evaluasi bobot/skala ikan tangkapan | `apexsions.fishing.use` | `true` |
+| `/fish gut` | `/fish potong`, `/fish entropy` | Konversi ikan menjadi mata uang Entropy | `apexsions.fishing.use` | `true` |
+| `/fish augment` | `/fish augments`, `/fish socket` | Memasang 8 socket Augment pada joran 3D | `apexsions.fishing.use` | `true` |
+| `/fish bounty` | `/fish bounties`, `/fish orders`, `/fish misi` | Pesanan & misi harian memancing | `apexsions.fishing.use` | `true` |
+| `/fish bobber [give\|unlock]` | `/fish pelampung`, `/fish lure` | Mengatur 10 pelampung kosmetik 3D (`CMD 2101–2110`) | `apexsions.fishing.use` / `admin` | `true` / `op` |
+| `/fish surge` / `derby` | `/fish frenzy`, `/fish lomba` | Mengelola event Global Surge & turnamen Derby | `apexsions.fishing.admin` | `op` |
+| `/fish trash` / `autosell` | `/fish autotrash`, `/fish jualotomatis` | Toggle F2P Auto-Trash / Sovereign+ Auto-Sell overflow | `use` / `autosell.overflow` | `true` / `false` |
 | `/fish admin` | - | Panel Administrasi Nelayan (Admin Hub GUI) | `apexsions.fishing.admin` | `op` |
 | `/fish creator` | `/fish create` | Native Dialog Admin Rod Creator GUI | `apexsions.fishing.admin` | `op` |
 | `/fish reload`| - | Memuat ulang konfigurasi ikan, rarity, bioma, dan bobot tangkapan | `apexsions.fishing.admin` | `op` |
@@ -592,3 +617,14 @@ Sistem keamanan terpusat di `ApexsionsCore` (`com.apexsions.core.security.*`) ya
 | `apexsions.bypass.combat` | Admin / OP | Mengecualikan staf dari batas Reach dan KillAura Angle. |
 | `apexsions.bypass.scaffold` | Admin / OP | Mengecualikan dari batas kecepatan penempatan blok. |
 | `apexsions.bypass.cheststealer` | Admin / OP | Mengecualikan dari batas kecepatan klik kontainer. |
+
+---
+
+## ✨ 12. V5.5–V5.6 Native Java RPG UX, `ScreenChoreographer`, 3D Armory & Resource Pack V5.6
+
+Pembaruan PR #12–#19 (`main @ a906e848`, 20 Desember 2026) melengkapi seluruh suite 9 plugin dengan lapisan pengalaman RPG native Java (cadangan aman otomatis untuk Bedrock/Geyser):
+
+- **7-Zone `ScreenChoreographer` (`ApexsionsCore`):** Koordinasi BossBar kompas 16-sektor, Ribbon Banners, 6 bingkai tooltip 9-slice (`TooltipStyleManager`, menjaga filler CMD `9901` transparan), `ActionBarArbiter` (`P4 > P3 > P2 > P1`), zero-disk `NativeToastManager` (FIFO maks-2 / 2,5 detik), `NativeDialogManager` + `PacketEventsDialogSender` (Java `>=1.21.6`, callback sekali pakai `/apexdialogcb`), `FloatingCombatTextManager` (cap 80, menggantikan angka abu-abu ganda `MythicLib`), `CombatHudService`, `ServerLinksManager` (ESC Pause + `/links`), dan `ApexsionsAudioManager` (4-level ducking + `/music`).
+- **3D Weapons Armory & PacketEvents 0ms Cosmetics:** `51` senjata/alat/perisai 3D unik (`/weapon`) dengan efek tebasan 3D serangan dasar & `51` skill MythicMobs (`128` skill aktif bersama `MythicLib 1.7.1`, `MMOItems 6.10.1`, `Oraxen 1.222.1`, `Vulcan 2.9.7.30`, `BetterModel`, `PacketEvents 2.15.0`), plus tracking sayap mulus & virtual Armor Skin (`/cosmetics`).
+- **Resource Pack Java V5.6 (`apexsions-rp-55f7bd90.zip`):** `19,520,269 B`, SHA-1 `55f7bd900714cd8aa99f53bb91eb5e0a6513f04d`, UUID `dfc6a329-b764-4c23-a7e6-18ee8411b5ae`, `5,379` file (`56` `ui_hud` providers, `72` `paper.json` entries, `14` audio OGG Vorbis via `scripts/build_ui_hud_v56_layer.py`).
+- **Verifikasi Cloud CI (Run #94 / #95):** **`201/201` JUnit 5 PASS** (`Core 102`, `Fishing 50`, `Chat 23`, `Shop 12`, `Media 6`, `Battlepass 5`, `Economy 3`; `CustomEnchants` & `Crates` clean compile/shade).
