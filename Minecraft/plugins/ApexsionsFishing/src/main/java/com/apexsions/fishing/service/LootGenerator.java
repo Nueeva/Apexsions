@@ -5,6 +5,8 @@ import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
 import com.apexsions.fishing.model.FishingLootItem;
 import com.apexsions.fishing.model.FishingZone;
+import com.apexsions.fishing.model.RodAugment;
+import com.apexsions.fishing.model.ScalesRiskTier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -48,6 +50,7 @@ public class LootGenerator {
     public final NamespacedKey keyCatcherName;
     public final NamespacedKey keyCatchTime;
     public final NamespacedKey keyCatchType;
+    public final NamespacedKey keyFishWeighed;
 
     private final List<FishingLootItem> fishTable = new ArrayList<>();
     private final List<FishingLootItem> junkTable = new ArrayList<>();
@@ -67,6 +70,7 @@ public class LootGenerator {
         this.keyCatcherName = new NamespacedKey(plugin, "catcher_name");
         this.keyCatchTime = new NamespacedKey(plugin, "catch_time");
         this.keyCatchType = new NamespacedKey(plugin, "catch_type");
+        this.keyFishWeighed = new NamespacedKey(plugin, "fish_weighed");
         reload();
     }
 
@@ -258,6 +262,22 @@ public class LootGenerator {
             luckBonus += (zone.getRarityMultiplier() - 1.0) * 0.35;
         }
 
+        // Socketed Rod Augments (PyroFishingPro-inspired)
+        boolean isDayClear = player.getWorld() != null
+                && !(player.getWorld().getTime() >= 13000L && player.getWorld().getTime() <= 23000L)
+                && !player.getWorld().hasStorm();
+        boolean isWetWeather = player.getWorld() != null
+                && (player.getWorld().hasStorm() || player.getWorld().isThundering());
+        if (isDayClear && plugin.getRodManager().hasAugment(rod, RodAugment.SOLAR_RAGE)) {
+            luckBonus += 0.18;
+        }
+        if (isWetWeather && plugin.getRodManager().hasAugment(rod, RodAugment.CALL_OF_THE_STORM)) {
+            luckBonus += 0.25;
+        }
+        if (plugin.getRodManager().hasAugment(rod, RodAugment.TROPHY_HUNTER)) {
+            luckBonus += 0.15;
+        }
+
         double[] catWeights = computeEffectiveCategoryWeights(cfgWeightFish, cfgWeightJunk, cfgWeightTreasure, lotsLevel, luckBonus, surgeTreasureMult);
         double fishWeight = catWeights[0];
         double junkWeight = catWeights[1];
@@ -408,6 +428,9 @@ public class LootGenerator {
                 pdc.set(keyFishWeight, PersistentDataType.DOUBLE, finalWeight);
 
                 long roundedPrice = calculateFishPrice(chosen.getBasePrice(), finalWeight, minW, maxW);
+                if (plugin.getRodManager().hasAugment(rod, RodAugment.TIDAL_GREED)) {
+                    roundedPrice = Math.max(1L, Math.round(roundedPrice * 1.15));
+                }
                 pdc.set(keyFishPrice, PersistentDataType.DOUBLE, (double) roundedPrice);
 
                 int stars = calculateQualityStars(finalWeight, minW, maxW);
@@ -549,6 +572,92 @@ public class LootGenerator {
         if (meta == null) return 0.0;
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         return pdc.getOrDefault(keyFishWeight, PersistentDataType.DOUBLE, 0.0);
+    }
+
+    public @NotNull FishRarity getFishRarity(@Nullable ItemStack item) {
+        if (!isFish(item)) return FishRarity.COMMON;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return FishRarity.COMMON;
+        String raw = meta.getPersistentDataContainer().get(keyFishRarity, PersistentDataType.STRING);
+        return FishRarity.fromString(raw);
+    }
+
+    public boolean isFishWeighed(@Nullable ItemStack item) {
+        if (!isFish(item)) return false;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return false;
+        return meta.getPersistentDataContainer().getOrDefault(keyFishWeighed, PersistentDataType.BYTE, (byte) 0) == 1;
+    }
+
+    /**
+     * Pure deterministic Entropy yield for passive fishing catches.
+     */
+    public static long calculateCatchEntropy(@NotNull FishRarity rarity, boolean precisionCutting) {
+        long base = switch (rarity) {
+            case COMMON -> 15L;
+            case UNCOMMON -> 30L;
+            case RARE -> 60L;
+            case EPIC -> 140L;
+            case LEGENDARY -> 350L;
+            case SECRET -> 900L;
+        };
+        return precisionCutting ? Math.round(base * 1.30) : base;
+    }
+
+    /**
+     * Pure deterministic Entropy yield for dissolving a fish in the Gutting Station (/fish gut).
+     */
+    public static long calculateGuttingEntropy(@NotNull FishRarity rarity, double weightKg, boolean precisionCutting) {
+        long base = switch (rarity) {
+            case COMMON -> 35L;
+            case UNCOMMON -> 75L;
+            case RARE -> 160L;
+            case EPIC -> 360L;
+            case LEGENDARY -> 900L;
+            case SECRET -> 2400L;
+        };
+        double weightBonus = 1.0 + Math.min(0.50, Math.max(0.0, weightKg) * 0.015);
+        double mult = precisionCutting ? 1.30 : 1.0;
+        return Math.max(10L, Math.round(base * weightBonus * mult));
+    }
+
+    public long calculateGuttingEntropy(@Nullable ItemStack item, boolean precisionCutting) {
+        if (!isFish(item)) return 0L;
+        return calculateGuttingEntropy(getFishRarity(item), getFishWeight(item), precisionCutting) * item.getAmount();
+    }
+
+    /**
+     * Applies a one-time Fish Scales risk-reward result directly to the fish's PDC price/weight & lore.
+     * Returns the updated price, or -1 if already weighed / invalid.
+     */
+    public long applyScaleResult(@NotNull ItemStack item, @NotNull ScalesRiskTier tier, boolean won, double multiplier) {
+        if (!isFish(item) || isFishWeighed(item)) return -1L;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return -1L;
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        double currentPrice = pdc.getOrDefault(keyFishPrice, PersistentDataType.DOUBLE, 0.0);
+        if (currentPrice <= 0.0) return -1L;
+
+        long updatedPrice = Math.max(1L, Math.round(currentPrice * multiplier));
+        double currentWeight = pdc.getOrDefault(keyFishWeight, PersistentDataType.DOUBLE, 1.0);
+        double updatedWeight = Math.max(0.05, Math.round(currentWeight * multiplier * 100.0) / 100.0);
+
+        pdc.set(keyFishPrice, PersistentDataType.DOUBLE, (double) updatedPrice);
+        pdc.set(keyFishWeight, PersistentDataType.DOUBLE, updatedWeight);
+        pdc.set(keyFishWeighed, PersistentDataType.BYTE, (byte) 1);
+
+        List<Component> lore = meta.hasLore() && meta.lore() != null
+                ? new ArrayList<>(meta.lore())
+                : new ArrayList<>();
+        String color = won ? "<green>" : "<red>";
+        String close = won ? "</green>" : "</red>";
+        lore.add(mm.deserialize("<gray>Timbangan (" + tier.getShortLabel() + "):</gray> "
+                + color + "<bold>" + (won ? "NAIK" : "TURUN") + " x" + String.format(Locale.US, "%.2f", multiplier) + "</bold>" + close));
+        lore.add(mm.deserialize("<gold>Harga Final:</gold> <yellow><bold>Rp " + String.format("%,d", updatedPrice) + "</bold></yellow>"
+                + " <dark_gray>(" + String.format(Locale.US, "%.2f", updatedWeight) + " kg)</dark_gray>"));
+        meta.lore(lore);
+        item.setItemMeta(meta);
+        return updatedPrice;
     }
 
     public void applyCatchMutation(@NotNull ItemStack item, @NotNull String label, @NotNull String hex, double priceMultiplier) {

@@ -235,12 +235,15 @@ public class FishingListener implements Listener {
                     awardManualBonusCoreXp(player, res, zone);
 
                     if (res.isFish) {
-                        plugin.getVaultStorage().getStats(player.getUniqueId()).recordCatch(
+                        var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
+                        stats.recordCatch(
                                 res.lootItem.getId(),
                                 res.lootItem.getDisplayName(),
                                 res.weightKg,
                                 res.isSecret
                         );
+                        boolean precCut = plugin.getRodManager().hasAugment(rod, com.apexsions.fishing.model.RodAugment.PRECISION_CUTTING);
+                        stats.addEntropy(LootGenerator.calculateCatchEntropy(res.lootItem.getRarity(), precCut));
                         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
                         if (plugin.getDerbyService() != null) {
                             plugin.getDerbyService().recordCatch(player, res.lootItem.getRarity(), res.weightKg);
@@ -349,7 +352,12 @@ public class FishingListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerToggleSneak(PlayerToggleSneakEvent event) {
         if (event.isSneaking()) {
-            plugin.getMinigameService().tryShake(event.getPlayer());
+            Player player = event.getPlayer();
+            if (plugin.getMinigameService().hasActiveMinigame(player.getUniqueId())) {
+                plugin.getMinigameService().triggerPull(player);
+                return;
+            }
+            plugin.getMinigameService().tryShake(player);
         }
     }
 

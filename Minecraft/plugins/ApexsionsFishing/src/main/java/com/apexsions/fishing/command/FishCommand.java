@@ -2,10 +2,13 @@ package com.apexsions.fishing.command;
 
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.BaitShopGUI;
+import com.apexsions.fishing.gui.FishGuttingGUI;
+import com.apexsions.fishing.gui.FishScalesGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
 import com.apexsions.fishing.gui.FishingBobberGUI;
 import com.apexsions.fishing.gui.FishingBountyGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
+import com.apexsions.fishing.gui.RodAugmentGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
 import com.apexsions.fishing.gui.VaultShopGUI;
 import com.apexsions.fishing.gui.admin.AdminRodCreatorGUI;
@@ -121,6 +124,12 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                     handleDerbyCommand(sender, args);
                     return true;
                 }
+                case "entropy" -> {
+                    if (args.length >= 2 && (args[1].equalsIgnoreCase("give") || args[1].equalsIgnoreCase("set"))) {
+                        handleEntropyAdmin(sender, args);
+                        return true;
+                    }
+                }
                 default -> {}
             }
         }
@@ -174,6 +183,18 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             case "sell", "jual" -> {
                 new FishSellGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+            }
+            case "scales", "timbang", "evaluator" -> {
+                new FishScalesGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_PLACE, 0.7f, 1.3f);
+            }
+            case "gut", "potong", "entropy" -> {
+                new FishGuttingGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.15f);
+            }
+            case "augment", "augments", "socket" -> {
+                new RodAugmentGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.2f);
             }
             case "top", "leaderboard", "peringkat" -> {
                 new FishingLeaderboardGUI(plugin, player).open();
@@ -855,6 +876,52 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 + (next ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NONAKTIF (Mode Manual)</bold></red>")));
     }
 
+    private void handleEntropyAdmin(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sender.sendMessage(plugin.configMessage("no-permission", "<red>Anda tidak memiliki izin untuk menjalankan perintah ini.</red>"));
+            return;
+        }
+        if (args.length < 4) {
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Penggunaan: <white>/fish entropy <give|set> <pemain> <jumlah></white></yellow>"));
+            return;
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        Player target = PlayerResolver.resolveOnline(args[2]);
+        if (target == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Pemain '<target>' tidak sedang online.</red>",
+                    Placeholder.unparsed("target", args[2])
+            ));
+            return;
+        }
+        long amount;
+        try {
+            amount = Long.parseLong(args[3]);
+        } catch (NumberFormatException e) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Jumlah Entropy harus berupa angka bulat.</red>"));
+            return;
+        }
+        if (amount < 0L) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Jumlah Entropy tidak boleh negatif.</red>"));
+            return;
+        }
+        var stats = plugin.getVaultStorage().getStats(target.getUniqueId());
+        if ("give".equals(action)) {
+            stats.addEntropy(amount);
+        } else if ("set".equals(action)) {
+            stats.setEntropy(amount);
+        } else {
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Gunakan aksi <white>give</white> atau <white>set</white>.</yellow>"));
+            return;
+        }
+        plugin.getVaultStorage().savePlayerData(target.getUniqueId());
+        sender.sendMessage(mm.deserialize(
+                plugin.getMessagePrefix() + "<green>Saldo Entropy milik <yellow><target></yellow> kini <light_purple><bold>"
+                        + String.format("%,d", stats.getEntropy()) + " Entropy</bold></light_purple>.</green>",
+                Placeholder.unparsed("target", target.getName())
+        ));
+    }
+
     private boolean isAutoFishCommand(Command command, String label) {
         return command.getName().equalsIgnoreCase("autofish")
                 || label.equalsIgnoreCase("autofish")
@@ -918,6 +985,9 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             list.add("vaultshop");
             list.add("shop");
             list.add("sell");
+            list.add("scales");
+            list.add("gut");
+            list.add("augment");
             list.add("top");
             list.add("journal");
             list.add("bait");
@@ -932,6 +1002,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 list.add("admin");
                 list.add("creator");
                 list.add("give");
+                list.add("entropy");
                 list.add("zone");
                 list.add("reload");
             }
@@ -1012,6 +1083,13 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 if (num.startsWith(args[1].trim())) pages.add(num);
             }
             return pages;
+        }
+
+        if (args.length == 2 && args[0].equalsIgnoreCase("entropy") && sender.hasPermission("apexsions.fishing.admin")) {
+            return List.of("give", "set").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("entropy") && sender.hasPermission("apexsions.fishing.admin")) {
+            return PlayerResolver.completePlayerNames(sender, args[2]);
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("bait") || args[0].equalsIgnoreCase("umpan")) && sender.hasPermission("apexsions.fishing.admin")) {

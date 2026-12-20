@@ -504,6 +504,8 @@ public class AFKFishingService {
                     result.weightKg,
                     result.isSecret
             );
+            boolean precCut = plugin.getRodManager().hasAugment(currentRod, com.apexsions.fishing.model.RodAugment.PRECISION_CUTTING);
+            stats.addEntropy(LootGenerator.calculateCatchEntropy(result.lootItem.getRarity(), precCut));
             if (plugin.getDerbyService() != null) {
                 plugin.getDerbyService().recordCatch(player, result.lootItem.getRarity(), result.weightKg);
             }

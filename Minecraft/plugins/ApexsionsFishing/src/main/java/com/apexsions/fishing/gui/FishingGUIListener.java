@@ -32,6 +32,12 @@ public class FishingGUIListener implements Listener {
             gui.handleClick(event);
         } else if (holder instanceof FishSellGUI gui) {
             gui.handleClick(event);
+        } else if (holder instanceof FishScalesGUI gui) {
+            gui.handleClick(event);
+        } else if (holder instanceof FishGuttingGUI gui) {
+            gui.handleClick(event);
+        } else if (holder instanceof RodAugmentGUI gui) {
+            gui.handleClick(event);
         } else if (holder instanceof FishingProfileGUI gui) {
             gui.handleClick(event);
         } else if (holder instanceof FishingLeaderboardGUI gui) {
@@ -63,7 +69,12 @@ public class FishingGUIListener implements Listener {
             gui.handleDrag(event);
         } else if (holder instanceof FishSellGUI gui) {
             gui.handleDrag(event);
-        } else if (holder instanceof VaultShopGUI
+        } else if (holder instanceof FishScalesGUI gui) {
+            gui.handleDrag(event);
+        } else if (holder instanceof FishGuttingGUI gui) {
+            gui.handleDrag(event);
+        } else if (holder instanceof RodAugmentGUI
+                || holder instanceof VaultShopGUI
                 || holder instanceof RodShopGUI
                 || holder instanceof BaitShopGUI
                 || holder instanceof FishingProfileGUI
@@ -86,6 +97,10 @@ public class FishingGUIListener implements Listener {
         if (holder instanceof FishingVaultGUI gui) {
             gui.handleClose(event);
         } else if (holder instanceof FishSellGUI gui) {
+            gui.handleClose(event);
+        } else if (holder instanceof FishScalesGUI gui) {
+            gui.handleClose(event);
+        } else if (holder instanceof FishGuttingGUI gui) {
             gui.handleClose(event);
         } else if (holder instanceof NumericAdjusterGUI gui) {
             gui.handleClose(event);

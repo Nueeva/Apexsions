@@ -18,6 +18,7 @@ public class PlayerFishingStats {
     private int secretCatches;
     private final Map<String, Double> personalBestPerSpecies = new HashMap<>();
     private int virtualBait = 0;
+    private long entropy = 0L;
     private boolean autoFishingEnabled = true;
     private boolean autoTrashJunk = false;
     private boolean autoSellOverflow = false;
@@ -132,6 +133,29 @@ public class PlayerFishingStats {
     public boolean consumeVirtualBait() {
         if (this.virtualBait > 0) {
             this.virtualBait--;
+            return true;
+        }
+        return false;
+    }
+
+    public long getEntropy() {
+        return entropy;
+    }
+
+    public void setEntropy(long entropy) {
+        this.entropy = Math.max(0L, entropy);
+    }
+
+    public void addEntropy(long amount) {
+        if (amount > 0L) {
+            this.entropy = Math.max(0L, this.entropy + amount);
+        }
+    }
+
+    public boolean spendEntropy(long amount) {
+        if (amount <= 0L) return true;
+        if (this.entropy >= amount) {
+            this.entropy -= amount;
             return true;
         }
         return false;
