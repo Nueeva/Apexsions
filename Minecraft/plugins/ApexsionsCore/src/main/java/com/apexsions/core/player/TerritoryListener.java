@@ -2,6 +2,7 @@ package com.apexsions.core.player;
 
 import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.region.Region;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Location;
 import org.bukkit.Sound;
