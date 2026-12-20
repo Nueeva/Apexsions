@@ -173,6 +173,20 @@ final class PacketEventsPassengerBridge {
         } catch (Throwable ignored) {}
     }
 
+    void sendSelfVirtualArmorSlot(Player owner, int containerSlot, org.bukkit.inventory.ItemStack bukkitItem) {
+        if (!active || owner == null || !owner.isOnline() || bukkitItem == null) return;
+        try {
+            User user = PacketEvents.getAPI().getPlayerManager().getUser(owner);
+            if (user != null) {
+                com.github.retrooper.packetevents.protocol.item.ItemStack peItem =
+                        io.github.retrooper.packetevents.util.SpigotConversionUtil.fromBukkitItemStack(bukkitItem);
+                user.sendPacketSilently(new com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot(
+                        0, 0, containerSlot, peItem
+                ));
+            }
+        } catch (Throwable ignored) {}
+    }
+
     private static int[] extractRealPassengerIds(Player owner) {
         List<Entity> real = owner.getPassengers();
         if (real.isEmpty()) {

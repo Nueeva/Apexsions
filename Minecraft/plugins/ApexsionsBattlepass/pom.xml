@@ -35,7 +35,13 @@
         </repository>
         <repository>
             <id>placeholderapi</id>
-            <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
+            <url>https://repo.glaremasters.me/repository/public/</url>
+            <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+        <repository>
+            <id>placeholderapi-scarsz</id>
+            <url>https://nexus.scarsz.me/content/groups/public/</url>
+            <snapshots><enabled>false</enabled></snapshots>
         </repository>
         <repository>
             <id>jitpack</id>
@@ -75,18 +81,20 @@
             <version>3.49.1.0</version>
         </dependency>
 
-        <!-- ApexsionsCore Dependency (for XP sync and Kingdom progression) -->
+        <!-- ApexsionsCore Dependency (Provided at runtime by server plugin) -->
         <dependency>
             <groupId>com.apexsions.core</groupId>
             <artifactId>ApexsionsCore</artifactId>
             <version>1.0.0</version>
+            <scope>provided</scope>
         </dependency>
 
-        <!-- ApexsionsEconomy Dependency (for multi-currency exp-shop integration) -->
+        <!-- ApexsionsEconomy Dependency (Provided at runtime by server plugin) -->
         <dependency>
             <groupId>com.apex</groupId>
             <artifactId>ApexsionsEconomy</artifactId>
             <version>1.0.0</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- JUnit 5 for Testing -->

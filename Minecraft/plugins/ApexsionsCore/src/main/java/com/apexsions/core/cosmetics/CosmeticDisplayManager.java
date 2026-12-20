@@ -56,10 +56,11 @@ public class CosmeticDisplayManager implements Listener {
 
     public static final float PLAYER_PASSENGER_ANCHOR_Y = 1.80f;
 
-    private static final double RESPAWN_JUMP_SQ = 256.0; // 16 blocks
-    private static final double CHUNK_SYNC_SQ = 16.0;    // 4 blocks when client-side mounted
+    private static final double RESPAWN_JUMP_SQ = 1024.0; // 32 blocks (avoid destroying mounted displays during sprints)
+    private static final double CHUNK_SYNC_SQ = 256.0;    // 16 blocks (sync once per chunk, never pop every 4 blocks!)
     private static final long FLAP_COOLDOWN_MS = 1500L;
-    private static final int MOUNT_REFRESH_INTERVAL_TICKS = 20;
+    private static final int MOUNT_REFRESH_INTERVAL_TICKS = 200; // 10s safety net; PacketEvents listener handles live sync
+    private static final float SNEAK_Y_DROP = 0.26f;
 
     public record CosmeticCalibration(float scale, float yAdjust) {}
 
@@ -68,8 +69,10 @@ public class CosmeticDisplayManager implements Listener {
     private final Map<UUID, ItemDisplay> headDisplays = new ConcurrentHashMap<>();
     private final Map<UUID, String> wingItemIds = new ConcurrentHashMap<>();
     private final Map<UUID, String> headItemIds = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> lastSneakState = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> playerEntityIds = new ConcurrentHashMap<>();
     private final Map<UUID, Long> flapCooldowns = new ConcurrentHashMap<>();
+    private final Set<UUID> openInventoryPlayers = ConcurrentHashMap.newKeySet();
 
     private final PacketEventsPassengerBridge passengerBridge;
     private int tickCounter = 0;
@@ -107,6 +110,12 @@ public class CosmeticDisplayManager implements Listener {
     public static float computeMountedYTranslation(boolean isWing, float yAdjust) {
         float targetBase = isWing ? 1.42f : 1.55f;
         return (targetBase - PLAYER_PASSENGER_ANCHOR_Y) + yAdjust;
+    }
+
+    public static float computeMountedYTranslation(boolean isWing, float yAdjust, boolean sneaking) {
+        // Tuck wings slightly lower onto the shoulder blades (-0.12f) and smoothly follow crouching (-0.26f)
+        float base = computeMountedYTranslation(isWing, yAdjust) + (isWing ? -0.12f : 0.0f);
+        return sneaking ? (base - SNEAK_Y_DROP) : base;
     }
 
     /**
@@ -173,6 +182,8 @@ public class CosmeticDisplayManager implements Listener {
         removeAll(headDisplays);
         wingItemIds.clear();
         headItemIds.clear();
+        lastSneakState.clear();
+        openInventoryPlayers.clear();
         playerEntityIds.clear();
         flapCooldowns.clear();
     }
@@ -240,6 +251,15 @@ public class CosmeticDisplayManager implements Listener {
                 passengerBridge.sendCurrentMountToViewer(owner, javaViewer);
             }
         }
+        CosmeticsManager cm = plugin.getCosmeticsManager();
+        if (cm != null) {
+            for (Player owner : Bukkit.getOnlinePlayers()) {
+                CosmeticItem skin = cm.getActiveCosmeticItem(owner.getUniqueId(), CosmeticType.ARMOR_SKIN);
+                if (skin != null && skin.getEquipmentAssetId() != null) {
+                    sendVirtualArmorToViewer(owner, javaViewer, skin.getEquipmentAssetId());
+                }
+            }
+        }
     }
 
     public void refreshPlayer(Player player, CosmeticItem wings, CosmeticItem head) {
@@ -279,7 +299,8 @@ public class CosmeticDisplayManager implements Listener {
             return;
         }
         CosmeticCalibration cal = getCalibration(item);
-        float yTrans = mounted ? computeMountedYTranslation(isWing, cal.yAdjust()) : cal.yAdjust();
+        boolean sneaking = player.isSneaking();
+        float yTrans = mounted ? computeMountedYTranslation(isWing, cal.yAdjust(), sneaking) : cal.yAdjust();
         Transformation tx = new Transformation(
                 new Vector3f(0f, yTrans, 0f),
                 new Quaternionf(),
@@ -305,9 +326,10 @@ public class CosmeticDisplayManager implements Listener {
             entity.setItemStack(stack);
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.HEAD);
             entity.setBillboard(Display.Billboard.FIXED);
-            entity.setTeleportDuration(mounted ? 0 : 1);
+            // 2-tick smooth yaw/transform interpolation keeps wings glued cleanly while turning/running
+            entity.setTeleportDuration(2);
             entity.setInterpolationDelay(0);
-            entity.setInterpolationDuration(1);
+            entity.setInterpolationDuration(2);
             entity.setShadowRadius(0f);
             entity.setShadowStrength(0f);
             entity.setViewRange(0.85f);
@@ -391,10 +413,13 @@ public class CosmeticDisplayManager implements Listener {
             }
             CosmeticItem wings = cm.getActiveCosmeticItem(uuid, CosmeticType.WINGS);
             CosmeticItem head = cm.getActiveCosmeticItem(uuid, CosmeticType.HEAD);
+            boolean sneaking = player.isSneaking();
+            Boolean prevSneak = lastSneakState.put(uuid, sneaking);
+            boolean sneakChanged = prevSneak != null && prevSneak != sneaking;
 
             boolean needsRemount = false;
             if (wings != null) {
-                if (syncDisplay(player, wingDisplays, wingItemIds, wings, computeWingLocation(player, mounted), true, mounted)) {
+                if (syncDisplay(player, wingDisplays, wingItemIds, wings, computeWingLocation(player, mounted), true, mounted, sneakChanged)) {
                     needsRemount = true;
                 }
                 checkWingFlap(player);
@@ -404,7 +429,7 @@ public class CosmeticDisplayManager implements Listener {
             }
 
             if (head != null) {
-                if (syncDisplay(player, headDisplays, headItemIds, head, computeHeadLocation(player, mounted), false, mounted)) {
+                if (syncDisplay(player, headDisplays, headItemIds, head, computeHeadLocation(player, mounted), false, mounted, sneakChanged)) {
                     needsRemount = true;
                 }
             } else if (headDisplays.containsKey(uuid)) {
@@ -428,7 +453,8 @@ public class CosmeticDisplayManager implements Listener {
                                 CosmeticItem item,
                                 Location target,
                                 boolean isWing,
-                                boolean mounted) {
+                                boolean mounted,
+                                boolean sneakChanged) {
         ItemDisplay display = map.get(player.getUniqueId());
         if (display == null || !display.isValid() || display.isDead()
                 || !display.getWorld().equals(target.getWorld())
@@ -437,8 +463,20 @@ public class CosmeticDisplayManager implements Listener {
             return true;
         }
         if (mounted) {
-            // Client already locks XYZ to player at 0ms FPS; only rotate smoothly & sync chunk every ~4 blocks
+            // Smoothly lock rotation to body/head yaw and dynamically shift Y on crouch without detaching
             display.setRotation(target.getYaw(), target.getPitch());
+            if (sneakChanged) {
+                CosmeticCalibration cal = getCalibration(item);
+                float yTrans = computeMountedYTranslation(isWing, cal.yAdjust(), player.isSneaking());
+                display.setInterpolationDelay(0);
+                display.setInterpolationDuration(2);
+                display.setTransformation(new Transformation(
+                        new Vector3f(0f, yTrans, 0f),
+                        new Quaternionf(),
+                        new Vector3f(cal.scale(), cal.scale(), cal.scale()),
+                        new Quaternionf()
+                ));
+            }
             if (display.getLocation().distanceSquared(target) > CHUNK_SYNC_SQ) {
                 display.teleport(target);
                 return true;
@@ -483,14 +521,133 @@ public class CosmeticDisplayManager implements Listener {
                 piece.resetData(DataComponentTypes.EQUIPPABLE);
             } else {
                 Equippable eq = Equippable.equippable(slot)
-                        .assetId(Key.key("apexsions", assetId.toLowerCase()))
+                        .assetId(Key.key("apexsions", assetId.toLowerCase(Locale.ROOT)))
                         .build();
                 piece.setData(DataComponentTypes.EQUIPPABLE, eq);
             }
             player.getInventory().setItem(slot, piece);
             modified++;
         }
+
+        // Also broadcast packet-only virtual armor overlay for EMPTY armor slots so Skin Armor is
+        // immediately visible in 3rd-person & to nearby Java players even when unarmored in Lobby!
+        refreshVirtualArmorOverlay(player, assetId);
         return modified;
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    private ItemStack createVirtualArmorPiece(EquipmentSlot slot, String assetId) {
+        Material baseMat = switch (slot) {
+            case HEAD -> Material.IRON_HELMET;
+            case CHEST -> Material.IRON_CHESTPLATE;
+            case LEGS -> Material.IRON_LEGGINGS;
+            case FEET -> Material.IRON_BOOTS;
+            default -> Material.IRON_CHESTPLATE;
+        };
+        ItemStack stack = new ItemStack(baseMat);
+        Equippable eq = Equippable.equippable(slot)
+                .assetId(Key.key("apexsions", assetId.toLowerCase(Locale.ROOT)))
+                .build();
+        stack.setData(DataComponentTypes.EQUIPPABLE, eq);
+        return stack;
+    }
+
+    public void refreshVirtualArmorOverlay(Player owner, String assetId) {
+        if (owner == null || !owner.isOnline() || !plugin.isEnabled()) return;
+        for (Player viewer : owner.getWorld().getPlayers()) {
+            if (!viewer.isOnline() || viewer.getUniqueId().equals(owner.getUniqueId())) continue;
+            if (ResourcePackTracker.isBedrockPlayer(viewer.getUniqueId())) continue;
+            sendVirtualArmorToViewer(owner, viewer, assetId);
+        }
+        refreshSelfVirtualArmor(owner, assetId);
+    }
+
+    private void sendVirtualArmorToViewer(Player owner, Player javaViewer, String assetId) {
+        if (owner == null || javaViewer == null || !javaViewer.isOnline()) return;
+        if (ResourcePackTracker.isBedrockPlayer(javaViewer.getUniqueId())) return;
+        if (owner.getUniqueId().equals(javaViewer.getUniqueId())) return;
+
+        Map<EquipmentSlot, ItemStack> equipMap = new java.util.EnumMap<>(EquipmentSlot.class);
+        boolean has3dHead = headDisplays.containsKey(owner.getUniqueId());
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack real = owner.getInventory().getItem(slot);
+            boolean empty = (real == null || real.getType().isAir());
+            if (assetId != null && !assetId.isBlank() && empty) {
+                if (slot == EquipmentSlot.HEAD && has3dHead) {
+                    equipMap.put(slot, new ItemStack(Material.AIR));
+                } else {
+                    equipMap.put(slot, createVirtualArmorPiece(slot, assetId));
+                }
+            } else {
+                equipMap.put(slot, real != null ? real : new ItemStack(Material.AIR));
+            }
+        }
+        try {
+            javaViewer.sendEquipmentChange(owner, equipMap);
+        } catch (Throwable ignored) {}
+    }
+
+    private void refreshSelfVirtualArmor(Player owner, String assetId) {
+        if (owner == null || !owner.isOnline()) return;
+        if (ResourcePackTracker.isBedrockPlayer(owner.getUniqueId())) return;
+        if (assetId == null || assetId.isBlank() || openInventoryPlayers.contains(owner.getUniqueId())) {
+            owner.updateInventory();
+            return;
+        }
+        if (passengerBridge == null || !passengerBridge.isActive()) return;
+        boolean has3dHead = headDisplays.containsKey(owner.getUniqueId());
+        // Vanilla player container slot IDs: 5=HEAD, 6=CHEST, 7=LEGS, 8=FEET
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        int[] containerSlots = {5, 6, 7, 8};
+        for (int i = 0; i < slots.length; i++) {
+            ItemStack real = owner.getInventory().getItem(slots[i]);
+            if (real == null || real.getType().isAir()) {
+                if (slots[i] == EquipmentSlot.HEAD && has3dHead) continue;
+                passengerBridge.sendSelfVirtualArmorSlot(owner, containerSlots[i], createVirtualArmorPiece(slots[i], assetId));
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onArmorChange(com.destroystokyo.paper.event.player.PlayerArmorChangeEvent event) {
+        Player player = event.getPlayer();
+        CosmeticsManager cm = plugin.getCosmeticsManager();
+        if (cm == null) return;
+        CosmeticItem activeSkin = cm.getActiveCosmeticItem(player.getUniqueId(), CosmeticType.ARMOR_SKIN);
+        if (activeSkin == null || activeSkin.getEquipmentAssetId() == null) return;
+        String assetId = activeSkin.getEquipmentAssetId();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline()) {
+                applyArmorSkin(player, assetId);
+            }
+        }, 1L);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onInventoryOpen(org.bukkit.event.inventory.InventoryOpenEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        openInventoryPlayers.add(player.getUniqueId());
+        CosmeticsManager cm = plugin.getCosmeticsManager();
+        if (cm != null && cm.getActiveCosmeticItem(player.getUniqueId(), CosmeticType.ARMOR_SKIN) != null) {
+            player.updateInventory();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onInventoryClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        openInventoryPlayers.remove(player.getUniqueId());
+        CosmeticsManager cm = plugin.getCosmeticsManager();
+        if (cm == null) return;
+        CosmeticItem skin = cm.getActiveCosmeticItem(player.getUniqueId(), CosmeticType.ARMOR_SKIN);
+        if (skin != null && skin.getEquipmentAssetId() != null) {
+            String assetId = skin.getEquipmentAssetId();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && !openInventoryPlayers.contains(player.getUniqueId())) {
+                    refreshVirtualArmorOverlay(player, assetId);
+                }
+            }, 2L);
+        }
     }
 
     public static boolean isArmorMaterial(Material mat) {
@@ -512,6 +669,10 @@ public class CosmeticDisplayManager implements Listener {
             refreshPlayer(p,
                     plugin.getCosmeticsManager().getActiveCosmeticItem(p.getUniqueId(), CosmeticType.WINGS),
                     plugin.getCosmeticsManager().getActiveCosmeticItem(p.getUniqueId(), CosmeticType.HEAD));
+            CosmeticItem skin = plugin.getCosmeticsManager().getActiveCosmeticItem(p.getUniqueId(), CosmeticType.ARMOR_SKIN);
+            if (skin != null && skin.getEquipmentAssetId() != null) {
+                applyArmorSkin(p, skin.getEquipmentAssetId());
+            }
         }, 15L);
     }
 
@@ -523,6 +684,8 @@ public class CosmeticDisplayManager implements Listener {
             passengerBridge.untrackViewer(uuid);
         }
         playerEntityIds.remove(uuid);
+        lastSneakState.remove(uuid);
+        openInventoryPlayers.remove(uuid);
         flapCooldowns.remove(uuid);
     }
 

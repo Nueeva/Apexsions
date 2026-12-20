@@ -178,21 +178,21 @@ public class ApexsionsHudManager implements Listener {
             boolean thunder,
             @NotNull ZoneInfo zone
     ) {
-        Component sep = mm.deserialize(" <dark_gray>·</dark_gray> ");
+        net.kyori.adventure.key.Key defaultFont = net.kyori.adventure.key.Key.key("minecraft", "default");
+        Component sep = mm.deserialize(" <dark_gray>·</dark_gray> ").font(defaultFont);
         Component result = Component.empty();
         boolean hasAny = false;
 
         if (prefs.isClockEnabled()) {
             String timeStr = UiHudGlyphs.formatWorldTime(timeTicks);
             String weatherLabel = UiHudGlyphs.resolveWeatherLabel(timeTicks, storm, thunder);
-            Component clockPart;
-            if (hasPack) {
-                String icon = UiHudGlyphs.resolveWeatherIconGlyph(timeTicks, storm, thunder);
-                clockPart = UiHudGlyphs.uiGlyph(icon)
-                        .append(mm.deserialize(" <#e2f0ff>" + timeStr + "</#e2f0ff> <gray>" + weatherLabel + "</gray>"));
-            } else {
-                clockPart = mm.deserialize("<#e2f0ff>" + timeStr + "</#e2f0ff> <gray>" + weatherLabel + "</gray>");
-            }
+            Component clockText = mm.deserialize("<#e2f0ff>" + timeStr + "</#e2f0ff> <gray>" + weatherLabel + "</gray>").font(defaultFont);
+            Component clockPart = hasPack
+                    ? Component.empty()
+                            .append(UiHudGlyphs.uiGlyph(UiHudGlyphs.resolveWeatherIconGlyph(timeTicks, storm, thunder)))
+                            .append(Component.space().font(defaultFont))
+                            .append(clockText)
+                    : clockText;
             result = result.append(clockPart);
             hasAny = true;
         }
@@ -201,20 +201,20 @@ public class ApexsionsHudManager implements Listener {
             if (hasAny) result = result.append(sep);
             Component compassPart = hasPack
                     ? UiHudGlyphs.uiGlyph(UiHudGlyphs.compassGlyphForYaw(yaw))
-                    : mm.deserialize("<#f5c542><bold>[" + UiHudGlyphs.compassLabelForYaw(yaw) + "]</bold></#f5c542>");
+                    : mm.deserialize("<#f5c542><bold>[" + UiHudGlyphs.compassLabelForYaw(yaw) + "]</bold></#f5c542>").font(defaultFont);
             result = result.append(compassPart);
             hasAny = true;
         }
 
         if (prefs.isRegionEnabled()) {
             if (hasAny) result = result.append(sep);
-            Component regionPart;
-            if (hasPack) {
-                regionPart = UiHudGlyphs.uiGlyph(UiHudGlyphs.ICON_CREST)
-                        .append(mm.deserialize(" <" + zone.hex + "><bold>" + zone.displayName + "</bold></" + zone.hex + ">"));
-            } else {
-                regionPart = mm.deserialize("<" + zone.hex + "><bold>" + zone.displayName + "</bold></" + zone.hex + ">");
-            }
+            Component zoneText = mm.deserialize("<" + zone.hex + "><bold>" + zone.displayName + "</bold></" + zone.hex + ">").font(defaultFont);
+            Component regionPart = hasPack
+                    ? Component.empty()
+                            .append(UiHudGlyphs.uiGlyph(UiHudGlyphs.ICON_CREST))
+                            .append(Component.space().font(defaultFont))
+                            .append(zoneText)
+                    : zoneText;
             result = result.append(regionPart);
         }
 
