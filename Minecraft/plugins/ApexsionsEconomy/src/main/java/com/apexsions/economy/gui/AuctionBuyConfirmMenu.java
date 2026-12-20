@@ -26,6 +26,38 @@ public class AuctionBuyConfirmMenu extends Gui {
     }
 
     @Override
+    public void open() {
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                ItemStack item = listing.getItemStack();
+                Currency curr = plugin.getCurrencyRegistry().get(listing.getCurrencyId());
+                String itemName = item != null ? ItemSerializer.getItemDisplayName(item) : "Item";
+                String priceStr = NumberFormatUtil.format(listing.getPrice(), curr);
+                com.apexsions.core.api.ApexsionsCoreProvider.get().showConfirmDialog(
+                        player,
+                        "<#4ade80><bold>Konfirmasi Beli Lelang</bold></#4ade80>",
+                        List.of(
+                                "<gray>Barang: <yellow>" + itemName + "</yellow></gray>",
+                                "<gray>Penjual: <white>" + listing.getSellerName() + "</white></gray>",
+                                "<gray>Harga: <green><bold>" + priceStr + "</bold></green></gray>"
+                        ),
+                        item,
+                        "<green><bold>✓ Beli Sekarang</bold></green>",
+                        () -> {
+                            plugin.getAuctionService().buyAuction(player, listing.getId());
+                            if (parent != null) parent.open();
+                        },
+                        "<red>✖ Kembali</red>",
+                        () -> { if (parent != null) parent.open(); },
+                        super::open
+                );
+                return;
+            }
+        } catch (Throwable ignored) {}
+        super.open();
+    }
+
+    @Override
     public void initialize() {
         fillBackground();
 

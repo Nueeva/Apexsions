@@ -191,6 +191,12 @@ public class KingdomConfirmGUI implements Listener {
 
         // Confirm (Slot 11)
         if (slot == 11) {
+            executePledge(player, kingdomKey);
+        }
+    }
+
+    public void executePledge(Player player, String kingdomKey) {
+        {
             Optional<Region> regionOpt = plugin.getRegionManager().getRegion(kingdomKey);
             if (regionOpt.isEmpty()) {
                 player.sendMessage(mm.deserialize("<red>Kerajaan tidak ditemukan!</red>"));
@@ -241,7 +247,17 @@ public class KingdomConfirmGUI implements Listener {
             player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <green>Sumpah setia resmi diterima. Selamat datang di </green>" + region.getDisplayName() + "<green>.</green>"));
             player.sendMessage(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <gray>Petualanganmu dimulai. Teleportasi ke ibukota...</gray>"));
 
-            // 3. Broadcast to server
+            // 3. Broadcast to server + V5.6 CHALLENGE Toast
+            if (plugin.getNativeToastManager() != null) {
+                plugin.getNativeToastManager().broadcastToast(
+                        com.apexsions.core.ui.NativeToastManager.ToastFrame.CHALLENGE,
+                        new ItemStack(region.getKey().equalsIgnoreCase("ZENITHAR") ? Material.GOLD_BLOCK
+                                : region.getKey().equalsIgnoreCase("SOLTERRA") ? Material.REDSTONE_BLOCK : Material.DIAMOND_BLOCK),
+                        "<#f5c542><bold>Warga Baru " + region.getKey().toUpperCase(java.util.Locale.ROOT) + "!</bold></#f5c542>",
+                        "<white>" + mm.escapeTags(player.getName()) + "</white> <gray>resmi bersumpah setia!</gray>",
+                        false, "pledge:" + player.getName()
+                );
+            }
             Bukkit.broadcast(mm.deserialize("<#f5c542>Kerajaan</#f5c542> <dark_gray>·</dark_gray> <white>" + player.getName() + "</white> <gray>resmi bersumpah setia kepada </gray>" + region.getDisplayName() + "<gray>.</gray>"));
 
             // Teleport player to kingdom spawn

@@ -722,6 +722,19 @@ public class CrateManager extends AbstractManager<CratesPlugin> {
                 .replace(crate.replacePlaceholders())
                 .replace(reward.replacePlaceholders())
             );
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    var coreApi = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                    coreApi.playJackpotBurst(player.getLocation());
+                    coreApi.broadcastToast(
+                            "CHALLENGE",
+                            reward.getPreviewItem(),
+                            "<#f5c542><bold>Crate Jackpot!</bold></#f5c542>",
+                            "<white>" + player.getName() + "</white> <gray>membuka</gray> <gold>" + crate.getName() + "</gold>",
+                            false, "crate_jp:" + player.getName()
+                    );
+                }
+            } catch (Throwable ignored) {}
         }
 
         this.addRollCount(player, reward);

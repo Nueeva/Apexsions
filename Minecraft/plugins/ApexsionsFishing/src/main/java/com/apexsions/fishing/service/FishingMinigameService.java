@@ -335,6 +335,11 @@ public class FishingMinigameService {
                 bossBar
         );
         activeSessions.put(uuid, session);
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                com.apexsions.core.api.ApexsionsCoreProvider.get().setFishingMinigameActive(uuid, true);
+            }
+        } catch (Throwable ignored) {}
 
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tickSession(uuid), 1L, 2L);
         minigameTasks.put(uuid, task);
@@ -539,7 +544,16 @@ public class FishingMinigameService {
             String hint = outcome.inside
                     ? "<green>Pertahankan ikan di dalam rakit!</green>"
                     : "<yellow>Klik / Tahan Shift untuk kejar ikan!</yellow>";
-            player.sendActionBar(mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Fisch Raft", pctInt, hint)));
+            Component abComp = mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Fisch Raft", pctInt, hint));
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    com.apexsions.core.api.ApexsionsCoreProvider.get().sendActionBar(player, 4, abComp, 30);
+                } else {
+                    player.sendActionBar(abComp);
+                }
+            } catch (Throwable ignored) {
+                player.sendActionBar(abComp);
+            }
         } else {
             String track = renderBarTrack(
                     session.physics.barPos,
@@ -548,9 +562,18 @@ public class FishingMinigameService {
                     outcome.inside,
                     DEFAULT_TRACK_SLOTS
             );
-            player.sendActionBar(mm.deserialize(
+            Component abComp = mm.deserialize(
                     "<dark_gray>[</dark_gray>" + track + "<dark_gray>]</dark_gray> <yellow>" + pctInt
-                            + "%</yellow> <dark_gray>|</dark_gray> <white>Klik / Tahan Shift</white>"));
+                            + "%</yellow> <dark_gray>|</dark_gray> <white>Klik / Tahan Shift</white>");
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    com.apexsions.core.api.ApexsionsCoreProvider.get().sendActionBar(player, 4, abComp, 30);
+                } else {
+                    player.sendActionBar(abComp);
+                }
+            } catch (Throwable ignored) {
+                player.sendActionBar(abComp);
+            }
         }
 
         if (session.elapsedTicks % 6 == 0) {
@@ -875,6 +898,11 @@ public class FishingMinigameService {
 
     private void removeSessionHandles(@NotNull UUID uuid, @Nullable Player player, @Nullable BossBar bossBar) {
         activeSessions.remove(uuid);
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                com.apexsions.core.api.ApexsionsCoreProvider.get().setFishingMinigameActive(uuid, false);
+            }
+        } catch (Throwable ignored) {}
         BukkitTask task = minigameTasks.remove(uuid);
         if (task != null) {
             task.cancel();
@@ -890,6 +918,11 @@ public class FishingMinigameService {
     public void cancelAllSessions() {
         for (UUID uuid : activeSessions.keySet()) {
             MinigameSession session = activeSessions.remove(uuid);
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    com.apexsions.core.api.ApexsionsCoreProvider.get().setFishingMinigameActive(uuid, false);
+                }
+            } catch (Throwable ignored) {}
             Player player = Bukkit.getPlayer(uuid);
             if (player != null && session != null && session.bossBar != null) {
                 try {

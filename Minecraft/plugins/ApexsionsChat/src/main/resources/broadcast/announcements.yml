@@ -6,6 +6,7 @@ announcements:
   enabled: true
   interval-seconds: 1200 # Setiap 20 menit
   random-order: false
+  delivery: toast # toast (Java kartu pojok kanan atas + chat fallback Bedrock) | chat
   prefix: "<dark_gray>[<color:#38bdf8>Info</color>]</dark_gray> "
 
   messages:

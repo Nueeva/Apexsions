@@ -603,6 +603,13 @@ public class LegendaryWeaponManager implements Listener {
             vfx.spawnBillboardVfx(hitLoc.clone().add(0, 0.25, 0), el.critImpact, 1.75f, 12, Display.Billboard.CENTER);
             vfx.playLayeredSound(hitLoc, "littleroom_crownsplitter:halberd_strike", Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.75f, 1.25f);
         }
+        if (plugin.getAudioManager() != null && plugin.getApi() != null
+                && plugin.getApi().hasCustomResourcePack(attacker.getUniqueId())) {
+            plugin.getAudioManager().playSlashSfx(attacker, step);
+        }
+        if (plugin.getCombatHudService() != null) {
+            plugin.getCombatHudService().onWeaponSwing(attacker, step);
+        }
         if ("avarice_greed".equals(def.id())) {
             vfx.spawnBillboardVfx(hitLoc, VfxModel.COIN_BURST, 1.2f, 14, Display.Billboard.CENTER);
         }
@@ -647,6 +654,13 @@ public class LegendaryWeaponManager implements Listener {
         } else {
             vfx.spawnCrossSlash(player, el.slash, 1.75f);
             vfx.playLayeredSound(player.getLocation(), el.impactSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.65f, 1.05f);
+        }
+        if (plugin.getAudioManager() != null && plugin.getApi() != null
+                && plugin.getApi().hasCustomResourcePack(player.getUniqueId())) {
+            plugin.getAudioManager().playSlashSfx(player, step);
+        }
+        if (plugin.getCombatHudService() != null) {
+            plugin.getCombatHudService().onWeaponSwing(player, step);
         }
     }
 

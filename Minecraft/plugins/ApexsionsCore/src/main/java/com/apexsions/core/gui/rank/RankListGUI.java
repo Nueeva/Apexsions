@@ -236,6 +236,14 @@ public class RankListGUI implements InventoryHolder {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
 
         if (slot >= 38 && slot <= 42) {
+            if (plugin.getNativeDialogManager() != null && plugin.getNativeDialogManager().supportsNativeDialogs(player)) {
+                plugin.getNativeDialogManager().showServerLinksDialog(
+                        player,
+                        "<#f5c542><bold>Webstore & Tautan Resmi Apexsions</bold></#f5c542>",
+                        () -> player.sendMessage(mm.deserialize("<#f5c542>Apexsions Store</#f5c542> <dark_gray>›</dark_gray> <gray>Lihat rank donatur resmi di </gray><yellow><click:open_url:'https://web.apexsions.com/store'><hover:show_text:'<green>Buka https://web.apexsions.com/store</green>'><u>https://web.apexsions.com/store</u></click></yellow>"))
+                );
+                return;
+            }
             player.closeInventory();
             player.sendMessage(mm.deserialize("<#f5c542>Apexsions Store</#f5c542> <dark_gray>›</dark_gray> <gray>Lihat rank donatur resmi di </gray><yellow><click:open_url:'https://web.apexsions.com/store'><hover:show_text:'<green>Buka https://web.apexsions.com/store</green>'><u>https://web.apexsions.com/store</u></click></yellow>"));
             return;

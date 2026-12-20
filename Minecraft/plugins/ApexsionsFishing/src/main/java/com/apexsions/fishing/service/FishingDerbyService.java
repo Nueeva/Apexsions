@@ -203,6 +203,16 @@ public class FishingDerbyService {
             Player online = Bukkit.getPlayer(s.uuid);
             if (online != null && online.isOnline()) {
                 online.playSound(online.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.15f);
+                try {
+                    if (ApexsionsCoreProvider.isAvailable()) {
+                        ApexsionsCoreProvider.get().sendToast(
+                                online, "GOAL",
+                                new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLD_BLOCK),
+                                "<gold><bold>Juara #" + (i + 1) + " Derby!</bold></gold>",
+                                "<yellow>" + s.points + " pts · Rp " + String.format("%,d", rp) + "</yellow>"
+                        );
+                    }
+                } catch (Throwable ignored) {}
             }
         }
     }

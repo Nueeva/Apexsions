@@ -256,6 +256,23 @@ public class DailyRewardManager {
                             + "<light_purple>1x Epic Key</light_purple> <dark_gray>+</dark_gray> <green>Rp 30.000</green>!",
                     Placeholder.unparsed("player", name)
             ));
+            if (plugin != null && plugin.getNativeToastManager() != null) {
+                plugin.getNativeToastManager().broadcastToast(
+                        com.apexsions.core.ui.NativeToastManager.ToastFrame.CHALLENGE,
+                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.CHEST),
+                        "<#f5c542><bold>Streak 7 Hari!</bold></#f5c542>",
+                        "<white>" + mm.escapeTags(name) + "</white> <gray>raih hadiah puncak!</gray>",
+                        false, "daily7:" + name
+                );
+            }
+        } else if (plugin != null && plugin.getNativeToastManager() != null) {
+            plugin.getNativeToastManager().sendToast(
+                    player,
+                    com.apexsions.core.ui.NativeToastManager.ToastFrame.TASK,
+                    new org.bukkit.inventory.ItemStack(org.bukkit.Material.SUNFLOWER),
+                    "<#4ade80><bold>Daily Hari ke-" + tier.day() + "</bold></#4ade80>",
+                    "<gray>Hadiah login harian diklaim!</gray>"
+            );
         }
     }
 

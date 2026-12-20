@@ -427,7 +427,12 @@ public class PoseManager {
 
     private void sendActionBar(Player player, String message) {
         if (plugin.getConfig().getBoolean("pose.actionbar-notification", true)) {
-            player.sendActionBar(mm.deserialize(message));
+            net.kyori.adventure.text.Component comp = mm.deserialize(message);
+            if (plugin.getActionBarArbiter() != null) {
+                plugin.getActionBarArbiter().send(player, com.apexsions.core.ui.ActionBarArbiter.Priority.FEEDBACK, comp, 30);
+            } else {
+                player.sendActionBar(comp);
+            }
         }
     }
 

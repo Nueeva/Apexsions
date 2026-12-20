@@ -106,6 +106,26 @@ public class MediaInteractListener implements Listener {
         MediaBanner.ClickMode mode = banner.getClickMode();
 
         if (mode == MediaBanner.ClickMode.GUI_CONFIRM) {
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    com.apexsions.core.api.ApexsionsCoreProvider.get().showConfirmDialog(
+                            player,
+                            "<#f5c542><bold>Konfirmasi Tautan Banner</bold></#f5c542>",
+                            java.util.List.of(
+                                    "<gray>Banner: <gold>" + miniMessage.escapeTags(banner.getId().toUpperCase()) + "</gold></gray>",
+                                    "<gray>Tautan: <aqua>" + miniMessage.escapeTags(link) + "</aqua></gray>"
+                            ),
+                            new org.bukkit.inventory.ItemStack(org.bukkit.Material.PAINTING),
+                            "<green><bold>✓ Tampilkan Link</bold></green>",
+                            () -> player.sendMessage(miniMessage.deserialize("<#f5c542>Media</#f5c542> <dark_gray>·</dark_gray> <underlined><aqua>" + miniMessage.escapeTags(link) + "</aqua></underlined>")
+                                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.openUrl(link))),
+                            "<gray>Tutup</gray>",
+                            null,
+                            () -> player.openInventory(new MediaConfirmGUI(banner, player).getInventory())
+                    );
+                    return;
+                }
+            } catch (Throwable ignored) {}
             player.openInventory(new MediaConfirmGUI(banner, player).getInventory());
         } else {
             // Mode CHAT_PROMPT or DIRECT_URL

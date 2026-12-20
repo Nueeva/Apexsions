@@ -103,8 +103,10 @@ public class PlayerListener implements Listener {
                     );
                     player.showTitle(welcomeTitle);
 
-                    // If OnboardingManager is disabled, fall back to a concise single kingdom prompt
-                    if (plugin.getOnboardingManager() == null || !plugin.getOnboardingManager().isEnabled()) {
+                    // V5.6: Open Native MultiActionDialog Welcome Guide on Java 1.21.6+ (falls back cleanly to /menu / prompt)
+                    if (plugin.getNativeDialogManager() != null && plugin.getNativeDialogManager().supportsNativeDialogs(player)) {
+                        plugin.getNativeDialogManager().openWelcomeGuide(player);
+                    } else if (plugin.getOnboardingManager() == null || !plugin.getOnboardingManager().isEnabled()) {
                         player.sendMessage(miniMessage.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>›</dark_gray> <gray>Pilih kerajaanmu (<#f5c542>Zenithar</#f5c542>, <#ef5350>Solterra</#ef5350>, atau <#2ecc71>Sylvamoor</#2ecc71>) dengan <yellow>/kingdom choose</yellow>: </gray><gold><click:run_command:'/kingdom choose'><hover:show_text:'<yellow>Klik untuk membuka menu pilihan kerajaan</yellow>'>[Pilih Kerajaan]</hover></click></gold>"));
                     }
                 }

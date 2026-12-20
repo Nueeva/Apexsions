@@ -146,8 +146,6 @@ commands:
   menu:
     aliases:
       - hub
-      - panduan
-      - guide
     description: Buka Menu Utama Apexsions (Kerajaan, Klaim, Pasar, Pancing, Hadiah & Status Fase).
     permission: apexsions.command.menu
     usage: /menu [compass|status]
@@ -155,9 +153,37 @@ commands:
     aliases:
       - hudtoggle
       - kompas
-    description: Atur tampilan Custom HUD Kompas, Jam/Cuaca, Banner Wilayah, Ikon Saldo, dan Emoji Chat.
+    description: Atur tampilan Custom HUD, Damage 3D, Toast, Kombo, Musik RPG, dan Dialog Native.
     permission: apexsions.hud.use
     usage: /hud [toggle|minimal|reset]
+  links:
+    aliases:
+      - web
+      - discord
+      - map
+      - store
+    description: Buka daftar tautan resmi Apexsions (Website, Webstore, Discord, Peta 3D).
+    usage: /links
+  music:
+    aliases:
+      - musik
+      - bgm
+    description: Nyalakan atau matikan musik latar wilayah & World Boss.
+    usage: /music [on|off|status|toggle]
+  guide:
+    aliases:
+      - panduan
+      - tutorial
+    description: Buka dialog panduan cepat memulai petualangan di Apexsions.
+    usage: /guide
+  rules:
+    aliases:
+      - aturan
+    description: Buka ringkasan aturan inti server Apexsions.
+    usage: /rules
+  apexdialogcb:
+    description: Internal single-use callback token handler for native dialogs.
+    usage: /apexdialogcb <token>
   lobby:
     description: Teleport to the main server lobby.
     permission: apexsions.command.lobby

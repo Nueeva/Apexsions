@@ -218,7 +218,27 @@ public class ApexsionsChatPlugin extends JavaPlugin implements ApexsionsChatAPI 
                                                      @NotNull UUID recipientUuid, @NotNull String recipientName,
                                                      @NotNull String subject, @NotNull String body) {
         Mail mail = new Mail(senderUuid, senderName, recipientUuid, recipientName, subject, body);
-        return mailRepository.sendMailAsync(mail);
+        CompletableFuture<Long> future = mailRepository.sendMailAsync(mail);
+        future.thenAccept(id -> {
+            if (id != null && id > 0 && isEnabled()) {
+                Bukkit.getScheduler().runTask(this, () -> {
+                    Player rec = Bukkit.getPlayer(recipientUuid);
+                    if (rec != null && rec.isOnline()) {
+                        try {
+                            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                                com.apexsions.core.api.ApexsionsCoreProvider.get().sendToast(
+                                        rec, "TASK",
+                                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.PAPER),
+                                        "<#38bdf8><bold>Surat Baru!</bold></#38bdf8>",
+                                        "<gray>Dari <white>" + senderName + "</white> · Ketik /mail</gray>"
+                                );
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                });
+            }
+        });
+        return future;
     }
 
     @Override

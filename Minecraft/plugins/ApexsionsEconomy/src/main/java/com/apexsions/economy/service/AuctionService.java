@@ -213,6 +213,13 @@ public class AuctionService {
                 if (seller != null && seller.isOnline()) {
                     String taxInfo = taxAmount > 0 ? " §7(Pajak Kas Kerajaan " + (int) taxPercent + "%: §c-" + NumberFormatUtil.format(taxAmount, currency) + "§7)" : "";
                     seller.sendMessage("§a[✔] Barang lelang Anda (§e" + itemName + "§a) telah dibeli oleh §e" + buyer.getName() + "§a! Anda menerima §e" + NumberFormatUtil.format(sellerNet, currency) + taxInfo);
+                    try {
+                        if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                            var coreApi = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                            coreApi.playCustomSound(seller, "sfx.coin_chime", 0.65f, 1.0f);
+                            coreApi.sendToast(seller, "GOAL", item, "<#4ade80><bold>Lelang Terjual!</bold></#4ade80>", "<yellow>+" + NumberFormatUtil.format(sellerNet, currency) + "</yellow>");
+                        }
+                    } catch (Throwable ignored) {}
                 }
 
                 return true;

@@ -234,6 +234,13 @@ public class TradeSession {
         try {
             player1.playSound(player1.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
             player2.playSound(player2.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                var coreApi = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                coreApi.playCustomSound(player1, "sfx.coin_chime", 0.6f, 1.0f);
+                coreApi.playCustomSound(player2, "sfx.coin_chime", 0.6f, 1.0f);
+                coreApi.sendToast(player1, "GOAL", new org.bukkit.inventory.ItemStack(org.bukkit.Material.EMERALD), "<#4ade80><bold>Trade Selesai!</bold></#4ade80>", "<gray>Dengan <white>" + player2.getName() + "</white></gray>");
+                coreApi.sendToast(player2, "GOAL", new org.bukkit.inventory.ItemStack(org.bukkit.Material.EMERALD), "<#4ade80><bold>Trade Selesai!</bold></#4ade80>", "<gray>Dengan <white>" + player1.getName() + "</white></gray>");
+            }
         } catch (Throwable ignored) {}
 
         player1.sendMessage("§a§l=======================================");

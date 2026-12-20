@@ -74,14 +74,24 @@ public class TerritoryListener implements Listener {
                         break;
                 }
 
-                player.sendActionBar(miniMessage.deserialize(message));
+                Component tb = miniMessage.deserialize(message);
+                if (plugin.getActionBarArbiter() != null) {
+                    plugin.getActionBarArbiter().send(player, com.apexsions.core.ui.ActionBarArbiter.Priority.FEEDBACK, tb, 30);
+                } else {
+                    player.sendActionBar(tb);
+                }
                 player.playSound(player.getLocation(), sound, 0.5f, 1.2f);
                 if (plugin.getHudManager() != null) {
                     plugin.getHudManager().showRegionBanner(player, region.getKey(), null);
                     plugin.getHudManager().refreshPlayer(player, true);
                 }
             } else if (!previousKey.equalsIgnoreCase("WILDERNESS")) {
-                player.sendActionBar(miniMessage.deserialize("<gray><bold>Wilayah</bold></gray> <dark_gray>·</dark_gray> <white>Alam Liar</white>"));
+                Component wildBar = miniMessage.deserialize("<gray><bold>Wilayah</bold></gray> <dark_gray>·</dark_gray> <white>Alam Liar</white>");
+                if (plugin.getActionBarArbiter() != null) {
+                    plugin.getActionBarArbiter().send(player, com.apexsions.core.ui.ActionBarArbiter.Priority.FEEDBACK, wildBar, 30);
+                } else {
+                    player.sendActionBar(wildBar);
+                }
                 if (plugin.getHudManager() != null) {
                     plugin.getHudManager().refreshPlayer(player, true);
                 }

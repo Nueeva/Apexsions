@@ -170,6 +170,16 @@ public class ChatGameManager {
                         p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
                     }
                     grantRewards(player, game, xp, xpEnabled);
+                    try {
+                        if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                            com.apexsions.core.api.ApexsionsCoreProvider.get().sendToast(
+                                    player, "GOAL",
+                                    new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLD_INGOT),
+                                    "<#f5c542><bold>Juara Kuis Chat!</bold></#f5c542>",
+                                    "<gray>Jawaban benar: <yellow>" + safeAnswer + "</yellow></gray>"
+                            );
+                        }
+                    } catch (Throwable ignored) {}
                 });
 
                 // Schedule next game

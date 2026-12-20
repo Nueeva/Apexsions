@@ -201,6 +201,20 @@ public class SellGuiMenu extends ShopGui {
                         .replace("%price%", plugin.getEconomyHook().format(totalPayout))
                         .replace("%tax%", plugin.getEconomyHook().format(totalTax))));
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.6f);
+                try {
+                    if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                        var coreApi = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                        coreApi.playCustomSound(player, "sfx.coin_chime", 0.65f, 1.0f);
+                        if (totalPayout >= 25_000.0) {
+                            coreApi.sendToast(player, "TASK", new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLD_INGOT),
+                                    "<#f5c542><bold>Penjualan Besar!</bold></#f5c542>",
+                                    "<green>+" + plugin.getEconomyHook().format(totalPayout) + "</green>");
+                        } else {
+                            coreApi.sendActionBar(player, 2,
+                                    MM.deserialize("<green>+" + plugin.getEconomyHook().format(totalPayout) + "</green> <gray>(" + totalItemsSold + " item terjual)</gray>"), 30);
+                        }
+                    }
+                } catch (Throwable ignored) {}
             }
         } else {
             player.sendMessage(MM.deserialize(plugin.getConfigManager().getMessage("cannot-sell-item", "<red>Tidak ada item valid untuk dijual!</red>")));

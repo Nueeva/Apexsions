@@ -183,7 +183,8 @@ public class CosmeticAbilityManager implements Listener {
                 vfx.spawnBillboardVfx(loc.clone().add(0, 0.3, 0), VfxModel.FIRE_BURST, 1.7f, 14, Display.Billboard.CENTER);
                 vfx.spawnParticleRing(loc.clone().add(0, 0.3, 0), new Particle.DustOptions(Color.fromRGB(249, 115, 22), 1.3f), 1.6, 18);
                 vfx.playLayeredSound(loc, "littleroom_oathbreaker:flap", Sound.ENTITY_BLAZE_SHOOT, 0.85f, 1.15f);
-                player.sendActionBar(mm.deserialize("<gold><bold>Phoenix Updraft</bold></gold> <dark_gray>·</dark_gray> <gray>Sayap Solterra</gray>"));
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Phoenix Updraft", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<gold><bold>Phoenix Updraft</bold></gold> <dark_gray>·</dark_gray> <gray>Sayap Solterra</gray>"));
             }
             case "wings_storm_valkyrie" -> {
                 wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
@@ -196,7 +197,8 @@ public class CosmeticAbilityManager implements Listener {
                 vfx.spawnSkillProp(loc.clone().add(0, 0.7, 0), SkillVfxModel.BUFF_HASTE, 1.5f, 14, Display.Billboard.CENTER);
                 vfx.spawnParticleRing(loc.clone().add(0, 0.8, 0), new Particle.DustOptions(Color.fromRGB(56, 189, 248), 1.3f), 1.5, 16);
                 vfx.playLayeredSound(loc, "littleroom_crownsplitter:halberd_strike", Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.75f, 1.35f);
-                player.sendActionBar(mm.deserialize("<aqua><bold>Tempest Gale Dash</bold></aqua> <dark_gray>·</dark_gray> <gray>Sayap Zenithar</gray>"));
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Tempest Gale Dash", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<aqua><bold>Tempest Gale Dash</bold></aqua> <dark_gray>·</dark_gray> <gray>Sayap Zenithar</gray>"));
             }
             case "wings_sylvamoor_verdant" -> {
                 wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
@@ -209,7 +211,8 @@ public class CosmeticAbilityManager implements Listener {
                 vfx.spawnBillboardVfx(loc.clone().add(0, 0.6, 0), VfxModel.SPELL_HEAL, 1.7f, 16, Display.Billboard.CENTER);
                 vfx.spawnParticleRing(loc.clone().add(0, 0.4, 0), new Particle.DustOptions(Color.fromRGB(34, 197, 94), 1.3f), 1.7, 18);
                 vfx.playLayeredSound(loc, "littleroom_oathbreaker:flap", Sound.ENTITY_ENDER_DRAGON_FLAP, 0.8f, 1.3f);
-                player.sendActionBar(mm.deserialize("<green><bold>Sylvan Breeze Vault</bold></green> <dark_gray>·</dark_gray> <gray>Sayap Sylvamoor</gray>"));
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Sylvan Breeze Vault", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<green><bold>Sylvan Breeze Vault</bold></green> <dark_gray>·</dark_gray> <gray>Sayap Sylvamoor</gray>"));
             }
             case "wings_abyssal_rift" -> {
                 wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
@@ -222,7 +225,8 @@ public class CosmeticAbilityManager implements Listener {
                 vfx.spawnSkillProp(dest.clone().add(0, 0.9, 0), SkillVfxModel.WARP_PORTAL_VIOLET, 1.85f, 14, Display.Billboard.CENTER);
                 vfx.spawnParticleRing(dest.clone().add(0, 0.9, 0), new Particle.DustOptions(Color.fromRGB(56, 189, 248), 1.3f), 1.3, 16);
                 vfx.playLayeredSound(dest, "littleroom_oathbreaker:ghostsword_strike", Sound.ENTITY_ENDERMAN_TELEPORT, 0.85f, 1.2f);
-                player.sendActionBar(mm.deserialize("<light_purple><bold>Rift Phase Blink</bold></light_purple> <dark_gray>·</dark_gray> <gray>Sayap Abyssal</gray>"));
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Rift Phase Blink", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<light_purple><bold>Rift Phase Blink</bold></light_purple> <dark_gray>·</dark_gray> <gray>Sayap Abyssal</gray>"));
             }
             case "wings_the_earth" -> {
                 wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
@@ -233,7 +237,8 @@ public class CosmeticAbilityManager implements Listener {
                 vfx.spawnBillboardVfx(loc.clone().add(0, 0.6, 0), VfxModel.SPELL_THORNS, 1.7f, 14, Display.Billboard.CENTER);
                 vfx.spawnParticleRing(loc.clone().add(0, 0.4, 0), new Particle.DustOptions(Color.fromRGB(34, 197, 94), 1.35f), 1.8, 18);
                 vfx.playLayeredSound(loc, "littleroom_oathbreaker:flap", Sound.BLOCK_AZALEA_LEAVES_BREAK, 0.9f, 1.15f);
-                player.sendActionBar(mm.deserialize("<green><bold>Terra Surge</bold></green> <dark_gray>·</dark_gray> <gray>Sayap The Earth</gray>"));
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Terra Surge", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<green><bold>Terra Surge</bold></green> <dark_gray>·</dark_gray> <gray>Sayap The Earth</gray>"));
             }
             case "wings_kitsune_tails" -> {
                 wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);

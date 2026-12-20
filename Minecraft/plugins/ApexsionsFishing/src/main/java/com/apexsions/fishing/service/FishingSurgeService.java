@@ -115,6 +115,17 @@ public class FishingSurgeService {
                     Placeholder.unparsed("who", this.activatedBy)
             );
             Bukkit.broadcast(announce);
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    com.apexsions.core.api.ApexsionsCoreProvider.get().broadcastToast(
+                            "GOAL",
+                            new org.bukkit.inventory.ItemStack(org.bukkit.Material.FISHING_ROD),
+                            "<aqua><bold>Fishing Surge Aktif!</bold></aqua>",
+                            "<yellow>" + clampedMin + " menit · 2x Luck & 1.5x Bobot!</yellow>",
+                            false, "fishing_surge"
+                    );
+                }
+            } catch (Throwable ignored) {}
             for (Player p : Bukkit.getOnlinePlayers()) {
                 p.showBossBar(bossBar);
                 p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.35f);

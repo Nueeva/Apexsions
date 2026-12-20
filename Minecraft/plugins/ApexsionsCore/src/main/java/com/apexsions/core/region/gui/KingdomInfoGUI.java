@@ -397,8 +397,36 @@ public class KingdomInfoGUI implements Listener {
                 return;
             }
 
-            // Open Confirmation Dialog
+            // Open Native Confirmation Dialog on Java 1.21.6+ (clean 1-tick handoff, falls back to KingdomConfirmGUI)
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
+            if (plugin.getNativeDialogManager() != null && plugin.getNativeDialogManager().supportsNativeDialogs(player)) {
+                Optional<Region> regionOpt = plugin.getRegionManager().getRegion(kingdomKey);
+                if (regionOpt.isPresent()) {
+                    Region reg = regionOpt.get();
+                    org.bukkit.Material emblemMat = switch (kingdomKey.toUpperCase(java.util.Locale.ROOT)) {
+                        case "ZENITHAR" -> org.bukkit.Material.GOLD_BLOCK;
+                        case "SOLTERRA" -> org.bukkit.Material.REDSTONE_BLOCK;
+                        case "SYLVAMOOR" -> org.bukkit.Material.DIAMOND_BLOCK;
+                        default -> org.bukkit.Material.EMERALD_BLOCK;
+                    };
+                    plugin.getNativeDialogManager().showConfirmation(
+                            player,
+                            "<red><bold>Konfirmasi Sumpah Setia</bold></red>",
+                            List.of(
+                                    "<gray>Anda akan bersumpah setia kepada </gray>" + reg.getDisplayName(),
+                                    "<yellow>Pilihan ini bersifat <white><bold>SEKALI SEUMUR HIDUP</bold></white>.</yellow>",
+                                    "<gray>Pajak Wilayah: <gold>" + (plugin.getApi() != null ? plugin.getApi().getKingdomTax(kingdomKey) : 18.0) + "%</gold></gray>"
+                            ),
+                            new ItemStack(emblemMat),
+                            "<green><bold>✓ Sumpah Setia</bold></green>",
+                            () -> new KingdomConfirmGUI(plugin).executePledge(player, kingdomKey),
+                            "<red>✖ Kembali</red>",
+                            () -> new KingdomInfoGUI(plugin).open(player, kingdomKey),
+                            () -> new KingdomConfirmGUI(plugin).open(player, kingdomKey)
+                    );
+                    return;
+                }
+            }
             new KingdomConfirmGUI(plugin).open(player, kingdomKey);
         }
     }

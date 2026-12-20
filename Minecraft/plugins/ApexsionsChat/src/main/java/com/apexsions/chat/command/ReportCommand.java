@@ -127,6 +127,16 @@ public class ReportCommand implements CommandExecutor, TabCompleter {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.hasPermission(staffPerm)) {
                 p.sendMessage(staffAlert);
+                try {
+                    if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                        com.apexsions.core.api.ApexsionsCoreProvider.get().sendToast(
+                                p, "GOAL",
+                                new org.bukkit.inventory.ItemStack(org.bukkit.Material.REDSTONE_BLOCK),
+                                "<#ef4444><bold>Laporan Baru #" + report.getReportId() + "</bold></#ef4444>",
+                                "<white>" + report.getReportedName() + "</white> <gray>(" + report.getReason() + ")</gray>"
+                        );
+                    }
+                } catch (Throwable ignored) {}
                 if (plugin.getConfigManager().getMainConfig().getBoolean("sounds.report-alert.enabled", true)) {
                     p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.8f);
                 }
