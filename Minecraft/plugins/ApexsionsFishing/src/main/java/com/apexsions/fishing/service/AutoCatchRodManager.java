@@ -3,6 +3,7 @@ package com.apexsions.fishing.service;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.AutoCatchMode;
 import com.apexsions.fishing.model.FishingRodData;
+import com.apexsions.fishing.model.RodAugment;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
@@ -50,6 +51,7 @@ public class AutoCatchRodManager {
     public final NamespacedKey keyPassive;
     public final NamespacedKey keyAutoMode;
     public final NamespacedKey keyAutofishPerm;
+    public final NamespacedKey keyAugments;
 
     private final Map<String, FishingRodData> rodCatalog = new LinkedHashMap<>();
 
@@ -66,6 +68,7 @@ public class AutoCatchRodManager {
         this.keyPassive = new NamespacedKey(plugin, "rod_passive");
         this.keyAutoMode = new NamespacedKey(plugin, "auto_mode");
         this.keyAutofishPerm = new NamespacedKey(plugin, "autofish_perm");
+        this.keyAugments = new NamespacedKey(plugin, "rod_augments");
         // Global apexsions:min_level key aligned with ApexsionsCore & ApexsionsCustomEnchants
         this.keyMinLevel = new NamespacedKey("apexsions", "min_level");
         reload();
@@ -332,14 +335,59 @@ public class AutoCatchRodManager {
         return Math.max(0.0, meta.getPersistentDataContainer().getOrDefault(keyLuckBonus, PersistentDataType.DOUBLE, 0.0));
     }
 
+    public @NotNull List<RodAugment> getRodAugments(@Nullable ItemStack item) {
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return List.of();
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return List.of();
+        return RodAugment.parseList(meta.getPersistentDataContainer().get(keyAugments, PersistentDataType.STRING));
+    }
+
+    public boolean hasAugment(@Nullable ItemStack item, @NotNull RodAugment augment) {
+        return getRodAugments(item).contains(augment);
+    }
+
+    public boolean applyAugment(@Nullable ItemStack item, @NotNull RodAugment augment) {
+        if (item == null || item.getType() != Material.FISHING_ROD) return false;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return false;
+        List<RodAugment> current = new ArrayList<>(RodAugment.parseList(
+                meta.getPersistentDataContainer().get(keyAugments, PersistentDataType.STRING)));
+        if (current.contains(augment) || current.size() >= RodAugment.MAX_SLOTS_PER_ROD) {
+            return false;
+        }
+        current.add(augment);
+        meta.getPersistentDataContainer().set(keyAugments, PersistentDataType.STRING, RodAugment.serializeList(current));
+        item.setItemMeta(meta);
+        refreshRodLore(item);
+        return true;
+    }
+
+    public int clearAugments(@Nullable ItemStack item) {
+        if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return 0;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return 0;
+        List<RodAugment> current = RodAugment.parseList(
+                meta.getPersistentDataContainer().get(keyAugments, PersistentDataType.STRING));
+        if (current.isEmpty()) return 0;
+        meta.getPersistentDataContainer().remove(keyAugments);
+        item.setItemMeta(meta);
+        refreshRodLore(item);
+        return current.size();
+    }
+
     /**
-     * Reads weight bonus from any custom fishing rod (both auto-catch and manual custom rods).
+     * Reads weight bonus from any custom fishing rod (both auto-catch and manual custom rods),
+     * including socketed {@link RodAugment#HOT_SPOT}.
      */
     public double getWeightBonus(@Nullable ItemStack item) {
         if (item == null || item.getType() != Material.FISHING_ROD || !item.hasItemMeta()) return 0.0;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return 0.0;
-        return Math.max(0.0, meta.getPersistentDataContainer().getOrDefault(keyWeightBonus, PersistentDataType.DOUBLE, 0.0));
+        double base = Math.max(0.0, meta.getPersistentDataContainer().getOrDefault(keyWeightBonus, PersistentDataType.DOUBLE, 0.0));
+        if (hasAugment(item, RodAugment.HOT_SPOT)) {
+            base += 0.20;
+        }
+        return base;
     }
 
     public double getControl(@Nullable ItemStack item) {
@@ -347,11 +395,17 @@ public class AutoCatchRodManager {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return 0.0;
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        double val;
         if (pdc.has(keyControl, PersistentDataType.DOUBLE)) {
-            return pdc.getOrDefault(keyControl, PersistentDataType.DOUBLE, 0.0);
+            val = pdc.getOrDefault(keyControl, PersistentDataType.DOUBLE, 0.0);
+        } else {
+            FishingRodData data = getRodData(pdc.get(keyRodId, PersistentDataType.STRING));
+            val = data != null ? data.getControl() : 0.0;
         }
-        FishingRodData data = getRodData(pdc.get(keyRodId, PersistentDataType.STRING));
-        return data != null ? data.getControl() : 0.0;
+        if (hasAugment(item, RodAugment.MASTER_ANGLER)) {
+            val += 0.06;
+        }
+        return val;
     }
 
     public double getResilience(@Nullable ItemStack item) {
@@ -359,11 +413,17 @@ public class AutoCatchRodManager {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return 0.0;
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        double val;
         if (pdc.has(keyResilience, PersistentDataType.DOUBLE)) {
-            return pdc.getOrDefault(keyResilience, PersistentDataType.DOUBLE, 0.0);
+            val = pdc.getOrDefault(keyResilience, PersistentDataType.DOUBLE, 0.0);
+        } else {
+            FishingRodData data = getRodData(pdc.get(keyRodId, PersistentDataType.STRING));
+            val = data != null ? data.getResilience() : 0.0;
         }
-        FishingRodData data = getRodData(pdc.get(keyRodId, PersistentDataType.STRING));
-        return data != null ? data.getResilience() : 0.0;
+        if (hasAugment(item, RodAugment.MASTER_ANGLER)) {
+            val += 0.10;
+        }
+        return val;
     }
 
     public @NotNull String getPassive(@Nullable ItemStack item) {
@@ -384,6 +444,9 @@ public class AutoCatchRodManager {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return defaultDelay;
         int val = meta.getPersistentDataContainer().getOrDefault(keyCatchSpeed, PersistentDataType.INTEGER, defaultDelay);
+        if (hasAugment(item, RodAugment.SWIFT_LINE)) {
+            val = (int) Math.round(val * 0.85);
+        }
         return Math.max(3, val);
     }
 
@@ -489,6 +552,20 @@ public class AutoCatchRodManager {
             lore.add(mm.deserialize("<gray>- Ketahanan:</gray> <aqua>Tidak Mudah Rusak</aqua>"));
         }
 
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        List<RodAugment> augments = pdc != null
+                ? RodAugment.parseList(pdc.get(keyAugments, PersistentDataType.STRING))
+                : List.of();
+        if (!augments.isEmpty()) {
+            lore.add(Component.empty());
+            lore.add(mm.deserialize("<light_purple><bold>Augment Terpasang</bold></light_purple> <dark_gray>("
+                    + augments.size() + "/" + RodAugment.MAX_SLOTS_PER_ROD + ")</dark_gray>"));
+            for (RodAugment aug : augments) {
+                lore.add(mm.deserialize("<gray>✦</gray> " + aug.getDisplayName()
+                        + " <dark_gray>—</dark_gray> <gray>" + aug.getShortEffect() + "</gray>"));
+            }
+        }
+
         if (data.getAutoMode() == AutoCatchMode.NATIVE || data.getAutoMode() == AutoCatchMode.RANK_HYBRID) {
             lore.add(Component.empty());
             lore.add(mm.deserialize("<gray>Toggle Auto-Catch:</gray> <yellow>/autofish</yellow> <dark_gray>|</dark_gray> <yellow>/fish toggle</yellow>"));
@@ -498,7 +575,7 @@ public class AutoCatchRodManager {
     }
 
     /**
-     * Refreshes lore on an existing custom rod so older rods pick up updated lore lines
+     * Refreshes lore on an existing custom or vanilla fishing rod so augments & stats stay synced
      * without altering enchants, durability, or PDC metadata.
      */
     public void refreshRodLore(@Nullable ItemStack item) {
@@ -507,11 +584,27 @@ public class AutoCatchRodManager {
         }
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
-        String rodId = meta.getPersistentDataContainer().get(keyRodId, PersistentDataType.STRING);
-        if (rodId == null || rodId.isBlank()) return;
-        FishingRodData data = getRodData(rodId);
-        if (data == null) return;
-        rebuildRodLore(meta, data);
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        if (pdc == null) return;
+        String rodId = pdc.get(keyRodId, PersistentDataType.STRING);
+        FishingRodData data = (rodId != null && !rodId.isBlank()) ? getRodData(rodId) : null;
+        if (data != null) {
+            rebuildRodLore(meta, data);
+        } else {
+            List<RodAugment> augments = RodAugment.parseList(pdc.get(keyAugments, PersistentDataType.STRING));
+            if (augments.isEmpty()) {
+                meta.lore(null);
+            } else {
+                List<Component> lore = new ArrayList<>();
+                lore.add(mm.deserialize("<light_purple><bold>Augment Terpasang</bold></light_purple> <dark_gray>("
+                        + augments.size() + "/" + RodAugment.MAX_SLOTS_PER_ROD + ")</dark_gray>"));
+                for (RodAugment aug : augments) {
+                    lore.add(mm.deserialize("<gray>✦</gray> " + aug.getDisplayName()
+                            + " <dark_gray>—</dark_gray> <gray>" + aug.getShortEffect() + "</gray>"));
+                }
+                meta.lore(lore);
+            }
+        }
         item.setItemMeta(meta);
     }
 }

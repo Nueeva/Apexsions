@@ -72,6 +72,7 @@ public class VaultStorageManager {
             @Nullable String heaviestName,
             @Nullable Integer secretCatches,
             @Nullable Integer virtualBait,
+            @Nullable Long entropy,
             @Nullable Boolean autoFishingEnabled,
             @Nullable Boolean autoTrashJunk,
             @Nullable Boolean autoSellOverflow,
@@ -256,6 +257,7 @@ public class VaultStorageManager {
         stats.setHeaviestFishName(cfg.getString("stats.heaviest-name", "-"));
         stats.setSecretCatches(cfg.getInt("stats.secret-catches", 0));
         stats.setVirtualBait(cfg.getInt("stats.virtual-bait", 0));
+        stats.setEntropy(cfg.getLong("stats.entropy", 0L));
         stats.setAutoFishingEnabled(cfg.getBoolean("stats.auto-fishing-enabled", true));
         stats.setAutoTrashJunk(cfg.getBoolean("stats.auto-trash-junk", false));
         stats.setAutoSellOverflow(cfg.getBoolean("stats.auto-sell-overflow", false));
@@ -349,6 +351,7 @@ public class VaultStorageManager {
         String heaviestName = null;
         Integer secretCatches = null;
         Integer virtualBait = null;
+        Long entropy = null;
         Boolean autoFishingEnabled = null;
         Boolean autoTrashJunk = null;
         Boolean autoSellOverflow = null;
@@ -366,6 +369,7 @@ public class VaultStorageManager {
             heaviestName = stats.getHeaviestFishName();
             secretCatches = stats.getSecretCatches();
             virtualBait = stats.getVirtualBait();
+            entropy = stats.getEntropy();
             autoFishingEnabled = stats.isAutoFishingEnabled();
             autoTrashJunk = stats.isAutoTrashJunk();
             autoSellOverflow = stats.isAutoSellOverflow();
@@ -381,7 +385,7 @@ public class VaultStorageManager {
         return new PlayerSaveSnapshot(
                 uuid, unlockedPages, pagesCopy,
                 totalCaught, totalWeight, heaviestWeight, heaviestName,
-                secretCatches, virtualBait, autoFishingEnabled, autoTrashJunk, autoSellOverflow, preferDiamondCurrency, personalBests,
+                secretCatches, virtualBait, entropy, autoFishingEnabled, autoTrashJunk, autoSellOverflow, preferDiamondCurrency, personalBests,
                 pityCounter, completedTutorials, claimedBounties, selectedBobber, unlockedBobbers
         );
     }
@@ -418,6 +422,7 @@ public class VaultStorageManager {
                 cfg.set("stats.heaviest-name", snapshot.heaviestName());
                 cfg.set("stats.secret-catches", snapshot.secretCatches());
                 cfg.set("stats.virtual-bait", snapshot.virtualBait());
+                cfg.set("stats.entropy", snapshot.entropy() != null ? snapshot.entropy() : 0L);
                 cfg.set("stats.auto-fishing-enabled", snapshot.autoFishingEnabled());
                 cfg.set("stats.auto-trash-junk", snapshot.autoTrashJunk() != null && snapshot.autoTrashJunk());
                 cfg.set("stats.auto-sell-overflow", snapshot.autoSellOverflow() != null && snapshot.autoSellOverflow());
