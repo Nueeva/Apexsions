@@ -121,4 +121,33 @@ class UiHudV55Test {
         assertEquals(UiHudGlyphs.BANNER_BOSS, UiHudGlyphs.resolveRegionBannerGlyph("boss"));
         assertNull(UiHudGlyphs.resolveRegionBannerGlyph("unknown_zone"));
     }
+
+    @Test
+    void topBarAsciiTextNeverInheritsUiHudFont() {
+        ApexsionsHudManager hud = new ApexsionsHudManager(
+                org.mockito.Mockito.mock(com.apexsions.core.ApexsionsCorePlugin.class),
+                new HudPreferenceStore(new File(System.getProperty("java.io.tmpdir"), "hud-font-test.yml"))
+        );
+        HudPreferenceStore.Prefs prefs = new HudPreferenceStore.Prefs();
+        Component bar = hud.buildTopBarComponent(
+                true, prefs, 180f, 6500L, false, false,
+                new ApexsionsHudManager.ZoneInfo("LOBBY", "Lobby Apexsions", "#f5c542")
+        );
+        // Walk component tree and assert every ASCII text node does NOT inherit apexsions:ui_hud font!
+        assertAsciiNeverUsesUiHudFont(bar, null);
+    }
+
+    private void assertAsciiNeverUsesUiHudFont(Component comp, net.kyori.adventure.key.Key inheritedFont) {
+        net.kyori.adventure.key.Key effective = comp.font() != null ? comp.font() : inheritedFont;
+        if (comp instanceof net.kyori.adventure.text.TextComponent tc) {
+            String content = tc.content();
+            if (!content.isBlank() && content.chars().anyMatch(c -> c >= 0x21 && c <= 0x7E)) {
+                assertNotEquals(UiHudGlyphs.FONT_UI_HUD, effective,
+                        "Readable ASCII HUD text must NOT inherit apexsions:ui_hud font: '" + content + "'");
+            }
+        }
+        for (Component child : comp.children()) {
+            assertAsciiNeverUsesUiHudFont(child, effective);
+        }
+    }
 }

@@ -195,4 +195,18 @@ class CosmeticsV5Test {
         assertTrue(com.apexsions.core.security.MovementSecurityListener.shouldDeferToExternalAntiCheat(true));
         assertFalse(com.apexsions.core.security.MovementSecurityListener.shouldDeferToExternalAntiCheat(false));
     }
+
+    @Test
+    @DisplayName("Mounted wing & head Y-translation smoothly drops when crouching and tucks wings to back")
+    void mountedSneakingTranslationDropsSmoothly() {
+        float wingStand = CosmeticDisplayManager.computeMountedYTranslation(true, 0.0f, false);
+        float wingSneak = CosmeticDisplayManager.computeMountedYTranslation(true, 0.0f, true);
+        float headStand = CosmeticDisplayManager.computeMountedYTranslation(false, 0.0f, false);
+        float headSneak = CosmeticDisplayManager.computeMountedYTranslation(false, 0.0f, true);
+
+        assertEquals(-0.50f, wingStand, 1e-4f);
+        assertEquals(-0.76f, wingSneak, 1e-4f);
+        assertEquals(-0.25f, headStand, 1e-4f);
+        assertEquals(-0.51f, headSneak, 1e-4f);
+    }
 }

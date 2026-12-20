@@ -79,6 +79,7 @@ public class LegendaryWeaponManager implements Listener {
 
     private final Map<String, LegendaryWeaponDef> registry = new LinkedHashMap<>();
     private final Map<UUID, ComboState> combos = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> airSwingCooldowns = new ConcurrentHashMap<>();
     private final Map<String, Long> skillCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lowHpCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> killFxCooldowns = new ConcurrentHashMap<>();
@@ -105,6 +106,7 @@ public class LegendaryWeaponManager implements Listener {
     public void stop() {
         skillEngine.stop();
         combos.clear();
+        airSwingCooldowns.clear();
         skillCooldowns.clear();
         lowHpCooldowns.clear();
         killFxCooldowns.clear();
@@ -351,13 +353,24 @@ public class LegendaryWeaponManager implements Listener {
         if (shouldSkipLegacyWeaponHandling(isMmoItemsItem(item))) {
             return Optional.empty();
         }
+        return identifyWeaponForVisualCombat(item);
+    }
+
+    /**
+     * Identifies any registered 3D weapon by PDC or CustomModelData — INCLUDING MMOItems weapons —
+     * strictly for Brutal-Legends-style basic-attack 3D slash combos, air swing arcs, and kill VFX
+     * (without triggering duplicate legacy Right-Click skills or extra damage on MMOItems weapons).
+     */
+    public Optional<LegendaryWeaponDef> identifyWeaponForVisualCombat(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return Optional.empty();
+        }
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return Optional.empty();
         String id = meta.getPersistentDataContainer().get(keyWeaponId, PersistentDataType.STRING);
         if (id != null) {
             return getWeaponDef(id);
         }
-        // Fallback match by exact material + CustomModelData for MythicMobs-dropped items
         if (meta.hasCustomModelData()) {
             int cmd = meta.getCustomModelData();
             for (LegendaryWeaponDef def : registry.values()) {
@@ -525,30 +538,35 @@ public class LegendaryWeaponManager implements Listener {
         if (!(event.getEntity() instanceof LivingEntity target)) return;
 
         ItemStack hand = attacker.getInventory().getItemInMainHand();
-        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
         if (def == null) return;
+        boolean mmoItem = isMmoItemsItem(hand);
 
         long now = System.currentTimeMillis();
         ComboState prev = combos.get(attacker.getUniqueId());
         int step = (prev == null) ? 1 : computeNextComboStep(prev.step(), now - prev.lastHitMs());
         combos.put(attacker.getUniqueId(), new ComboState(step, now));
+        airSwingCooldowns.put(attacker.getUniqueId(), now + 350L);
 
-        double extra = def.bonusDamage();
-        // Wrath Cleaver & Oni Kanabo execution bonus below 30% HP
-        if (("wrath_cleaver".equals(def.id()) || "oni_kanabo".equals(def.id()))
-                && target.getHealth() / Math.max(1.0, target.getMaxHealth()) < 0.30) {
-            extra += 4.5;
-        }
-        // Combo 3 Finisher +25% bonus!
-        if (step == 3) {
-            extra += event.getDamage() * 0.25;
-        }
-        event.setDamage(event.getDamage() + extra);
+        // Only apply legacy damage/lifesteal on standalone /weapon items (MMOItems manages its own stats!)
+        if (!mmoItem) {
+            double extra = def.bonusDamage();
+            // Wrath Cleaver & Oni Kanabo execution bonus below 30% HP
+            if (("wrath_cleaver".equals(def.id()) || "oni_kanabo".equals(def.id()))
+                    && target.getHealth() / Math.max(1.0, target.getMaxHealth()) < 0.30) {
+                extra += 4.5;
+            }
+            // Combo 3 Finisher +25% bonus!
+            if (step == 3) {
+                extra += event.getDamage() * 0.25;
+            }
+            event.setDamage(event.getDamage() + extra);
 
-        // Gluttony lifesteal 12%
-        if ("gluttony_fang".equals(def.id()) || "ravenous_evo".equals(def.id())) {
-            double heal = Math.min(3.5, event.getDamage() * 0.12);
-            attacker.setHealth(Math.min(attacker.getMaxHealth(), attacker.getHealth() + heal));
+            // Gluttony lifesteal 12%
+            if ("gluttony_fang".equals(def.id()) || "ravenous_evo".equals(def.id())) {
+                double heal = Math.min(3.5, event.getDamage() * 0.12);
+                attacker.setHealth(Math.min(attacker.getMaxHealth(), attacker.getHealth() + heal));
+            }
         }
 
         WeaponElement el = def.element();
@@ -572,10 +590,13 @@ public class LegendaryWeaponManager implements Listener {
             // Combo 3 X-Slash Finisher!
             vfx.spawnCrossSlash(attacker, el.slash, 1.85f);
             vfx.spawnBillboardVfx(hitLoc, el.critImpact, 1.85f, 14, Display.Billboard.CENTER);
+            vfx.spawnParticleRing(hitLoc, WeaponSkillEngine.elementDust(el, 1.2f), 1.35, 14);
             vfx.playLayeredSound(hitLoc, el.impactSound, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.95f, 1.0f);
             vfx.applyMicroRecoil(attacker, -1.6f);
-            Vector kb = attacker.getLocation().getDirection().normalize().multiply(0.45).setY(0.18);
-            target.setVelocity(target.getVelocity().add(kb));
+            if (!mmoItem) {
+                Vector kb = attacker.getLocation().getDirection().normalize().multiply(0.45).setY(0.18);
+                target.setVelocity(target.getVelocity().add(kb));
+            }
         }
 
         if (isCrit || isBackstab) {
@@ -585,7 +606,48 @@ public class LegendaryWeaponManager implements Listener {
         if ("avarice_greed".equals(def.id())) {
             vfx.spawnBillboardVfx(hitLoc, VfxModel.COIN_BURST, 1.2f, 14, Display.Billboard.CENTER);
         }
-        skillEngine.handleMeleePassive(attacker, target, def, isSafeZoneWorld(attacker.getLocation()));
+        if (!mmoItem) {
+            skillEngine.handleMeleePassive(attacker, target, def, isSafeZoneWorld(attacker.getLocation()));
+        }
+    }
+
+    /**
+     * Brutal-Legends-style Left-Click basic swing 3D slash arc VFX (works on ALL 51 weapons including MMOItems,
+     * zero damage, 420ms anti-spam cooldown so swinging any custom sword/scythe/katana feels alive!).
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onBasicSwingVfx(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        Action action = event.getAction();
+        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) return;
+
+        Player player = event.getPlayer();
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
+        if (def == null) return;
+        if (def.material() == Material.BOW || def.material() == Material.CROSSBOW || def.material() == Material.SHIELD) return;
+        if (def.bonusDamage() <= 0.0) return;
+
+        long now = System.currentTimeMillis();
+        if (now < airSwingCooldowns.getOrDefault(player.getUniqueId(), 0L)) return;
+        airSwingCooldowns.put(player.getUniqueId(), now + 420L);
+
+        ComboState prev = combos.get(player.getUniqueId());
+        int step = (prev == null) ? 1 : computeNextComboStep(prev.step(), now - prev.lastHitMs());
+        combos.put(player.getUniqueId(), new ComboState(step, now));
+
+        WeaponElement el = def.element();
+        float pitchRand = 0.94f + ThreadLocalRandom.current().nextFloat() * 0.20f;
+        if (step == 1) {
+            vfx.spawnDiagonalSlash(player, el.slash, false, 1.45f);
+            vfx.playLayeredSound(player.getLocation(), el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.55f, pitchRand);
+        } else if (step == 2) {
+            vfx.spawnDiagonalSlash(player, el.slash, true, 1.55f);
+            vfx.playLayeredSound(player.getLocation(), el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.60f, pitchRand + 0.14f);
+        } else {
+            vfx.spawnCrossSlash(player, el.slash, 1.75f);
+            vfx.playLayeredSound(player.getLocation(), el.impactSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.65f, 1.05f);
+        }
     }
 
     private boolean isEarthShieldEquipped(Player player) {
@@ -696,20 +758,23 @@ public class LegendaryWeaponManager implements Listener {
         Player killer = event.getEntity().getKiller();
         if (killer == null) return;
         ItemStack hand = killer.getInventory().getItemInMainHand();
-        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
         if (def == null) return;
+        boolean mmoItem = isMmoItemsItem(hand);
 
-        int newKills = getWeaponKills(hand) + 1;
-        if (def.canEvolve()) {
-            applyWeaponMetadata(hand, def, newKills);
-            if (newKills == def.requiredEvoKills()) {
-                killer.sendMessage(mm.deserialize("<#f5c542>Evolusi Siap!</#f5c542> <gray>Senjatamu mencapai <white>"
-                        + newKills + " Kill</white>. Ketik <yellow>/weapon evolve</yellow> untuk membangkitkannya!</gray>"));
+        if (!mmoItem) {
+            int newKills = getWeaponKills(hand) + 1;
+            if (def.canEvolve()) {
+                applyWeaponMetadata(hand, def, newKills);
+                if (newKills == def.requiredEvoKills()) {
+                    killer.sendMessage(mm.deserialize("<#f5c542>Evolusi Siap!</#f5c542> <gray>Senjatamu mencapai <white>"
+                            + newKills + " Kill</white>. Ketik <yellow>/weapon evolve</yellow> untuk membangkitkannya!</gray>"));
+                }
             }
+            skillEngine.handleKillPassive(killer, event.getEntity(), def);
         }
 
-        // Anti-spam 1s kill VFX burst + Starmarked kill explosion passive
-        skillEngine.handleKillPassive(killer, event.getEntity(), def);
+        // Anti-spam 1s kill VFX burst (works for BOTH /weapon and MMOItems 3D weapons!)
         long now = System.currentTimeMillis();
         if (now - killFxCooldowns.getOrDefault(killer.getUniqueId(), 0L) >= 1000L) {
             killFxCooldowns.put(killer.getUniqueId(), now);
