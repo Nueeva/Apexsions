@@ -116,6 +116,18 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 
 ---
 
+### 9. Custom HUD & Ikon Mata Uang (V5.5 — Auto Fallback Bedrock)
+
+| Placeholder | Tipe Nilai | Output Java RP V5.5 | Fallback Bedrock / Tanpa RP | Keterangan Lengkap |
+| :--- | :--- | :--- | :--- | :--- |
+| `%apexsions_icon_rupiah%` | MiniMessage / Glyph | `<white>\uE420</white>` | `<green>Rp</green>` | Ikon koin emas Rupiah (9×9 px) untuk Scoreboard & pesan ekonomi (mengikuti toggle `/hud`). |
+| `%apexsions_icon_diamond%` | MiniMessage / Glyph | `<white>\uE421</white>` | `<aqua>♦</aqua>` | Ikon permata biru Diamond (9×9 px) untuk Scoreboard & pesan ekonomi (mengikuti toggle `/hud`). |
+| `%apexsions_icon_entropy%` | MiniMessage / Glyph | `<white>\uE422</white>` | `<light_purple>✦</light_purple>` | Ikon kristal ungu Entropy Fishing (9×9 px) untuk Scoreboard (mengikuti toggle `/hud`). |
+| `%apexsions_hud_zone%` | Teks | `Lobby Apexsions`, `Zenithar`, `Alam Liar` | Sama | Nama zona/wilayah aktif yang sedang dipijak pemain di HUD atas. |
+| `%apexsions_hud_compass%` | Arah | `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW` | Sama | Arah mata angin kompas 16-sektor berdasarkan arah hadap pemain. |
+
+---
+
 ## 💡 Contoh Konfigurasi TAB v6.1+
 
 Simpan pada file konfigurasi plugin TAB (`plugins/TAB/config.yml`):

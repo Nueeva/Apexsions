@@ -56,11 +56,17 @@ public class OnboardingHubGUI implements Listener {
 
     public void open(@NotNull Player player) {
         HubHolder holder = new HubHolder();
-        Inventory inv = Bukkit.createInventory(holder, 27, mm.deserialize("<#1e293b><bold>Menu Utama Apexsions</bold></#1e293b>"));
+        boolean viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
+        Component title = com.apexsions.core.ui.UiHudGlyphs.buildPaintedMenuTitle(
+                "hub",
+                "<#1e293b><bold>Menu Utama Apexsions</bold></#1e293b>",
+                viewerHasPack
+        );
+        Inventory inv = Bukkit.createInventory(holder, 27, title);
         holder.setInventory(inv);
 
-        ItemStack bg = makeItem(Material.GRAY_STAINED_GLASS_PANE, "<gray> </gray>");
-        ItemStack border = makeItem(Material.BLACK_STAINED_GLASS_PANE, "<gray> </gray>");
+        ItemStack bg = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.GRAY_STAINED_GLASS_PANE);
+        ItemStack border = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.BLACK_STAINED_GLASS_PANE);
         for (int i = 0; i < 27; i++) {
             inv.setItem(i, bg);
         }

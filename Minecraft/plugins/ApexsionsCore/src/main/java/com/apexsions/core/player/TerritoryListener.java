@@ -76,8 +76,15 @@ public class TerritoryListener implements Listener {
 
                 player.sendActionBar(miniMessage.deserialize(message));
                 player.playSound(player.getLocation(), sound, 0.5f, 1.2f);
+                if (plugin.getHudManager() != null) {
+                    plugin.getHudManager().showRegionBanner(player, region.getKey(), null);
+                    plugin.getHudManager().refreshPlayer(player, true);
+                }
             } else if (!previousKey.equalsIgnoreCase("WILDERNESS")) {
                 player.sendActionBar(miniMessage.deserialize("<gray><bold>Wilayah</bold></gray> <dark_gray>·</dark_gray> <white>Alam Liar</white>"));
+                if (plugin.getHudManager() != null) {
+                    plugin.getHudManager().refreshPlayer(player, true);
+                }
             }
         }
     }

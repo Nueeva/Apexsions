@@ -43,6 +43,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
     private final Player player;
     private final boolean returnToAdminHub;
     private final boolean bedrockViewer;
+    private final boolean viewerHasPack;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
     private CosmeticType activeTab = CosmeticType.WINGS;
@@ -58,7 +59,13 @@ public class CosmeticsMainGUI implements InventoryHolder {
         this.player = player;
         this.returnToAdminHub = returnToAdminHub;
         this.bedrockViewer = ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#1e293b><bold>Koleksi Kosmetik 3D Apexsions</bold></#1e293b>"));
+        this.viewerHasPack = !this.bedrockViewer && plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
+        Component title = com.apexsions.core.ui.UiHudGlyphs.buildPaintedMenuTitle(
+                "cosmetics",
+                "<#1e293b><bold>Koleksi Kosmetik 3D Apexsions</bold></#1e293b>",
+                viewerHasPack
+        );
+        this.inventory = Bukkit.createInventory(this, 54, title);
         buildGUI();
     }
 
@@ -71,7 +78,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
         inventory.clear();
         slotItemMap.clear();
 
-        ItemStack border = createGlass(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> </dark_gray>");
+        ItemStack border = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.BLACK_STAINED_GLASS_PANE);
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
                 inventory.setItem(i, border);

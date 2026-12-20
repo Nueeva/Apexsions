@@ -275,6 +275,25 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 }
                 break;
 
+            case "bossbanner":
+                if (args.length < 2) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>BossBanner</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac bossbanner <nama_boss> [subjudul]</white></gray>"));
+                    return true;
+                }
+                String bossName = args[1].replace('_', ' ');
+                StringBuilder subBuilder = new StringBuilder();
+                for (int i = 2; i < args.length; i++) {
+                    if (i > 2) subBuilder.append(' ');
+                    subBuilder.append(args[i]);
+                }
+                String bossSub = subBuilder.length() > 0 ? subBuilder.toString() : "Muncul di Arena Boss!";
+                if (plugin.getHudManager() != null) {
+                    plugin.getHudManager().broadcastBossBanner(bossName, bossSub);
+                    sender.sendMessage(miniMessage.deserialize("<green>World Boss Banner dikirim untuk <white><boss></white>.</green>",
+                            net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("boss", bossName)));
+                }
+                break;
+
             default:
                 sendHelp(sender);
                 break;
@@ -754,7 +773,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            List<String> list = Arrays.asList("gui", "help", "weapons", "cosmetics", "reload", "portal", "phase", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord");
+            List<String> list = Arrays.asList("gui", "help", "weapons", "cosmetics", "reload", "portal", "phase", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord", "bossbanner");
             return filter(list, args[0]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("portal") || args[0].equalsIgnoreCase("phase"))) {

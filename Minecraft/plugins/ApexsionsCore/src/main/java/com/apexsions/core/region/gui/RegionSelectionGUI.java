@@ -43,15 +43,16 @@ public class RegionSelectionGUI implements Listener {
         int size = plugin.getConfigManager().getGuiConfig().getInt("kingdom-select.size", 45);
         if (size % 9 != 0 || size < 27) size = 45;
 
-        Component title = miniMessage.deserialize(titleStr);
+        boolean viewerHasPack = size == 45 && plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
+        Component title = com.apexsions.core.ui.UiHudGlyphs.buildPaintedMenuTitle("kingdom", titleStr, viewerHasPack);
         Inventory inventory = Bukkit.createInventory(holder, size, title);
         holder.setInventory(inventory);
         this.slotRegionMap.clear();
 
-        // 1. Fill decorative borders
-        ItemStack darkGlass = createDecorativeGlass(Material.GRAY_STAINED_GLASS_PANE);
-        ItemStack blackGlass = createDecorativeGlass(Material.BLACK_STAINED_GLASS_PANE);
-        ItemStack cyanAccent = createDecorativeGlass(Material.CYAN_STAINED_GLASS_PANE);
+        // 1. Fill decorative borders (transparent CMD 9901 filler for Java RP painted banners, glass for Bedrock/no-RP)
+        ItemStack darkGlass = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.GRAY_STAINED_GLASS_PANE);
+        ItemStack blackGlass = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack cyanAccent = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.CYAN_STAINED_GLASS_PANE);
 
         for (int i = 0; i < size; i++) {
             inventory.setItem(i, darkGlass);

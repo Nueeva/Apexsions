@@ -337,6 +337,40 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
                 return "";
             }
 
+            case "icon_rupiah": {
+                boolean useIcon = plugin.getApi().hasCustomResourcePack(data.getUuid())
+                        && plugin.getApi().isHudCurrencyIconsEnabled(data.getUuid());
+                return useIcon ? "<white>" + com.apexsions.core.ui.UiHudGlyphs.CUR_RUPIAH + "</white>" : "<green>Rp</green>";
+            }
+
+            case "icon_diamond": {
+                boolean useIcon = plugin.getApi().hasCustomResourcePack(data.getUuid())
+                        && plugin.getApi().isHudCurrencyIconsEnabled(data.getUuid());
+                return useIcon ? "<white>" + com.apexsions.core.ui.UiHudGlyphs.CUR_DIAMOND + "</white>" : "<aqua>♦</aqua>";
+            }
+
+            case "icon_entropy": {
+                boolean useIcon = plugin.getApi().hasCustomResourcePack(data.getUuid())
+                        && plugin.getApi().isHudCurrencyIconsEnabled(data.getUuid());
+                return useIcon ? "<white>" + com.apexsions.core.ui.UiHudGlyphs.CUR_ENTROPY + "</white>" : "<light_purple>✦</light_purple>";
+            }
+
+            case "hud_zone": {
+                org.bukkit.entity.Player online = offlinePlayer.getPlayer();
+                if (online != null && plugin.getHudManager() != null) {
+                    return plugin.getHudManager().resolveZone(online.getLocation()).displayName();
+                }
+                return "Alam Liar";
+            }
+
+            case "hud_compass": {
+                org.bukkit.entity.Player online = offlinePlayer.getPlayer();
+                if (online != null) {
+                    return com.apexsions.core.ui.UiHudGlyphs.compassLabelForYaw(online.getLocation().getYaw());
+                }
+                return "N";
+            }
+
             case "level_badge":
                 return "<gray>Lv. " + data.getLevel() + "</gray>";
 

@@ -34,6 +34,7 @@ public class FishScalesGUI implements InventoryHolder {
 
     private final ApexsionsFishing plugin;
     private final Player player;
+    private final boolean viewerHasPack;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
 
@@ -49,12 +50,46 @@ public class FishScalesGUI implements InventoryHolder {
     public FishScalesGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
+        this.viewerHasPack = resolveHasCustomPack(player);
         this.inventory = Bukkit.createInventory(
                 this,
                 45,
-                mm.deserialize("<#1e293b><bold>Timbangan Ikan (Scales)</bold></#1e293b>")
+                resolveTitle(player, viewerHasPack)
         );
         renderFrame();
+    }
+
+    private static boolean resolveHasCustomPack(@NotNull Player player) {
+        try {
+            var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+            return api != null && api.hasCustomResourcePack(player.getUniqueId());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private Component resolveTitle(@NotNull Player player, boolean hasPack) {
+        if (hasPack) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    return api.buildPaintedMenuTitle("scales", "<#1e293b><bold>Timbangan Ikan (Scales)</bold></#1e293b>", player.getUniqueId());
+                }
+            } catch (Throwable ignored) {}
+        }
+        return mm.deserialize("<#1e293b><bold>Timbangan Ikan (Scales)</bold></#1e293b>");
+    }
+
+    private ItemStack createFrameFiller(@NotNull Material fallbackGlass) {
+        if (viewerHasPack) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    return api.createMenuFiller(player.getUniqueId(), fallbackGlass);
+                }
+            } catch (Throwable ignored) {}
+        }
+        return createGuiItem(fallbackGlass, " ", List.of());
     }
 
     public void open() {
@@ -68,10 +103,10 @@ public class FishScalesGUI implements InventoryHolder {
     }
 
     public void renderFrame() {
-        ItemStack blackGlass = createGuiItem(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
-        ItemStack blueGlass = createGuiItem(Material.BLUE_STAINED_GLASS_PANE, " ", List.of());
-        ItemStack cyanGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
-        ItemStack lightGlass = createGuiItem(Material.LIGHT_BLUE_STAINED_GLASS_PANE, " ", List.of());
+        ItemStack blackGlass = createFrameFiller(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack blueGlass = createFrameFiller(Material.BLUE_STAINED_GLASS_PANE);
+        ItemStack cyanGlass = createFrameFiller(Material.CYAN_STAINED_GLASS_PANE);
+        ItemStack lightGlass = createFrameFiller(Material.LIGHT_BLUE_STAINED_GLASS_PANE);
 
         for (int i = 0; i < 45; i++) {
             if (i == SLOT_FISH) continue;

@@ -19,13 +19,52 @@ import java.util.Set;
 
 public class MainMenu extends Gui {
 
+    private final boolean viewerHasPack;
+
     public MainMenu(ApexsionsBattlepass plugin, Player player) {
-        super(plugin, player, plugin.getGuiConfig().getString("titles.main", "&8[ &6&lAPEXSIONS BATTLEPASS &8]"), 45, null);
+        super(plugin, player, resolveTitle(plugin, player), 45, null);
+        this.viewerHasPack = resolveHasPack(player);
+    }
+
+    private static boolean resolveHasPack(Player player) {
+        if (player == null) return false;
+        try {
+            var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+            return api != null && api.hasCustomResourcePack(player.getUniqueId());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static net.kyori.adventure.text.Component resolveTitle(ApexsionsBattlepass plugin, Player player) {
+        String rawFallback = plugin.getGuiConfig().getString("titles.main", "&8[ &6&lAPEXSIONS BATTLEPASS &8]");
+        if (resolveHasPack(player)) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    return api.buildPaintedMenuTitle("battlepass", "<#1e293b><bold>Apexsions BattlePass</bold></#1e293b>", player.getUniqueId());
+                }
+            } catch (Throwable ignored) {}
+        }
+        return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(rawFallback);
     }
 
     @Override
     public void initialize() {
-        fillBackground();
+        if (viewerHasPack) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    fillBackground(api.createMenuFiller(player.getUniqueId(), Material.BLACK_STAINED_GLASS_PANE));
+                } else {
+                    fillBackground();
+                }
+            } catch (Throwable ignored) {
+                fillBackground();
+            }
+        } else {
+            fillBackground();
+        }
 
         PlayerData data = plugin.getPlayerManager().getPlayerData(player);
         if (data == null) return;

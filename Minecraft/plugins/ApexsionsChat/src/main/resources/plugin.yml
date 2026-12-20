@@ -78,6 +78,13 @@ commands:
   realname:
     description: Resolve the real player account behind any active nickname.
     usage: /realname <nickname>
+  emoji:
+    aliases:
+      - emojis
+      - emote
+    description: Buka palet 16 emoji pixel-art Apexsions untuk chat (/emoji [list]).
+    permission: apexsionschat.emoji
+    usage: /emoji [list]
 
 permissions:
   apexsionschat.channel:
@@ -100,6 +107,9 @@ permissions:
     default: true
   apexsionschat.mail:
     description: Allows using /mail.
+    default: true
+  apexsionschat.emoji:
+    description: Allows opening the /emoji picker palette and using pixel chat emojis.
     default: true
   apexsionschat.mention:
     description: Allows @Player mentions.

@@ -148,6 +148,30 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
     }
 
     @Override
+    public boolean isHudChatEmojiEnabled(@NotNull UUID uuid) {
+        return plugin.getHudPreferenceStore() == null || plugin.getHudPreferenceStore().get(uuid).isChatEmojiEnabled();
+    }
+
+    @Override
+    public boolean isHudCurrencyIconsEnabled(@NotNull UUID uuid) {
+        return plugin.getHudPreferenceStore() == null || plugin.getHudPreferenceStore().get(uuid).isCurrencyIconsEnabled();
+    }
+
+    @Override
+    public void broadcastBossBanner(@NotNull String bossName, @NotNull String subtitle) {
+        if (plugin.getHudManager() != null) {
+            plugin.getHudManager().broadcastBossBanner(bossName, subtitle);
+        }
+    }
+
+    @Override
+    public void showRegionBanner(@NotNull org.bukkit.entity.Player player, @NotNull String zoneKey, @Nullable String subtitle) {
+        if (plugin.getHudManager() != null) {
+            plugin.getHudManager().showRegionBanner(player, zoneKey, subtitle);
+        }
+    }
+
+    @Override
     public @NotNull String getUnifiedTitleOfKingdom(@NotNull UUID uuid) {
         PlayerData data = plugin.getPlayerDataService().getCached(uuid).orElse(null);
         org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(uuid);

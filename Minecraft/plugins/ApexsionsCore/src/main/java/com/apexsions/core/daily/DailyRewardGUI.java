@@ -30,6 +30,7 @@ public class DailyRewardGUI implements InventoryHolder {
     private final ApexsionsCorePlugin plugin;
     private final DailyRewardManager manager;
     private final Player player;
+    private final boolean viewerHasPack;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
 
@@ -37,7 +38,13 @@ public class DailyRewardGUI implements InventoryHolder {
         this.plugin = plugin;
         this.manager = manager;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 27, mm.deserialize("<#f5c542><bold>Hadiah Harian (7-Hari Streak)</bold></#f5c542>"));
+        this.viewerHasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
+        Component title = com.apexsions.core.ui.UiHudGlyphs.buildPaintedMenuTitle(
+                "daily",
+                "<#f5c542><bold>Hadiah Harian (7-Hari Streak)</bold></#f5c542>",
+                viewerHasPack
+        );
+        this.inventory = Bukkit.createInventory(this, 27, title);
         render();
     }
 
@@ -54,7 +61,7 @@ public class DailyRewardGUI implements InventoryHolder {
     public void render() {
         inventory.clear();
 
-        ItemStack border = makeItem(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+        ItemStack border = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.GRAY_STAINED_GLASS_PANE);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, border);
         }
