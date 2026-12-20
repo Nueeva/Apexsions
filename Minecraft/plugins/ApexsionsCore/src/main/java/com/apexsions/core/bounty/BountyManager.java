@@ -256,6 +256,15 @@ public class BountyManager {
                         + "</white> <gray>menjatuhkan</gray> <red>" + tb.getTargetName() + "</red> <gray>dan mengklaim</gray> <gold>" + format(net) + "</gold><gray>.</gray>");
                 Bukkit.broadcast(msg);
             }
+            if (plugin.getNativeToastManager() != null) {
+                plugin.getNativeToastManager().broadcastToast(
+                        com.apexsions.core.ui.NativeToastManager.ToastFrame.GOAL,
+                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLD_INGOT),
+                        "<#f5c542><bold>Bounty Diklaim!</bold></#f5c542>",
+                        "<white>" + mm.escapeTags(killer.getName()) + "</white> <gold>" + format(net) + "</gold>",
+                        false, "bounty:" + tb.getTargetName()
+                );
+            }
         }
         if (plugin.getWebBridgeService() != null) {
             plugin.getWebBridgeService().publishEventAsync("BOUNTY_CLAIMED", killer.getName(), tb.getTargetName(),

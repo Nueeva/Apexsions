@@ -735,6 +735,13 @@ public class AFKFishingService {
                 world.spawnParticle(Particle.END_ROD, burst, 18, 0.40, 0.65, 0.40, 0.06);
                 world.spawnParticle(Particle.FIREWORK, burst, 12, 0.35, 0.50, 0.35, 0.06);
                 triggerCoreFishingVfx(origin, true);
+                try {
+                    if (ApexsionsCoreProvider.isAvailable()) {
+                        var coreApi = ApexsionsCoreProvider.get();
+                        coreApi.spawnFloatingText(burst.clone().add(0, 0.8, 0), "<#f43f5e><bold>✦ SECRET! " + weightStr + " kg</bold></#f43f5e>", 1.25f, 36);
+                        coreApi.broadcastToast("CHALLENGE", result.item, "<#f43f5e><bold>IKAN SECRET!</bold></#f43f5e>", result.lootItem.getDisplayName() + " <gold>(" + weightStr + " kg)</gold>", false, "fish_sec:" + player.getName());
+                    }
+                } catch (Throwable ignored) {}
             }
         } else if (rarity == FishRarity.LEGENDARY) {
             if (plugin.getConfig().getBoolean("settings.broadcasts.legendary-catch", true)) {
@@ -758,6 +765,13 @@ public class AFKFishingService {
                 world.spawnParticle(Particle.TOTEM_OF_UNDYING, burst, 20, 0.40, 0.50, 0.40, 0.14);
                 world.spawnParticle(Particle.END_ROD, burst, 10, 0.32, 0.45, 0.32, 0.05);
                 triggerCoreFishingVfx(origin, true);
+                try {
+                    if (ApexsionsCoreProvider.isAvailable()) {
+                        var coreApi = ApexsionsCoreProvider.get();
+                        coreApi.spawnFloatingText(burst.clone().add(0, 0.8, 0), "<#f5c542><bold>★ LEGENDARY! " + weightStr + " kg</bold></#f5c542>", 1.15f, 32);
+                        coreApi.broadcastToast("GOAL", result.item, "<#f5c542><bold>Ikan Legendary!</bold></#f5c542>", result.lootItem.getDisplayName() + " <yellow>(" + weightStr + " kg)</yellow>", false, "fish_leg:" + player.getName());
+                    }
+                } catch (Throwable ignored) {}
             } else if (origin != null) {
                 player.playSound(origin, "minecraft:entity.player.levelup", 0.8f, 1.35f);
             }

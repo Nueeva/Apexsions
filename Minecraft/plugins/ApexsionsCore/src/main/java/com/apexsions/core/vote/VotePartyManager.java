@@ -177,6 +177,18 @@ public class VotePartyManager {
                     ));
                 }
             }
+            if (plugin != null && plugin.getNativeToastManager() != null) {
+                Player toastVoter = Bukkit.getServer() != null ? Bukkit.getPlayerExact(safePlayer) : null;
+                if (toastVoter != null) {
+                    plugin.getNativeToastManager().sendToast(
+                            toastVoter,
+                            com.apexsions.core.ui.NativeToastManager.ToastFrame.GOAL,
+                            new org.bukkit.inventory.ItemStack(org.bukkit.Material.AMETHYST_SHARD),
+                            "<#f5c542><bold>Terima Kasih Telah Vote!</bold></#f5c542>",
+                            "<gray>Progres Vote Party: <white>" + snapshotCurrent + "/" + snapshotThreshold + "</white></gray>"
+                    );
+                }
+            }
             return false;
         }
 
@@ -200,7 +212,19 @@ public class VotePartyManager {
         if (Bukkit.getServer() == null) return;
         String safeTrigger = (triggerName == null || triggerName.isBlank()) ? "Komunitas" : triggerName.trim();
 
-        // 1. Server-wide announcement
+        // 1. Server-wide announcement + V5.6 Vote Party Toast & music stinger
+        if (plugin != null && plugin.getAudioManager() != null) {
+            plugin.getAudioManager().triggerEventStinger(25_000L);
+        }
+        if (plugin != null && plugin.getNativeToastManager() != null) {
+            plugin.getNativeToastManager().broadcastToast(
+                    com.apexsions.core.ui.NativeToastManager.ToastFrame.CHALLENGE,
+                    new org.bukkit.inventory.ItemStack(org.bukkit.Material.FIREWORK_ROCKET),
+                    "<#f5c542><bold>✦ VOTE PARTY AKTIF! ✦</bold></#f5c542>",
+                    "<aqua>2x Key + Rp 5.000 + Fishing Surge!</aqua>",
+                    true, "voteparty"
+            );
+        }
         Bukkit.broadcast(mm.deserialize(
                 "<newline><gradient:#f59e0b:#fde047><bold>✦ VOTE PARTY APEXSIONS AKTIF! ✦</bold></gradient><newline>"
                         + "<gray>Target tercapai bersama <white><trigger></white>! Semua pemain online menerima:</gray><newline>"

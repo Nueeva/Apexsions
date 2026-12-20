@@ -26,6 +26,12 @@ public class HudPreferenceStore {
         private boolean bannerEnabled = true;
         private boolean currencyIconsEnabled = true;
         private boolean chatEmojiEnabled = true;
+        // V5.6 Native Java RPG UX preferences (all default true for zero-surprise rollout)
+        private boolean damageNumbersEnabled = true;
+        private boolean toastsEnabled = true;
+        private boolean combatBarEnabled = true;
+        private boolean musicEnabled = true;
+        private boolean nativeDialogsEnabled = true;
 
         public boolean isCompassEnabled() { return compassEnabled; }
         public void setCompassEnabled(boolean v) { this.compassEnabled = v; }
@@ -45,8 +51,24 @@ public class HudPreferenceStore {
         public boolean isChatEmojiEnabled() { return chatEmojiEnabled; }
         public void setChatEmojiEnabled(boolean v) { this.chatEmojiEnabled = v; }
 
+        public boolean isDamageNumbersEnabled() { return damageNumbersEnabled; }
+        public void setDamageNumbersEnabled(boolean v) { this.damageNumbersEnabled = v; }
+
+        public boolean isToastsEnabled() { return toastsEnabled; }
+        public void setToastsEnabled(boolean v) { this.toastsEnabled = v; }
+
+        public boolean isCombatBarEnabled() { return combatBarEnabled; }
+        public void setCombatBarEnabled(boolean v) { this.combatBarEnabled = v; }
+
+        public boolean isMusicEnabled() { return musicEnabled; }
+        public void setMusicEnabled(boolean v) { this.musicEnabled = v; }
+
+        public boolean isNativeDialogsEnabled() { return nativeDialogsEnabled; }
+        public void setNativeDialogsEnabled(boolean v) { this.nativeDialogsEnabled = v; }
+
         public boolean isMinimalMode() {
-            return !compassEnabled && !clockEnabled && !regionEnabled && !bannerEnabled;
+            return !compassEnabled && !clockEnabled && !regionEnabled && !bannerEnabled
+                    && !damageNumbersEnabled && !combatBarEnabled;
         }
 
         public void setMinimalMode(boolean minimal) {
@@ -55,6 +77,8 @@ public class HudPreferenceStore {
             this.clockEnabled = enabled;
             this.regionEnabled = enabled;
             this.bannerEnabled = enabled;
+            this.damageNumbersEnabled = enabled;
+            this.combatBarEnabled = enabled;
         }
 
         public boolean hasTopBarEnabled() {
@@ -67,7 +91,12 @@ public class HudPreferenceStore {
                     + (regionEnabled ? "1" : "0")
                     + (bannerEnabled ? "1" : "0")
                     + (currencyIconsEnabled ? "1" : "0")
-                    + (chatEmojiEnabled ? "1" : "0");
+                    + (chatEmojiEnabled ? "1" : "0")
+                    + (damageNumbersEnabled ? "1" : "0")
+                    + (toastsEnabled ? "1" : "0")
+                    + (combatBarEnabled ? "1" : "0")
+                    + (musicEnabled ? "1" : "0")
+                    + (nativeDialogsEnabled ? "1" : "0");
         }
     }
 
@@ -118,6 +147,11 @@ public class HudPreferenceStore {
                 yaml.set(base + ".banner", p.isBannerEnabled());
                 yaml.set(base + ".currency_icons", p.isCurrencyIconsEnabled());
                 yaml.set(base + ".chat_emoji", p.isChatEmojiEnabled());
+                yaml.set(base + ".damage_numbers", p.isDamageNumbersEnabled());
+                yaml.set(base + ".toasts", p.isToastsEnabled());
+                yaml.set(base + ".combat_bar", p.isCombatBarEnabled());
+                yaml.set(base + ".music", p.isMusicEnabled());
+                yaml.set(base + ".native_dialogs", p.isNativeDialogsEnabled());
             }
             try {
                 File parent = file.getParentFile();
@@ -151,6 +185,11 @@ public class HudPreferenceStore {
                     p.setBannerEnabled(ps.getBoolean("banner", true));
                     p.setCurrencyIconsEnabled(ps.getBoolean("currency_icons", true));
                     p.setChatEmojiEnabled(ps.getBoolean("chat_emoji", true));
+                    p.setDamageNumbersEnabled(ps.getBoolean("damage_numbers", true));
+                    p.setToastsEnabled(ps.getBoolean("toasts", true));
+                    p.setCombatBarEnabled(ps.getBoolean("combat_bar", true));
+                    p.setMusicEnabled(ps.getBoolean("music", true));
+                    p.setNativeDialogsEnabled(ps.getBoolean("native_dialogs", true));
                     cache.put(uuid, p);
                 } catch (IllegalArgumentException ignored) {
                     // Ignore malformed UUID keys

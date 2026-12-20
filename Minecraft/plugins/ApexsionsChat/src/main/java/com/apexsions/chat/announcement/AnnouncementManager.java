@@ -58,6 +58,22 @@ public class AnnouncementManager {
             currentIndex++;
         }
 
+        String delivery = config.getString("announcements.delivery", "toast");
+        if ("toast".equalsIgnoreCase(delivery)) {
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    com.apexsions.core.api.ApexsionsCoreProvider.get().broadcastToast(
+                            "TASK",
+                            new org.bukkit.inventory.ItemStack(org.bukkit.Material.BOOK),
+                            "<#38bdf8><bold>Info Apexsions</bold></#38bdf8>",
+                            msg,
+                            false,
+                            "chat_ann"
+                    );
+                    return;
+                }
+            } catch (Throwable ignored) {}
+        }
         Component component = miniMessage.deserialize(prefix + msg);
         Bukkit.broadcast(component);
     }

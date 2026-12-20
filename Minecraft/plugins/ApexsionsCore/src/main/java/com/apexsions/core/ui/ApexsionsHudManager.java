@@ -47,11 +47,21 @@ public class ApexsionsHudManager implements Listener {
     private final Map<UUID, BossBar> activeBars = new ConcurrentHashMap<>();
     private final Map<UUID, String> lastRenderedState = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastBannerAt = new ConcurrentHashMap<>();
+    private ScreenChoreographer choreographer;
+    private ApexsionsAudioManager audioManager;
     private BukkitTask updateTask;
 
     public ApexsionsHudManager(@NotNull ApexsionsCorePlugin plugin, @NotNull HudPreferenceStore preferenceStore) {
         this.plugin = plugin;
         this.preferenceStore = preferenceStore;
+    }
+
+    public void setChoreographer(@Nullable ScreenChoreographer choreographer) {
+        this.choreographer = choreographer;
+    }
+
+    public void setAudioManager(@Nullable ApexsionsAudioManager audioManager) {
+        this.audioManager = audioManager;
     }
 
     public void start() {
@@ -130,7 +140,9 @@ public class ApexsionsHudManager implements Listener {
         String timeStr = UiHudGlyphs.formatWorldTime(timeTicks);
         boolean storm = world != null && world.hasStorm();
         boolean thunder = world != null && world.isThundering();
-        ZoneInfo zone = resolveZone(loc);
+        ZoneInfo zone = (audioManager != null && audioManager.isNearWorldBoss(uuid))
+                ? new ZoneInfo("BOSS", "⚔ BOSS AKTIF", "#ef4444")
+                : resolveZone(loc);
 
         String stateKey = (hasPack ? "P" : "F") + "|" + prefs.signature()
                 + "|" + (prefs.isCompassEnabled() ? compassIdx : -1)
@@ -230,6 +242,7 @@ public class ApexsionsHudManager implements Listener {
         UUID uuid = player.getUniqueId();
         HudPreferenceStore.Prefs prefs = preferenceStore.get(uuid);
         if (!prefs.isBannerEnabled()) return;
+        if (choreographer != null && choreographer.shouldSuppressRegionBanner(uuid)) return;
 
         long now = System.currentTimeMillis();
         Long prev = lastBannerAt.get(uuid);

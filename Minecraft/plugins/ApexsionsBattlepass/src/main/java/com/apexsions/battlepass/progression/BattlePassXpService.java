@@ -55,6 +55,16 @@ public class BattlePassXpService {
                     Bukkit.getPluginManager().callEvent(event);
 
                     player.sendMessage(plugin.getMessage("level-up").replace("%level%", String.valueOf(currentLevel)));
+                    try {
+                        if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                            com.apexsions.core.api.ApexsionsCoreProvider.get().sendToast(
+                                    player, "GOAL",
+                                    new org.bukkit.inventory.ItemStack(org.bukkit.Material.EXPERIENCE_BOTTLE),
+                                    "<#c084fc><bold>BattlePass Tier " + currentLevel + "!</bold></#c084fc>",
+                                    "<gray>Klaim hadiah barumu di <white>/bp</white></gray>"
+                            );
+                        }
+                    } catch (Throwable ignored) {}
                 }
                 reqXp = plugin.getRewardManager().getRequiredXp(currentLevel);
             }

@@ -247,6 +247,15 @@ public class CaravanManager {
 
             activeUntil = System.currentTimeMillis() + getDurationMinutes() * 60_000L;
             nextAnnounceAt = System.currentTimeMillis() + getAnnounceIntervalMinutes() * 60_000L;
+            if (plugin.getNativeToastManager() != null) {
+                plugin.getNativeToastManager().broadcastToast(
+                        com.apexsions.core.ui.NativeToastManager.ToastFrame.GOAL,
+                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.EMERALD),
+                        "<#c084fc><bold>Kafilah Pasar Gelap Tiba!</bold></#c084fc>",
+                        "<gray>Buka <white>/caravan</white> untuk cek barang langka</gray>",
+                        false, "caravan_arrive"
+                );
+            }
             announce("<gradient:#9b59b6:#e74c3c><bold>KAFILAH PASAR GELAP MUNCUL!</bold></gradient> <gray>Pedagang misterius berkelana di dunia liar dengan barang langka.</gray>");
             announceLocation();
             if (adminNotifier != null) {

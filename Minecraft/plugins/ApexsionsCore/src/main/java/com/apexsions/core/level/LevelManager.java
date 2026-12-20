@@ -120,7 +120,12 @@ public class LevelManager {
         boolean leveledUp = reconcileLevel(data, player);
         if (!leveledUp && player != null && player.isOnline()) {
             long reqXp = formula.getRequiredXpForNextLevel(data.getLevel());
-            player.sendActionBar(miniMessage.deserialize("<gradient:#38ef7d:#11998e><bold>+" + grantedAmount + " XP</bold></gradient> <dark_gray>•</dark_gray> <gray>Lv. " + data.getLevel() + " (" + data.getXp() + "/" + reqXp + " XP)</gray>"));
+            Component xpBar = miniMessage.deserialize("<gradient:#38ef7d:#11998e><bold>+" + grantedAmount + " XP</bold></gradient> <dark_gray>•</dark_gray> <gray>Lv. " + data.getLevel() + " (" + data.getXp() + "/" + reqXp + " XP)</gray>");
+            if (plugin.getActionBarArbiter() != null) {
+                plugin.getActionBarArbiter().send(player, com.apexsions.core.ui.ActionBarArbiter.Priority.FEEDBACK, xpBar, 30);
+            } else {
+                player.sendActionBar(xpBar);
+            }
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.6f);
         }
     }
@@ -219,6 +224,24 @@ public class LevelManager {
                 Component milestoneMsg = miniMessage.deserialize("<#f5c542>Milestone</#f5c542> <dark_gray>›</dark_gray> " + unified + " <dark_gray>·</dark_gray> <white>" + miniMessage.escapeTags(pName) + "</white> <gray>mencapai</gray> <gold>Level " + newLevel + "</gold>.");
                 Bukkit.broadcast(milestoneMsg);
             }
+            if (plugin.getNativeToastManager() != null) {
+                plugin.getNativeToastManager().broadcastToast(
+                        com.apexsions.core.ui.NativeToastManager.ToastFrame.CHALLENGE,
+                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.NETHER_STAR),
+                        "<#f5c542><bold>Milestone Level " + newLevel + "!</bold></#f5c542>",
+                        "<white>" + miniMessage.escapeTags(pName) + "</white>",
+                        false,
+                        "lvl_ms:" + newLevel
+                );
+            }
+        } else if (player != null && player.isOnline() && plugin.getNativeToastManager() != null) {
+            plugin.getNativeToastManager().sendToast(
+                    player,
+                    com.apexsions.core.ui.NativeToastManager.ToastFrame.GOAL,
+                    new org.bukkit.inventory.ItemStack(org.bukkit.Material.EXPERIENCE_BOTTLE),
+                    "<#f5c542><bold>Level Up! Lv. " + newLevel + "</bold></#f5c542>",
+                    "<gray>Cek hadiahmu di <white>/level</white></gray>"
+            );
         }
 
         // Milestone reward check

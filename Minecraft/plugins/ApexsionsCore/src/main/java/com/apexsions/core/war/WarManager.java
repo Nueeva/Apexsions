@@ -82,6 +82,18 @@ public class WarManager {
             );
             p.showTitle(title);
         }
+        if (plugin.getNativeToastManager() != null) {
+            plugin.getNativeToastManager().broadcastToast(
+                    com.apexsions.core.ui.NativeToastManager.ToastFrame.CHALLENGE,
+                    new org.bukkit.inventory.ItemStack(org.bukkit.Material.NETHERITE_SWORD),
+                    "<#ef4444><bold>Perang Kerajaan Dimulai!</bold></#ef4444>",
+                    "<yellow>" + k1.getKey() + "</yellow> <red>VS</red> <aqua>" + k2.getKey() + "</aqua>",
+                    true, "war_start"
+            );
+        }
+        if (plugin.getAudioManager() != null) {
+            plugin.getAudioManager().triggerEventStinger(30_000L);
+        }
 
         if (warTimerTask != null) {
             warTimerTask.cancel();

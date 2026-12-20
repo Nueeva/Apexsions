@@ -67,6 +67,13 @@ public class EnchantBookManager {
         pdc.set(keyBookDestroy, PersistentDataType.INTEGER, destroy);
 
         book.setItemMeta(meta);
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                String gName = enchant.getGroup() != null ? enchant.getGroup().getId().toUpperCase(java.util.Locale.ROOT) : "";
+                String tierKey = (gName.contains("MYTHIC") || gName.contains("FABLED") || gName.contains("SOUL") || lvl >= 5) ? "mythic" : "arcane";
+                com.apexsions.core.api.ApexsionsCoreProvider.get().applyTooltipStyle(book, tierKey);
+            }
+        } catch (Throwable ignored) {}
         return book;
     }
 

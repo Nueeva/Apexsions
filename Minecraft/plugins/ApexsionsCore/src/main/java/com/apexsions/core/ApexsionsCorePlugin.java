@@ -197,6 +197,16 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     // V5.5 Custom HUD Compass, Preferences & Ribbon Banners
     private com.apexsions.core.ui.HudPreferenceStore hudPreferenceStore;
     private com.apexsions.core.ui.ApexsionsHudManager hudManager;
+    // V5.6 Native Java RPG UX Engines & 7-Zone ScreenChoreographer
+    private com.apexsions.core.ui.TooltipStyleManager tooltipStyleManager;
+    private com.apexsions.core.ui.ActionBarArbiter actionBarArbiter;
+    private com.apexsions.core.ui.ApexsionsAudioManager audioManager;
+    private com.apexsions.core.ui.NativeToastManager nativeToastManager;
+    private com.apexsions.core.ui.NativeDialogManager nativeDialogManager;
+    private com.apexsions.core.ui.FloatingCombatTextManager floatingCombatTextManager;
+    private com.apexsions.core.ui.CombatHudService combatHudService;
+    private com.apexsions.core.ui.ServerLinksManager serverLinksManager;
+    private com.apexsions.core.ui.ScreenChoreographer screenChoreographer;
     private com.apexsions.core.daily.DailyRewardManager dailyRewardManager;
 
     // Seasonal Dimension Phase Gate & First-Minute Onboarding Hub
@@ -512,11 +522,38 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(onboardingHubGUI, this);
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.onboarding.OnboardingListener(this, onboardingManager, onboardingHubGUI), this);
 
-            // 18c. V5.5 Custom HUD Compass, Preferences (/hud) & Pixel-Art Ribbon Banners
+            // 18c. V5.5 + V5.6 Custom HUD, ScreenChoreographer & Native Java RPG UX Engines
             this.hudPreferenceStore = new com.apexsions.core.ui.HudPreferenceStore(this);
+            this.tooltipStyleManager = new com.apexsions.core.ui.TooltipStyleManager();
+            this.actionBarArbiter = new com.apexsions.core.ui.ActionBarArbiter();
+            this.audioManager = new com.apexsions.core.ui.ApexsionsAudioManager(this, hudPreferenceStore);
+            this.nativeToastManager = new com.apexsions.core.ui.NativeToastManager(this, hudPreferenceStore, audioManager);
+            this.nativeDialogManager = new com.apexsions.core.ui.NativeDialogManager(this, hudPreferenceStore, audioManager);
+            this.floatingCombatTextManager = new com.apexsions.core.ui.FloatingCombatTextManager(this, hudPreferenceStore);
+            this.combatHudService = new com.apexsions.core.ui.CombatHudService(this, hudPreferenceStore, actionBarArbiter);
+            this.serverLinksManager = new com.apexsions.core.ui.ServerLinksManager(this);
+            this.serverLinksManager.setDialogManager(nativeDialogManager);
             this.hudManager = new com.apexsions.core.ui.ApexsionsHudManager(this, hudPreferenceStore);
+            this.screenChoreographer = new com.apexsions.core.ui.ScreenChoreographer(
+                    this, hudManager, nativeToastManager, actionBarArbiter, audioManager
+            );
+            this.hudManager.setChoreographer(screenChoreographer);
+            this.hudManager.setAudioManager(audioManager);
+            this.nativeToastManager.setChoreographer(screenChoreographer);
+
             this.hudManager.start();
+            this.audioManager.start();
+            this.nativeToastManager.start();
+            this.nativeDialogManager.start();
+
             Bukkit.getPluginManager().registerEvents(hudManager, this);
+            Bukkit.getPluginManager().registerEvents(tooltipStyleManager, this);
+            Bukkit.getPluginManager().registerEvents(actionBarArbiter, this);
+            Bukkit.getPluginManager().registerEvents(audioManager, this);
+            Bukkit.getPluginManager().registerEvents(nativeToastManager, this);
+            Bukkit.getPluginManager().registerEvents(floatingCombatTextManager, this);
+            Bukkit.getPluginManager().registerEvents(combatHudService, this);
+            Bukkit.getPluginManager().registerEvents(serverLinksManager, this);
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.ui.HudToggleGUI.GuiListener(), this);
 
             // 19. Command Registration (All subsystems and managers are fully active)
@@ -594,6 +631,18 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         }
         if (onboardingManager != null) {
             safeShutdown("onboardingManager", onboardingManager::saveSync);
+        }
+        if (floatingCombatTextManager != null) {
+            safeShutdown("floatingCombatTextManager", floatingCombatTextManager::shutdownSync);
+        }
+        if (nativeToastManager != null) {
+            safeShutdown("nativeToastManager", nativeToastManager::stop);
+        }
+        if (nativeDialogManager != null) {
+            safeShutdown("nativeDialogManager", nativeDialogManager::stop);
+        }
+        if (audioManager != null) {
+            safeShutdown("audioManager", audioManager::stop);
         }
         if (hudManager != null) {
             safeShutdown("hudManager", hudManager::stop);
@@ -1037,6 +1086,49 @@ public class ApexsionsCorePlugin extends JavaPlugin {
                 poseCmd.setTabCompleter(poseHandler);
             }
         }
+
+        // V5.6 Commands: /links, /music, /guide, hidden /apexdialogcb
+        if (serverLinksManager != null) {
+            PluginCommand linksCmd = getCommand("links");
+            if (linksCmd != null) {
+                linksCmd.setExecutor(serverLinksManager);
+            }
+        }
+        if (audioManager != null) {
+            PluginCommand musicCmd = getCommand("music");
+            if (musicCmd != null) {
+                musicCmd.setExecutor(audioManager);
+                musicCmd.setTabCompleter(audioManager);
+            }
+        }
+        if (nativeDialogManager != null) {
+            PluginCommand cbCmd = getCommand("apexdialogcb");
+            if (cbCmd != null) {
+                cbCmd.setExecutor(nativeDialogManager);
+            }
+            PluginCommand guideCmd = getCommand("guide");
+            if (guideCmd != null) {
+                guideCmd.setExecutor((sender, cmd, label, args) -> {
+                    if (sender instanceof org.bukkit.entity.Player p) {
+                        nativeDialogManager.openWelcomeGuide(p);
+                    } else {
+                        sender.sendMessage("Guide dialog hanya tersedia untuk pemain.");
+                    }
+                    return true;
+                });
+            }
+            PluginCommand rulesCmd = getCommand("rules");
+            if (rulesCmd != null) {
+                rulesCmd.setExecutor((sender, cmd, label, args) -> {
+                    if (sender instanceof org.bukkit.entity.Player p) {
+                        nativeDialogManager.openRulesDialog(p);
+                    } else {
+                        sender.sendMessage("Aturan server: https://web.apexsions.com/rules");
+                    }
+                    return true;
+                });
+            }
+        }
     }
 
     public static ApexsionsCorePlugin getInstance() { return instance; }
@@ -1126,6 +1218,15 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.resourcepack.ResourcePackTracker getResourcePackTracker() { return resourcePackTracker; }
     public com.apexsions.core.ui.HudPreferenceStore getHudPreferenceStore() { return hudPreferenceStore; }
     public com.apexsions.core.ui.ApexsionsHudManager getHudManager() { return hudManager; }
+    public com.apexsions.core.ui.TooltipStyleManager getTooltipStyleManager() { return tooltipStyleManager; }
+    public com.apexsions.core.ui.ActionBarArbiter getActionBarArbiter() { return actionBarArbiter; }
+    public com.apexsions.core.ui.ApexsionsAudioManager getAudioManager() { return audioManager; }
+    public com.apexsions.core.ui.NativeToastManager getNativeToastManager() { return nativeToastManager; }
+    public com.apexsions.core.ui.NativeDialogManager getNativeDialogManager() { return nativeDialogManager; }
+    public com.apexsions.core.ui.FloatingCombatTextManager getFloatingCombatTextManager() { return floatingCombatTextManager; }
+    public com.apexsions.core.ui.CombatHudService getCombatHudService() { return combatHudService; }
+    public com.apexsions.core.ui.ServerLinksManager getServerLinksManager() { return serverLinksManager; }
+    public com.apexsions.core.ui.ScreenChoreographer getScreenChoreographer() { return screenChoreographer; }
     public com.apexsions.core.level.stat.PlayerAttributeService getPlayerAttributeService() { return playerAttributeService; }
     public com.apexsions.core.security.MovementSecurityListener getMovementSecurityListener() { return movementSecurityListener; }
     public com.apexsions.core.security.AuthSecurityGateKeeper getAuthSecurityGateKeeper() { return authSecurityGateKeeper; }

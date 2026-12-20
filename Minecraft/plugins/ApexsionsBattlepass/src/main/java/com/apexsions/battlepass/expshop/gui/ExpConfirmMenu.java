@@ -22,6 +22,35 @@ public class ExpConfirmMenu extends Gui {
     }
 
     @Override
+    public void open() {
+        try {
+            if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                ExpShopCurrencyProvider provider = plugin.getExpShopService().getCurrencyRegistry().getProvider(context.getCurrencyId());
+                String currencyName = provider != null ? provider.getDisplayName() : context.getCurrencyId().toUpperCase();
+                String formattedPrice = provider != null ? provider.format(context.getPrice()) : (context.getPrice() + " " + currencyName);
+                Material summaryIcon = "rupiah".equalsIgnoreCase(context.getCurrencyId()) ? Material.EMERALD : Material.DIAMOND;
+                com.apexsions.core.api.ApexsionsCoreProvider.get().showConfirmDialog(
+                        player,
+                        "<#f5c542><bold>Konfirmasi Beli BattlePass EXP</bold></#f5c542>",
+                        List.of(
+                                "<gray>EXP: <green>+" + context.getExpPackage().getExpAmount() + " Battle Pass XP</green></gray>",
+                                "<gray>Metode: <white>" + currencyName + "</white></gray>",
+                                "<gray>Total Harga: <yellow><bold>" + formattedPrice + "</bold></yellow></gray>"
+                        ),
+                        new org.bukkit.inventory.ItemStack(summaryIcon),
+                        "<green><bold>✓ Beli Sekarang</bold></green>",
+                        () -> plugin.getExpShopService().processPurchase(context),
+                        "<red>✖ Batal</red>",
+                        () -> { if (parent != null) parent.open(); },
+                        super::open
+                );
+                return;
+            }
+        } catch (Throwable ignored) {}
+        super.open();
+    }
+
+    @Override
     public void initialize() {
         fillBackground();
 

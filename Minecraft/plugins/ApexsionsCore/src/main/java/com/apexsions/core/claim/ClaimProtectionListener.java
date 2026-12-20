@@ -50,9 +50,19 @@ public class ClaimProtectionListener implements Listener {
 
         Optional<ClaimChunk> claimOpt = claimManager.getClaimAt(loc);
         if (claimOpt.isPresent()) {
-            player.sendActionBar(mm.deserialize("<red>✖ Wilayah ini diklaim oleh <gold>" + claimOpt.get().getOwnerName() + "</gold>!</red>"));
+            net.kyori.adventure.text.Component cMsg = mm.deserialize("<red>✖ Wilayah ini diklaim oleh <gold>" + claimOpt.get().getOwnerName() + "</gold>!</red>");
+            if (plugin.getActionBarArbiter() != null) {
+                plugin.getActionBarArbiter().send(player, com.apexsions.core.ui.ActionBarArbiter.Priority.CRITICAL, cMsg, 30);
+            } else {
+                player.sendActionBar(cMsg);
+            }
         } else {
-            player.sendActionBar(mm.deserialize("<red>✖ Wilayah ini dilindungi oleh kedaulatan Kerajaan!</red>"));
+            net.kyori.adventure.text.Component cMsg = mm.deserialize("<red>✖ Wilayah ini dilindungi oleh kedaulatan Kerajaan!</red>");
+            if (plugin.getActionBarArbiter() != null) {
+                plugin.getActionBarArbiter().send(player, com.apexsions.core.ui.ActionBarArbiter.Priority.CRITICAL, cMsg, 30);
+            } else {
+                player.sendActionBar(cMsg);
+            }
         }
         player.playSound(player.getLocation(), Sound.BLOCK_CHEST_LOCKED, 0.5f, 1.2f);
     }

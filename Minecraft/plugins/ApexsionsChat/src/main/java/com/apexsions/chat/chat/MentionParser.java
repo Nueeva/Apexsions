@@ -98,7 +98,15 @@ public class MentionParser {
 
         Runnable notifyTask = () -> {
             if (!target.isOnline()) return;
-            target.sendActionBar(actionBar);
+            try {
+                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
+                    com.apexsions.core.api.ApexsionsCoreProvider.get().sendActionBar(target, 2, actionBar, 35);
+                } else {
+                    target.sendActionBar(actionBar);
+                }
+            } catch (Throwable ignored) {
+                target.sendActionBar(actionBar);
+            }
             FileConfiguration config = plugin.getConfigManager().getMainConfig();
             if (config.getBoolean("sounds.mention.enabled", true)) {
                 String soundName = config.getString("sounds.mention.sound", "ENTITY_EXPERIENCE_ORB_PICKUP");

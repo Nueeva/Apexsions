@@ -302,4 +302,104 @@ public interface ApexsionsCoreAPI {
      * Plays the custom pixel-art jackpot burst VFX (Crate Jackpot, Vote Party, etc.).
      */
     default void playJackpotBurst(@NotNull org.bukkit.Location location) {}
+
+    // --- V5.6 Native Java RPG UX Cross-Plugin SPI (Zero PacketEvents coupling outside Core) ---
+
+    default boolean applyTooltipStyle(@Nullable org.bukkit.inventory.ItemStack item, @Nullable String tierKey) {
+        return false;
+    }
+
+    default boolean clearTooltipStyle(@Nullable org.bukkit.inventory.ItemStack item) {
+        return false;
+    }
+
+    default void sendToast(
+            @Nullable org.bukkit.entity.Player player,
+            @NotNull String frame,
+            @Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String titleMm,
+            @NotNull String descMm
+    ) {}
+
+    default void broadcastToast(
+            @NotNull String frame,
+            @Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String titleMm,
+            @NotNull String descMm,
+            boolean critical,
+            @Nullable String dedupKey
+    ) {}
+
+    default boolean showConfirmDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @NotNull java.util.List<String> bodyLines,
+            @Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String yesLabelMm,
+            @NotNull Runnable onYes,
+            @NotNull String noLabelMm,
+            @Nullable Runnable onNo,
+            @Nullable Runnable fallback
+    ) {
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
+    default boolean showNoticeDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @NotNull java.util.List<String> bodyLines,
+            @Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String okLabelMm,
+            @Nullable Runnable fallback
+    ) {
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
+    default boolean showServerLinksDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @Nullable Runnable fallback
+    ) {
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
+    default boolean sendActionBar(
+            @Nullable org.bukkit.entity.Player player,
+            int priority,
+            @Nullable net.kyori.adventure.text.Component message,
+            int holdTicks
+    ) {
+        if (player != null && message != null) {
+            player.sendActionBar(message);
+            return true;
+        }
+        return false;
+    }
+
+    default void setFishingMinigameActive(@NotNull UUID uuid, boolean active) {}
+
+    default void spawnFloatingText(
+            @NotNull org.bukkit.Location location,
+            @NotNull String miniMessage,
+            float scale,
+            int durationTicks
+    ) {}
+
+    default void playCustomSound(
+            @Nullable org.bukkit.entity.Player player,
+            @NotNull String soundKey,
+            float volume,
+            float pitch
+    ) {}
+
+    default void triggerWorldBossChoreography(
+            @NotNull String bossName,
+            @NotNull String subtitle,
+            @Nullable org.bukkit.inventory.ItemStack icon
+    ) {
+        broadcastBossBanner(bossName, subtitle);
+    }
 }

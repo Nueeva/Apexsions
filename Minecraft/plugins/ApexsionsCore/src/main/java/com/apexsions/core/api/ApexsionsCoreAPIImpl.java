@@ -403,4 +403,163 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
             plugin.getVfxDisplayManager().playJackpotBurst(location);
         }
     }
+
+    @Override
+    public boolean applyTooltipStyle(@org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack item, @org.jetbrains.annotations.Nullable String tierKey) {
+        return com.apexsions.core.ui.TooltipStyleManager.applyByKey(item, tierKey);
+    }
+
+    @Override
+    public boolean clearTooltipStyle(@org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack item) {
+        return com.apexsions.core.ui.TooltipStyleManager.clear(item);
+    }
+
+    @Override
+    public void sendToast(
+            @org.jetbrains.annotations.Nullable org.bukkit.entity.Player player,
+            @NotNull String frame,
+            @org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String titleMm,
+            @NotNull String descMm
+    ) {
+        if (plugin.getNativeToastManager() != null) {
+            plugin.getNativeToastManager().sendToast(
+                    player,
+                    com.apexsions.core.ui.NativeToastManager.ToastFrame.parse(frame),
+                    icon,
+                    titleMm,
+                    descMm
+            );
+        }
+    }
+
+    @Override
+    public void broadcastToast(
+            @NotNull String frame,
+            @org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String titleMm,
+            @NotNull String descMm,
+            boolean critical,
+            @org.jetbrains.annotations.Nullable String dedupKey
+    ) {
+        if (plugin.getNativeToastManager() != null) {
+            plugin.getNativeToastManager().broadcastToast(
+                    com.apexsions.core.ui.NativeToastManager.ToastFrame.parse(frame),
+                    icon,
+                    titleMm,
+                    descMm,
+                    critical,
+                    dedupKey
+            );
+        }
+    }
+
+    @Override
+    public boolean showConfirmDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @NotNull java.util.List<String> bodyLines,
+            @org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String yesLabelMm,
+            @NotNull Runnable onYes,
+            @NotNull String noLabelMm,
+            @org.jetbrains.annotations.Nullable Runnable onNo,
+            @org.jetbrains.annotations.Nullable Runnable fallback
+    ) {
+        if (plugin.getNativeDialogManager() != null) {
+            return plugin.getNativeDialogManager().showConfirmation(player, titleMm, bodyLines, icon, yesLabelMm, onYes, noLabelMm, onNo, fallback);
+        }
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
+    @Override
+    public boolean showNoticeDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @NotNull java.util.List<String> bodyLines,
+            @org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull String okLabelMm,
+            @org.jetbrains.annotations.Nullable Runnable fallback
+    ) {
+        if (plugin.getNativeDialogManager() != null) {
+            return plugin.getNativeDialogManager().showNotice(player, titleMm, bodyLines, icon, okLabelMm, fallback);
+        }
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
+    @Override
+    public boolean showServerLinksDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @org.jetbrains.annotations.Nullable Runnable fallback
+    ) {
+        if (plugin.getNativeDialogManager() != null) {
+            return plugin.getNativeDialogManager().showServerLinksDialog(player, titleMm, fallback);
+        }
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
+    @Override
+    public boolean sendActionBar(
+            @org.jetbrains.annotations.Nullable org.bukkit.entity.Player player,
+            int priority,
+            @org.jetbrains.annotations.Nullable net.kyori.adventure.text.Component message,
+            int holdTicks
+    ) {
+        if (plugin.getActionBarArbiter() != null) {
+            return plugin.getActionBarArbiter().send(player, priority, message, holdTicks);
+        }
+        if (player != null && message != null) {
+            player.sendActionBar(message);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void setFishingMinigameActive(@NotNull UUID uuid, boolean active) {
+        if (plugin.getScreenChoreographer() != null) {
+            plugin.getScreenChoreographer().setFishingMinigameActive(uuid, active);
+        }
+    }
+
+    @Override
+    public void spawnFloatingText(
+            @NotNull org.bukkit.Location location,
+            @NotNull String miniMessage,
+            float scale,
+            int durationTicks
+    ) {
+        if (plugin.getFloatingCombatTextManager() != null) {
+            plugin.getFloatingCombatTextManager().spawnFloatingText(location, miniMessage, scale, durationTicks);
+        }
+    }
+
+    @Override
+    public void playCustomSound(
+            @org.jetbrains.annotations.Nullable org.bukkit.entity.Player player,
+            @NotNull String soundKey,
+            float volume,
+            float pitch
+    ) {
+        if (plugin.getAudioManager() != null) {
+            plugin.getAudioManager().playCustomSound(player, soundKey, volume, pitch);
+        }
+    }
+
+    @Override
+    public void triggerWorldBossChoreography(
+            @NotNull String bossName,
+            @NotNull String subtitle,
+            @org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack icon
+    ) {
+        if (plugin.getScreenChoreographer() != null) {
+            plugin.getScreenChoreographer().triggerWorldBossChoreography(bossName, subtitle, icon);
+        } else {
+            broadcastBossBanner(bossName, subtitle);
+        }
+    }
 }

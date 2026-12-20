@@ -287,10 +287,87 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                     subBuilder.append(args[i]);
                 }
                 String bossSub = subBuilder.length() > 0 ? subBuilder.toString() : "Muncul di Arena Boss!";
-                if (plugin.getHudManager() != null) {
-                    plugin.getHudManager().broadcastBossBanner(bossName, bossSub);
-                    sender.sendMessage(miniMessage.deserialize("<green>World Boss Banner dikirim untuk <white><boss></white>.</green>",
+                if (plugin.getScreenChoreographer() != null) {
+                    plugin.getScreenChoreographer().triggerWorldBossChoreography(
+                            bossName, bossSub, new org.bukkit.inventory.ItemStack(org.bukkit.Material.WITHER_SKELETON_SKULL)
+                    );
+                    sender.sendMessage(miniMessage.deserialize("<green>Koreografi World Boss (Banner + Horn + Toast) dikirim untuk <white><boss></white>.</green>",
                             net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("boss", bossName)));
+                } else if (plugin.getHudManager() != null) {
+                    plugin.getHudManager().broadcastBossBanner(bossName, bossSub);
+                }
+                break;
+
+            case "toast":
+                if (args.length < 3 || plugin.getNativeToastManager() == null) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Toast</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac toast <task|goal|challenge> <judul> | [subjudul]</white></gray>"));
+                    return true;
+                }
+                String toastFrame = args[1];
+                StringBuilder tPayload = new StringBuilder();
+                for (int i = 2; i < args.length; i++) {
+                    if (i > 2) tPayload.append(' ');
+                    tPayload.append(args[i]);
+                }
+                String[] parts = tPayload.toString().split("\\|", 2);
+                String tTitle = parts[0].trim();
+                String tSub = parts.length > 1 ? parts[1].trim() : "";
+                org.bukkit.inventory.ItemStack toastIcon = (sender instanceof Player sp && !sp.getInventory().getItemInMainHand().getType().isAir())
+                        ? sp.getInventory().getItemInMainHand().clone()
+                        : new org.bukkit.inventory.ItemStack(org.bukkit.Material.NETHER_STAR);
+                plugin.getNativeToastManager().broadcastToast(
+                        com.apexsions.core.ui.NativeToastManager.ToastFrame.parse(toastFrame),
+                        toastIcon, tTitle, tSub,
+                        "challenge".equalsIgnoreCase(toastFrame), null
+                );
+                sender.sendMessage(miniMessage.deserialize("<green>Toast global [<white>" + toastFrame + "</white>] dikirim.</green>"));
+                break;
+
+            case "dialog":
+                if (args.length < 2 || plugin.getNativeDialogManager() == null) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Dialog</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac dialog <welcome|events|rules|links> [player|@a]</white></gray>"));
+                    return true;
+                }
+                String preset = args[1];
+                if (args.length >= 3 && "@a".equalsIgnoreCase(args[2])) {
+                    for (Player op : org.bukkit.Bukkit.getOnlinePlayers()) {
+                        plugin.getNativeDialogManager().openPreset(op, preset);
+                    }
+                    sender.sendMessage(miniMessage.deserialize("<green>Dialog <white>" + preset + "</white> dibuka ke seluruh pemain online.</green>"));
+                } else {
+                    Player target = args.length >= 3 ? org.bukkit.Bukkit.getPlayer(args[2]) : (sender instanceof Player p ? p : null);
+                    if (target == null) {
+                        sender.sendMessage(miniMessage.deserialize("<red>Pemain tidak ditemukan.</red>"));
+                        return true;
+                    }
+                    boolean ok = plugin.getNativeDialogManager().openPreset(target, preset);
+                    sender.sendMessage(miniMessage.deserialize(ok
+                            ? "<green>Dialog <white>" + preset + "</white> dikirim ke <white>" + target.getName() + "</white>.</green>"
+                            : "<yellow>Dialog tidak ditemukan atau jatuh ke fallback.</yellow>"));
+                }
+                break;
+
+            case "tooltip":
+                if (!(sender instanceof Player tp)) {
+                    sender.sendMessage(miniMessage.deserialize("<red>Perintah ini hanya bisa dijalankan oleh pemain.</red>"));
+                    return true;
+                }
+                if (args.length < 2) {
+                    sender.sendMessage(miniMessage.deserialize("<#f5c542>Tooltip</#f5c542> <dark_gray>·</dark_gray> <gray>Penggunaan: <white>/ac tooltip <legendary|mythic|secret|boss|arcane|royal|clear></white></gray>"));
+                    return true;
+                }
+                org.bukkit.inventory.ItemStack hand = tp.getInventory().getItemInMainHand();
+                if (hand.getType().isAir()) {
+                    sender.sendMessage(miniMessage.deserialize("<red>Pegang item terlebih dahulu di tangan utama.</red>"));
+                    return true;
+                }
+                if ("clear".equalsIgnoreCase(args[1])) {
+                    com.apexsions.core.ui.TooltipStyleManager.clear(hand);
+                    sender.sendMessage(miniMessage.deserialize("<yellow>Bingkai tooltip item dihapus.</yellow>"));
+                } else if (com.apexsions.core.ui.TooltipStyleManager.applyByKey(hand, args[1])) {
+                    sender.sendMessage(miniMessage.deserialize("<green>Bingkai tooltip <white>apexsions:" + args[1].toLowerCase() + "</white> terpasang!</green>"));
+                } else {
+                    sender.sendMessage(miniMessage.deserialize("<red>Tier tidak dikenal atau item adalah filler GUI yang dilindungi.</red>"));
                 }
                 break;
 
@@ -773,8 +850,17 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            List<String> list = Arrays.asList("gui", "help", "weapons", "cosmetics", "reload", "portal", "phase", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord", "bossbanner");
+            List<String> list = Arrays.asList("gui", "help", "weapons", "cosmetics", "reload", "portal", "phase", "rank", "rewards", "war", "setlevel", "addxp", "setkingdom", "resetkingdom", "setlobby", "setspawn", "spawn", "rtp", "emulate", "info", "sync", "syncall", "discord", "bossbanner", "toast", "dialog", "tooltip");
             return filter(list, args[0]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("toast")) {
+            return filter(Arrays.asList("task", "goal", "challenge"), args[1]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("dialog")) {
+            return filter(Arrays.asList("welcome", "events", "rules", "links"), args[1]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("tooltip")) {
+            return filter(Arrays.asList("legendary", "mythic", "secret", "boss", "arcane", "royal", "clear"), args[1]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("portal") || args[0].equalsIgnoreCase("phase"))) {
             return filter(Arrays.asList("status", "lock", "unlock", "phase"), args[1]);
