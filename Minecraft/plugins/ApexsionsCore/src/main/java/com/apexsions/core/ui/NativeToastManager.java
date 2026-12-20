@@ -165,7 +165,8 @@ public class NativeToastManager implements Listener {
             }
             seen.put(dedupKey, now);
         }
-        ItemStack safeIcon = (icon != null && !icon.getType().isAir()) ? icon.clone() : new ItemStack(Material.NETHER_STAR);
+        ItemStack safeIcon = (icon != null && !TooltipStyleManager.isAirMaterial(icon.getType()))
+                ? icon.clone() : new ItemStack(Material.NETHER_STAR);
         safeIcon.setAmount(1);
 
         Deque<QueuedToast> q = queues.computeIfAbsent(uuid, k -> new ArrayDeque<>());

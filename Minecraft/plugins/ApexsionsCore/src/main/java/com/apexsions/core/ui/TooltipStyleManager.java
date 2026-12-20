@@ -80,8 +80,16 @@ public class TooltipStyleManager implements Listener {
      * Checks whether an item is protected from tooltip styling (air, null, hidden tooltip,
      * or V5.5 transparent painted-menu filler PAPER CMD 9901).
      */
+    /** Registry-free air check safe for both live Paper 26.3 and headless JUnit unit tests. */
+    public static boolean isAirMaterial(@Nullable Material material) {
+        return material == null
+                || material == Material.AIR
+                || material == Material.CAVE_AIR
+                || material == Material.VOID_AIR;
+    }
+
     public static boolean isProtectedFiller(@Nullable ItemStack item) {
-        if (item == null || item.getType().isAir()) {
+        if (item == null || isAirMaterial(item.getType())) {
             return true;
         }
         try {
@@ -129,7 +137,7 @@ public class TooltipStyleManager implements Listener {
     }
 
     public static boolean clear(@Nullable ItemStack item) {
-        if (item == null || item.getType().isAir()) {
+        if (item == null || isAirMaterial(item.getType())) {
             return false;
         }
         try {
@@ -141,7 +149,7 @@ public class TooltipStyleManager implements Listener {
     }
 
     public static boolean hasStyle(@Nullable ItemStack item) {
-        if (item == null || item.getType().isAir()) {
+        if (item == null || isAirMaterial(item.getType())) {
             return false;
         }
         try {
@@ -278,7 +286,7 @@ public class TooltipStyleManager implements Listener {
     }
 
     public void lazyStamp(@Nullable ItemStack item) {
-        if (item == null || item.getType().isAir() || hasStyle(item) || isProtectedFiller(item)) {
+        if (item == null || isAirMaterial(item.getType()) || hasStyle(item) || isProtectedFiller(item)) {
             return;
         }
         TooltipTier tier = inferTier(item);

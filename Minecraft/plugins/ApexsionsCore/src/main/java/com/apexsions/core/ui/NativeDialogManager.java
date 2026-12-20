@@ -1,27 +1,6 @@
 package com.apexsions.core.ui;
 
 import com.apexsions.core.ApexsionsCorePlugin;
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.protocol.chat.clickevent.OpenUrlClickEvent;
-import com.github.retrooper.packetevents.protocol.chat.clickevent.RunCommandClickEvent;
-import com.github.retrooper.packetevents.protocol.dialog.CommonDialogData;
-import com.github.retrooper.packetevents.protocol.dialog.ConfirmationDialog;
-import com.github.retrooper.packetevents.protocol.dialog.Dialog;
-import com.github.retrooper.packetevents.protocol.dialog.DialogAction;
-import com.github.retrooper.packetevents.protocol.dialog.MultiActionDialog;
-import com.github.retrooper.packetevents.protocol.dialog.NoticeDialog;
-import com.github.retrooper.packetevents.protocol.dialog.ServerLinksDialog;
-import com.github.retrooper.packetevents.protocol.dialog.action.StaticAction;
-import com.github.retrooper.packetevents.protocol.dialog.body.DialogBody;
-import com.github.retrooper.packetevents.protocol.dialog.body.ItemDialogBody;
-import com.github.retrooper.packetevents.protocol.dialog.body.PlainMessage;
-import com.github.retrooper.packetevents.protocol.dialog.body.PlainMessageDialogBody;
-import com.github.retrooper.packetevents.protocol.dialog.button.ActionButton;
-import com.github.retrooper.packetevents.protocol.dialog.button.CommonButtonData;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerShowDialog;
-import io.github.retrooper.packetevents.util.SpigotConversionUtil;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -48,10 +27,10 @@ import java.util.function.LongSupplier;
 /**
  * V5.6 Native Modal Dialog Manager (`WrapperPlayServerShowDialog`, Java >= 1.21.6).
  *
- * Uses single-use player-bound callback tokens (`/apexdialogcb <token>`, 120s TTL) so
- * clickable dialog buttons execute server-side actions safely without exposing admin cmds.
- * Performs a clean 1-tick inventory-close handoff when opened from inside a Painted Menu!
- * Falls back gracefully to the caller's existing GUI / chat flow on Bedrock or Java < 1.21.6.
+ * Isolates all PacketEvents dialog packet classes inside {@link PacketEventsDialogSender}
+ * so this manager safely loads on Paper 1.21.4 / headless JUnit tests too.
+ * Uses single-use player-bound callback tokens (`/apexdialogcb <token>`, 120s TTL) and
+ * clean 1-tick Painted Menu -> Dialog close handoff.
  */
 public class NativeDialogManager implements CommandExecutor {
 
@@ -119,8 +98,7 @@ public class NativeDialogManager implements CommandExecutor {
         if (NativeToastManager.isBedrockPlayer(player)) return false;
         try {
             if (!Bukkit.getPluginManager().isPluginEnabled("packetevents")) return false;
-            ClientVersion ver = PacketEvents.getAPI().getPlayerManager().getClientVersion(player);
-            return ver != null && ver.isNewerThanOrEquals(ClientVersion.V_1_21_6);
+            return PacketEventsDialogSender.isClientSupported(player);
         } catch (Throwable ignored) {
             return false;
         }
@@ -172,14 +150,11 @@ public class NativeDialogManager implements CommandExecutor {
             if (fallback != null) fallback.run();
             return false;
         }
-        String yesToken = registerCallback(player.getUniqueId(), onYes);
-        String noToken = onNo != null ? registerCallback(player.getUniqueId(), onNo) : null;
-        CommonDialogData common = buildCommon(titleMm, bodyLines, icon);
-        ActionButton yesBtn = makeCmdButton(yesLabelMm, null, 150, "/apexdialogcb " + yesToken);
-        ActionButton noBtn = noToken != null
-                ? makeCmdButton(noLabelMm, null, 150, "/apexdialogcb " + noToken)
-                : new ActionButton(new CommonButtonData(mm.deserialize(noLabelMm), null, 150), null);
-        return dispatchWithHandoff(player, new ConfirmationDialog(common, yesBtn, noBtn), fallback);
+        String yesCmd = "/apexdialogcb " + registerCallback(player.getUniqueId(), onYes);
+        String noCmd = onNo != null ? "/apexdialogcb " + registerCallback(player.getUniqueId(), onNo) : null;
+        return dispatchWithHandoff(player,
+                () -> PacketEventsDialogSender.sendConfirmation(player, titleMm, bodyLines, icon, yesLabelMm, yesCmd, noLabelMm, noCmd),
+                fallback);
     }
 
     public boolean showNotice(
@@ -194,9 +169,9 @@ public class NativeDialogManager implements CommandExecutor {
             if (fallback != null) fallback.run();
             return false;
         }
-        CommonDialogData common = buildCommon(titleMm, bodyLines, icon);
-        ActionButton okBtn = new ActionButton(new CommonButtonData(mm.deserialize(okLabelMm), null, 140), null);
-        return dispatchWithHandoff(player, new NoticeDialog(common, okBtn), fallback);
+        return dispatchWithHandoff(player,
+                () -> PacketEventsDialogSender.sendNotice(player, titleMm, bodyLines, icon, okLabelMm),
+                fallback);
     }
 
     public boolean showMultiAction(
@@ -214,27 +189,17 @@ public class NativeDialogManager implements CommandExecutor {
             if (fallback != null) fallback.run();
             return false;
         }
-        List<ActionButton> actions = new ArrayList<>(buttons.size());
+        List<PacketEventsDialogSender.WireButton> wireButtons = new ArrayList<>(buttons.size());
         for (DialogButtonSpec spec : buttons) {
-            if (spec.openUrl() != null && !spec.openUrl().isBlank()) {
-                actions.add(new ActionButton(
-                        new CommonButtonData(
-                                mm.deserialize(spec.labelMm()),
-                                spec.tooltipMm() != null ? mm.deserialize(spec.tooltipMm()) : null,
-                                156
-                        ),
-                        new StaticAction(new OpenUrlClickEvent(spec.openUrl()))
-                ));
-            } else if (spec.action() != null) {
-                String tok = registerCallback(player.getUniqueId(), spec.action());
-                actions.add(makeCmdButton(spec.labelMm(), spec.tooltipMm(), 156, "/apexdialogcb " + tok));
-            }
+            String cmd = (spec.openUrl() == null || spec.openUrl().isBlank()) && spec.action() != null
+                    ? "/apexdialogcb " + registerCallback(player.getUniqueId(), spec.action())
+                    : null;
+            wireButtons.add(new PacketEventsDialogSender.WireButton(spec.labelMm(), spec.tooltipMm(), cmd, spec.openUrl()));
         }
-        ActionButton exitBtn = onExit != null
-                ? makeCmdButton(exitLabelMm, null, 140, "/apexdialogcb " + registerCallback(player.getUniqueId(), onExit))
-                : new ActionButton(new CommonButtonData(mm.deserialize(exitLabelMm), null, 140), null);
-        CommonDialogData common = buildCommon(titleMm, bodyLines, icon);
-        return dispatchWithHandoff(player, new MultiActionDialog(common, actions, exitBtn, Math.max(1, columns)), fallback);
+        String exitCmd = onExit != null ? "/apexdialogcb " + registerCallback(player.getUniqueId(), onExit) : null;
+        return dispatchWithHandoff(player,
+                () -> PacketEventsDialogSender.sendMultiAction(player, titleMm, bodyLines, icon, wireButtons, columns, exitLabelMm, exitCmd),
+                fallback);
     }
 
     public boolean showServerLinksDialog(@NotNull Player player, @NotNull String titleMm, @Nullable Runnable fallback) {
@@ -242,16 +207,10 @@ public class NativeDialogManager implements CommandExecutor {
             if (fallback != null) fallback.run();
             return false;
         }
-        CommonDialogData common = buildCommon(
-                titleMm,
-                List.of("<gray>Pilih tautan resmi Apexsions di bawah untuk membuka di browser.</gray>"),
-                new ItemStack(Material.COMPASS)
-        );
-        ActionButton exitBtn = new ActionButton(new CommonButtonData(mm.deserialize("<red>Tutup</red>"), null, 140), null);
-        return dispatchWithHandoff(player, new ServerLinksDialog(common, exitBtn, 2, 160), fallback);
+        return dispatchWithHandoff(player,
+                () -> PacketEventsDialogSender.sendServerLinks(player, titleMm),
+                fallback);
     }
-
-    // --- Built-in Server Presets (/guide, /events, /rules, /links, /ac dialog) ---
 
     public boolean openPreset(@NotNull Player player, @NotNull String presetId) {
         String id = presetId.toLowerCase(Locale.ROOT).trim();
@@ -336,46 +295,7 @@ public class NativeDialogManager implements CommandExecutor {
         );
     }
 
-    private CommonDialogData buildCommon(String titleMm, List<String> bodyLines, @Nullable ItemStack icon) {
-        List<DialogBody> bodies = new ArrayList<>();
-        if (icon != null && !icon.getType().isAir()) {
-            try {
-                ItemStack copy = icon.clone();
-                copy.setAmount(1);
-                String firstLine = bodyLines.isEmpty() ? "" : bodyLines.get(0);
-                bodies.add(new ItemDialogBody(
-                        SpigotConversionUtil.fromBukkitItemStack(copy),
-                        new PlainMessage(mm.deserialize(firstLine), 240),
-                        true, true, 16, 16
-                ));
-                for (int i = 1; i < bodyLines.size(); i++) {
-                    bodies.add(new PlainMessageDialogBody(new PlainMessage(mm.deserialize(bodyLines.get(i)), 260)));
-                }
-            } catch (Throwable ignored) {
-                for (String ln : bodyLines) {
-                    bodies.add(new PlainMessageDialogBody(new PlainMessage(mm.deserialize(ln), 260)));
-                }
-            }
-        } else {
-            for (String ln : bodyLines) {
-                bodies.add(new PlainMessageDialogBody(new PlainMessage(mm.deserialize(ln), 260)));
-            }
-        }
-        return new CommonDialogData(mm.deserialize(titleMm), null, true, false, DialogAction.CLOSE, bodies, List.of());
-    }
-
-    private ActionButton makeCmdButton(String labelMm, @Nullable String tooltipMm, int width, String cmd) {
-        return new ActionButton(
-                new CommonButtonData(
-                        mm.deserialize(labelMm),
-                        tooltipMm != null ? mm.deserialize(tooltipMm) : null,
-                        width
-                ),
-                new StaticAction(new RunCommandClickEvent(cmd))
-        );
-    }
-
-    private boolean dispatchWithHandoff(@NotNull Player player, @NotNull Dialog dialog, @Nullable Runnable fallback) {
+    private boolean dispatchWithHandoff(@NotNull Player player, @NotNull Runnable packetSender, @Nullable Runnable fallback) {
         InventoryView openView = player.getOpenInventory();
         boolean hasChestOpen = openView != null && openView.getTopInventory() != null
                 && openView.getTopInventory().getSize() >= 9
@@ -384,7 +304,7 @@ public class NativeDialogManager implements CommandExecutor {
         Runnable sendTask = () -> {
             if (!player.isOnline()) return;
             try {
-                PacketEvents.getAPI().getPlayerManager().sendPacket(player, new WrapperPlayServerShowDialog(dialog));
+                packetSender.run();
                 if (audioManager != null && plugin != null && plugin.getApi() != null
                         && plugin.getApi().hasCustomResourcePack(player.getUniqueId())) {
                     audioManager.playCustomSound(player, "sfx.dialog_open", 0.45f, 1.0f);
@@ -396,7 +316,7 @@ public class NativeDialogManager implements CommandExecutor {
 
         if (hasChestOpen && plugin != null && plugin.isEnabled()) {
             player.closeInventory();
-            Bukkit.getScheduler().runTaskLater(plugin, sendTask, 1L); // Clean 1-tick Painted Menu -> Dialog handoff
+            Bukkit.getScheduler().runTaskLater(plugin, sendTask, 1L);
             return true;
         }
         sendTask.run();
