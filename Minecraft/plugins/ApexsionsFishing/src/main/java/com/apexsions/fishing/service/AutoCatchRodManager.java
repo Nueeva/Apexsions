@@ -552,8 +552,10 @@ public class AutoCatchRodManager {
             lore.add(mm.deserialize("<gray>- Ketahanan:</gray> <aqua>Tidak Mudah Rusak</aqua>"));
         }
 
-        List<RodAugment> augments = RodAugment.parseList(
-                meta.getPersistentDataContainer().get(keyAugments, PersistentDataType.STRING));
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        List<RodAugment> augments = pdc != null
+                ? RodAugment.parseList(pdc.get(keyAugments, PersistentDataType.STRING))
+                : List.of();
         if (!augments.isEmpty()) {
             lore.add(Component.empty());
             lore.add(mm.deserialize("<light_purple><bold>Augment Terpasang</bold></light_purple> <dark_gray>("
@@ -582,13 +584,14 @@ public class AutoCatchRodManager {
         }
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
-        String rodId = meta.getPersistentDataContainer().get(keyRodId, PersistentDataType.STRING);
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        if (pdc == null) return;
+        String rodId = pdc.get(keyRodId, PersistentDataType.STRING);
         FishingRodData data = (rodId != null && !rodId.isBlank()) ? getRodData(rodId) : null;
         if (data != null) {
             rebuildRodLore(meta, data);
         } else {
-            List<RodAugment> augments = RodAugment.parseList(
-                    meta.getPersistentDataContainer().get(keyAugments, PersistentDataType.STRING));
+            List<RodAugment> augments = RodAugment.parseList(pdc.get(keyAugments, PersistentDataType.STRING));
             if (augments.isEmpty()) {
                 meta.lore(null);
             } else {
