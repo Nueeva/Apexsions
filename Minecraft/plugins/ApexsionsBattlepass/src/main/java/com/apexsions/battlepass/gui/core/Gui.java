@@ -36,6 +36,15 @@ public abstract class Gui implements com.apexsions.core.gui.core.GuiHandler {
         this.inventory = Bukkit.createInventory(new GuiHolder(this), this.size, this.title);
     }
 
+    protected Gui(ApexsionsBattlepass plugin, Player player, net.kyori.adventure.text.Component componentTitle, int size, Gui parent) {
+        this.plugin = plugin != null ? plugin : ApexsionsBattlepass.getInstance();
+        this.player = player;
+        this.title = "";
+        this.size = size > 0 ? size : 27;
+        this.parent = parent;
+        this.inventory = Bukkit.createInventory(new GuiHolder(this), this.size, componentTitle);
+    }
+
     public Gui(ApexsionsBattlepass plugin, Player player, String title, int size) {
         this(plugin, player, title, size, null);
     }
@@ -65,6 +74,15 @@ public abstract class Gui implements com.apexsions.core.gui.core.GuiHandler {
 
     public void setButton(int slot, ItemStack item, GuiAction action) {
         setButton(slot, new GuiButton(item, action));
+    }
+
+    public void fillBackground(ItemStack customFiller) {
+        ItemStack filler = customFiller != null ? customFiller : new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).name(" ").build();
+        for (int i = 0; i < size; i++) {
+            if (!buttons.containsKey(i)) {
+                setButton(i, new GuiButton(filler, null));
+            }
+        }
     }
 
     public void fillBackground(Material fillerMaterial) {

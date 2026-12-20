@@ -193,6 +193,10 @@ public class ApexsionsCorePlugin extends JavaPlugin {
 
     // Vote Party & Daily Login Streak Subsystems
     private com.apexsions.core.vote.VotePartyManager votePartyManager;
+
+    // V5.5 Custom HUD Compass, Preferences & Ribbon Banners
+    private com.apexsions.core.ui.HudPreferenceStore hudPreferenceStore;
+    private com.apexsions.core.ui.ApexsionsHudManager hudManager;
     private com.apexsions.core.daily.DailyRewardManager dailyRewardManager;
 
     // Seasonal Dimension Phase Gate & First-Minute Onboarding Hub
@@ -508,6 +512,13 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(onboardingHubGUI, this);
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.onboarding.OnboardingListener(this, onboardingManager, onboardingHubGUI), this);
 
+            // 18c. V5.5 Custom HUD Compass, Preferences (/hud) & Pixel-Art Ribbon Banners
+            this.hudPreferenceStore = new com.apexsions.core.ui.HudPreferenceStore(this);
+            this.hudManager = new com.apexsions.core.ui.ApexsionsHudManager(this, hudPreferenceStore);
+            this.hudManager.start();
+            Bukkit.getPluginManager().registerEvents(hudManager, this);
+            Bukkit.getPluginManager().registerEvents(new com.apexsions.core.ui.HudToggleGUI.GuiListener(), this);
+
             // 19. Command Registration (All subsystems and managers are fully active)
             registerCommands();
 
@@ -583,6 +594,11 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         }
         if (onboardingManager != null) {
             safeShutdown("onboardingManager", onboardingManager::saveSync);
+        }
+        if (hudManager != null) {
+            safeShutdown("hudManager", hudManager::stop);
+        } else if (hudPreferenceStore != null) {
+            safeShutdown("hudPreferenceStore", hudPreferenceStore::saveSync);
         }
 
         // Cleanup active seats & reset poses
@@ -803,6 +819,16 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         if (dailyCmd != null) {
             dailyCmd.setExecutor(dailyHandler);
             dailyCmd.setTabCompleter(dailyHandler);
+        }
+
+        // /hud (aliases: /hudtoggle, /kompas)
+        if (hudPreferenceStore != null && hudManager != null) {
+            com.apexsions.core.ui.HudCommand hudHandler = new com.apexsions.core.ui.HudCommand(this, hudPreferenceStore, hudManager);
+            PluginCommand hudCmd = getCommand("hud");
+            if (hudCmd != null) {
+                hudCmd.setExecutor(hudHandler);
+                hudCmd.setTabCompleter(hudHandler);
+            }
         }
 
         // /events (aliases: /event, /jadwal)
@@ -1098,6 +1124,8 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.sions.SionsTemporalService getSionsTemporalService() { return sionsTemporalService; }
     public com.apexsions.core.vanish.VanishManager getVanishManager() { return vanishManager; }
     public com.apexsions.core.resourcepack.ResourcePackTracker getResourcePackTracker() { return resourcePackTracker; }
+    public com.apexsions.core.ui.HudPreferenceStore getHudPreferenceStore() { return hudPreferenceStore; }
+    public com.apexsions.core.ui.ApexsionsHudManager getHudManager() { return hudManager; }
     public com.apexsions.core.level.stat.PlayerAttributeService getPlayerAttributeService() { return playerAttributeService; }
     public com.apexsions.core.security.MovementSecurityListener getMovementSecurityListener() { return movementSecurityListener; }
     public com.apexsions.core.security.AuthSecurityGateKeeper getAuthSecurityGateKeeper() { return authSecurityGateKeeper; }

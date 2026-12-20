@@ -166,6 +166,16 @@ public class ApexsionsCoreHook {
         }
     }
 
+    public boolean isHudChatEmojiEnabled(UUID uuid) {
+        if (!isAvailable() || uuid == null) return true;
+        try {
+            ApexsionsCoreAPI api = CoreBridge.getApi();
+            return api == null || api.isHudChatEmojiEnabled(uuid);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     public boolean isPlayerVanished(UUID uuid) {
         if (!isAvailable() || uuid == null) return false;
         try {

@@ -194,6 +194,58 @@ public interface ApexsionsCoreAPI {
     boolean isVanished(@NotNull UUID uuid);
 
     /**
+     * Builds a V5.5 painted chest title for Java RP viewers or falls back to MiniMessage for Bedrock / non-RP clients.
+     */
+    @NotNull
+    default net.kyori.adventure.text.Component buildPaintedMenuTitle(
+            @NotNull String menuKey,
+            @NotNull String fallbackMiniMessage,
+            @NotNull UUID viewerUuid
+    ) {
+        return com.apexsions.core.ui.UiHudGlyphs.buildPaintedMenuTitle(
+                menuKey,
+                fallbackMiniMessage,
+                hasCustomResourcePack(viewerUuid)
+        );
+    }
+
+    /**
+     * Creates an invisible hidden-tooltip PAPER filler (CMD 9901) for Java RP painted menus,
+     * or a standard unnamed stained glass pane for Bedrock / non-RP clients.
+     */
+    @NotNull
+    default org.bukkit.inventory.ItemStack createMenuFiller(
+            @NotNull UUID viewerUuid,
+            @NotNull org.bukkit.Material fallbackGlass
+    ) {
+        return com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(hasCustomResourcePack(viewerUuid), fallbackGlass);
+    }
+
+    /**
+     * Returns true if the player has pixel-art chat emojis enabled in /hud preferences (default true).
+     */
+    default boolean isHudChatEmojiEnabled(@NotNull UUID uuid) {
+        return true;
+    }
+
+    /**
+     * Returns true if the player has currency micro-icons enabled in /hud preferences (default true).
+     */
+    default boolean isHudCurrencyIconsEnabled(@NotNull UUID uuid) {
+        return true;
+    }
+
+    /**
+     * Broadcasts a V5.5 World Boss Ribbon Banner to all online players who have banners enabled in /hud.
+     */
+    default void broadcastBossBanner(@NotNull String bossName, @NotNull String subtitle) {}
+
+    /**
+     * Displays a V5.5 Region Ribbon Banner to a single player (respects /hud toggle & anti-spam cooldown).
+     */
+    default void showRegionBanner(@NotNull org.bukkit.entity.Player player, @NotNull String zoneKey, @Nullable String subtitle) {}
+
+    /**
      * Sets the vanish state of a player.
      */
     void setVanished(@NotNull org.bukkit.entity.Player player, boolean vanished);

@@ -151,6 +151,13 @@ commands:
     description: Buka Menu Utama Apexsions (Kerajaan, Klaim, Pasar, Pancing, Hadiah & Status Fase).
     permission: apexsions.command.menu
     usage: /menu [compass|status]
+  hud:
+    aliases:
+      - hudtoggle
+      - kompas
+    description: Atur tampilan Custom HUD Kompas, Jam/Cuaca, Banner Wilayah, Ikon Saldo, dan Emoji Chat.
+    permission: apexsions.hud.use
+    usage: /hud [toggle|minimal|reset]
   lobby:
     description: Teleport to the main server lobby.
     permission: apexsions.command.lobby
@@ -518,6 +525,9 @@ permissions:
     default: true
   apexsions.command.menu:
     description: Allows players to open the Apexsions Main Hub menu (/menu, /panduan).
+    default: true
+  apexsions.hud.use:
+    description: Allows players to customize their Apexsions V5.5 HUD via /hud.
     default: true
   apexsions.phase.bypass:
     description: Allows bypassing seasonal Nether and End portal locks (non-OP by default for playtesting).

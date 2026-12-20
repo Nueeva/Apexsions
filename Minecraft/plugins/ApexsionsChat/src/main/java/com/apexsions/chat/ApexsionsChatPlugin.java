@@ -124,6 +124,7 @@ public class ApexsionsChatPlugin extends JavaPlugin implements ApexsionsChatAPI 
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
         getServer().getPluginManager().registerEvents(new NicknameListener(this), this);
         getServer().getPluginManager().registerEvents(nickColorGUI, this);
+        getServer().getPluginManager().registerEvents(new com.apexsions.chat.emoji.EmojiPickerGUI.GuiListener(), this);
 
         // Dynamically register AuthMe login callbacks for delayed join messages
         if (authMeHook.isAvailable()) {
@@ -191,6 +192,9 @@ public class ApexsionsChatPlugin extends JavaPlugin implements ApexsionsChatAPI 
 
         RealNameCommand realNameCmd = new RealNameCommand(this);
         registerCmd("realname", realNameCmd);
+
+        com.apexsions.chat.emoji.EmojiCommand emojiCmd = new com.apexsions.chat.emoji.EmojiCommand(this);
+        registerCmd("emoji", emojiCmd);
     }
 
     private void registerCmd(String name, Object executor) {

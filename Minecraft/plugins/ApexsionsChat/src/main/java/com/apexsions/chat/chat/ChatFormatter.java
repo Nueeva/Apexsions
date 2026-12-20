@@ -59,6 +59,18 @@ public class ChatFormatter {
             boolean viewerHasPack,
             boolean viewerIsBedrock
     ) {
+        return formatForViewer(player, channel, rawMessage, heldItemSnapshot, viewerHasPack, viewerIsBedrock, viewerHasPack && !viewerIsBedrock);
+    }
+
+    public Component formatForViewer(
+            Player player,
+            ChatChannel channel,
+            String rawMessage,
+            ItemStack heldItemSnapshot,
+            boolean viewerHasPack,
+            boolean viewerIsBedrock,
+            boolean usePixelEmojis
+    ) {
         UUID uuid = player.getUniqueId();
 
         boolean coreAvailable = plugin.getApexsionsCoreHook() != null && plugin.getApexsionsCoreHook().isAvailable();
@@ -92,7 +104,7 @@ public class ChatFormatter {
                 );
 
         Component playerComponent = buildInteractivePlayerComponent(player, profile, rankKey, hoverIdentityFormatted, viewerHasPack && !viewerIsBedrock);
-        Component rawMessageComponent = buildMessageComponent(player, rawMessage, heldItemSnapshot);
+        Component rawMessageComponent = buildMessageComponent(player, rawMessage, heldItemSnapshot, usePixelEmojis);
         Component styledMessageComponent = "global".equalsIgnoreCase(channel.getId())
                 ? miniMessage.deserialize(
                         "<" + IdentityFormatter.getChatMessageColorHex(rankKey) + "><msg></" + IdentityFormatter.getChatMessageColorHex(rankKey) + ">",
@@ -198,6 +210,10 @@ public class ChatFormatter {
     }
 
     public Component buildMessageComponent(Player player, String rawMessage, ItemStack heldItemSnapshot) {
+        return buildMessageComponent(player, rawMessage, heldItemSnapshot, false);
+    }
+
+    public Component buildMessageComponent(Player player, String rawMessage, ItemStack heldItemSnapshot, boolean usePixelEmojis) {
         if (rawMessage == null || rawMessage.trim().isEmpty()) {
             return Component.empty();
         }
@@ -235,6 +251,8 @@ public class ChatFormatter {
 
             if (isItemKeyword(token, itemKeywords) && hasHeldItem) {
                 tokenComponent = plugin.getItemShowcaseService().buildShowcaseComponent(player, mainHand);
+            } else if (!token.startsWith("@") && com.apexsions.chat.emoji.ChatEmojiRegistry.containsEmojiCode(token)) {
+                tokenComponent = com.apexsions.chat.emoji.ChatEmojiRegistry.renderTextWithEmojis(token, usePixelEmojis);
             } else {
                 tokenComponent = plugin.getMentionParser().parseMentions(player, token, notifiedPlayers);
             }

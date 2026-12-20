@@ -66,15 +66,18 @@ public class ChatListener implements Listener {
         }
 
         String finalMessage = modResult.getMessage() != null ? modResult.getMessage() : rawMessage;
-        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false, false);
-        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, true, false);
-        Component bedrockComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false, true);
+        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false, false, false);
+        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, true, false, true);
+        Component packNoEmojiComponent = com.apexsions.chat.emoji.ChatEmojiRegistry.containsEmojiCode(finalMessage)
+                ? plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, true, false, false)
+                : packComponent;
+        Component bedrockComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, null, false, true, false);
 
         // Cancel AsyncChatEvent on private channels (staff, kingdom) so third-party bridges
         // like DiscordSRV never leak private messages to public Discord channels.
         if (!"global".equalsIgnoreCase(channel.getId())) {
             event.setCancelled(true);
-            deliverToChannelRecipients(player, channel, packComponent, bedrockComponent, fallbackComponent);
+            deliverToChannelRecipients(player, channel, packComponent, packNoEmojiComponent, bedrockComponent, fallbackComponent);
             return;
         }
 
@@ -88,7 +91,7 @@ public class ChatListener implements Listener {
         event.renderer((source, sourceDisplayName, message, viewer) -> {
             if (viewer instanceof Player viewerPlayer) {
                 if (hasCustomPack(viewerPlayer)) {
-                    return packComponent;
+                    return allowsPixelEmojis(viewerPlayer) ? packComponent : packNoEmojiComponent;
                 }
                 if (isBedrockViewer(viewerPlayer)) {
                     return bedrockComponent;
@@ -136,18 +139,28 @@ public class ChatListener implements Listener {
             heldItem = mainHand != null ? mainHand.clone() : null;
         }
 
-        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false, false);
-        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, true, false);
-        Component bedrockComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false, true);
-        deliverToChannelRecipients(player, channel, packComponent, bedrockComponent, fallbackComponent);
+        Component fallbackComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false, false, false);
+        Component packComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, true, false, true);
+        Component packNoEmojiComponent = com.apexsions.chat.emoji.ChatEmojiRegistry.containsEmojiCode(finalMessage)
+                ? plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, true, false, false)
+                : packComponent;
+        Component bedrockComponent = plugin.getChatFormatter().formatForViewer(player, channel, finalMessage, heldItem, false, true, false);
+        deliverToChannelRecipients(player, channel, packComponent, packNoEmojiComponent, bedrockComponent, fallbackComponent);
         return true;
     }
 
-    private void deliverToChannelRecipients(Player sender, ChatChannel channel, Component packComponent, Component bedrockComponent, Component fallbackComponent) {
+    private void deliverToChannelRecipients(
+            Player sender,
+            ChatChannel channel,
+            Component packComponent,
+            Component packNoEmojiComponent,
+            Component bedrockComponent,
+            Component fallbackComponent
+    ) {
         for (Player recipient : Bukkit.getOnlinePlayers()) {
             if (channel.canReceive(recipient, sender)) {
                 if (hasCustomPack(recipient)) {
-                    recipient.sendMessage(packComponent);
+                    recipient.sendMessage(allowsPixelEmojis(recipient) ? packComponent : packNoEmojiComponent);
                 } else if (isBedrockViewer(recipient)) {
                     recipient.sendMessage(bedrockComponent);
                 } else {
@@ -156,6 +169,12 @@ public class ChatListener implements Listener {
             }
         }
         Bukkit.getConsoleSender().sendMessage(fallbackComponent);
+    }
+
+    private boolean allowsPixelEmojis(Player viewer) {
+        return viewer == null
+                || plugin.getApexsionsCoreHook() == null
+                || plugin.getApexsionsCoreHook().isHudChatEmojiEnabled(viewer.getUniqueId());
     }
 
     private boolean isBedrockViewer(Player viewer) {
