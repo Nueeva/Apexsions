@@ -282,6 +282,14 @@ public class LegendaryWeaponManager implements Listener {
         reg(new LegendaryWeaponDef("magma_staff", "<gradient:#ea580c:#facc15><bold>Obsidian Magma Staff</bold></gradient>",
                 Material.NETHERITE_SWORD, 5084, WeaponElement.SOLAR, 2, null, 0, 0, 3.6,
                 "Magma Orb Volley", 9, "Volcanic Meteor", 28, "Tongkat obsidian-lava terukir · Hujan meteor vulkanik"));
+
+        // --- V5.8 SOUL KNIGHT BOSS DROP WEAPONS (CMD 5085..5086) ---
+        reg(new LegendaryWeaponDef("soulknight_sword", "<gradient:#06b6d4:#e0f2fe><bold>Soul Knight Greatsword</bold></gradient>",
+                Material.NETHERITE_SWORD, 5085, WeaponElement.VOID, 2, null, 0, 0, 4.2,
+                "Soul Cleave", 8, "Spectral Judgement", 24, "Pedang roh Soul Knight · Tebasan jiwa & aura kehampaan"));
+        reg(new LegendaryWeaponDef("soulknight_spear", "<gradient:#38bdf8:#a78bfa><bold>Soul Knight Lance</bold></gradient>",
+                Material.TRIDENT, 5086, WeaponElement.STORM, 2, null, 0, 0, 3.9,
+                "Phantom Impale", 9, "Cavalry Charge", 22, "Tombak kavaleri Soul Knight · Tusukan & serbuan berkuda"));
     }
 
     private void reg(LegendaryWeaponDef def) {
@@ -440,7 +448,9 @@ public class LegendaryWeaponManager implements Listener {
             Map.entry("samurai_katana", new MmoItemRef("KATANA", "SAMURAI_KATANA")),
             Map.entry("kitsune_shakujo", new MmoItemRef("STAFF", "KITSUNE_SHAKUJO")),
             Map.entry("oni_kanabo", new MmoItemRef("HAMMER", "ONI_KANABO")),
-            Map.entry("magma_staff", new MmoItemRef("STAFF", "MAGMA_STAFF"))
+            Map.entry("magma_staff", new MmoItemRef("STAFF", "MAGMA_STAFF")),
+            Map.entry("soulknight_sword", new MmoItemRef("SWORD", "SOULKNIGHT_SWORD")),
+            Map.entry("soulknight_spear", new MmoItemRef("SPEAR", "SOULKNIGHT_SPEAR"))
     );
 
     public static Optional<MmoItemRef> resolveMmoItemsTarget(String weaponId) {

@@ -34,6 +34,18 @@ public final class UiHudGlyphs {
     public static final String MENU_BATTLEPASS_45 = "\uE405";
     public static final String MENU_HUD_27 = "\uE406";
     public static final String MENU_EMOJI_27 = "\uE407";
+    public static final String MENU_BP_REWARDS_54 = "\uE40D";
+    public static final String MENU_BP_QUESTS_36 = "\uE40E";
+
+    // V5.8 Jeqo BattlePass UI Icons (PAPER CMDs 9910..9917)
+    public static final int BP_ICON_QUESTBOOK = 9910;
+    public static final int BP_ICON_QUESTBOOK_GRAY = 9911;
+    public static final int BP_ICON_REWARD_CLAIMED = 9912;
+    public static final int BP_ICON_REWARD_UNCLAIMED = 9913;
+    public static final int BP_ICON_REWARD_LOCKED_GRAY = 9914;
+    public static final int BP_ICON_REWARD_LOCKED_GREEN = 9915;
+    public static final int BP_ICON_LOCK = 9916;
+    public static final int BP_ICON_UNLOCK = 9917;
 
     // 5 Top HUD Micro-Icons
     public static final String ICON_SUN = "\uE408";
@@ -84,6 +96,8 @@ public final class UiHudGlyphs {
             case "battlepass", "bp" -> MENU_BATTLEPASS_45;
             case "hud", "hud_toggle" -> MENU_HUD_27;
             case "emoji", "emojis" -> MENU_EMOJI_27;
+            case "bp_rewards", "battlepass_rewards" -> MENU_BP_REWARDS_54;
+            case "bp_quests", "battlepass_quests" -> MENU_BP_QUESTS_36;
             default -> null;
         };
     }
