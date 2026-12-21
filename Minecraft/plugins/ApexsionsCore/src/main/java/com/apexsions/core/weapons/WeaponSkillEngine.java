@@ -126,6 +126,10 @@ public class WeaponSkillEngine {
         reg("kitsune_shakujo",            ARCANE_VOLLEY,   METEOR_CRASH,    SignaturePassive.NONE);
         reg("oni_kanabo",                 SEISMIC_LEAP,    SEISMIC_LEAP,    SignaturePassive.EXECUTE_BELOW_30);
         reg("magma_staff",                ARCANE_VOLLEY,   METEOR_CRASH,    SignaturePassive.NONE);
+
+        // V5.8 Soul Knight Boss Drop Weapons (5085..5086)
+        reg("soulknight_sword",           CRESCENT_WAVE,   SKY_SWORD_RAIN,  SignaturePassive.EXECUTE_BELOW_30);
+        reg("soulknight_spear",           SHADOW_DASH,     SEISMIC_LEAP,    SignaturePassive.STARMARKED_EXPLOSION);
     }
 
     private void reg(String id, WeaponSkillArchetype s1, WeaponSkillArchetype s2, SignaturePassive passive) {
