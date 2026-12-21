@@ -46,8 +46,8 @@ class WeaponArmoryAndAdminHubTest {
         LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, new VfxDisplayManager(plugin));
         Collection<LegendaryWeaponDef> all = wm.getAllWeapons();
 
-        assertEquals(51, all.size());
-        assertEquals(51, WeaponArmoryGUI.filterWeapons(all, WeaponCategory.ALL).size());
+        assertEquals(53, all.size());
+        assertEquals(53, WeaponArmoryGUI.filterWeapons(all, WeaponCategory.ALL).size());
 
         List<LegendaryWeaponDef> kingdom = WeaponArmoryGUI.filterWeapons(all, WeaponCategory.KINGDOM);
         List<LegendaryWeaponDef> brutal = WeaponArmoryGUI.filterWeapons(all, WeaponCategory.BRUTAL);
@@ -59,8 +59,8 @@ class WeaponArmoryAndAdminHubTest {
         assertEquals(12, brutal.size(), "Expected 12 Brutal Legends weapons");
         assertEquals(12, galaxy.size(), "Expected 12 Galaxy weapons/tools including galaxy_dagger");
         assertEquals(15, earth.size(), "Expected 15 The Earth weapons/shield/tools");
-        assertEquals(4, curated.size(), "Expected 4 Japanese Legends + CorePack weapons");
-        assertEquals(51, kingdom.size() + brutal.size() + galaxy.size() + earth.size() + curated.size());
+        assertEquals(6, curated.size(), "Expected 6 Japanese Legends, CorePack & Soul Knight weapons");
+        assertEquals(53, kingdom.size() + brutal.size() + galaxy.size() + earth.size() + curated.size());
 
         // Spot-check edge-case galaxy_dagger (CMD 5076) classifies as GALAXY, not EARTH/CURATED
         LegendaryWeaponDef galaxyDagger = wm.getWeaponDef("galaxy_dagger").orElseThrow();
@@ -80,7 +80,7 @@ class WeaponArmoryAndAdminHubTest {
         List<LegendaryWeaponDef> page0 = WeaponArmoryGUI.slicePage(all, 0, WeaponArmoryGUI.ITEMS_PER_PAGE);
         List<LegendaryWeaponDef> page1 = WeaponArmoryGUI.slicePage(all, 1, WeaponArmoryGUI.ITEMS_PER_PAGE);
         assertEquals(28, page0.size());
-        assertEquals(23, page1.size());
+        assertEquals(25, page1.size());
         assertEquals(page0, WeaponArmoryGUI.slicePage(all, -5, WeaponArmoryGUI.ITEMS_PER_PAGE));
         assertEquals(page1, WeaponArmoryGUI.slicePage(all, 99, WeaponArmoryGUI.ITEMS_PER_PAGE));
         assertTrue(WeaponArmoryGUI.slicePage(List.of(), 0, 28).isEmpty());
@@ -208,6 +208,6 @@ class WeaponArmoryAndAdminHubTest {
             assertFalse(ref.type().isBlank() || ref.id().isBlank(), "Blank MMOItems ref for: " + def.id());
             assertTrue(seenPairs.add(ref.type() + ":" + ref.id()), "Duplicate MMOItems mapping for: " + def.id());
         }
-        assertEquals(51, seenPairs.size());
+        assertEquals(53, seenPairs.size());
     }
 }

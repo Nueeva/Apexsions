@@ -38,10 +38,44 @@ public class RewardsMenu extends Gui {
 
     private static final int LEVELS_PER_PAGE = 8;
     private final int page;
+    private final boolean viewerHasPack;
 
     public RewardsMenu(ApexsionsBattlepass plugin, Player player, Gui parent, int page) {
-        super(plugin, player, "&8[ &b&lBP REWARDS &8- Hal. " + page + " ]", 54, parent);
+        super(plugin, player, resolveTitle(player, page), 54, parent);
         this.page = Math.max(1, page);
+        this.viewerHasPack = resolveHasPack(player);
+    }
+
+    private static boolean resolveHasPack(Player player) {
+        if (player == null) return false;
+        try {
+            var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+            return api != null && api.hasCustomResourcePack(player.getUniqueId());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static net.kyori.adventure.text.Component resolveTitle(Player player, int page) {
+        if (resolveHasPack(player)) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    return api.buildPaintedMenuTitle("bp_rewards", "<#1e293b><bold>BP Rewards Hal. " + page + "</bold></#1e293b>", player.getUniqueId());
+                }
+            } catch (Throwable ignored) {}
+        }
+        return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                .deserialize("&8[ &b&lBP REWARDS &8- Hal. " + page + " ]");
+    }
+
+    public static int resolveJeqoRewardCmd(RewardState state, boolean isMilestone) {
+        return switch (state) {
+            case CLAIMED -> 9912;
+            case CLAIMABLE -> 9913;
+            case LOCKED_LEVEL -> isMilestone ? 9916 : 9914;
+            case LOCKED_PASS -> 9915;
+        };
     }
 
     public RewardsMenu(ApexsionsBattlepass plugin, Player player, Gui parent) {
@@ -62,7 +96,20 @@ public class RewardsMenu extends Gui {
 
     @Override
     public void initialize() {
-        fillBackground(Material.BLACK_STAINED_GLASS_PANE);
+        if (viewerHasPack) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    fillBackground(api.createMenuFiller(player.getUniqueId(), Material.BLACK_STAINED_GLASS_PANE));
+                } else {
+                    fillBackground(Material.BLACK_STAINED_GLASS_PANE);
+                }
+            } catch (Throwable ignored) {
+                fillBackground(Material.BLACK_STAINED_GLASS_PANE);
+            }
+        } else {
+            fillBackground(Material.BLACK_STAINED_GLASS_PANE);
+        }
 
         PlayerData data = plugin.getPlayerManager().getPlayerData(player);
         if (data == null) return;
@@ -328,6 +375,9 @@ public class RewardsMenu extends Gui {
         boolean isSpecial = isMilestone || plugin.getRewardManager().isSpecialPreview(level, passId);
 
         Material displayMat = getPassDisplayMaterial(passId, state, isMilestone);
+        ItemBuilder stateItemBuilder = viewerHasPack
+                ? new ItemBuilder(Material.PAPER).customModelData(resolveJeqoRewardCmd(state, isMilestone))
+                : new ItemBuilder(displayMat);
 
         List<String> lore = new ArrayList<>();
         lore.add("&7Tier Pass: &f" + passName);
@@ -360,7 +410,7 @@ public class RewardsMenu extends Gui {
                 String title = isMilestone
                         ? "&a[Diklaim] " + passPrefix + " &6Hadiah Spesial Lv." + level
                         : "&a[Diklaim] &f" + passName + " &8- Level " + level;
-                ItemBuilder builder = new ItemBuilder(displayMat)
+                ItemBuilder builder = stateItemBuilder
                         .name(title)
                         .lore(lore)
                         .hideAttributes();
@@ -374,7 +424,7 @@ public class RewardsMenu extends Gui {
                 String title = isMilestone
                         ? "&c[Terkunci] " + passPrefix + " &6Hadiah Spesial Lv." + level
                         : "&c[Terkunci] &f" + passName + " &8- Level " + level;
-                ItemBuilder builder = new ItemBuilder(displayMat)
+                ItemBuilder builder = stateItemBuilder
                         .name(title)
                         .lore(lore)
                         .hideAttributes();
@@ -396,7 +446,7 @@ public class RewardsMenu extends Gui {
                 String title = isMilestone
                         ? "&c[Terkunci] " + passPrefix + " &6Hadiah Spesial Lv." + level
                         : "&c[Terkunci] &f" + passName + " &8- Level " + level;
-                ItemBuilder builder = new ItemBuilder(displayMat)
+                ItemBuilder builder = stateItemBuilder
                         .name(title)
                         .lore(lore)
                         .hideAttributes();
@@ -415,7 +465,7 @@ public class RewardsMenu extends Gui {
                 String title = isMilestone
                         ? "&6&l[Bisa Diklaim] " + passPrefix + " Hadiah Spesial Lv." + level
                         : "&a&l[Bisa Diklaim] &f" + passName + " &8- Level " + level;
-                ItemBuilder builder = new ItemBuilder(displayMat)
+                ItemBuilder builder = stateItemBuilder
                         .name(title)
                         .lore(lore)
                         .hideAttributes()

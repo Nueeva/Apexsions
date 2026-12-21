@@ -81,6 +81,10 @@ class UiHudV55Test {
         assertEquals(UiHudGlyphs.MENU_BATTLEPASS_45, UiHudGlyphs.resolveMenuGlyph("battlepass"));
         assertEquals(UiHudGlyphs.MENU_HUD_27, UiHudGlyphs.resolveMenuGlyph("hud"));
         assertEquals(UiHudGlyphs.MENU_EMOJI_27, UiHudGlyphs.resolveMenuGlyph("emoji"));
+        assertEquals(UiHudGlyphs.MENU_BP_REWARDS_54, UiHudGlyphs.resolveMenuGlyph("bp_rewards"));
+        assertEquals(UiHudGlyphs.MENU_BP_QUESTS_36, UiHudGlyphs.resolveMenuGlyph("bp_quests"));
+        assertEquals(9910, UiHudGlyphs.BP_ICON_QUESTBOOK);
+        assertEquals(9917, UiHudGlyphs.BP_ICON_UNLOCK);
     }
 
     @Test

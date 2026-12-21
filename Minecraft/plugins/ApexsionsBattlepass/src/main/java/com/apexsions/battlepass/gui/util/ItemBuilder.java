@@ -99,6 +99,22 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder customModelData(int cmd) {
+        if (meta != null && cmd > 0) {
+            meta.setCustomModelData(cmd);
+        }
+        return this;
+    }
+
+    public ItemBuilder hideTooltip(boolean hide) {
+        if (meta != null) {
+            try {
+                meta.setHideTooltip(hide);
+            } catch (Throwable ignored) {}
+        }
+        return this;
+    }
+
     public ItemStack build() {
         if (meta != null) {
             itemStack.setItemMeta(meta);

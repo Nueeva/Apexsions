@@ -111,7 +111,10 @@ public class MainMenu extends Gui {
                 .build()));
 
         // 2. Rewards Button (Slot 19)
-        setButton(19, new GuiButton(new ItemBuilder(Material.CHEST)
+        ItemBuilder rewardsBtn = viewerHasPack
+                ? new ItemBuilder(Material.PAPER).customModelData(9913)
+                : new ItemBuilder(Material.CHEST);
+        setButton(19, new GuiButton(rewardsBtn
                 .name("&b&lKLAIM HADIAH / REWARDS")
                 .lore(List.of(
                         "&7Buka level dan klaim seluruh hadiah pass Anda!",
@@ -123,7 +126,10 @@ public class MainMenu extends Gui {
         }));
 
         // 3. Quests Button (Slot 21)
-        setButton(21, new GuiButton(new ItemBuilder(Material.WRITABLE_BOOK)
+        ItemBuilder questsBtn = viewerHasPack
+                ? new ItemBuilder(Material.PAPER).customModelData(9910)
+                : new ItemBuilder(Material.WRITABLE_BOOK);
+        setButton(21, new GuiButton(questsBtn
                 .name("&a&lBATTLEPASS QUESTS")
                 .lore(List.of(
                         "&7Kerjakan Daily, Weekly, Special Week, & Monthly Quests.",

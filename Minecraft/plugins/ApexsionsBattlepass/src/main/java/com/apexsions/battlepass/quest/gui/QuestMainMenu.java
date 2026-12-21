@@ -12,16 +12,55 @@ import java.util.List;
 
 public class QuestMainMenu extends Gui {
 
+    private final boolean viewerHasPack;
+
     public QuestMainMenu(ApexsionsBattlepass plugin, Player player, Gui parent) {
-        super(plugin, player, "&8[ &a&lQUESTS MENU &8]", 36, parent);
+        super(plugin, player, resolveTitle(player), 36, parent);
+        this.viewerHasPack = resolveHasPack(player);
+    }
+
+    private static boolean resolveHasPack(Player player) {
+        if (player == null) return false;
+        try {
+            var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+            return api != null && api.hasCustomResourcePack(player.getUniqueId());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static net.kyori.adventure.text.Component resolveTitle(Player player) {
+        if (resolveHasPack(player)) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    return api.buildPaintedMenuTitle("bp_quests", "<#1e293b><bold>Quests BattlePass</bold></#1e293b>", player.getUniqueId());
+                }
+            } catch (Throwable ignored) {}
+        }
+        return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize("&8[ &a&lQUESTS MENU &8]");
     }
 
     @Override
     public void initialize() {
-        fillBackground();
+        if (viewerHasPack) {
+            try {
+                var api = com.apexsions.core.api.ApexsionsCoreProvider.get();
+                if (api != null) {
+                    fillBackground(api.createMenuFiller(player.getUniqueId(), Material.BLACK_STAINED_GLASS_PANE));
+                } else {
+                    fillBackground();
+                }
+            } catch (Throwable ignored) {
+                fillBackground();
+            }
+        } else {
+            fillBackground();
+        }
 
         // 1. Daily Quests Button (Slot 11)
-        setButton(11, new GuiButton(new ItemBuilder(Material.CLOCK)
+        ItemBuilder dailyIcon = viewerHasPack ? new ItemBuilder(Material.PAPER).customModelData(9910) : new ItemBuilder(Material.CLOCK);
+        setButton(11, new GuiButton(dailyIcon
                 .name("&a&lDAILY QUESTS")
                 .lore(List.of(
                         "&7Misi harian yang diperbarui setiap hari.",
@@ -35,7 +74,8 @@ public class QuestMainMenu extends Gui {
 
         // 2. Weekly Quests Button (Slot 13)
         int currentWeek = plugin.getQuestManager().getPeriodService().getCurrentWeekNumber();
-        setButton(13, new GuiButton(new ItemBuilder(Material.BOOK)
+        ItemBuilder weeklyIcon = viewerHasPack ? new ItemBuilder(Material.PAPER).customModelData(9910) : new ItemBuilder(Material.BOOK);
+        setButton(13, new GuiButton(weeklyIcon
                 .name("&e&lWEEKLY QUESTS")
                 .lore(List.of(
                         "&7Misi mingguan berdasarkan periode week season.",
@@ -49,7 +89,8 @@ public class QuestMainMenu extends Gui {
 
         // 3. Monthly Quests Button (Slot 15)
         int currentMonth = plugin.getQuestManager().getPeriodService().getCurrentMonthNumber();
-        setButton(15, new GuiButton(new ItemBuilder(Material.WRITABLE_BOOK)
+        ItemBuilder monthlyIcon = viewerHasPack ? new ItemBuilder(Material.PAPER).customModelData(9917) : new ItemBuilder(Material.WRITABLE_BOOK);
+        setButton(15, new GuiButton(monthlyIcon
                 .name("&d&lMONTHLY QUESTS")
                 .lore(List.of(
                         "&7Misi bulanan dengan hadiah besar.",

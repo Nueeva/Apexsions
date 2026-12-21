@@ -46,15 +46,15 @@ class WeaponSkillAndCosmeticAbilityTest {
     }
 
     @Test
-    @DisplayName("All 51 registered weapons have explicit WeaponSkillEngine profiles and bows use ARCANE_VOLLEY")
+    @DisplayName("All 53 registered weapons have explicit WeaponSkillEngine profiles and bows use ARCANE_VOLLEY")
     void allRegisteredWeaponsMappedToChoreographedSkills() {
         ApexsionsCorePlugin plugin = mockPlugin();
         VfxDisplayManager vfx = mock(VfxDisplayManager.class);
         LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, vfx);
         WeaponSkillEngine engine = new WeaponSkillEngine(plugin, vfx);
 
-        assertEquals(51, wm.getAllWeapons().size());
-        assertEquals(51, engine.getAllProfiles().size());
+        assertEquals(53, wm.getAllWeapons().size());
+        assertEquals(53, engine.getAllProfiles().size());
 
         for (LegendaryWeaponDef def : wm.getAllWeapons()) {
             assertTrue(engine.getAllProfiles().containsKey(def.id()),
