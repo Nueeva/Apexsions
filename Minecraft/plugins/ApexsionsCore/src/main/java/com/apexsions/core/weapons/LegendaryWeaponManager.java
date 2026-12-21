@@ -387,6 +387,96 @@ public class LegendaryWeaponManager implements Listener {
         return item.getItemMeta().getPersistentDataContainer().getOrDefault(keyWeaponKills, PersistentDataType.INTEGER, 0);
     }
 
+    public record MmoItemRef(String type, String id) {}
+
+    private static final Map<String, MmoItemRef> MMOITEMS_MAP = Map.ofEntries(
+            Map.entry("stormbreaker", new MmoItemRef("GREATSWORD", "STORMBREAKER")),
+            Map.entry("stormbreaker_awakened", new MmoItemRef("GREATSWORD", "STORMBREAKER_AWAKENED")),
+            Map.entry("solarflare_scythe", new MmoItemRef("SWORD", "SOLARFLARE_SCYTHE")),
+            Map.entry("solarflare_scythe_awakened", new MmoItemRef("SWORD", "SOLARFLARE_SCYTHE_AWAKENED")),
+            Map.entry("sylvan_fang_halberd", new MmoItemRef("HALBERD", "SYLVAN_FANG_HALBERD")),
+            Map.entry("sylvan_fang_halberd_awakened", new MmoItemRef("HALBERD", "SYLVAN_FANG_HALBERD_AWAKENED")),
+            Map.entry("abyssal_trident", new MmoItemRef("SPEAR", "ABYSSAL_TRIDENT")),
+            Map.entry("abyssal_trident_awakened", new MmoItemRef("SPEAR", "ABYSSAL_TRIDENT_AWAKENED")),
+            Map.entry("doombringer_greatsword", new MmoItemRef("GREATSWORD", "DOOMBRINGER_GREATSWORD")),
+            Map.entry("blade_of_pride", new MmoItemRef("SWORD", "BLADE_OF_PRIDE")),
+            Map.entry("gluttony_fang", new MmoItemRef("DAGGER", "GLUTTONY_FANG")),
+            Map.entry("ravenous_evo", new MmoItemRef("DAGGER", "RAVENOUS_EVO")),
+            Map.entry("envious_bow", new MmoItemRef("BOW", "ENVIOUS_BOW")),
+            Map.entry("envy_crossbow_evo", new MmoItemRef("CROSSBOW", "ENVY_CROSSBOW_EVO")),
+            Map.entry("sloth_scepter", new MmoItemRef("STAFF", "SLOTH_SCEPTER")),
+            Map.entry("crimson_gladius", new MmoItemRef("SWORD", "CRIMSON_GLADIUS")),
+            Map.entry("radiant_gauntlet", new MmoItemRef("GAUNTLET", "RADIANT_GAUNTLET")),
+            Map.entry("avarice_greed", new MmoItemRef("SWORD", "AVARICE_GREED")),
+            Map.entry("wrath_cleaver", new MmoItemRef("GREATSWORD", "WRATH_CLEAVER")),
+            Map.entry("imperial_pride", new MmoItemRef("SWORD", "IMPERIAL_PRIDE")),
+            Map.entry("galaxy_sword", new MmoItemRef("SWORD", "GALAXY_SWORD")),
+            Map.entry("galaxy_hammer", new MmoItemRef("HAMMER", "GALAXY_HAMMER")),
+            Map.entry("galaxy_claws", new MmoItemRef("SWORD", "GALAXY_CLAWS")),
+            Map.entry("galaxy_sickle", new MmoItemRef("HALBERD", "GALAXY_SICKLE")),
+            Map.entry("galaxy_mace", new MmoItemRef("HAMMER", "GALAXY_MACE")),
+            Map.entry("galaxy_wand", new MmoItemRef("WAND", "GALAXY_WAND")),
+            Map.entry("galaxy_bow", new MmoItemRef("BOW", "GALAXY_BOW")),
+            Map.entry("galaxy_pickaxe", new MmoItemRef("TOOL", "GALAXY_PICKAXE")),
+            Map.entry("galaxy_axe", new MmoItemRef("TOOL", "GALAXY_AXE")),
+            Map.entry("galaxy_shovel", new MmoItemRef("TOOL", "GALAXY_SHOVEL")),
+            Map.entry("galaxy_hoe", new MmoItemRef("TOOL", "GALAXY_HOE")),
+            Map.entry("earth_greatsword", new MmoItemRef("GREATSWORD", "EARTH_GREATSWORD")),
+            Map.entry("earth_rapier", new MmoItemRef("SWORD", "EARTH_RAPIER")),
+            Map.entry("earth_dagger", new MmoItemRef("DAGGER", "EARTH_DAGGER")),
+            Map.entry("earth_scythe", new MmoItemRef("HALBERD", "EARTH_SCYTHE")),
+            Map.entry("earth_spear", new MmoItemRef("SPEAR", "EARTH_SPEAR")),
+            Map.entry("earth_trident", new MmoItemRef("SPEAR", "EARTH_TRIDENT")),
+            Map.entry("earth_hammer", new MmoItemRef("HAMMER", "EARTH_HAMMER")),
+            Map.entry("earth_staff", new MmoItemRef("STAFF", "EARTH_STAFF")),
+            Map.entry("earth_bow", new MmoItemRef("BOW", "EARTH_BOW")),
+            Map.entry("earth_crossbow", new MmoItemRef("CROSSBOW", "EARTH_CROSSBOW")),
+            Map.entry("earth_shield", new MmoItemRef("SHIELD", "EARTH_SHIELD")),
+            Map.entry("earth_pickaxe", new MmoItemRef("TOOL", "EARTH_PICKAXE")),
+            Map.entry("earth_axe", new MmoItemRef("TOOL", "EARTH_AXE")),
+            Map.entry("earth_shovel", new MmoItemRef("TOOL", "EARTH_SHOVEL")),
+            Map.entry("earth_hoe", new MmoItemRef("TOOL", "EARTH_HOE")),
+            Map.entry("galaxy_dagger", new MmoItemRef("DAGGER", "GALAXY_DAGGER")),
+            Map.entry("samurai_katana", new MmoItemRef("KATANA", "SAMURAI_KATANA")),
+            Map.entry("kitsune_shakujo", new MmoItemRef("STAFF", "KITSUNE_SHAKUJO")),
+            Map.entry("oni_kanabo", new MmoItemRef("HAMMER", "ONI_KANABO")),
+            Map.entry("magma_staff", new MmoItemRef("STAFF", "MAGMA_STAFF"))
+    );
+
+    public static Optional<MmoItemRef> resolveMmoItemsTarget(String weaponId) {
+        if (weaponId == null || weaponId.isBlank()) return Optional.empty();
+        return Optional.ofNullable(MMOITEMS_MAP.get(weaponId.trim().toLowerCase(Locale.ROOT)));
+    }
+
+    /**
+     * Unified weapon dispenser: fetches the real MMOItems weapon (with unique MythicMobs
+     * Right-Click & Shift+Right-Click skills) via reflection whenever MMOItems is enabled,
+     * falling back to legacy ApexsionsCore weapon items only if MMOItems is unavailable.
+     */
+    public ItemStack createBestWeaponItem(String id) {
+        MmoItemRef ref = resolveMmoItemsTarget(id).orElse(null);
+        if (ref != null) {
+            try {
+                if (Bukkit.getServer() != null && Bukkit.getPluginManager().isPluginEnabled("MMOItems")) {
+                    Class<?> mmoClass = Class.forName("net.Indyuce.mmoitems.MMOItems");
+                    Object mmoPlugin = mmoClass.getField("plugin").get(null);
+                    Class<?> typeClass = Class.forName("net.Indyuce.mmoitems.api.Type");
+                    Object typeObj = typeClass.getMethod("get", String.class).invoke(null, ref.type());
+                    if (typeObj != null) {
+                        Object result = mmoClass.getMethod("getItem", typeClass, String.class)
+                                .invoke(mmoPlugin, typeObj, ref.id());
+                        if (result instanceof ItemStack stack && !stack.getType().isAir()) {
+                            return stack;
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                plugin.getLogger().warning("[Weapons] MMOItems lookup failed for " + id + " (" + t.getMessage() + "), using Core fallback.");
+            }
+        }
+        return createWeaponItem(id);
+    }
+
     public ItemStack createWeaponItem(String id) {
         LegendaryWeaponDef def = getWeaponDef(id).orElse(null);
         if (def == null) return null;

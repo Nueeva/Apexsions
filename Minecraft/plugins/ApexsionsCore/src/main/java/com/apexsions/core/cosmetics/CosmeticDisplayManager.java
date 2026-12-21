@@ -60,7 +60,8 @@ public class CosmeticDisplayManager implements Listener {
     private static final double CHUNK_SYNC_SQ = 256.0;    // 16 blocks (sync once per chunk, never pop every 4 blocks!)
     private static final long FLAP_COOLDOWN_MS = 1500L;
     private static final int MOUNT_REFRESH_INTERVAL_TICKS = 200; // 10s safety net; PacketEvents listener handles live sync
-    private static final float SNEAK_Y_DROP = 0.26f;
+    private static final float SNEAK_Y_DROP = 0.0f; // Client riding anchor already shifts down on sneak (no double-drop!)
+    private static final float HMC_WING_Y_COMPENSATION = 1.82f; // Compensate HMCCosmetics ArmorStand HEAD origin (3.24 -> 1.42)
 
     public record CosmeticCalibration(float scale, float yAdjust) {}
 
@@ -75,6 +76,7 @@ public class CosmeticDisplayManager implements Listener {
     private final Set<UUID> openInventoryPlayers = ConcurrentHashMap.newKeySet();
 
     private final PacketEventsPassengerBridge passengerBridge;
+    private final HMCCosmeticsBridge hmcBridge;
     private int tickCounter = 0;
 
     public CosmeticDisplayManager(ApexsionsCorePlugin plugin) {
@@ -89,6 +91,15 @@ public class CosmeticDisplayManager implements Listener {
             }
         } catch (Throwable ignored) {}
         this.passengerBridge = bridge;
+        this.hmcBridge = new HMCCosmeticsBridge(plugin);
+    }
+
+    public HMCCosmeticsBridge getHmcBridge() {
+        return hmcBridge;
+    }
+
+    public boolean isHmcActive() {
+        return hmcBridge != null && hmcBridge.isActive();
     }
 
     public boolean isClientSidePassengerActive() {
@@ -113,8 +124,8 @@ public class CosmeticDisplayManager implements Listener {
     }
 
     public static float computeMountedYTranslation(boolean isWing, float yAdjust, boolean sneaking) {
-        // Tuck wings slightly lower onto the shoulder blades (-0.12f) and smoothly follow crouching (-0.26f)
-        float base = computeMountedYTranslation(isWing, yAdjust) + (isWing ? -0.12f : 0.0f);
+        // Opsi 3 fallback: compensate HMCCosmetics-calibrated wing origin (+1.82f) without double-dropping on crouch
+        float base = computeMountedYTranslation(isWing, yAdjust) + (isWing ? HMC_WING_Y_COMPENSATION : 0.0f);
         return sneaking ? (base - SNEAK_Y_DROP) : base;
     }
 
@@ -265,15 +276,43 @@ public class CosmeticDisplayManager implements Listener {
     public void refreshPlayer(Player player, CosmeticItem wings, CosmeticItem head) {
         if (player == null || !player.isOnline() || !plugin.isEnabled()) return;
         playerEntityIds.put(player.getUniqueId(), player.getEntityId());
+        if (isHmcActive()) {
+            detachAll(player.getUniqueId());
+            CosmeticsManager cm = plugin.getCosmeticsManager();
+            if (cm != null) {
+                hmcBridge.syncSlot(player, CosmeticType.WINGS, cm);
+                hmcBridge.syncSlot(player, CosmeticType.HEAD, cm);
+            }
+            return;
+        }
         if (shouldHide(player)) {
             detachAll(player.getUniqueId());
             return;
         }
         boolean mounted = isClientSidePassengerActive();
         updateSlotDisplay(player, wingDisplays, wingItemIds, wings, computeWingLocation(player, mounted), true, mounted);
-        updateSlotDisplay(player, headDisplays, headItemIds, head, computeHeadLocation(player, mounted), false, mounted);
+        // Opsi 3 fallback: render HEAD directly in player's HEAD equipment slot (zero lagging ItemDisplay!)
+        removeOne(headDisplays, headItemIds, player.getUniqueId());
+        refreshFallbackHeadSlot(player, head);
         if (mounted) {
             broadcastMountState(player);
+        }
+    }
+
+    private void refreshFallbackHeadSlot(Player owner, CosmeticItem head) {
+        if (owner == null || !owner.isOnline() || ResourcePackTracker.isBedrockPlayer(owner.getUniqueId())) return;
+        ItemStack real = owner.getInventory().getItem(EquipmentSlot.HEAD);
+        if (real != null && !real.getType().isAir()) return;
+        ItemStack display = (head != null && head.getCustomModelData() > 0) ? createCosmeticDisplayItem(head) : new ItemStack(Material.AIR);
+        for (Player viewer : owner.getWorld().getPlayers()) {
+            if (!viewer.isOnline() || viewer.getUniqueId().equals(owner.getUniqueId())) continue;
+            if (ResourcePackTracker.isBedrockPlayer(viewer.getUniqueId())) continue;
+            try {
+                viewer.sendEquipmentChange(owner, EquipmentSlot.HEAD, display);
+            } catch (Throwable ignored) {}
+        }
+        if (passengerBridge != null && passengerBridge.isActive() && !openInventoryPlayers.contains(owner.getUniqueId())) {
+            passengerBridge.sendSelfVirtualArmorSlot(owner, 5, display);
         }
     }
 
@@ -401,6 +440,15 @@ public class CosmeticDisplayManager implements Listener {
         if (cm == null) return;
 
         tickCounter++;
+        if (isHmcActive()) {
+            // HMCCosmetics renders all 3D wings, heads & armor skins; Core only drives wing-flap VFX!
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                if (cm.getActiveCosmeticItem(player.getUniqueId(), CosmeticType.WINGS) != null && !shouldHide(player)) {
+                    checkWingFlap(player);
+                }
+            }
+            return;
+        }
         boolean periodicMountSync = (tickCounter % MOUNT_REFRESH_INTERVAL_TICKS) == 0;
         boolean mounted = isClientSidePassengerActive();
 
@@ -428,11 +476,7 @@ public class CosmeticDisplayManager implements Listener {
                 needsRemount = true;
             }
 
-            if (head != null) {
-                if (syncDisplay(player, headDisplays, headItemIds, head, computeHeadLocation(player, mounted), false, mounted, sneakChanged)) {
-                    needsRemount = true;
-                }
-            } else if (headDisplays.containsKey(uuid)) {
+            if (headDisplays.containsKey(uuid)) {
                 removeOne(headDisplays, headItemIds, uuid);
                 needsRemount = true;
             }
@@ -510,6 +554,14 @@ public class CosmeticDisplayManager implements Listener {
     @SuppressWarnings("UnstableApiUsage")
     public int applyArmorSkin(Player player, String assetId) {
         if (player == null) return 0;
+        if (isHmcActive()) {
+            CosmeticsManager cm = plugin.getCosmeticsManager();
+            if (cm != null) {
+                hmcBridge.syncSlot(player, CosmeticType.ARMOR_SKIN, cm);
+                hmcBridge.syncSlot(player, CosmeticType.HEAD, cm);
+            }
+            return 0;
+        }
         int modified = 0;
         EquipmentSlot[] armorSlots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         for (EquipmentSlot slot : armorSlots) {
@@ -672,6 +724,13 @@ public class CosmeticDisplayManager implements Listener {
             CosmeticItem skin = plugin.getCosmeticsManager().getActiveCosmeticItem(p.getUniqueId(), CosmeticType.ARMOR_SKIN);
             if (skin != null && skin.getEquipmentAssetId() != null) {
                 applyArmorSkin(p, skin.getEquipmentAssetId());
+            }
+            if (isHmcActive()) {
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (p.isOnline() && plugin.getCosmeticsManager() != null) {
+                        hmcBridge.syncPlayerFromCore(p, plugin.getCosmeticsManager());
+                    }
+                }, 15L);
             }
         }, 15L);
     }

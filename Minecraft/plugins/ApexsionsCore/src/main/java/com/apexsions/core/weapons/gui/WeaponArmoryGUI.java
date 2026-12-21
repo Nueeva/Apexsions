@@ -301,7 +301,7 @@ public class WeaponArmoryGUI implements InventoryHolder {
 
             if (wm != null) {
                 ItemStack hand = player.getInventory().getItemInMainHand();
-                LegendaryWeaponDef held = wm.identifyWeapon(hand).orElse(null);
+                LegendaryWeaponDef held = wm.identifyWeaponForVisualCombat(hand).orElse(null);
                 if (held != null) {
                     int kills = wm.getWeaponKills(hand);
                     lore.add(Component.empty());
@@ -522,7 +522,7 @@ public class WeaponArmoryGUI implements InventoryHolder {
     }
 
     private void giveWeaponStack(LegendaryWeaponManager wm, Player admin, Player target, String weaponId) {
-        ItemStack stack = wm.createWeaponItem(weaponId);
+        ItemStack stack = wm.createBestWeaponItem(weaponId);
         if (stack == null) {
             admin.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <red>Gagal membuat item <white><id></white>.</red>",
                     Placeholder.unparsed("id", weaponId)));

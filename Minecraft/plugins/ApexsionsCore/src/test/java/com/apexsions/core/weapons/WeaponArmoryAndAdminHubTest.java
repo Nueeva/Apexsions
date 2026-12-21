@@ -194,4 +194,20 @@ class WeaponArmoryAndAdminHubTest {
         assertEquals("o inv", MasterAdminGUI.resolveCosmeticsSlotAction(true, true));
         assertEquals("cosmetics_gui", MasterAdminGUI.resolveCosmeticsSlotAction(true, false));
     }
+
+    @Test
+    @DisplayName("All 51 /weapon entries map cleanly to live MMOItems (type, id) pairs for unified dispensing")
+    void all51WeaponsMapToMmoItems() {
+        ApexsionsCorePlugin plugin = mockPlugin();
+        LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, new VfxDisplayManager(plugin));
+        Set<String> seenPairs = new HashSet<>();
+        for (LegendaryWeaponDef def : wm.getAllWeapons()) {
+            var refOpt = LegendaryWeaponManager.resolveMmoItemsTarget(def.id());
+            assertTrue(refOpt.isPresent(), "Missing MMOItems mapping for weapon ID: " + def.id());
+            var ref = refOpt.get();
+            assertFalse(ref.type().isBlank() || ref.id().isBlank(), "Blank MMOItems ref for: " + def.id());
+            assertTrue(seenPairs.add(ref.type() + ":" + ref.id()), "Duplicate MMOItems mapping for: " + def.id());
+        }
+        assertEquals(51, seenPairs.size());
+    }
 }
