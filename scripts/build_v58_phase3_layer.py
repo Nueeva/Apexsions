@@ -11,8 +11,7 @@ Integrates curated, non-conflicting assets from 6 bonus packs onto the live V5.7
      + 2 custom dark-obsidian/gold painted BattlePass frames (U+E40D, U+E40E)
   6. kingdom_hud_v1.zip (STRICTLY 13 verified visible vanilla HUD/widget sprites;
      ZERO blank hide PNGs, ZERO shaders, ZERO unicode_page_*.png)
-  7. beautiful_ranks.zip (Upgraded crisp 22px pill badges for the 11 official Apexsions
-     ranks ONLY, preserving codepoints U+E101..U+E10B)
+  7. Official 11 V5.7 rank badges (U+E101..U+E10B) preserved unmodified from --base-rp
 """
 
 from __future__ import annotations
@@ -83,19 +82,19 @@ JEQO_ICONS: List[Tuple[int, str]] = [
     (9917, "unlock"),
 ]
 
-# Official 11 Apexsions ranks -> (display_label, beautiful_ranks bg_png, icon_png)
-RANK_SPECS: List[Tuple[str, str, str, str]] = [
-    ("ancestor",  "ANCESTOR",  "Gradient color backgrounds/gradien_1.png",  "icons/owner_icon.png"),
-    ("architect", "ARCHITECT", "Gradient color backgrounds/gradien_5.png",  "icons/dev_icon.png"),
-    ("overseer",  "OVERSEER",  "Gradient color backgrounds/gradien_13.png", "icons/admin_icon.png"),
-    ("warden",    "WARDEN",    "Gradient color backgrounds/gradien_10.png", "icons/manager_icon.png"),
-    ("herald",    "HERALD",    "Gradient color backgrounds/gradien_7.png",  "icons/mod_icon.png"),
-    ("sions",     "SIONS",     "Gradient color backgrounds/gradien_2.png",  "icons/mvp_plus_icon.png"),
-    ("emperor",   "EMPEROR",   "Gradient color backgrounds/gradien_3.png",  "icons/vip_plus_icon.png"),
-    ("sovereign", "SOVEREIGN", "Gradient color backgrounds/gradien_11.png", "icons/mvp_icon.png"),
-    ("archon",    "ARCHON",    "Gradient color backgrounds/gradien_14.png", "icons/builder_icon.png"),
-    ("ascendant", "ASCENDANT", "Gradient color backgrounds/gradien_9.png",  "icons/helper_icon.png"),
-    ("wanderer",  "WANDERER",  "Simple color backgounds/backround_12.png",  "icons/player_icon.png"),
+# Official 11 Apexsions ranks preserved unmodified from --base-rp (V5.7, U+E101..U+E10B)
+OFFICIAL_RANKS: List[str] = [
+    "ancestor",
+    "architect",
+    "overseer",
+    "warden",
+    "herald",
+    "sions",
+    "emperor",
+    "sovereign",
+    "archon",
+    "ascendant",
+    "wanderer",
 ]
 
 
@@ -229,56 +228,6 @@ def make_menu_bp_quests_36() -> Image.Image:
         (112, 224, 168, 255), (206, 212, 228, 255)
     )
     return v55.wrap_256(img)
-
-
-def render_rank_badge_v58(label: str, bg_img: Image.Image, icon_img: Image.Image) -> Image.Image:
-    """Renders crisp 22px-tall rank pill inspired by beautiful_ranks (gradient pill + boxed icon + bold outlined text)."""
-    H = 22
-    icon_box = 20
-    # Measure bold pixel text width using v55.FONT_5X7 at scale=2
-    text_w = sum((len(v55.FONT_5X7.get(ch, v55.FONT_5X7[" "])[0]) + 1) * 2 for ch in label) - 2
-    total_w = max(94, icon_box + 8 + text_w + 10)
-    # Round to even width
-    if total_w % 2 == 1:
-        total_w += 1
-
-    # Crop right pill section of beautiful_ranks gradient bg (x>=16 of 82x14 avoids the seam) and stretch cleanly
-    bw, bh = bg_img.size
-    pill_src = bg_img.convert("RGBA").crop((max(16, bw // 5), 0, bw, bh)).resize((total_w - icon_box - 2, H), Image.NEAREST)
-    icon_bg_src = bg_img.convert("RGBA").crop((0, 0, min(14, bw // 5), bh)).resize((icon_box, H), Image.NEAREST)
-
-    badge = Image.new("RGBA", (total_w, H), (0, 0, 0, 0))
-    badge.alpha_composite(icon_bg_src, (0, 0))
-    badge.alpha_composite(pill_src, (icon_box + 2, 0))
-
-    # Crisp 1px dark outer bevel & subtle bottom shade so text pops over bright gradients
-    d = ImageDraw.Draw(badge)
-    d.rectangle((0, 0, icon_box - 1, H - 1), outline=(10, 12, 18, 255))
-    d.rectangle((icon_box + 2, 0, total_w - 1, H - 1), outline=(10, 12, 18, 255))
-    shade = Image.new("RGBA", (total_w - icon_box - 4, H - 2), (0, 0, 0, 58))
-    badge.alpha_composite(shade, (icon_box + 3, 1))
-    # Clear 2px top highlight on pill for crisp glass polish
-    d.line((icon_box + 3, 1, total_w - 2, 1), fill=(255, 255, 255, 72))
-
-    # Center crisp icon inside left box (16x16 or 14x14 NEAREST)
-    ic = icon_img.convert("RGBA")
-    bbox = ic.getbbox()
-    if bbox:
-        ic = ic.crop(bbox)
-    iw, ih = ic.size
-    scale_ic = min(14 / max(1, iw), 14 / max(1, ih))
-    ic_sz = (max(1, int(round(iw * scale_ic))), max(1, int(round(ih * scale_ic))))
-    ic_r = ic.resize(ic_sz, Image.NEAREST)
-    badge.alpha_composite(ic_r, ((icon_box - ic_sz[0]) // 2, (H - ic_sz[1]) // 2))
-
-    # Crisp bold outlined white text centered in pill area
-    tx = icon_box + 2 + ((total_w - icon_box - 2) - text_w) // 2 + 1
-    ty = 4
-    # Dark 1px shadow/outline for instant readability on every gradient
-    for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)):
-        v55.draw_px_text(badge, tx + ox, ty + oy, label, (14, 16, 24, 240), scale=2)
-    v55.draw_px_text(badge, tx, ty, label, (255, 255, 255, 255), scale=2)
-    return badge
 
 
 def main() -> None:
@@ -426,23 +375,19 @@ def main() -> None:
             copied_kh += 1
     assert copied_kh == 13
 
-    # 6B. beautiful_ranks: Upgrade ONLY the 11 official Apexsions rank badges (preserving U+E101..U+E10B!)
-    br_zip = args.uploads_dir / "media_1797824285836_5f95ff9b.zip"
-    upgraded_ranks: List[Tuple[str, Image.Image]] = []
-    with zipfile.ZipFile(br_zip) as z:
-        bp = "beautiful_ranks/Images assets/"
-        for rid, label, bg_rel, icon_rel in RANK_SPECS:
-            bg_im = Image.open(io.BytesIO(z.read(bp + bg_rel)))
-            ic_im = Image.open(io.BytesIO(z.read(bp + icon_rel)))
-            badge = render_rank_badge_v58(label, bg_im, ic_im)
-            files[f"assets/apexsions/textures/font/rank_{rid}.png"] = v55.img_to_png_bytes(badge)
-            upgraded_ranks.append((rid, badge))
-    print(f"[6/6] kingdom_hud_v1: {copied_kh} visible sprites | beautiful_ranks: {len(upgraded_ranks)} official rank badges upgraded")
+    # 6B. Preserve all 11 official V5.7 rank badges unmodified from --base-rp (U+E101..U+E10B)
+    preserved_ranks: List[Tuple[str, Image.Image]] = []
+    for rid in OFFICIAL_RANKS:
+        rk_path = f"assets/apexsions/textures/font/rank_{rid}.png"
+        assert rk_path in files, f"Missing V5.7 rank badge in base RP: {rk_path}"
+        badge = Image.open(io.BytesIO(files[rk_path])).convert("RGBA")
+        preserved_ranks.append((rid, badge))
+    print(f"[6/6] kingdom_hud_v1: {copied_kh} visible sprites | V5.7 rank badges preserved unmodified: {len(preserved_ranks)}")
 
     # Visual QA preview contact sheet
     sheet = Image.new("RGBA", (1180, 760), (20, 22, 32, 255))
     sd = ImageDraw.Draw(sheet)
-    sd.text((20, 10), "APEXSIONS V5.8 PREVIEW — Painted BP Frames (2x) + 11 Upgraded Rank Badges (2x)", fill=(255, 220, 110, 255))
+    sd.text((20, 10), "APEXSIONS V5.8 PREVIEW — Painted BP Frames (2x) + 11 Preserved V5.7 Rank Badges (2x)", fill=(255, 220, 110, 255))
     sheet.alpha_composite(bp_rewards_img.crop((0, 0, 176, 222)).resize((352, 444), Image.NEAREST), (20, 34))
     sd.text((20, 482), "U+E40D menu_bp_rewards_54 (6-row EXSIO/SIO/LVL/CITIZEN)", fill=(210, 220, 240, 255))
     sheet.alpha_composite(bp_quests_img.crop((0, 0, 176, 186)).resize((352, 372), Image.NEAREST), (400, 34))
@@ -453,9 +398,9 @@ def main() -> None:
         im_ic = Image.open(io.BytesIO(files[f"assets/apexsions/textures/item/ui_bp/{iname}.png"])).convert("RGBA").resize((48, 48), Image.NEAREST)
         sheet.alpha_composite(im_ic, (790 + (i % 4) * 92, 60 + (i // 4) * 86))
         sd.text((790 + (i % 4) * 92, 112 + (i // 4) * 86), f"{cmd}\n{iname[:10]}", fill=(200, 210, 230, 255))
-    # 11 upgraded rank badges @ 2x
-    sd.text((20, 515), "11 Official Apexsions Rank Badges (2x NEAREST, U+E101..U+E10B preserved)", fill=(255, 190, 230, 255))
-    for i, (rid, b_im) in enumerate(upgraded_ranks):
+    # 11 preserved V5.7 rank badges @ 2x
+    sd.text((20, 515), "11 Preserved V5.7 Official Apexsions Rank Badges (2x NEAREST, U+E101..U+E10B)", fill=(255, 190, 230, 255))
+    for i, (rid, b_im) in enumerate(preserved_ranks):
         b2 = b_im.resize((b_im.width * 2, b_im.height * 2), Image.NEAREST)
         x = 20 + (i % 3) * 380
         y = 542 + (i // 3) * 52
