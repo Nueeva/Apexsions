@@ -149,8 +149,13 @@ public class CosmeticsMainGUI implements InventoryHolder {
             inventory.setItem(52, createSimpleBtn(Material.ARROW, "<yellow><bold>Halaman Berikutnya</bold></yellow>", "<gray>Hal " + (page + 2) + " / " + totalPages + "</gray>"));
         }
 
+        boolean hmcActive = !bedrockViewer && plugin.getCosmeticDisplayManager() != null && plugin.getCosmeticDisplayManager().isHmcActive();
         inventory.setItem(48, createSimpleBtn(Material.LAVA_BUCKET, "<red><bold>Lepas Kategori Ini</bold></red>",
                 "<gray>Matikan kosmetik yang aktif di tab ini (Hal " + (page + 1) + "/" + totalPages + ").</gray>"));
+        if (hmcActive) {
+            inventory.setItem(49, createSimpleBtn(Material.ARMOR_STAND, "<aqua><bold>Wardrobe 3D (Putar Karakter)</bold></aqua>",
+                    "<gray>Buka pratinjau HMCCosmetics 360° in-game.</gray>"));
+        }
         if (returnToAdminHub) {
             inventory.setItem(50, createSimpleBtn(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>", "<gray>Kembali ke panel utama /ac.</gray>"));
         } else {
@@ -336,6 +341,11 @@ public class CosmeticsMainGUI implements InventoryHolder {
             return;
         }
 
+        if (slot == 49 && !bedrockViewer && plugin.getCosmeticDisplayManager() != null && plugin.getCosmeticDisplayManager().isHmcActive()) {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.25f);
+            plugin.getCosmeticDisplayManager().getHmcBridge().openWardrobe(player);
+            return;
+        }
         if (slot == 48) {
             plugin.getCosmeticsManager().clearCosmetic(player, activeTab);
             player.sendMessage(mm.deserialize("<#f5c542>Kosmetik</#f5c542> <dark_gray>·</dark_gray> <yellow>Kosmetik pada kategori ini telah dilepas.</yellow>"));

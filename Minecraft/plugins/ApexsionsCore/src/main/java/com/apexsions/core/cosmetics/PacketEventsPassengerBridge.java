@@ -7,13 +7,22 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.protocol.item.ItemStack;
+import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.protocol.player.User;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
+import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,19 +30,20 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * PacketEvents client-side virtual passenger bridge for 0ms lag-free 3D cosmetics.
- *
- * Mounts Java-only cosmetic ItemDisplays onto the player's entity strictly at the protocol layer
- * (Clientbound SET_PASSENGERS) WITHOUT ever calling {@code player.addPassenger(...)}, so Paper
- * teleports (/lobby, /home, /warp, /rtp, /mvtp, portals) remain 100% unblocked and Bedrock viewers
- * never receive cosmetic passenger packets.
+ * PacketEvents client-side bridge for:
+ * 1. Bedrock Zero-Paper Protection: strips Java-only PAPER cosmetics (CMD 7000..7299) from
+ *    outbound ENTITY_EQUIPMENT packets sent to Bedrock viewers (protects HMCCosmetics too!).
+ * 2. Opsi 3 fallback virtual passenger mounts (0ms lag without calling player.addPassenger).
  */
 final class PacketEventsPassengerBridge {
 
     private static final double BROADCAST_RANGE_SQ = 96.0 * 96.0;
+    public static final int COSMETIC_PAPER_CMD_MIN = 7000;
+    public static final int COSMETIC_PAPER_CMD_MAX = 7299;
 
     private final Map<Integer, int[]> virtualPassengersByVehicle = new ConcurrentHashMap<>();
     private final Set<UUID> javaViewerUuids = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> bedrockViewerUuids = ConcurrentHashMap.newKeySet();
     private PacketListenerCommon listenerHandle;
     private volatile boolean active;
 
@@ -46,31 +56,95 @@ final class PacketEventsPassengerBridge {
             PacketListenerAbstract listener = new PacketListenerAbstract(PacketListenerPriority.NORMAL) {
                 @Override
                 public void onPacketSend(PacketSendEvent event) {
-                    if (event.getPacketType() != PacketType.Play.Server.SET_PASSENGERS) {
-                        return;
-                    }
                     User user = event.getUser();
-                    if (user == null || user.getUUID() == null || !javaViewerUuids.contains(user.getUUID())) {
+                    if (user == null || user.getUUID() == null) {
                         return;
                     }
-                    WrapperPlayServerSetPassengers wrapper = new WrapperPlayServerSetPassengers(event);
-                    int[] virtualIds = virtualPassengersByVehicle.get(wrapper.getEntityId());
-                    if (virtualIds == null || virtualIds.length == 0) {
+                    UUID viewerUuid = user.getUUID();
+
+                    if (event.getPacketType() == PacketType.Play.Server.SET_PASSENGERS) {
+                        if (!javaViewerUuids.contains(viewerUuid)) {
+                            return;
+                        }
+                        WrapperPlayServerSetPassengers wrapper = new WrapperPlayServerSetPassengers(event);
+                        int[] virtualIds = virtualPassengersByVehicle.get(wrapper.getEntityId());
+                        if (virtualIds == null || virtualIds.length == 0) {
+                            return;
+                        }
+                        int[] merged = CosmeticDisplayManager.mergePassengerIds(wrapper.getPassengers(), virtualIds);
+                        wrapper.setPassengers(merged);
+                        event.markForReEncode(true);
                         return;
                     }
-                    int[] merged = CosmeticDisplayManager.mergePassengerIds(wrapper.getPassengers(), virtualIds);
-                    wrapper.setPassengers(merged);
-                    event.markForReEncode(true);
+
+                    if (event.getPacketType() == PacketType.Play.Server.ENTITY_EQUIPMENT) {
+                        if (!bedrockViewerUuids.contains(viewerUuid)) {
+                            return;
+                        }
+                        WrapperPlayServerEntityEquipment wrapper = new WrapperPlayServerEntityEquipment(event);
+                        List<Equipment> list = wrapper.getEquipment();
+                        if (list == null || list.isEmpty()) {
+                            return;
+                        }
+                        boolean changed = false;
+                        List<Equipment> sanitized = new ArrayList<>(list.size());
+                        for (Equipment eq : list) {
+                            ItemStack peItem = eq.getItem();
+                            if (isJavaOnlyCosmeticPaperPacket(peItem)) {
+                                sanitized.add(new Equipment(eq.getSlot(), ItemStack.EMPTY));
+                                changed = true;
+                            } else {
+                                sanitized.add(eq);
+                            }
+                        }
+                        if (changed) {
+                            wrapper.setEquipment(sanitized);
+                            event.markForReEncode(true);
+                        }
+                    }
                 }
             };
             this.listenerHandle = PacketEvents.getAPI().getEventManager().registerListener(listener);
             this.active = true;
             refreshJavaViewerCache();
-            plugin.getLogger().info("[Cosmetics] PacketEvents 0ms virtual passenger bridge active.");
+            plugin.getLogger().info("[Cosmetics] PacketEvents bridge active (Bedrock zero-paper filter + Opsi 3 virtual passengers).");
         } catch (Throwable t) {
             this.active = false;
-            plugin.getLogger().warning("[Cosmetics] PacketEvents bridge unavailable (" + t.getMessage() + "), using teleport fallback.");
+            plugin.getLogger().warning("[Cosmetics] PacketEvents bridge unavailable (" + t.getMessage() + ").");
         }
+    }
+
+    /** Pure testable guard identifying Java-only 3D cosmetic PAPER items (CMD 7000..7299). */
+    public static boolean isJavaOnlyCosmeticPaper(Material mat, int cmd) {
+        return mat == Material.PAPER && cmd >= COSMETIC_PAPER_CMD_MIN && cmd <= COSMETIC_PAPER_CMD_MAX;
+    }
+
+    private static boolean isJavaOnlyCosmeticPaperPacket(ItemStack peItem) {
+        if (peItem == null || peItem.isEmpty() || peItem.getType() != ItemTypes.PAPER) {
+            return false;
+        }
+        try {
+            org.bukkit.inventory.ItemStack bukkit = SpigotConversionUtil.toBukkitItemStack(peItem);
+            if (bukkit == null || !bukkit.hasItemMeta()) {
+                return false;
+            }
+            ItemMeta meta = bukkit.getItemMeta();
+            if (meta == null) {
+                return false;
+            }
+            try {
+                List<Float> floats = meta.getCustomModelDataComponent().getFloats();
+                if (floats != null && !floats.isEmpty()) {
+                    if (isJavaOnlyCosmeticPaper(Material.PAPER, Math.round(floats.get(0)))) {
+                        return true;
+                    }
+                }
+            } catch (Throwable ignored) {}
+            if (meta.hasCustomModelData() && isJavaOnlyCosmeticPaper(Material.PAPER, meta.getCustomModelData())) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     boolean isActive() {
@@ -79,25 +153,28 @@ final class PacketEventsPassengerBridge {
 
     void refreshJavaViewerCache() {
         javaViewerUuids.clear();
+        bedrockViewerUuids.clear();
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (!ResourcePackTracker.isBedrockPlayer(p.getUniqueId())) {
-                javaViewerUuids.add(p.getUniqueId());
-            }
+            trackJavaViewer(p);
         }
     }
 
     void trackJavaViewer(Player player) {
         if (player == null) return;
-        if (!ResourcePackTracker.isBedrockPlayer(player.getUniqueId())) {
-            javaViewerUuids.add(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        if (!ResourcePackTracker.isBedrockPlayer(uuid)) {
+            javaViewerUuids.add(uuid);
+            bedrockViewerUuids.remove(uuid);
         } else {
-            javaViewerUuids.remove(player.getUniqueId());
+            javaViewerUuids.remove(uuid);
+            bedrockViewerUuids.add(uuid);
         }
     }
 
     void untrackViewer(UUID uuid) {
         if (uuid != null) {
             javaViewerUuids.remove(uuid);
+            bedrockViewerUuids.remove(uuid);
         }
     }
 
@@ -143,6 +220,7 @@ final class PacketEventsPassengerBridge {
         active = false;
         virtualPassengersByVehicle.clear();
         javaViewerUuids.clear();
+        bedrockViewerUuids.clear();
         if (listenerHandle != null) {
             try {
                 PacketEvents.getAPI().getEventManager().unregisterListener(listenerHandle);
@@ -178,11 +256,8 @@ final class PacketEventsPassengerBridge {
         try {
             User user = PacketEvents.getAPI().getPlayerManager().getUser(owner);
             if (user != null) {
-                com.github.retrooper.packetevents.protocol.item.ItemStack peItem =
-                        io.github.retrooper.packetevents.util.SpigotConversionUtil.fromBukkitItemStack(bukkitItem);
-                user.sendPacketSilently(new com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot(
-                        0, 0, containerSlot, peItem
-                ));
+                ItemStack peItem = SpigotConversionUtil.fromBukkitItemStack(bukkitItem);
+                user.sendPacketSilently(new WrapperPlayServerSetSlot(0, 0, containerSlot, peItem));
             }
         } catch (Throwable ignored) {}
     }

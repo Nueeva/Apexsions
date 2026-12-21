@@ -107,6 +107,11 @@ public class CosmeticsManager implements Listener {
                 "Ekor rubah sembilan surgawi 3D. Aktif: Shift di udara (Foxfire Blink).", new PermissionCondition(Permissions.COSMETICS_VIP, "Japanese Crate / Webstore"));
         regWing("wings_samurai_banner", 7024, "<gradient:#dc2626:#fde047><bold>Shogun Samurai Banner</bold></gradient>",
                 "Panji perang Sashimono Shogun 3D. Aktif: Shift di udara (Shogun Gale).", new LevelCondition(45));
+        // V5.7 Cosmetics-Expansion Curated Back / Wings (CMD 7025..7026)
+        regWing("wings_shadow_dragon", 7025, "<gradient:#4c1d95:#38bdf8><bold>Shadow Dragon Wings</bold></gradient>",
+                "Sayap naga bayangan 3D (Cosmetics Expansion). Aktif: Shift di udara (Shadow Flap).", new PermissionCondition(Permissions.COSMETICS_VIP, "Boss Crate / Webstore"));
+        regWing("wings_cyber_jetpack", 7026, "<gradient:#06b6d4:#e879f9><bold>Cyber Plasma Jetpack</bold></gradient>",
+                "Jetpack plasma futuristik beranimasi. Aktif: Shift di udara (Plasma Boost).", new LevelCondition(55));
 
         // =========================================================================
         // 2. HEAD COSMETICS 3D — CROWNS, HORNS, MASKS & PLANET HALO (CMD 7101..7115)
@@ -150,6 +155,15 @@ public class CosmeticsManager implements Listener {
                 "Topeng roh rubah Kitsune legendaris.", new LevelCondition(30));
         regHead("head_oni_horns", 7119, "<gradient:#b91c1c:#fb923c><bold>Crimson Oni Horns</bold></gradient>",
                 "Tanduk Oni merah membara.", new LevelCondition(55));
+        // V5.7 Cosmetics-Expansion Curated Heads (CMD 7120..7123)
+        regHead("head_phantom_king_crown", 7120, "<gradient:#6366f1:#fef08a><bold>Phantom King Crown</bold></gradient>",
+                "Mahkota Raja Phantom beranimasi dua lapis.", new PermissionCondition(Permissions.COSMETICS_VIP, "Boss Crate / Webstore"));
+        regHead("head_shadow_dragon", 7121, "<gradient:#312e81:#a855f7><bold>Shadow Dragon Helm</bold></gradient>",
+                "Helm naga bayangan berasap animasi.", new LevelCondition(60));
+        regHead("head_cyber_visor", 7122, "<gradient:#06b6d4:#f472b6><bold>Cyber Holo Visor</bold></gradient>",
+                "Visor hologram futuristik beranimasi.", new LevelCondition(42));
+        regHead("head_pirate_hat", 7123, "<gradient:#d97706:#fef08a><bold>Corsair Pirate Hat</bold></gradient>",
+                "Topi kapten bajak laut bergaya klasik.", new LevelCondition(24));
 
         // =========================================================================
         // 3. NATIVE 1.21.4-26.4 ARMOR SKINS (ZERO OPTIFINE, BESPOKE 32x32 ICONS + SET PASSIVES)

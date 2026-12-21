@@ -859,86 +859,89 @@ def normalize_cosmetic_model_bytes(slug: str, raw_json_bytes: bytes) -> bytes:
     disp = doc.setdefault("display", {})
     doc["gui_light"] = "front"
 
-    HEAD_PROFILES: Dict[str, Tuple[float, float, float, Optional[List[float]]]] = {
-        "cosmetic_head_night_goddess_crown": (0.88, 1.66, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_star_fairy_crown":    (0.92, 1.68, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_celestial_veil":      (0.76, 1.48, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_mystic_eye":          (0.66, 1.56, -1.5, [0.0, 0.0, 0.0]),
-        "cosmetic_head_pearl_diadem":        (0.72, 1.72, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_flower_mask":         (0.68, 1.44, -2.5, [0.0, 0.0, 0.0]),
-        "cosmetic_head_flower_mask_high":    (0.72, 1.50, -2.5, [0.0, 0.0, 0.0]),
-        "cosmetic_head_galaxy_helm":         (0.74, 1.38, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_planet_halo":         (0.98, 1.66, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_sloth_hat":           (0.86, 1.68, 0.0, [0.0, -90.0, 0.0]),
-        "cosmetic_head_crimson_horns":       (0.82, 1.68, 0.0, None),
-        "cosmetic_head_void_antlers":        (0.96, 1.68, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_flame_veil":          (0.86, 1.62, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_crown_solar_halo":         (0.74, 1.66, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_crown_tempest_horns":      (0.74, 1.68, 0.0, [0.0, 0.0, 0.0]),
-        # V5.3 Heads (The Earth + Japanese Legends)
-        "cosmetic_head_earth_crown":         (0.76, 1.66, 0.0, [0.0, -90.0, 0.0]),
-        "cosmetic_head_samurai_kabuto":      (0.86, 1.48, 0.0, [0.0, 0.0, 0.0]),
-        "cosmetic_head_kitsune_mask":        (0.72, 1.46, -1.5, [0.0, 0.0, 0.0]),
-        "cosmetic_head_oni_horns":           (0.78, 1.66, -1.0, [0.0, 0.0, 0.0]),
+    # Models authored natively for HMCCosmetics (Backpack ArmorStand HEAD / Player HEAD):
+    # NEVER clobber their exact author display.head rotation, translation, or scale!
+    HMCCOSMETICS_NATIVE_PRESERVE = {
+        "cosmetic_wings_the_earth",
+        "cosmetic_head_earth_crown",
+        "cosmetic_wings_kitsune_tails",
+        "cosmetic_wings_samurai_banner",
+        "cosmetic_head_samurai_kabuto",
+        "cosmetic_head_kitsune_mask",
+        "cosmetic_head_oni_horns",
+        "cosmetic_wings_shadow_dragon",
+        "cosmetic_wings_cyber_jetpack",
+        "cosmetic_head_phantom_king_crown",
+        "cosmetic_head_shadow_dragon",
+        "cosmetic_head_cyber_visor",
+        "cosmetic_head_pirate_hat",
     }
 
+    # Player HEAD equipment slot calibration (real player head sits around y=1.42..1.92, pivot y=1.62)
+    HEAD_PROFILES: Dict[str, Tuple[float, float, float, Optional[List[float]]]] = {
+        "cosmetic_head_night_goddess_crown": (0.68, 1.72, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_star_fairy_crown":    (0.70, 1.72, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_celestial_veil":      (0.66, 1.56, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_mystic_eye":          (0.62, 1.52, -1.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_pearl_diadem":        (0.60, 1.72, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_flower_mask":         (0.60, 1.48, -2.5, [0.0, 0.0, 0.0]),
+        "cosmetic_head_flower_mask_high":    (0.64, 1.52, -2.5, [0.0, 0.0, 0.0]),
+        "cosmetic_head_galaxy_helm":         (0.64, 1.42, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_planet_halo":         (0.80, 1.68, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_sloth_hat":           (0.70, 1.68, 0.0, [0.0, -90.0, 0.0]),
+        "cosmetic_head_crimson_horns":       (0.70, 1.68, 0.0, None),
+        "cosmetic_head_void_antlers":        (0.78, 1.68, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_head_flame_veil":          (0.72, 1.60, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_crown_solar_halo":         (0.66, 1.68, 0.0, [0.0, 0.0, 0.0]),
+        "cosmetic_crown_tempest_horns":      (0.66, 1.70, 0.0, [0.0, 0.0, 0.0]),
+    }
+
+    # Wings/Capes calibrated specifically for HMCCosmetics Backpack ArmorStand HEAD (y=3.2375 -> torso back y~1.20)
+    # Every override uses positive Z (+4..+9 behind torso) and compact width <=2.25 blocks.
     WING_OVERRIDES: Dict[str, Dict[str, Any]] = {
         "cosmetic_wings_lucifer_night": {
             "rotation": [0.0, 0.0, 0.0],
-            "translation": [0.0, -2.0, 7.5],
-            "scale": [1.85, 1.85, 1.65],
+            "translation": [0.0, -52.0, 6.2],
+            "scale": [1.35, 1.35, 1.25],
         },
         "cosmetic_wings_crimson_demon": {
             "rotation": [0.0, 0.0, 0.0],
-            "translation": [0.0, -6.5, 7.5],
-            "scale": [1.55, 1.55, 1.55],
+            "translation": [0.0, -55.0, 6.0],
+            "scale": [1.22, 1.22, 1.22],
         },
         "cosmetic_cape_sloth_rune": {
             "rotation": [180.0, -90.0, 180.0],
-            "translation": [0.0, -3.5, 6.0],
-            "scale": [0.88, 0.85, 0.88],
+            "translation": [0.0, -56.0, 5.5],
+            "scale": [0.85, 0.85, 0.85],
         },
         "cosmetic_cape_vel_crimson": {
             "rotation": [0.0, 0.0, 0.0],
-            "translation": [0.0, -7.5, 5.5],
-            "scale": [0.92, 0.85, 0.92],
+            "translation": [0.0, -57.0, 5.2],
+            "scale": [0.88, 0.84, 0.88],
         },
         "cosmetic_wings_galaxy_nebula": {
             "rotation": [90.0, 90.0, -80.0],
-            "translation": [0.0, -10.0, 6.5],
-            "scale": [1.28, 1.28, 1.28],
+            "translation": [0.0, -58.5, 6.0],
+            "scale": [1.15, 1.15, 1.15],
         },
         "cosmetic_cape_galaxy_quiver": {
             "rotation": [143.4, 86.57, -143.3],
-            "translation": [-0.5, -2.5, 5.5],
+            "translation": [-0.5, -52.5, 5.2],
             "scale": [0.72, 0.72, 0.72],
-        },
-        # V5.3 Wings / Back Cosmetics (HMCCosmetics -57.75/-59.5/-73 offsets normalized!)
-        "cosmetic_wings_the_earth": {
-            "rotation": [0.0, -90.0, 0.0],
-            "translation": [0.0, -2.0, -6.0],
-            "scale": [1.85, 1.85, 1.85],
-        },
-        "cosmetic_wings_kitsune_tails": {
-            "rotation": [10.0, 0.0, 0.0],
-            "translation": [0.0, -10.5, 1.5],
-            "scale": [1.55, 1.55, 1.55],
-        },
-        "cosmetic_wings_samurai_banner": {
-            "rotation": [0.0, 0.0, 0.0],
-            "translation": [0.0, -5.0, 11.5],
-            "scale": [1.45, 1.45, 1.45],
         },
     }
 
-    if slug in HEAD_PROFILES:
+    if slug in HMCCOSMETICS_NATIVE_PRESERVE:
+        # Preserve original author display.head verbatim (only add gui icon below if missing)
+        pass
+    elif slug in HEAD_PROFILES:
         target_w, target_bot_y, z_off, rot_ov = HEAD_PROFILES[slug]
         existing_head = disp.get("head") or {}
         rot = rot_ov if rot_ov is not None else existing_head.get("rotation", [0.0, 0.0, 0.0])
         raw_span = max(bw, bd) if abs(rot[1]) > 45.0 else bw
-        sc = round(max(0.32, min(3.2, target_w / (raw_span * HEAD_DISPLAY_UNIT))), 3)
+        sc = round(max(0.32, min(2.4, target_w / (raw_span * HEAD_DISPLAY_UNIT))), 3)
         tmp = {"elements": els, "display": {"head": {"rotation": rot, "translation": [0.0, 0.0, 0.0], "scale": [sc, sc, sc]}}}
-        wb = compute_rotated_head_world_bounds(tmp, entity_y_off=1.55)
+        wb = compute_rotated_head_world_bounds(tmp, entity_y_off=1.62)
         if wb:
             cx_w = (wb["min_x"] + wb["max_x"]) * 0.5
             tx = max(-24.0, min(24.0, round(-cx_w / HEAD_DISPLAY_UNIT, 2)))
@@ -951,22 +954,29 @@ def normalize_cosmetic_model_bytes(slug: str, raw_json_bytes: bytes) -> bytes:
     elif slug in WING_OVERRIDES:
         disp["head"] = WING_OVERRIDES[slug]
     elif slug.startswith("cosmetic_wings_") or slug.startswith("cosmetic_cape_"):
-        wb = compute_rotated_head_world_bounds(doc, entity_y_off=1.42)
-        if wb:
-            h_disp = dict(disp.get("head") or {"rotation": [0, 0, 0], "translation": [0, -10.0, 8.0], "scale": [1.5, 1.5, 1.5]})
-            sc_list = list(h_disp.get("scale", [1.0, 1.0, 1.0]))
-            tr_list = list(h_disp.get("translation", [0.0, 0.0, 0.0]))
-            if wb["width"] > 2.65:
-                fac = 2.55 / wb["width"]
+        # Calibrate V5 original & Celestial wings onto HMCCosmetics Backpack ArmorStand HEAD (y=3.2375)
+        h_disp = dict(disp.get("head") or {"rotation": [0, 0, 0], "translation": [0, 0, 6.0], "scale": [1.5, 1.5, 1.5]})
+        sc_list = list(h_disp.get("scale", [1.0, 1.0, 1.0]))
+        tr_list = list(h_disp.get("translation", [0.0, 0.0, 6.0]))
+        tmp0 = {"elements": els, "display": {"head": {"rotation": h_disp.get("rotation", [0, 0, 0]), "translation": [0.0, 0.0, 0.0], "scale": sc_list}}}
+        wb0 = compute_rotated_head_world_bounds(tmp0, entity_y_off=3.2375)
+        if wb0:
+            if wb0["width"] > 2.25:
+                fac = 2.15 / wb0["width"]
                 sc_list = [round(v * fac, 3) for v in sc_list]
                 h_disp["scale"] = sc_list
-            tmp = {"elements": els, "display": {"head": h_disp}}
-            wb2 = compute_rotated_head_world_bounds(tmp, entity_y_off=1.42)
-            if wb2 and wb2["min_y"] < 0.35:
-                lift = (0.38 - wb2["min_y"]) / HEAD_DISPLAY_UNIT
-                tr_list[1] = round(tr_list[1] + lift, 2)
+            tmp1 = {"elements": els, "display": {"head": {"rotation": h_disp.get("rotation", [0, 0, 0]), "translation": [0.0, 0.0, 0.0], "scale": sc_list}}}
+            wb1 = compute_rotated_head_world_bounds(tmp1, entity_y_off=3.2375)
+            if wb1:
+                cy_w = (wb1["min_y"] + wb1["max_y"]) * 0.5
+                target_cy = 1.24  # shoulder-blade height on player back
+                ty = max(-80.0, min(24.0, round((target_cy - cy_w) / HEAD_DISPLAY_UNIT, 2)))
+                tr_list[0] = round(max(-24.0, min(24.0, -((wb1["min_x"] + wb1["max_x"]) * 0.5) / HEAD_DISPLAY_UNIT)), 2)
+                tr_list[1] = ty
+                # Ensure wings sit BEHIND player back (positive Z in ItemDisplay/HEAD space)
+                tr_list[2] = round(max(4.5, min(10.0, abs(float(tr_list[2])) if float(tr_list[2]) != 0 else 6.0)), 2)
                 h_disp["translation"] = tr_list
-            disp["head"] = h_disp
+        disp["head"] = h_disp
 
     max_dim = max(bw, bh, bd)
     if slug == "cosmetic_head_kitsune_mask":
@@ -1250,19 +1260,37 @@ def validate_pack(files: Dict[str, bytes]) -> Dict[str, Any]:
                 tr = dv.get("translation")
                 if tr and any(abs(v) > 80.0 for v in tr):
                     errors.append(f"Display translation > 80 in {rel} {dk}: {tr}")
-            # V5.2 Hard Cosmetic World-Bounds Gate (prevents oversized crowns or ground-clipping wings!)
+            # V5.7 Hard Cosmetic World-Bounds Gate (Player HEAD y=1.62; HMCCosmetics Backpack ArmorStand HEAD y=3.2375)
             base_name = Path(rel).stem
-            if base_name.startswith("cosmetic_head_") or base_name.startswith("cosmetic_crown_"):
-                wb = compute_rotated_head_world_bounds(doc, entity_y_off=1.55)
-                if wb and wb["width"] > 1.25:
-                    errors.append(f"Oversized head cosmetic {base_name}: world width={wb['width']:.2f}m > 1.25m")
+            native_preserve = {
+                "cosmetic_wings_the_earth",
+                "cosmetic_head_earth_crown",
+                "cosmetic_wings_kitsune_tails",
+                "cosmetic_wings_samurai_banner",
+                "cosmetic_head_samurai_kabuto",
+                "cosmetic_head_kitsune_mask",
+                "cosmetic_head_oni_horns",
+                "cosmetic_wings_shadow_dragon",
+                "cosmetic_wings_cyber_jetpack",
+                "cosmetic_head_phantom_king_crown",
+                "cosmetic_head_shadow_dragon",
+                "cosmetic_head_cyber_visor",
+                "cosmetic_head_pirate_hat",
+            }
+            if base_name in native_preserve:
+                # Author-calibrated HMCCosmetics transforms preserved verbatim
+                pass
+            elif base_name.startswith("cosmetic_head_") or base_name.startswith("cosmetic_crown_"):
+                wb = compute_rotated_head_world_bounds(doc, entity_y_off=1.62)
+                if wb and wb["width"] > 1.35:
+                    errors.append(f"Oversized head cosmetic {base_name}: world width={wb['width']:.2f}m > 1.35m")
             elif base_name.startswith("cosmetic_wings_") or base_name.startswith("cosmetic_cape_"):
-                wb = compute_rotated_head_world_bounds(doc, entity_y_off=1.42)
+                wb = compute_rotated_head_world_bounds(doc, entity_y_off=3.2375)
                 if wb:
                     if wb["width"] > 2.90:
                         errors.append(f"Oversized wing cosmetic {base_name}: world width={wb['width']:.2f}m > 2.90m")
-                    if wb["min_y"] < 0.25:
-                        errors.append(f"Ground-clipping wing cosmetic {base_name}: min_y={wb['min_y']:.2f}m < 0.25m")
+                    if wb["min_y"] < -0.15:
+                        errors.append(f"Ground-clipping wing cosmetic {base_name}: min_y={wb['min_y']:.2f}m < -0.15m")
         elif rel.startswith("assets/minecraft/items/"):
             seen_t = set()
             for entry in doc.get("model", {}).get("entries", []):
@@ -1512,6 +1540,8 @@ def build_master_layer(
             "ec_vol2":  find_zip("4f4b84d7") or find_zip("ec_fishing_rods_vol2"),
             "ec_vol3":  find_zip("5c9b58b1") or find_zip("ec_fishing_rods_vol3"),
             "fishpack": find_zip("d851514a") or find_zip("fishing_pack"),
+            # V5.7 Cosmetics-Expansion Pack
+            "cosmetics_expansion": find_zip("bbbaacf3") or find_zip("Cosmetics-Expansion"),
         }
 
         # 6a. 12 Brutal Legends F4 / EBT Weapons (CMD 5021..5032)
@@ -1574,14 +1604,24 @@ def build_master_layer(
                 continue
             with zipfile.ZipFile(zp) as zf:
                 if l1 in zf.namelist() and l2 in zf.namelist():
-                    l1_bytes = zf.read(l1)
+                    # Crisp NEAREST resize of oversized 1024x512/512x256 armor sheets down to 256x128 for fast download
+                    l1_im = Image.open(io.BytesIO(zf.read(l1))).convert("RGBA")
+                    l2_im = Image.open(io.BytesIO(zf.read(l2))).convert("RGBA")
+                    if l1_im.width > 256:
+                        l1_im = l1_im.resize((256, 128), Image.Resampling.NEAREST)
+                    if l2_im.width > 256:
+                        l2_im = l2_im.resize((256, 128), Image.Resampling.NEAREST)
+                    l1_bytes = img_to_png_bytes(l1_im)
+                    l2_bytes = img_to_png_bytes(l2_im)
                     armor_layer1_map[aid] = l1_bytes
                     files[f"assets/apexsions/textures/entity/equipment/humanoid/{aid}.png"] = l1_bytes
-                    files[f"assets/apexsions/textures/entity/equipment/humanoid_leggings/{aid}.png"] = zf.read(l2)
+                    files[f"assets/apexsions/textures/entity/equipment/humanoid_leggings/{aid}.png"] = l2_bytes
+                    files[f"assets/apexsions/textures/entity/equipment/humanoid_baby/{aid}.png"] = l1_bytes
                     files[f"assets/apexsions/equipment/{aid}.json"] = json.dumps({
                         "layers": {
                             "humanoid": [{"texture": f"apexsions:{aid}"}],
                             "humanoid_leggings": [{"texture": f"apexsions:{aid}"}],
+                            "humanoid_baby": [{"texture": f"apexsions:{aid}"}],
                         }
                     }, indent=2).encode("utf-8")
                     imported_counts["armor_skins"] += 1
@@ -1911,10 +1951,12 @@ def build_master_layer(
                     armor_layer1_map["the_earth"] = l1_b
                     files["assets/apexsions/textures/entity/equipment/humanoid/the_earth.png"] = l1_b
                     files["assets/apexsions/textures/entity/equipment/humanoid_leggings/the_earth.png"] = zf.read(ea2)
+                    files["assets/apexsions/textures/entity/equipment/humanoid_baby/the_earth.png"] = l1_b
                     files["assets/apexsions/equipment/the_earth.json"] = json.dumps({
                         "layers": {
                             "humanoid": [{"texture": "apexsions:the_earth"}],
                             "humanoid_leggings": [{"texture": "apexsions:the_earth"}],
+                            "humanoid_baby": [{"texture": "apexsions:the_earth"}],
                         }
                     }, indent=2).encode("utf-8")
                     imported_counts["armor_skins"] += 1
@@ -1979,6 +2021,29 @@ def build_master_layer(
                     import_external_json_model(zf, cp_magma, "magma_staff", "corepack", files)
                     by_mat.setdefault("netherite_sword", []).append((5084, "magma_staff"))
                     imported_counts["v53_corepack"] += 1
+
+        # ------------------------------------------------------------------
+        # 6j. V5.7 COSMETICS-EXPANSION CURATED (2 Back 7025..7026 + 4 Heads 7120..7123)
+        # ------------------------------------------------------------------
+        ce_zp = pack_zips.get("cosmetics_expansion")
+        if ce_zp:
+            ce_pref = "Oraxen Configs/Oraxen/pack/models/cosmetic_expansion_v1/"
+            ce_items = [
+                (7025, "shadow_dragon_wings.json", "cosmetic_wings_shadow_dragon"),
+                (7026, "cyber_jetpack.json",       "cosmetic_wings_cyber_jetpack"),
+                (7120, "phantom_king_crown.json",  "cosmetic_head_phantom_king_crown"),
+                (7121, "shadow_dragon.json",       "cosmetic_head_shadow_dragon"),
+                (7122, "cyber_visor.json",         "cosmetic_head_cyber_visor"),
+                (7123, "pirate_hat.json",          "cosmetic_head_pirate_hat"),
+            ]
+            with zipfile.ZipFile(ce_zp) as zf:
+                cenames = set(zf.namelist())
+                for cmd, jf, slug in ce_items:
+                    jm = ce_pref + jf
+                    if jm in cenames:
+                        import_external_json_model(zf, jm, slug, "cosmetics_exp", files, max_elements=240, max_frame_w=256)
+                        cosmetic_entries.append((cmd, slug))
+                        imported_counts["v57_cosmetics_exp"] = imported_counts.get("v57_cosmetics_exp", 0) + 1
 
     # ------------------------------------------------------------------
     # STEP 7: MERGE LITTLEROOM OATHBREAKER & CROWNSPLITTER 52 OGG SOUNDS

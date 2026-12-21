@@ -42,9 +42,9 @@ class CosmeticsV5Test {
             assertFalse(items.isEmpty(), "Cosmetic tab must not be empty: " + type);
         }
 
-        // Verify exact counts for V5.3 3D categories (22 Wings/Capes, 19 Heads, 4 Native Armor Skins)
-        assertTrue(manager.getCosmeticsByType(CosmeticType.WINGS).size() >= 22, "Expected >=22 3D Wings & Capes");
-        assertTrue(manager.getCosmeticsByType(CosmeticType.HEAD).size() >= 19, "Expected >=19 3D Head Cosmetics");
+        // Verify exact counts for V5.7 3D categories (26 Wings/Capes, 23 Heads, 4 Native Armor Skins)
+        assertTrue(manager.getCosmeticsByType(CosmeticType.WINGS).size() >= 26, "Expected >=26 3D Wings & Capes");
+        assertTrue(manager.getCosmeticsByType(CosmeticType.HEAD).size() >= 23, "Expected >=23 3D Head Cosmetics");
         assertEquals(4, manager.getCosmeticsByType(CosmeticType.ARMOR_SKIN).size(), "Expected 4 Native 1.21.4+ Armor Skins");
 
         Set<Integer> cmds = new HashSet<>();
@@ -197,16 +197,38 @@ class CosmeticsV5Test {
     }
 
     @Test
-    @DisplayName("Mounted wing & head Y-translation smoothly drops when crouching and tucks wings to back")
+    @DisplayName("Opsi 3 fallback avoids double-sneak drop & compensates HMCCosmetics wing origin; Bedrock strips cosmetic PAPER")
     void mountedSneakingTranslationDropsSmoothly() {
         float wingStand = CosmeticDisplayManager.computeMountedYTranslation(true, 0.0f, false);
         float wingSneak = CosmeticDisplayManager.computeMountedYTranslation(true, 0.0f, true);
         float headStand = CosmeticDisplayManager.computeMountedYTranslation(false, 0.0f, false);
         float headSneak = CosmeticDisplayManager.computeMountedYTranslation(false, 0.0f, true);
 
-        assertEquals(-0.50f, wingStand, 1e-4f);
-        assertEquals(-0.76f, wingSneak, 1e-4f);
+        // Compensates +1.82f above HMCCosmetics ArmorStand HEAD origin and never double-drops on sneak
+        assertEquals(1.44f, wingStand, 1e-4f);
+        assertEquals(1.44f, wingSneak, 1e-4f);
         assertEquals(-0.25f, headStand, 1e-4f);
-        assertEquals(-0.51f, headSneak, 1e-4f);
+        assertEquals(-0.25f, headSneak, 1e-4f);
+
+        // Bedrock zero-paper filter guards PAPER CMD 7000..7299 only
+        assertTrue(PacketEventsPassengerBridge.isJavaOnlyCosmeticPaper(Material.PAPER, 7001));
+        assertTrue(PacketEventsPassengerBridge.isJavaOnlyCosmeticPaper(Material.PAPER, 7123));
+        assertFalse(PacketEventsPassengerBridge.isJavaOnlyCosmeticPaper(Material.PAPER, 9901));
+        assertFalse(PacketEventsPassengerBridge.isJavaOnlyCosmeticPaper(Material.NETHERITE_SWORD, 7001));
+
+        // HMCCosmetics ID mapping helpers + non-enum CosmeticSlot resolution
+        assertEquals("wings_shadow_dragon", HMCCosmeticsBridge.toHmcWingId("WINGS_SHADOW_DRAGON"));
+        assertEquals("head_phantom_king_crown", HMCCosmeticsBridge.toHmcHeadId("head_phantom_king_crown"));
+        assertEquals("armor_envy_knight_chestplate", HMCCosmeticsBridge.toHmcArmorPieceId("envy_knight", org.bukkit.inventory.EquipmentSlot.CHEST));
+        assertEquals("armor_the_earth_boots", HMCCosmeticsBridge.toHmcArmorPieceId("the_earth", org.bukkit.inventory.EquipmentSlot.FEET));
+        assertNull(HMCCosmeticsBridge.toHmcArmorPieceId("envy_knight", org.bukkit.inventory.EquipmentSlot.HAND));
+        assertEquals("BACKPACK", HMCCosmeticsBridge.resolveSlot(FakeNonEnumSlot.class, "BACKPACK"));
+        assertEquals("HELMET", HMCCosmeticsBridge.resolveSlot(FakeNonEnumSlot.class, "helmet"));
+        assertNull(HMCCosmeticsBridge.resolveSlot(FakeNonEnumSlot.class, "NONEXISTENT"));
+    }
+
+    public static final class FakeNonEnumSlot {
+        public static final String BACKPACK = "BACKPACK";
+        public static final String HELMET = "HELMET";
     }
 }

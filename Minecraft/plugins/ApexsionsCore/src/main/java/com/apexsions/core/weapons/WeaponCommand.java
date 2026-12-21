@@ -55,7 +55,7 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             ItemStack hand = player.getInventory().getItemInMainHand();
-            LegendaryWeaponDef def = wm.identifyWeapon(hand).orElse(null);
+            LegendaryWeaponDef def = wm.identifyWeaponForVisualCombat(hand).orElse(null);
             if (def == null) {
                 player.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <gray>Pegang senjata legendaris untuk melihat info, atau buka <white>/weapon</white> untuk Armory GUI.</gray>"));
                 return true;
@@ -108,7 +108,7 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
                             Placeholder.unparsed("target", args[1])));
                     return true;
                 }
-                ItemStack item = wm.createWeaponItem(args[2]);
+                ItemStack item = wm.createBestWeaponItem(args[2]);
                 if (item == null) {
                     sender.sendMessage(mm.deserialize("<red>ID senjata tidak ditemukan. Gunakan <white>/weapon</white> atau <white>/weapon list</white>.</red>"));
                     return true;
