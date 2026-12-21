@@ -3,14 +3,11 @@ package com.apexsions.crates.util;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import su.nightexpress.nightcore.bridge.item.AdaptedItem;
-import su.nightexpress.nightcore.bridge.item.ItemAdapter;
 import su.nightexpress.nightcore.config.FileConfig;
 import su.nightexpress.nightcore.integration.item.ItemBridge;
-import su.nightexpress.nightcore.integration.item.adapter.IdentifiableItemAdapter;
-import su.nightexpress.nightcore.integration.item.data.ItemIdData;
-import su.nightexpress.nightcore.integration.item.impl.AdaptedCustomStack;
-import su.nightexpress.nightcore.integration.item.impl.AdaptedItemStack;
-import su.nightexpress.nightcore.integration.item.impl.AdaptedVanillaStack;
+import su.nightexpress.nightcore.integration.item.ItemProviderKeys;
+import su.nightexpress.nightcore.integration.item.bukkit.BukkitItem;
+import su.nightexpress.nightcore.integration.item.codec.AdaptedItemCodec;
 import su.nightexpress.nightcore.util.ItemTag;
 import su.nightexpress.nightcore.util.Version;
 
@@ -39,7 +36,7 @@ public class ItemHelper {
 
                 if (config.contains(path + ".Tag")) {
                     ItemTag tag = ItemTag.read(config, path + ".Tag");
-                    adaptedItem = new AdaptedVanillaStack(tag);
+                    adaptedItem = new BukkitItem(tag);
                     config.remove(path + ".Tag");
                 }
             }
@@ -52,25 +49,32 @@ public class ItemHelper {
                 config.remove(path + ".ItemId");
                 config.remove(path + ".Amount");
 
-                ItemAdapter<?> adapter = ItemBridge.getAdapter(handlerName);
-                if (adapter instanceof IdentifiableItemAdapter identifiableItemAdapter) {
-                    adaptedItem = new AdaptedCustomStack(identifiableItemAdapter, new ItemIdData(itemId, amount));
-                }
-                else if (adapter == null) {
-                    config.set(path + ".Provider", handlerName);
-                    config.set(path + ".Data.ID", itemId);
-                    config.set(path + ".Data.Amount", amount);
-                }
+                config.set(path + ".Provider", handlerName);
+                config.set(path + ".Data.ID", itemId);
+                config.set(path + ".Data.Amount", amount);
             }
 
             config.remove(path + ".Type");
 
             if (adaptedItem != null) {
-                config.set(path, adaptedItem);
+                write(config, path, adaptedItem);
             }
         }
 
-        return Optional.ofNullable(AdaptedItemStack.read(config, path));
+        if (!config.contains(path)) return Optional.empty();
+        return Optional.of(AdaptedItemCodec.read(config, path));
+    }
+
+    public static void write(@NotNull FileConfig config, @NotNull String path, @NotNull AdaptedItem item) {
+        AdaptedItemCodec.write(config, path, item);
+    }
+
+    public static boolean isVanilla(@NotNull AdaptedItem item) {
+        return ItemProviderKeys.BUKKIT.equalsIgnoreCase(item.getProviderId());
+    }
+
+    public static boolean isCustom(@NotNull AdaptedItem item) {
+        return !isVanilla(item);
     }
 
     @NotNull
@@ -79,20 +83,21 @@ public class ItemHelper {
     }
 
     public static boolean isCustom(@NotNull ItemStack itemStack) {
-        ItemAdapter<?> adapter = ItemBridge.getAdapter(itemStack);
-        return adapter != null && !adapter.isVanilla();
+        return ItemBridge.isAvailable() && !ItemBridge.get().isBukkitOnly(itemStack);
     }
 
     @NotNull
     public static AdaptedItem vanilla(@NotNull ItemStack itemStack) {
-        return AdaptedVanillaStack.of(itemStack);
+        return new BukkitItem(ItemTag.of(itemStack));
     }
 
     @NotNull
     public static AdaptedItem adapt(@NotNull ItemStack itemStack) {
-        ItemAdapter<?> adapter = ItemBridge.getAdapterOrVanilla(itemStack);
-        AdaptedItem item = adapter.adapt(itemStack).orElse(null);
-        return item == null ? vanilla(itemStack) : item;
+        if (ItemBridge.isAvailable()) {
+            AdaptedItem item = ItemBridge.get().adapt(itemStack).orElse(null);
+            if (item != null && item.isValid()) return item;
+        }
+        return vanilla(itemStack);
     }
 
     @NotNull
