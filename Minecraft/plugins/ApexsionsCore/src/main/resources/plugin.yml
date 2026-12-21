@@ -23,6 +23,8 @@ softdepend:
   - Vulcan
   - MythicLib
   - MMOItems
+  - HibiscusCommons
+  - HMCCosmetics
 
 
 commands:

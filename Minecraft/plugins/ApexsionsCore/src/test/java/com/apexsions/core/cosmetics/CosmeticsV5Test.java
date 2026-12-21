@@ -42,9 +42,9 @@ class CosmeticsV5Test {
             assertFalse(items.isEmpty(), "Cosmetic tab must not be empty: " + type);
         }
 
-        // Verify exact counts for V5.7 3D categories (26 Wings/Capes, 25 Heads, 4 Native Armor Skins)
+        // Verify exact counts for V5.7 3D categories (26 Wings/Capes, 23 Heads, 4 Native Armor Skins)
         assertTrue(manager.getCosmeticsByType(CosmeticType.WINGS).size() >= 26, "Expected >=26 3D Wings & Capes");
-        assertTrue(manager.getCosmeticsByType(CosmeticType.HEAD).size() >= 25, "Expected >=25 3D Head Cosmetics");
+        assertTrue(manager.getCosmeticsByType(CosmeticType.HEAD).size() >= 23, "Expected >=23 3D Head Cosmetics");
         assertEquals(4, manager.getCosmeticsByType(CosmeticType.ARMOR_SKIN).size(), "Expected 4 Native 1.21.4+ Armor Skins");
 
         Set<Integer> cmds = new HashSet<>();

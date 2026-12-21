@@ -7,8 +7,6 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
-import com.github.retrooper.packetevents.protocol.component.builtin.item.CustomModelData;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -22,6 +20,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,17 +124,23 @@ final class PacketEventsPassengerBridge {
             return false;
         }
         try {
-            CustomModelData cmd = peItem.getComponentOr(ComponentTypes.CUSTOM_MODEL_DATA_LISTS, null);
-            if (cmd != null && cmd.getFloats() != null && !cmd.getFloats().isEmpty()) {
-                int v = Math.round(cmd.getFloats().get(0));
-                if (v >= COSMETIC_PAPER_CMD_MIN && v <= COSMETIC_PAPER_CMD_MAX) {
-                    return true;
-                }
+            org.bukkit.inventory.ItemStack bukkit = SpigotConversionUtil.toBukkitItemStack(peItem);
+            if (bukkit == null || !bukkit.hasItemMeta()) {
+                return false;
             }
-        } catch (Throwable ignored) {}
-        try {
-            Integer legacyCmd = peItem.getComponentOr(ComponentTypes.CUSTOM_MODEL_DATA, null);
-            if (legacyCmd != null && legacyCmd >= COSMETIC_PAPER_CMD_MIN && legacyCmd <= COSMETIC_PAPER_CMD_MAX) {
+            ItemMeta meta = bukkit.getItemMeta();
+            if (meta == null) {
+                return false;
+            }
+            try {
+                List<Float> floats = meta.getCustomModelDataComponent().getFloats();
+                if (floats != null && !floats.isEmpty()) {
+                    if (isJavaOnlyCosmeticPaper(Material.PAPER, Math.round(floats.get(0)))) {
+                        return true;
+                    }
+                }
+            } catch (Throwable ignored) {}
+            if (meta.hasCustomModelData() && isJavaOnlyCosmeticPaper(Material.PAPER, meta.getCustomModelData())) {
                 return true;
             }
         } catch (Throwable ignored) {}
