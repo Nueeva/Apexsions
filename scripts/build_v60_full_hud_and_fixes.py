@@ -62,21 +62,46 @@ DEFAULT_OUT_DIR = Path(
 DEFAULT_PREVIEW_PNG = Path(
     r"C:\Users\Friel\.gemini\antigravity\brain\86f7e4b9-4e21-4082-86da-2f546e4dce03\v60_hud_and_fish_preview.png"
 )
+DEFAULT_KINGDOM_HUD_ZIP = Path(
+    r"C:\Users\Friel\.gemini\antigravity\brain\86f7e4b9-4e21-4082-86da-2f546e4dce03\.user_uploaded\media_1797824285767_241409e5.zip"
+)
+DEFAULT_HUD_SHOWCASE_PNG = Path(
+    r"C:\Users\Friel\.gemini\antigravity\brain\86f7e4b9-4e21-4082-86da-2f546e4dce03\v61_kingdom_hud_preview.png"
+)
 
-# Slate-obsidian + RPG gold palette matching live hotbar.png & hotbar_selection.png
-COL_OUTLINE: RGBA = (18, 20, 30, 255)
-COL_BG_DEEP: RGBA = (20, 24, 34, 255)
-COL_BG_PANEL: RGBA = (31, 36, 50, 255)
-COL_BG_MID: RGBA = (43, 53, 69, 255)
-COL_RIM_HI: RGBA = (133, 154, 169, 255)
-COL_RIM_MID: RGBA = (80, 98, 117, 255)
-COL_RIM_LO: RGBA = (20, 22, 32, 255)
-COL_SLOT_BG: RGBA = (18, 22, 32, 255)
-COL_SLOT_LO: RGBA = (11, 13, 20, 255)
-COL_SLOT_HI: RGBA = (78, 94, 112, 255)
-COL_GOLD: RGBA = (235, 204, 91, 255)
-COL_GOLD_DARK: RGBA = (168, 118, 42, 255)
-COL_GOLD_HI: RGBA = (255, 242, 168, 255)
+# Exact 3bstudio kingdom_hud_v1 slate-obsidian + 5-stop copper-gold palette
+COL_OUTLINE: RGBA = (28, 27, 43, 255)      # #1c1b2b
+COL_BG_DEEP: RGBA = (23, 29, 40, 255)      # #171d28
+COL_BG_PANEL: RGBA = (31, 36, 50, 255)     # #1f2432
+COL_BG_MID: RGBA = (43, 53, 69, 255)       # #2b3545
+COL_RIM_HI: RGBA = (133, 154, 169, 255)    # #859aa9
+COL_RIM_MID: RGBA = (58, 73, 89, 255)      # #3a4959
+COL_RIM_LO: RGBA = (23, 29, 40, 255)       # #171d28
+COL_SLOT_BG: RGBA = (23, 29, 40, 255)      # #171d28
+COL_SLOT_LO: RGBA = (16, 17, 28, 255)      # #10111c
+COL_SLOT_HI: RGBA = (80, 98, 117, 255)     # #506275
+# 5-stop copper-gold ramp
+COL_GOLD_WINE: RGBA = (92, 37, 52, 255)    # #5c2534
+COL_GOLD_COPPER: RGBA = (138, 51, 55, 255) # #8a3337
+COL_GOLD_DARK: RGBA = (181, 90, 65, 255)   # #b55a41
+COL_GOLD_AMBER: RGBA = (217, 137, 63, 255) # #d9893f
+COL_GOLD: RGBA = (235, 204, 91, 255)       # #ebcc5b
+COL_GOLD_HI: RGBA = (250, 236, 130, 255)   # #faec82
+# Forged steel (armor_bar.png)
+STEEL_LO: RGBA = (108, 130, 148, 255)      # #6c8294
+STEEL_MID: RGBA = (133, 154, 169, 255)     # #859aa9
+STEEL_HI: RGBA = (179, 194, 202, 255)      # #b3c2ca
+STEEL_GLINT: RGBA = (224, 234, 240, 255)   # #e0eaf0
+# Emerald (lv_bar.png + hotbar center gem)
+EM_DEEP: RGBA = (48, 90, 92, 255)          # #305a5c
+EM_LO: RGBA = (67, 153, 80, 255)           # #439950
+EM_MID: RGBA = (144, 191, 100, 255)        # #90bf64
+EM_HI: RGBA = (197, 207, 124, 255)         # #c5cf7c
+# Sea-glass (air_bar.png)
+AIR_LO: RGBA = (60, 108, 124, 255)         # #3c6c7c
+AIR_MID: RGBA = (121, 172, 189, 255)       # #79acbd
+AIR_HI: RGBA = (152, 209, 206, 255)        # #98d1ce
+AIR_SPEC: RGBA = (224, 248, 244, 255)      # #e0f8f4
 
 # 12 Lava & Void fish 3D voxel specs (CMD 3037..3048) matching exact loot.yml IDs
 LAVA_VOID_3D_SPECS: Dict[str, Tuple[str, str, str, str, str, str, str, float]] = {
@@ -542,119 +567,167 @@ def apply_48_3d_fish(files: Dict[str, bytes], fish36_rp: Path, loot_yml: Path) -
 
 
 # ---------------------------------------------------------------------------
-# 3. Full Native RPG HUD Sprites (Hearts, Armor, Food, Air, XP, Jump, Attack, BossBars)
+# 3. Full Native RPG HUD Sprites — 3bstudio kingdom_hud_v1 Artisan Craft
 # ---------------------------------------------------------------------------
 def build_heart_sprite(
-    outline: RGBA, fill_hi: RGBA | None, fill_mid: RGBA | None, fill_lo: RGBA | None,
-    spec: RGBA | None, half: bool = False, hardcore: bool = False, empty_bg: RGBA = (20, 24, 34, 215)
+    outline: RGBA,
+    fill_hi: RGBA | None,
+    fill_mid: RGBA | None,
+    fill_blend: RGBA | None,
+    fill_lo: RGBA | None,
+    spec: RGBA | None,
+    half: bool = False,
+    hardcore: bool = False,
+    gold_blink: bool = False,
+    empty_bg: RGBA = COL_BG_DEEP,
 ) -> Image.Image:
     rows = [
         ".OO...OO.",
         "O11O.O22O",
         "O1S1O223O",
-        "O1122233O",
-        "O2222333O",
-        ".O22333O.",
+        "O11222B3O",
+        "O2222B33O",
+        ".O22B33O.",
         "..O333O..",
         "...O3O...",
         "....O....",
     ]
     im = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
     px = im.load()
+    is_container = fill_mid is None
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch == ".":
                 continue
+            # MC 1.21+ composites half hearts ON TOP of container.png -> x >= 5 must be transparent!
+            if half and x >= 5:
+                continue
             if ch == "O":
-                px[x, y] = outline
+                if gold_blink:
+                    if x + y <= 4:
+                        px[x, y] = COL_GOLD_HI
+                    elif y <= 4:
+                        px[x, y] = COL_GOLD
+                    else:
+                        px[x, y] = COL_GOLD_AMBER
+                else:
+                    px[x, y] = outline
+            elif is_container:
+                if y in (1, 2):
+                    px[x, y] = COL_RIM_MID if (x, y) == (2, 2) else COL_BG_MID
+                else:
+                    px[x, y] = empty_bg
             else:
-                if fill_mid is None:
-                    px[x, y] = empty_bg
-                elif half and x >= 5:
-                    px[x, y] = empty_bg
+                if half and x == 4 and y in (3, 4, 5, 6, 7):
+                    # Crisp shaded cut edge so half-heart pops cleanly over dark socket
+                    px[x, y] = fill_lo
                 elif ch == "S":
                     px[x, y] = spec if spec else fill_hi
                 elif ch == "1":
                     px[x, y] = fill_hi
                 elif ch == "2":
                     px[x, y] = fill_mid
+                elif ch == "B":
+                    px[x, y] = fill_blend if fill_blend else fill_mid
                 elif ch == "3":
                     px[x, y] = fill_lo
-    if hardcore and fill_mid is not None:
-        # Subtle dark jagged eye slits for hardcore silhouette
+    if hardcore and not is_container:
+        # Fierce furrowed dark eye slits with 1px brow highlights
+        px[2, 2] = spec if spec else fill_hi
+        px[2, 3] = COL_OUTLINE
         if not half:
-            px[2, 3] = (14, 10, 18, 255)
-            px[6, 3] = (14, 10, 18, 255)
-        else:
-            px[2, 3] = (14, 10, 18, 255)
+            px[6, 2] = fill_hi
+            px[6, 3] = COL_OUTLINE
     return im
 
 
 def build_armor_sprite(mode: str) -> Image.Image:
+    # True medieval pauldrons & chestplate silhouette matching 3bstudio armor_bar.png (clearly distinct from hearts!)
     rows = [
-        ".OOOOOOO.",
-        "O111G222O",
-        "O111G222O",
-        "O122G233O",
-        "O122G233O",
-        ".O22G33O.",
-        ".O22G33O.",
-        "..O3G3O..",
+        ".OO...OO.",
+        "O12OOO23O",
+        "O1G12334O",
+        "O122R334O",
+        ".O12r34O.",
+        ".O22334O.",
+        ".O22344O.",
+        "..O334O..",
         "...OOO...",
     ]
     im = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
     px = im.load()
-    empty_bg: RGBA = (20, 24, 34, 210)
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch == ".":
                 continue
+            is_empty_px = mode == "empty" or (mode == "half" and x >= 5)
             if ch == "O":
-                px[x, y] = (18, 20, 30, 255) if mode != "empty" else (46, 56, 72, 220)
-            elif mode == "empty" or (mode == "half" and x >= 5):
-                px[x, y] = empty_bg
+                px[x, y] = COL_OUTLINE
+            elif is_empty_px:
+                if (x, y) in ((2, 2), (6, 2)):
+                    px[x, y] = COL_RIM_MID
+                elif y in (1, 2):
+                    px[x, y] = COL_BG_MID
+                else:
+                    px[x, y] = COL_BG_DEEP
             elif ch == "G":
+                px[x, y] = STEEL_GLINT
+            elif ch == "R":
                 px[x, y] = COL_GOLD
+            elif ch == "r":
+                px[x, y] = COL_GOLD_AMBER
             elif ch == "1":
-                px[x, y] = (184, 210, 228, 255)
+                px[x, y] = STEEL_HI
             elif ch == "2":
-                px[x, y] = (108, 134, 158, 255)
+                px[x, y] = STEEL_MID
             elif ch == "3":
-                px[x, y] = (62, 80, 102, 255)
+                px[x, y] = STEEL_LO
+            elif ch == "4":
+                px[x, y] = COL_RIM_MID
     return im
 
 
 def build_food_sprite(mode: str, hunger: bool) -> Image.Image:
+    # Roasted shank using EXACT 3bstudio food_bar.png copper-amber ramp & steel-ivory bone
     rows = [
         "....OOOO.",
-        "...O1111O",
-        "..O1S122O",
-        "..O12233O",
-        "..O2233O.",
+        "...O1122O",
+        "..O1S123O",
+        "..O12234O",
+        "..O2234O.",
         ".OBBOOO..",
         "OBBBO....",
-        "OBBO.....",
+        "OBbO.....",
         ".OO......",
     ]
     im = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
     px = im.load()
     if hunger:
-        hi, mid, lo, spec = (132, 168, 76, 255), (92, 126, 48, 255), (56, 78, 30, 255), (190, 220, 122, 255)
-        bone = (168, 178, 132, 255)
+        spec, hi, mid, blend, lo = (232, 244, 186, 255), EM_HI, EM_MID, EM_LO, EM_DEEP
+        bone_hi, bone_lo, rim_empty = (176, 188, 152, 255), (108, 126, 98, 255), EM_LO
     else:
-        hi, mid, lo, spec = (232, 146, 62, 255), (188, 96, 36, 255), (124, 54, 22, 255), (255, 224, 138, 255)
-        bone = (236, 224, 198, 255)
-    empty_bg: RGBA = (20, 24, 34, 200)
+        spec, hi, mid, blend, lo = COL_GOLD_HI, COL_GOLD_AMBER, COL_GOLD_DARK, COL_GOLD_COPPER, COL_GOLD_WINE
+        bone_hi, bone_lo, rim_empty = (232, 228, 220, 255), STEEL_MID, COL_OUTLINE
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch == ".":
                 continue
-            if ch == "O":
-                px[x, y] = (24, 18, 24, 255) if mode != "empty" else (58, 52, 62, 210)
-            elif mode == "empty" or (mode == "half" and x <= 3 and y >= 4):
-                px[x, y] = empty_bg
+            # MC 1.21+ composites food_half ON TOP of food_empty -> bite off top-right meat, keep bone + half meat!
+            if mode == "half" and (x >= 5 and y <= 4) or (mode == "half" and x == 4 and y <= 1):
+                continue
+            if mode == "empty":
+                if ch == "O":
+                    px[x, y] = rim_empty
+                elif y in (1, 2) and x >= 3:
+                    px[x, y] = COL_BG_MID
+                else:
+                    px[x, y] = COL_BG_DEEP
+            elif ch == "O":
+                px[x, y] = COL_OUTLINE
             elif ch == "B":
-                px[x, y] = bone if mode != "empty" else empty_bg
+                px[x, y] = bone_hi
+            elif ch == "b":
+                px[x, y] = bone_lo
             elif ch == "S":
                 px[x, y] = spec
             elif ch == "1":
@@ -662,79 +735,212 @@ def build_food_sprite(mode: str, hunger: bool) -> Image.Image:
             elif ch == "2":
                 px[x, y] = mid
             elif ch == "3":
+                px[x, y] = blend
+            elif ch == "4":
                 px[x, y] = lo
+    if mode == "half":
+        # Crisp bite mark edge along the bitten meat cut
+        px[4, 2] = lo
+        px[4, 3] = blend
+        px[4, 4] = lo
     return im
 
 
 def build_air_sprite(mode: str) -> Image.Image:
-    rows = [
-        "..OOOOO..",
-        ".O11122O.",
-        "O1S12223O",
-        "O1122233O",
-        "O2222333O",
-        "O2223333O",
-        "O2233333O",
-        ".O33333O.",
-        "..OOOOO..",
+    # Crisp round sea-glass oxygen bubble (true circle/octagon silhouette matching 3bstudio air_bar.png palette)
+    rows_full = [
+        "...OOO...",
+        ".OO112OO.",
+        ".O1S..2O.",
+        "O1S....2O",
+        "O1.....3O",
+        "O2.....3O",
+        ".O2...3O.",
+        ".OO333OO.",
+        "...OOO...",
+    ]
+    rows_burst = [
+        "...O.O...",
+        ".1.S...2.",
+        "O...1...O",
+        ".........",
+        "1..2.3..2",
+        ".........",
+        "O...3...O",
+        ".2.....3.",
+        "...O.O...",
     ]
     im = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
     px = im.load()
-    for y, row in enumerate(rows):
+    if mode == "empty":
+        for y, row in enumerate(rows_full):
+            for x, ch in enumerate(row):
+                if ch == "O":
+                    px[x, y] = (28, 27, 43, 145)
+                elif ch != ".":
+                    px[x, y] = (43, 53, 69, 95)
+        return im
+    if mode == "bursting":
+        for y, row in enumerate(rows_burst):
+            for x, ch in enumerate(row):
+                if ch == "O":
+                    px[x, y] = (28, 27, 43, 210)
+                elif ch == "S":
+                    px[x, y] = AIR_SPEC
+                elif ch == "1":
+                    px[x, y] = AIR_HI
+                elif ch == "2":
+                    px[x, y] = AIR_MID
+                elif ch == "3":
+                    px[x, y] = AIR_LO
+        return im
+    for y, row in enumerate(rows_full):
         for x, ch in enumerate(row):
             if ch == ".":
+                if (x, y) in ((3, 2), (4, 2), (5, 2), (3, 3), (4, 3), (5, 3), (6, 3),
+                              (2, 4), (3, 4), (4, 4), (5, 4), (6, 4),
+                              (2, 5), (3, 5), (4, 5), (5, 5), (6, 5),
+                              (3, 6), (4, 6), (5, 6)):
+                    px[x, y] = (36, 74, 90, 95)
                 continue
-            if mode == "empty":
-                if ch == "O":
-                    px[x, y] = (34, 62, 82, 160)
-                else:
-                    px[x, y] = (14, 24, 36, 90)
-            elif mode == "bursting":
-                if (x + y) % 2 == 0 and ch in ("O", "1", "S"):
-                    px[x, y] = (186, 230, 253, 255) if ch != "O" else (56, 189, 248, 220)
-            else:
-                if ch == "O":
-                    px[x, y] = (14, 54, 84, 255)
-                elif ch == "S":
-                    px[x, y] = (232, 250, 255, 255)
-                elif ch == "1":
-                    px[x, y] = (125, 224, 252, 255)
-                elif ch == "2":
-                    px[x, y] = (46, 178, 232, 225)
-                elif ch == "3":
-                    px[x, y] = (24, 114, 168, 210)
+            if ch == "O":
+                px[x, y] = COL_OUTLINE
+            elif ch == "S":
+                px[x, y] = AIR_SPEC
+            elif ch == "1":
+                px[x, y] = AIR_HI
+            elif ch == "2":
+                px[x, y] = AIR_MID
+            elif ch == "3":
+                px[x, y] = AIR_LO
     return im
 
 
-def build_rpg_bar(w: int, h: int, fill_top: RGBA | None, fill_bot: RGBA | None, gold_caps: bool = True) -> Image.Image:
+def build_rpg_bar(
+    w: int, h: int, fill_top: RGBA | None, fill_mid: RGBA | None = None, fill_bot: RGBA | None = None,
+    right_bright: RGBA | None = None, copper_caps: bool = True, center_gem: bool = True
+) -> Image.Image:
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     if fill_top is None:
-        # Background frame
-        d.rectangle([0, 0, w - 1, h - 1], fill=(16, 20, 30, 235), outline=(66, 80, 98, 255))
+        # 3bstudio hotbar.png architectural frame: slate-obsidian trough + 5-stop copper-gold corners + emerald pip
+        d.rectangle([0, 0, w - 1, h - 1], fill=COL_BG_DEEP, outline=COL_OUTLINE)
         if h >= 5:
-            d.line([(1, 1), (w - 2, 1)], fill=(12, 14, 22, 255))
-            d.line([(1, h - 2), (w - 2, h - 2)], fill=(38, 46, 62, 255))
-        if gold_caps:
-            d.line([(0, 0), (0, h - 1)], fill=COL_GOLD_DARK)
-            d.line([(w - 1, 0), (w - 1, h - 1)], fill=COL_GOLD_DARK)
-            d.point((1, 0), fill=COL_GOLD)
-            d.point((w - 2, 0), fill=COL_GOLD)
+            d.line([(1, 1), (w - 2, 1)], fill=COL_BG_MID)
+            d.line([(1, h - 2), (w - 2, h - 2)], fill=COL_BG_DEEP)
+            for i in range(1, 10):
+                tx = round(i * w / 10)
+                d.point((tx, 2), fill=COL_RIM_MID)
+        if copper_caps:
+            for x, c in [(0, COL_GOLD_AMBER), (1, COL_GOLD_AMBER), (2, COL_GOLD_AMBER), (3, COL_GOLD), (4, COL_GOLD), (5, COL_GOLD_WINE)]:
+                d.point((x, 0), fill=c)
+            for x, c in [(0, COL_GOLD_HI), (1, COL_GOLD_HI), (2, COL_GOLD), (3, COL_GOLD), (4, COL_GOLD_WINE)]:
+                d.point((x, 1), fill=c)
+            for x, c in [(0, COL_GOLD_COPPER), (1, COL_GOLD_COPPER), (2, COL_GOLD_WINE)]:
+                d.point((x, h - 1), fill=c)
+            d.point((0, 2), fill=COL_GOLD_COPPER)
+            if h >= 5:
+                d.point((0, 3), fill=COL_GOLD_COPPER)
+            for x, c in [(w - 1, COL_GOLD_AMBER), (w - 2, COL_GOLD_AMBER), (w - 3, COL_GOLD_AMBER), (w - 4, COL_GOLD), (w - 5, COL_GOLD), (w - 6, COL_GOLD_WINE)]:
+                d.point((x, 0), fill=c)
+            for x, c in [(w - 1, COL_GOLD_HI), (w - 2, COL_GOLD_HI), (w - 3, COL_GOLD), (w - 4, COL_GOLD), (w - 5, COL_GOLD_WINE)]:
+                d.point((x, 1), fill=c)
+            for x, c in [(w - 1, COL_GOLD_COPPER), (w - 2, COL_GOLD_COPPER), (w - 3, COL_GOLD_WINE)]:
+                d.point((x, h - 1), fill=c)
+            d.point((w - 1, 2), fill=COL_GOLD_COPPER)
+            if h >= 5:
+                d.point((w - 1, 3), fill=COL_GOLD_COPPER)
+        if center_gem and w >= 40:
+            cx = w // 2
+            d.point((cx - 2, 0), fill=COL_GOLD_AMBER)
+            d.point((cx - 1, 0), fill=EM_DEEP)
+            d.point((cx, 0), fill=EM_LO)
+            d.point((cx + 1, 0), fill=EM_DEEP)
+            d.point((cx + 2, 0), fill=COL_GOLD_DARK)
+            d.point((cx - 1, h - 1), fill=COL_GOLD_COPPER)
+            d.point((cx, h - 1), fill=EM_MID)
+            d.point((cx + 1, h - 1), fill=COL_GOLD_COPPER)
     else:
-        for y in range(1, h - 1):
-            t = (y - 1) / max(1, h - 3)
-            c = (
-                int(fill_top[0] * (1 - t) + fill_bot[0] * t),
-                int(fill_top[1] * (1 - t) + fill_bot[1] * t),
-                int(fill_top[2] * (1 - t) + fill_bot[2] * t),
-                255,
-            )
-            d.line([(1, y), (w - 2, y)], fill=c)
-        # Subtle specular top edge
+        # Progress fill strictly inside trough (x=2..w-3, y=1..h-2) so frame brackets stay visible!
+        mid_c = fill_mid if fill_mid else fill_top
+        bot_c = fill_bot if fill_bot else mid_c
+        span_x = max(1, (w - 3) - 2)
+        mc = mid_c
+        for x in range(2, w - 2):
+            tx = (x - 2) / span_x
+            if right_bright is not None and tx > 0.55:
+                bt = (tx - 0.55) / 0.45
+                top_c = tuple(int(fill_top[k] * (1 - bt) + right_bright[k] * bt) for k in range(3)) + (255,)
+                mc = tuple(int(mid_c[k] * (1 - bt) + fill_top[k] * bt) for k in range(3)) + (255,)
+            else:
+                top_c = fill_top
+                mc = mid_c
+            if h >= 5:
+                im.putpixel((x, 1), top_c)
+                im.putpixel((x, 2), mc)
+                im.putpixel((x, 3), bot_c)
+            else:
+                for y in range(1, h - 1):
+                    im.putpixel((x, y), mc)
         if h >= 5:
-            hi = (min(255, fill_top[0] + 45), min(255, fill_top[1] + 45), min(255, fill_top[2] + 45), 255)
-            d.line([(2, 1), (w - 3, 1)], fill=hi)
+            im.putpixel((2, 1), mid_c)
+            im.putpixel((w - 3, 1), right_bright if right_bright else COL_GOLD_HI)
     return im
+
+
+def build_attack_indicator_from_sword(kingdom_hud_zip: Path) -> Tuple[Image.Image, Image.Image]:
+    """Builds 18x18 hotbar attack indicator bg & progress sprites directly from 3bstudio death-message/icon.png."""
+    with zipfile.ZipFile(kingdom_hud_zip, "r") as khz:
+        raw_mask = Image.open(io.BytesIO(khz.read("kingdom_hud_v1/HappyHUD/textures/assets/death-message/icon.png"))).convert("RGBA")
+    assert raw_mask.size == (16, 16), f"Expected 16x16 sword mask, got {raw_mask.size}"
+    mpx = raw_mask.load()
+    fg_set = {(x + 1, y + 1) for y in range(16) for x in range(16) if mpx[x, y][3] > 0}
+    outline_set = set()
+    for sx, sy in fg_set:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = sx + dx, sy + dy
+            if 0 <= nx < 18 and 0 <= ny < 18 and (nx, ny) not in fg_set:
+                outline_set.add((nx, ny))
+
+    bg = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    fg = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    bpx, fpx = bg.load(), fg.load()
+    for nx, ny in outline_set:
+        bpx[nx, ny] = (28, 27, 43, 210)
+        fpx[nx, ny] = COL_OUTLINE
+
+    for sx, sy in fg_set:
+        ox, oy = sx - 1, sy - 1
+        bpx[sx, sy] = COL_BG_MID if (ox + oy) in (13, 14) else (23, 29, 40, 225)
+        is_blade = (oy <= 9 and ox >= 5 and (ox + oy) >= 12) or (ox >= 10 and oy <= 5)
+        is_pommel = ox <= 2 and oy >= 13
+        is_grip = (1 <= ox <= 5 and 10 <= oy <= 13) and not is_pommel and (ox + oy >= 13 and ox + oy <= 15) and ox <= 4 and oy >= 11
+        if is_blade:
+            diag = ox + oy
+            if ox - (15 - oy) < -1:
+                fpx[sx, sy] = STEEL_GLINT if oy <= 4 else STEEL_HI
+            elif ox - (15 - oy) == -1:
+                fpx[sx, sy] = STEEL_HI if diag >= 14 else STEEL_MID
+            elif ox - (15 - oy) == 0:
+                fpx[sx, sy] = STEEL_MID
+            else:
+                fpx[sx, sy] = STEEL_LO
+        elif is_pommel:
+            fpx[sx, sy] = COL_GOLD_HI if (ox == 0 and oy == 13) else (COL_GOLD if ox + oy <= 14 else (COL_GOLD_AMBER if oy == 14 else COL_GOLD_DARK))
+        elif is_grip:
+            fpx[sx, sy] = COL_GOLD_WINE if (ox + oy) % 2 == 0 else COL_GOLD_COPPER
+        else:
+            if ox + oy <= 11:
+                fpx[sx, sy] = COL_GOLD_HI
+            elif ox + oy <= 13:
+                fpx[sx, sy] = COL_GOLD
+            elif oy <= 10:
+                fpx[sx, sy] = COL_GOLD_AMBER
+            elif oy == 11:
+                fpx[sx, sy] = COL_GOLD_DARK
+            else:
+                fpx[sx, sy] = COL_GOLD_COPPER
+    return bg, fg
 
 
 def build_notched_overlay(notches: int) -> Image.Image:
@@ -742,23 +948,23 @@ def build_notched_overlay(notches: int) -> Image.Image:
     d = ImageDraw.Draw(im)
     for i in range(1, notches):
         x = round(i * 182 / notches)
-        d.line([(x, 0), (x, 4)], fill=(18, 20, 30, 220))
+        d.line([(x, 0), (x, 4)], fill=COL_OUTLINE)
+        d.point((x, 0), fill=COL_GOLD)
     return im
 
 
-def apply_full_native_hud_sprites(files: Dict[str, bytes]) -> Dict[str, Image.Image]:
+def apply_full_native_hud_sprites(files: Dict[str, bytes], kingdom_hud_zip: Path) -> Dict[str, Image.Image]:
     prefix = "assets/minecraft/textures/gui/sprites/"
     samples: Dict[str, Image.Image] = {}
 
-    # 35 Heart sprites
+    # 47 Heart sprites (exact 3bstudio hp_bar / lv_bar / air_bar / copper-gold ramps)
     heart_themes = {
-        "":          ((22, 14, 24, 255), (255, 108, 128, 255), (225, 29, 72, 255), (146, 16, 48, 255), (255, 240, 190, 255)),
-        "poisoned_": ((18, 24, 16, 255), (154, 230, 74, 255), (78, 178, 42, 255), (42, 108, 24, 255), (236, 255, 180, 255)),
-        "withered_": ((16, 10, 24, 255), (142, 102, 176, 255), (78, 44, 108, 255), (38, 18, 56, 255), (216, 180, 254, 255)),
-        "frozen_":   ((14, 34, 52, 255), (186, 238, 255, 255), (56, 189, 248, 255), (14, 116, 164, 255), (255, 255, 255, 255)),
-        "absorbing_":((42, 28, 12, 255), (255, 236, 138, 255), (245, 180, 42, 255), (168, 106, 18, 255), (255, 255, 230, 255)),
+        "":           (COL_OUTLINE, (238, 72, 68, 255), (208, 13, 13, 255), (168, 6, 23, 255), (135, 13, 45, 255), (255, 214, 194, 255)),
+        "poisoned_":  (COL_OUTLINE, EM_HI, EM_MID, EM_LO, (38, 92, 58, 255), (232, 244, 186, 255)),
+        "withered_":  (COL_OUTLINE, (132, 94, 166, 255), (78, 48, 104, 255), (58, 34, 80, 255), (42, 24, 58, 255), (210, 180, 235, 255)),
+        "frozen_":    (COL_OUTLINE, AIR_HI, AIR_MID, (92, 144, 164, 255), AIR_LO, AIR_SPEC),
+        "absorbing_": (COL_OUTLINE, COL_GOLD, COL_GOLD_AMBER, COL_GOLD_DARK, COL_GOLD_COPPER, COL_GOLD_HI),
     }
-    blink_outline: RGBA = (235, 204, 91, 255)
 
     for c_name, hc, bl in [
         ("container", False, False),
@@ -766,12 +972,12 @@ def apply_full_native_hud_sprites(files: Dict[str, bytes]) -> Dict[str, Image.Im
         ("container_hardcore", True, False),
         ("container_hardcore_blinking", True, True),
     ]:
-        im = build_heart_sprite(blink_outline if bl else (28, 32, 46, 235), None, None, None, None, False, hc, (16, 20, 30, 210))
+        im = build_heart_sprite(COL_OUTLINE, None, None, None, None, None, False, hc, bl, COL_BG_DEEP)
         files[f"{prefix}hud/heart/{c_name}.png"] = img_bytes(im)
-        if c_name == "container":
-            samples["heart_container"] = im
+        if c_name in ("container", "container_blinking"):
+            samples[f"heart_{c_name}"] = im
 
-    for t_pfx, (ol, hi, mid, lo, sp) in heart_themes.items():
+    for t_pfx, (ol, hi, mid, blend, lo, sp) in heart_themes.items():
         for hc in (False, True):
             hc_tag = "hardcore_" if hc else ""
             for half in (False, True):
@@ -779,23 +985,23 @@ def apply_full_native_hud_sprites(files: Dict[str, bytes]) -> Dict[str, Image.Im
                 for bl in (False, True):
                     bl_tag = "_blinking" if bl else ""
                     fname = f"{t_pfx}{hc_tag}{h_tag}{bl_tag}.png"
-                    im = build_heart_sprite(blink_outline if bl else ol, hi, mid, lo, sp, half, hc)
+                    im = build_heart_sprite(ol, hi, mid, blend, lo, sp, half, hc, bl)
                     files[f"{prefix}hud/heart/{fname}"] = img_bytes(im)
-                    if fname in ("full.png", "half.png", "absorbing_full.png", "poisoned_full.png", "frozen_full.png", "withered_full.png"):
+                    if fname in ("full.png", "half.png", "full_blinking.png", "hardcore_full.png", "absorbing_full.png", "poisoned_full.png", "frozen_full.png", "withered_full.png"):
                         samples[f"heart_{fname[:-4]}"] = im
 
     # Vehicle hearts
-    files[f"{prefix}hud/heart/vehicle_container.png"] = img_bytes(build_heart_sprite((46, 36, 24, 235), None, None, None, None, False, False, (24, 20, 18, 210)))
-    files[f"{prefix}hud/heart/vehicle_full.png"] = img_bytes(build_heart_sprite((46, 24, 14, 255), (242, 162, 86, 255), (194, 108, 42, 255), (122, 62, 22, 255), (255, 232, 180, 255)))
-    files[f"{prefix}hud/heart/vehicle_half.png"] = img_bytes(build_heart_sprite((46, 24, 14, 255), (242, 162, 86, 255), (194, 108, 42, 255), (122, 62, 22, 255), (255, 232, 180, 255), half=True))
+    files[f"{prefix}hud/heart/vehicle_container.png"] = img_bytes(build_heart_sprite(COL_OUTLINE, None, None, None, None, None, False, False, False, COL_BG_DEEP))
+    files[f"{prefix}hud/heart/vehicle_full.png"] = img_bytes(build_heart_sprite(COL_OUTLINE, COL_GOLD_AMBER, COL_GOLD_DARK, COL_GOLD_COPPER, COL_GOLD_WINE, COL_GOLD_HI))
+    files[f"{prefix}hud/heart/vehicle_half.png"] = img_bytes(build_heart_sprite(COL_OUTLINE, COL_GOLD_AMBER, COL_GOLD_DARK, COL_GOLD_COPPER, COL_GOLD_WINE, COL_GOLD_HI, half=True))
 
-    # 3 Armor shields
+    # 3 Armor shields (3bstudio armor_bar.png horned forged steel cuirass)
     for m in ("empty", "half", "full"):
         im = build_armor_sprite(m)
         files[f"{prefix}hud/armor_{m}.png"] = img_bytes(im)
         samples[f"armor_{m}"] = im
 
-    # 6 Food drumsticks
+    # 6 Food drumsticks (3bstudio food_bar.png roasted copper-amber shank)
     for hung in (False, True):
         sfx = "_hunger" if hung else ""
         for m in ("empty", "half", "full"):
@@ -804,56 +1010,55 @@ def apply_full_native_hud_sprites(files: Dict[str, bytes]) -> Dict[str, Image.Im
             if not hung:
                 samples[f"food_{m}"] = im
 
-    # 3 Air bubbles
+    # 3 Air bubbles (3bstudio air_bar.png hollow sea-glass oxygen rings)
     for m, fn in [("full", "air"), ("bursting", "air_bursting"), ("empty", "air_empty")]:
         im = build_air_sprite(m)
         files[f"{prefix}hud/{fn}.png"] = img_bytes(im)
         samples[fn] = im
 
-    # XP & Mount Jump Bars (182x5)
-    xp_bg = build_rpg_bar(182, 5, None, None)
-    xp_fg = build_rpg_bar(182, 5, (110, 247, 180, 255), (20, 178, 128, 255))
+    # XP & Mount Jump Bars (182x5) with 3bstudio copper-gold brackets + emerald center gem
+    xp_bg = build_rpg_bar(182, 5, None, copper_caps=True, center_gem=True)
+    xp_fg = build_rpg_bar(182, 5, EM_HI, EM_MID, EM_LO, right_bright=(228, 240, 168, 255))
     files[f"{prefix}hud/experience_bar_background.png"] = img_bytes(xp_bg)
     files[f"{prefix}hud/experience_bar_progress.png"] = img_bytes(xp_fg)
     samples["xp_bg"] = xp_bg
     samples["xp_fg"] = xp_fg
 
-    files[f"{prefix}hud/jump_bar_background.png"] = img_bytes(build_rpg_bar(182, 5, None, None))
-    files[f"{prefix}hud/jump_bar_cooldown.png"] = img_bytes(build_rpg_bar(182, 5, (235, 162, 62, 255), (168, 88, 24, 255)))
-    files[f"{prefix}hud/jump_bar_progress.png"] = img_bytes(build_rpg_bar(182, 5, (103, 232, 249, 255), (14, 134, 198, 255)))
+    files[f"{prefix}hud/jump_bar_background.png"] = img_bytes(build_rpg_bar(182, 5, None, copper_caps=True, center_gem=True))
+    files[f"{prefix}hud/jump_bar_cooldown.png"] = img_bytes(build_rpg_bar(182, 5, COL_GOLD_AMBER, COL_GOLD_DARK, COL_GOLD_COPPER, right_bright=COL_GOLD))
+    files[f"{prefix}hud/jump_bar_progress.png"] = img_bytes(build_rpg_bar(182, 5, AIR_HI, AIR_MID, AIR_LO, right_bright=AIR_SPEC))
 
-    # Hotbar attack indicator (18x18)
-    atk_bg = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-    ad = ImageDraw.Draw(atk_bg)
-    ad.rectangle([6, 2, 11, 15], fill=(16, 20, 30, 215), outline=(80, 98, 117, 255))
-    atk_fg = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-    afd = ImageDraw.Draw(atk_fg)
-    afd.rectangle([7, 3, 10, 14], fill=COL_GOLD)
-    afd.line([(7, 3), (7, 14)], fill=COL_GOLD_HI)
+    # Hotbar attack indicator (18x18) directly from 3bstudio death-message/icon.png sword mask
+    atk_bg, atk_fg = build_attack_indicator_from_sword(kingdom_hud_zip)
     files[f"{prefix}hud/hotbar_attack_indicator_background.png"] = img_bytes(atk_bg)
     files[f"{prefix}hud/hotbar_attack_indicator_progress.png"] = img_bytes(atk_fg)
+    samples["atk_bg"] = atk_bg
+    samples["atk_fg"] = atk_fg
 
     # 6 Colored Boss Bars + 4 Notched overlays (NEVER TOUCH pink_background / pink_progress!)
     boss_palettes = {
-        "blue":   ((56, 189, 248, 255), (14, 116, 184, 255)),
-        "green":  ((74, 222, 128, 255), (22, 138, 72, 255)),
-        "purple": ((192, 132, 252, 255), (108, 42, 198, 255)),
-        "red":    ((248, 113, 113, 255), (178, 28, 48, 255)),
-        "white":  ((226, 232, 240, 255), (148, 163, 184, 255)),
-        "yellow": ((252, 212, 84, 255), (202, 138, 24, 255)),
+        "blue":   (AIR_HI, AIR_MID, AIR_LO, AIR_SPEC),
+        "green":  (EM_HI, EM_MID, EM_LO, (228, 240, 168, 255)),
+        "purple": ((184, 146, 224, 255), (124, 78, 178, 255), (68, 38, 108, 255), (224, 198, 248, 255)),
+        "red":    ((238, 72, 68, 255), (208, 13, 13, 255), (135, 13, 45, 255), (255, 176, 152, 255)),
+        "white":  (STEEL_HI, STEEL_MID, STEEL_LO, STEEL_GLINT),
+        "yellow": (COL_GOLD_HI, COL_GOLD, COL_GOLD_AMBER, (255, 250, 196, 255)),
     }
-    for color_name, (ctop, cbot) in boss_palettes.items():
-        bg = build_rpg_bar(182, 5, None, None)
-        fg = build_rpg_bar(182, 5, ctop, cbot)
+    for color_name, (ctop, cmid, cbot, cbright) in boss_palettes.items():
+        bg = build_rpg_bar(182, 5, None, copper_caps=True, center_gem=False)
+        fg = build_rpg_bar(182, 5, ctop, cmid, cbot, right_bright=cbright)
         files[f"{prefix}boss_bar/{color_name}_background.png"] = img_bytes(bg)
         files[f"{prefix}boss_bar/{color_name}_progress.png"] = img_bytes(fg)
-        if color_name == "red":
-            samples["boss_bg"] = bg
-            samples["boss_fg"] = fg
+        if color_name in ("red", "yellow"):
+            samples[f"boss_{color_name}_bg"] = bg
+            samples[f"boss_{color_name}_fg"] = fg
     for n in (6, 10, 12, 20):
-        ov = img_bytes(build_notched_overlay(n))
-        files[f"{prefix}boss_bar/notched_{n}_background.png"] = ov
-        files[f"{prefix}boss_bar/notched_{n}_progress.png"] = ov
+        ov = build_notched_overlay(n)
+        ov_b = img_bytes(ov)
+        files[f"{prefix}boss_bar/notched_{n}_background.png"] = ov_b
+        files[f"{prefix}boss_bar/notched_{n}_progress.png"] = ov_b
+        if n == 10:
+            samples["boss_notch_10"] = ov
 
     return samples
 
@@ -864,15 +1069,28 @@ def apply_full_native_hud_sprites(files: Dict[str, bytes]) -> Dict[str, Image.Im
 def draw_container_panel(d: ImageDraw.ImageDraw, x0: int, y0: int, x1: int, y1: int) -> None:
     d.rectangle([x0, y0, x1, y1], fill=COL_OUTLINE)
     d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=COL_BG_PANEL)
-    # Bevel inner highlights
+    # 3bstudio slate bevel highlights
     d.line([(x0 + 1, y0 + 1), (x1 - 2, y0 + 1)], fill=COL_RIM_HI)
     d.line([(x0 + 1, y0 + 1), (x0 + 1, y1 - 2)], fill=COL_RIM_MID)
     d.line([(x0 + 2, y1 - 1), (x1 - 1, y1 - 1)], fill=COL_SLOT_LO)
     d.line([(x1 - 1, y0 + 2), (x1 - 1, y1 - 1)], fill=COL_SLOT_LO)
-    # Crisp 3px RPG gold corner accents
-    for cx, cy, dx, dy in [(x0 + 1, y0 + 1, 1, 1), (x1 - 1, y0 + 1, -1, 1), (x0 + 1, y1 - 1, 1, -1), (x1 - 1, y1 - 1, -1, -1)]:
-        d.line([(cx, cy), (cx + dx * 3, cy)], fill=COL_GOLD)
-        d.line([(cx, cy), (cx, cy + dy * 3)], fill=COL_GOLD)
+    # 5-stop copper-gold corner clasps matching hotbar.png
+    for cx, cy, dx, dy in [(x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)]:
+        d.line([(cx, cy), (cx + dx * 5, cy)], fill=COL_GOLD_AMBER)
+        d.line([(cx, cy), (cx, cy + dy * 4)], fill=COL_GOLD_COPPER)
+        d.line([(cx + dx, cy + dy), (cx + dx * 4, cy + dy)], fill=COL_GOLD)
+        d.point((cx + dx, cy + dy), fill=COL_GOLD_HI)
+        d.point((cx + dx * 5, cy), fill=COL_GOLD_WINE)
+        d.point((cx + dx * 4, cy + dy), fill=COL_GOLD_DARK)
+        d.point((cx, cy + dy * 4), fill=COL_GOLD_WINE)
+    if (x1 - x0) >= 140:
+        mx = (x0 + x1) // 2
+        d.point((mx - 2, y0), fill=COL_GOLD_AMBER)
+        d.point((mx - 1, y0), fill=EM_DEEP)
+        d.point((mx, y0), fill=EM_LO)
+        d.point((mx + 1, y0), fill=EM_DEEP)
+        d.point((mx + 2, y0), fill=COL_GOLD_DARK)
+        d.point((mx, y0 + 1), fill=EM_MID)
 
 
 def draw_dark_slot(d: ImageDraw.ImageDraw, x: int, y: int, size: int = 18, accent: RGBA | None = None) -> None:
@@ -1149,19 +1367,28 @@ def apply_dark_containers_and_widgets(files: Dict[str, bytes]) -> Image.Image:
         files[wp + fn] = img_bytes(make_slice_box(130, 24, fill, rim, rim))
         files[wp + fn + ".mcmeta"] = ns_meta(130, 24, 3)
 
-    # Toasts (160x32)
+    # Toasts (160x32) with 3bstudio slate frame + 5-stop copper-gold corner clasps
     tp = "assets/minecraft/textures/gui/sprites/toast/"
     for fn, accent in [
         ("advancement.png", COL_GOLD),
-        ("recipe.png", (56, 189, 248, 255)),
+        ("recipe.png", AIR_HI),
         ("system.png", (192, 132, 252, 255)),
-        ("tutorial.png", (74, 222, 128, 255)),
+        ("tutorial.png", EM_MID),
     ]:
         tim = Image.new("RGBA", (160, 32), (0, 0, 0, 0))
         td = ImageDraw.Draw(tim)
         td.rectangle([0, 0, 159, 31], fill=COL_OUTLINE)
-        td.rectangle([1, 1, 158, 30], fill=(18, 22, 34, 248), outline=accent)
-        td.line([(3, 2), (156, 2)], fill=(255, 255, 255, 45))
+        td.rectangle([1, 1, 158, 30], fill=COL_BG_PANEL, outline=COL_RIM_MID)
+        td.rectangle([2, 2, 157, 29], fill=COL_BG_DEEP)
+        td.line([(3, 2), (156, 2)], fill=COL_BG_MID)
+        td.line([(2, 5), (2, 26)], fill=accent)
+        td.line([(3, 5), (3, 26)], fill=(accent[0] // 2, accent[1] // 2, accent[2] // 2, 255))
+        for cx, cy, dx, dy in [(0, 0, 1, 1), (159, 0, -1, 1), (0, 31, 1, -1), (159, 31, -1, -1)]:
+            td.line([(cx, cy), (cx + dx * 5, cy)], fill=COL_GOLD_AMBER)
+            td.line([(cx, cy), (cx, cy + dy * 4)], fill=COL_GOLD_COPPER)
+            td.line([(cx + dx, cy + dy), (cx + dx * 3, cy + dy)], fill=COL_GOLD)
+            td.point((cx + dx, cy + dy), fill=COL_GOLD_HI)
+            td.point((cx + dx * 5, cy), fill=COL_GOLD_WINE)
         files[tp + fn] = img_bytes(tim)
 
     # High-contrast vanilla container title overrides (en_us + id_id)
@@ -1444,8 +1671,8 @@ def render_preview(
     canvas.paste(xp_bg, (36, 118), xp_bg)
     canvas.paste(xp_fg, (36, 118), xp_fg)
     d.text((412, 116), "XP Bar (Native)", fill=(110, 247, 180, 255))
-    bb_bg = hud_samples["boss_bg"].resize((364, 10), Image.NEAREST)
-    bb_fg = hud_samples["boss_fg"].crop((0, 0, 140, 5)).resize((280, 10), Image.NEAREST)
+    bb_bg = hud_samples["boss_red_bg"].resize((364, 10), Image.NEAREST)
+    bb_fg = hud_samples["boss_red_fg"].crop((0, 0, 140, 5)).resize((280, 10), Image.NEAREST)
     canvas.paste(bb_bg, (36, 140), bb_bg)
     canvas.paste(bb_fg, (36, 140), bb_fg)
     d.text((412, 138), "Boss Bar (Red, Pink stays hidden!)", fill=(248, 113, 113, 255))
@@ -1485,13 +1712,138 @@ def render_preview(
     canvas.save(out_png, format="PNG")
 
 
+def render_hud_showcase(
+    out_png: Path,
+    files: Dict[str, bytes],
+    hud_samples: Dict[str, Image.Image],
+    gen54: Image.Image,
+) -> None:
+    """Renders 3x zoomed authentic in-game HUD composition against the real hotbar.png from kingdom_hud_v1."""
+    cw, ch = 980, 620
+    canvas = Image.new("RGBA", (cw, ch), (20, 26, 36, 255))
+    d = ImageDraw.Draw(canvas)
+    d.rectangle([24, 48, cw - 24, 308], fill=(48, 72, 62, 255), outline=COL_RIM_MID)
+    for y in range(48, 175):
+        t = (y - 48) / 127.0
+        c = (int(42 + 24 * t), int(60 + 28 * t), int(92 + 22 * t), 255)
+        d.line([(25, y), (cw - 25, y)], fill=c)
+    d.rectangle([25, 175, cw - 25, 307], fill=(56, 86, 52, 255))
+    d.text((24, 18), "APEXSIONS V6.1 - 3BSTUDIO KINGDOM HUD ARTISAN SPRITES (3x ZOOM OVER REAL HOTBAR)", fill=COL_GOLD_HI)
+    d.text((38, 56), "LIVE COMPOSITION (10 Hearts + Half + Blinking | 10 Armor | 10 Food | 10 Air | XP Bar | Sword Charge | Real Hotbar)", fill=(230, 240, 252, 255))
+
+    def paste_sc(im: Image.Image, x: int, y: int, sc: int = 3) -> None:
+        r = im.resize((im.width * sc, im.height * sc), Image.NEAREST)
+        canvas.alpha_composite(r, (x, y))
+
+    paste_sc(hud_samples["boss_red_bg"], 308, 82, 2)
+    paste_sc(hud_samples["boss_red_fg"].crop((0, 0, 140, 5)), 308, 82, 2)
+    paste_sc(hud_samples["boss_notch_10"], 308, 82, 2)
+    d.text((682, 80), "Boss Red + 10 Notches", fill=(255, 180, 172, 255))
+
+    paste_sc(hud_samples["boss_yellow_bg"], 308, 102, 2)
+    paste_sc(hud_samples["boss_yellow_fg"].crop((0, 0, 112, 5)), 308, 102, 2)
+    d.text((682, 100), "Boss Gold (Event/Raid)", fill=COL_GOLD_HI)
+
+    sc = 3
+    hx0 = (cw - 182 * sc) // 2
+    hy0 = 224
+    hb_real = Image.open(io.BytesIO(files["assets/minecraft/textures/gui/sprites/hud/hotbar.png"])).convert("RGBA")
+    hs_real = Image.open(io.BytesIO(files["assets/minecraft/textures/gui/sprites/hud/hotbar_selection.png"])).convert("RGBA")
+    ho_real = Image.open(io.BytesIO(files["assets/minecraft/textures/gui/sprites/hud/hotbar_offhand_left.png"])).convert("RGBA")
+    paste_sc(ho_real, hx0 - 29 * sc, hy0 - 1 * sc, sc)
+    paste_sc(hb_real, hx0, hy0, sc)
+    paste_sc(hs_real, hx0 + 40 * sc - 1 * sc, hy0 - 1 * sc, sc)
+
+    paste_sc(hud_samples["atk_bg"], hx0 + 188 * sc, hy0 + 2 * sc, sc)
+    paste_sc(hud_samples["atk_fg"].crop((0, 4, 18, 18)), hx0 + 188 * sc, hy0 + 6 * sc, sc)
+    d.text((hx0 + 188 * sc - 8, hy0 + 22 * sc), "Sword", fill=STEEL_HI)
+
+    xy = hy0 - 7 * sc
+    paste_sc(hud_samples["xp_bg"], hx0, xy, sc)
+    paste_sc(hud_samples["xp_fg"].crop((0, 0, 128, 5)), hx0, xy, sc)
+
+    hy_hearts = xy - 10 * sc
+    for i in range(10):
+        px_x = hx0 + i * 8 * sc
+        if i == 7:
+            paste_sc(hud_samples["heart_container_blinking"], px_x, hy_hearts, sc)
+            paste_sc(hud_samples["heart_full_blinking"], px_x, hy_hearts, sc)
+        else:
+            paste_sc(hud_samples["heart_container"], px_x, hy_hearts, sc)
+            if i < 6:
+                paste_sc(hud_samples["heart_full"], px_x, hy_hearts, sc)
+            elif i == 6:
+                paste_sc(hud_samples["heart_half"], px_x, hy_hearts, sc)
+
+    hy_armor = hy_hearts - 10 * sc
+    for i in range(10):
+        px_x = hx0 + i * 8 * sc
+        sp = hud_samples["armor_full"] if i < 7 else (hud_samples["armor_half"] if i == 7 else hud_samples["armor_empty"])
+        paste_sc(sp, px_x, hy_armor, sc)
+
+    for i in range(10):
+        px_x = hx0 + (182 - 9 - i * 8) * sc
+        paste_sc(hud_samples["food_empty"], px_x, hy_hearts, sc)
+        if i < 7:
+            paste_sc(hud_samples["food_full"], px_x, hy_hearts, sc)
+        elif i == 7:
+            paste_sc(hud_samples["food_half"], px_x, hy_hearts, sc)
+
+    for i in range(10):
+        px_x = hx0 + (182 - 9 - i * 8) * sc
+        sp = hud_samples["air"] if i < 6 else (hud_samples["air_bursting"] if i == 6 else hud_samples["air_empty"])
+        paste_sc(sp, px_x, hy_armor, sc)
+
+    d.rectangle([24, 326, 610, 496], fill=COL_BG_PANEL, outline=COL_RIM_MID)
+    d.text((36, 336), "Sprite Variant Sheet (4x zoom - exact 3bstudio palettes & MC layering)", fill=COL_GOLD)
+    vx = 38
+    for lbl, key in [
+        ("HP", "heart_full"), ("1/2", "heart_half"), ("Blnk", "heart_full_blinking"),
+        ("HC", "heart_hardcore_full"), ("Abs", "heart_absorbing_full"), ("Psn", "heart_poisoned_full"),
+        ("Frz", "heart_frozen_full"), ("Wth", "heart_withered_full"),
+        ("Arm", "armor_full"), ("A1/2", "armor_half"), ("A0", "armor_empty"),
+    ]:
+        if key == "heart_half":
+            paste_sc(hud_samples["heart_container"], vx, 360, 4)
+        paste_sc(hud_samples[key], vx, 360, 4)
+        d.text((vx + 4, 400), lbl, fill=STEEL_HI)
+        vx += 50
+
+    vx2 = 38
+    for lbl, key in [("Food", "food_full"), ("F1/2", "food_half"), ("F0", "food_empty"), ("Air", "air"), ("Pop", "air_bursting"), ("A0", "air_empty")]:
+        if key == "food_half":
+            paste_sc(hud_samples["food_empty"], vx2, 424, 4)
+        paste_sc(hud_samples[key], vx2, 424, 4)
+        d.text((vx2 + 4, 464), lbl, fill=STEEL_HI)
+        vx2 += 52
+    paste_sc(hud_samples["atk_bg"], 390, 412, 3)
+    d.text((394, 468), "AtkBG", fill=STEEL_HI)
+    paste_sc(hud_samples["atk_fg"], 466, 412, 3)
+    d.text((470, 468), "AtkFG", fill=COL_GOLD)
+
+    d.rectangle([628, 326, cw - 24, 496], fill=COL_BG_PANEL, outline=COL_RIM_MID)
+    d.text((640, 336), "Advancement Toast (2x)", fill=COL_GOLD)
+    toast_im = Image.open(io.BytesIO(files["assets/minecraft/textures/gui/sprites/toast/advancement.png"])).convert("RGBA")
+    paste_sc(toast_im, 636, 360, 2)
+    d.text((640, 430), "generic_54 Corner Clasp (4x)", fill=STEEL_HI)
+    paste_sc(gen54.crop((0, 0, 74, 10)), 640, 448, 4)
+
+    d.text((24, 514), "Color Harmony: #1c1b2b outline | #2b3545 slate | #d9893f->#ebcc5b->#faec82 copper-gold | #859aa9->#b3c2ca steel | #439950->#c5cf7c emerald | #79acbd->#98d1ce air", fill=STEEL_HI)
+    d.text((24, 536), "MC 1.21.4-26.4 Safe: half-heart & half-food have transparent empty sides | armor_half standalone | 0 shaders | 0 Fishing Minigame conflicts | boss_bar/pink_* alpha (0,0)", fill=EM_MID)
+    d.text((24, 558), "Reused verbatim from kingdom_hud_v1.zip: 13 vanilla sprites (hotbar, offhand, selection, crosshair, effects, 3 buttons) + death-message/icon.png sword mask", fill=COL_GOLD)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_png, format="PNG")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-rp", type=Path, default=DEFAULT_BASE_RP)
     ap.add_argument("--fish36-rp", type=Path, default=DEFAULT_FISH36_RP)
     ap.add_argument("--loot-yml", type=Path, default=DEFAULT_LOOT_YML)
+    ap.add_argument("--kingdom-hud-zip", type=Path, default=DEFAULT_KINGDOM_HUD_ZIP)
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--preview", type=Path, default=DEFAULT_PREVIEW_PNG)
+    ap.add_argument("--hud-showcase", type=Path, default=DEFAULT_HUD_SHOWCASE_PNG)
     args = ap.parse_args()
 
     files: Dict[str, bytes] = {}
@@ -1512,8 +1864,8 @@ def main() -> None:
     print("[2/4] Restoring 36 3D fish (3001..3036) + upgrading 12 Lava/Void fish (3037..3048) to true 3D...")
     lv_previews = apply_48_3d_fish(files, args.fish36_rp, args.loot_yml)
 
-    print("[3/4] Generating full native RPG HUD sprites (hearts, armor, food, air, XP, jump, attack, bossbars)...")
-    hud_samples = apply_full_native_hud_sprites(files)
+    print("[3/4] Generating full native RPG HUD sprites (3bstudio kingdom_hud_v1 artisan craft)...")
+    hud_samples = apply_full_native_hud_sprites(files, args.kingdom_hud_zip)
 
     print("[4/4] Generating dark obsidian-gold containers, widgets, toasts, lang overrides & patching painted menus...")
     gen54 = apply_dark_containers_and_widgets(files)
@@ -1521,7 +1873,7 @@ def main() -> None:
 
     # Update pack.mcmeta description cleanly
     mcmeta = json.loads(files["pack.mcmeta"].decode("utf-8"))
-    mcmeta["pack"]["description"] = "Apexsions Master RP v6.0 (Full Native RPG HUD + Dark UI + 48 True 3D Fish + 15 Rods + 50 Weapons + Armor Icons)"
+    mcmeta["pack"]["description"] = "Apexsions Master RP v6.1 (Kingdom Artisan HUD + Dark UI + 48 True 3D Fish + 15 Rods + 50 Weapons + Armor Icons)"
     files["pack.mcmeta"] = json.dumps(mcmeta, indent=2).encode("utf-8")
 
     # Fail-fast validation before writing ZIP
@@ -1545,6 +1897,7 @@ def main() -> None:
     tmp_zip.rename(final_zip)
 
     render_preview(args.preview, hud_samples, gen54, hub_img, armor_icons, lv_previews)
+    render_hud_showcase(args.hud_showcase, files, hud_samples, gen54)
 
     print(json.dumps({
         "out_rp": str(final_zip),
@@ -1552,6 +1905,7 @@ def main() -> None:
         "size_mb": round(len(raw) / (1024 * 1024), 2),
         "sha1": sha1,
         "preview_png": str(args.preview),
+        "hud_showcase_png": str(args.hud_showcase),
         "validation": stats,
     }, indent=2))
 
