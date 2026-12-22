@@ -112,6 +112,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     private com.apexsions.core.cosmetics.CosmeticsManager cosmeticsManager;
     private com.apexsions.core.cosmetics.CosmeticAbilityManager cosmeticAbilityManager;
     private com.apexsions.core.weapons.LegendaryWeaponManager legendaryWeaponManager;
+    private com.apexsions.core.weapons.MythicLibSkillVfxBridge mythicLibSkillVfxBridge;
     private com.apexsions.core.motd.MotdManager motdManager;
     private com.apexsions.core.maintenance.MaintenanceManager maintenanceManager;
 
@@ -342,6 +343,9 @@ public class ApexsionsCorePlugin extends JavaPlugin {
 
             this.legendaryWeaponManager = new com.apexsions.core.weapons.LegendaryWeaponManager(this, this.vfxDisplayManager);
             Bukkit.getPluginManager().registerEvents(this.legendaryWeaponManager, this);
+
+            this.mythicLibSkillVfxBridge = new com.apexsions.core.weapons.MythicLibSkillVfxBridge(this, this.legendaryWeaponManager);
+            this.mythicLibSkillVfxBridge.register();
 
             this.cosmeticAbilityManager = new com.apexsions.core.cosmetics.CosmeticAbilityManager(this);
             Bukkit.getPluginManager().registerEvents(this.cosmeticAbilityManager, this);

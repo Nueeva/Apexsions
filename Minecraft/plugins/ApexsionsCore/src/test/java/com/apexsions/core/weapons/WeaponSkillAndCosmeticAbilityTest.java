@@ -3,6 +3,7 @@ package com.apexsions.core.weapons;
 import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.cosmetics.CosmeticAbilityManager;
 import com.apexsions.core.security.MovementSecurityListener;
+import com.apexsions.core.ui.CombatHudService;
 import com.apexsions.core.vfx.SkillVfxModel;
 import com.apexsions.core.vfx.VfxDisplayManager;
 import com.apexsions.core.vfx.VfxModel;
@@ -109,5 +110,57 @@ class WeaponSkillAndCosmeticAbilityTest {
         assertFalse(msl.hasSkillMobilityGrace(uid));
         msl.grantSkillMobilityGrace(uid, 3000L);
         assertTrue(msl.hasSkillMobilityGrace(uid));
+    }
+
+    @Test
+    @DisplayName("V6.2 Soul Knight Lance uses NETHERITE_SWORD (no throwable TRIDENT melee weapons)")
+    void soulKnightLanceUsesNetheriteSword() {
+        ApexsionsCorePlugin plugin = mockPlugin();
+        VfxDisplayManager vfx = mock(VfxDisplayManager.class);
+        LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, vfx);
+
+        LegendaryWeaponDef lance = wm.getWeaponDef("soulknight_spear").orElseThrow();
+        assertEquals(Material.NETHERITE_SWORD, lance.material());
+        assertEquals(5086, lance.customModelData());
+        for (LegendaryWeaponDef def : wm.getAllWeapons()) {
+            assertNotEquals(Material.TRIDENT, def.material(),
+                    "Registered weapon should not use throwable TRIDENT: " + def.id());
+        }
+    }
+
+    @Test
+    @DisplayName("V6.2 melee/air swing cooldown gates, PvP burst cap, MythicLib triggers, and HUD hints")
+    void v62CombatGatesAndBridgeHelpers() {
+        assertFalse(LegendaryWeaponManager.shouldTriggerMeleeCombo(0.54f));
+        assertTrue(LegendaryWeaponManager.shouldTriggerMeleeCombo(0.55f));
+        assertTrue(LegendaryWeaponManager.shouldTriggerMeleeCombo(1.0f));
+
+        assertFalse(LegendaryWeaponManager.shouldTriggerAirSwingVfx(0.69f));
+        assertTrue(LegendaryWeaponManager.shouldTriggerAirSwingVfx(0.70f));
+
+        assertEquals(0.0, LegendaryWeaponManager.capPvpBurstDamage(25.0, true), 1e-6);
+        assertEquals(14.0, LegendaryWeaponManager.capPvpBurstDamage(25.0, false), 1e-6);
+        assertEquals(8.5, LegendaryWeaponManager.capPvpBurstDamage(8.5, false), 1e-6);
+        assertEquals(0.0, LegendaryWeaponManager.capPvpBurstDamage(-3.0, false), 1e-6);
+
+        assertTrue(MythicLibSkillVfxBridge.isActiveVisualTrigger("RIGHT_CLICK"));
+        assertTrue(MythicLibSkillVfxBridge.isActiveVisualTrigger("shift_right_click"));
+        assertTrue(MythicLibSkillVfxBridge.isActiveVisualTrigger("SHIFT_LEFT_CLICK"));
+        assertTrue(MythicLibSkillVfxBridge.isActiveVisualTrigger("ARROW_HIT"));
+        assertTrue(MythicLibSkillVfxBridge.isActiveVisualTrigger("CAST"));
+        assertFalse(MythicLibSkillVfxBridge.isActiveVisualTrigger("ATTACK"));
+        assertFalse(MythicLibSkillVfxBridge.isActiveVisualTrigger("LEFT_CLICK"));
+        assertFalse(MythicLibSkillVfxBridge.isActiveVisualTrigger(null));
+
+        assertTrue(MythicLibSkillVfxBridge.isUltimateTrigger("SHIFT_RIGHT_CLICK"));
+        assertTrue(MythicLibSkillVfxBridge.isUltimateTrigger("shift_left_click"));
+        assertFalse(MythicLibSkillVfxBridge.isUltimateTrigger("RIGHT_CLICK"));
+        assertFalse(MythicLibSkillVfxBridge.isUltimateTrigger("ARROW_HIT"));
+
+        assertEquals("[Panah · Shift+Kiri]", CombatHudService.formatTriggerHint(Material.BOW));
+        assertEquals("[Panah · Shift+Kiri]", CombatHudService.formatTriggerHint(Material.CROSSBOW));
+        assertEquals("[Tangkis · Shift+Kiri]", CombatHudService.formatTriggerHint(Material.SHIELD));
+        assertEquals("[Klik Kanan · Shift+Kanan]", CombatHudService.formatTriggerHint(Material.NETHERITE_SWORD));
+        assertEquals("[Klik Kanan]", CombatHudService.formatTriggerHint(null));
     }
 }

@@ -190,20 +190,21 @@ public class VfxDisplayManager {
         }
         Location eye = caster.getEyeLocation();
         Vector forward = eye.getDirection().normalize();
-        Location spawnLoc = eye.clone().add(forward.clone().multiply(1.65)).add(0.0, -0.30, 0.0);
+        Location spawnLoc = eye.clone().add(forward.clone().multiply(1.90)).add(0.0, -0.18, 0.0);
         spawnLoc.setYaw(eye.getYaw());
-        spawnLoc.setPitch(0f);
+        spawnLoc.setPitch(eye.getPitch());
 
-        float tiltRad = (float) Math.toRadians(reversed ? -32.0 : 32.0);
-        float startYaw = (float) Math.toRadians(reversed ? -34.0 : 34.0);
-        float endYaw = (float) Math.toRadians(reversed ? 38.0 : -38.0);
+        float baseScale = scale * 0.52f;
+        float tiltRad = (float) Math.toRadians(reversed ? -26.0 : 26.0);
+        float startYaw = (float) Math.toRadians(reversed ? -42.0 : 42.0);
+        float endYaw = (float) Math.toRadians(reversed ? 42.0 : -42.0);
 
         Quaternionf qStart = new Quaternionf().rotateZ(tiltRad).rotateY(startYaw);
         Quaternionf qEnd = new Quaternionf().rotateZ(tiltRad).rotateY(endYaw);
 
         ItemDisplay display = spawnJavaOnlyDisplay(
                 spawnLoc, slashModel.createDisplayItem(), Display.Billboard.FIXED,
-                new Vector3f(0f, 0f, 0f), qStart, scale * 0.72f, 5, 8
+                new Vector3f(0f, 0f, 0f), qStart, baseScale * 0.85f, 3, 5
         );
         if (display == null) return;
 
@@ -213,11 +214,11 @@ public class VfxDisplayManager {
         BukkitTask t = Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!plugin.isEnabled() || !display.isValid() || display.isDead()) return;
             display.setInterpolationDelay(0);
-            display.setInterpolationDuration(5);
+            display.setInterpolationDuration(3);
             display.setTransformation(new Transformation(
-                    new Vector3f(0f, 0f, 0.25f),
+                    new Vector3f(0f, 0f, 0.18f),
                     qEnd,
-                    new Vector3f(scale * 1.18f, scale * 1.18f, scale * 1.18f),
+                    new Vector3f(baseScale * 1.15f, baseScale * 1.15f, baseScale * 1.15f),
                     new Quaternionf()
             ));
         }, 1L);
@@ -628,16 +629,11 @@ public class VfxDisplayManager {
     }
 
     /**
-     * Subtle screen-kick recoil (bounded safe so it never triggers anti-cheat or motion sickness).
+     * Kept for API compatibility; camera pitch snapping is intentionally disabled so combat
+     * feels natural and never fights player aim.
      */
     public void applyMicroRecoil(Player player, float pitchKick) {
-        if (player == null || !player.isOnline() || !plugin.isEnabled()) {
-            return;
-        }
-        float clamped = Math.max(-4.5f, Math.min(4.5f, pitchKick));
-        Location loc = player.getLocation();
-        float newPitch = Math.max(-88f, Math.min(88f, loc.getPitch() + clamped));
-        player.setRotation(loc.getYaw(), newPitch);
+        // Intentional no-op in V6.2: never override player camera rotation during combat.
     }
 
     public void playLevelUpCelebration(Player player) {

@@ -3,6 +3,8 @@ package com.apexsions.core.ui;
 import com.apexsions.core.ApexsionsCorePlugin;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -31,6 +33,8 @@ public class CombatHudService implements Listener {
 
     private static final long COMBO_WINDOW_MS = 3_500L;
     private static final DecimalFormat CD_FMT = new DecimalFormat("0.0");
+
+    public record CooldownSnapshot(@Nullable String key, double remainingSec, double maxSec) {}
 
     private record ComboState(int step, long lastHitMs) {}
 
@@ -80,11 +84,23 @@ public class CombatHudService implements Listener {
             String label = (skillName != null && !skillName.isBlank()) ? mm.escapeTags(skillName) : "Skill";
             skillPart = "<white>" + label + "</white> [" + bar + "] <#cbd5e1>" + CD_FMT.format(remainingSec) + "s</#cbd5e1>";
         } else {
-            skillPart = "<#4ade80><bold>✦ SKILL SIAP</bold></#4ade80> <gray>[Klik Kanan]</gray>";
+            Material handMat = (player.getInventory() != null && player.getInventory().getItemInMainHand() != null)
+                    ? player.getInventory().getItemInMainHand().getType()
+                    : null;
+            skillPart = "<#4ade80><bold>✦ SKILL SIAP</bold></#4ade80> <gray>" + formatTriggerHint(handMat) + "</gray>";
         }
 
         Component comp = mm.deserialize("<#f5c542>⚔</#f5c542> <gray>Kombo</gray> [" + dots + "] <dark_gray>·</dark_gray> " + skillPart);
         arbiter.send(player, ActionBarArbiter.Priority.COMBAT, comp, 35);
+    }
+
+    public static @NotNull String formatTriggerHint(@Nullable Material material) {
+        if (material == null) return "[Klik Kanan]";
+        return switch (material) {
+            case BOW, CROSSBOW -> "[Panah · Shift+Kiri]";
+            case SHIELD -> "[Tangkis · Shift+Kiri]";
+            default -> "[Klik Kanan · Shift+Kanan]";
+        };
     }
 
     public void showWingCooldownBar(@NotNull Player player, @NotNull String abilityName, double remainingSec) {
@@ -97,28 +113,75 @@ public class CombatHudService implements Listener {
     }
 
     public void onWeaponSwing(@NotNull Player player, int comboStep) {
-        double cd = queryMythicLibCooldownSec(player);
-        showCombatBar(player, comboStep, cd > 0 ? "Skill" : null, cd, Math.max(cd, 6.0));
+        CooldownSnapshot snap = queryMythicLibCooldown(player);
+        showCombatBar(player, comboStep, snap.remainingSec() > 0.05 ? "Skill" : null, snap.remainingSec(), Math.max(snap.maxSec(), 1.0));
     }
 
-    /** Soft reflection read of MythicLib player cooldowns (zero compile-time coupling). */
-    public double queryMythicLibCooldownSec(@NotNull Player player) {
+    public void onSkillCast(@NotNull Player player, @NotNull String skillName) {
+        if (!plugin.isEnabled() || !prefsStore.get(player.getUniqueId()).isCombatBarEnabled()) return;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!plugin.isEnabled() || !player.isOnline()) return;
+            CooldownSnapshot snap = queryMythicLibCooldown(player);
+            ComboState state = combos.get(player.getUniqueId());
+            int step = state != null ? state.step : 1;
+            showCombatBar(player, step, skillName, snap.remainingSec(), Math.max(snap.maxSec(), 1.0));
+        }, 2L);
+    }
+
+    /** Soft reflection read of active MythicLib player cooldowns (zero compile-time coupling). */
+    public @NotNull CooldownSnapshot queryMythicLibCooldown(@NotNull Player player) {
         try {
             Class<?> dataClass = Class.forName("io.lumine.mythic.lib.api.player.MMOPlayerData");
             Method getM = dataClass.getMethod("get", Player.class);
             Object mmoData = getM.invoke(null, player);
-            if (mmoData == null) return 0.0;
+            if (mmoData == null) return new CooldownSnapshot(null, 0.0, 0.0);
             Object cdMap = dataClass.getMethod("getCooldownMap").invoke(mmoData);
-            if (cdMap == null) return 0.0;
-            // Try common ability keys via reflection if getCooldown(String) exists
-            for (Method m : cdMap.getClass().getMethods()) {
-                if (m.getName().equals("getCooldown") && m.getParameterCount() == 1 && m.getParameterTypes()[0] == String.class) {
-                    Object val = m.invoke(cdMap, "skill");
-                    if (val instanceof Number n) return Math.max(0.0, n.doubleValue());
+            if (cdMap == null) return new CooldownSnapshot(null, 0.0, 0.0);
+
+            Object keysObj = cdMap.getClass().getMethod("getCooldownKeys").invoke(cdMap);
+            if (!(keysObj instanceof Iterable<?> keys)) return new CooldownSnapshot(null, 0.0, 0.0);
+            Method getInfoM = cdMap.getClass().getMethod("getInfo", String.class);
+
+            String bestKey = null;
+            long bestRemMs = 0L;
+            long bestInitMs = 0L;
+            String fallbackKey = null;
+            long fallbackRemMs = 0L;
+            long fallbackInitMs = 0L;
+
+            for (Object keyObj : keys) {
+                if (!(keyObj instanceof String k) || k.isBlank()) continue;
+                Object info = getInfoM.invoke(cdMap, k);
+                if (info == null) continue;
+                Object endedObj = info.getClass().getMethod("hasEnded").invoke(info);
+                if (Boolean.TRUE.equals(endedObj)) continue;
+                long remMs = ((Number) info.getClass().getMethod("getRemaining").invoke(info)).longValue();
+                if (remMs <= 50L) continue;
+                long initMs = ((Number) info.getClass().getMethod("getInitialCooldown").invoke(info)).longValue();
+                if (Math.max(remMs, initMs) >= 1000L) {
+                    if (remMs > bestRemMs) {
+                        bestKey = k;
+                        bestRemMs = remMs;
+                        bestInitMs = initMs;
+                    }
+                } else if (remMs > fallbackRemMs) {
+                    fallbackKey = k;
+                    fallbackRemMs = remMs;
+                    fallbackInitMs = initMs;
                 }
             }
+            if (bestKey != null) {
+                return new CooldownSnapshot(bestKey, bestRemMs / 1000.0, Math.max(bestRemMs, bestInitMs) / 1000.0);
+            }
+            if (fallbackKey != null) {
+                return new CooldownSnapshot(fallbackKey, fallbackRemMs / 1000.0, Math.max(fallbackRemMs, fallbackInitMs) / 1000.0);
+            }
         } catch (Throwable ignored) {}
-        return 0.0;
+        return new CooldownSnapshot(null, 0.0, 0.0);
+    }
+
+    public double queryMythicLibCooldownSec(@NotNull Player player) {
+        return queryMythicLibCooldown(player).remainingSec();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -132,12 +195,12 @@ public class CombatHudService implements Listener {
         try {
             if (!meta.hasCustomModelData()) return;
             int cmd = meta.getCustomModelData();
-            if (cmd < 5001 || cmd > 5084) return;
+            if (cmd < 5001 || cmd > 5086) return;
             String name = meta.hasDisplayName()
                     ? net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(meta.displayName())
                     : next.getType().name().toLowerCase(Locale.ROOT);
             Component comp = mm.deserialize("<#f5c542>⚔</#f5c542> <white>" + mm.escapeTags(name)
-                    + "</white> <dark_gray>·</dark_gray> <#4ade80>SIAP [Klik Kanan]</#4ade80>");
+                    + "</white> <dark_gray>·</dark_gray> <#4ade80>SIAP " + formatTriggerHint(next.getType()) + "</#4ade80>");
             arbiter.send(player, ActionBarArbiter.Priority.AMBIENT, comp, 20);
         } catch (Throwable ignored) {}
     }
