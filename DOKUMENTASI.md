@@ -5,7 +5,7 @@
 > **Primary Branch:** `main`
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom).
 > **Tagline:** `The Peak Civilizations`
-> **Dokumentasi Terakhir:** 20 Desember 2026 (Sinkronisasi Penuh V5.6 — Native Java RPG UX, RP V5.6 & `201/201` JUnit PASS)
+> **Dokumentasi Terakhir:** 22 Desember 2026 (Sinkronisasi Penuh V6.2 — Combat Overhaul, RP V6.2 `7a8d16d8`, Codex Memancing & Reset Pra-Rilis)
 > **Riwayat Perubahan & Handoff AI:** Lihat [CHANGELOG.md](file:///c:/Users/Friel/Documents/Rifqi%20Ariansyah/Apexsions/CHANGELOG.md) untuk detail kronologis pembaruan.
 
 Dokumen ini adalah **Single Source of Truth** untuk seluruh pengembang dan AI Coding Agent. Dokumen ini merangkum arsitektur, konfigurasi server, kredensial produksi, standar keamanan, sistem webstore, BlueMap, dual-theme, serta 9 plugin Minecraft secara komprehensif.
@@ -179,7 +179,7 @@ Struktur modul berada di folder `Minecraft/plugins/`:
    - **Plugin Spoofing & Security (`/pl`, `/plugins`, `/ver`):** Intersepsi cerdas untuk pemain biasa menampilkan spoofing **38 Provinsi di Indonesia** lengkap dengan hover info, sementara staf/admin (`apexsions.admin` / OP) tetap dapat melihat daftar plugin aktual server.
    - **Single-Player Sleep Subsystem (`com.apexsions.core.sleep.*`):** Mekanisme tidur cukup 1 pemain di kasur untuk mempercepat malam (`PLAYERS_SLEEPING_PERCENTAGE = 0`), menjaga animasi tidur vanilla (~5 detik), sinkronisasi kamera Bedrock/Geyser, reset phantom timer, siaran MiniMessage dinamis dengan debounce cooldown per world (10s), pembersihan badai petir otomatis saat fajar, dan kompatibilitas vanish.
    - **Universal Essentials-Style PlayerResolver (`com.apexsions.core.util.PlayerResolver`):** Resolusi nama pemain serba guna untuk seluruh perintah suite (misal `/claim trust <player>`, `/ac inspect <player>`, `/pay <player>`, dll) dengan pembersihan awalan titik Bedrock (`.Player`), pencocokan parsial/fuzzy (misal `king` -> `Kingambit`), lookup offline aman, dan dual tab-completion.
-   - **3D Weapons Armory (`/weapon`), PacketEvents 0ms Cosmetics (`/cosmetics`), V5.5 Custom HUD & V5.6 7-Zone `ScreenChoreographer`:** `51` senjata/alat/perisai 3D unik + efek tebasan 3D serangan dasar, tracking sayap mulus & virtual Armor Skin, BossBar kompas 16-sektor, Ribbon Banners, 8 Painted Chest Menus, `/hud` 36-slot (11 toggle), 6 bingkai tooltip 9-slice, `ActionBarArbiter`, zero-disk `NativeToastManager`, `NativeDialogManager` (`/apexdialogcb`), `FloatingCombatTextManager`, `CombatHudService`, `ServerLinksManager` (`/links`), `ApexsionsAudioManager` (`/music`), `/guide`, `/rules`, dan koreografi World Boss (`/ac bossbanner`).
+   - **Weapons Armory (`/weapon`), `HMCCosmetics 2.9.3` Bridge (`/cosmetics`), Custom HUD (`kingdom_hud_v1`), V5.6 `ScreenChoreographer` & V6.2 Combat Overhaul:** `53` senjata/alat/perisai terintegrasi `MMOItems` + `MythicLibSkillVfxBridge`, tebasan dasar mengikuti bidikan penuh tanpa sentak kamera, cooldown ActionBar nyata (`CooldownMap`), `65` kosmetik (`Oraxen` armor skins), BossBar kompas 16-sektor, container gelap, `/hud` 36-slot, `/links`, `/music`, `/guide`, `/rules`, dan `/ac bossbanner`.
 2. **`ApexsionsChat`** (`com.apexsions.chat.*`):
    - Kyori MiniMessage formatting, Chat Channels (`Global`, `Kingdom`, `Staff`).
    - Settings GUI (`/channel settings`), Profile Hub (`/channel profile`), Show Item (`/showitem`), Offline Mail (`/mail`).
@@ -211,8 +211,8 @@ Struktur modul berada di folder `Minecraft/plugins/`:
 8. **`ApexsionsCrates`** (`com.apexsions.crates.*`):
    - Toko Kunci (`/crateshop`), Animasi pembukaan berbasis paket, milestone rewards.
 9. **`ApexsionsFishing`** (`com.apexsions.fishing.*`):
-   - **Ultimate Fusion Fishing (V5.4–V5.6):** `36` spesies ikan 3D (`CMD 3001–3036`), `15` joran 3D, `10` pelampung kosmetik 3D (`CMD 2101–2110`, `/fish bobber give`), **Minigame HUD Pixel-Art 3-Mode** (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`) dengan kunci `ActionBarArbiter` P4, dan Hub 54-slot berlukis.
-   - **Scales, Entropy & 8 Rod Augments:** Evaluasi bobot/skala (`/fish scales`), ekstraksi Entropy (`/fish gut`), 8 socket Augment Joran (`/fish augment`), Daily Bounties (`/fish bounty`), Global Surge (`/fish surge`), dan turnamen Derby (`/fish derby`).
+   - **Ultimate Fusion Fishing (V5.4–V6.0):** `48` spesies ikan 3D (`CMD 3001–3048` di Water/Lava/Void), `15` joran, `10` pelampung kosmetik (`CMD 2101–2110`, `/fish bobber give`), **Minigame HUD 4-Mode** (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`, QTE `DIRECTION_DANCE`) dengan kunci `ActionBarArbiter` P4, Hub 3-tingkat (`U+E450..E454`), panduan `/fish guide [1..4]`, serta Web Codex `/guide/fishing`.
+   - **Scales, Entropy, Augments & Wave 2:** Evaluasi bobot/skala (`/fish scales`), ekstraksi Entropy (`/fish gut`), 6 Entropy Skills, 10 Augment Joran (`/fish augment`), Delivery, Fishfinder & Angler Armor Set, Fish Trap, Fishing Totem, Daily Bounties (`/fish bounty`), Global Surge (`/fish surge`), dan turnamen Derby 5-mode (`/fish derby`).
    - **3-Class Hybrid Auto-Fish (`/autofish`):** `NATIVE`, `RANK_HYBRID`, dan `MANUAL_ONLY` (`apexsions.fishing.autofish.bypass` default `false`), F2P Auto-Trash + Sovereign+ Auto-Sell overflow (`apexsions.fishing.autosell.overflow`, melindungi `LEGENDARY`/`SECRET`), Virtual Bait Quota (`/fish bait`), Fishing Vault 1–30 halaman (`/vault`), Pasar Ikan (`/fish sell`), serta integrasi V5.6 (tooltip rarity, toast tangkapan langka, & floating 3D catch text).
 
 #### Build & Deploy Plugin (Cloud-First — Zero Laptop Lag)
@@ -1015,3 +1015,19 @@ Pembaruan besar lintas PR #12 hingga PR #19 (`main @ a906e848`, 20 Desember 2026
    - **`ServerLinksManager` & `ApexsionsAudioManager`:** Menu tautan resmi di layar ESC Pause (`/links`) dan audio ducking 4-level + musik boss 60 blok (`/music`).
    - **Menu `/hud` 36-Slot & Koreografi Boss:** 11 toggle `HudPreferenceStore`, sub-perintah `/ac toast|dialog|tooltip`, dan 6 World Boss MythicMobs terhubung ke `/ac bossbanner` pada `~onSpawn`.
    - **Resource Pack Java V5.6 & CI:** `https://web.apexsions.com/pack/apexsions-rp-55f7bd90.zip` (`19,520,269 B`, SHA-1 `55f7bd900714cd8aa99f53bb91eb5e0a6513f04d`, UUID `dfc6a329-b764-4c23-a7e6-18ee8411b5ae`, `5,379` file, `14` audio OGG Vorbis via `scripts/build_ui_hud_v56_layer.py`). Cloud CI Run #94/#95: **`201/201` JUnit 5 PASS** (`Core 102`, `Fishing 50`, `Chat 23`, `Shop 12`, `Media 6`, `Battlepass 5`, `Economy 3`; `CustomEnchants` & `Crates` clean compile/shade).
+
+---
+
+## ⚔️ 26. Ekosistem V5.7–V6.2: HMCCosmetics, Ultimate Fishing Wave 2, Kingdom Artisan HUD & Combat Overhaul
+
+Pembaruan lintas PR #21 hingga PR #32 (`main @ ad6859b9`, 21–22 Desember 2026) membawa integrasi kosmetik native, ekspansi penuh memancing, tampilan HUD bergaya `kingdom_hud_v1`, dan perombakan mekanik tempur:
+
+1. **`HMCCosmetics 2.9.3` & `nightcore 2.16.7` Crates (V5.7–V5.8, PR #21–#26):**
+   - Bridge native `HMCCosmetics 2.9.3` + `HibiscusCommons 0.9.4` mengelola `65` kosmetik (termasuk `16` skin armor `Oraxen`), sementara `ApexsionsCrates` bermigrasi ke `nightcore 2.16.7` (`6` kunci peti). Senjata drop boss Soul Knight (`5085..5086`) menambah katalog `/weapon` menjadi **`53` senjata MMOItems** dengan penjaga imutabilitas `11/11` badge rank V5.7 (`U+E101..U+E10B`).
+2. **Ultimate Fusion Fishing Wave 1–2 & Web Codex (V5.9–V6.0, PR #27–#30):**
+   - Menambahkan **`48` ikan true 3D** (`CMD 3001–3048`, Water/Lava/Void), QTE `DIRECTION_DANCE`, 6 Entropy Skills, Deliveries, Fishfinder (`2201`) & Angler Armor Set, Fish Trap (`2202`), Fishing Totem, Derby 5-mode, Hub `/fish` 3-tingkat (`U+E450..E454`), panduan `/fish guide [1..4]`, serta halaman web **Codex Memancing** (`/guide/fishing`) tanpa label `"3D"` redundan di UI pemain.
+   - `WorldEdit` `navigation-wand` diubah ke `minecraft:air` agar kompas panduan tidak memicu teleport tak sengaja.
+3. **Kingdom Artisan HUD & V6.2 Combat Overhaul (V6.1–V6.2, PR #31–#32):**
+   - `scripts/build_v60_full_hud_and_fixes.py` menghasilkan **Resource Pack Java V6.2** di Cloudflare Pages CDN: **`https://pack.apexsions.com/apexsions-rp-7a8d16d8.zip`** (`20,678,071 B`, `19.72 MB`, SHA-1 `7a8d16d8c5da08d13e6ffef8da2d9ff5d9a0463d`, UUID `31b06dcb-005c-4be4-8481-163c35a5ea58`, `6,103` file, `13/13` sprite `kingdom_hud_v1` identik, `boss_bar/pink_*` alpha `(0,0)`, CMD `5086` di `netherite_sword`).
+   - `ApexsionsCore` V6.2 menghadirkan `MythicLibSkillVfxBridge` (`SkillCastEvent`), tebasan dasar mengikuti bidikan penuh tanpa sentak kamera, cooldown ActionBar nyata (`CooldownMap`), SafeZone Lobby PvP cancel + burst cap `14.0`, `SOULKNIGHT_SPEAR` -> `NETHERITE_SWORD`, serta perbaikan 7 YAML live (`MMOItems` & `MythicMobs`, **`193` skill loaded**, `0` warning V6.2).
+   - Reset data pemain pra-rilis (`2026-12-22`) selesai di Raznar & Azuriom MariaDB, menyisakan hanya 3 admin Conclave (`FrieLLL`, `NuevaID`, `KazrienVall`).

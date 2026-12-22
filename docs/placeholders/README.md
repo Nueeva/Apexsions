@@ -23,7 +23,7 @@ Klik tautan berkas di bawah untuk membuka dokumentasi mendalam masing-masing plu
 | [ApexsionsShop.md](./ApexsionsShop.md) | **ApexsionsShop** | `%apexsionsshop_*%` | Tarif pajak pasar kerajaan (`tax_rate`), pajak murni, total item terdaftar, jumlah kategori toko, serta kondisi cuaca dinamis pengubah harga pasar. |
 | [ApexsionsMedia.md](./ApexsionsMedia.md) | **ApexsionsMedia** | Status & Integrasi | Integrasi banner interaktif, raytrace hover glow, URL action links, serta konsumsi placeholder PAPI dalam metadata banner. |
 | [ApexsionsCustomEnchants.md](./ApexsionsCustomEnchants.md) | **ApexsionsCustomEnchants** | Status & Integrasi | Status integrasi placeholder untuk sistem custom enchantment, trigger set perlengkapan, dan lore item. |
-| [ApexsionsFishing.md](./ApexsionsFishing.md) | **ApexsionsFishing** | `%apexsionsfishing_*%` | Statistik tangkapan `36` ikan 3D, jurnal, brankas, umpan virtual, **Entropy**, **Combo**, **Pity**, status **Global Surge** & **Derby**, zona memancing, tier Auto-Fish, dan rank Top Angler. |
+| [ApexsionsFishing.md](./ApexsionsFishing.md) | **ApexsionsFishing** | `%apexsionsfishing_*%` | Statistik tangkapan `48` spesies ikan (Water/Lava/Void), jurnal, brankas, umpan virtual, **Entropy**, **Combo**, **Pity**, status **Global Surge** & **Derby**, zona memancing, tier Auto-Fish, dan rank Top Angler. |
 
 ---
 
