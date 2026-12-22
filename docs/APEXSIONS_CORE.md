@@ -386,15 +386,15 @@ Engine utilitas resolusi nama pemain serbaguna (`com.apexsions.core.util.PlayerR
 
 ---
 
-## ✨ 19. 3D Armory (`/weapon`), 0ms Cosmetics (`/cosmetics`), Custom HUD & Native Java RPG UX (V5.3–V5.6)
+## ✨ 19. Armory Senjata (`/weapon`), `HMCCosmetics` Bridge, Kingdom HUD & V6.2 Combat Overhaul (V5.3–V6.2)
 
-- **3D Weapons Armory (`/weapon`) & Skill Stack:** `51` senjata/alat/perisai 3D unik terintegrasi dengan `MythicLib 1.7.1`, `MMOItems 6.10.1`, dan `MythicMobs` (`128` skill aktif, efek tebasan 3D serangan dasar bergaya Brutal Legends, anti double-trigger).
-- **PacketEvents 0ms Cosmetics (`/cosmetics`):** Tracking sayap mulus mengikuti badan & turun saat jongkok, plus virtual Armor Skin berbasis paket instan (`PlayerArmorChangeEvent`), aman bersama deferral `Vulcan 2.9.7.30`.
-- **V5.5 Custom HUD & Painted Menus:** BossBar kompas 16-sektor (isolasi font ASCII `minecraft:default`), Ribbon Banners, 8 Painted Chest Menus (filler `PAPER` CMD `9901` transparan), 5 placeholder PAPI (`%apexsions_icon_rupiah/diamond/entropy%`, `%apexsions_hud_zone/compass%`), dan baris `ENTROPY` di TAB Java/Bedrock.
+- **Armory Senjata (`/weapon`) & Skill Stack:** `53` senjata/alat/perisai terintegrasi dengan `MythicLib 1.7.1`, `MMOItems 6.10.1`, dan `MythicMobs 5.14.0` (`193` skill aktif, `49` mob). V6.2 menambahkan `MythicLibSkillVfxBridge` (`SkillCastEvent` -> visual skill kustom & grace anti-cheat `3.5s`), tebasan dasar full-3D-aim tanpa sentak kamera (`applyMicroRecoil` no-op), cooldown ActionBar nyata (`CooldownMap`), SafeZone Lobby PvP cancel + burst cap `14.0`, dan `SOULKNIGHT_SPEAR` (`5086`) pada `NETHERITE_SWORD`.
+- **Kosmetik (`/cosmetics`):** Native bridge `HMCCosmetics 2.9.3` (`65` kosmetik + `16` skin armor `Oraxen`, `CosmeticDisplayManager` sebagai cadangan otomatis) dengan deferral `Vulcan 2.9.7.30`.
+- **V5.5–V6.1 Custom HUD & Painted Menus:** BossBar kompas 16-sektor, Ribbon Banners, container & sprite artisan `kingdom_hud_v1` (`13/13` identik, `boss_bar/pink_*` alpha `(0,0)`), 5 placeholder PAPI (`%apexsions_icon_rupiah/diamond/entropy%`, `%apexsions_hud_zone/compass%`), dan baris `ENTROPY` di TAB Java/Bedrock.
 - **V5.6 7-Zone `ScreenChoreographer` (Zero `PacketEvents` di Luar Core):**
   - `TooltipStyleManager` (6 bingkai 9-slice: `legendary`, `mythic`, `secret`, `boss`, `arcane`, `royal`; melindungi filler CMD `9901`).
   - `ActionBarArbiter` (`P4 > P3 > P2 > P1`) menjaga prioritas minigame memancing & kombo tempur.
   - `NativeToastManager` (zero-disk `UpdateAdvancements`, FIFO maks-2 / 2,5 detik + fallback chat Bedrock).
   - `NativeDialogManager` + `PacketEventsDialogSender` (Java `>=1.21.6`, callback sekali pakai `/apexdialogcb`, `/guide`, `/rules`, konfirmasi tunggal `/kingdom`).
   - `FloatingCombatTextManager` (cap `80`, menggantikan angka abu-abu ganda `MythicLib`), `CombatHudService`, `ServerLinksManager` (ESC Pause + `/links`), `ApexsionsAudioManager` (4-level ducking + `/music`), dan menu `/hud` 36-slot (11 toggle `HudPreferenceStore`).
-  - Resource Pack Java V5.6 live: `https://web.apexsions.com/pack/apexsions-rp-55f7bd90.zip` (`19.52 MB`, SHA-1 `55f7bd900714cd8aa99f53bb91eb5e0a6513f04d`, `14` OGG SFX/BGM).
+  - Resource Pack Java V6.2 live: `https://pack.apexsions.com/apexsions-rp-7a8d16d8.zip` (`19.72 MB`, SHA-1 `7a8d16d8c5da08d13e6ffef8da2d9ff5d9a0463d`, UUID `31b06dcb-005c-4be4-8481-163c35a5ea58`, `6,103` file, `14` OGG SFX/BGM).

@@ -329,10 +329,10 @@ Modul `ApexsionsCore` mengintegrasikan sistem keamanan dan anti-cheat lapis pert
 
 ---
 
-## ✨ Ekspansi V5.3–V5.6 (Armory 3D, Custom HUD & Native Java RPG UX)
+## ✨ Ekspansi V5.3–V6.2 (Armory, `HMCCosmetics`, Kingdom HUD & Combat Overhaul)
 
 Dokumentasi menyeluruh fitur terbaru tersedia di [`docs/APEXSIONS_CORE.md`](../../../docs/APEXSIONS_CORE.md) dan [`DOKUMENTASI.md`](../../../DOKUMENTASI.md):
 
-- **3D Weapons Armory (`/weapon`) & 0ms Cosmetics (`/cosmetics`):** `51` senjata/alat/perisai 3D unik (`MythicLib 1.7.1`, `MMOItems 6.10.1`, `MythicMobs` `128` skill) plus virtual Armor Skin & tracking sayap mulus via `PacketEvents`.
-- **V5.5 Custom HUD & Painted Menus (`/hud`):** BossBar kompas 16-sektor, Ribbon Banners, 8 Painted Chest Menus (filler `PAPER` CMD `9901`), 5 placeholder PAPI (`%apexsions_icon_rupiah/diamond/entropy%`, `%apexsions_hud_zone/compass%`), dan relational `%rel_apexsions_rank_glyph%`.
+- **Armory Senjata (`/weapon`), `HMCCosmetics 2.9.3` (`/cosmetics`) & V6.2 Combat Overhaul:** `53` senjata/alat/perisai (`MythicLib 1.7.1`, `MMOItems 6.10.1`, `MythicMobs 5.14.0` `193` skill), `MythicLibSkillVfxBridge`, tebasan dasar full-3D-aim tanpa sentak kamera, real `CooldownMap` ActionBar, SafeZone PvP cancel + burst cap `14.0`, `SOULKNIGHT_SPEAR` (`5086`) pada `NETHERITE_SWORD`, serta `65` kosmetik (`Oraxen` armor skins).
+- **V5.5–V6.1 Custom HUD & Painted Menus (`/hud`):** BossBar kompas 16-sektor, Ribbon Banners, sprite artisan `kingdom_hud_v1` & container gelap, 5 placeholder PAPI (`%apexsions_icon_rupiah/diamond/entropy%`, `%apexsions_hud_zone/compass%`), dan relational `%rel_apexsions_rank_glyph%`.
 - **V5.6 7-Zone `ScreenChoreographer`:** `TooltipStyleManager` (6 bingkai 9-slice), `ActionBarArbiter` (`P4 > P3 > P2 > P1`), `NativeToastManager`, `NativeDialogManager` (`/apexdialogcb`, `/guide`, `/rules`), `FloatingCombatTextManager` (cap 80), `CombatHudService`, `ServerLinksManager` (`/links`), `ApexsionsAudioManager` (`/music`), serta `/ac portal|toast|dialog|tooltip|bossbanner`.

@@ -21,7 +21,7 @@ Seluruh placeholder `ApexsionsFishing` bersifat **non-blocking** dan **thread-sa
 | `%apexsionsfishing_entropy%` | - | Integer | `1450` | Saldo Fishing Entropy milik pemain (dari tangkapan & `/fish gut`, dipakai di `/fish augment`). |
 | `%apexsionsfishing_autofish%` | `auto_fishing` | Boolean | `true` / `false` | Status toggle Auto-Catch pribadi pemain (`/autofish` / `/fish toggle`). |
 | `%apexsionsfishing_journal_discovered%` | - | Integer | `11` | Jumlah spesies unik yang sudah tercatat di Jurnal Ikan pemain. |
-| `%apexsionsfishing_journal_total%` | - | Integer | `36` | Total seluruh spesies ikan 3D yang terdaftar di `loot.yml`. |
+| `%apexsionsfishing_journal_total%` | - | Integer | `48` | Total seluruh spesies ikan (Water/Lava/Void) yang terdaftar di `loot.yml`. |
 | `%apexsionsfishing_top_angler_rank%` | - | String | `#3` atau `Unranked` | Peringkat pemain di papan skor Top Angler (diambil dari cache async 60 detik, staf/OP disaring keluar). |
 | `%apexsionsfishing_in_zone%` | - | Boolean | `true` / `false` | Status apakah pemain sedang berada di dalam Zona Memancing resmi. |
 | `%apexsionsfishing_zone_name%` | - | String (Plain) | `Danau Spawn` atau `-` | Nama tampilan zona memancing saat ini (tanpa tag MiniMessage). |

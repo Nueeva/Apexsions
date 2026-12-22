@@ -4,10 +4,10 @@
 > **Repository:** `Nueeva/Apexsions`  
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom)  
 > **Tagline:** `The Peak Civilizations`  
-> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 20 Desember 2026)
+> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 22 Desember 2026)
 > **Format:** Berdasarkan standar [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
-Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (20 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
+Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (22 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
 
 ---
 
@@ -33,6 +33,63 @@ Bagi AI Agent atau developer yang melanjutkan pekerjaan di repositori ini, perha
 5. **Kebijakan Git & Git Safety Mandate:**
    - Selalu lakukan validasi lokal sebelum commit.
    - **DILARANG push langsung ke branch main/master.** Mandate lama auto-push dicabut dan diganti. Seluruh pekerjaan wajib menggunakan branch baru (`audit/YYYY-MM-roundN`, `feat/...`, `fix/...`) dan diajukan lewat Pull Request (PR). Pengecualian satu-satunya adalah apabila user secara eksplisit memberikan instruksi tertulis "push ke main" di pesan pada saat itu.
+
+---
+
+## ⚔️ V6.2 Combat & Weapon Mechanics Overhaul + Pre-Release Reset [v6.2.0]
+> **Tanggal:** 22 Desember 2026 · **Commit:** `ad6859b9` (PR #32) · **Status:** Live on Raznar (`Done 46.916s`, `0` error V6.2)
+
+### Changed & Fixed
+- **Basic Attack Alami (`VfxDisplayManager`):** Tebasan `spawnDiagonalSlash` mengikuti penuh bidikan 3D (`pitch` + `yaw`, `1.90` blok di depan mata), skala lebih ringkas (`0.52x`, `5` tick), dan `applyMicroRecoil` dinonaktifkan (*no-op*) agar kamera tidak pernah disentak.
+- **Combo, Ayunan & PvP (`LegendaryWeaponManager`):** `soulknight_spear` (`5086`) dipindah dari `TRIDENT` ke `NETHERITE_SWORD` (tidak lagi terlempar saat klik kanan); combo dibatasi `attackCooldown >= 0.55`; ayunan kosong hanya pada `LEFT_CLICK_AIR` (`>= 0.70`); SafeZone Lobby (`lobby`/`spawn`) membatalkan damage PvP; burst PvP dibatasi maksimal `14.0`; `earth_shield` parry, `<35%` HP Awakening Shield, dan `tryEvolveHeldWeapon` kini mengenali senjata MMOItems.
+- **MythicLib Skill VFX Bridge (`MythicLibSkillVfxBridge` & `WeaponSkillEngine`):** Hook refleksi `SkillCastEvent` (`MONITOR`) memberi grace anti-cheat mobilitas `3.5s`, memutar visual skill kustom (`playMmoSkillVisual`, `0` duplikasi damage/velocity), dan mengalirkan seluruh ActionBar lewat `ActionBarArbiter`.
+- **Cooldown ActionBar Nyata (`CombatHudService`):** Memindai seluruh key aktif `CooldownMap` (`getCooldownKeys()` / `getInfo()`), menampilkan hint tombol sesuai jenis senjata, dan memperluas HUD switch ke CMD `5001..5086`.
+- **Resource Pack V6.2 (`apexsions-rp-7a8d16d8.zip`):** `20,678,071 B`, SHA-1 `7a8d16d8c5da08d13e6ffef8da2d9ff5d9a0463d`, UUID `31b06dcb-005c-4be4-8481-163c35a5ea58`, `6,103` file — memetakan CMD `5086` di `netherite_sword` (fallback `trident` tetap utuh).
+- **7 Config Live Raznar (`MMOItems` & `MythicMobs`):** Mematikan 6 `item-ability` & `two-handed-item-restriction`; mengaktifkan melee `STAFF`/`WAND` serta mematikan `staff_default`, `staff_special_attack`, `gauntlet_special_attack`; memindahkan `ability2` `BOW`/`CROSSBOW` dan `EARTH_SHIELD` ke `SHIFT_LEFT_CLICK` (`EARTH_CROSSBOW` -> `THORN_ARROW`/`EMERALD_VOLLEY`); mengganti `158` filter `ignore=players` ke `targetself=false`, `6` `leap` ke `lunge @forward`, serta menghapus self-prison (`Frozen_Tomb`), self-stun (`Dark_Ritual`), self-harm (`Blood_For_Blood`/`Bloodburst`), `fieldofview`, `CancelIfNoTargets`, delay 5s (`Muscle_Memory`), dan `@targetlocation` arah langit (`193` skill loaded, `0` warning V6.2).
+- **Pre-Release Player Data Reset (`2026-12-22`):** Menyisakan hanya 3 admin Conclave (`FrieLLL`, `NuevaID`, `KazrienVall`); menghapus 6 akun non-admin/playtest di SQLite Raznar & MariaDB Azuriom (`/leaderboard` bersih, kas reset `0`).
+
+---
+
+## 🎨 Authentic Kingdom Artisan HUD & Container Craft [v6.1.0]
+> **Tanggal:** 22 Desember 2026 · **Commit:** `beb6a5c5` (PR #31) · **Status:** Superseded by V6.2 RP
+
+### Changed & Fixed
+- Memutakhirkan sprite HUD native, XP/Jump/Boss bar, indikator serangan pedang `18×18`, serta pengait container/toast gelap mengikuti gaya piksel `kingdom_hud_v1` (`13/13` sprite identik), plus perbaikan transparansi `heart/half` & `food_half` (`apexsions-rp-0b364974.zip`).
+
+---
+
+## 🧭 Full Native RPG HUD, 48 3D Fish, Bugfixes & 3-Layer Fishing Guide [v6.0.0]
+> **Tanggal:** 22 Desember 2026 · **Commit:** `f2afda30` (PR #30) · **Status:** Live on Raznar & Web Synced
+
+### Added & Fixed
+- Memulihkan `48/48` ikan true 3D (`CMD 3001–3048`), `16/16` ikon armor `Oraxen`, memperbaiki fallback `compass`/`barrel`/`trident`/`shield` serta model `5085`/`5086`, dan mengubah `WorldEdit` `navigation-wand` ke `minecraft:air`.
+- Menambahkan Hub `/fish` 3-tingkat, panduan dalam game `/fish guide [1..4]` + toast 4-langkah, serta halaman **Codex Memancing** di web (`/guide/fishing`, `GuideController`, `fishing-guide.blade.php`, kamus dwibahasa `app.js`).
+- Menghapus label `"3D"` yang redundan dari seluruh teks UI pemain, banner RP, dan web Codex.
+
+---
+
+## 🌊 Ultimate Fusion Fishing Wave 1 & Wave 2 [v5.9.0]
+> **Tanggal:** 22 Desember 2026 · **Commits:** `4d40a994` (PR #27), `7e1f171f` (PR #28) · **Status:** Live on Raznar
+
+### Added
+- **Wave 1 (`PR #27`):** Memancing Lava/Void (`CMD 3037–3048`), mode minigame ke-4 QTE `DIRECTION_DANCE` (`PlayerInputEvent`), Spots, Sea Creatures, Leap, dan glyph HUD (`apexsions-rp-56d1df33.zip`).
+- **Wave 2 (`PR #28`):** 6 Entropy Skills, Deliveries, Fishfinder (`2201`) & Angler Armor Set, Fish Trap (`2202`), Fishing Totem, Derby 5-mode, 10 augments, dan 5 menu berlukis (`U+E450..E454`).
+
+---
+
+## 🗡️ Soul Knight Weapons, `nightcore 2.16.7` Crates & Rank Badge Guard [v5.8.0]
+> **Tanggal:** 21 Desember 2026 · **Commits:** `c4b7c32f` (PR #23), `3e649ca3` (PR #24), `d93e7040` (PR #26) · **Status:** Live on Raznar
+
+### Added & Fixed
+- Menambahkan senjata drop boss Soul Knight (`5085..5086`), UI BattlePass berlukis, migrasi `ApexsionsCrates` ke `nightcore 2.16.7` (6 kunci peti), serta penjaga hash imutabel agar 11 badge rank V5.7 (`U+E101..U+E10B`) tetap utuh.
+
+---
+
+## 🪽 `HMCCosmetics 2.9.3` Native Bridge & Unified MMOItems Armory [v5.7.0]
+> **Tanggal:** 21 Desember 2026 · **Commit:** `b2ddec7d` (PR #21) · **Status:** Live on Raznar
+
+### Added
+- Integrasi native `HMCCosmetics 2.9.3` + `HibiscusCommons 0.9.4` (`65` kosmetik termasuk `16` skin armor `Oraxen`, `CosmeticDisplayManager` sebagai cadangan otomatis), penyatuan dispenser `/weapon` ke `MMOItems` (`53` senjata), dan kalibrasi 11 badge rank V5.7.
 
 ---
 

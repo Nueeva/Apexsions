@@ -14,7 +14,7 @@ WEB_ROOT="/var/www/azuriom"
 echo "[1/4] Syncing Website/ from GitHub (${BRANCH}) into ${CACHE_DIR}..."
 if [ ! -d "${CACHE_DIR}/.git" ]; then
   git clone --depth=1 --filter=blob:none --sparse --branch "${BRANCH}" "${REPO_URL}" "${CACHE_DIR}"
-  git -C "${CACHE_DIR}" sparse-checkout set Website
+  git -C "${CACHE_DIR}" sparse-checkout set Website scripts
 else
   git -C "${CACHE_DIR}" fetch origin "${BRANCH}" --depth=1
   git -C "${CACHE_DIR}" reset --hard "origin/${BRANCH}"
@@ -22,7 +22,13 @@ fi
 
 echo "[2/4] Syncing theme, public assets, and apexsions-bridge into ${WEB_ROOT}..."
 rsync -av --delete "${CACHE_DIR}/Website/themes/apexsions/" "${WEB_ROOT}/themes/apexsions/"
-rsync -av --delete "${CACHE_DIR}/Website/public/assets/themes/apexsions/" "${WEB_ROOT}/public/assets/themes/apexsions/"
+if [ -L "${WEB_ROOT}/public/assets/themes/apexsions" ]; then
+  echo "Public theme assets path is a symlink -> already updated via themes/apexsions/assets/."
+else
+  mkdir -p "${WEB_ROOT}/public/assets/themes/apexsions"
+  rsync -av --delete "${CACHE_DIR}/Website/themes/apexsions/assets/" "${WEB_ROOT}/public/assets/themes/apexsions/"
+  chown -R www-data:www-data "${WEB_ROOT}/public/assets/themes/apexsions"
+fi
 rsync -av --delete "${CACHE_DIR}/Website/plugins/apexsions-bridge/" "${WEB_ROOT}/plugins/apexsions-bridge/"
 
 echo "[3/4] Clearing Laravel/Azuriom caches and fixing permissions..."
@@ -33,7 +39,6 @@ php artisan config:clear
 php artisan route:clear
 chown -R www-data:www-data \
   "${WEB_ROOT}/themes/apexsions" \
-  "${WEB_ROOT}/public/assets/themes/apexsions" \
   "${WEB_ROOT}/plugins/apexsions-bridge" \
   "${WEB_ROOT}/storage" \
   "${WEB_ROOT}/bootstrap/cache"
