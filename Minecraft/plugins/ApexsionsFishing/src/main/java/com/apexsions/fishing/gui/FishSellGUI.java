@@ -97,6 +97,7 @@ public class FishSellGUI implements InventoryHolder {
 
     public void updateAppraisal() {
         int fishCount = 0;
+        int primeCount = 0;
         double totalWeight = 0.0;
         double totalPrice = 0.0;
 
@@ -105,18 +106,24 @@ public class FishSellGUI implements InventoryHolder {
             if (item != null && !item.getType().isAir() && plugin.getLootGenerator().isFish(item)) {
                 fishCount += item.getAmount();
                 totalWeight += plugin.getLootGenerator().getFishWeight(item) * item.getAmount();
-                totalPrice += plugin.getLootGenerator().getFishPrice(item);
+                double base = plugin.getLootGenerator().getFishPrice(item);
+                double eff = plugin.getLootGenerator().getEffectiveSellPrice(item);
+                if (eff > base + 0.01) primeCount += item.getAmount();
+                totalPrice += eff;
             }
         }
 
+        List<String> appLore = new ArrayList<>();
+        appLore.add("<gray>Ikan di kotak: <gold><bold>" + fishCount + " ekor</bold></gold></gray>");
+        appLore.add("<gray>Total bobot: <yellow>" + String.format(Locale.US, "%.2f", totalWeight) + " kg</yellow></gray>");
+        if (primeCount > 0) {
+            appLore.add("<gold>★ Termasuk " + primeCount + " Ikan Primadona (x1.5)!</gold>");
+        }
+        appLore.add("");
+        appLore.add("<yellow>Total pendapatan: <gold><bold>Rp " + String.format("%,d", Math.round(totalPrice)) + "</bold></gold></yellow>");
         inventory.setItem(SLOT_APPRAISAL, createGuiItem(Material.EMERALD,
                 "<#38bdf8><bold>Taksiran Harga Jual</bold></#38bdf8>",
-                List.of(
-                        "<gray>Ikan di kotak: <gold><bold>" + fishCount + " ekor</bold></gold></gray>",
-                        "<gray>Total bobot: <yellow>" + String.format(Locale.US, "%.2f", totalWeight) + " kg</yellow></gray>",
-                        "",
-                        "<yellow>Total pendapatan: <gold><bold>Rp " + String.format("%,d", Math.round(totalPrice)) + "</bold></gold></yellow>"
-                )));
+                appLore));
     }
 
     public void handleClick(@NotNull InventoryClickEvent event) {
@@ -237,7 +244,7 @@ public class FishSellGUI implements InventoryHolder {
         for (int i = 0; i < DROP_SLOTS_COUNT; i++) {
             ItemStack item = inventory.getItem(i);
             if (item != null && !item.getType().isAir() && plugin.getLootGenerator().isFish(item)) {
-                double price = plugin.getLootGenerator().getFishPrice(item);
+                double price = plugin.getLootGenerator().getEffectiveSellPrice(item);
                 if (price <= 0.0) continue;
                 slotsToSell.add(i);
                 count += item.getAmount();
@@ -285,7 +292,7 @@ public class FishSellGUI implements InventoryHolder {
         for (int i = 0; i < 36; i++) {
             ItemStack item = pInv.getItem(i);
             if (item != null && !item.getType().isAir() && plugin.getLootGenerator().isFish(item)) {
-                double price = plugin.getLootGenerator().getFishPrice(item);
+                double price = plugin.getLootGenerator().getEffectiveSellPrice(item);
                 if (price <= 0.0) continue;
                 slotsToSell.add(i);
                 count += item.getAmount();

@@ -163,6 +163,33 @@ public class FishingPlaceholderExpansion extends PlaceholderExpansion {
                 yield (derby != null && derby.isActive()) ? "true" : "false";
             }
 
+            case "derby_mode" -> {
+                FishingDerbyService derby = plugin.getDerbyService();
+                yield (derby != null && derby.isActive()) ? derby.getActiveMode().getDisplayName() : "-";
+            }
+
+            case "prime_fish" -> {
+                if (plugin.getPrimeFishDeliveryService() == null) yield "-";
+                java.util.List<String> names = new java.util.ArrayList<>();
+                for (String id : plugin.getPrimeFishDeliveryService().getPrimeFishIds()) {
+                    var f = plugin.getLootGenerator().getFishById(id);
+                    names.add(f != null ? stripMiniMessage(f.getDisplayName()) : id);
+                }
+                yield names.isEmpty() ? "-" : String.join(", ", names);
+            }
+
+            case "active_traps" ->
+                    String.valueOf(stats != null ? stats.getTraps().size() : 0);
+
+            case "skill_total" ->
+                    String.valueOf(stats != null ? stats.getTotalSkillLevels() : 0);
+
+            case "angler_pieces" -> {
+                Player online = player.isOnline() ? player.getPlayer() : null;
+                yield String.valueOf(plugin.getGearService() != null && online != null
+                        ? plugin.getGearService().countEquippedAnglerPieces(online) : 0);
+            }
+
             default -> null;
         };
     }

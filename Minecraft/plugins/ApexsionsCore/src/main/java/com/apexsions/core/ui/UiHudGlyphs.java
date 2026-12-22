@@ -37,12 +37,12 @@ public final class UiHudGlyphs {
     public static final String MENU_BP_REWARDS_54 = "\uE40D";
     public static final String MENU_BP_QUESTS_36 = "\uE40E";
 
-    // V5.9 Ultimate Fishing Painted Chest Menus (U+E440..U+E444)
-    public static final String MENU_FISH_HUB_54 = "\uE440";
-    public static final String MENU_FISH_SKILLS_36 = "\uE441";
-    public static final String MENU_FISH_DELIVERY_36 = "\uE442";
-    public static final String MENU_FISH_GEAR_45 = "\uE443";
-    public static final String MENU_FISH_TRAP_36 = "\uE444";
+    // V5.9 Ultimate Fishing Painted Chest Menus (U+E450..U+E454, clear of U+E440..E44F chat emojis)
+    public static final String MENU_FISH_HUB_54 = "\uE450";
+    public static final String MENU_FISH_SKILLS_36 = "\uE451";
+    public static final String MENU_FISH_DELIVERY_36 = "\uE452";
+    public static final String MENU_FISH_GEAR_45 = "\uE453";
+    public static final String MENU_FISH_TRAP_36 = "\uE454";
 
     // V5.8 Jeqo BattlePass UI Icons (PAPER CMDs 9910..9917)
     public static final int BP_ICON_QUESTBOOK = 9910;

@@ -7,6 +7,10 @@ import com.apexsions.fishing.gui.FishScalesGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
 import com.apexsions.fishing.gui.FishingBobberGUI;
 import com.apexsions.fishing.gui.FishingBountyGUI;
+import com.apexsions.fishing.gui.FishingDeliveryGUI;
+import com.apexsions.fishing.gui.FishingGearGUI;
+import com.apexsions.fishing.gui.FishingSkillsGUI;
+import com.apexsions.fishing.gui.FishingTrapGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.gui.RodAugmentGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
@@ -23,6 +27,7 @@ import com.apexsions.fishing.model.FishingRodData;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.FishingDerbyService;
+import com.apexsions.fishing.service.FishingGearService;
 import com.apexsions.fishing.service.FishingSpotService;
 import com.apexsions.fishing.service.FishingSurgeService;
 import com.apexsions.fishing.util.PlayerResolver;
@@ -135,6 +140,12 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                     handleChumCommand(sender, args);
                     return true;
                 }
+                case "gear" -> {
+                    if (args.length >= 2 && args[1].equalsIgnoreCase("give")) {
+                        handleGearGive(sender, args);
+                        return true;
+                    }
+                }
                 default -> {}
             }
         }
@@ -220,6 +231,27 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             case "bobber", "bobbers", "pelampung", "lure" -> {
                 new FishingBobberGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.2f);
+            }
+            case "skills", "skill", "keahlian" -> {
+                new FishingSkillsGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.85f, 1.2f);
+            }
+            case "delivery", "deliver", "prime", "primadona", "kontrak" -> {
+                new FishingDeliveryGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.1f);
+            }
+            case "gear", "radar", "fishfinder", "armor" -> {
+                new FishingGearGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.1f);
+            }
+            case "trap", "traps", "perangkap" -> {
+                new FishingTrapGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.BLOCK_BARREL_OPEN, 0.85f, 1.1f);
+            }
+            case "totem" -> {
+                if (plugin.getTotemService() != null) {
+                    plugin.getTotemService().showTotemGuideDialog(player);
+                }
             }
             case "toggle", "auto", "autofish", "afk" ->
                     handleToggleAutoFish(player, args.length >= 2 ? args[1] : null);
@@ -836,6 +868,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         switch (action) {
             case "start", "mulai" -> {
                 int minutes = 10;
+                FishingDerbyService.DerbyMode mode = null;
                 if (args.length >= 3) {
                     try {
                         minutes = Integer.parseInt(args[2]);
@@ -844,8 +877,20 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                         return;
                     }
                 }
-                derby.startDerby(minutes);
-                sender.sendMessage(plugin.prefixedMessage("<green>Turnamen Fishing Derby dimulai selama <yellow>" + Math.max(2, Math.min(60, minutes)) + " menit</yellow>.</green>"));
+                if (args.length >= 4) {
+                    mode = FishingDerbyService.DerbyMode.fromString(args[3]);
+                    if (mode == null) {
+                        sender.sendMessage(plugin.prefixedMessage("<red>Mode Derby tidak valid. Pilihan: RARITY_POINTS, BIGGEST_FISH, MOST_CATCHES, SMALLEST_FISH, TOTAL_WEIGHT.</red>"));
+                        return;
+                    }
+                }
+                if (mode != null) {
+                    derby.startDerby(minutes, mode);
+                } else {
+                    derby.startDerby(minutes);
+                }
+                sender.sendMessage(plugin.prefixedMessage("<green>Turnamen Fishing Derby (<aqua>" + derby.getActiveMode().getDisplayName()
+                        + "</aqua>) dimulai selama <yellow>" + Math.max(2, Math.min(60, minutes)) + " menit</yellow>.</green>"));
             }
             case "stop", "henti", "end" -> {
                 if (derby.stopDerby(true)) {
@@ -982,6 +1027,48 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         ));
     }
 
+    private void handleGearGive(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        if (args.length < 4) {
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Penggunaan: <white>/fish gear give <pemain> <fishfinder|fish_trap|angler_hat|angler_vest|angler_pants|angler_boots></white></yellow>"));
+            return;
+        }
+        Player target = PlayerResolver.resolveOnline(args[2]);
+        if (target == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Pemain '<target>' tidak sedang online.</red>",
+                    Placeholder.unparsed("target", args[2])
+            ));
+            return;
+        }
+        String gearId = args[3].toLowerCase(Locale.ROOT);
+        ItemStack item = null;
+        if ("fishfinder".equals(gearId) && plugin.getGearService() != null) {
+            item = plugin.getGearService().createFishfinderItem();
+        } else if ("fish_trap".equals(gearId) && plugin.getTrapService() != null) {
+            item = plugin.getTrapService().createTrapItem(1);
+        } else if (plugin.getGearService() != null) {
+            FishingGearService.AnglerPiece piece = FishingGearService.AnglerPiece.fromId(gearId);
+            if (piece != null) item = plugin.getGearService().createAnglerArmorItem(piece);
+        }
+        if (item == null) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Gear ID tidak valid. Pilihan: fishfinder, fish_trap, angler_hat, angler_vest, angler_pants, angler_boots.</red>"));
+            return;
+        }
+        Map<Integer, ItemStack> overflow = target.getInventory().addItem(item);
+        for (ItemStack left : overflow.values()) {
+            target.getWorld().dropItemNaturally(target.getLocation(), left);
+        }
+        sender.sendMessage(mm.deserialize(
+                plugin.getMessagePrefix() + "<green>Memberikan <yellow><gid></yellow> kepada <white><target></white>.</green>",
+                Placeholder.unparsed("gid", gearId),
+                Placeholder.unparsed("target", target.getName())
+        ));
+    }
+
     private boolean isAutoFishCommand(Command command, String label) {
         return command.getName().equalsIgnoreCase("autofish")
                 || label.equalsIgnoreCase("autofish")
@@ -1053,6 +1140,11 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             list.add("bait");
             list.add("bobber");
             list.add("bounty");
+            list.add("skills");
+            list.add("delivery");
+            list.add("gear");
+            list.add("trap");
+            list.add("totem");
             list.add("derby");
             list.add("surge");
             list.add("toggle");
@@ -1124,6 +1216,22 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             if (args.length == 3 && args[1].equalsIgnoreCase("start") && sender.hasPermission("apexsions.fishing.admin")) {
                 return List.of("5", "10", "15", "20").stream().filter(s -> s.startsWith(args[2])).toList();
             }
+            if (args.length == 4 && args[1].equalsIgnoreCase("start") && sender.hasPermission("apexsions.fishing.admin")) {
+                String pref = args[3].toUpperCase(Locale.ROOT);
+                return java.util.Arrays.stream(FishingDerbyService.DerbyMode.values())
+                        .map(Enum::name).filter(n -> n.startsWith(pref)).toList();
+            }
+        }
+
+        if (args[0].equalsIgnoreCase("gear") && sender.hasPermission("apexsions.fishing.admin")) {
+            if (args.length == 2) return List.of("give").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            if (args.length == 3 && args[1].equalsIgnoreCase("give")) return PlayerResolver.completePlayerNames(sender, args[2]);
+            if (args.length == 4 && args[1].equalsIgnoreCase("give")) {
+                String pref = args[3].toLowerCase(Locale.ROOT);
+                return List.of("fishfinder", "fish_trap", "angler_hat", "angler_vest", "angler_pants", "angler_boots")
+                        .stream().filter(s -> s.startsWith(pref)).toList();
+            }
+            return List.of();
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("toggle") || args[0].equalsIgnoreCase("auto")

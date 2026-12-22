@@ -5,6 +5,7 @@ import com.apexsions.core.level.xp.XpSource;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishingEnvironment;
+import com.apexsions.fishing.model.FishingSkill;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.service.FishingHudRenderer;
 import com.apexsions.fishing.service.LootGenerator;
@@ -261,7 +262,11 @@ public class FishingListener implements Listener {
                                 res.isSecret
                         );
                         boolean precCut = plugin.getRodManager().hasAugment(rod, com.apexsions.fishing.model.RodAugment.PRECISION_CUTTING);
-                        stats.addEntropy(LootGenerator.calculateCatchEntropy(res.lootItem.getRarity(), precCut));
+                        double entMult = 1.0 + FishingSkill.ENTROPY_HARVESTER.getTotalBonus(stats.getSkillLevel(FishingSkill.ENTROPY_HARVESTER.getId()));
+                        if (plugin.getGearService() != null) entMult += plugin.getGearService().getPlayerSetBonus(player).entropyBonus();
+                        if (plugin.getTotemService() != null) entMult += plugin.getTotemService().getTotemBonusAt(player.getLocation()).entropyBonus();
+                        long gainedEnt = Math.round(LootGenerator.calculateCatchEntropy(res.lootItem.getRarity(), precCut) * entMult);
+                        stats.addEntropy(gainedEnt);
                         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
                         if (plugin.getDerbyService() != null) {
                             plugin.getDerbyService().recordCatch(player, res.lootItem.getRarity(), res.weightKg);
@@ -307,6 +312,10 @@ public class FishingListener implements Listener {
                     ? Math.round(totalTarget * (zone.getXpMultiplier() - 1.0))
                     : 0L;
             long extraXp = rarityBonus + zoneExtra;
+            double xpMult = 1.0 + FishingSkill.EXPERIENCED_ANGLER.getTotalBonus(
+                    plugin.getVaultStorage().getStats(player.getUniqueId()).getSkillLevel(FishingSkill.EXPERIENCED_ANGLER.getId()));
+            if (plugin.getGearService() != null) xpMult += plugin.getGearService().getPlayerSetBonus(player).xpBonus();
+            extraXp = Math.round(extraXp * xpMult);
             if (extraXp > 0L) {
                 ApexsionsCoreProvider.get().addXp(player.getUniqueId(), extraXp, XpSource.FISHING);
             }
@@ -362,6 +371,35 @@ public class FishingListener implements Listener {
             return;
         }
         Action action = event.getAction();
+        ItemStack heldItem = event.getItem();
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            // V5.9 Fishfinder Radar (COMPASS CMD 2201)
+            if (heldItem != null && plugin.getGearService() != null
+                    && com.apexsions.fishing.service.FishingGearService.FISHFINDER_ID.equals(plugin.getGearService().identifyGearId(heldItem))) {
+                event.setCancelled(true);
+                event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+                plugin.getGearService().openFishfinderRadar(player);
+                return;
+            }
+            // V5.9 Fish Trap placement (BARREL CMD 2202)
+            if (action == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
+                    && heldItem != null && plugin.getTrapService() != null
+                    && plugin.getTrapService().isTrapItem(heldItem)) {
+                event.setCancelled(true);
+                event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+                plugin.getTrapService().tryPlaceTrap(player, event.getClickedBlock(), heldItem);
+                return;
+            }
+            // V5.9 Fishing Totem activation (Shift + Right-Click top block with Fishing Rod)
+            if (action == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
+                    && player.isSneaking() && heldItem != null && heldItem.getType() == Material.FISHING_ROD
+                    && plugin.getTotemService() != null
+                    && plugin.getTotemService().tryActivateTotem(player, event.getClickedBlock())) {
+                event.setCancelled(true);
+                event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+                return;
+            }
+        }
         if ((action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK)
                 && plugin.getCustomLiquidBobberService() != null
                 && plugin.getCustomLiquidBobberService().hasBitingCustomHook(player.getUniqueId())) {

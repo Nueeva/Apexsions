@@ -3,6 +3,7 @@ package com.apexsions.fishing.service;
 import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.FishingEnvironment;
+import com.apexsions.fishing.model.FishingSkill;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.RodAugment;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -226,7 +227,7 @@ public class CustomLiquidBobberService {
                         target, 3, 0.2, 0.15, 0.2, 0.04
                 );
                 if (s.biteTicksLeft <= 0) {
-                    s.waitTicks = computeWaitTicks(s.rodSnapshot, target);
+                    s.waitTicks = computeWaitTicks(player.getUniqueId(), s.rodSnapshot, target);
                     sendP4Prompt(player, "<gray>Ikan " + s.env.getDisplayName() + " lepas... tunggu sambaran baru.</gray>");
                 }
                 continue;
@@ -260,14 +261,14 @@ public class CustomLiquidBobberService {
         s.hook.setVisualFire(false);
         s.hook.setVelocity(new Vector(0, 0, 0));
         s.floatBaseY = (env == FishingEnvironment.LAVA) ? loc.getBlockY() + 0.85 : loc.getY();
-        s.waitTicks = computeWaitTicks(s.rodSnapshot, loc);
+        s.waitTicks = computeWaitTicks(player.getUniqueId(), s.rodSnapshot, loc);
         player.playSound(loc,
                 env == FishingEnvironment.LAVA ? Sound.BLOCK_FIRE_EXTINGUISH : Sound.BLOCK_AMETHYST_BLOCK_CHIME,
                 0.7f, env == FishingEnvironment.LAVA ? 1.2f : 1.5f);
         sendP4Prompt(player, "<" + env.getAccentHex() + "><bold>Mode " + env.getDisplayName() + " Fishing!</bold></" + env.getAccentHex() + "> <gray>Tunggu partikel mendekat lalu Klik Kanan.</gray>");
     }
 
-    private int computeWaitTicks(@Nullable ItemStack rod, @NotNull Location loc) {
+    private int computeWaitTicks(@NotNull UUID playerUuid, @Nullable ItemStack rod, @NotNull Location loc) {
         int baseSec = plugin.getRodManager().getCatchSpeed(rod);
         double sec = baseSec > 0 ? baseSec : 16.0;
         if (rod != null && rod.getType() == Material.FISHING_ROD) {
@@ -276,6 +277,10 @@ public class CustomLiquidBobberService {
             if (plugin.getRodManager().hasAugment(rod, RodAugment.SWIFT_LINE)) {
                 sec *= 0.85;
             }
+        }
+        int swiftLvl = plugin.getVaultStorage().getStats(playerUuid).getSkillLevel(FishingSkill.SWIFT_HANDS.getId());
+        if (swiftLvl > 0) {
+            sec *= (1.0 - FishingSkill.SWIFT_HANDS.getTotalBonus(swiftLvl));
         }
         double aura = plugin.getZoneManager() != null ? plugin.getZoneManager().getCommunityAuraBonus(loc) : 0.0;
         sec = Math.max(3.5, sec * (1.0 - aura));

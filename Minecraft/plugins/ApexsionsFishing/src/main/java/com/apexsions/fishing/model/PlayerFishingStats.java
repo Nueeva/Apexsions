@@ -1,8 +1,10 @@
 package com.apexsions.fishing.model;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +31,9 @@ public class PlayerFishingStats {
     private final Set<String> claimedBounties = new HashSet<>();
     private String selectedBobber = BobberCosmetic.MODE_AUTO;
     private final Set<String> unlockedBobbers = new HashSet<>();
+    private final Map<String, Integer> skillLevels = new HashMap<>();
+    private final Set<String> claimedDeliveries = new HashSet<>();
+    private final List<TrapRecord> traps = new ArrayList<>();
 
     public PlayerFishingStats(UUID uuid) {
         this.uuid = uuid;
@@ -279,5 +284,89 @@ public class PlayerFishingStats {
 
     public Set<String> getUnlockedBobbers() {
         return unlockedBobbers;
+    }
+
+    public int getSkillLevel(String skillId) {
+        if (skillId == null || skillId.isBlank()) return 0;
+        return Math.max(0, Math.min(FishingSkill.MAX_LEVEL,
+                skillLevels.getOrDefault(skillId.toLowerCase(Locale.ROOT), 0)));
+    }
+
+    public void setSkillLevel(String skillId, int level) {
+        if (skillId == null || skillId.isBlank()) return;
+        int clamped = Math.max(0, Math.min(FishingSkill.MAX_LEVEL, level));
+        String key = skillId.toLowerCase(Locale.ROOT);
+        if (clamped <= 0) {
+            skillLevels.remove(key);
+        } else {
+            skillLevels.put(key, clamped);
+        }
+    }
+
+    public Map<String, Integer> getSkillLevels() {
+        return skillLevels;
+    }
+
+    public int getTotalSkillLevels() {
+        int sum = 0;
+        for (int lvl : skillLevels.values()) {
+            sum += Math.max(0, Math.min(FishingSkill.MAX_LEVEL, lvl));
+        }
+        return sum;
+    }
+
+    public boolean hasClaimedDelivery(String claimKey) {
+        return claimKey != null && claimedDeliveries.contains(claimKey);
+    }
+
+    public void markDeliveryClaimed(String claimKey) {
+        if (claimKey != null && !claimKey.isBlank()) {
+            claimedDeliveries.add(claimKey);
+            if (claimedDeliveries.size() > 24) {
+                var it = claimedDeliveries.iterator();
+                while (claimedDeliveries.size() > 18 && it.hasNext()) {
+                    it.next();
+                    it.remove();
+                }
+            }
+        }
+    }
+
+    public Set<String> getClaimedDeliveries() {
+        return claimedDeliveries;
+    }
+
+    public List<TrapRecord> getTraps() {
+        return traps;
+    }
+
+    public void addTrap(TrapRecord record) {
+        if (record != null) {
+            traps.add(record);
+        }
+    }
+
+    public void replaceTrap(int index, TrapRecord record) {
+        if (record != null && index >= 0 && index < traps.size()) {
+            traps.set(index, record);
+        }
+    }
+
+    public TrapRecord removeTrapAtIndex(int index) {
+        if (index >= 0 && index < traps.size()) {
+            return traps.remove(index);
+        }
+        return null;
+    }
+
+    public boolean removeTrapAt(String worldName, int x, int y, int z) {
+        return traps.removeIf(t -> t.worldName().equals(worldName) && t.x() == x && t.y() == y && t.z() == z);
+    }
+
+    public void setTraps(List<TrapRecord> list) {
+        traps.clear();
+        if (list != null) {
+            traps.addAll(list);
+        }
     }
 }
