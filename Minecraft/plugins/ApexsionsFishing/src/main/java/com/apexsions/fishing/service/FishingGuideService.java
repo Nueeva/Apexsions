@@ -44,7 +44,7 @@ public class FishingGuideService {
             case 2 -> "<#fb923c><bold>Bab 2 · Air, Lava & Void</bold></#fb923c>";
             case 3 -> "<#c084fc><bold>Bab 3 · Entropy, Skill & Augment</bold></#c084fc>";
             case 4 -> "<#facc15><bold>Bab 4 · Radar, Armor, Trap & Totem</bold></#facc15>";
-            default -> "<#38bdf8><bold>Panduan Memancing 3D Apexsions</bold></#38bdf8>";
+            default -> "<#38bdf8><bold>Panduan Memancing Apexsions</bold></#38bdf8>";
         };
     }
 
@@ -61,8 +61,8 @@ public class FishingGuideService {
                     "<gray>Tip: Rank <gold>Ascendant+</gold> bisa memakai Auto-Catch (<white>/autofish</white>).</gray>"
             );
             case 2 -> List.of(
-                    "<white>Tiga Perairan & 48 Spesies 3D:</white>",
-                    "<aqua>• Air (Overworld):</aqua> <gray>36 ikan 3D (Sungai, Pantai, Laut Dalam).</gray>",
+                    "<white>Tiga Perairan & 48 Spesies Ikan:</white>",
+                    "<aqua>• Air (Overworld):</aqua> <gray>36 ikan (Sungai, Pantai, Laut Dalam).</gray>",
                     "<#fb923c>• Lava (Nether):</#fb923c> <gray>6 ikan magma (Ember Guppy hingga Inferno Leviathan).</gray>",
                     "<#c084fc>• Void (The End):</#c084fc> <gray>6 ikan kosmik (Chorus Minnow hingga Abyssal Void Dragon).</gray>",
                     "<gray>Gunakan joran/augment khusus seperti <gold>LavaProof</gold> atau <light_purple>VoidCaller</light_purple></gray>",
@@ -88,7 +88,7 @@ public class FishingGuideService {
             );
             default -> List.of(
                     "<gray>Pilih bab panduan di bawah atau buka <aqua>Codex Visual Web</aqua></gray>",
-                    "<gray>untuk melihat daftar filter lengkap <white>48 ikan 3D</white> & <white>15 joran</white>.</gray>"
+                    "<gray>untuk melihat daftar filter lengkap <white>48 ikan</white> & <white>15 joran</white>.</gray>"
             );
         };
     }
@@ -108,7 +108,7 @@ public class FishingGuideService {
             case STEP_CAST -> "<gray>Tunggu cipratan, lalu ikuti minigame! Ketik /fish guide kapan saja.</gray>";
             case STEP_CATCH -> "<gray>Jual ikan di /fish sell atau potong jadi Entropy di /fish gut.</gray>";
             case STEP_SELL_GUT -> "<gray>Pakai Entropy untuk naikkan skill di /fish skills atau /fish augment.</gray>";
-            case STEP_UPGRADE -> "<gray>Mantap! Cek /fish delivery (1.5x) & Codex Web untuk 48 ikan 3D.</gray>";
+            case STEP_UPGRADE -> "<gray>Mantap! Cek /fish delivery (1.5x) & Codex Web untuk 48 ikan.</gray>";
             default -> "<gray>Ketik /fish guide untuk membuka panduan.</gray>";
         };
     }
@@ -127,7 +127,7 @@ public class FishingGuideService {
                         ),
                         new ApexsionsCoreAPI.DialogButton(
                                 "<#fb923c>2 · Air, Lava & Void</#fb923c>",
-                                "<gray>48 spesies 3D & Chum Spot</gray>",
+                                "<gray>48 spesies & Chum Spot</gray>",
                                 () -> openChapter(player, 2),
                                 null
                         ),
@@ -145,14 +145,14 @@ public class FishingGuideService {
                         ),
                         new ApexsionsCoreAPI.DialogButton(
                                 "<green><bold>Buka Codex Visual Web</bold></green>",
-                                "<gray>Filter 48 ikan 3D & 15 joran di browser</gray>",
+                                "<gray>Filter 48 ikan & 15 joran di browser</gray>",
                                 null,
                                 WEB_CODEX_URL
                         )
                 );
                 api.showMultiActionDialog(
                         player,
-                        "<#38bdf8><bold>Panduan Memancing 3D Apexsions</bold></#38bdf8>",
+                        "<#38bdf8><bold>Panduan Memancing Apexsions</bold></#38bdf8>",
                         chapterLines(0),
                         new ItemStack(Material.KNOWLEDGE_BOOK),
                         buttons,
@@ -222,7 +222,7 @@ public class FishingGuideService {
     }
 
     private void sendChatGuideMenu(@NotNull Player player) {
-        player.sendMessage(mm.deserialize("<#38bdf8><bold>━━━ Panduan Memancing 3D Apexsions ━━━</bold></#38bdf8>"));
+        player.sendMessage(mm.deserialize("<#38bdf8><bold>━━━ Panduan Memancing Apexsions ━━━</bold></#38bdf8>"));
         player.sendMessage(mm.deserialize("<yellow><click:run_command:'/fish guide 1'>[1 · Mulai & Minigame]</click></yellow>  <gold><click:run_command:'/fish guide 2'>[2 · Air, Lava & Void]</click></gold>"));
         player.sendMessage(mm.deserialize("<light_purple><click:run_command:'/fish guide 3'>[3 · Entropy & Upgrade]</click></light_purple>  <aqua><click:run_command:'/fish guide 4'>[4 · Radar, Armor & Totem]</click></aqua>"));
         player.sendMessage(mm.deserialize("<green><bold><click:open_url:'" + WEB_CODEX_URL + "'>▸ Buka Codex Visual Web (" + WEB_CODEX_URL + ")</click></bold></green>"));
@@ -233,6 +233,6 @@ public class FishingGuideService {
         for (String line : chapterLines(chapter)) {
             player.sendMessage(mm.deserialize("  " + line));
         }
-        player.sendMessage(mm.deserialize("<gray>Daftar lengkap 48 ikan 3D:</gray> <aqua><click:open_url:'" + WEB_CODEX_URL + "'>" + WEB_CODEX_URL + "</click></aqua>"));
+        player.sendMessage(mm.deserialize("<gray>Daftar lengkap 48 ikan:</gray> <aqua><click:open_url:'" + WEB_CODEX_URL + "'>" + WEB_CODEX_URL + "</click></aqua>"));
     }
 }

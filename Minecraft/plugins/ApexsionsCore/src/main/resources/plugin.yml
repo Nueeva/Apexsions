@@ -155,7 +155,7 @@ commands:
     aliases:
       - hudtoggle
       - kompas
-    description: Atur tampilan Custom HUD, Damage 3D, Toast, Kombo, Musik RPG, dan Dialog Native.
+    description: Atur tampilan Custom HUD, Angka Damage, Toast, Kombo, Musik RPG, dan Dialog Native.
     permission: apexsions.hud.use
     usage: /hud [toggle|minimal|reset]
   links:
@@ -164,7 +164,7 @@ commands:
       - discord
       - map
       - store
-    description: Buka daftar tautan resmi Apexsions (Website, Webstore, Discord, Peta 3D).
+    description: Buka daftar tautan resmi Apexsions (Website, Webstore, Discord, Peta Dunia).
     usage: /links
   music:
     aliases:
@@ -298,7 +298,7 @@ commands:
       - auras
       - trail
       - trails
-    description: Open the 3D & Pixel VFX Cosmetics Wardrobe (Wings, Head, Armor Skins, Auras, Trails, Kill Effects).
+    description: Open the Cosmetics Wardrobe (Wings, Head, Armor Skins, Auras, Trails, Kill Effects).
     permission: apexsions.command.cosmetics
     usage: /cosmetics [unlock <player> <id>|list]
   weapon:
@@ -306,7 +306,7 @@ commands:
       - weapons
       - senjata
       - evo
-    description: Open the 3D Weapons Armory GUI or inspect, evolve, and grant legendary weapons.
+    description: Open the Weapons Armory GUI or inspect, evolve, and grant legendary weapons.
     permission: apexsions.command.weapon
     usage: /weapon [gui|info|evolve|list|give]
   rank:
@@ -439,7 +439,7 @@ permissions:
     description: Allows accessing the Title Vault GUI.
     default: true
   apexsions.command.cosmetics:
-    description: Allows accessing the 3D & Particle Cosmetics GUI.
+    description: Allows accessing the Cosmetics GUI.
     default: true
   apexsions.command.weapon:
     description: Allows inspecting and evolving held legendary weapons via /weapon.

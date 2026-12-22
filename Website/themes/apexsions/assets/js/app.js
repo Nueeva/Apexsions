@@ -149,7 +149,7 @@ const APX_I18N = {
         caste_citizen_desc: 'Setiap warga baru langsung mendapatkan akses penuh ke inti permainan Apexsions tanpa biaya, dari memilih kerajaan hingga mendaki Level 100.',
         caste_citizen_p1: 'Bebas pilih 3 Kerajaan (Zenithar, Solterra, Sylvamoor)',
         caste_citizen_p2: 'Klaim wilayah (/k claim), Lelang (/ah) & Custom Enchants (/ce)',
-        caste_citizen_p3: 'Progresi Level 1 sampai 100, BattlePass gratis & 36 Ikan 3D',
+        caste_citizen_p3: 'Progresi Level 1 sampai 100, BattlePass gratis & 48 Ikan',
         caste_citizen_p4: 'Dukungan penuh Java & Bedrock 26.3 lewat port default',
         home_map: 'Buka peta dunia 3D',
         home_rank_title: 'Hierarki 11 Kasta',
@@ -173,7 +173,7 @@ const APX_I18N = {
         home_pillar2_title: '182 Custom Enchants',
         home_pillar2_desc: 'Tujuh tier sihir (/ce), bonus set armor, dan Smart PvP Normalizer berbasis skill.',
         home_pillar3_title: 'Fishing & Crates Pity',
-        home_pillar3_desc: '36 spesies ikan 3D, Minigame Fisch, Hybrid Auto-Fish, Fishing Vault 1.620 slot, dan peti hadiah pity.',
+        home_pillar3_desc: '48 spesies ikan, Minigame Fisch, Hybrid Auto-Fish, Fishing Vault 1.620 slot, dan peti hadiah pity.',
         home_cta_title: 'Petualanganmu dimulai di sini.',
         home_cta_sub: 'Siapkan perlengkapanmu, pilih kerajaan, dan bangun wilayah bersama pemain lain di Paper 26.3.',
         home_cta_ip_label: 'Salin alamat server (Java & Bedrock 26.3)',
@@ -207,8 +207,8 @@ const APX_I18N = {
         nav_btn_discord: 'Discord',
         shop_perks_show_all: 'Lihat Semua Benefit',
         shop_perks_hide: 'Sembunyikan Benefit',
-        fg_title: 'Codex Memancing 3D',
-        fg_desc: 'Panduan visual ringkas untuk 48 spesies ikan 3D (Air, Lava & Void), 15 joran, 4 mode minigame, Skill Entropy, Augment, Gear Nelayan, dan Totem.',
+        fg_title: 'Codex Memancing',
+        fg_desc: 'Panduan visual ringkas untuk 48 spesies ikan (Air, Lava & Void), 15 joran, 4 mode minigame, Skill Entropy, Augment, Gear Nelayan, dan Totem.',
         fg_btn_lb: 'Papan Peringkat',
         fg_step1_tag: 'LANGKAH 1/4',
         fg_step1_t: 'Ambil Joran & Ke Kolam',
@@ -227,10 +227,10 @@ const APX_I18N = {
         fg_mg_2: 'Tarik saat tali hijau, lepas saat memerah supaya senar tidak putus.',
         fg_mg_3: 'Klik kanan tepat ketika jarum penunjuk melintasi area hijau/emas.',
         fg_mg_4: 'Ikuti urutan tombol arah W A S D yang muncul di atas hotbar (khusus Lava/Void).',
-        fg_fish_title: 'Katalog 48 Ikan 3D',
+        fg_fish_title: 'Katalog 48 Ikan',
         fg_env_all: 'Semua (48)',
         fg_search_ph: 'Cari nama ikan atau ID...',
-        fg_rods_title: '15 Joran 3D Resmi (/fish shop)',
+        fg_rods_title: '15 Joran Resmi (/fish shop)',
         fg_totem_title: 'Resep Fishing Totem (3 Blok)',
         fg_totem_desc: 'Tumpuk 3 blok vertikal dekat kolam, lalu Shift + Klik Kanan memakai pancingan untuk aura Luck & Bobot 15 menit (radius 16 blok).',
         fg_gear_title: 'Gear & Set Armor Nelayan (/fish gear)',
@@ -1262,7 +1262,7 @@ const APX_I18N = {
         caste_citizen_desc: 'Every newcomer immediately unlocks the full Apexsions survival core for free, from choosing a kingdom to climbing Level 100.',
         caste_citizen_p1: 'Free choice of 3 Kingdoms (Zenithar, Solterra, Sylvamoor)',
         caste_citizen_p2: 'Territory claims (/k claim), Auction (/ah) & Custom Enchants (/ce)',
-        caste_citizen_p3: 'Level 1 to 100 progression, free BattlePass track & 36 3D Fish',
+        caste_citizen_p3: 'Level 1 to 100 progression, free BattlePass track & 48 Fish',
         caste_citizen_p4: 'Full Java & Bedrock 26.3 support via default ports',
         home_map: 'Open 3D world map',
         home_rank_title: '11-Caste Hierarchy',
@@ -1286,7 +1286,7 @@ const APX_I18N = {
         home_pillar2_title: '182 Custom Enchants',
         home_pillar2_desc: 'Seven enchantment tiers (/ce), armor set bonuses, and skill-first Smart PvP Normalizer.',
         home_pillar3_title: 'Fishing & Pity Crates',
-        home_pillar3_desc: '36 3D fish species, Fisch Minigame, Hybrid Auto-Fish, 1,620-slot Fishing Vault, and pity crates.',
+        home_pillar3_desc: '48 fish species, Fisch Minigame, Hybrid Auto-Fish, 1,620-slot Fishing Vault, and pity crates.',
         home_cta_title: 'Your next adventure starts here.',
         home_cta_sub: 'Pick your kingdom, claim territory, and trade across the realm on Paper 26.3.',
         home_cta_ip_label: 'Copy server address (Java & Bedrock 26.3)',
@@ -1320,8 +1320,8 @@ const APX_I18N = {
         nav_btn_discord: 'Discord',
         shop_perks_show_all: 'View All Benefits',
         shop_perks_hide: 'Hide Benefits',
-        fg_title: '3D Fishing Codex',
-        fg_desc: 'Visual guide for 48 3D fish species (Water, Lava & Void), 15 rods, 4 minigames, Entropy skills, augments, angler gear, and the 3-block totem.',
+        fg_title: 'Fishing Codex',
+        fg_desc: 'Visual guide for 48 fish species (Water, Lava & Void), 15 rods, 4 minigames, Entropy skills, augments, angler gear, and the 3-block totem.',
         fg_btn_lb: 'Leaderboard',
         fg_step1_tag: 'STEP 1/4',
         fg_step1_t: 'Get a Rod & Visit Pond',
@@ -1340,10 +1340,10 @@ const APX_I18N = {
         fg_mg_2: 'Reel when green, release when red so the line does not snap.',
         fg_mg_3: 'Right-click right as the needle passes through the green/gold zone.',
         fg_mg_4: 'Match the W A S D arrow sequence shown above your hotbar (Lava/Void).',
-        fg_fish_title: '48 3D Fish Catalog',
+        fg_fish_title: '48 Fish Catalog',
         fg_env_all: 'All (48)',
         fg_search_ph: 'Search fish name or ID...',
-        fg_rods_title: '15 Official 3D Rods (/fish shop)',
+        fg_rods_title: '15 Official Rods (/fish shop)',
         fg_totem_title: 'Fishing Totem Recipe (3 Blocks)',
         fg_totem_desc: 'Stack 3 blocks vertically near a pond, then Shift + Right-Click with a rod for a 15-minute Luck & Weight aura (16-block radius).',
         fg_gear_title: 'Gear & Angler Armor Set (/fish gear)',
@@ -3956,7 +3956,7 @@ const WIKI_DATA = {
         '5': { id: 'Battlepass & Komunikasi', en: 'Battlepass & Communication', desc_id: 'Pelajari seluk-beluk battlepass & komunikasi, aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Understand 100-tier seasonal quest lines, EXP rotating shops, chat channels, and community reporting desk.' },
         '6': { id: 'Hierarki Kasta Resmi', en: 'Official Caste Hierarchy', desc_id: 'Pelajari seluk-beluk hierarki kasta resmi, aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Learn the 5-tier social structure, 11 official castes, and 10 spiritual sequence pathways.' },
         '7': { id: 'Peti Karun & Undian (Crates)', en: 'Crates & Mystery Lottery', desc_id: 'Pelajari seluk-beluk peti karun & undian (crates), aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Explore zero-lag virtual packet crates, persistent pity systems, dual-currency key shops, and guaranteed milestone rewards.' },
-        '8': { id: 'Ekosistem Bahari & Pemancingan', en: 'Marine Ecosystem & Fishing', desc_id: 'Pelajari 36 spesies ikan 3D, Minigame Fisch, Hybrid Auto-Fish 3 kelas, Boost /fishingarea + Aura Komunitas, Pesanan Harian, Derby, dan Global Fishing Surge.', desc_en: 'Master 36 3D fish species, Fisch minigame, 3-class Hybrid Auto-Fish, /fishingarea Community Aura, Daily Bounties, Derby tournaments, Global Fishing Surge, and Fishing Vaults.' },
+        '8': { id: 'Ekosistem Bahari & Pemancingan', en: 'Marine Ecosystem & Fishing', desc_id: 'Pelajari 48 spesies ikan, Minigame Fisch, Hybrid Auto-Fish 3 kelas, Boost /fishingarea + Aura Komunitas, Pesanan Harian, Derby, dan Global Fishing Surge.', desc_en: 'Master 48 fish species, Fisch minigame, 3-class Hybrid Auto-Fish, /fishingarea Community Aura, Daily Bounties, Derby tournaments, Global Fishing Surge, and Fishing Vaults.' },
         '9': { id: 'Sistem Tempur RPG & Kedaulatan', en: 'RPG Combat & Realm Sovereignty', desc_id: 'Pelajari seluk-beluk sistem tempur RPG & kedaulatan, aturan wilayah, dan panduan mekanik server Apexsions.', desc_en: 'Discover the Smart PvP Normalizer, 6-tier monster scaling, single-player sleep engine, auto-login, and watchdog security architecture.' }
     },
     pages: {
@@ -3995,7 +3995,7 @@ const WIKI_DATA = {
 <h3>⏱ Minutes 0–2: Arrival at Spawn &amp; Open Guide Compass (<code>/menu</code>)</h3>
 <ol>
 <li>You will materialize at the grand court of <strong>Spawn Nexus</strong> and automatically receive the <strong>Apexsions Guide Compass</strong> in hotbar slot 9.</li>
-<li>Right-click the compass or type <code>/menu</code> (or <code>/guide</code>) to open the <strong>Main Hub GUI</strong> — one-click access to Kingdoms, Land Claims, Shop/AH, 3D Fishing, Daily Rewards, and Cosmetics with zero command memorization!</li>
+<li>Right-click the compass or type <code>/menu</code> (or <code>/guide</code>) to open the <strong>Main Hub GUI</strong> — one-click access to Kingdoms, Land Claims, Shop/AH, Fishing, Daily Rewards, and Cosmetics with zero command memorization!</li>
 <li>Claim your starter gear via <code>/kits</code> and collect your Day 1 streak reward in <code>/daily</code>.</li>
 </ol>
 <hr>
@@ -4082,7 +4082,7 @@ const WIKI_DATA = {
 <li><code>/rtp</code> — Randomly teleport into safe wilderness inside your kingdom territory.</li>
 <li><code>/claim</code> — Open the Sovereign Land Claim GUI to protect builds and chests.</li>
 <li><code>/grave</code> &amp; <code>/deathcoords</code> — Recover death loot from your tombstone and check last death coordinates.</li>
-<li><code>/cosmetics</code>, <code>/titles</code>, <code>/weapon</code> — Access 3D cosmetics wardrobe, prestige titles, and legendary weapon evolutions.</li>
+<li><code>/cosmetics</code>, <code>/titles</code>, <code>/weapon</code> — Access cosmetics wardrobe, prestige titles, and legendary weapon evolutions.</li>
 <li><code>/sethome &lt;name&gt;</code> — Set coordinates for your personal outpost.</li>
 <li><code>/home &lt;name&gt;</code> — Teleport back to your marked home waypoint.</li>
 <li><code>/tpa &lt;player&gt;</code> — Send a friendly teleport request to another citizen.</li>
@@ -4189,7 +4189,7 @@ const WIKI_DATA = {
 <h3>Four Dimensions, Conclave Seals &amp; Awakening Umbra Rifts (Season I — 4 Phases)</h3>
 <p>To prevent a second Sions catastrophe, the <strong>Aetherial Conclave</strong> unlocks outer dimensions across four structured phases during the 120-day season:</p>
 <ol>
-<li><strong>Phase 1 — <em>Triarch Dawn</em> (Overworld · Sealed Gates):</strong> Portals to the <strong>Nether (<em>Cinder Veil</em>)</strong> and <strong>The End (<em>Fractured Edge</em>)</strong> are sealed by the Conclave while the three kingdoms establish capitals, trade routes, 3D fishing, and Overworld raids.</li>
+<li><strong>Phase 1 — <em>Triarch Dawn</em> (Overworld · Sealed Gates):</strong> Portals to the <strong>Nether (<em>Cinder Veil</em>)</strong> and <strong>The End (<em>Fractured Edge</em>)</strong> are sealed by the Conclave while the three kingdoms establish capitals, trade routes, fishing, and Overworld raids.</li>
 <li><strong>Phase 2 — <em>Cinder Veil</em> (Nether Unsealed):</strong> The volcanic buffer layer opens. Citizens battle Tier 4 infernal threats to harvest rare materials needed to forge the <strong>Void Ward</strong> enchantment and <strong>Aegis Stabilizer</strong> relic.</li>
 <li><strong>Phase 3 — <em>Fractured Edge &amp; Umbra Rising</em> (The End &amp; Corrosion):</strong> Energy leaking through ancient Strongholds inflicts <strong>Void Corrosion</strong> on unprotected mortals. Defeating the <em>Corrupted Void Sovereign Drake</em> fractures the outer ward, causing creeping <strong>Umbra</strong> rifts to expand into the wilderness — rallying citizens to brew <strong>Aetherial Draught</strong> and perform the <strong>Ritual of Equilibrium</strong>.</li>
 <li><strong>Phase 4 — <em>The Second Rift</em> (Umbra Dimension):</strong> The main rift into <strong>Umbra</strong> opens at Terra Interdicta for the season-ending coalition raid.</li>
@@ -4465,7 +4465,7 @@ const WIKI_DATA = {
 </ul>`,
 
         '24': `<h1>Apexsions Fishing: Active Reel, AFK Sanctuaries & Gaussian Weight Formula</h1>
-<p><strong>ApexsionsFishing</strong> introduces an authentic, immersive angling ecosystem featuring <strong>36 custom 3D fish species</strong>, the interactive <strong>Fisch Minigame</strong> (Active Reel), <strong>3-class Hybrid Auto-Fish</strong>, <strong><code>/fishingarea</code> Boost + Community Aura</strong>, <strong>Daily Bounties (<code>/fish bounty</code>)</strong>, <strong>Derby Tournaments (<code>/fish derby</code>)</strong>, and <strong>Global Fishing Surge</strong>.</p>
+<p><strong>ApexsionsFishing</strong> introduces an authentic, immersive angling ecosystem featuring <strong>48 custom fish species</strong>, the interactive <strong>Fisch Minigame</strong> (Active Reel), <strong>3-class Hybrid Auto-Fish</strong>, <strong><code>/fishingarea</code> Boost + Community Aura</strong>, <strong>Daily Bounties (<code>/fish bounty</code>)</strong>, <strong>Derby Tournaments (<code>/fish derby</code>)</strong>, and <strong>Global Fishing Surge</strong>.</p>
 <hr>
 <h3>Fisch Minigame (Active Reel) vs <code>/fishingarea</code> Boost &amp; Community Aura</h3>
 <ol>
@@ -4502,7 +4502,7 @@ const WIKI_DATA = {
 <hr>
 <h3>Custom Rods &amp; 3-Class Hybrid Auto-Fish (<code>/fish shop</code> &amp; <code>/autofish</code>)</h3>
 <ul>
-<li><strong>36 3D Fish Species &amp; Fisch Minigame:</strong> All rods support all 36 custom 3D fish species and the interactive Fisch tension minigame for bonus progression, weight, and mutations.</li>
+<li><strong>48 Fish Species &amp; Fisch Minigame:</strong> All rods support all 48 custom fish species and the interactive Fisch tension minigame for bonus progression, weight, and mutations.</li>
 <li><strong>Class 1 — Open Auto-Catch (All Players):</strong> <code>Steady Craft Rod</code> &amp; <code>Fortune Gilded Rod</code> support both Auto-Catch (<code>/autofish</code>) and Manual mode for every player using virtual bait quotas.</li>
 <li><strong>Class 2 — Hybrid Rank Unlocks:</strong> <code>Trident Rod</code> unlocks Auto-Catch at <strong>Ascendant</strong> (+10% Bait Save), and <code>Rod of the Depths</code> unlocks Auto-Catch at <strong>Archon</strong> (+20% Bait Save &amp; +10% AFK Speed). <strong>Sovereign</strong> (+30% / +15%), <strong>Emperor</strong> (+40% / +20%), and <strong>Sions</strong> (+50% / +25%) enjoy full Hybrid Auto-Fish perks.</li>
 <li><strong>Class 3 — Prestige Manual Fisch:</strong> <code>Destiny Rod</code> and <code>Heaven's Rod</code> remain pure active-skill Fisch rods with the widest control bars and signature mutation passives.</li>

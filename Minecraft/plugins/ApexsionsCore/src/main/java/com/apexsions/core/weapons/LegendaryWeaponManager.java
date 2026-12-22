@@ -242,13 +242,13 @@ public class LegendaryWeaponManager implements Listener {
                 "Verdant Volley", 8, "Ancient Grove Domain", 26, "Tongkat sihir druid pengendali akar kuno"));
         reg(new LegendaryWeaponDef("earth_bow", "<gradient:#22c55e:#a3e635><bold>Gaia Verdant Bow</bold></gradient>",
                 Material.BOW, 5069, WeaponElement.VERDANT, 2, null, 0, 0, 2.5,
-                "Thorn Arrow Volley", 8, "Emerald Pillar Storm", 28, "Busur 3D 4-tahap The Earth · Panah duri"));
+                "Thorn Arrow Volley", 8, "Emerald Pillar Storm", 28, "Busur 4-tahap The Earth · Panah duri"));
         reg(new LegendaryWeaponDef("earth_crossbow", "<gradient:#16a34a:#22d3ee><bold>Gaia Rune Crossbow</bold></gradient>",
                 Material.CROSSBOW, 5070, WeaponElement.VERDANT, 2, null, 0, 0, 3.0,
-                "Verdant Bolt Burst", 8, "Sky Thorn Barrage", 28, "Crossbow 3D 5-tahap The Earth · Muatan rune"));
+                "Verdant Bolt Burst", 8, "Sky Thorn Barrage", 28, "Crossbow 5-tahap The Earth · Muatan rune"));
         reg(new LegendaryWeaponDef("earth_shield", "<gradient:#15803d:#fde047><bold>Gaia Bastion Shield</bold></gradient>",
                 Material.SHIELD, 5071, WeaponElement.VERDANT, 2, null, 0, 0, 0.0,
-                "Emerald Parry", 6, "Gaia Aegis", 20, "Perisai 3D The Earth · Parry duri zamrud saat menangkis"));
+                "Emerald Parry", 6, "Gaia Aegis", 20, "Perisai The Earth · Parry duri zamrud saat menangkis"));
         reg(new LegendaryWeaponDef("earth_pickaxe", "<gradient:#22c55e:#86efac><bold>Gaia Earth Pickaxe</bold></gradient>",
                 Material.NETHERITE_PICKAXE, 5072, WeaponElement.VERDANT, 1, null, 0, 0, 0.0,
                 "Verdant Spark", 12, "Earth Pulse", 30, "Skin Tool Kosmetik Non-P2W · The Earth Set"));
@@ -270,7 +270,7 @@ public class LegendaryWeaponManager implements Listener {
         // --- V5.3 JAPANESE LEGENDS CURATED WEAPONS (CMD 5081..5083) ---
         reg(new LegendaryWeaponDef("samurai_katana", "<gradient:#ef4444:#fde047><bold>Shogun Crimson Katana</bold></gradient>",
                 Material.NETHERITE_SWORD, 5081, WeaponElement.CRIMSON, 2, null, 0, 0, 3.8,
-                "Iaijutsu Flash", 8, "Thousand Petal Slash", 26, "Katana Shogun 3D · Menumpuk Hemorrhage Bleed 5x"));
+                "Iaijutsu Flash", 8, "Thousand Petal Slash", 26, "Katana Shogun · Menumpuk Hemorrhage Bleed 5x"));
         reg(new LegendaryWeaponDef("kitsune_shakujo", "<gradient:#f97316:#fef08a><bold>Kitsune Spirit Shakujo</bold></gradient>",
                 Material.NETHERITE_SWORD, 5082, WeaponElement.SOLAR, 2, null, 0, 0, 3.4,
                 "Foxfire Volley", 8, "Nine-Tail Meteor", 28, "Tongkat biksu Kitsune · Semburan api rubah surgawi"));

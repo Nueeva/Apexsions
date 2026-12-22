@@ -19,7 +19,7 @@ rods:
     unbreakable: true
     custom-model-data: 1001
     description:
-      - "<gray>Pancingan kayu hutan 3D yang mendukung Auto-Catch dan Mode Manual.</gray>"
+      - "<gray>Pancingan kayu hutan yang mendukung Auto-Catch dan Mode Manual.</gray>"
       - "<gray>Memerlukan saldo kuota umpan virtual saat Auto-Catch (/fish bait).</gray>"
 
   lucky_autocatch:
@@ -38,7 +38,7 @@ rods:
     unbreakable: true
     custom-model-data: 1002
     description:
-      - "<gray>Pancingan Valkyrie emas 3D dengan tarikan cepat dan reel berukir.</gray>"
+      - "<gray>Pancingan Valkyrie emas dengan tarikan cepat dan reel berukir.</gray>"
       - "<gray>Meningkatkan peluang ikan langka (+25%) dan bobot (+20%).</gray>"
 
   trident_rod:
@@ -61,7 +61,7 @@ rods:
       lure: 1
       luck_of_the_sea: 2
     description:
-      - "<gray>Joran kristal biru Auselly 3D bergaya Fisch untuk pemburu cepat.</gray>"
+      - "<gray>Joran kristal biru Auselly bergaya Fisch untuk pemburu cepat.</gray>"
       - "<aqua>Pasif Atlantean Slash:</aqua> <white>tebasan ikan +12% progres instan.</white>"
 
   rod_of_the_depths:
@@ -84,7 +84,7 @@ rods:
       lure: 2
       luck_of_the_sea: 2
     description:
-      - "<gray>Joran bara palung Blaze 3D dengan inti magma menyala.</gray>"
+      - "<gray>Joran bara palung Blaze dengan inti magma menyala.</gray>"
       - "<light_purple>Pasif Shadow Entity:</light_purple> <white>bonus ikan ekstra tiap 3 tangkapan.</white>"
 
   destiny_rod:
@@ -106,7 +106,7 @@ rods:
       lure: 2
       luck_of_the_sea: 3
     description:
-      - "<gray>Joran gerhana Darkworld 3D berukir rune dimensi gelap.</gray>"
+      - "<gray>Joran gerhana Darkworld berukir rune dimensi gelap.</gray>"
       - "<#f5c542>Pasif Destiny Prism:</#f5c542> <white>peluang mutasi Berkilau (+25% harga jual).</white>"
 
   heavens_rod:
@@ -128,7 +128,7 @@ rods:
       lure: 3
       luck_of_the_sea: 3
     description:
-      - "<gray>Relik bersayap Archangel 3D dengan kontrol tarikan paling mantap.</gray>"
+      - "<gray>Relik bersayap Archangel dengan kontrol tarikan paling mantap.</gray>"
       - "<white>Pasif Heavenly Blessing:</white> <gold>progres minigame cepat & mutasi Surgawi 2x.</gold>"
 
   galaxy_astral_rod:
@@ -151,7 +151,7 @@ rods:
       lure: 3
       luck_of_the_sea: 3
     description:
-      - "<gray>Pancingan kosmik berkilau bintang dengan cincin galaksi 3D.</gray>"
+      - "<gray>Pancingan kosmik berkilau bintang dengan cincin galaksi.</gray>"
       - "<light_purple>Pasif Astral Vortex:</light_purple> <aqua>progres tarikan tertinggi & mutasi Astral 2.5x.</aqua>"
 
   solterra_sunfire_rod:
@@ -174,7 +174,7 @@ rods:
       lure: 2
       luck_of_the_sea: 2
     description:
-      - "<gray>Joran surya Terra 3D tempaan Kerajaan Solterra berpercik api.</gray>"
+      - "<gray>Joran surya Terra tempaan Kerajaan Solterra berpercik api.</gray>"
       - "<#f97316>Pasif Solar Flare:</#f97316> <yellow>mutasi Surya 1.6x & percikan api lempar.</yellow>"
 
   verdant_earth_rod:
@@ -197,7 +197,7 @@ rods:
       lure: 2
       luck_of_the_sea: 2
     description:
-      - "<gray>Joran batu-zamrud The Earth 3D khas Kerajaan Sylvamoor.</gray>"
+      - "<gray>Joran batu-zamrud The Earth khas Kerajaan Sylvamoor.</gray>"
       - "<#22c55e>Pasif Verdant Bloom:</#22c55e> <white>mutasi Gaia 1.8x & kilau kelopak alam.</white>"
 
   jade_mystic_rod:
@@ -220,7 +220,7 @@ rods:
       lure: 2
       luck_of_the_sea: 2
     description:
-      - "<gray>Joran giok mistik 3D dengan kestabilan bar yang sangat lembut.</gray>"
+      - "<gray>Joran giok mistik dengan kestabilan bar yang sangat lembut.</gray>"
       - "<#10b981>Pasif Jade Serenity:</#10b981> <white>tarikan tenang & mutasi Giok 1.75x.</white>"
 
   emerald_emissary_rod:
@@ -243,7 +243,7 @@ rods:
       lure: 2
       luck_of_the_sea: 3
     description:
-      - "<gray>Joran utusan kristal zamrud 3D dengan sentakan racun cepat.</gray>"
+      - "<gray>Joran utusan kristal zamrud dengan sentakan racun cepat.</gray>"
       - "<#84cc16>Pasif Toxic Surge:</#84cc16> <white>sentakan +10% & mutasi Venom 1.9x.</white>"
 
   stellar_nebula_rod:
@@ -266,7 +266,7 @@ rods:
       lure: 3
       luck_of_the_sea: 3
     description:
-      - "<gray>Joran nebula bintang 3D berenergi pasang surut kosmik.</gray>"
+      - "<gray>Joran nebula bintang berenergi pasang surut kosmik.</gray>"
       - "<#38bdf8>Pasif Stellar Tide:</#38bdf8> <white>tarikan cepat & mutasi Nebula 2.2x.</white>"
 
   crimson_rose_rod:
@@ -288,7 +288,7 @@ rods:
       lure: 2
       luck_of_the_sea: 3
     description:
-      - "<gray>Joran mawar crimson 3D dengan pesona kelopak bunga gugur.</gray>"
+      - "<gray>Joran mawar crimson dengan pesona kelopak bunga gugur.</gray>"
       - "<#f472b6>Pasif Petal Charm:</#f472b6> <white>mutasi Crimson Rose 1.85x.</white>"
 
   wukong_imperial_rod:
@@ -310,7 +310,7 @@ rods:
       lure: 3
       luck_of_the_sea: 3
     description:
-      - "<gray>Tongkat emas Raja Kera Wukong 3D penuh aura kekaisaran.</gray>"
+      - "<gray>Tongkat emas Raja Kera Wukong penuh aura kekaisaran.</gray>"
       - "<#facc15>Pasif Monkey King Luck:</#facc15> <gold>tarikan cepat & mutasi Imperial 2.4x.</gold>"
 
   dragonic_born_rod:
@@ -332,5 +332,5 @@ rods:
       lure: 3
       luck_of_the_sea: 3
     description:
-      - "<gray>Joran puncak Dragonic Born 3D dengan taring & api naga kuno.</gray>"
+      - "<gray>Joran puncak Dragonic Born dengan taring & api naga kuno.</gray>"
       - "<red>Pasif Dragon Fury:</red> <gold>sentakan naga +14% & mutasi Dragonborn 2.75x.</gold>"

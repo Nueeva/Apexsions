@@ -1234,7 +1234,7 @@ def make_repainted_fish_hub_54() -> Image.Image:
     v55.add_subtle_noise(img, (4, 16, w - 5, panel_bottom - 1), amp=4)
     v55.draw_corner_filigree(d, w, h, border_hi, (255, 240, 180, 255))
     v55.draw_bevel_box(d, (16, 4, w - 17, 14), (16, 22, 34, 255), border_hi, (8, 10, 14, 255))
-    v55.draw_px_text(img, w // 2, 6, "HUB MEMANCING 3D", (255, 232, 138, 255), scale=1, align="center")
+    v55.draw_px_text(img, w // 2, 6, "HUB MEMANCING", (255, 232, 138, 255), scale=1, align="center")
     v55.draw_matching_player_inventory(
         img, rows,
         (16, 20, 30, 255), (12, 16, 24, 255), (62, 86, 114, 255), (7, 9, 14, 255),
@@ -1282,14 +1282,20 @@ def make_repainted_fish_hub_54() -> Image.Image:
 
 def patch_painted_menus_dark_inv_label(files: Dict[str, bytes]) -> Image.Image:
     repainted_hub = make_repainted_fish_hub_54()
+    banners = v55.build_ribbon_banners()
+    if "banners/banner_fishing.png" in banners:
+        files["assets/apexsions/textures/font/ui_hud/banners/banner_fishing.png"] = img_bytes(banners["banners/banner_fishing.png"])
     for fname, rows in PAINTED_MENU_ROWS.items():
         rel = f"assets/apexsions/textures/font/ui_hud/ui/{fname}"
         if fname == "menu_fish_hub_54.png":
             files[rel] = img_bytes(repainted_hub)
             continue
-        if rel not in files:
+        if fname == "menu_cosmetics_54.png":
+            im = v55.make_menu_cosmetics_54().convert("RGBA")
+        elif rel in files:
+            im = Image.open(io.BytesIO(files[rel])).convert("RGBA")
+        else:
             continue
-        im = Image.open(io.BytesIO(files[rel])).convert("RGBA")
         d = ImageDraw.Draw(im)
         i_offset = (rows - 4) * 18
         inv_y = 102 + i_offset

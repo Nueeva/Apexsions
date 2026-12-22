@@ -44,7 +44,7 @@ public class FishingBobberGUI implements InventoryHolder {
     public FishingBobberGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Pelampung 3D (Bobbers)</bold></#38bdf8>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Koleksi Pelampung</bold></#38bdf8>"));
         render();
     }
 
@@ -74,9 +74,9 @@ public class FishingBobberGUI implements InventoryHolder {
         boolean isAuto = selected == null || selected.equalsIgnoreCase(BobberCosmetic.MODE_AUTO);
 
         inventory.setItem(SLOT_HEADER, createGuiItem(Material.ENDER_EYE,
-                "<#38bdf8><bold>Pelampung 3D Gaya Fisch</bold></#38bdf8>",
+                "<#38bdf8><bold>Koleksi Pelampung</bold></#38bdf8>",
                 List.of(
-                        "<gray>Ubah tampilan pelampung 3D yang mengapung</gray>",
+                        "<gray>Ubah tampilan pelampung yang mengapung</gray>",
                         "<gray>di air secara terpisah dari pancingan Anda!</gray>",
                         "",
                         "<gray>Pelampung aktif:</gray> " + formatSelectedLabel(selected)
@@ -87,7 +87,7 @@ public class FishingBobberGUI implements InventoryHolder {
                 "<gold><bold>Mode Otomatis (Ikut Joran)</bold></gold>",
                 List.of(
                         "<gray>Setiap pancingan otomatis melempar pelampung</gray>",
-                        "<gray>3D pasangannya (Trident, Depths, Destiny, Heaven).</gray>",
+                        "<gray>pasangannya (Trident, Depths, Destiny, Heaven).</gray>",
                         "",
                         isAuto ? "<green><bold>✓ SEDANG DIPAKAI</bold></green>" : "<yellow>Klik untuk aktifkan Mode Otomatis</yellow>"
                 ), 0));

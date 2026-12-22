@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Codex Memancing 3D | Apexsions')
+@section('title', 'Codex Memancing | Apexsions')
 
 @section('content')
     <header class="apx-page-head">
         <div>
-            <h1 data-i18n="fg_title">Codex Memancing 3D</h1>
-            <p data-i18n="fg_desc">Panduan visual ringkas untuk 48 spesies ikan 3D (Air, Lava & Void), 15 joran, 4 mode minigame, Skill Entropy, Augment, Gear Nelayan, dan Totem.</p>
+            <h1 data-i18n="fg_title">Codex Memancing</h1>
+            <p data-i18n="fg_desc">Panduan visual ringkas untuk 48 spesies ikan (Air, Lava & Void), 15 joran, 4 mode minigame, Skill Entropy, Augment, Gear Nelayan, dan Totem.</p>
         </div>
         <a href="{{ route('apexsions-bridge.leaderboard') }}" class="apx-btn apx-btn-outline">
             <i class="bi bi-trophy" aria-hidden="true"></i>
@@ -77,11 +77,11 @@
         </div>
     </section>
 
-    {{-- Filterable 48 3D Fish Codex --}}
+    {{-- Filterable 48 Fish Codex --}}
     <section class="apx-panel p-4 mb-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <div>
-                <h2 class="h5 fw-bold text-main mb-0" data-i18n="fg_fish_title">Katalog 48 Ikan 3D</h2>
+                <h2 class="h5 fw-bold text-main mb-0" data-i18n="fg_fish_title">Katalog 48 Ikan</h2>
                 <div class="small text-muted" id="apx-fish-count">48 / 48 spesies ditampilkan</div>
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -156,7 +156,7 @@
     <div class="row g-4 mb-4">
         <div class="col-12 col-xl-7">
             <section class="apx-panel p-4 h-100">
-                <h2 class="h5 fw-bold text-main mb-3" data-i18n="fg_rods_title">15 Joran 3D Resmi (/fish shop)</h2>
+                <h2 class="h5 fw-bold text-main mb-3" data-i18n="fg_rods_title">15 Joran Resmi (/fish shop)</h2>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
                         <thead>

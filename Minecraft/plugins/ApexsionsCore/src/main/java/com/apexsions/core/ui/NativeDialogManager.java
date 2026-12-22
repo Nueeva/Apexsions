@@ -236,12 +236,12 @@ public class NativeDialogManager implements CommandExecutor {
                         "<white>The Peak Civilizations</white>",
                         "<gray>Pilih langkah pertamamu untuk memulai petualangan:</gray>",
                         "<dark_gray>• </dark_gray><yellow>Kerajaan:</yellow> <gray>Sumpah setia ke Zenithar, Solterra, atau Sylvamoor.</gray>",
-                        "<dark_gray>• </dark_gray><aqua>Mancing 3D:</aqua> <gray>Joran Fisch, pelampung kosmik & 36 spesies ikan.</gray>"
+                        "<dark_gray>• </dark_gray><aqua>Memancing:</aqua> <gray>Joran unik, pelampung & 48 spesies ikan.</gray>"
                 ),
                 new ItemStack(Material.NETHER_STAR),
                 List.of(
                         new DialogButtonSpec("<gold>⚔ Pilih Kerajaan</gold>", "<gray>Buka /kingdom</gray>", () -> player.performCommand("kingdom"), null),
-                        new DialogButtonSpec("<aqua>🎣 Kolam Mancing 3D</aqua>", "<gray>Teleport /fishingarea</gray>", () -> player.performCommand("fishingarea"), null),
+                        new DialogButtonSpec("<aqua>🎣 Kolam Memancing</aqua>", "<gray>Teleport /fishingarea</gray>", () -> player.performCommand("fishingarea"), null),
                         new DialogButtonSpec("<green>🎁 Hadiah Harian</green>", "<gray>Klaim /daily</gray>", () -> player.performCommand("daily"), null),
                         new DialogButtonSpec("<light_purple>❖ Menu Utama</light_purple>", "<gray>Buka /menu</gray>", () -> player.performCommand("menu"), null)
                 ),

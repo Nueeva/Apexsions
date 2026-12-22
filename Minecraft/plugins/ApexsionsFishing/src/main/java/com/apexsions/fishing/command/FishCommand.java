@@ -499,14 +499,14 @@ public class FishCommand implements CommandExecutor, TabCompleter {
 
         String targetName = target.getName() != null ? target.getName() : args[2];
         sender.sendMessage(mm.deserialize(
-                plugin.getMessagePrefix() + "<green>Berhasil membuka pelampung 3D </green><bobber><green> untuk <white><target></white>.</green>",
+                plugin.getMessagePrefix() + "<green>Berhasil membuka pelampung </green><bobber><green> untuk <white><target></white>.</green>",
                 Placeholder.component("bobber", mm.deserialize(bobber.getDisplayName())),
                 Placeholder.unparsed("target", targetName)
         ));
 
         if (online != null && online.isOnline()) {
             online.sendMessage(mm.deserialize(
-                    plugin.getMessagePrefix() + "<green>Pelampung 3D </green><bobber><green> kini terbuka di koleksimu! Pasang lewat <yellow>/fish bobber</yellow>.</green>",
+                    plugin.getMessagePrefix() + "<green>Pelampung </green><bobber><green> kini terbuka di koleksimu! Pasang lewat <yellow>/fish bobber</yellow>.</green>",
                     Placeholder.component("bobber", mm.deserialize(bobber.getDisplayName()))
             ));
             if (online.getLocation() != null) {

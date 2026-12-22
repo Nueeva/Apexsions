@@ -601,7 +601,7 @@ def make_menu_cosmetics_54() -> Image.Image:
     draw_corner_filigree(d, w, h, (198, 136, 255, 255), (240, 212, 255, 255))
 
     draw_bevel_box(d, (20, 4, w - 21, 14), (34, 24, 54, 255), (198, 138, 255, 255), (84, 48, 136, 255))
-    draw_px_text(img, w // 2, 6, "LEMARI KOSMETIK 3D", (238, 208, 255, 255), scale=1, align="center")
+    draw_px_text(img, w // 2, 6, "LEMARI KOSMETIK", (238, 208, 255, 255), scale=1, align="center")
 
     # Row 1: 6 Tabs (cols 1,2,3, 5,6,7) + Slot 4 Loadout Avatar (y=17)
     for col in (1, 2, 3, 5, 6, 7):
@@ -912,7 +912,7 @@ def build_ribbon_banners() -> Dict[str, Image.Image]:
         ("banners/banner_sylvamoor.png", "KERAJAAN SYLVAMOOR", "ELDERGROVE", (14, 28, 42, 242), (28, 102, 148, 240), (96, 218, 252, 255), (162, 242, 255, 255)),
         ("banners/banner_sions.png", "TERRA INTERDICTA", "ZONA TERLARANG", (28, 12, 38, 242), (126, 36, 168, 240), (214, 112, 255, 255), (242, 186, 255, 255)),
         ("banners/banner_lobby.png", "LOBBY APEXSIONS", "SAFEZONE UTAMA", (20, 24, 38, 242), (76, 98, 152, 240), (246, 204, 82, 255), (255, 236, 156, 255)),
-        ("banners/banner_fishing.png", "AREA MEMANCING 3D", "BOOST KOMUNITAS", (14, 34, 52, 242), (32, 116, 164, 240), (96, 224, 255, 255), (178, 246, 255, 255)),
+        ("banners/banner_fishing.png", "AREA MEMANCING", "BOOST KOMUNITAS", (14, 34, 52, 242), (32, 116, 164, 240), (96, 224, 255, 255), (178, 246, 255, 255)),
         ("banners/banner_boss.png", "WORLD BOSS MUNCUL!", "SERBU ARENA BOSS", (36, 10, 18, 242), (152, 20, 34, 240), (252, 72, 82, 255), (255, 134, 134, 255)),
     ]
     out: Dict[str, Image.Image] = {}

@@ -248,15 +248,15 @@ public class FishingProfileGUI implements InventoryHolder {
                 "<#f5c542><bold>Panduan Interaktif</bold></#f5c542>",
                 List.of(
                         "<gray>Bingung dengan banyaknya fitur? Buka panduan</gray>",
-                        "<gray>ringkas 4 bab + <aqua>Codex Visual Web</aqua> 48 ikan 3D!</gray>",
+                        "<gray>ringkas 4 bab + <aqua>Codex Visual Web</aqua> 48 ikan!</gray>",
                         "",
                         "<yellow>▸ Klik untuk buka (/fish guide)</yellow>"
                 )));
 
         inventory.setItem(SLOT_ROD_SHOP, createGuiItem(Material.FISHING_ROD,
-                "<#38bdf8><bold>Toko Pancingan 3D</bold></#38bdf8>",
+                "<#38bdf8><bold>Toko Joran</bold></#38bdf8>",
                 List.of(
-                        "<gray>Beli 15 koleksi joran 3D resmi dengan</gray>",
+                        "<gray>Beli 15 koleksi joran resmi dengan</gray>",
                         "<gray>pembayaran Rupiah atau Diamond.</gray>",
                         "",
                         "<yellow>▸ Klik untuk buka Toko Joran (/fish shop)</yellow>"
@@ -320,7 +320,7 @@ public class FishingProfileGUI implements InventoryHolder {
         inventory.setItem(SLOT_JOURNAL, createGuiItem(Material.WRITABLE_BOOK,
                 "<dark_aqua><bold>Jurnal Ikan (Fish-o-pedia)</bold></dark_aqua>",
                 List.of(
-                        "<gray>Lihat 48 spesies ikan 3D (Air, Lava & Void),</gray>",
+                        "<gray>Lihat 48 spesies ikan (Air, Lava & Void),</gray>",
                         "<gray>rekor pribadi, jadwal cuaca, dan harga dasar.</gray>",
                         "",
                         "<gray>Ditemukan:</gray> <aqua>" + stats.getPersonalBestPerSpecies().size()
@@ -367,9 +367,9 @@ public class FishingProfileGUI implements InventoryHolder {
         String bobberLbl = activeBobber != null ? activeBobber.getDisplayName() : "<gold>Otomatis (Ikut Joran)</gold>";
         inventory.setItem(SLOT_BOBBERS, createGuiItem(
                 BobberCosmetic.ITEM_MATERIAL,
-                "<light_purple><bold>Koleksi Pelampung 3D</bold></light_purple>",
+                "<light_purple><bold>Koleksi Pelampung</bold></light_purple>",
                 List.of(
-                        "<gray>Ubah pelampung 3D gaya Fisch secara terpisah</gray>",
+                        "<gray>Ubah tampilan pelampung secara terpisah</gray>",
                         "<gray>(Black Hole, Duck, Sakura Lantern, Crown, dll)!</gray>",
                         "",
                         "<gray>Aktif:</gray> " + bobberLbl,

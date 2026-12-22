@@ -211,17 +211,17 @@ public class MasterAdminGUI implements InventoryHolder {
                 : 0;
         boolean mmoItemsEnabled = isExternalPluginEnabled("MMOItems");
         inventory.setItem(SLOT_WEAPONS, createModuleItem(Material.NETHERITE_SWORD, bedrockViewer ? 0 : 5001,
-                "<#f5c542><bold>Senjata 3D & MMOItems</bold></#f5c542>",
+                "<#f5c542><bold>Senjata & MMOItems</bold></#f5c542>",
                 mmoItemsEnabled
                         ? List.of(
-                                "<gray>Katalog RPG <white>" + weaponCount + " senjata & tool 3D</white> + 33 skill pro.</gray>",
+                                "<gray>Katalog RPG <white>" + weaponCount + " senjata & tool</white> + 33 skill pro.</gray>",
                                 "<gray>Didukung penuh <aqua>MMOItems + MythicMobs</aqua>.</gray>",
                                 "",
                                 "<#f5c542>▸ Klik Kiri</#f5c542> <white>Katalog MMOItems (/mi browse)</white>",
                                 "<aqua>▸ Klik Kanan</aqua> <white>Armory Legacy (/weapon)</white>"
                         )
                         : List.of(
-                                "<gray>Katalog <white>" + weaponCount + " senjata & tool 3D</white> berhalaman.</gray>",
+                                "<gray>Katalog <white>" + weaponCount + " senjata & tool</white> berhalaman.</gray>",
                                 "<gray>Ambil 1 klik, beri ke pemain & paksa evolusi.</gray>",
                                 "",
                                 "<#f5c542>▸ Klik</#f5c542> <white>Buka Armory (/weapon)</white>"
@@ -232,7 +232,7 @@ public class MasterAdminGUI implements InventoryHolder {
                 : 0;
         boolean oraxenEnabled = isExternalPluginEnabled("Oraxen");
         inventory.setItem(SLOT_COSMETICS, createModuleItem(bedrockViewer ? Material.ELYTRA : Material.PAPER, bedrockViewer ? 0 : 7001,
-                oraxenEnabled ? "<light_purple><bold>Kosmetik 3D & Oraxen</bold></light_purple>" : "<light_purple><bold>Kosmetik 3D</bold></light_purple>",
+                oraxenEnabled ? "<light_purple><bold>Kosmetik & Oraxen</bold></light_purple>" : "<light_purple><bold>Kosmetik</bold></light_purple>",
                 oraxenEnabled
                         ? List.of(
                                 "<gray>Koleksi <white>" + cosmeticCount + " kosmetik</white> (Sayap 0ms, Mahkota, Armor).</gray>",
@@ -249,7 +249,7 @@ public class MasterAdminGUI implements InventoryHolder {
         inventory.setItem(SLOT_FISHING, createModuleItem(Material.FISHING_ROD, 0,
                 "<aqua><bold>ApexsionsFishing</bold></aqua>",
                 List.of(
-                        "<gray>Joran 3D, pelampung, kolam & brankas ikan.</gray>",
+                        "<gray>Joran, pelampung, kolam & brankas ikan.</gray>",
                         "",
                         "<#f5c542>▸ Klik Kiri</#f5c542> <white>Panel Admin Fishing</white>",
                         "<aqua>▸ Klik Kanan</aqua> <white>Rod Creator (/fish creator)</white>"
