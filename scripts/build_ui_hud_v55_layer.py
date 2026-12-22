@@ -294,8 +294,8 @@ def draw_matching_player_inventory(
     # Subtle recessed lower tray backdrop
     d.rectangle([5, divider_y + 2, w - 6, hotbar_y + 21], fill=panel_bg)
 
-    # Clean light-brushed strip right behind vanilla's hardcoded #404040 "Inventory" text (x=7..62)
-    draw_bevel_box(d, (7, label_y - 1, 64, label_y + 8), label_strip, (255, 255, 255, 110), (30, 30, 38, 180))
+    # Clean dark recessed nameplate strip behind vanilla's 'Inventory' label (themed via lang override in V6.0)
+    draw_bevel_box(d, (7, label_y - 1, 64, label_y + 8), (20, 26, 38, 255), (218, 174, 68, 150), (10, 12, 18, 255))
 
     # 3x9 Player Inventory Slots
     for r in range(3):

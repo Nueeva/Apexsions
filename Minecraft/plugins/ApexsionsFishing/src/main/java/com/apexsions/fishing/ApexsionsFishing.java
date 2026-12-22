@@ -74,6 +74,7 @@ public class ApexsionsFishing extends JavaPlugin {
     private FishingGearService gearService;
     private FishTrapService trapService;
     private FishingTotemService totemService;
+    private FishingGuideService guideService;
 
     public static ApexsionsFishing getInstance() {
         return instance;
@@ -111,6 +112,7 @@ public class ApexsionsFishing extends JavaPlugin {
         this.gearService = new FishingGearService(this);
         this.trapService = new FishTrapService(this);
         this.totemService = new FishingTotemService(this);
+        this.guideService = new FishingGuideService(this);
 
         // Start lightweight main-thread trackers & async leaderboard refresh
         this.zoneManager.startZoneTracker();
@@ -324,6 +326,10 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public FishingTotemService getTotemService() {
         return totemService;
+    }
+
+    public FishingGuideService getGuideService() {
+        return guideService;
     }
 
     public int getMaxVaultPages() {

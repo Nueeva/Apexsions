@@ -357,6 +357,26 @@ public interface ApexsionsCoreAPI {
         return false;
     }
 
+    record DialogButton(
+            @NotNull String labelMm,
+            @Nullable String tooltipMm,
+            @Nullable Runnable action,
+            @Nullable String openUrl
+    ) {}
+
+    default boolean showMultiActionDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @NotNull java.util.List<String> bodyLines,
+            @Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull java.util.List<DialogButton> buttons,
+            int columns,
+            @Nullable Runnable fallback
+    ) {
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
     default boolean showServerLinksDialog(
             @NotNull org.bukkit.entity.Player player,
             @NotNull String titleMm,

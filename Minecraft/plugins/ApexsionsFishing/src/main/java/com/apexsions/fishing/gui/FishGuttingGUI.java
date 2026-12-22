@@ -50,7 +50,7 @@ public class FishGuttingGUI implements InventoryHolder {
         this.inventory = Bukkit.createInventory(
                 this,
                 54,
-                mm.deserialize("<#1e293b><bold>Stasiun Potong (Entropy)</bold></#1e293b>")
+                mm.deserialize("<#c084fc><bold>Potong Ikan (Entropy)</bold></#c084fc>")
         );
         renderBottomBar();
     }
@@ -240,6 +240,9 @@ public class FishGuttingGUI implements InventoryHolder {
         var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
         stats.addEntropy(totalEntropy);
         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        if (plugin.getGuideService() != null) {
+            plugin.getGuideService().tryTriggerStep(player, com.apexsions.fishing.service.FishingGuideService.STEP_SELL_GUT);
+        }
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.25f);
         player.sendMessage(plugin.prefixedMessage("<light_purple><bold>Stasiun Potong!</bold></light_purple> <gray>Berhasil memanen <light_purple><bold>+"
                 + String.format("%,d", totalEntropy) + " Entropy</bold></light_purple> dari <white>" + count + " ekor</white> ikan. "
@@ -280,6 +283,9 @@ public class FishGuttingGUI implements InventoryHolder {
         var stats = plugin.getVaultStorage().getStats(player.getUniqueId());
         stats.addEntropy(totalEntropy);
         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        if (plugin.getGuideService() != null) {
+            plugin.getGuideService().tryTriggerStep(player, com.apexsions.fishing.service.FishingGuideService.STEP_SELL_GUT);
+        }
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.35f);
         String protNote = protectedTrophies > 0 ? " <dark_gray>(" + protectedTrophies + " trofi dilindungi)</dark_gray>" : "";
         player.sendMessage(plugin.prefixedMessage("<light_purple><bold>Potong Cepat!</bold></light_purple> <gray>Memanen <light_purple><bold>+"

@@ -253,6 +253,20 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                     plugin.getTotemService().showTotemGuideDialog(player);
                 }
             }
+            case "guide", "panduan", "tutorial", "codex" -> {
+                if (plugin.getGuideService() != null) {
+                    if (args.length >= 2) {
+                        try {
+                            int ch = Integer.parseInt(args[1]);
+                            plugin.getGuideService().openChapter(player, ch);
+                        } catch (NumberFormatException ignored) {
+                            plugin.getGuideService().openGuideMenu(player);
+                        }
+                    } else {
+                        plugin.getGuideService().openGuideMenu(player);
+                    }
+                }
+            }
             case "toggle", "auto", "autofish", "afk" ->
                     handleToggleAutoFish(player, args.length >= 2 ? args[1] : null);
             case "trash", "sampah", "autotrash" -> {
@@ -1145,6 +1159,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
             list.add("gear");
             list.add("trap");
             list.add("totem");
+            list.add("guide");
             list.add("derby");
             list.add("surge");
             list.add("toggle");
@@ -1286,6 +1301,10 @@ public class FishCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 3 && (args[0].equalsIgnoreCase("bait") || args[0].equalsIgnoreCase("umpan")) && sender.hasPermission("apexsions.fishing.admin")) {
             return PlayerResolver.completePlayerNames(sender, args[2]);
+        }
+
+        if (args.length == 2 && (args[0].equalsIgnoreCase("guide") || args[0].equalsIgnoreCase("panduan"))) {
+            return List.of("1", "2", "3", "4").stream().filter(s -> s.startsWith(args[1])).toList();
         }
 
         if (args.length == 2 && args[0].equalsIgnoreCase("give") && sender.hasPermission("apexsions.fishing.admin")) {

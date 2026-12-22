@@ -52,7 +52,7 @@ public class RodAugmentGUI implements InventoryHolder {
         this.inventory = Bukkit.createInventory(
                 this,
                 54,
-                mm.deserialize("<#1e293b><bold>Meja Augment Joran</bold></#1e293b>")
+                mm.deserialize("<#38bdf8><bold>Meja Augment Joran</bold></#38bdf8>")
         );
         RodAugment[] all = RodAugment.values();
         for (int i = 0; i < Math.min(all.length, AUGMENT_SLOTS.length); i++) {
@@ -233,6 +233,9 @@ public class RodAugmentGUI implements InventoryHolder {
         }
 
         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        if (plugin.getGuideService() != null) {
+            plugin.getGuideService().tryTriggerStep(player, com.apexsions.fishing.service.FishingGuideService.STEP_UPGRADE);
+        }
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.85f, 1.35f);
         player.sendMessage(plugin.prefixedMessage("<green><bold>Augment Terpasang!</bold></green> "
                 + aug.getDisplayName() + " <gray>kini aktif di joran Anda (" + aug.getShortEffect() + ").</gray>"));

@@ -44,7 +44,7 @@ public class FishingBobberGUI implements InventoryHolder {
     public FishingBobberGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Koleksi Pelampung 3D (Bobbers)</bold></#38bdf8>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Pelampung 3D (Bobbers)</bold></#38bdf8>"));
         render();
     }
 

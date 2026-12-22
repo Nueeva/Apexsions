@@ -115,8 +115,8 @@ public class WeaponArmoryGUI implements InventoryHolder {
         this.returnToAdminHub = returnToAdminHub;
         this.bedrockViewer = ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
         String title = isAdminViewer()
-                ? "<#1e293b><bold>Armory Senjata 3D · Admin</bold></#1e293b>"
-                : "<#1e293b><bold>Katalog Senjata 3D Apexsions</bold></#1e293b>";
+                ? "<#f5c542><bold>Armory Senjata 3D</bold></#f5c542>"
+                : "<#f5c542><bold>Katalog Senjata 3D</bold></#f5c542>";
         this.inventory = Bukkit.createInventory(this, 54, mm.deserialize(title));
         buildGUI();
     }

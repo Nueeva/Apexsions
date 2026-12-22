@@ -221,6 +221,9 @@ public class FishingSkillsGUI implements InventoryHolder {
         }
         stats.setSkillLevel(skill.getId(), nextLv);
         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
+        if (plugin.getGuideService() != null) {
+            plugin.getGuideService().tryTriggerStep(player, com.apexsions.fishing.service.FishingGuideService.STEP_UPGRADE);
+        }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.3f);
         player.sendMessage(plugin.prefixedMessage("<green><bold>Skill Naik!</bold></green> "
                 + skill.getDisplayName() + " <yellow>Lv." + nextLv + "</yellow> <gray>(" + skill.getShortEffect() + ")</gray>"));

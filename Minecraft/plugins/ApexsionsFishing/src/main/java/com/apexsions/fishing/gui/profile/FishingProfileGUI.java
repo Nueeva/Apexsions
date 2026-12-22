@@ -60,57 +60,66 @@ public class FishingProfileGUI implements InventoryHolder {
     // Header
     public static final int SLOT_STATS = 4;
 
-    // Row 2 (19..25): Core Fishing, Economy & RPG Stations (7 symmetrical slots)
-    public static final int SLOT_ROD_SHOP = 19;
-    public static final int SLOT_SELL = 20;
-    public static final int SLOT_SCALES = 21;
-    public static final int SLOT_GUTTING = 22;
-    public static final int SLOT_AUGMENTS = 23;
-    public static final int SLOT_VAULT = 24;
-    public static final int SLOT_JOURNAL = 25;
+    // Row 2 (19..25): MULAI CEPAT (Pemula)
+    public static final int SLOT_GUIDE = 19;
+    public static final int SLOT_ROD_SHOP = 20;
+    public static final int SLOT_BAIT = 21;
+    public static final int SLOT_SELL = 22;
+    public static final int SLOT_FISHING_AREA = 23;
+    public static final int SLOT_JOURNAL = 24;
+    public static final int SLOT_VAULT = 25;
 
-    // Row 3 (28..34): Events, Cosmetics, Navigation & Auto-Fish (7 symmetrical slots)
-    public static final int SLOT_BOUNTIES = 28;
-    public static final int SLOT_BAIT = 29;
-    public static final int SLOT_BOBBERS = 30;
-    public static final int SLOT_LIVE_EVENT = 31;
-    public static final int SLOT_LEADERBOARD = 32;
-    public static final int SLOT_FISHING_AREA = 33;
-    public static final int SLOT_AUTO_TOGGLE = 34;
+    // Row 3 (28..34): UPGRADE & HARIAN
+    public static final int SLOT_GUTTING = 28;
+    public static final int SLOT_SKILLS = 29;
+    public static final int SLOT_AUGMENTS = 30;
+    public static final int SLOT_SCALES = 31;
+    public static final int SLOT_DELIVERY = 32;
+    public static final int SLOT_BOUNTIES = 33;
+    public static final int SLOT_LIVE_EVENT = 34;
 
-    // Row 4: V5.9 RPG Stations + Automation Toggles (symmetric 7-slot bar)
-    public static final int SLOT_SKILLS = 37;
-    public static final int SLOT_DELIVERY = 38;
-    public static final int SLOT_AUTO_TRASH = 39;
-    public static final int SLOT_GEAR = 40;
-    public static final int SLOT_AUTO_SELL = 41;
-    public static final int SLOT_TRAPS = 42;
-    public static final int SLOT_TOTEM_GUIDE = 43;
+    // Row 4 (37..43): KOLEKSI, ENDGAME & OTOMATISASI
+    public static final int SLOT_BOBBERS = 37;
+    public static final int SLOT_GEAR = 38;
+    public static final int SLOT_TRAPS = 39;
+    public static final int SLOT_TOTEM_GUIDE = 40;
+    public static final int SLOT_AUTO_TOGGLE = 41;
+    public static final int SLOT_AUTO_TRASH = 42;
+    public static final int SLOT_AUTO_SELL = 43;
 
     // Footer
     public static final int SLOT_CLOSE = 49;
 
     /**
-     * Canonical 2x7 hub module layout for unit verification (14 symmetrical slots, distinct icons).
+     * Canonical 2x7 primary hub module layout (MULAI + UPGRADE rows, 14 symmetrical slots, distinct icons).
      */
     public static @NotNull Map<Integer, Material> getHubModuleLayout() {
         Map<Integer, Material> map = new LinkedHashMap<>();
+        map.put(SLOT_GUIDE, Material.KNOWLEDGE_BOOK);
         map.put(SLOT_ROD_SHOP, Material.FISHING_ROD);
-        map.put(SLOT_SELL, Material.COD);
-        map.put(SLOT_SCALES, Material.ANVIL);
-        map.put(SLOT_GUTTING, Material.GLISTERING_MELON_SLICE);
-        map.put(SLOT_AUGMENTS, Material.AMETHYST_SHARD);
-        map.put(SLOT_VAULT, Material.ENDER_CHEST);
-        map.put(SLOT_JOURNAL, Material.WRITABLE_BOOK);
-
-        map.put(SLOT_BOUNTIES, Material.PAPER);
         map.put(SLOT_BAIT, Material.GLOW_BERRIES);
-        map.put(SLOT_BOBBERS, BobberCosmetic.ITEM_MATERIAL);
-        map.put(SLOT_LIVE_EVENT, Material.NETHER_STAR);
-        map.put(SLOT_LEADERBOARD, Material.GOLDEN_HELMET);
+        map.put(SLOT_SELL, Material.COD);
         map.put(SLOT_FISHING_AREA, Material.COMPASS);
-        map.put(SLOT_AUTO_TOGGLE, Material.LIME_DYE);
+        map.put(SLOT_JOURNAL, Material.WRITABLE_BOOK);
+        map.put(SLOT_VAULT, Material.ENDER_CHEST);
+
+        map.put(SLOT_GUTTING, Material.GLISTERING_MELON_SLICE);
+        map.put(SLOT_SKILLS, Material.AMETHYST_CLUSTER);
+        map.put(SLOT_AUGMENTS, Material.AMETHYST_SHARD);
+        map.put(SLOT_SCALES, Material.ANVIL);
+        map.put(SLOT_DELIVERY, Material.GOLD_BLOCK);
+        map.put(SLOT_BOUNTIES, Material.PAPER);
+        map.put(SLOT_LIVE_EVENT, Material.NETHER_STAR);
         return map;
+    }
+
+    /** Full 21-slot progressive hub layout across Rows 2..4 (MULAI / UPGRADE / ENDGAME). */
+    public static @NotNull List<Integer> getAllHubSlots() {
+        return List.of(
+                SLOT_GUIDE, SLOT_ROD_SHOP, SLOT_BAIT, SLOT_SELL, SLOT_FISHING_AREA, SLOT_JOURNAL, SLOT_VAULT,
+                SLOT_GUTTING, SLOT_SKILLS, SLOT_AUGMENTS, SLOT_SCALES, SLOT_DELIVERY, SLOT_BOUNTIES, SLOT_LIVE_EVENT,
+                SLOT_BOBBERS, SLOT_GEAR, SLOT_TRAPS, SLOT_TOTEM_GUIDE, SLOT_AUTO_TOGGLE, SLOT_AUTO_TRASH, SLOT_AUTO_SELL
+        );
     }
 
     public FishingProfileGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
@@ -234,7 +243,16 @@ public class FishingProfileGUI implements InventoryHolder {
         }
         inventory.setItem(SLOT_STATS, skull);
 
-        // --- Row 2 (19..25): Core Fishing, Economy & RPG Stations ---
+        // --- Row 2 (19..25): MULAI CEPAT ---
+        inventory.setItem(SLOT_GUIDE, createGuiItem(Material.KNOWLEDGE_BOOK,
+                "<#f5c542><bold>Panduan Interaktif</bold></#f5c542>",
+                List.of(
+                        "<gray>Bingung dengan banyaknya fitur? Buka panduan</gray>",
+                        "<gray>ringkas 4 bab + <aqua>Codex Visual Web</aqua> 48 ikan 3D!</gray>",
+                        "",
+                        "<yellow>▸ Klik untuk buka (/fish guide)</yellow>"
+                )));
+
         inventory.setItem(SLOT_ROD_SHOP, createGuiItem(Material.FISHING_ROD,
                 "<#38bdf8><bold>Toko Pancingan 3D</bold></#38bdf8>",
                 List.of(
@@ -375,16 +393,8 @@ public class FishingProfileGUI implements InventoryHolder {
                         "",
                         "<gray>Surge memberi <green>2x Luck</green>, <gold>1.5x Bobot</gold>, <light_purple>1.5x Buku</light_purple>.</gray>",
                         "",
-                        "<yellow>▸ Klik untuk cek klasemen Derby (/fish derby)</yellow>"
-                )));
-
-        inventory.setItem(SLOT_LEADERBOARD, createGuiItem(Material.GOLDEN_HELMET,
-                "<gold><bold>Papan Peringkat Nelayan</bold></gold>",
-                List.of(
-                        "<gray>Lihat 10 pemancing teratas berdasarkan</gray>",
-                        "<gray>tangkapan terberat, total bobot, dan jumlah.</gray>",
-                        "",
-                        "<yellow>▸ Klik untuk buka Peringkat (/fish top)</yellow>"
+                        "<yellow>▸ Klik Kiri: Cek Derby (/fish derby)</yellow>",
+                        "<gold>▸ Klik Kanan: Top Angler (/fish top)</gold>"
                 )));
 
         var areaLoc = plugin.getFishingAreaLocation();
@@ -445,14 +455,14 @@ public class FishingProfileGUI implements InventoryHolder {
                         "<yellow>▸ Klik untuk buka (/fish delivery)</yellow>"
                 )));
 
-        inventory.setItem(SLOT_GEAR, createGuiItem(Material.COMPASS,
+        inventory.setItem(SLOT_GEAR, createGuiItem(Material.HEART_OF_THE_SEA,
                 "<#38bdf8><bold>Gear, Radar & Set Angler</bold></#38bdf8>",
                 List.of(
                         "<gray>Beli <aqua>Fishfinder Radar</aqua>, <gold>Perangkap Ikan</gold>,</gray>",
                         "<gray>dan 4 pcs <aqua>Armor Nelayan Aether</aqua>.</gray>",
                         "",
                         "<yellow>▸ Klik untuk buka (/fish gear)</yellow>"
-                ), com.apexsions.fishing.service.FishingGearService.FISHFINDER_CMD));
+                )));
 
         inventory.setItem(SLOT_TRAPS, createGuiItem(Material.BARREL,
                 "<#f59e0b><bold>Perangkap Ikan (0-Lag)</bold></#f59e0b>",
@@ -516,6 +526,12 @@ public class FishingProfileGUI implements InventoryHolder {
         int slot = event.getRawSlot();
 
         switch (slot) {
+            case SLOT_GUIDE -> {
+                if (plugin.getGuideService() != null) {
+                    plugin.getGuideService().openGuideMenu(player);
+                }
+                player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 1.05f);
+            }
             case SLOT_ROD_SHOP -> {
                 new RodShopGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
@@ -563,12 +579,13 @@ public class FishingProfileGUI implements InventoryHolder {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.2f);
             }
             case SLOT_LIVE_EVENT -> {
-                player.closeInventory();
-                player.performCommand("fish derby");
-            }
-            case SLOT_LEADERBOARD -> {
-                new FishingLeaderboardGUI(plugin, player).open();
-                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+                if (event.isRightClick()) {
+                    new FishingLeaderboardGUI(plugin, player).open();
+                    player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+                } else {
+                    player.closeInventory();
+                    player.performCommand("fish derby");
+                }
             }
             case SLOT_FISHING_AREA -> {
                 player.closeInventory();
@@ -598,7 +615,9 @@ public class FishingProfileGUI implements InventoryHolder {
                 player.playSound(player.getLocation(), Sound.BLOCK_BARREL_OPEN, 0.8f, 1.1f);
             }
             case SLOT_TOTEM_GUIDE -> {
-                if (plugin.getTotemService() != null) {
+                if (plugin.getGuideService() != null) {
+                    plugin.getGuideService().openChapter(player, 4);
+                } else if (plugin.getTotemService() != null) {
                     plugin.getTotemService().showTotemGuideDialog(player);
                 }
             }

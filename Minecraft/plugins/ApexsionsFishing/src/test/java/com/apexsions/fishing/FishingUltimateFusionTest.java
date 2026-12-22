@@ -226,8 +226,11 @@ class FishingUltimateFusionTest {
             assertTrue(layout.containsKey(s), "Row 3 missing slot " + s);
         }
         assertEquals(14, new HashSet<>(layout.values()).size(), "All 14 hub modules must use distinct Material icons");
+        assertTrue(layout.containsKey(FishingProfileGUI.SLOT_GUIDE));
         assertTrue(layout.containsKey(FishingProfileGUI.SLOT_SCALES));
         assertTrue(layout.containsKey(FishingProfileGUI.SLOT_GUTTING));
         assertTrue(layout.containsKey(FishingProfileGUI.SLOT_AUGMENTS));
+        assertTrue(layout.containsKey(FishingProfileGUI.SLOT_SKILLS));
+        assertTrue(layout.containsKey(FishingProfileGUI.SLOT_DELIVERY));
     }
 }

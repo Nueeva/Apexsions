@@ -54,7 +54,7 @@ public class RodShopGUI implements InventoryHolder {
     public RodShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#1e293b><bold>Toko Pancingan 3D Apexsions</bold></#1e293b>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Toko Joran 3D</bold></#f5c542>"));
         render();
     }
 
