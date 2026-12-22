@@ -268,6 +268,9 @@ public class FishSellGUI implements InventoryHolder {
         for (int slot : slotsToSell) {
             inventory.setItem(slot, null);
         }
+        if (plugin.getGuideService() != null) {
+            plugin.getGuideService().tryTriggerStep(player, com.apexsions.fishing.service.FishingGuideService.STEP_SELL_GUT);
+        }
 
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
         player.sendMessage(plugin.configMessage(

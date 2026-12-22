@@ -75,7 +75,7 @@ public class CosmeticsManager implements Listener {
         regWing("wings_galaxy_nebula", 7009, "<gradient:#818cf8:#f472b6><bold>Galaxy Nebula Wings</bold></gradient>",
                 "Sayap nebula galaksi dengan rune bintang melayang.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmic Crate / Webstore"));
         regWing("cape_galaxy_quiver", 7010, "<gradient:#6366f1:#38bdf8><bold>Galaxy Astral Quiver</bold></gradient>",
-                "Tabung panah kosmik 3D untuk pemanah elit.", new LevelCondition(25));
+                "Tabung panah kosmik untuk pemanah elit.", new LevelCondition(25));
 
         // 11 Celestial Cosmetics Wings
         regWing("wings_moon_angel", 7011, "<gradient:#93c5fd:#e0e7ff><bold>Moon Angel Wings</bold></gradient>",
@@ -104,12 +104,12 @@ public class CosmeticsManager implements Listener {
         regWing("wings_the_earth", 7022, "<gradient:#22c55e:#a3e635><bold>Gaia Earth Wings</bold></gradient>",
                 "Sayap alam batu-zamrud The Earth. Aktif: Shift di udara (Terra Surge).", new KingdomCondition("SYLVAMOOR", 35));
         regWing("wings_kitsune_tails", 7023, "<gradient:#f97316:#fef08a><bold>Kitsune Nine-Tails</bold></gradient>",
-                "Ekor rubah sembilan surgawi 3D. Aktif: Shift di udara (Foxfire Blink).", new PermissionCondition(Permissions.COSMETICS_VIP, "Japanese Crate / Webstore"));
+                "Ekor rubah sembilan surgawi. Aktif: Shift di udara (Foxfire Blink).", new PermissionCondition(Permissions.COSMETICS_VIP, "Japanese Crate / Webstore"));
         regWing("wings_samurai_banner", 7024, "<gradient:#dc2626:#fde047><bold>Shogun Samurai Banner</bold></gradient>",
-                "Panji perang Sashimono Shogun 3D. Aktif: Shift di udara (Shogun Gale).", new LevelCondition(45));
+                "Panji perang Sashimono Shogun. Aktif: Shift di udara (Shogun Gale).", new LevelCondition(45));
         // V5.7 Cosmetics-Expansion Curated Back / Wings (CMD 7025..7026)
         regWing("wings_shadow_dragon", 7025, "<gradient:#4c1d95:#38bdf8><bold>Shadow Dragon Wings</bold></gradient>",
-                "Sayap naga bayangan 3D (Cosmetics Expansion). Aktif: Shift di udara (Shadow Flap).", new PermissionCondition(Permissions.COSMETICS_VIP, "Boss Crate / Webstore"));
+                "Sayap naga bayangan (Cosmetics Expansion). Aktif: Shift di udara (Shadow Flap).", new PermissionCondition(Permissions.COSMETICS_VIP, "Boss Crate / Webstore"));
         regWing("wings_cyber_jetpack", 7026, "<gradient:#06b6d4:#e879f9><bold>Cyber Plasma Jetpack</bold></gradient>",
                 "Jetpack plasma futuristik beranimasi. Aktif: Shift di udara (Plasma Boost).", new LevelCondition(55));
 
@@ -145,7 +145,7 @@ public class CosmeticsManager implements Listener {
         regHead("head_celestial_veil", 7114, "<gradient:#93c5fd:#f8fafc><bold>Celestial Veil Hat</bold></gradient>",
                 "Topi tudung cahaya bintang.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmetic Crate / Webstore"));
         regHead("head_galaxy_helm", 7115, "<gradient:#818cf8:#22d3ee><bold>Galaxy Astral Helm</bold></gradient>",
-                "Helm ksatria galaksi 3D.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmic Crate / Webstore"));
+                "Helm ksatria galaksi.", new PermissionCondition(Permissions.COSMETICS_VIP, "Cosmic Crate / Webstore"));
         // V5.3 Expansion Heads (CMD 7116..7119)
         regHead("head_earth_crown", 7116, "<gradient:#22c55e:#fde047><bold>Gaia Earth Crown</bold></gradient>",
                 "Mahkota zamrud purba The Earth.", new KingdomCondition("SYLVAMOOR", 25));
@@ -185,7 +185,7 @@ public class CosmeticsManager implements Listener {
                 new PermissionCondition(Permissions.COSMETICS_VIP, "Crate / Webstore / Rank VIP"), 20));
         registerCosmetic(new CosmeticItem("armor_the_earth", CosmeticType.ARMOR_SKIN,
                 "<gradient:#22c55e:#fde047><bold>Skin Armor: The Earth Gaia</bold></gradient>",
-                "Set Pasif Gaia Bulwark: perisai daun Resistance I + 3D Thorn Spire + pulih +2 hati saat menerima hit berat.",
+                "Set Pasif Gaia Bulwark: perisai daun Resistance I + Thorn Spire + pulih +2 hati saat menerima hit berat.",
                 Material.PAPER, 7154, null, null, "the_earth",
                 new KingdomCondition("SYLVAMOOR", 35), 20));
 

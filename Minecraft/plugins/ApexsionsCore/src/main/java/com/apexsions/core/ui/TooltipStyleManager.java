@@ -176,8 +176,11 @@ public class TooltipStyleManager implements Listener {
         try {
             if (meta.hasCustomModelData()) {
                 int cmd = meta.getCustomModelData();
-                // Apexsions 3D Weapons (5001..5084)
-                if (cmd >= 5001 && cmd <= 5084) {
+                // Apexsions 3D Weapons (5001..5086)
+                if (cmd >= 5001 && cmd <= 5086) {
+                    if (cmd >= 5085) {
+                        return TooltipTier.BOSS;
+                    }
                     if (cmd >= 5060 || cmd == 5011 || cmd == 5012 || cmd == 5020 || cmd == 5021) {
                         return TooltipTier.MYTHIC;
                     }
@@ -186,13 +189,35 @@ public class TooltipStyleManager implements Listener {
                     }
                     return TooltipTier.LEGENDARY;
                 }
+                // Official 3D Fishing Rods (1001..1015)
+                if (item.getType() == Material.FISHING_ROD && cmd >= 1001 && cmd <= 1015) {
+                    if (cmd >= 1014) return TooltipTier.SECRET;
+                    if (cmd >= 1010) return TooltipTier.MYTHIC;
+                    if (cmd >= 1005) return TooltipTier.LEGENDARY;
+                    return TooltipTier.ARCANE;
+                }
+                // Bait & Chum items (2001..2007)
+                if (cmd >= 2001 && cmd <= 2007) {
+                    return TooltipTier.ARCANE;
+                }
                 // Cosmetic 3D Bobbers (2101..2110)
                 if (cmd >= 2101 && cmd <= 2110) {
                     return cmd >= 2108 ? TooltipTier.SECRET : TooltipTier.MYTHIC;
                 }
-                // 3D Crate Keys (8001..8004)
-                if (cmd >= 8001 && cmd <= 8004) {
-                    return cmd >= 8003 ? TooltipTier.MYTHIC : TooltipTier.LEGENDARY;
+                // Fishfinder Radar & Fish Trap (2201..2202)
+                if (cmd == 2201 || cmd == 2202) {
+                    return TooltipTier.ROYAL;
+                }
+                // Paper Cosmetics (wings, heads, armor icons 7001..7199)
+                if (item.getType() == Material.PAPER && cmd >= 7001 && cmd <= 7199) {
+                    return TooltipTier.MYTHIC;
+                }
+                // 3D Crate Keys (8001..8013)
+                if (cmd >= 8001 && cmd <= 8013) {
+                    if (cmd >= 8012 || (cmd >= 8003 && cmd <= 8004)) {
+                        return TooltipTier.MYTHIC;
+                    }
+                    return TooltipTier.LEGENDARY;
                 }
             }
         } catch (Throwable ignored) {}
@@ -204,6 +229,15 @@ public class TooltipStyleManager implements Listener {
                 String k = key.getKey().toLowerCase(Locale.ROOT);
                 String ns = key.getNamespace().toLowerCase(Locale.ROOT);
 
+                if (k.equals("guide_compass")) {
+                    return TooltipTier.ROYAL;
+                }
+                if (k.equals("fishing_gear_id")) {
+                    return TooltipTier.ARCANE;
+                }
+                if (k.equals("rod_id") || k.equals("rod_control")) {
+                    return TooltipTier.ARCANE;
+                }
                 if (k.contains("fish_rarity") || (ns.contains("fishing") && k.contains("rarity"))) {
                     String val = readStringSafe(pdc, key);
                     if (val != null) {
@@ -213,6 +247,9 @@ public class TooltipStyleManager implements Listener {
                         if (u.contains("LEGENDARY")) return TooltipTier.LEGENDARY;
                         if (u.contains("EPIC")) return TooltipTier.ARCANE;
                     }
+                }
+                if (k.equals("fish_id")) {
+                    return TooltipTier.ROYAL;
                 }
                 if (k.contains("rod_tier") || k.contains("autofish")) {
                     Integer tier = pdc.has(key, PersistentDataType.INTEGER)

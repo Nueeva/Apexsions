@@ -115,8 +115,8 @@ public class WeaponArmoryGUI implements InventoryHolder {
         this.returnToAdminHub = returnToAdminHub;
         this.bedrockViewer = ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
         String title = isAdminViewer()
-                ? "<#1e293b><bold>Armory Senjata 3D · Admin</bold></#1e293b>"
-                : "<#1e293b><bold>Katalog Senjata 3D Apexsions</bold></#1e293b>";
+                ? "<#f5c542><bold>Armory Senjata</bold></#f5c542>"
+                : "<#f5c542><bold>Katalog Senjata</bold></#f5c542>";
         this.inventory = Bukkit.createInventory(this, 54, mm.deserialize(title));
         buildGUI();
     }
@@ -294,7 +294,7 @@ public class WeaponArmoryGUI implements InventoryHolder {
         ItemStack stack = new ItemStack(Material.BOOK);
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
-            meta.displayName(mm.deserialize("<!i><#f5c542><bold>Armory Senjata 3D</bold></#f5c542>"));
+            meta.displayName(mm.deserialize("<!i><#f5c542><bold>Armory Senjata</bold></#f5c542>"));
             List<Component> lore = new ArrayList<>();
             lore.add(mm.deserialize("<!i><gray>Kategori:</gray> <white>" + activeCategory.getLabel() + "</white> <dark_gray>(" + filteredCount + "/" + totalAll + ")</dark_gray>"));
             lore.add(mm.deserialize("<!i><gray>Halaman:</gray> <aqua>" + (page + 1) + " / " + totalPages + "</aqua>"));
@@ -375,7 +375,7 @@ public class WeaponArmoryGUI implements InventoryHolder {
             if (def.bonusDamage() > 0) {
                 lore.add(mm.deserialize("<!i><#f5c542>Bonus Serangan:</#f5c542> <red>+" + String.format(Locale.US, "%.1f", def.bonusDamage()) + " DMG</red>"));
             } else {
-                lore.add(mm.deserialize("<!i><#f5c542>Tipe:</#f5c542> <gray>Tool / Perisai 3D Non-P2W</gray>"));
+                lore.add(mm.deserialize("<!i><#f5c542>Tipe:</#f5c542> <gray>Tool / Perisai Non-P2W</gray>"));
             }
             lore.add(mm.deserialize("<!i><yellow>Skill 1:</yellow> <white>" + def.skill1Name() + "</white> <gray>(" + def.skill1CooldownSec() + " dtk)</gray>"));
             if (def.hasUltimateUnlocked()) {

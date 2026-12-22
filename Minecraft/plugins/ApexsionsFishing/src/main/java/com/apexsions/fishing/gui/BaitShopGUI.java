@@ -54,7 +54,7 @@ public class BaitShopGUI implements InventoryHolder {
     public BaitShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Toko Umpan & Chum Spot</bold></#38bdf8>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#f5c542><bold>Umpan & Chum Spot</bold></#f5c542>"));
         render();
     }
 

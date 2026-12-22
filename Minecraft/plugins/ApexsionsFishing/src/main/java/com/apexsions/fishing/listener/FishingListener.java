@@ -115,6 +115,9 @@ public class FishingListener implements Listener {
                     if (plugin.getTutorialService() != null) {
                         plugin.getTutorialService().promptOnFirstCast(player);
                     }
+                    if (plugin.getGuideService() != null) {
+                        plugin.getGuideService().tryTriggerStep(player, com.apexsions.fishing.service.FishingGuideService.STEP_CAST);
+                    }
                     FishingZone zone = plugin.getZoneManager().getZoneAt(event.getHook().getLocation());
                     if (zone == null) {
                         zone = plugin.getZoneManager().getZoneAt(player.getLocation());
@@ -274,6 +277,9 @@ public class FishingListener implements Listener {
                         if (plugin.getTutorialService() != null) {
                             plugin.getTutorialService().promptOnFirstCatch(player);
                         }
+                        if (plugin.getGuideService() != null) {
+                            plugin.getGuideService().tryTriggerStep(player, com.apexsions.fishing.service.FishingGuideService.STEP_CATCH);
+                        }
                         player.sendActionBar(mm.deserialize("<green>Tangkapan:</green> ")
                                 .append(mm.deserialize(res.lootItem.getDisplayName()))
                                 .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", res.weightKg) + " kg)</gold>")));
@@ -361,6 +367,29 @@ public class FishingListener implements Listener {
 
     // Fisch Shake & Active Minigame pull handlers (Java click/sneak + Bedrock tap/crouch)
 
+    /**
+     * Runs at LOWEST priority so WorldEdit's navigation-wand cannot hijack Fishfinder Radar (COMPASS CMD 2201).
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onFishfinderInteract(PlayerInteractEvent event) {
+        ItemStack heldItem = event.getItem();
+        if (heldItem == null || plugin.getGearService() == null) return;
+        if (!com.apexsions.fishing.service.FishingGearService.FISHFINDER_ID.equals(plugin.getGearService().identifyGearId(heldItem))) {
+            return;
+        }
+        Action action = event.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK
+                && action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) {
+            return;
+        }
+        event.setCancelled(true);
+        event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+        event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            plugin.getGearService().openFishfinderRadar(event.getPlayer());
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
@@ -373,14 +402,6 @@ public class FishingListener implements Listener {
         Action action = event.getAction();
         ItemStack heldItem = event.getItem();
         if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
-            // V5.9 Fishfinder Radar (COMPASS CMD 2201)
-            if (heldItem != null && plugin.getGearService() != null
-                    && com.apexsions.fishing.service.FishingGearService.FISHFINDER_ID.equals(plugin.getGearService().identifyGearId(heldItem))) {
-                event.setCancelled(true);
-                event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
-                plugin.getGearService().openFishfinderRadar(player);
-                return;
-            }
             // V5.9 Fish Trap placement (BARREL CMD 2202)
             if (action == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
                     && heldItem != null && plugin.getTrapService() != null

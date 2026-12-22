@@ -86,7 +86,8 @@ public class VaultStorageManager {
             @Nullable Set<String> unlockedBobbers,
             @Nullable Map<String, Integer> skillLevels,
             @Nullable Set<String> claimedDeliveries,
-            @Nullable List<TrapRecord> traps
+            @Nullable List<TrapRecord> traps,
+            @Nullable Integer guideStepMask
     ) {}
 
     public VaultStorageManager(@NotNull ApexsionsFishing plugin) {
@@ -267,6 +268,7 @@ public class VaultStorageManager {
         stats.setAutoSellOverflow(cfg.getBoolean("stats.auto-sell-overflow", false));
         stats.setPreferDiamondCurrency(cfg.getBoolean("stats.prefer-diamond-currency", false));
         stats.setPityCounter(cfg.getInt("stats.pity-counter", 0));
+        stats.setGuideStepMask(cfg.getInt("stats.guide-step-mask", 0));
         for (String t : cfg.getStringList("stats.completed-tutorials")) {
             stats.completeTutorial(t);
         }
@@ -384,6 +386,7 @@ public class VaultStorageManager {
         Map<String, Integer> skillLevels = null;
         Set<String> claimedDeliveries = null;
         List<TrapRecord> traps = null;
+        Integer guideStepMask = null;
         if (stats != null) {
             totalCaught = stats.getTotalFishCaught();
             totalWeight = stats.getTotalWeightCaught();
@@ -405,6 +408,7 @@ public class VaultStorageManager {
             skillLevels = new LinkedHashMap<>(stats.getSkillLevels());
             claimedDeliveries = new HashSet<>(stats.getClaimedDeliveries());
             traps = new ArrayList<>(stats.getTraps());
+            guideStepMask = stats.getGuideStepMask();
         }
 
         return new PlayerSaveSnapshot(
@@ -412,7 +416,7 @@ public class VaultStorageManager {
                 totalCaught, totalWeight, heaviestWeight, heaviestName,
                 secretCatches, virtualBait, entropy, autoFishingEnabled, autoTrashJunk, autoSellOverflow, preferDiamondCurrency, personalBests,
                 pityCounter, completedTutorials, claimedBounties, selectedBobber, unlockedBobbers,
-                skillLevels, claimedDeliveries, traps
+                skillLevels, claimedDeliveries, traps, guideStepMask
         );
     }
 
@@ -472,6 +476,7 @@ public class VaultStorageManager {
                     }
                 }
                 cfg.set("stats.traps", serializedTraps);
+                cfg.set("stats.guide-step-mask", snapshot.guideStepMask() != null ? snapshot.guideStepMask() : 0);
                 cfg.set("stats.personal-bests", null);
                 if (snapshot.personalBests() != null) {
                     for (Map.Entry<String, Double> pb : snapshot.personalBests().entrySet()) {

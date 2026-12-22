@@ -490,6 +490,29 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
     }
 
     @Override
+    public boolean showMultiActionDialog(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull String titleMm,
+            @NotNull java.util.List<String> bodyLines,
+            @org.jetbrains.annotations.Nullable org.bukkit.inventory.ItemStack icon,
+            @NotNull java.util.List<DialogButton> buttons,
+            int columns,
+            @org.jetbrains.annotations.Nullable Runnable fallback
+    ) {
+        if (plugin.getNativeDialogManager() != null) {
+            java.util.List<com.apexsions.core.ui.NativeDialogManager.DialogButtonSpec> specs = new java.util.ArrayList<>(buttons.size());
+            for (DialogButton b : buttons) {
+                specs.add(new com.apexsions.core.ui.NativeDialogManager.DialogButtonSpec(b.labelMm(), b.tooltipMm(), b.action(), b.openUrl()));
+            }
+            return plugin.getNativeDialogManager().showMultiAction(
+                    player, titleMm, bodyLines, icon, specs, columns, "<gray>Tutup</gray>", null, fallback
+            );
+        }
+        if (fallback != null) fallback.run();
+        return false;
+    }
+
+    @Override
     public boolean showServerLinksDialog(
             @NotNull org.bukkit.entity.Player player,
             @NotNull String titleMm,

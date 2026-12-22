@@ -62,7 +62,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
         this.viewerHasPack = !this.bedrockViewer && plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
         Component title = com.apexsions.core.ui.UiHudGlyphs.buildPaintedMenuTitle(
                 "cosmetics",
-                "<#1e293b><bold>Koleksi Kosmetik 3D Apexsions</bold></#1e293b>",
+                "<#f5c542><bold>Lemari Kosmetik</bold></#f5c542>",
                 viewerHasPack
         );
         this.inventory = Bukkit.createInventory(this, 54, title);
@@ -86,8 +86,8 @@ public class CosmeticsMainGUI implements InventoryHolder {
         }
 
         // --- 6 CATEGORY TABS (Slots 1, 2, 3, 5, 6, 7) + SLOT 4 ACTIVE LOADOUT SUMMARY ---
-        inventory.setItem(1, createTabItem(Material.PAPER, 7001, Material.ELYTRA, "<#f5c542><bold>Sayap & Jubah 3D</bold></#f5c542>", activeTab == CosmeticType.WINGS));
-        inventory.setItem(2, createTabItem(Material.PAPER, 7101, Material.GOLDEN_HELMET, "<gold><bold>Mahkota & Halo 3D</bold></gold>", activeTab == CosmeticType.HEAD));
+        inventory.setItem(1, createTabItem(Material.PAPER, 7001, Material.ELYTRA, "<#f5c542><bold>Sayap & Jubah</bold></#f5c542>", activeTab == CosmeticType.WINGS));
+        inventory.setItem(2, createTabItem(Material.PAPER, 7101, Material.GOLDEN_HELMET, "<gold><bold>Mahkota & Halo</bold></gold>", activeTab == CosmeticType.HEAD));
         inventory.setItem(3, createTabItem(Material.PAPER, 7152, Material.DIAMOND_CHESTPLATE, "<light_purple><bold>Skin Armor</bold></light_purple>", activeTab == CosmeticType.ARMOR_SKIN));
         inventory.setItem(4, createLoadoutSummaryHead());
         inventory.setItem(5, createTabItem(Material.PAPER, 7202, Material.NETHER_STAR, "<yellow><bold>Aura Tubuh</bold></yellow>", activeTab == CosmeticType.AURA));
@@ -153,7 +153,7 @@ public class CosmeticsMainGUI implements InventoryHolder {
         inventory.setItem(48, createSimpleBtn(Material.LAVA_BUCKET, "<red><bold>Lepas Kategori Ini</bold></red>",
                 "<gray>Matikan kosmetik yang aktif di tab ini (Hal " + (page + 1) + "/" + totalPages + ").</gray>"));
         if (hmcActive) {
-            inventory.setItem(49, createSimpleBtn(Material.ARMOR_STAND, "<aqua><bold>Wardrobe 3D (Putar Karakter)</bold></aqua>",
+            inventory.setItem(49, createSimpleBtn(Material.ARMOR_STAND, "<aqua><bold>Wardrobe (Putar Karakter)</bold></aqua>",
                     "<gray>Buka pratinjau HMCCosmetics 360° in-game.</gray>"));
         }
         if (returnToAdminHub) {

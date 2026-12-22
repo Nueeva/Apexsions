@@ -54,7 +54,7 @@ public class RodShopGUI implements InventoryHolder {
     public RodShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#1e293b><bold>Toko Pancingan 3D Apexsions</bold></#1e293b>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Toko Joran</bold></#f5c542>"));
         render();
     }
 
@@ -101,9 +101,9 @@ public class RodShopGUI implements InventoryHolder {
 
         // Slot 4: Header Info
         inventory.setItem(4, createGuiItem(Material.NETHER_STAR,
-                "<#38bdf8><bold>Katalog Pancingan 3D Resmi</bold></#38bdf8>",
+                "<#38bdf8><bold>Katalog Joran Resmi</bold></#38bdf8>",
                 List.of(
-                        "<gray>Total <white>" + allRods.size() + " joran 3D</white> dengan skill pasif unik,</gray>",
+                        "<gray>Total <white>" + allRods.size() + " joran</white> dengan skill pasif unik,</gray>",
                         "<gray>dukungan Auto-Catch, dan upgrade Anvil.</gray>",
                         "",
                         "<gray>Halaman:</gray> <yellow>" + (page + 1) + " / " + totalPages + "</yellow>",

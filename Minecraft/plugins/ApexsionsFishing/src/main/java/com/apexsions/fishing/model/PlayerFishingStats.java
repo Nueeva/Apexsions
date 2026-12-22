@@ -27,6 +27,7 @@ public class PlayerFishingStats {
     private boolean preferDiamondCurrency = false;
     private int pityCounter = 0;
     private int comboStreak = 0;
+    private int guideStepMask = 0;
     private final Set<String> completedTutorials = new HashSet<>();
     private final Set<String> claimedBounties = new HashSet<>();
     private String selectedBobber = BobberCosmetic.MODE_AUTO;
@@ -361,6 +362,24 @@ public class PlayerFishingStats {
 
     public boolean removeTrapAt(String worldName, int x, int y, int z) {
         return traps.removeIf(t -> t.worldName().equals(worldName) && t.x() == x && t.y() == y && t.z() == z);
+    }
+
+    public int getGuideStepMask() {
+        return guideStepMask;
+    }
+
+    public void setGuideStepMask(int guideStepMask) {
+        this.guideStepMask = guideStepMask;
+    }
+
+    public boolean hasGuideStep(int bit) {
+        return bit >= 0 && bit < 31 && (guideStepMask & (1 << bit)) != 0;
+    }
+
+    public void markGuideStep(int bit) {
+        if (bit >= 0 && bit < 31) {
+            guideStepMask |= (1 << bit);
+        }
     }
 
     public void setTraps(List<TrapRecord> list) {

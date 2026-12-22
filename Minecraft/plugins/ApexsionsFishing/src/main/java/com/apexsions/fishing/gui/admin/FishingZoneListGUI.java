@@ -37,7 +37,7 @@ public class FishingZoneListGUI implements InventoryHolder {
     public FishingZoneListGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#38bdf8><bold>Pengelola Zona Memancing</bold></#38bdf8>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#38bdf8><bold>Zona Memancing</bold></#38bdf8>"));
         render();
     }
 

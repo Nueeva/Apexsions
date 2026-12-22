@@ -170,9 +170,9 @@ public class CoreAdminSubGUI implements InventoryHolder {
                 ? plugin.getLegendaryWeaponManager().getAllWeapons().size()
                 : 0;
         inventory.setItem(38, createActionItem(Material.NETHERITE_SWORD, bedrockViewer ? 0 : 5001,
-                "<#f5c542><bold>Armory Senjata 3D</bold></#f5c542>",
+                "<#f5c542><bold>Armory Senjata</bold></#f5c542>",
                 List.of(
-                        "<gray>Katalog <white>" + weaponCount + " senjata & tool 3D</white> berhalaman.</gray>",
+                        "<gray>Katalog <white>" + weaponCount + " senjata & tool</white> berhalaman.</gray>",
                         "<gray>Ambil langsung, beri ke pemain & paksa evolusi.</gray>",
                         "",
                         "<#f5c542>▸ Klik</#f5c542> <white>Buka Armory (/weapon)</white>"
@@ -182,7 +182,7 @@ public class CoreAdminSubGUI implements InventoryHolder {
                 ? plugin.getCosmeticsManager().getAllCosmetics().size()
                 : 0;
         inventory.setItem(39, createActionItem(bedrockViewer ? Material.ELYTRA : Material.PAPER, bedrockViewer ? 0 : 7001,
-                "<light_purple><bold>Koleksi Kosmetik 3D</bold></light_purple>",
+                "<light_purple><bold>Koleksi Kosmetik</bold></light_purple>",
                 List.of(
                         "<gray>Kelola & uji <white>" + cosmeticCount + " kosmetik</white> (Sayap, Mahkota, Aura).</gray>",
                         "",

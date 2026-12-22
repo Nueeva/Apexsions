@@ -209,4 +209,43 @@ class UiNativeRpgV56Test {
         assertTrue(FloatingCombatTextManager.formatDamage(0.0, false, null, true).contains("BLOCK"));
         assertEquals("<#22c55e>+4.5 ❤</#22c55e>", FloatingCombatTextManager.formatHeal(4.5));
     }
+
+    @Test
+    void tooltipStyleV60CoversRodsKeysWeaponsAndGuideCompassPriority() throws Exception {
+        // Fishing rod CMD 1001 -> ARCANE, 1006 -> LEGENDARY, 1012 -> MYTHIC, 1015 -> SECRET
+        assertEquals(TooltipStyleManager.TooltipTier.ARCANE, inferWithCmd(Material.FISHING_ROD, 1001));
+        assertEquals(TooltipStyleManager.TooltipTier.LEGENDARY, inferWithCmd(Material.FISHING_ROD, 1006));
+        assertEquals(TooltipStyleManager.TooltipTier.MYTHIC, inferWithCmd(Material.FISHING_ROD, 1012));
+        assertEquals(TooltipStyleManager.TooltipTier.SECRET, inferWithCmd(Material.FISHING_ROD, 1015));
+        // Weapons 5085..5086 -> BOSS
+        assertEquals(TooltipStyleManager.TooltipTier.BOSS, inferWithCmd(Material.NETHERITE_SWORD, 5085));
+        assertEquals(TooltipStyleManager.TooltipTier.BOSS, inferWithCmd(Material.TRIDENT, 5086));
+        // Crate keys 8011..8013
+        assertEquals(TooltipStyleManager.TooltipTier.LEGENDARY, inferWithCmd(Material.TRIPWIRE_HOOK, 8011));
+        assertEquals(TooltipStyleManager.TooltipTier.MYTHIC, inferWithCmd(Material.TRIPWIRE_HOOK, 8013));
+        // Fishfinder & Fish Trap
+        assertEquals(TooltipStyleManager.TooltipTier.ROYAL, inferWithCmd(Material.COMPASS, 2201));
+        assertEquals(TooltipStyleManager.TooltipTier.ROYAL, inferWithCmd(Material.BARREL, 2202));
+        // Paper cosmetic icons 7001..7199
+        assertEquals(TooltipStyleManager.TooltipTier.MYTHIC, inferWithCmd(Material.PAPER, 7001));
+
+        // Verify OnboardingListener.onCompassInteract uses EventPriority.LOWEST so WorldEdit cannot hijack Guide Compass
+        var method = com.apexsions.core.onboarding.OnboardingListener.class
+                .getMethod("onCompassInteract", org.bukkit.event.player.PlayerInteractEvent.class);
+        var eh = method.getAnnotation(org.bukkit.event.EventHandler.class);
+        assertNotNull(eh);
+        assertEquals(org.bukkit.event.EventPriority.LOWEST, eh.priority());
+    }
+
+    private static TooltipStyleManager.TooltipTier inferWithCmd(Material mat, int cmd) {
+        ItemStack stack = mock(ItemStack.class);
+        ItemMeta meta = mock(ItemMeta.class);
+        when(stack.getType()).thenReturn(mat);
+        when(stack.hasItemMeta()).thenReturn(true);
+        when(stack.getItemMeta()).thenReturn(meta);
+        when(meta.isHideTooltip()).thenReturn(false);
+        when(meta.hasCustomModelData()).thenReturn(true);
+        when(meta.getCustomModelData()).thenReturn(cmd);
+        return TooltipStyleManager.inferTier(stack);
+    }
 }

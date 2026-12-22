@@ -68,7 +68,7 @@ public class FishingLeaderboardGUI implements InventoryHolder {
     public FishingLeaderboardGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<gold><bold>Papan Peringkat Pemancing</bold></gold>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#f5c542><bold>Top Angler Apexsions</bold></#f5c542>"));
         render();
     }
 

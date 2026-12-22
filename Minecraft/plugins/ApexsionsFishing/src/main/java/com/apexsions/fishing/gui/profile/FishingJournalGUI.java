@@ -54,7 +54,7 @@ public class FishingJournalGUI implements InventoryHolder {
         this.plugin = plugin;
         this.player = player;
         this.page = Math.max(0, page);
-        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<dark_aqua><bold>Jurnal Ikan (Fish-o-pedia)</bold></dark_aqua>"));
+        this.inventory = Bukkit.createInventory(this, 54, mm.deserialize("<#38bdf8><bold>Jurnal 48 Ikan</bold></#38bdf8>"));
         render();
     }
 

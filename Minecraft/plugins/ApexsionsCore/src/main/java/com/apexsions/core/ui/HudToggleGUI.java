@@ -144,7 +144,7 @@ public class HudToggleGUI implements InventoryHolder {
         // Row 2 — V5.6 Native Java RPG UX
         inventory.setItem(SLOT_DAMAGE_NUMBERS, buildToggleItem(
                 Material.IRON_SWORD,
-                "<#fb923c><bold>Angka Damage 3D</bold></#fb923c>",
+                "<#fb923c><bold>Angka Damage</bold></#fb923c>",
                 prefs.isDamageNumbersEnabled(),
                 "Menampilkan angka serangan elemen, Crit ✦, Heal & Block melayang di udara."
         ));
@@ -176,7 +176,7 @@ public class HudToggleGUI implements InventoryHolder {
                 Material.BOOK,
                 "<#5eead4><bold>Tautan Resmi Server</bold></#5eead4>",
                 List.of(
-                        "<gray>Website, Webstore, Discord & BlueMap 3D.</gray>",
+                        "<gray>Website, Webstore, Discord & BlueMap.</gray>",
                         "<gray>Juga tersedia langsung di menu Pause <white>ESC</white>!</gray>",
                         "<yellow>Klik untuk membuka /links</yellow>"
                 )

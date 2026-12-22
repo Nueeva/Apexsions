@@ -265,7 +265,7 @@ public class ApexsionsHudManager implements Listener {
                 case "SYLVAMOOR" -> "<#38bdf8><bold>✦ KERAJAAN SYLVAMOOR ✦</bold></#38bdf8>";
                 case "SIONS" -> "<light_purple><bold>✦ TERRA INTERDICTA ✦</bold></light_purple>";
                 case "LOBBY" -> "<#f5c542><bold>✦ LOBBY APEXSIONS ✦</bold></#f5c542>";
-                case "FISHING" -> "<aqua><bold>✦ AREA MEMANCING 3D ✦</bold></aqua>";
+                case "FISHING" -> "<aqua><bold>✦ AREA MEMANCING ✦</bold></aqua>";
                 default -> "<#f5c542><bold>" + upper + "</bold></#f5c542>";
             };
             titleComp = mm.deserialize(fallbackHeader);
@@ -335,7 +335,7 @@ public class ApexsionsHudManager implements Listener {
             case "SYLVAMOOR" -> "Eldergrove Sanctuary · Wilayah Barat";
             case "SIONS" -> "Zona Terlarang · Reruntuhan Sions";
             case "LOBBY" -> "SafeZone Utama · The Peak Civilizations";
-            case "FISHING" -> "Aura Komunitas & Boost Memancing 3D";
+            case "FISHING" -> "Aura Komunitas & Boost Memancing";
             default -> "Apexsions · The Peak Civilizations";
         };
     }

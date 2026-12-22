@@ -60,8 +60,9 @@ public class ServerLinksManager implements Listener, CommandExecutor {
         }
         if (configuredLinks.isEmpty()) {
             configuredLinks.add(new LinkEntry("Website & Webstore Apexsions", ServerLinks.Type.WEBSITE, "https://web.apexsions.com"));
+            configuredLinks.add(new LinkEntry("<aqua>Panduan Memancing (Codex)</aqua>", null, "https://web.apexsions.com/guide/fishing"));
             configuredLinks.add(new LinkEntry("Discord Resmi Apexsions", ServerLinks.Type.COMMUNITY, "https://discord.gg/4HzntXKYXg"));
-            configuredLinks.add(new LinkEntry("<aqua>Peta 3D Dunia (BlueMap)</aqua>", null, "https://maps.apexsions.com"));
+            configuredLinks.add(new LinkEntry("<aqua>Peta Dunia (BlueMap)</aqua>", null, "https://maps.apexsions.com"));
             configuredLinks.add(new LinkEntry("Panduan & Peraturan", ServerLinks.Type.COMMUNITY_GUIDELINES, "https://web.apexsions.com/rules"));
             configuredLinks.add(new LinkEntry("Lapor Bug & Bantuan", ServerLinks.Type.REPORT_BUG, "https://discord.gg/4HzntXKYXg"));
         }
