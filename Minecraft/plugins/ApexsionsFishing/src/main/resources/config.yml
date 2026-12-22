@@ -26,6 +26,28 @@ settings:
     shake-tick-reduction: 24
     allow-junk-instant-catch: true
 
+  # V5.9 Lava & Void Fishing
+  lava-void-fishing:
+    enabled: true
+
+  # V5.9 Fishing Spot (Chum Bait Lempar)
+  spots:
+    enabled: true
+    radius: 4.5
+    max-per-player: 1
+
+  # V5.9 Sea Creature (MythicMobs soft-hook + proteksi dunia aman)
+  sea-creatures:
+    enabled: true
+    blocked-worlds:
+      - "lobby"
+      - "spawn"
+      - "hub"
+
+  # V5.9 Animasi ikan melompat terproteksi
+  fish-leap:
+    enabled: true
+
   # Pengaturan Area / Zona Memancing (Integrasi WorldEdit)
   zones:
     # Tampilkan notifikasi action bar saat melempar kail di dalam zona

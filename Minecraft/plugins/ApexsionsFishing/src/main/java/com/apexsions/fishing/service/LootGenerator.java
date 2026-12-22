@@ -1,8 +1,10 @@
 package com.apexsions.fishing.service;
 
+import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
+import com.apexsions.fishing.model.FishingEnvironment;
 import com.apexsions.fishing.model.FishingLootItem;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.RodAugment;
@@ -53,6 +55,9 @@ public class LootGenerator {
     public final NamespacedKey keyFishWeighed;
 
     private final List<FishingLootItem> fishTable = new ArrayList<>();
+    private final List<FishingLootItem> waterFishTable = new ArrayList<>();
+    private final List<FishingLootItem> lavaFishTable = new ArrayList<>();
+    private final List<FishingLootItem> voidFishTable = new ArrayList<>();
     private final List<FishingLootItem> junkTable = new ArrayList<>();
     private final List<FishingLootItem> treasureTable = new ArrayList<>();
     private final Map<String, FishingLootItem> allItemsById = new LinkedHashMap<>();
@@ -107,6 +112,9 @@ public class LootGenerator {
 
     public void reload() {
         fishTable.clear();
+        waterFishTable.clear();
+        lavaFishTable.clear();
+        voidFishTable.clear();
         junkTable.clear();
         treasureTable.clear();
         allItemsById.clear();
@@ -135,9 +143,15 @@ public class LootGenerator {
                 int cmd = Math.max(0, fishSec.getInt(key + ".custom-model-data", 0));
                 String prefTime = fishSec.getString(key + ".preferred-time", "ANY");
                 String prefWeather = fishSec.getString(key + ".preferred-weather", "ANY");
+                FishingEnvironment env = FishingEnvironment.fromString(fishSec.getString(key + ".environment", "WATER"));
 
-                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.FISH, weight, minW, maxW, price, desc, cmd, prefTime, prefWeather);
+                FishingLootItem item = new FishingLootItem(key, mat, name, rarity, CatchType.FISH, weight, minW, maxW, price, desc, cmd, prefTime, prefWeather, env);
                 fishTable.add(item);
+                switch (env) {
+                    case LAVA -> lavaFishTable.add(item);
+                    case VOID -> voidFishTable.add(item);
+                    default -> waterFishTable.add(item);
+                }
                 allItemsById.put(key.toLowerCase(Locale.ROOT), item);
             }
         }
@@ -234,6 +248,15 @@ public class LootGenerator {
 
     @Nullable
     public CatchResult generateCatch(@NotNull Player player, @Nullable ItemStack rod, @Nullable FishingZone zone) {
+        return generateCatch(player, rod, zone, FishingEnvironment.WATER);
+    }
+
+    @Nullable
+    public CatchResult generateCatch(@NotNull Player player,
+                                     @Nullable ItemStack rod,
+                                     @Nullable FishingZone zone,
+                                     @Nullable FishingEnvironment environment) {
+        FishingEnvironment safeEnv = environment != null ? environment : FishingEnvironment.WATER;
         double luckBonus = plugin.getRodManager().getLuckBonus(rod);
         double weightBonus = plugin.getRodManager().getWeightBonus(rod);
 
@@ -277,6 +300,17 @@ public class LootGenerator {
         if (plugin.getRodManager().hasAugment(rod, RodAugment.TROPHY_HUNTER)) {
             luckBonus += 0.15;
         }
+        if ((safeEnv == FishingEnvironment.LAVA || safeEnv == FishingEnvironment.VOID)
+                && plugin.getRodManager().hasAugment(rod, RodAugment.ABYSSAL_CALL)) {
+            luckBonus += 0.18;
+        }
+        FishingSpotService activeSpotSvc = plugin.getSpotService();
+        if (activeSpotSvc != null) {
+            FishingSpotService.ActiveSpot spot = activeSpotSvc.getActiveSpotAt(player.getLocation());
+            if (spot != null) {
+                luckBonus += spot.type.getLuckBonus();
+            }
+        }
 
         double[] catWeights = computeEffectiveCategoryWeights(cfgWeightFish, cfgWeightJunk, cfgWeightTreasure, lotsLevel, luckBonus, surgeTreasureMult);
         double fishWeight = catWeights[0];
@@ -307,7 +341,7 @@ public class LootGenerator {
         } else if (selectedType == CatchType.TREASURE) {
             pool = treasureTable;
         } else {
-            pool = fishTable;
+            pool = getFishTableForEnvironment(safeEnv);
         }
 
         if (pool.isEmpty()) {
@@ -441,6 +475,10 @@ public class LootGenerator {
                     lore.add(Component.empty());
                 }
                 lore.add(mm.deserialize("<gray>Kelangkaan:</gray> ").append(chosen.getRarity().getFormattedComponent()));
+                if (chosen.getEnvironment() != FishingEnvironment.WATER) {
+                    lore.add(mm.deserialize("<gray>Perairan:</gray> <" + chosen.getEnvironment().getAccentHex() + ">"
+                            + chosen.getEnvironment().getDisplayName() + "</" + chosen.getEnvironment().getAccentHex() + ">"));
+                }
                 lore.add(mm.deserialize("<gray>Bobot:</gray> <gold><bold>" + String.format(Locale.US, "%.2f", finalWeight)
                         + " kg</bold></gold> <dark_gray>(Maks normal: " + String.format(Locale.US, "%.1f", maxW) + " kg)</dark_gray>"));
                 lore.add(mm.deserialize("<gray>Mutu:</gray> <green>Grade " + grade + "</green> <dark_gray>(" + stars + "/5)</dark_gray>"));
@@ -462,6 +500,23 @@ public class LootGenerator {
 
             meta.lore(lore);
             stack.setItemMeta(meta);
+        }
+
+        if (isFish) {
+            String tooltipTier = switch (chosen.getRarity()) {
+                case SECRET -> "secret";
+                case LEGENDARY -> "legendary";
+                case EPIC -> "mythic";
+                case RARE -> "arcane";
+                default -> null;
+            };
+            if (tooltipTier != null) {
+                try {
+                    if (ApexsionsCoreProvider.isAvailable()) {
+                        ApexsionsCoreProvider.get().applyTooltipStyle(stack, tooltipTier);
+                    }
+                } catch (Throwable ignored) {}
+            }
         }
 
         return new CatchResult(stack, chosen, finalWeight, isSecret, isFish);
@@ -527,6 +582,18 @@ public class LootGenerator {
 
     public List<FishingLootItem> getAllFishSpecies() {
         return Collections.unmodifiableList(fishTable);
+    }
+
+    public @NotNull List<FishingLootItem> getFishTableForEnvironment(@NotNull FishingEnvironment environment) {
+        List<FishingLootItem> list = switch (environment) {
+            case LAVA -> lavaFishTable;
+            case VOID -> voidFishTable;
+            default -> waterFishTable;
+        };
+        if (list.isEmpty()) {
+            return Collections.unmodifiableList(fishTable);
+        }
+        return Collections.unmodifiableList(list);
     }
 
     public @Nullable FishingLootItem getFishById(String id) {

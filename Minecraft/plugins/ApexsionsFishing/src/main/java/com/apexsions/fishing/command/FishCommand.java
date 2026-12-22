@@ -23,6 +23,7 @@ import com.apexsions.fishing.model.FishingRodData;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.FishingDerbyService;
+import com.apexsions.fishing.service.FishingSpotService;
 import com.apexsions.fishing.service.FishingSurgeService;
 import com.apexsions.fishing.util.PlayerResolver;
 import com.sk89q.worldedit.IncompleteRegionException;
@@ -130,13 +131,17 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                         return true;
                     }
                 }
+                case "chum", "spot" -> {
+                    handleChumCommand(sender, args);
+                    return true;
+                }
                 default -> {}
             }
         }
 
         // Remaining subcommands require a Player sender (GUI/teleport/WorldEdit)
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.prefixedMessage("<yellow>Dari konsol gunakan: <white>/fish give <pemain> <rod_id></white>, <white>/fish bait <give|set|take> <pemain> <jumlah></white>, <white>/fish bobber give <pemain> <bobber_id></white>, <white>/fish surge start <menit> [pemain]</white>, <white>/fish derby start [menit]</white>, atau <white>/fish reload</white>.</yellow>"));
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Dari konsol gunakan: <white>/fish give <pemain> <rod_id></white>, <white>/fish bait <give|set|take> <pemain> <jumlah></white>, <white>/fish bobber give <pemain> <bobber_id></white>, <white>/fish chum give <pemain> <lucky_chum|frenzy_chum|abyssal_chum> [jumlah]</white>, <white>/fish surge start <menit> [pemain]</white>, <white>/fish derby start [menit]</white>, atau <white>/fish reload</white>.</yellow>"));
             return true;
         }
 
@@ -922,6 +927,61 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         ));
     }
 
+    private void handleChumCommand(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (!sender.hasPermission("apexsions.fishing.admin")) {
+            sendNoPermission(sender);
+            return;
+        }
+        FishingSpotService spotSvc = plugin.getSpotService();
+        if (spotSvc == null) {
+            sender.sendMessage(plugin.prefixedMessage("<red>Layanan Fishing Spot belum siap.</red>"));
+            return;
+        }
+        if (args.length < 4 || !args[1].equalsIgnoreCase("give")) {
+            sender.sendMessage(plugin.prefixedMessage("<yellow>Penggunaan: <white>/fish chum give <pemain> <lucky_chum|frenzy_chum|abyssal_chum> [jumlah]</white></yellow>"));
+            return;
+        }
+        Player target = PlayerResolver.resolveOnline(args[2]);
+        if (target == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Pemain '<target>' tidak ditemukan atau sedang offline.</red>",
+                    Placeholder.unparsed("target", args[2])
+            ));
+            return;
+        }
+        FishingSpotService.SpotType type = FishingSpotService.SpotType.fromId(args[3]);
+        if (type == null) {
+            sender.sendMessage(mm.deserialize(
+                    plugin.getMessagePrefix() + "<red>Jenis chum '<type>' tidak dikenal. Pilihan: <yellow>lucky_chum, frenzy_chum, abyssal_chum</yellow>.</red>",
+                    Placeholder.unparsed("type", args[3])
+            ));
+            return;
+        }
+        int amount = 1;
+        if (args.length >= 5) {
+            try {
+                amount = Math.max(1, Math.min(64, Integer.parseInt(args[4])));
+            } catch (NumberFormatException e) {
+                sender.sendMessage(plugin.prefixedMessage("<red>Jumlah harus berupa angka bulat (1-64).</red>"));
+                return;
+            }
+        }
+        ItemStack chum = spotSvc.createChumItem(type, amount);
+        Map<Integer, ItemStack> overflow = target.getInventory().addItem(chum);
+        for (ItemStack leftover : overflow.values()) {
+            target.getWorld().dropItemNaturally(target.getLocation(), leftover);
+        }
+        sender.sendMessage(mm.deserialize(
+                plugin.getMessagePrefix() + "<green>Memberikan <yellow>" + amount + "x</yellow> </green><chum><green> kepada <white><target></white>.</green>",
+                Placeholder.component("chum", mm.deserialize(type.getDisplayName())),
+                Placeholder.unparsed("target", target.getName())
+        ));
+        target.sendMessage(mm.deserialize(
+                plugin.getMessagePrefix() + "<green>Kamu menerima <yellow>" + amount + "x</yellow> </green><chum><green>! Lempar (Q) ke Air/Lava untuk membuka Spot.</green>",
+                Placeholder.component("chum", mm.deserialize(type.getDisplayName()))
+        ));
+    }
+
     private boolean isAutoFishCommand(Command command, String label) {
         return command.getName().equalsIgnoreCase("autofish")
                 || label.equalsIgnoreCase("autofish")
@@ -1002,6 +1062,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 list.add("admin");
                 list.add("creator");
                 list.add("give");
+                list.add("chum");
                 list.add("entropy");
                 list.add("zone");
                 list.add("reload");
@@ -1090,6 +1151,25 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("entropy") && sender.hasPermission("apexsions.fishing.admin")) {
             return PlayerResolver.completePlayerNames(sender, args[2]);
+        }
+
+        if ((args[0].equalsIgnoreCase("chum") || args[0].equalsIgnoreCase("spot")) && sender.hasPermission("apexsions.fishing.admin")) {
+            if (args.length == 2) {
+                return List.of("give").stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("give")) {
+                return PlayerResolver.completePlayerNames(sender, args[2]);
+            }
+            if (args.length == 4 && args[1].equalsIgnoreCase("give")) {
+                String prefix = args[3].toLowerCase(Locale.ROOT);
+                return List.of("lucky_chum", "frenzy_chum", "abyssal_chum").stream()
+                        .filter(s -> s.startsWith(prefix)).toList();
+            }
+            if (args.length == 5 && args[1].equalsIgnoreCase("give")) {
+                return List.of("1", "4", "8", "16").stream()
+                        .filter(s -> s.startsWith(args[4])).toList();
+            }
+            return List.of();
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("bait") || args[0].equalsIgnoreCase("umpan")) && sender.hasPermission("apexsions.fishing.admin")) {

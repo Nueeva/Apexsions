@@ -4,9 +4,12 @@ import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.core.level.xp.XpSource;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.CatchType;
+import com.apexsions.fishing.model.FishingEnvironment;
 import com.apexsions.fishing.model.FishingZone;
+import com.apexsions.fishing.service.FishingHudRenderer;
 import com.apexsions.fishing.service.LootGenerator;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Input;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Item;
@@ -23,6 +26,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
@@ -35,11 +39,15 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class FishingListener implements Listener {
 
     private final ApexsionsFishing plugin;
     private final MiniMessage mm = MiniMessage.miniMessage();
+    private final Map<UUID, FishingHudRenderer.DanceDirection> lastDanceInputDir = new ConcurrentHashMap<>();
 
     public FishingListener(ApexsionsFishing plugin) {
         this.plugin = plugin;
@@ -97,6 +105,9 @@ public class FishingListener implements Listener {
                     }
                 } else if (event.getHook() != null) {
                     plugin.getMinigameService().registerManualHook(player, event.getHook(), rod);
+                    if (plugin.getCustomLiquidBobberService() != null) {
+                        plugin.getCustomLiquidBobberService().registerHook(player, event.getHook(), rod);
+                    }
                     if (plugin.getBobberService() != null) {
                         plugin.getBobberService().attachBobber(player, event.getHook(), rod);
                     }
@@ -161,6 +172,9 @@ public class FishingListener implements Listener {
             case REEL_IN, IN_GROUND -> {
                 plugin.getAfkFishingService().cancelCast(player);
                 plugin.getMinigameService().clearManualHook(player.getUniqueId());
+                if (plugin.getCustomLiquidBobberService() != null) {
+                    plugin.getCustomLiquidBobberService().clearPlayerHooks(player.getUniqueId());
+                }
                 if (plugin.getBobberService() != null) {
                     plugin.getBobberService().removeBobber(player.getUniqueId());
                 }
@@ -189,6 +203,9 @@ public class FishingListener implements Listener {
             case CAUGHT_FISH -> {
                 plugin.getAfkFishingService().cancelCast(player);
                 plugin.getMinigameService().clearManualHook(player.getUniqueId());
+                if (plugin.getCustomLiquidBobberService() != null) {
+                    plugin.getCustomLiquidBobberService().clearPlayerHooks(player.getUniqueId());
+                }
                 if (plugin.getBobberService() != null) {
                     plugin.getBobberService().removeBobber(player.getUniqueId());
                 }
@@ -215,11 +232,12 @@ public class FishingListener implements Listener {
                     }
                     if (plugin.getMinigameService().isEnabled() && !skipJunkMinigame) {
                         event.setCancelled(true);
+                        org.bukkit.Location catchLoc = caughtEntity.getLocation().clone();
                         caughtEntity.remove();
                         if (event.getHook() != null && event.getHook().isValid()) {
                             event.getHook().remove();
                         }
-                        plugin.getMinigameService().startMinigame(player, rod, zone, res);
+                        plugin.getMinigameService().startMinigame(player, rod, zone, res, FishingEnvironment.WATER, catchLoc);
                         return;
                     }
                     caughtEntity.setItemStack(res.item);
@@ -344,8 +362,50 @@ public class FishingListener implements Listener {
             return;
         }
         Action action = event.getAction();
+        if ((action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK)
+                && plugin.getCustomLiquidBobberService() != null
+                && plugin.getCustomLiquidBobberService().hasBitingCustomHook(player.getUniqueId())) {
+            ItemStack rod = player.getInventory().getItemInMainHand();
+            if (rod.getType() != Material.FISHING_ROD) {
+                rod = player.getInventory().getItemInOffHand();
+            }
+            if (plugin.getCustomLiquidBobberService().tryReelCustomBite(player, rod)) {
+                event.setCancelled(true);
+                event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+                return;
+            }
+        }
         if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
             plugin.getMinigameService().tryShake(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onPlayerInput(PlayerInputEvent event) {
+        Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
+        if (!plugin.getMinigameService().isDirectionDanceActive(uuid)) {
+            lastDanceInputDir.remove(uuid);
+            return;
+        }
+        Input input = event.getInput();
+        FishingHudRenderer.DanceDirection dir = null;
+        if (input.isForward() && !input.isBackward()) {
+            dir = FishingHudRenderer.DanceDirection.UP;
+        } else if (input.isBackward() && !input.isForward()) {
+            dir = FishingHudRenderer.DanceDirection.DOWN;
+        } else if (input.isLeft() && !input.isRight()) {
+            dir = FishingHudRenderer.DanceDirection.LEFT;
+        } else if (input.isRight() && !input.isLeft()) {
+            dir = FishingHudRenderer.DanceDirection.RIGHT;
+        }
+        if (dir == null) {
+            lastDanceInputDir.remove(uuid);
+            return;
+        }
+        FishingHudRenderer.DanceDirection prev = lastDanceInputDir.put(uuid, dir);
+        if (prev != dir) {
+            plugin.getMinigameService().handleDirectionalInput(player, dir);
         }
     }
 
@@ -370,6 +430,10 @@ public class FishingListener implements Listener {
         if (plugin.getMinigameService().hasActiveMinigame(uuid)) {
             plugin.getMinigameService().cancelSession(uuid, minigameCancelReason);
         }
+        if (plugin.getCustomLiquidBobberService() != null) {
+            plugin.getCustomLiquidBobberService().clearPlayerHooks(uuid);
+        }
+        lastDanceInputDir.remove(uuid);
         if (plugin.getBobberService() != null) {
             plugin.getBobberService().removeBobber(uuid);
         }
@@ -413,6 +477,10 @@ public class FishingListener implements Listener {
     public void onDropItem(PlayerDropItemEvent event) {
         if (event.getItemDrop().getItemStack().getType() == Material.FISHING_ROD) {
             cancelActiveFishing(event.getPlayer(), "<red>Tali terlepas! Joran dijatuhkan.</red>");
+            return;
+        }
+        if (plugin.getSpotService() != null) {
+            plugin.getSpotService().handleChumDrop(event.getPlayer(), event.getItemDrop());
         }
     }
 

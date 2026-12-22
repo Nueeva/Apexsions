@@ -5,6 +5,7 @@ import com.apexsions.core.level.xp.XpSource;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
+import com.apexsions.fishing.model.FishingEnvironment;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.RodAugment;
 import net.kyori.adventure.bossbar.BossBar;
@@ -68,6 +69,11 @@ public class FishingMinigameService {
 
     public boolean hasActiveMinigame(@NotNull UUID uuid) {
         return activeSessions.containsKey(uuid);
+    }
+
+    public boolean isDirectionDanceActive(@NotNull UUID uuid) {
+        MinigameSession s = activeSessions.get(uuid);
+        return s != null && s.mode == MinigameMode.DIRECTION_DANCE;
     }
 
     public void registerManualHook(@NotNull Player player, @NotNull FishHook hook, @Nullable ItemStack rod) {
@@ -171,7 +177,8 @@ public class FishingMinigameService {
     public enum MinigameMode {
         BALANCE_RAFT("Fisch Raft"),
         TIMING_ANCHOR("Timing Anchor"),
-        TENSION_PULL("Tension Pull");
+        TENSION_PULL("Tension Pull"),
+        DIRECTION_DANCE("Direction Dance");
 
         private final String displayLabel;
 
@@ -184,8 +191,10 @@ public class FishingMinigameService {
         }
     }
 
+    public record DanceStepOutcome(StepStatus status, int nextIndex, int nextLives, boolean matched) {}
+
     /**
-     * Pure deterministic selector picking among the 3 pixel-art minigame modes by rarity:
+     * Pure deterministic selector picking among the 3 bar minigame modes by rarity:
      * - COMMON: 70% Balance Raft, 30% Timing Anchor
      * - UNCOMMON / RARE: 45% Balance Raft, 35% Timing Anchor, 20% Tension Pull
      * - EPIC / LEGENDARY / SECRET: 35% Balance Raft, 25% Timing Anchor, 40% Tension Pull
@@ -203,6 +212,62 @@ public class FishingMinigameService {
                 yield r < 0.60 ? MinigameMode.TIMING_ANCHOR : MinigameMode.TENSION_PULL;
             }
         };
+    }
+
+    /**
+     * V5.9 environment- and platform-aware mode selector.
+     * Mode 4 (DIRECTION_DANCE QTE) is reserved exclusively for Java RP clients on Epic+/Void catches;
+     * Bedrock & non-RP clients always stay on comfortable bar-based modes.
+     */
+    public static @NotNull MinigameMode selectModeForCatch(@NotNull FishRarity rarity,
+                                                           @NotNull FishingEnvironment environment,
+                                                           boolean usePixelHud,
+                                                           double roll01) {
+        double r = Double.isFinite(roll01) ? Math.max(0.0, Math.min(0.999999, roll01)) : 0.0;
+        boolean qteEligible = usePixelHud && (
+                rarity == FishRarity.EPIC
+                        || rarity == FishRarity.LEGENDARY
+                        || rarity == FishRarity.SECRET
+                        || environment == FishingEnvironment.VOID
+        );
+        if (qteEligible) {
+            if (r >= 0.65) {
+                return MinigameMode.DIRECTION_DANCE;
+            }
+            return selectModeForCatch(rarity, r / 0.65);
+        }
+        return selectModeForCatch(rarity, r);
+    }
+
+    public static @NotNull FishingHudRenderer.DanceDirection[] generateDanceSequence(@NotNull FishRarity rarity,
+                                                                                       @NotNull FishingEnvironment environment) {
+        int len = switch (rarity) {
+            case COMMON, UNCOMMON -> 4;
+            case RARE, EPIC -> environment == FishingEnvironment.VOID ? 6 : 5;
+            case LEGENDARY, SECRET -> 6;
+        };
+        FishingHudRenderer.DanceDirection[] values = FishingHudRenderer.DanceDirection.values();
+        FishingHudRenderer.DanceDirection[] seq = new FishingHudRenderer.DanceDirection[len];
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        for (int i = 0; i < len; i++) {
+            seq[i] = values[rng.nextInt(values.length)];
+        }
+        return seq;
+    }
+
+    public static @NotNull DanceStepOutcome evaluateDanceStep(@NotNull FishingHudRenderer.DanceDirection expected,
+                                                              @NotNull FishingHudRenderer.DanceDirection actual,
+                                                              int currentIndex,
+                                                              int sequenceLength,
+                                                              int livesLeft) {
+        if (actual == expected) {
+            int nextIdx = currentIndex + 1;
+            StepStatus st = nextIdx >= sequenceLength ? StepStatus.CAUGHT : StepStatus.RUNNING;
+            return new DanceStepOutcome(st, nextIdx, livesLeft, true);
+        }
+        int nextLives = Math.max(0, livesLeft - 1);
+        StepStatus st = nextLives <= 0 ? StepStatus.LOST : StepStatus.RUNNING;
+        return new DanceStepOutcome(st, currentIndex, nextLives, false);
     }
 
     public static int selectColorBarForRarity(@NotNull FishRarity rarity, double roll01) {
@@ -225,7 +290,7 @@ public class FishingMinigameService {
 
     public void triggerPull(@NotNull Player player) {
         MinigameSession session = activeSessions.get(player.getUniqueId());
-        if (session == null) return;
+        if (session == null || session.mode == MinigameMode.DIRECTION_DANCE) return;
         long now = System.currentTimeMillis();
         session.lastPullEpochMs = now;
         if (session.mode == MinigameMode.TIMING_ANCHOR) {
@@ -271,15 +336,70 @@ public class FishingMinigameService {
         }
     }
 
+    public boolean handleDirectionalInput(@NotNull Player player, @NotNull FishingHudRenderer.DanceDirection direction) {
+        MinigameSession session = activeSessions.get(player.getUniqueId());
+        if (session == null || session.mode != MinigameMode.DIRECTION_DANCE || session.danceSequence == null) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - session.lastDanceInputMs < 180L) {
+            return true;
+        }
+        session.lastDanceInputMs = now;
+        if (session.danceIndex >= session.danceSequence.length) {
+            return true;
+        }
+        DanceStepOutcome outcome = evaluateDanceStep(
+                session.danceSequence[session.danceIndex],
+                direction,
+                session.danceIndex,
+                session.danceSequence.length,
+                session.danceLives
+        );
+        if (outcome.matched()) {
+            session.danceIndex = outcome.nextIndex();
+            session.lastWrongIndex = -1;
+            session.danceWrongTicks = 0;
+            session.physics.progress = (double) session.danceIndex / Math.max(1, session.danceSequence.length);
+            float pitch = 1.15f + (0.10f * session.danceIndex);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.85f, Math.min(2.0f, pitch));
+            if (outcome.status() == StepStatus.CAUGHT) {
+                completeCatch(player, session);
+            }
+        } else {
+            session.danceLives = outcome.nextLives();
+            session.lastWrongIndex = session.danceIndex;
+            session.danceWrongTicks = 8;
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.9f, 0.65f);
+            if (outcome.status() == StepStatus.LOST) {
+                plugin.getVaultStorage().getStats(player.getUniqueId()).resetComboStreak();
+                cancelSession(player.getUniqueId(), "<red>Ritme Putus!</red> <gray>Terlalu banyak salah arah pada QTE.</gray>");
+                player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 0.85f, 0.85f);
+            }
+        }
+        return true;
+    }
+
     public void startMinigame(@NotNull Player player,
                               @Nullable ItemStack rod,
                               @Nullable FishingZone zone,
                               @NotNull LootGenerator.CatchResult pendingResult) {
+        startMinigame(player, rod, zone, pendingResult, FishingEnvironment.WATER, null);
+    }
+
+    public void startMinigame(@NotNull Player player,
+                              @Nullable ItemStack rod,
+                              @Nullable FishingZone zone,
+                              @NotNull LootGenerator.CatchResult pendingResult,
+                              @Nullable FishingEnvironment environment,
+                              @Nullable Location hookLocation) {
         if (!plugin.isEnabled()) return;
         UUID uuid = player.getUniqueId();
         cancelSession(uuid, null);
         clearManualHook(uuid);
 
+        FishingEnvironment safeEnv = environment != null ? environment : FishingEnvironment.WATER;
+        boolean usePixelHud = hasFishingResourcePack(player);
         double control = plugin.getRodManager().getControl(rod);
         double resilience = plugin.getRodManager().getResilience(rod);
         String passive = plugin.getRodManager().getPassive(rod);
@@ -288,12 +408,14 @@ public class FishingMinigameService {
         double barHalfWidth = calculateBarHalfWidth(control, rarity);
         int autoReelLvl = getCustomEnchantLevel(rod, "autoreel");
         double startProgress = Math.min(0.48, 0.28 + Math.min(2, autoReelLvl) * 0.10);
-        MinigameMode mode = selectModeForCatch(rarity, ThreadLocalRandom.current().nextDouble());
+        MinigameMode mode = selectModeForCatch(rarity, safeEnv, usePixelHud, ThreadLocalRandom.current().nextDouble());
         int colorBarIdx = selectColorBarForRarity(rarity, ThreadLocalRandom.current().nextDouble());
         if (mode == MinigameMode.TIMING_ANCHOR) {
             startProgress = Math.min(0.35, 0.10 + Math.min(2, autoReelLvl) * 0.10);
         } else if (mode == MinigameMode.TENSION_PULL) {
             startProgress = Math.min(0.30, 0.08 + Math.min(2, autoReelLvl) * 0.10);
+        } else if (mode == MinigameMode.DIRECTION_DANCE) {
+            startProgress = 0.0;
         }
 
         MinigamePhysicsState physics = new MinigamePhysicsState(
@@ -310,7 +432,7 @@ public class FishingMinigameService {
 
         int startPct = (int) Math.round(startProgress * 100.0);
         BossBar bossBar = BossBar.bossBar(
-                mm.deserialize("<aqua><bold>" + mode.getDisplayLabel() + "</bold></aqua> <dark_gray>|</dark_gray> "
+                mm.deserialize("<" + safeEnv.getAccentHex() + "><bold>" + mode.getDisplayLabel() + "</bold></" + safeEnv.getAccentHex() + "> <dark_gray>|</dark_gray> "
                         + pendingResult.lootItem.getDisplayName() + " <dark_gray>|</dark_gray> <yellow>" + startPct + "%</yellow>"),
                 (float) startProgress,
                 BossBar.Color.YELLOW,
@@ -330,10 +452,15 @@ public class FishingMinigameService {
                 passive,
                 mode,
                 colorBarIdx,
-                hasFishingResourcePack(player),
+                usePixelHud,
                 physics,
-                bossBar
+                bossBar,
+                safeEnv,
+                hookLocation != null ? hookLocation.clone() : null
         );
+        if (mode == MinigameMode.DIRECTION_DANCE) {
+            session.danceSequence = generateDanceSequence(rarity, safeEnv);
+        }
         activeSessions.put(uuid, session);
         try {
             if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
@@ -371,7 +498,69 @@ public class FishingMinigameService {
             tickTensionPullSession(player, session);
             return;
         }
+        if (session.mode == MinigameMode.DIRECTION_DANCE) {
+            tickDirectionDanceSession(player, session);
+            return;
+        }
         tickBalanceRaftSession(player, session);
+    }
+
+    private void tickDirectionDanceSession(@NotNull Player player, @NotNull MinigameSession session) {
+        if (session.danceSequence == null) {
+            cancelSession(player.getUniqueId(), null);
+            return;
+        }
+        if (session.danceWrongTicks > 0) {
+            session.danceWrongTicks -= 2;
+            if (session.danceWrongTicks <= 0) {
+                session.lastWrongIndex = -1;
+            }
+        }
+        int remainingSec = Math.max(0, 18 - (session.elapsedTicks / 20));
+        if (session.elapsedTicks >= 360) {
+            plugin.getVaultStorage().getStats(player.getUniqueId()).resetComboStreak();
+            cancelSession(player.getUniqueId(), "<red>Waktu Habis!</red> <gray>Ritme QTE terlalu lambat, ikan lepas.</gray>");
+            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 0.8f, 0.9f);
+            return;
+        }
+
+        float pctFloat = (float) Math.max(0.0, Math.min(1.0, (double) session.danceIndex / Math.max(1, session.danceSequence.length)));
+        int pctInt = Math.round(pctFloat * 100.0f);
+        session.bossBar.progress(pctFloat);
+        session.bossBar.color(session.danceLives >= 3 ? BossBar.Color.GREEN
+                : (session.danceLives == 2 ? BossBar.Color.YELLOW : BossBar.Color.RED));
+        session.bossBar.name(mm.deserialize(
+                "<gold><bold>Direction Dance QTE</bold></gold> <dark_gray>|</dark_gray> "
+                        + session.result.lootItem.getDisplayName()
+                        + " <dark_gray>|</dark_gray> <yellow>" + session.danceIndex + "/" + session.danceSequence.length
+                        + "</yellow> <dark_gray>(" + remainingSec + "s)</dark_gray>"));
+
+        if (session.usePixelHud) {
+            Component titleComp = mm.deserialize(FishingHudRenderer.renderDirectionDanceTitle(session.danceLives, session.danceMaxLives));
+            Component subComp = mm.deserialize(FishingHudRenderer.renderDirectionDanceSubtitle(
+                    session.danceSequence, session.danceIndex, session.lastWrongIndex));
+            player.showTitle(Title.title(titleComp, subComp, HUD_TITLE_TIMES));
+            FishingHudRenderer.DanceDirection expected = session.danceIndex < session.danceSequence.length
+                    ? session.danceSequence[session.danceIndex]
+                    : FishingHudRenderer.DanceDirection.UP;
+            String hint = "<gold>Tekan <yellow><bold>" + expected.getKeyLabel() + " (" + expected.getArrowSymbol() + ")</bold></yellow>!</gold>";
+            Component abComp = mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("QTE", pctInt, hint));
+            sendP4ActionBar(player, abComp, 12);
+        } else {
+            Component abComp = mm.deserialize(FishingHudRenderer.renderDirectionDanceTextFallback(
+                    session.danceSequence, session.danceIndex, session.danceLives, session.danceMaxLives, session.lastWrongIndex));
+            sendP4ActionBar(player, abComp, 12);
+        }
+    }
+
+    private void sendP4ActionBar(@NotNull Player player, @NotNull Component abComp, int holdTicks) {
+        try {
+            if (ApexsionsCoreProvider.isAvailable()) {
+                ApexsionsCoreProvider.get().sendActionBar(player, 4, abComp, holdTicks);
+                return;
+            }
+        } catch (Throwable ignored) {}
+        player.sendActionBar(abComp);
     }
 
     private void tickTimingAnchorSession(@NotNull Player player, @NotNull MinigameSession session) {
@@ -403,10 +592,10 @@ public class FishingMinigameService {
             Component subComp = mm.deserialize(FishingHudRenderer.renderTimingAnchorSubtitle(session.colorBarIndex, session.anchorPos));
             player.showTitle(Title.title(titleComp, subComp, HUD_TITLE_TIMES));
             String hint = session.lastAnchorFeedback != null ? session.lastAnchorFeedback : "<green>Klik / Shift pas di Zona Hijau!</green>";
-            player.sendActionBar(mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Timing Anchor", pctInt, hint)));
+            sendP4ActionBar(player, mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Timing Anchor", pctInt, hint)), 12);
         } else {
-            player.sendActionBar(mm.deserialize(
-                    FishingHudRenderer.renderTimingAnchorTextFallback(session.colorBarIndex, session.anchorPos, pctInt)));
+            sendP4ActionBar(player, mm.deserialize(
+                    FishingHudRenderer.renderTimingAnchorTextFallback(session.colorBarIndex, session.anchorPos, pctInt)), 12);
         }
     }
 
@@ -453,15 +642,15 @@ public class FishingMinigameService {
         if (session.usePixelHud) {
             Component titleComp = mm.deserialize(FishingHudRenderer.renderStrainFishermanTitle(session.tensionStrain));
             Component subComp = mm.deserialize(FishingHudRenderer.renderTensionPullSubtitle(
-                    session.physics.progress, session.struggling, session.elapsedTicks));
+                    session.physics.progress, session.struggling, session.elapsedTicks, session.environment));
             player.showTitle(Title.title(titleComp, subComp, HUD_TITLE_TIMES));
             String tip = session.struggling
                     ? "<red><bold>LEPAS! Ikan Berontak!</bold></red>"
                     : "<green><bold>TARIK! Tahan Shift / Klik</bold></green>";
-            player.sendActionBar(mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Tension Pull", pctInt, tip)));
+            sendP4ActionBar(player, mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Tension Pull", pctInt, tip)), 12);
         } else {
-            player.sendActionBar(mm.deserialize(
-                    FishingHudRenderer.renderTensionPullTextFallback(session.physics.progress, session.tensionStrain, session.struggling)));
+            sendP4ActionBar(player, mm.deserialize(
+                    FishingHudRenderer.renderTensionPullTextFallback(session.physics.progress, session.tensionStrain, session.struggling)), 12);
         }
 
         if (session.elapsedTicks % 6 == 0) {
@@ -538,22 +727,14 @@ public class FishingMinigameService {
                     session.physics.barHalfWidth,
                     session.physics.fishPos,
                     outcome.inside,
-                    session.elapsedTicks
+                    session.elapsedTicks,
+                    session.environment
             ));
             player.showTitle(Title.title(titleComp, subComp, HUD_TITLE_TIMES));
             String hint = outcome.inside
                     ? "<green>Pertahankan ikan di dalam rakit!</green>"
                     : "<yellow>Klik / Tahan Shift untuk kejar ikan!</yellow>";
-            Component abComp = mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Fisch Raft", pctInt, hint));
-            try {
-                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
-                    com.apexsions.core.api.ApexsionsCoreProvider.get().sendActionBar(player, 4, abComp, 30);
-                } else {
-                    player.sendActionBar(abComp);
-                }
-            } catch (Throwable ignored) {
-                player.sendActionBar(abComp);
-            }
+            sendP4ActionBar(player, mm.deserialize(FishingHudRenderer.renderJavaControlPrompt("Fisch Raft", pctInt, hint)), 12);
         } else {
             String track = renderBarTrack(
                     session.physics.barPos,
@@ -562,18 +743,9 @@ public class FishingMinigameService {
                     outcome.inside,
                     DEFAULT_TRACK_SLOTS
             );
-            Component abComp = mm.deserialize(
+            sendP4ActionBar(player, mm.deserialize(
                     "<dark_gray>[</dark_gray>" + track + "<dark_gray>]</dark_gray> <yellow>" + pctInt
-                            + "%</yellow> <dark_gray>|</dark_gray> <white>Klik / Tahan Shift</white>");
-            try {
-                if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable()) {
-                    com.apexsions.core.api.ApexsionsCoreProvider.get().sendActionBar(player, 4, abComp, 30);
-                } else {
-                    player.sendActionBar(abComp);
-                }
-            } catch (Throwable ignored) {
-                player.sendActionBar(abComp);
-            }
+                            + "%</yellow> <dark_gray>|</dark_gray> <white>Klik / Tahan Shift</white>"), 12);
         }
 
         if (session.elapsedTicks % 6 == 0) {
@@ -602,18 +774,35 @@ public class FishingMinigameService {
         applyPassiveEffect(player, session, res);
 
         var stats = plugin.getVaultStorage().getStats(uuid);
+        boolean isFirstDiscovery = res.isFish && !stats.hasDiscoveredSpecies(res.lootItem.getId());
         int combo = stats.incrementComboStreak();
         if (res.isFish && combo >= 2) {
             double comboMult = 1.0 + Math.min(0.20, combo * 0.02);
             plugin.getLootGenerator().applyCatchMutation(res.item, "Combo x" + combo, "#38bdf8", comboMult);
         }
 
-        deliverCatchItem(player, res.item);
+        FishingSpotService spotSvc = plugin.getSpotService();
+        Location spotOrigin = session.hookLocation != null ? session.hookLocation : player.getLocation();
+        FishingSpotService.ActiveSpot spot = spotSvc != null ? spotSvc.getActiveSpotAt(spotOrigin) : null;
+        if (spot == null && spotSvc != null && session.hookLocation != null) {
+            spot = spotSvc.getActiveSpotAt(player.getLocation());
+        }
+
+        FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item, session.environment, null);
+
+        if (spot != null) {
+            if (spot.type.getExtraDropCount() > 0) {
+                for (int i = 0; i < spot.type.getExtraDropCount(); i++) {
+                    FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item.clone(), session.environment, null);
+                }
+            }
+            spotSvc.consumeCatch(spot);
+        }
 
         // Synergy with ApexsionsCustomEnchants 'bait' enchant (double drop on manual reel win!)
         int baitEnchLvl = getCustomEnchantLevel(session.rodSnapshot, "bait");
         if (baitEnchLvl > 0 && ThreadLocalRandom.current().nextInt(100) < Math.min(60, 20 * baitEnchLvl)) {
-            deliverCatchItem(player, res.item.clone());
+            FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item.clone(), session.environment, null);
             player.sendMessage(plugin.prefixedMessage("<#f5c542><bold>Enchant Bait!</bold></#f5c542> <gray>Tangkapan manualmu berlipat ganda.</gray>"));
         }
 
@@ -629,6 +818,15 @@ public class FishingMinigameService {
             long gainedEntropy = LootGenerator.calculateCatchEntropy(res.lootItem.getRarity(), precCut);
             stats.addEntropy(gainedEntropy);
             plugin.getVaultStorage().savePlayerData(uuid);
+            if (isFirstDiscovery) {
+                try {
+                    if (ApexsionsCoreProvider.isAvailable()) {
+                        ApexsionsCoreProvider.get().sendToast(
+                                player, "goal", res.item, "<#f5c542><bold>Spesies Baru!</bold></#f5c542>", res.lootItem.getDisplayName()
+                        );
+                    }
+                } catch (Throwable ignored) {}
+            }
             if (plugin.getDerbyService() != null) {
                 plugin.getDerbyService().recordCatch(player, res.lootItem.getRarity(), res.weightKg);
             }
@@ -636,6 +834,10 @@ public class FishingMinigameService {
                     .append(mm.deserialize(res.lootItem.getDisplayName()))
                     .append(mm.deserialize(" <gold>(" + String.format(Locale.US, "%.2f", res.weightKg)
                             + " kg)</gold> <light_purple>+" + gainedEntropy + " Entropy</light_purple>" + comboTag)));
+            if (plugin.getSeaCreatureService() != null) {
+                double spotScBonus = spot != null ? spot.type.getSeaCreatureBonus() : 0.0;
+                plugin.getSeaCreatureService().tryTriggerSeaCreature(player, session.rodSnapshot, spotOrigin, session.environment, spotScBonus);
+            }
         } else {
             player.sendActionBar(mm.deserialize("<aqua><bold>TERTANGKAP!</bold></aqua> ")
                     .append(mm.deserialize(res.lootItem.getDisplayName()))
@@ -687,7 +889,7 @@ public class FishingMinigameService {
             case "SHADOW_ECHO" -> {
                 int count = shadowEchoCounter.merge(player.getUniqueId(), 1, Integer::sum);
                 if (count % 3 == 0) {
-                    LootGenerator.CatchResult echo = plugin.getLootGenerator().generateCatch(player, session.rodSnapshot, session.zone);
+                    LootGenerator.CatchResult echo = plugin.getLootGenerator().generateCatch(player, session.rodSnapshot, session.zone, session.environment);
                     if (echo != null) {
                         deliverCatchItem(player, echo.item);
                         if (echo.isFish) {
@@ -1216,6 +1418,8 @@ public class FishingMinigameService {
         final boolean usePixelHud;
         final MinigamePhysicsState physics;
         final BossBar bossBar;
+        final FishingEnvironment environment;
+        final @Nullable Location hookLocation;
         int colorBarIndex;
         double anchorPos = 0.08;
         double anchorDir = 1.0;
@@ -1227,6 +1431,13 @@ public class FishingMinigameService {
         int strugglePhaseTicks = 28;
         long lastPullEpochMs = 0L;
         int elapsedTicks = 0;
+        FishingHudRenderer.DanceDirection[] danceSequence = null;
+        int danceIndex = 0;
+        int danceLives = 3;
+        int danceMaxLives = 3;
+        int lastWrongIndex = -1;
+        int danceWrongTicks = 0;
+        long lastDanceInputMs = 0L;
 
         MinigameSession(Player player,
                         @Nullable ItemStack rodSnapshot,
@@ -1237,7 +1448,9 @@ public class FishingMinigameService {
                         int colorBarIndex,
                         boolean usePixelHud,
                         MinigamePhysicsState physics,
-                        BossBar bossBar) {
+                        BossBar bossBar,
+                        FishingEnvironment environment,
+                        @Nullable Location hookLocation) {
             this.player = player;
             this.rodSnapshot = rodSnapshot;
             this.zone = zone;
@@ -1248,6 +1461,8 @@ public class FishingMinigameService {
             this.usePixelHud = usePixelHud;
             this.physics = physics;
             this.bossBar = bossBar;
+            this.environment = environment != null ? environment : FishingEnvironment.WATER;
+            this.hookLocation = hookLocation;
         }
     }
 }

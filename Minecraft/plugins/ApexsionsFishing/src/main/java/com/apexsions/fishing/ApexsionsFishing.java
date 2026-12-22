@@ -13,14 +13,17 @@ import com.apexsions.fishing.listener.RodLevelRestrictionListener;
 import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
+import com.apexsions.fishing.service.CustomLiquidBobberService;
 import com.apexsions.fishing.service.FishingBobberService;
 import com.apexsions.fishing.service.FishingBountyService;
 import com.apexsions.fishing.service.FishingDerbyService;
 import com.apexsions.fishing.service.FishingMinigameService;
+import com.apexsions.fishing.service.FishingSpotService;
 import com.apexsions.fishing.service.FishingSurgeService;
 import com.apexsions.fishing.service.FishingTutorialService;
 import com.apexsions.fishing.service.FishingZoneManager;
 import com.apexsions.fishing.service.LootGenerator;
+import com.apexsions.fishing.service.SeaCreatureService;
 import com.apexsions.fishing.service.ShopConfigManager;
 import com.apexsions.fishing.service.VaultStorageManager;
 import net.kyori.adventure.text.Component;
@@ -60,6 +63,9 @@ public class ApexsionsFishing extends JavaPlugin {
     private FishingBountyService bountyService;
     private FishingDerbyService derbyService;
     private FishingBobberService bobberService;
+    private FishingSpotService spotService;
+    private SeaCreatureService seaCreatureService;
+    private CustomLiquidBobberService customLiquidBobberService;
 
     public static ApexsionsFishing getInstance() {
         return instance;
@@ -90,12 +96,17 @@ public class ApexsionsFishing extends JavaPlugin {
         this.bountyService = new FishingBountyService(this);
         this.derbyService = new FishingDerbyService(this);
         this.bobberService = new FishingBobberService(this);
+        this.spotService = new FishingSpotService(this);
+        this.seaCreatureService = new SeaCreatureService(this);
+        this.customLiquidBobberService = new CustomLiquidBobberService(this);
 
         // Start lightweight main-thread trackers & async leaderboard refresh
         this.zoneManager.startZoneTracker();
         this.vaultStorageManager.startBackgroundTasks();
         this.surgeService.startScheduler();
         this.bobberService.startTicker();
+        this.spotService.startTicker();
+        this.customLiquidBobberService.startTicker();
 
         // Register Listeners
         Bukkit.getPluginManager().registerEvents(new FishingListener(this), this);
@@ -179,6 +190,16 @@ public class ApexsionsFishing extends JavaPlugin {
                 bobberService.shutdownSync();
             }
         });
+        safeShutdown("CustomLiquidBobberService", () -> {
+            if (customLiquidBobberService != null) {
+                customLiquidBobberService.shutdownSync();
+            }
+        });
+        safeShutdown("FishingSpotService", () -> {
+            if (spotService != null) {
+                spotService.shutdownSync();
+            }
+        });
         safeShutdown("FishingZoneManager", () -> {
             if (zoneManager != null) {
                 zoneManager.stopZoneTracker();
@@ -251,6 +272,18 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public FishingBobberService getBobberService() {
         return bobberService;
+    }
+
+    public FishingSpotService getSpotService() {
+        return spotService;
+    }
+
+    public SeaCreatureService getSeaCreatureService() {
+        return seaCreatureService;
+    }
+
+    public CustomLiquidBobberService getCustomLiquidBobberService() {
+        return customLiquidBobberService;
     }
 
     public int getMaxVaultPages() {

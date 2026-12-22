@@ -425,6 +425,156 @@ loot:
       preferred-weather: "RAIN"
       description: "Penguasa legendaris palung terdalam bermahkota emas yang bangkit saat hujan malam."
 
+    # ==========================================================================
+    # V5.9 LAVA FISHING SPECIES (CMD 3037..3042)
+    # ==========================================================================
+    ember_guppy:
+      material: "COD"
+      custom-model-data: 3037
+      environment: "LAVA"
+      display-name: "<#fb923c>Guppy Bara</#fb923c>"
+      rarity: "COMMON"
+      chance-weight: 30.0
+      min-weight: 0.4
+      max-weight: 2.0
+      base-price: 110
+      description: "Ikan kecil bersirip bara yang berenang di kolam lava dangkal."
+
+    magma_carp:
+      material: "SALMON"
+      custom-model-data: 3038
+      environment: "LAVA"
+      display-name: "<#f97316>Karpus Magma</#f97316>"
+      rarity: "UNCOMMON"
+      chance-weight: 20.0
+      min-weight: 2.0
+      max-weight: 9.0
+      base-price: 380
+      description: "Karpus bersisik batu pijar yang tahan panas ekstrem."
+
+    obsidian_eel:
+      material: "COD"
+      custom-model-data: 3039
+      environment: "LAVA"
+      display-name: "<#a855f7>Belut Obsidian</#a855f7>"
+      rarity: "RARE"
+      chance-weight: 9.0
+      min-weight: 6.0
+      max-weight: 24.0
+      base-price: 1850
+      description: "Belut berkulit kaca vulkanik yang melesat di arus magma dalam."
+
+    cinder_pike:
+      material: "SALMON"
+      custom-model-data: 3040
+      environment: "LAVA"
+      display-name: "<#ef4444><bold>Pike Abu Pijar</bold></#ef4444>"
+      rarity: "EPIC"
+      chance-weight: 3.0
+      min-weight: 18.0
+      max-weight: 68.0
+      base-price: 7600
+      description: "Predator kawah bertaring api yang memburu percikan magma."
+
+    volcanic_koi:
+      material: "COD"
+      custom-model-data: 3041
+      environment: "LAVA"
+      display-name: "<gold><bold>Koi Vulkanik</bold></gold>"
+      rarity: "LEGENDARY"
+      chance-weight: 0.35
+      min-weight: 80.0
+      max-weight: 280.0
+      base-price: 32000
+      description: "Koi berpola retakan lahar emas yang diyakini menjaga dapur bumi."
+
+    inferno_leviathan:
+      material: "SALMON"
+      custom-model-data: 3042
+      environment: "LAVA"
+      display-name: "<gradient:#ef4444:#f59e0b><bold>Leviathan Inferno</bold></gradient>"
+      rarity: "SECRET"
+      chance-weight: 0.05
+      min-weight: 550.0
+      max-weight: 1800.0
+      base-price: 215000
+      description: "Penguasa purba danau magma yang sisiknya memancarkan nyala abadi."
+
+    # ==========================================================================
+    # V5.9 VOID FISHING SPECIES (CMD 3043..3048)
+    # ==========================================================================
+    chorus_minnow:
+      material: "COD"
+      custom-model-data: 3043
+      environment: "VOID"
+      display-name: "<#c084fc>Minnow Chorus</#c084fc>"
+      rarity: "COMMON"
+      chance-weight: 28.0
+      min-weight: 0.3
+      max-weight: 1.8
+      base-price: 160
+      description: "Ikan mungil berwarna ungu yang melayang di tepian kehampaan."
+
+    ender_salmon:
+      material: "SALMON"
+      custom-model-data: 3044
+      environment: "VOID"
+      display-name: "<#a855f7>Salmon Ender</#a855f7>"
+      rarity: "UNCOMMON"
+      chance-weight: 18.0
+      min-weight: 2.5
+      max-weight: 10.5
+      base-price: 540
+      description: "Salmon berdenyut energi mutiara Ender yang melompati jurang kosong."
+
+    rift_jellyfish:
+      material: "COD"
+      custom-model-data: 3045
+      environment: "VOID"
+      display-name: "<#38bdf8>Ubur-Ubur Retakan</#38bdf8>"
+      rarity: "RARE"
+      chance-weight: 8.5
+      min-weight: 5.0
+      max-weight: 20.0
+      base-price: 2600
+      description: "Ubur-ubur bercahaya cyan yang menavigasi celah antar dimensi."
+
+    astral_barracuda:
+      material: "SALMON"
+      custom-model-data: 3046
+      environment: "VOID"
+      display-name: "<#818cf8><bold>Barakuda Astral</bold></#818cf8>"
+      rarity: "EPIC"
+      chance-weight: 2.8
+      min-weight: 22.0
+      max-weight: 85.0
+      base-price: 9800
+      description: "Pemburu cepat yang meninggalkan jejak debu bintang di langit Void."
+
+    nebula_ray:
+      material: "COD"
+      custom-model-data: 3047
+      environment: "VOID"
+      display-name: "<#c084fc><bold>Pari Nebula</bold></#c084fc>"
+      rarity: "LEGENDARY"
+      chance-weight: 0.30
+      min-weight: 120.0
+      max-weight: 420.0
+      base-price: 42000
+      description: "Pari raksasa bersayap nebula yang melayang di atas jurang tanpa dasar."
+
+    abyssal_void_dragon:
+      material: "SALMON"
+      custom-model-data: 3048
+      environment: "VOID"
+      display-name: "<gradient:#a855f7:#38bdf8><bold>Naga Void Abyssal</bold></gradient>"
+      rarity: "SECRET"
+      chance-weight: 0.04
+      min-weight: 700.0
+      max-weight: 2400.0
+      base-price: 260000
+      description: "Entitas mitos yang tidur di dasar kehampaan, hanya terpancing oleh kail Void."
+
   # 2. SAMPAH LAUT (Tipe: JUNK)
   junk:
     leather_boots:

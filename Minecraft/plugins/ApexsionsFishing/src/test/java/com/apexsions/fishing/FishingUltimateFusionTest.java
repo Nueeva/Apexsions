@@ -158,9 +158,11 @@ class FishingUltimateFusionTest {
     }
 
     @Test
-    @DisplayName("RodAugment defines 8 unique augments and enforces 3-socket cap on serialize/parse")
+    @DisplayName("RodAugment defines 10 unique augments (incl. V5.9 Twin Cast & Abyssal Call) and enforces 3-socket cap on serialize/parse")
     void rodAugmentSerializationAndCap() {
-        assertEquals(8, RodAugment.values().length);
+        assertEquals(10, RodAugment.values().length);
+        assertNotNull(RodAugment.fromId("twin_cast"));
+        assertNotNull(RodAugment.fromId("abyssal_call"));
         Set<String> ids = new HashSet<>();
         for (RodAugment aug : RodAugment.values()) {
             assertTrue(ids.add(aug.getId()), "Duplicate augment id: " + aug.getId());

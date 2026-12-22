@@ -103,6 +103,28 @@ public enum RodAugment {
                     "<gray>Menyisipkan kilau mutiara pada setiap ikan tertangkap.</gray>",
                     "<gray>Efek:</gray> <green>+15% Harga Jual Dasar</green> <gray>untuk semua tangkapan ikan.</gray>"
             )
+    ),
+    TWIN_CAST(
+            "twin_cast",
+            "<#f97316><bold>Twin Cast</bold></#f97316>",
+            Material.FISHING_ROD,
+            700L,
+            "+1–2 Kail Ganda (Multi-Bobber)",
+            List.of(
+                    "<gray>Melempar kail tambahan dalam formasi kipas untuk</gray>",
+                    "<gray>peluang tangkapan ekstra (2 kail, 3 di joran Legendary+).</gray>"
+            )
+    ),
+    ABYSSAL_CALL(
+            "abyssal_call",
+            "<#c084fc><bold>Abyssal Call</bold></#c084fc>",
+            Material.ENDER_EYE,
+            650L,
+            "+12% Sea Creature & +18% Lava/Void Luck",
+            List.of(
+                    "<gray>Memanggil makhluk laut dalam & memperbesar keberuntungan</gray>",
+                    "<gray>saat memancing di perairan <gold>Lava</gold> atau <light_purple>Void</light_purple>.</gray>"
+            )
     );
 
     public static final int MAX_SLOTS_PER_ROD = 3;
