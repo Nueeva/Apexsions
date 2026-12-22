@@ -5,6 +5,7 @@ import com.apexsions.core.api.ApexsionsCoreAPI;
 import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.core.api.Permissions;
 import com.apexsions.core.player.PlayerData;
+import com.apexsions.core.ui.ActionBarArbiter;
 import com.apexsions.core.vfx.VfxDisplayManager;
 import com.apexsions.core.vfx.VfxModel;
 import net.kyori.adventure.text.Component;
@@ -60,6 +61,9 @@ public class LegendaryWeaponManager implements Listener {
 
     public static final long COMBO_WINDOW_MS = 1300L;
     public static final long LOW_HP_COOLDOWN_MS = 45_000L;
+    public static final float MIN_MELEE_COMBO_COOLDOWN = 0.55f;
+    public static final float MIN_AIR_SWING_COOLDOWN = 0.70f;
+    public static final double MAX_PVP_MELEE_DAMAGE = 14.0;
 
     private static volatile boolean mythicLibChecked = false;
     private static volatile java.lang.reflect.Method mythicNbtGet = null;
@@ -288,7 +292,7 @@ public class LegendaryWeaponManager implements Listener {
                 Material.NETHERITE_SWORD, 5085, WeaponElement.VOID, 2, null, 0, 0, 4.2,
                 "Soul Cleave", 8, "Spectral Judgement", 24, "Pedang roh Soul Knight · Tebasan jiwa & aura kehampaan"));
         reg(new LegendaryWeaponDef("soulknight_spear", "<gradient:#38bdf8:#a78bfa><bold>Soul Knight Lance</bold></gradient>",
-                Material.TRIDENT, 5086, WeaponElement.STORM, 2, null, 0, 0, 3.9,
+                Material.NETHERITE_SWORD, 5086, WeaponElement.STORM, 2, null, 0, 0, 3.9,
                 "Phantom Impale", 9, "Cavalry Charge", 22, "Tombak kavaleri Soul Knight · Tusukan & serbuan berkuda"));
     }
 
@@ -549,9 +553,32 @@ public class LegendaryWeaponManager implements Listener {
         return Math.max(0L, readyAtMs - nowMs);
     }
 
+    public static boolean shouldTriggerMeleeCombo(float attackCooldown) {
+        return attackCooldown >= MIN_MELEE_COMBO_COOLDOWN;
+    }
+
+    public static boolean shouldTriggerAirSwingVfx(float attackCooldown) {
+        return attackCooldown >= MIN_AIR_SWING_COOLDOWN;
+    }
+
+    public static double capPvpBurstDamage(double rawDamage, boolean inSafeZone) {
+        if (inSafeZone) return 0.0;
+        return Math.min(MAX_PVP_MELEE_DAMAGE, Math.max(0.0, rawDamage));
+    }
+
+    private void sendActionBarRouted(Player player, ActionBarArbiter.Priority priority, Component msg, int holdTicks) {
+        if (player == null || msg == null) return;
+        ActionBarArbiter arbiter = plugin.getActionBarArbiter();
+        if (arbiter != null) {
+            arbiter.send(player, priority, msg, holdTicks);
+        } else {
+            player.sendActionBar(msg);
+        }
+    }
+
     public boolean tryEvolveHeldWeapon(Player player, boolean adminBypass) {
         ItemStack hand = player.getInventory().getItemInMainHand();
-        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
         if (def == null) {
             player.sendMessage(mm.deserialize("<#f5c542>Evolusi</#f5c542> <dark_gray>·</dark_gray> <red>Pegang senjata legendaris di tangan kanan terlebih dahulu.</red>"));
             return false;
@@ -576,10 +603,16 @@ public class LegendaryWeaponManager implements Listener {
         LegendaryWeaponDef next = getWeaponDef(def.evolvesToId()).orElse(null);
         if (next == null) return false;
 
-        if (hand.getType() != next.material()) {
-            hand.setType(next.material());
+        if (isMmoItemsItem(hand)) {
+            ItemStack evolved = createBestWeaponItem(next.id());
+            if (evolved == null) return false;
+            player.getInventory().setItemInMainHand(evolved);
+        } else {
+            if (hand.getType() != next.material()) {
+                hand.setType(next.material());
+            }
+            applyWeaponMetadata(hand, next, kills);
         }
-        applyWeaponMetadata(hand, next, kills);
         vfx.playForgeEvolutionCeremony(player);
 
         if (ApexsionsCoreProvider.isAvailable()) {
@@ -637,10 +670,24 @@ public class LegendaryWeaponManager implements Listener {
         if (!(event.getDamager() instanceof Player attacker)) return;
         if (!(event.getEntity() instanceof LivingEntity target)) return;
 
+        // SafeZone Lobby PvP protection (never rely solely on WorldGuard regions)
+        if (target instanceof Player && isSafeZoneWorld(target.getLocation())) {
+            event.setCancelled(true);
+            return;
+        }
+
         ItemStack hand = attacker.getInventory().getItemInMainHand();
         LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
         if (def == null) return;
         boolean mmoItem = isMmoItemsItem(hand);
+        boolean fullSwing = shouldTriggerMeleeCombo(attacker.getAttackCooldown());
+
+        if (!fullSwing) {
+            if (target instanceof Player) {
+                event.setDamage(capPvpBurstDamage(event.getDamage(), false));
+            }
+            return;
+        }
 
         long now = System.currentTimeMillis();
         ComboState prev = combos.get(attacker.getUniqueId());
@@ -669,6 +716,10 @@ public class LegendaryWeaponManager implements Listener {
             }
         }
 
+        if (target instanceof Player) {
+            event.setDamage(capPvpBurstDamage(event.getDamage(), false));
+        }
+
         WeaponElement el = def.element();
         Location hitLoc = target.getLocation().add(0, target.getHeight() * 0.55, 0);
         float pitchRand = 0.92f + ThreadLocalRandom.current().nextFloat() * 0.22f;
@@ -692,7 +743,6 @@ public class LegendaryWeaponManager implements Listener {
             vfx.spawnBillboardVfx(hitLoc, el.critImpact, 1.85f, 14, Display.Billboard.CENTER);
             vfx.spawnParticleRing(hitLoc, WeaponSkillEngine.elementDust(el, 1.2f), 1.35, 14);
             vfx.playLayeredSound(hitLoc, el.impactSound, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.95f, 1.0f);
-            vfx.applyMicroRecoil(attacker, -1.6f);
             if (!mmoItem) {
                 Vector kb = attacker.getLocation().getDirection().normalize().multiply(0.45).setY(0.18);
                 target.setVelocity(target.getVelocity().add(kb));
@@ -719,16 +769,17 @@ public class LegendaryWeaponManager implements Listener {
     }
 
     /**
-     * Brutal-Legends-style Left-Click basic swing 3D slash arc VFX (works on ALL 51 weapons including MMOItems,
-     * zero damage, 420ms anti-spam cooldown so swinging any custom sword/scythe/katana feels alive!).
+     * Soft Left-Click air swing slash arc VFX (only LEFT_CLICK_AIR on a charged swing,
+     * never advances combo counter and never fires when breaking blocks).
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBasicSwingVfx(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
-        Action action = event.getAction();
-        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) return;
+        if (event.getAction() != Action.LEFT_CLICK_AIR) return;
 
         Player player = event.getPlayer();
+        if (!shouldTriggerAirSwingVfx(player.getAttackCooldown())) return;
+
         ItemStack hand = player.getInventory().getItemInMainHand();
         LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
         if (def == null) return;
@@ -739,34 +790,19 @@ public class LegendaryWeaponManager implements Listener {
         if (now < airSwingCooldowns.getOrDefault(player.getUniqueId(), 0L)) return;
         airSwingCooldowns.put(player.getUniqueId(), now + 420L);
 
-        ComboState prev = combos.get(player.getUniqueId());
-        int step = (prev == null) ? 1 : computeNextComboStep(prev.step(), now - prev.lastHitMs());
-        combos.put(player.getUniqueId(), new ComboState(step, now));
-
         WeaponElement el = def.element();
         float pitchRand = 0.94f + ThreadLocalRandom.current().nextFloat() * 0.20f;
-        if (step == 1) {
-            vfx.spawnDiagonalSlash(player, el.slash, false, 1.45f);
-            vfx.playLayeredSound(player.getLocation(), el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.55f, pitchRand);
-        } else if (step == 2) {
-            vfx.spawnDiagonalSlash(player, el.slash, true, 1.55f);
-            vfx.playLayeredSound(player.getLocation(), el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.60f, pitchRand + 0.14f);
-        } else {
-            vfx.spawnCrossSlash(player, el.slash, 1.75f);
-            vfx.playLayeredSound(player.getLocation(), el.impactSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.65f, 1.05f);
-        }
+        vfx.spawnDiagonalSlash(player, el.slash, false, 1.05f);
+        vfx.playLayeredSound(player.getLocation(), el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.45f, pitchRand);
         if (plugin.getAudioManager() != null && plugin.getApi() != null
                 && plugin.getApi().hasCustomResourcePack(player.getUniqueId())) {
-            plugin.getAudioManager().playSlashSfx(player, step);
-        }
-        if (plugin.getCombatHudService() != null) {
-            plugin.getCombatHudService().onWeaponSwing(player, step);
+            plugin.getAudioManager().playSlashSfx(player, 1);
         }
     }
 
     private boolean isEarthShieldEquipped(Player player) {
-        return identifyWeapon(player.getInventory().getItemInMainHand()).map(d -> "earth_shield".equals(d.id())).orElse(false)
-                || identifyWeapon(player.getInventory().getItemInOffHand()).map(d -> "earth_shield".equals(d.id())).orElse(false);
+        return identifyWeaponForVisualCombat(player.getInventory().getItemInMainHand()).map(d -> "earth_shield".equals(d.id())).orElse(false)
+                || identifyWeaponForVisualCombat(player.getInventory().getItemInOffHand()).map(d -> "earth_shield".equals(d.id())).orElse(false);
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -788,14 +824,16 @@ public class LegendaryWeaponManager implements Listener {
             if (isAdminLobbyPreviewAllowed(true, player.hasPermission(Permissions.ADMIN))) {
                 visualOnly = true;
             } else {
-                player.sendActionBar(mm.deserialize("<yellow>Skill senjata dinonaktifkan di area SafeZone Lobby.</yellow>"));
+                sendActionBarRouted(player, ActionBarArbiter.Priority.CRITICAL,
+                        mm.deserialize("<yellow>Skill senjata dinonaktifkan di area SafeZone Lobby.</yellow>"), 30);
                 return;
             }
         }
 
         boolean wantUltimate = player.isSneaking();
         if (wantUltimate && !def.hasUltimateUnlocked()) {
-            player.sendActionBar(mm.deserialize("<red>Skill Ultimate terkunci! Evolusikan senjata ke Stage 2 (/weapon evolve).</red>"));
+            sendActionBarRouted(player, ActionBarArbiter.Priority.CRITICAL,
+                    mm.deserialize("<red>Skill Ultimate terkunci! Evolusikan senjata ke Stage 2 (/weapon evolve).</red>"), 30);
             return;
         }
 
@@ -804,8 +842,9 @@ public class LegendaryWeaponManager implements Listener {
         long rem = computeCooldownRemainingMs(skillCooldowns.getOrDefault(cdKey, 0L), now);
         if (rem > 0) {
             double sec = rem / 1000.0;
-            player.sendActionBar(mm.deserialize("<red>Cooldown " + (wantUltimate ? def.skill2Name() : def.skill1Name())
-                    + ": <white>" + String.format(Locale.US, "%.1f", sec) + " dtk</white></red>"));
+            sendActionBarRouted(player, ActionBarArbiter.Priority.CRITICAL,
+                    mm.deserialize("<red>Cooldown " + (wantUltimate ? def.skill2Name() : def.skill1Name())
+                            + ": <white>" + String.format(Locale.US, "%.1f", sec) + " dtk</white></red>"), 25);
             return;
         }
 
@@ -903,7 +942,7 @@ public class LegendaryWeaponManager implements Listener {
         if (afterHp <= 0.0 || afterHp / Math.max(1.0, player.getMaxHealth()) >= 0.35) return;
 
         ItemStack hand = player.getInventory().getItemInMainHand();
-        LegendaryWeaponDef def = identifyWeapon(hand).orElse(null);
+        LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
         if (def == null || !def.hasUltimateUnlocked()) return;
 
         long now = System.currentTimeMillis();
@@ -914,6 +953,7 @@ public class LegendaryWeaponManager implements Listener {
         player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 80, 1, false, false));
         vfx.spawnBillboardVfx(player.getLocation().add(0, 1.1, 0), VfxModel.SPELL_DEFENSE, 1.9f, 22, Display.Billboard.CENTER);
         vfx.spawnBillboardVfx(player.getLocation().add(0, 1.0, 0), VfxModel.SPELL_HEAL, 1.6f, 20, Display.Billboard.CENTER);
-        player.sendActionBar(mm.deserialize("<gold><bold>AWAKENING SHIELD</bold></gold> <gray>aktif saat HP <35%!</gray>"));
+        sendActionBarRouted(player, ActionBarArbiter.Priority.COMBAT,
+                mm.deserialize("<gold><bold>AWAKENING SHIELD</bold></gold> <gray>aktif saat HP <35%!</gray>"), 35);
     }
 }

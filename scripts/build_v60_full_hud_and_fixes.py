@@ -328,6 +328,33 @@ def apply_item_and_model_fixes(files: Dict[str, bytes]) -> List[Image.Image]:
         if mp in files:
             files[mp] = sanitize_blockbench_model(files[mp])
 
+    # 1a-ii. V6.2: Register CMD 5086 (soulknight_spear) on netherite_sword (keep trident.json fallback)
+    ns_item_path = "assets/minecraft/items/netherite_sword.json"
+    if ns_item_path in files:
+        ns_doc = json.loads(files[ns_item_path].decode("utf-8"))
+        entries = [e for e in ns_doc["model"]["entries"] if int(e["threshold"]) != 5086]
+        entries.append({
+            "threshold": 5086,
+            "model": {"type": "minecraft:model", "model": "apexsions:item/soulknight_spear"},
+        })
+        entries.sort(key=lambda e: int(e["threshold"]))
+        ns_doc["model"]["entries"] = entries
+        files[ns_item_path] = json.dumps(ns_doc, indent=2).encode("utf-8")
+    ns_mod_path = "assets/minecraft/models/item/netherite_sword.json"
+    if ns_mod_path in files:
+        ns_mod = json.loads(files[ns_mod_path].decode("utf-8"))
+        overrides = [
+            o for o in ns_mod.get("overrides", [])
+            if int(o.get("predicate", {}).get("custom_model_data", -1)) != 5086
+        ]
+        overrides.append({
+            "predicate": {"custom_model_data": 5086},
+            "model": "apexsions:item/soulknight_spear",
+        })
+        overrides.sort(key=lambda o: int(o.get("predicate", {}).get("custom_model_data", 0)))
+        ns_mod["overrides"] = overrides
+        files[ns_mod_path] = json.dumps(ns_mod, indent=2).encode("utf-8")
+
     # 1b. Magma Staff (5084) animated texture .mcmeta (128x1280 = 10 frames of 128x128)
     magma_tex = "assets/apexsions/textures/item/ext/corepack/effectos_dark_fire.png"
     if magma_tex in files:
@@ -1597,6 +1624,12 @@ def validate_rp(files: Dict[str, bytes], rank_hashes_before: Dict[str, str], loo
                     walk_refs(v)
         walk_refs(doc)
 
+    # 3b. V6.2: Ensure CMD 5086 soulknight_spear is mapped in items/netherite_sword.json
+    ns_doc_chk = json.loads(files["assets/minecraft/items/netherite_sword.json"].decode("utf-8"))
+    ns_emap = {int(e["threshold"]): e["model"]["model"] for e in ns_doc_chk["model"]["entries"]}
+    if ns_emap.get(5086) != "apexsions:item/soulknight_spear":
+        errors.append(f"MISSING_5086_ON_NETHERITE_SWORD:{ns_emap.get(5086)}")
+
     # 4. Verify 48/48 fish are mapped & TRUE 3D (len(elements) > 0)
     fishes = parse_loot_fishes(loot_yml)
     fish_ok = 0
@@ -1873,7 +1906,7 @@ def main() -> None:
 
     # Update pack.mcmeta description cleanly
     mcmeta = json.loads(files["pack.mcmeta"].decode("utf-8"))
-    mcmeta["pack"]["description"] = "Apexsions Master RP v6.1 (Kingdom Artisan HUD + Dark UI + 48 True 3D Fish + 15 Rods + 50 Weapons + Armor Icons)"
+    mcmeta["pack"]["description"] = "Apexsions Master RP v6.2 (Combat Overhaul + Kingdom Artisan HUD + Dark UI + 48 Fish + 15 Rods + 50 Weapons + Armor Icons)"
     files["pack.mcmeta"] = json.dumps(mcmeta, indent=2).encode("utf-8")
 
     # Fail-fast validation before writing ZIP

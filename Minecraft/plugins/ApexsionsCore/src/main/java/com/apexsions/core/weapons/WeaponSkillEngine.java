@@ -2,9 +2,11 @@ package com.apexsions.core.weapons;
 
 import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.security.MovementSecurityListener;
+import com.apexsions.core.ui.ActionBarArbiter;
 import com.apexsions.core.vfx.SkillVfxModel;
 import com.apexsions.core.vfx.VfxDisplayManager;
 import com.apexsions.core.vfx.VfxModel;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -58,6 +60,7 @@ public class WeaponSkillEngine {
     private final Map<UUID, Integer> bleedStacks = new ConcurrentHashMap<>();
     private final Map<UUID, Long> bleedExpiry = new ConcurrentHashMap<>();
     private final Map<UUID, Long> starMarkedUntil = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> mmoVisualCooldowns = new ConcurrentHashMap<>();
 
     public WeaponSkillEngine(ApexsionsCorePlugin plugin, VfxDisplayManager vfx) {
         this.plugin = plugin;
@@ -150,6 +153,18 @@ public class WeaponSkillEngine {
         bleedStacks.clear();
         bleedExpiry.clear();
         starMarkedUntil.clear();
+        mmoVisualCooldowns.clear();
+    }
+
+    private void sendCombatBar(Player player, String miniMsg, int holdTicks) {
+        if (player == null) return;
+        Component comp = mm.deserialize(miniMsg);
+        ActionBarArbiter arbiter = plugin.getActionBarArbiter();
+        if (arbiter != null) {
+            arbiter.send(player, ActionBarArbiter.Priority.COMBAT, comp, holdTicks);
+        } else {
+            player.sendActionBar(comp);
+        }
     }
 
     // --- Pure Testable Combat & Balance Helpers ---
@@ -234,10 +249,10 @@ public class WeaponSkillEngine {
                     vfx.spawnParticleSphere(hitLoc, elementDust(WeaponElement.CRIMSON, 1.3f), 1.4, 24);
                     vfx.playLayeredSound(hitLoc, "littleroom_crownsplitter:halberd_strike", Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.9f, 0.85f);
                     applySkillDamage(target, attacker, WeaponElement.CRIMSON, 7.0, false, false);
-                    attacker.sendActionBar(mm.deserialize("<red><bold>HEMORRHAGE BURST!</bold></red> <gray>(5/5 Stack)</gray>"));
+                    sendCombatBar(attacker, "<red><bold>HEMORRHAGE BURST!</bold></red> <gray>(5/5 Stack)</gray>", 30);
                 } else {
                     bleedStacks.put(target.getUniqueId(), next);
-                    attacker.sendActionBar(mm.deserialize("<red>Bleed Stack:</red> <white>" + next + "/" + MAX_BLEED_STACKS + "</white>"));
+                    sendCombatBar(attacker, "<red>Bleed Stack:</red> <white>" + next + "/" + MAX_BLEED_STACKS + "</white>", 25);
                 }
             }
             case STARMARKED_EXPLOSION -> starMarkedUntil.put(target.getUniqueId(), System.currentTimeMillis() + 8000L);
@@ -307,11 +322,180 @@ public class WeaponSkillEngine {
         }
 
         if (visualOnly) {
-            caster.sendActionBar(mm.deserialize("<aqua>[Preview Lobby]</aqua> <gold><bold>" + skillName + "</bold></gold> <gray>(0 DMG)</gray>"));
+            sendCombatBar(caster, "<aqua>[Preview Lobby]</aqua> <gold><bold>" + skillName + "</bold></gold> <gray>(0 DMG)</gray>", 35);
         } else if (ultimate) {
-            caster.sendActionBar(mm.deserialize("<gold><bold>ULTIMATE:</bold></gold> <white>" + skillName + "</white>"));
+            sendCombatBar(caster, "<gold><bold>ULTIMATE:</bold></gold> <white>" + skillName + "</white>", 35);
         } else {
-            caster.sendActionBar(mm.deserialize("<#f5c542>" + skillName + "</#f5c542> <gray>diaktifkan!</gray>"));
+            sendCombatBar(caster, "<#f5c542>" + skillName + "</#f5c542> <gray>diaktifkan!</gray>", 30);
+        }
+    }
+
+    /**
+     * Pure visual choreography bridge invoked when MMOItems/MythicLib casts an active weapon skill.
+     * Deals 0 damage, 0 knockback, 0 caster velocity mutations, and 0 ActionBar overrides so
+     * MythicMobs owns all gameplay balance while players still see crisp custom skill animations.
+     */
+    public void playMmoSkillVisual(Player caster, LegendaryWeaponDef def, boolean ultimate) {
+        if (caster == null || def == null || vfx == null || !plugin.isEnabled()) return;
+        long now = System.currentTimeMillis();
+        Long readyAt = mmoVisualCooldowns.get(caster.getUniqueId());
+        if (readyAt != null && now < readyAt) return;
+        mmoVisualCooldowns.put(caster.getUniqueId(), now + 350L);
+
+        WeaponSkillProfile profile = getProfile(def.id());
+        WeaponSkillArchetype archetype = ultimate ? profile.skill2() : profile.skill1();
+        WeaponElement el = def.element();
+        Particle.DustOptions dust = elementDust(el, 1.3f);
+
+        Vector rawFwd = caster.getEyeLocation().getDirection().setY(0);
+        final Vector fwd = (rawFwd.lengthSquared() < 0.01 ? new Vector(0, 0, 1) : rawFwd).normalize();
+
+        switch (archetype) {
+            case CRESCENT_WAVE -> {
+                Location start = caster.getLocation().add(0, 1.15, 0).add(fwd.clone().multiply(1.0));
+                var waveItem = (el == WeaponElement.SOLAR || el == WeaponElement.CRIMSON)
+                        ? SkillVfxModel.FIRE_WAVE.createDisplayItem()
+                        : el.slash.createDisplayItem();
+                vfx.spawnDiagonalSlash(caster, el.slash, false, 1.55f);
+                vfx.spawnFlyingWaveProjectile(start, fwd, waveItem, dust, el.particle, 1.75f, 0.95, 11, null);
+                vfx.playLayeredSound(start, el.impactSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.75f, 0.95f);
+            }
+            case SHADOW_DASH -> {
+                Location origin = caster.getLocation().clone();
+                SkillVfxModel portal = (el == WeaponElement.COSMIC || el == WeaponElement.STORM)
+                        ? SkillVfxModel.WARP_PORTAL_CYAN : SkillVfxModel.WARP_PORTAL_VIOLET;
+                vfx.spawnSkillProp(origin.clone().add(0, 1.1, 0), portal, 1.8f, 14, Display.Billboard.CENTER);
+                vfx.spawnParticleRing(origin.clone().add(0, 0.3, 0), dust, 1.5, 16);
+                for (int step = 1; step <= 2; step++) {
+                    final int s = step;
+                    vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (!plugin.isEnabled() || !caster.isOnline()) return;
+                        Location cur = caster.getLocation();
+                        vfx.spawnCrossSlash(caster, el.slash, 1.45f);
+                        vfx.spawnParticleRing(cur.clone().add(0, 0.9, 0), dust, 1.6, 14);
+                        if (s == 2) {
+                            vfx.spawnSkillProp(cur.clone().add(0, 1.1, 0), portal, 1.85f, 14, Display.Billboard.CENTER);
+                        }
+                    }, step * 3L));
+                }
+            }
+            case SKY_SWORD_RAIN -> {
+                Location center = caster.getLocation().add(fwd.clone().multiply(5.0));
+                SkillVfxModel circle = (el == WeaponElement.SOLAR || el == WeaponElement.CRIMSON || el == WeaponElement.VERDANT)
+                        ? SkillVfxModel.MAGIC_CIRCLE_GOLD : SkillVfxModel.MAGIC_CIRCLE_VOID;
+                SkillVfxModel pillar = (el == WeaponElement.SOLAR || el == WeaponElement.COSMIC)
+                        ? SkillVfxModel.LIGHTNING_PILLAR_GOLD : SkillVfxModel.LIGHTNING_PILLAR;
+                vfx.spawnSpinningMagicCircle(center, circle, dust, 2.5f, 3.8, 28);
+                double[][] offsets = {{0, 0}, {2.2, 1.1}, {-2.2, -1.1}};
+                for (int i = 0; i < offsets.length; i++) {
+                    final int idx = i;
+                    Location spot = center.clone().add(offsets[i][0], 0.0, offsets[i][1]);
+                    vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (!plugin.isEnabled()) return;
+                        vfx.spawnFallingSkyProp(spot, SkillVfxModel.FALLING_SWORD, dust, el.particle,
+                                10.5, 0.0, 0.0, 8, 1.6f, false, () -> {
+                                    vfx.spawnSkillProp(spot.clone().add(0, 1.6, 0), pillar, 1.9f, 14, Display.Billboard.CENTER);
+                                    vfx.spawnParticleRing(spot.clone().add(0, 0.25, 0), dust, 2.4, 16);
+                                    if (idx == 0) {
+                                        vfx.spawnGroundShatter(spot, el.shatter, 1.35f, 24);
+                                    }
+                                });
+                    }, 2L + idx * 4L));
+                }
+            }
+            case METEOR_CRASH -> {
+                Location center = caster.getLocation().add(fwd.clone().multiply(5.2));
+                boolean cosmic = (el == WeaponElement.COSMIC || el == WeaponElement.VOID);
+                SkillVfxModel circle = cosmic ? SkillVfxModel.MAGIC_CIRCLE_VOID : SkillVfxModel.MAGIC_CIRCLE_GOLD;
+                SkillVfxModel meteor = cosmic ? SkillVfxModel.METEOR_COSMIC : SkillVfxModel.METEOR_FIRE;
+                SkillVfxModel boom = cosmic ? SkillVfxModel.EXPLOSION_COSMIC
+                        : (el == WeaponElement.CRIMSON ? SkillVfxModel.EXPLOSION_CRIMSON : SkillVfxModel.EXPLOSION_SOLAR);
+                vfx.spawnSpinningMagicCircle(center, circle, dust, 2.7f, 4.2, 30);
+                double[][] drops = {{0, 0, -3.5, -2.5}, {2.4, -1.6, -3.0, 2.2}};
+                for (int i = 0; i < drops.length; i++) {
+                    final int idx = i;
+                    Location land = center.clone().add(drops[i][0], 0.0, drops[i][1]);
+                    vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (!plugin.isEnabled()) return;
+                        vfx.spawnFallingSkyProp(land, meteor, dust, el.particle,
+                                12.0, drops[idx][2], drops[idx][3], 10, 1.7f, true, () -> {
+                                    vfx.spawnSkillProp(land.clone().add(0, 1.3, 0), boom, 2.4f, 18, Display.Billboard.CENTER);
+                                    vfx.spawnGroundShatter(land, el.shatter, 1.45f, 28);
+                                    vfx.spawnParticleRing(land.clone().add(0, 0.25, 0), dust, 3.2, 20);
+                                });
+                    }, 2L + idx * 5L));
+                }
+            }
+            case BLACK_HOLE -> {
+                Location center = caster.getLocation().add(fwd.clone().multiply(4.6));
+                vfx.spawnSpinningMagicCircle(center, SkillVfxModel.MAGIC_CIRCLE_VOID, dust, 2.5f, 4.2, 34);
+                vfx.spawnBlackHoleVortex(center, SkillVfxModel.VORTEX_RING, SkillVfxModel.CHARGE_RING_VIOLET,
+                        dust, 4.0, 30, null, () -> {
+                            vfx.spawnBillboardVfx(center.clone().add(0, 1.4, 0), VfxModel.VOID_SKULL, 2.4f, 20, Display.Billboard.CENTER);
+                            vfx.spawnSkillProp(center.clone().add(0, 1.2, 0), SkillVfxModel.EXPLOSION_COSMIC, 2.6f, 18, Display.Billboard.CENTER);
+                            vfx.spawnGroundShatter(center, VfxModel.SHATTER_VOID, 1.5f, 28);
+                            vfx.spawnParticleSphere(center.clone().add(0, 1.1, 0), dust, 3.4, 28);
+                        });
+            }
+            case SEISMIC_LEAP -> {
+                vfx.spawnSkillProp(caster.getLocation().add(0, 0.6, 0), SkillVfxModel.RADIANT_BURST, 1.7f, 12, Display.Billboard.CENTER);
+                vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (!plugin.isEnabled() || !caster.isOnline()) return;
+                    Location land = caster.getLocation().clone();
+                    vfx.spawnGroundShatter(land, el.shatter, ultimate ? 1.6f : 1.3f, 28);
+                    vfx.spawnSkillProp(land.clone().add(0, 1.2, 0),
+                            el == WeaponElement.COSMIC ? SkillVfxModel.EXPLOSION_COSMIC : SkillVfxModel.RADIANT_BURST,
+                            2.2f, 16, Display.Billboard.CENTER);
+                    for (int ring = 1; ring <= 3; ring++) {
+                        final double r = ring * 1.4;
+                        vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                            if (!plugin.isEnabled()) return;
+                            vfx.spawnParticleRing(land.clone().add(0, 0.22, 0), dust, r, 20);
+                        }, ring * 2L));
+                    }
+                }, 10L));
+            }
+            case PILLAR_DOMAIN -> {
+                Location center = ultimate ? caster.getLocation().clone() : caster.getLocation().add(fwd.clone().multiply(4.2));
+                boolean isFrost = (el == WeaponElement.FROST);
+                SkillVfxModel pillar = isFrost ? SkillVfxModel.ICE_SPIKE : SkillVfxModel.THORN_SPIRE;
+                SkillVfxModel circle = isFrost ? SkillVfxModel.MAGIC_CIRCLE_VOID : SkillVfxModel.MAGIC_CIRCLE_GOLD;
+                double ringR = ultimate ? 3.8 : 2.6;
+                vfx.spawnSpinningMagicCircle(center, circle, dust, ultimate ? 2.5f : 1.9f, ringR, 30);
+                vfx.spawnRisingPillarRing(center, pillar, dust, ultimate ? 8 : 6, ringR, ultimate ? 1.4f : 1.15f, 30);
+            }
+            case WHIRLWIND_BURST -> {
+                boolean isGreed = "avarice_greed".equals(def.id());
+                boolean isCrimson = (el == WeaponElement.CRIMSON);
+                for (int sweep = 0; sweep < 3; sweep++) {
+                    final int sw = sweep;
+                    vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (!plugin.isEnabled() || !caster.isOnline()) return;
+                        Location c = caster.getLocation().clone();
+                        vfx.spawnDiagonalSlash(caster, el.slash, sw % 2 == 1, 1.55f + sw * 0.14f);
+                        vfx.spawnParticleRing(c.clone().add(0, 1.0, 0), dust, 2.0 + sw * 0.65, 20);
+                        if (sw == 1 && isCrimson) {
+                            vfx.spawnSkillProp(c.clone().add(0, 1.1, 0), SkillVfxModel.BLOOD_SPLATTER, 1.9f, 14, Display.Billboard.CENTER);
+                        } else if (sw == 1 && isGreed) {
+                            vfx.spawnBillboardVfx(c.clone().add(0, 1.2, 0), VfxModel.COIN_BURST, 1.9f, 16, Display.Billboard.CENTER);
+                        }
+                    }, sw * 4L));
+                }
+            }
+            case ARCANE_VOLLEY -> {
+                Location start = caster.getEyeLocation().add(0, -0.25, 0);
+                Vector baseDir = start.getDirection().normalize();
+                var item = (el == WeaponElement.FROST) ? SkillVfxModel.ICE_SPIKE.createDisplayItem() : el.skill1Vfx.createDisplayItem();
+                for (double deg : new double[]{-16.0, 0.0, 16.0}) {
+                    Vector dir = baseDir.clone().rotateAroundY(Math.toRadians(deg));
+                    vfx.spawnFlyingWaveProjectile(start.clone(), dir, item, dust, el.particle, 1.15f, 1.05, 11, null);
+                }
+            }
+            case COSMETIC_PULSE -> {
+                Location l = caster.getLocation().add(0, 1.1, 0);
+                vfx.spawnBillboardVfx(l, VfxModel.SPARKLE_BURST, 1.3f, 14, Display.Billboard.CENTER);
+                vfx.spawnParticleRing(l, elementDust(el, 1.0f), 1.3, 14);
+            }
         }
     }
 
