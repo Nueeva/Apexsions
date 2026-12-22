@@ -19,6 +19,7 @@ import com.apexsions.fishing.service.FishingBobberService;
 import com.apexsions.fishing.service.FishingBountyService;
 import com.apexsions.fishing.service.FishingDerbyService;
 import com.apexsions.fishing.service.FishingGearService;
+import com.apexsions.fishing.service.FishingGuideService;
 import com.apexsions.fishing.service.FishingMinigameService;
 import com.apexsions.fishing.service.FishingSpotService;
 import com.apexsions.fishing.service.FishingSurgeService;
