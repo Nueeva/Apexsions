@@ -6,6 +6,7 @@ import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
 import com.apexsions.fishing.model.FishingEnvironment;
 import com.apexsions.fishing.model.FishingLootItem;
+import com.apexsions.fishing.model.FishingSkill;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.RodAugment;
 import com.apexsions.fishing.model.ScalesRiskTier;
@@ -311,6 +312,22 @@ public class LootGenerator {
                 luckBonus += spot.type.getLuckBonus();
             }
         }
+        // V5.9 Entropy Skills, Angler Armor Set & Fishing Totem bonuses
+        var playerStats = plugin.getVaultStorage() != null ? plugin.getVaultStorage().getStats(player.getUniqueId()) : null;
+        if (playerStats != null) {
+            luckBonus += FishingSkill.TREASURE_HUNTER.getTotalBonus(playerStats.getSkillLevel(FishingSkill.TREASURE_HUNTER.getId()));
+            weightBonus += FishingSkill.BIG_CATCH.getTotalBonus(playerStats.getSkillLevel(FishingSkill.BIG_CATCH.getId()));
+        }
+        if (plugin.getGearService() != null) {
+            var setBonus = plugin.getGearService().getPlayerSetBonus(player);
+            luckBonus += setBonus.luckBonus();
+            weightBonus += setBonus.weightBonus();
+        }
+        if (plugin.getTotemService() != null) {
+            var totem = plugin.getTotemService().getTotemBonusAt(player.getLocation());
+            luckBonus += totem.luckBonus();
+            weightBonus += totem.weightBonus();
+        }
 
         double[] catWeights = computeEffectiveCategoryWeights(cfgWeightFish, cfgWeightJunk, cfgWeightTreasure, lotsLevel, luckBonus, surgeTreasureMult);
         double fishWeight = catWeights[0];
@@ -464,6 +481,12 @@ public class LootGenerator {
                 long roundedPrice = calculateFishPrice(chosen.getBasePrice(), finalWeight, minW, maxW);
                 if (plugin.getRodManager().hasAugment(rod, RodAugment.TIDAL_GREED)) {
                     roundedPrice = Math.max(1L, Math.round(roundedPrice * 1.15));
+                }
+                if (playerStats != null) {
+                    double merchBonus = FishingSkill.MERCHANT_EYE.getTotalBonus(playerStats.getSkillLevel(FishingSkill.MERCHANT_EYE.getId()));
+                    if (merchBonus > 0.0) {
+                        roundedPrice = Math.max(1L, Math.round(roundedPrice * (1.0 + merchBonus)));
+                    }
                 }
                 pdc.set(keyFishPrice, PersistentDataType.DOUBLE, (double) roundedPrice);
 
@@ -631,6 +654,25 @@ public class LootGenerator {
         if (meta == null) return 0.0;
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         return pdc.getOrDefault(keyFishPrice, PersistentDataType.DOUBLE, 0.0) * item.getAmount();
+    }
+
+    public @Nullable String getFishId(@Nullable ItemStack item) {
+        if (!isFish(item)) return null;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return null;
+        return meta.getPersistentDataContainer().get(keyFishId, PersistentDataType.STRING);
+    }
+
+    /**
+     * Effective sell price including active 1.5x Prime Fish rotation multiplier.
+     */
+    public double getEffectiveSellPrice(@Nullable ItemStack item) {
+        double base = getFishPrice(item);
+        if (base <= 0.0) return 0.0;
+        if (plugin != null && plugin.getPrimeFishDeliveryService() != null) {
+            return base * plugin.getPrimeFishDeliveryService().getPrimePriceMultiplier(getFishId(item));
+        }
+        return base;
     }
 
     public double getFishWeight(@Nullable ItemStack item) {

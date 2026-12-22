@@ -6,6 +6,7 @@ import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.model.CatchType;
 import com.apexsions.fishing.model.FishRarity;
 import com.apexsions.fishing.model.FishingEnvironment;
+import com.apexsions.fishing.model.FishingSkill;
 import com.apexsions.fishing.model.FishingZone;
 import com.apexsions.fishing.model.RodAugment;
 import net.kyori.adventure.bossbar.BossBar;
@@ -86,9 +87,11 @@ public class FishingMinigameService {
                 ? rod.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.LURE)
                 : 0;
         double aura = plugin.getZoneManager() != null ? plugin.getZoneManager().getCommunityAuraBonus(player.getLocation()) : 0.0;
-        if (plugin.getRodManager().isCustomRod(rod) || lureLvl > 0 || aura > 0.0) {
+        int swiftLvl = plugin.getVaultStorage().getStats(uuid).getSkillLevel(FishingSkill.SWIFT_HANDS.getId());
+        double swiftFactor = 1.0 - FishingSkill.SWIFT_HANDS.getTotalBonus(swiftLvl);
+        if (plugin.getRodManager().isCustomRod(rod) || lureLvl > 0 || aura > 0.0 || swiftLvl > 0) {
             double effectiveSec = Math.max(3.5, (speedSec > 0 ? speedSec : 20) - (lureLvl * 1.2));
-            effectiveSec = Math.max(3.0, effectiveSec * (1.0 - aura));
+            effectiveSec = Math.max(3.0, effectiveSec * (1.0 - aura) * swiftFactor);
             int maxWait = Math.max(40, (int) Math.round(effectiveSec * 20.0));
             int minWait = Math.max(20, Math.min(maxWait - 10, (int) Math.round(maxWait * 0.55)));
             try {
@@ -815,7 +818,10 @@ public class FishingMinigameService {
                     res.isSecret
             );
             boolean precCut = plugin.getRodManager().hasAugment(session.rodSnapshot, RodAugment.PRECISION_CUTTING);
-            long gainedEntropy = LootGenerator.calculateCatchEntropy(res.lootItem.getRarity(), precCut);
+            double entMult = 1.0 + FishingSkill.ENTROPY_HARVESTER.getTotalBonus(stats.getSkillLevel(FishingSkill.ENTROPY_HARVESTER.getId()));
+            if (plugin.getGearService() != null) entMult += plugin.getGearService().getPlayerSetBonus(player).entropyBonus();
+            if (plugin.getTotemService() != null) entMult += plugin.getTotemService().getTotemBonusAt(spotOrigin).entropyBonus();
+            long gainedEntropy = Math.round(LootGenerator.calculateCatchEntropy(res.lootItem.getRarity(), precCut) * entMult);
             stats.addEntropy(gainedEntropy);
             plugin.getVaultStorage().savePlayerData(uuid);
             if (isFirstDiscovery) {
@@ -1079,6 +1085,10 @@ public class FishingMinigameService {
             if (zone != null && zone.getXpMultiplier() > 1.0) {
                 totalTarget = Math.round(totalTarget * zone.getXpMultiplier());
             }
+            double xpMult = 1.0 + FishingSkill.EXPERIENCED_ANGLER.getTotalBonus(
+                    plugin.getVaultStorage().getStats(player.getUniqueId()).getSkillLevel(FishingSkill.EXPERIENCED_ANGLER.getId()));
+            if (plugin.getGearService() != null) xpMult += plugin.getGearService().getPlayerSetBonus(player).xpBonus();
+            totalTarget = Math.round(totalTarget * xpMult);
             if (totalTarget > 0L) {
                 ApexsionsCoreProvider.get().addXp(player.getUniqueId(), totalTarget, XpSource.FISHING);
             }

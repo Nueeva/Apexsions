@@ -48,6 +48,22 @@ settings:
   fish-leap:
     enabled: true
 
+  # V5.9 Ikan Primadona 1.5x & Kontrak Pengiriman (rotasi 6 jam)
+  prime-delivery:
+    enabled: true
+
+  # V5.9 Perangkap Ikan pasif (kalkulasi lazy 0-lag)
+  traps:
+    enabled: true
+    interval-seconds: 300
+    max-capacity: 12
+
+  # V5.9 Fishing Totem multiblock 3 blok vertikal
+  totem:
+    enabled: true
+    duration-seconds: 900
+    radius: 16.0
+
   # Pengaturan Area / Zona Memancing (Integrasi WorldEdit)
   zones:
     # Tampilkan notifikasi action bar saat melempar kail di dalam zona

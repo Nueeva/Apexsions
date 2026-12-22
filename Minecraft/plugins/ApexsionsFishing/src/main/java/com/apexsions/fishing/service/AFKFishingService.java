@@ -88,7 +88,7 @@ public class AFKFishingService {
 
     private double tryAutoSellOverflowFish(@NotNull Player player, @NotNull ItemStack item) {
         if (!ApexsionsEconomyProvider.isAvailable()) return -1.0;
-        double price = plugin.getLootGenerator().getFishPrice(item);
+        double price = plugin.getLootGenerator().getEffectiveSellPrice(item);
         if (price <= 0.0) return -1.0;
         try {
             ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();

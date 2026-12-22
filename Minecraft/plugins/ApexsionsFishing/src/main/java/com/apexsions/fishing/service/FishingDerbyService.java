@@ -14,6 +14,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,11 +25,39 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Timed Fishing Derby Tournament (/fish derby).
- * Scores fish catches by rarity points + weight, tracks live standings on a BossBar,
+ * Timed Fishing Derby Tournament (/fish derby) with 5 rotating competition modes.
+ * Scores fish catches per active mode, tracks live standings on a BossBar,
  * and pays out Top-3 Rupiah, Core XP, and Virtual Bait rewards cleanly when finished.
  */
 public class FishingDerbyService {
+
+    public enum DerbyMode {
+        RARITY_POINTS("Poin Kelangkaan", "Poin rarity + bonus bobot"),
+        BIGGEST_FISH("Ikan Terbesar", "Skor dari tangkapan terberat"),
+        MOST_CATCHES("Paling Banyak", "1 poin per ekor ikan"),
+        SMALLEST_FISH("Ikan Terkecil", "Semakin ringan semakin tinggi"),
+        TOTAL_WEIGHT("Total Bobot", "Akumulasi total kg tangkapan");
+
+        private final String displayName;
+        private final String shortRule;
+
+        DerbyMode(String displayName, String shortRule) {
+            this.displayName = displayName;
+            this.shortRule = shortRule;
+        }
+
+        public @NotNull String getDisplayName() { return displayName; }
+        public @NotNull String getShortRule() { return shortRule; }
+
+        public static @Nullable DerbyMode fromString(@Nullable String raw) {
+            if (raw == null || raw.isBlank()) return null;
+            String k = raw.trim().toUpperCase(Locale.ROOT);
+            for (DerbyMode m : values()) {
+                if (m.name().equals(k)) return m;
+            }
+            return null;
+        }
+    }
 
     private final ApexsionsFishing plugin;
     private final MiniMessage mm = MiniMessage.miniMessage();
@@ -36,6 +65,8 @@ public class FishingDerbyService {
     private volatile boolean active = false;
     private volatile long endEpochMs = 0L;
     private volatile long totalDurationMs = 1L;
+    private volatile DerbyMode activeMode = DerbyMode.RARITY_POINTS;
+    private int rotationCursor = 0;
     private final Map<UUID, DerbyScore> scores = new ConcurrentHashMap<>();
     private BossBar bossBar;
     private BukkitTask tickTask;
@@ -66,11 +97,33 @@ public class FishingDerbyService {
         return base + weightBonus;
     }
 
+    public static int calculateModePoints(@NotNull DerbyMode mode, @NotNull FishRarity rarity, double weightKg) {
+        double safeW = Math.max(0.01, Double.isFinite(weightKg) ? weightKg : 0.01);
+        return switch (mode) {
+            case RARITY_POINTS -> calculateCatchPoints(rarity, safeW);
+            case BIGGEST_FISH -> (int) Math.round(safeW * 100.0);
+            case MOST_CATCHES -> 1;
+            case SMALLEST_FISH -> Math.max(1, (int) Math.round(1000.0 / Math.max(0.10, safeW)));
+            case TOTAL_WEIGHT -> Math.max(1, (int) Math.round(safeW * 10.0));
+        };
+    }
+
+    public @NotNull DerbyMode getActiveMode() {
+        return activeMode;
+    }
+
     public synchronized void startDerby(int minutes) {
+        DerbyMode[] modes = DerbyMode.values();
+        DerbyMode next = modes[Math.floorMod(rotationCursor++, modes.length)];
+        startDerby(minutes, next);
+    }
+
+    public synchronized void startDerby(int minutes, @Nullable DerbyMode explicitMode) {
         int clamped = Math.max(2, Math.min(60, minutes));
         stopDerby(false);
 
         scores.clear();
+        this.activeMode = explicitMode != null ? explicitMode : DerbyMode.RARITY_POINTS;
         long now = System.currentTimeMillis();
         this.totalDurationMs = clamped * 60_000L;
         this.endEpochMs = now + this.totalDurationMs;
@@ -85,8 +138,9 @@ public class FishingDerbyService {
 
         if (Bukkit.getServer() != null) {
             Bukkit.broadcast(plugin.prefixedMessage(
-                    "<gold><bold>APEXSIONS FISHING DERBY DIMULAI!</bold></gold> <gray>Lomba <yellow>"
-                            + clamped + " menit</yellow>! Kumpulkan poin kelangkaan & bobot ikan tertinggi. Cek klasemen: <white>/fish derby</white>.</gray>"));
+                    "<gold><bold>APEXSIONS FISHING DERBY DIMULAI!</bold></gold> <gray>Mode: <aqua><bold>"
+                            + activeMode.getDisplayName() + "</bold></aqua> (" + activeMode.getShortRule()
+                            + ") · <yellow>" + clamped + " menit</yellow>! Cek: <white>/fish derby</white>.</gray>"));
             for (Player p : Bukkit.getOnlinePlayers()) {
                 p.showBossBar(bossBar);
                 p.playSound(p.getLocation(), Sound.EVENT_RAID_HORN, 0.55f, 1.2f);
@@ -100,12 +154,20 @@ public class FishingDerbyService {
 
     public void recordCatch(@NotNull Player player, @NotNull FishRarity rarity, double weightKg) {
         if (!isActive()) return;
-        int pts = calculateCatchPoints(rarity, weightKg);
+        DerbyMode mode = this.activeMode;
+        int catchPts = calculateModePoints(mode, rarity, weightKg);
         scores.compute(player.getUniqueId(), (uuid, existing) -> {
             if (existing == null) {
-                return new DerbyScore(uuid, player.getName(), pts, 1, weightKg);
+                return new DerbyScore(uuid, player.getName(), catchPts, 1, weightKg, weightKg, weightKg);
             }
-            return new DerbyScore(uuid, player.getName(), existing.points + pts, existing.fishCount + 1, Math.max(existing.bestWeight, weightKg));
+            int nextPts = switch (mode) {
+                case BIGGEST_FISH, SMALLEST_FISH -> Math.max(existing.points, catchPts);
+                default -> existing.points + catchPts;
+            };
+            double nextBest = Math.max(existing.bestWeight, weightKg);
+            double nextTotal = existing.totalWeight + weightKg;
+            double nextSmall = Math.min(existing.smallestWeight, weightKg);
+            return new DerbyScore(uuid, player.getName(), nextPts, existing.fishCount + 1, nextBest, nextTotal, nextSmall);
         });
     }
 
@@ -244,11 +306,11 @@ public class FishingDerbyService {
         String timeStr = String.format("%02d:%02d", sec / 60, sec % 60);
         List<DerbyScore> top = getTopStandings(1);
         if (top.isEmpty()) {
-            return mm.deserialize("<gold><bold>FISHING DERBY</bold></gold> <dark_gray>|</dark_gray> <gray>Belum ada peserta</gray> <dark_gray>|</dark_gray> <yellow>" + timeStr + "</yellow>");
+            return mm.deserialize("<gold><bold>DERBY · " + activeMode.getDisplayName() + "</bold></gold> <dark_gray>|</dark_gray> <gray>Belum ada peserta</gray> <dark_gray>|</dark_gray> <yellow>" + timeStr + "</yellow>");
         }
         DerbyScore lead = top.get(0);
         return mm.deserialize(
-                "<gold><bold>FISHING DERBY</bold></gold> <dark_gray>|</dark_gray> <white>#1 <leader></white> <aqua>("
+                "<gold><bold>DERBY · " + activeMode.getDisplayName() + "</bold></gold> <dark_gray>|</dark_gray> <white>#1 <leader></white> <aqua>("
                         + lead.points + " pts)</aqua> <dark_gray>|</dark_gray> <yellow>" + timeStr + "</yellow>",
                 Placeholder.unparsed("leader", lead.playerName)
         );
@@ -258,5 +320,10 @@ public class FishingDerbyService {
         stopDerby(false);
     }
 
-    public record DerbyScore(UUID uuid, String playerName, int points, int fishCount, double bestWeight) {}
+    public record DerbyScore(UUID uuid, String playerName, int points, int fishCount, double bestWeight,
+                             double totalWeight, double smallestWeight) {
+        public DerbyScore(UUID uuid, String playerName, int points, int fishCount, double bestWeight) {
+            this(uuid, playerName, points, fishCount, bestWeight, bestWeight, bestWeight);
+        }
+    }
 }

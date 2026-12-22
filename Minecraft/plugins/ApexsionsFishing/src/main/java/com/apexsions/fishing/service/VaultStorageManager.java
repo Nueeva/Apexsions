@@ -6,6 +6,7 @@ import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.model.PlayerFishingStats;
 import com.apexsions.fishing.model.PlayerVaultData;
+import com.apexsions.fishing.model.TrapRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
@@ -82,7 +83,10 @@ public class VaultStorageManager {
             @Nullable Set<String> completedTutorials,
             @Nullable Set<String> claimedBounties,
             @Nullable String selectedBobber,
-            @Nullable Set<String> unlockedBobbers
+            @Nullable Set<String> unlockedBobbers,
+            @Nullable Map<String, Integer> skillLevels,
+            @Nullable Set<String> claimedDeliveries,
+            @Nullable List<TrapRecord> traps
     ) {}
 
     public VaultStorageManager(@NotNull ApexsionsFishing plugin) {
@@ -273,6 +277,21 @@ public class VaultStorageManager {
         for (String ub : cfg.getStringList("stats.unlocked-bobbers")) {
             stats.unlockBobber(ub);
         }
+        ConfigurationSection skSec = cfg.getConfigurationSection("stats.skill-levels");
+        if (skSec != null) {
+            for (String skKey : skSec.getKeys(false)) {
+                stats.setSkillLevel(skKey, skSec.getInt(skKey, 0));
+            }
+        }
+        for (String d : cfg.getStringList("stats.claimed-deliveries")) {
+            stats.markDeliveryClaimed(d);
+        }
+        List<TrapRecord> loadedTraps = new ArrayList<>();
+        for (String rawTrap : cfg.getStringList("stats.traps")) {
+            TrapRecord rec = TrapRecord.deserialize(rawTrap);
+            if (rec != null) loadedTraps.add(rec);
+        }
+        stats.setTraps(loadedTraps);
 
         ConfigurationSection pbSec = cfg.getConfigurationSection("stats.personal-bests");
         if (pbSec != null) {
@@ -362,6 +381,9 @@ public class VaultStorageManager {
         Set<String> claimedBounties = null;
         String selectedBobber = null;
         Set<String> unlockedBobbers = null;
+        Map<String, Integer> skillLevels = null;
+        Set<String> claimedDeliveries = null;
+        List<TrapRecord> traps = null;
         if (stats != null) {
             totalCaught = stats.getTotalFishCaught();
             totalWeight = stats.getTotalWeightCaught();
@@ -380,13 +402,17 @@ public class VaultStorageManager {
             claimedBounties = new HashSet<>(stats.getClaimedBounties());
             selectedBobber = stats.getSelectedBobber();
             unlockedBobbers = new HashSet<>(stats.getUnlockedBobbers());
+            skillLevels = new LinkedHashMap<>(stats.getSkillLevels());
+            claimedDeliveries = new HashSet<>(stats.getClaimedDeliveries());
+            traps = new ArrayList<>(stats.getTraps());
         }
 
         return new PlayerSaveSnapshot(
                 uuid, unlockedPages, pagesCopy,
                 totalCaught, totalWeight, heaviestWeight, heaviestName,
                 secretCatches, virtualBait, entropy, autoFishingEnabled, autoTrashJunk, autoSellOverflow, preferDiamondCurrency, personalBests,
-                pityCounter, completedTutorials, claimedBounties, selectedBobber, unlockedBobbers
+                pityCounter, completedTutorials, claimedBounties, selectedBobber, unlockedBobbers,
+                skillLevels, claimedDeliveries, traps
         );
     }
 
@@ -432,6 +458,20 @@ public class VaultStorageManager {
                 cfg.set("stats.claimed-bounties", snapshot.claimedBounties() != null ? new ArrayList<>(snapshot.claimedBounties()) : List.of());
                 cfg.set("stats.selected-bobber", snapshot.selectedBobber() != null ? snapshot.selectedBobber() : "AUTO");
                 cfg.set("stats.unlocked-bobbers", snapshot.unlockedBobbers() != null ? new ArrayList<>(snapshot.unlockedBobbers()) : List.of());
+                cfg.set("stats.skill-levels", null);
+                if (snapshot.skillLevels() != null) {
+                    for (Map.Entry<String, Integer> sk : snapshot.skillLevels().entrySet()) {
+                        cfg.set("stats.skill-levels." + sk.getKey(), sk.getValue());
+                    }
+                }
+                cfg.set("stats.claimed-deliveries", snapshot.claimedDeliveries() != null ? new ArrayList<>(snapshot.claimedDeliveries()) : List.of());
+                List<String> serializedTraps = new ArrayList<>();
+                if (snapshot.traps() != null) {
+                    for (TrapRecord tr : snapshot.traps()) {
+                        serializedTraps.add(tr.serialize());
+                    }
+                }
+                cfg.set("stats.traps", serializedTraps);
                 cfg.set("stats.personal-bests", null);
                 if (snapshot.personalBests() != null) {
                     for (Map.Entry<String, Double> pb : snapshot.personalBests().entrySet()) {

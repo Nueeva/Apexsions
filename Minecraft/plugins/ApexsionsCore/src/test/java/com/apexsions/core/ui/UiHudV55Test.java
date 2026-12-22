@@ -83,6 +83,11 @@ class UiHudV55Test {
         assertEquals(UiHudGlyphs.MENU_EMOJI_27, UiHudGlyphs.resolveMenuGlyph("emoji"));
         assertEquals(UiHudGlyphs.MENU_BP_REWARDS_54, UiHudGlyphs.resolveMenuGlyph("bp_rewards"));
         assertEquals(UiHudGlyphs.MENU_BP_QUESTS_36, UiHudGlyphs.resolveMenuGlyph("bp_quests"));
+        assertEquals("\uE450", UiHudGlyphs.MENU_FISH_HUB_54);
+        assertEquals("\uE451", UiHudGlyphs.MENU_FISH_SKILLS_36);
+        assertEquals("\uE452", UiHudGlyphs.MENU_FISH_DELIVERY_36);
+        assertEquals("\uE453", UiHudGlyphs.MENU_FISH_GEAR_45);
+        assertEquals("\uE454", UiHudGlyphs.MENU_FISH_TRAP_36);
         assertEquals(UiHudGlyphs.MENU_FISH_HUB_54, UiHudGlyphs.resolveMenuGlyph("fish_hub"));
         assertEquals(UiHudGlyphs.MENU_FISH_SKILLS_36, UiHudGlyphs.resolveMenuGlyph("fish_skills"));
         assertEquals(UiHudGlyphs.MENU_FISH_DELIVERY_36, UiHudGlyphs.resolveMenuGlyph("fish_delivery"));

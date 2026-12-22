@@ -1,5 +1,6 @@
 package com.apexsions.fishing.gui.profile;
 
+import com.apexsions.core.api.ApexsionsCoreProvider;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.BaitShopGUI;
 import com.apexsions.fishing.gui.FishGuttingGUI;
@@ -7,6 +8,10 @@ import com.apexsions.fishing.gui.FishScalesGUI;
 import com.apexsions.fishing.gui.FishSellGUI;
 import com.apexsions.fishing.gui.FishingBobberGUI;
 import com.apexsions.fishing.gui.FishingBountyGUI;
+import com.apexsions.fishing.gui.FishingDeliveryGUI;
+import com.apexsions.fishing.gui.FishingGearGUI;
+import com.apexsions.fishing.gui.FishingSkillsGUI;
+import com.apexsions.fishing.gui.FishingTrapGUI;
 import com.apexsions.fishing.gui.FishingVaultGUI;
 import com.apexsions.fishing.gui.RodAugmentGUI;
 import com.apexsions.fishing.gui.RodShopGUI;
@@ -48,6 +53,7 @@ public class FishingProfileGUI implements InventoryHolder {
 
     private final ApexsionsFishing plugin;
     private final Player player;
+    private final boolean viewerHasPack;
     private final Inventory inventory;
     private final MiniMessage mm = MiniMessage.miniMessage();
 
@@ -72,9 +78,14 @@ public class FishingProfileGUI implements InventoryHolder {
     public static final int SLOT_FISHING_AREA = 33;
     public static final int SLOT_AUTO_TOGGLE = 34;
 
-    // Row 4: Automation Toggles
+    // Row 4: V5.9 RPG Stations + Automation Toggles (symmetric 7-slot bar)
+    public static final int SLOT_SKILLS = 37;
+    public static final int SLOT_DELIVERY = 38;
     public static final int SLOT_AUTO_TRASH = 39;
+    public static final int SLOT_GEAR = 40;
     public static final int SLOT_AUTO_SELL = 41;
+    public static final int SLOT_TRAPS = 42;
+    public static final int SLOT_TOTEM_GUIDE = 43;
 
     // Footer
     public static final int SLOT_CLOSE = 49;
@@ -105,12 +116,43 @@ public class FishingProfileGUI implements InventoryHolder {
     public FishingProfileGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
+        this.viewerHasPack = resolveHasPack(player);
         this.inventory = Bukkit.createInventory(
                 this,
                 54,
-                mm.deserialize("<#1e293b><bold>Apexsions · Hub Memancing</bold></#1e293b>")
+                resolveTitle(player, viewerHasPack)
         );
         render();
+    }
+
+    private static boolean resolveHasPack(@NotNull Player player) {
+        try {
+            var api = ApexsionsCoreProvider.get();
+            return api != null && api.hasCustomResourcePack(player.getUniqueId());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private Component resolveTitle(@NotNull Player player, boolean hasPack) {
+        String fallback = "<#1e293b><bold>Apexsions · Hub Memancing</bold></#1e293b>";
+        if (hasPack) {
+            try {
+                var api = ApexsionsCoreProvider.get();
+                if (api != null) return api.buildPaintedMenuTitle("fish_hub", fallback, player.getUniqueId());
+            } catch (Throwable ignored) {}
+        }
+        return mm.deserialize(fallback);
+    }
+
+    private ItemStack createFrameFiller(@NotNull Material fallbackGlass) {
+        if (viewerHasPack) {
+            try {
+                var api = ApexsionsCoreProvider.get();
+                if (api != null) return api.createMenuFiller(player.getUniqueId(), fallbackGlass);
+            } catch (Throwable ignored) {}
+        }
+        return createGuiItem(fallbackGlass, " ", List.of());
     }
 
     public void open() {
@@ -126,11 +168,11 @@ public class FishingProfileGUI implements InventoryHolder {
     public void render() {
         inventory.clear();
 
-        // 4-layer PyroFishingPro-inspired ocean gradient border
-        ItemStack blackGlass = createGuiItem(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
-        ItemStack blueGlass = createGuiItem(Material.BLUE_STAINED_GLASS_PANE, " ", List.of());
-        ItemStack lightBlueGlass = createGuiItem(Material.LIGHT_BLUE_STAINED_GLASS_PANE, " ", List.of());
-        ItemStack cyanGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
+        // 4-layer ocean gradient border (Bedrock) or invisible painted-frame fillers (Java RP U+E450)
+        ItemStack blackGlass = createFrameFiller(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack blueGlass = createFrameFiller(Material.BLUE_STAINED_GLASS_PANE);
+        ItemStack lightBlueGlass = createFrameFiller(Material.LIGHT_BLUE_STAINED_GLASS_PANE);
+        ItemStack cyanGlass = createFrameFiller(Material.CYAN_STAINED_GLASS_PANE);
 
         for (int i = 0; i < 54; i++) {
             inventory.setItem(i, cyanGlass);
@@ -260,8 +302,8 @@ public class FishingProfileGUI implements InventoryHolder {
         inventory.setItem(SLOT_JOURNAL, createGuiItem(Material.WRITABLE_BOOK,
                 "<dark_aqua><bold>Jurnal Ikan (Fish-o-pedia)</bold></dark_aqua>",
                 List.of(
-                        "<gray>Lihat 36 spesies ikan 3D, rekor bobot</gray>",
-                        "<gray>pribadi, jadwal cuaca, dan harga dasar.</gray>",
+                        "<gray>Lihat 48 spesies ikan 3D (Air, Lava & Void),</gray>",
+                        "<gray>rekor pribadi, jadwal cuaca, dan harga dasar.</gray>",
                         "",
                         "<gray>Ditemukan:</gray> <aqua>" + stats.getPersonalBestPerSpecies().size()
                                 + " / " + plugin.getLootGenerator().getFishTable().size() + " spesies</aqua>",
@@ -383,7 +425,53 @@ public class FishingProfileGUI implements InventoryHolder {
                         "<yellow>▸ Klik untuk ganti status (/autofish)</yellow>"
                 )));
 
-        // --- Row 4 (Slots 39 & 41): Automation Perks ---
+        // --- Row 4 (Slots 37..43): V5.9 RPG Stations + Automation Perks ---
+        inventory.setItem(SLOT_SKILLS, createGuiItem(Material.AMETHYST_CLUSTER,
+                "<light_purple><bold>Skill Pasif Entropy</bold></light_purple>",
+                List.of(
+                        "<gray>Tingkatkan 6 skill permanen menggunakan</gray>",
+                        "<light_purple>Entropy</light_purple> <gray>(XP, Luck, Bobot, Harga, dll).</gray>",
+                        "",
+                        "<gray>Total Level:</gray> <aqua>" + stats.getTotalSkillLevels() + " / " + (com.apexsions.fishing.model.FishingSkill.values().length * 5) + "</aqua>",
+                        "<yellow>▸ Klik untuk buka (/fish skills)</yellow>"
+                )));
+
+        inventory.setItem(SLOT_DELIVERY, createGuiItem(Material.GOLD_BLOCK,
+                "<gold><bold>Primadona 1.5x & Kontrak</bold></gold>",
+                List.of(
+                        "<gray>Cek 2 ikan <gold>Primadona 1.5x</gold> dan 3</gray>",
+                        "<gray>kontrak pengiriman yang berotasi 6 jam.</gray>",
+                        "",
+                        "<yellow>▸ Klik untuk buka (/fish delivery)</yellow>"
+                )));
+
+        inventory.setItem(SLOT_GEAR, createGuiItem(Material.COMPASS,
+                "<#38bdf8><bold>Gear, Radar & Set Angler</bold></#38bdf8>",
+                List.of(
+                        "<gray>Beli <aqua>Fishfinder Radar</aqua>, <gold>Perangkap Ikan</gold>,</gray>",
+                        "<gray>dan 4 pcs <aqua>Armor Nelayan Aether</aqua>.</gray>",
+                        "",
+                        "<yellow>▸ Klik untuk buka (/fish gear)</yellow>"
+                ), com.apexsions.fishing.service.FishingGearService.FISHFINDER_CMD));
+
+        inventory.setItem(SLOT_TRAPS, createGuiItem(Material.BARREL,
+                "<#f59e0b><bold>Perangkap Ikan (0-Lag)</bold></#f59e0b>",
+                List.of(
+                        "<gray>Kelola & panen perangkap pasif di Air/Lava.</gray>",
+                        "<gray>Terpasang:</gray> <yellow>" + stats.getTraps().size() + " unit</yellow>",
+                        "",
+                        "<yellow>▸ Klik untuk buka (/fish trap)</yellow>"
+                ), com.apexsions.fishing.service.FishTrapService.TRAP_CMD));
+
+        inventory.setItem(SLOT_TOTEM_GUIDE, createGuiItem(Material.SEA_LANTERN,
+                "<gold><bold>Panduan Fishing Totem</bold></gold>",
+                List.of(
+                        "<gray>Lihat struktur 3 blok vertikal untuk</gray>",
+                        "<gray>aura Luck & Bobot 15 menit (radius 16m).</gray>",
+                        "",
+                        "<yellow>▸ Klik untuk buka dialog (/fish totem)</yellow>"
+                )));
+
         boolean trashOn = stats.isAutoTrashJunk();
         inventory.setItem(SLOT_AUTO_TRASH, createGuiItem(
                 trashOn ? Material.HOPPER : Material.COMPOSTER,
@@ -492,6 +580,27 @@ public class FishingProfileGUI implements InventoryHolder {
                 player.sendMessage(plugin.prefixedMessage("<gray>Mode Auto-Catch memancing sekarang:</gray> "
                         + (next ? "<green><bold>AKTIF</bold></green>" : "<red><bold>NONAKTIF (Mode Manual Pixel-Art)</bold></red>")));
                 render();
+            }
+            case SLOT_SKILLS -> {
+                new FishingSkillsGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.85f, 1.25f);
+            }
+            case SLOT_DELIVERY -> {
+                new FishingDeliveryGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.1f);
+            }
+            case SLOT_GEAR -> {
+                new FishingGearGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.1f);
+            }
+            case SLOT_TRAPS -> {
+                new FishingTrapGUI(plugin, player).open();
+                player.playSound(player.getLocation(), Sound.BLOCK_BARREL_OPEN, 0.8f, 1.1f);
+            }
+            case SLOT_TOTEM_GUIDE -> {
+                if (plugin.getTotemService() != null) {
+                    plugin.getTotemService().showTotemGuideDialog(player);
+                }
             }
             case SLOT_AUTO_TRASH -> {
                 boolean next = plugin.getAfkFishingService().toggleAutoTrashJunk(player);

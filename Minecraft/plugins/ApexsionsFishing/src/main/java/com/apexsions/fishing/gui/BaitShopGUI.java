@@ -5,6 +5,8 @@ import com.apexsions.economy.api.ApexsionsEconomyProvider;
 import com.apexsions.fishing.ApexsionsFishing;
 import com.apexsions.fishing.gui.profile.FishingProfileGUI;
 import com.apexsions.fishing.model.PlayerFishingStats;
+import com.apexsions.fishing.service.FishLeapAnimator;
+import com.apexsions.fishing.service.FishingSpotService;
 import com.apexsions.fishing.service.ShopConfigManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -32,9 +34,15 @@ import java.util.Map;
 public class BaitShopGUI implements InventoryHolder {
 
     private static final int SLOT_INFO = 4;
-    private static final int SLOT_CURRENCY_TOGGLE = 20;
-    private static final int SLOT_BACK = 22;
-    private static final int SLOT_ROD_SHOP = 24;
+    private static final int SLOT_CHUM_LUCKY = 20;
+    private static final int SLOT_CHUM_FRENZY = 22;
+    private static final int SLOT_CHUM_ABYSSAL = 24;
+    private static final long PRICE_CHUM_LUCKY = 8_500L;
+    private static final long PRICE_CHUM_FRENZY = 14_000L;
+    private static final long PRICE_CHUM_ABYSSAL = 18_000L;
+    private static final int SLOT_CURRENCY_TOGGLE = 29;
+    private static final int SLOT_BACK = 31;
+    private static final int SLOT_ROD_SHOP = 33;
 
     private final ApexsionsFishing plugin;
     private final Player player;
@@ -46,7 +54,7 @@ public class BaitShopGUI implements InventoryHolder {
     public BaitShopGUI(@NotNull ApexsionsFishing plugin, @NotNull Player player) {
         this.plugin = plugin;
         this.player = player;
-        this.inventory = Bukkit.createInventory(this, 27, mm.deserialize("<#38bdf8><bold>Toko Kuota Umpan Virtual</bold></#38bdf8>"));
+        this.inventory = Bukkit.createInventory(this, 36, mm.deserialize("<#38bdf8><bold>Toko Umpan & Chum Spot</bold></#38bdf8>"));
         render();
     }
 
@@ -75,8 +83,8 @@ public class BaitShopGUI implements InventoryHolder {
                 : 0.0;
 
         ItemStack borderGlass = createGuiItem(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
-        for (int i = 0; i < 27; i++) {
-            if (i < 9 || i >= 18 || i == 9 || i == 17) {
+        for (int i = 0; i < 36; i++) {
+            if (i < 9 || i >= 27 || i % 9 == 0 || i % 9 == 8) {
                 inventory.setItem(i, borderGlass);
             }
         }
@@ -142,7 +150,12 @@ public class BaitShopGUI implements InventoryHolder {
             inventory.setItem(slot, icon);
         }
 
-        // Slot 20: Persistent Tap-Friendly Currency Toggle
+        // Row 3: V5.9 Throwable Chum Baits for Fishing Spots
+        addChumButton(SLOT_CHUM_LUCKY, FishingSpotService.SpotType.LUCKY_CHUM, PRICE_CHUM_LUCKY, balRupiah);
+        addChumButton(SLOT_CHUM_FRENZY, FishingSpotService.SpotType.FRENZY_CHUM, PRICE_CHUM_FRENZY, balRupiah);
+        addChumButton(SLOT_CHUM_ABYSSAL, FishingSpotService.SpotType.ABYSSAL_CHUM, PRICE_CHUM_ABYSSAL, balRupiah);
+
+        // Slot 29: Persistent Tap-Friendly Currency Toggle
         inventory.setItem(SLOT_CURRENCY_TOGGLE, createGuiItem(
                 diamondMode ? Material.DIAMOND : Material.GOLD_INGOT,
                 "<yellow><bold>Mata Uang Aktif: " + (diamondMode ? "<aqua>Diamond</aqua>" : "<gold>Rupiah</gold>") + "</bold></yellow>",
@@ -156,12 +169,12 @@ public class BaitShopGUI implements InventoryHolder {
                         "<yellow>Tap / Klik untuk ganti ke " + (diamondMode ? "<gold>Rupiah</gold>" : "<aqua>Diamond</aqua>") + "</yellow>"
                 )));
 
-        // Slot 22: Back Button to FishingProfileGUI
+        // Slot 31: Back Button to FishingProfileGUI
         inventory.setItem(SLOT_BACK, createGuiItem(Material.ARROW,
                 "<yellow><bold>Kembali ke Profil</bold></yellow>",
                 List.of("<gray>Kembali ke menu utama memancing.</gray>")));
 
-        // Slot 24: Rod Shop Shortcut
+        // Slot 33: Rod Shop Shortcut
         ItemStack rodBtn = createGuiItem(Material.FISHING_ROD,
                 "<#38bdf8><bold>Toko Pancingan</bold></#38bdf8>",
                 List.of("<gray>Buka katalog pancingan Auto-Catch.</gray>"));
@@ -199,6 +212,19 @@ public class BaitShopGUI implements InventoryHolder {
             plugin.getVaultStorage().savePlayerData(player.getUniqueId());
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, next ? 1.3f : 1.0f);
             render();
+            return;
+        }
+
+        if (slot == SLOT_CHUM_LUCKY) {
+            buyChumBait(FishingSpotService.SpotType.LUCKY_CHUM, PRICE_CHUM_LUCKY);
+            return;
+        }
+        if (slot == SLOT_CHUM_FRENZY) {
+            buyChumBait(FishingSpotService.SpotType.FRENZY_CHUM, PRICE_CHUM_FRENZY);
+            return;
+        }
+        if (slot == SLOT_CHUM_ABYSSAL) {
+            buyChumBait(FishingSpotService.SpotType.ABYSSAL_CHUM, PRICE_CHUM_ABYSSAL);
             return;
         }
 
@@ -263,6 +289,45 @@ public class BaitShopGUI implements InventoryHolder {
                 .append(mm.deserialize(pkg.displayName()))
                 .append(mm.deserialize("<green> seharga <yellow>" + formattedPrice + "</yellow>. Saldo umpan: <gold>"
                         + String.format("%,d", stats.getVirtualBait()) + " kuota</gold>.</green>")));
+        render();
+    }
+
+    private void addChumButton(int slot, FishingSpotService.SpotType type, long priceRp, double balRp) {
+        ItemStack icon = createGuiItem(Material.GLOW_BERRIES,
+                type.getDisplayName() + " <dark_gray>(Spot Lempar)</dark_gray>",
+                List.of(
+                        "<gray>Lempar (Q) ke Air/Lava untuk membuat</gray>",
+                        "<gray>Fishing Spot bersama (<white>" + type.getInitialCharges() + " tangkapan</white>).</gray>",
+                        "",
+                        "<gray>Efek:</gray> <" + type.getAccentHex() + ">" + type.getShortEffect() + "</" + type.getAccentHex() + ">",
+                        "<gray>Harga:</gray> <green>Rp " + String.format("%,d", priceRp) + "</green> "
+                                + (balRp >= priceRp ? "<green>(Cukup)</green>" : "<red>(Kurang)</red>"),
+                        "<yellow>▸ Klik untuk beli 1x (Rupiah)</yellow>"
+                ));
+        ItemMeta m = icon.getItemMeta();
+        if (m != null) {
+            m.setCustomModelData(type.getCustomModelData());
+            icon.setItemMeta(m);
+        }
+        inventory.setItem(slot, icon);
+    }
+
+    private void buyChumBait(FishingSpotService.SpotType type, long priceRp) {
+        if (plugin.getSpotService() == null) return;
+        if (!ApexsionsEconomyProvider.isAvailable()) {
+            player.sendMessage(plugin.prefixedMessage("<red>Sistem ekonomi sedang tidak tersedia.</red>"));
+            return;
+        }
+        ApexsionsEconomyAPI eco = ApexsionsEconomyProvider.get();
+        if (!eco.has(player.getUniqueId(), "rupiah", priceRp) || !eco.withdraw(player.getUniqueId(), "rupiah", priceRp)) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.9f, 1.0f);
+            player.sendMessage(plugin.prefixedMessage("<red>Rupiah tidak mencukupi! Butuh <gold>Rp " + String.format("%,d", priceRp) + "</gold>.</red>"));
+            return;
+        }
+        FishLeapAnimator.deliverSafely(player, plugin.getSpotService().createChumItem(type, 1), plugin);
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.35f);
+        player.sendMessage(plugin.prefixedMessage("<green>Berhasil membeli 1x </green>" + type.getDisplayName()
+                + "<green>! Lempar (Q) ke Air/Lava untuk membuka Spot.</green>"));
         render();
     }
 

@@ -14,15 +14,19 @@ import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
 import com.apexsions.fishing.service.CustomLiquidBobberService;
+import com.apexsions.fishing.service.FishTrapService;
 import com.apexsions.fishing.service.FishingBobberService;
 import com.apexsions.fishing.service.FishingBountyService;
 import com.apexsions.fishing.service.FishingDerbyService;
+import com.apexsions.fishing.service.FishingGearService;
 import com.apexsions.fishing.service.FishingMinigameService;
 import com.apexsions.fishing.service.FishingSpotService;
 import com.apexsions.fishing.service.FishingSurgeService;
+import com.apexsions.fishing.service.FishingTotemService;
 import com.apexsions.fishing.service.FishingTutorialService;
 import com.apexsions.fishing.service.FishingZoneManager;
 import com.apexsions.fishing.service.LootGenerator;
+import com.apexsions.fishing.service.PrimeFishDeliveryService;
 import com.apexsions.fishing.service.SeaCreatureService;
 import com.apexsions.fishing.service.ShopConfigManager;
 import com.apexsions.fishing.service.VaultStorageManager;
@@ -66,6 +70,10 @@ public class ApexsionsFishing extends JavaPlugin {
     private FishingSpotService spotService;
     private SeaCreatureService seaCreatureService;
     private CustomLiquidBobberService customLiquidBobberService;
+    private PrimeFishDeliveryService primeFishDeliveryService;
+    private FishingGearService gearService;
+    private FishTrapService trapService;
+    private FishingTotemService totemService;
 
     public static ApexsionsFishing getInstance() {
         return instance;
@@ -99,6 +107,10 @@ public class ApexsionsFishing extends JavaPlugin {
         this.spotService = new FishingSpotService(this);
         this.seaCreatureService = new SeaCreatureService(this);
         this.customLiquidBobberService = new CustomLiquidBobberService(this);
+        this.primeFishDeliveryService = new PrimeFishDeliveryService(this);
+        this.gearService = new FishingGearService(this);
+        this.trapService = new FishTrapService(this);
+        this.totemService = new FishingTotemService(this);
 
         // Start lightweight main-thread trackers & async leaderboard refresh
         this.zoneManager.startZoneTracker();
@@ -107,6 +119,8 @@ public class ApexsionsFishing extends JavaPlugin {
         this.bobberService.startTicker();
         this.spotService.startTicker();
         this.customLiquidBobberService.startTicker();
+        this.primeFishDeliveryService.startScheduler();
+        this.totemService.startTicker();
 
         // Register Listeners
         Bukkit.getPluginManager().registerEvents(new FishingListener(this), this);
@@ -200,6 +214,16 @@ public class ApexsionsFishing extends JavaPlugin {
                 spotService.shutdownSync();
             }
         });
+        safeShutdown("PrimeFishDeliveryService", () -> {
+            if (primeFishDeliveryService != null) {
+                primeFishDeliveryService.shutdownSync();
+            }
+        });
+        safeShutdown("FishingTotemService", () -> {
+            if (totemService != null) {
+                totemService.shutdownSync();
+            }
+        });
         safeShutdown("FishingZoneManager", () -> {
             if (zoneManager != null) {
                 zoneManager.stopZoneTracker();
@@ -284,6 +308,22 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public CustomLiquidBobberService getCustomLiquidBobberService() {
         return customLiquidBobberService;
+    }
+
+    public PrimeFishDeliveryService getPrimeFishDeliveryService() {
+        return primeFishDeliveryService;
+    }
+
+    public FishingGearService getGearService() {
+        return gearService;
+    }
+
+    public FishTrapService getTrapService() {
+        return trapService;
+    }
+
+    public FishingTotemService getTotemService() {
+        return totemService;
     }
 
     public int getMaxVaultPages() {
