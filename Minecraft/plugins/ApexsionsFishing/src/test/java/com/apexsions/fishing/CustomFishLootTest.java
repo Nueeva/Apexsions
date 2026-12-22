@@ -30,22 +30,33 @@ class CustomFishLootTest {
         assertNotNull(fishSec, "loot.fishes section must be present");
 
         Set<String> keys = fishSec.getKeys(false);
-        assertEquals(36, keys.size(), "Expected 36 custom 3D fish species in loot.yml (CMD 3001..3036)");
+        assertEquals(48, keys.size(), "Expected 48 custom 3D fish species in loot.yml (36 Water + 6 Lava + 6 Void, CMD 3001..3048)");
 
         Set<String> vanillaIds = Set.of("raw_cod", "raw_salmon", "tropical_fish", "pufferfish");
         Set<Integer> seenCmds = new HashSet<>();
+        int lavaCount = 0;
+        int voidCount = 0;
+        int waterCount = 0;
 
         for (String key : keys) {
             assertFalse(vanillaIds.contains(key), "Vanilla fish ID should be replaced: " + key);
             int cmd = fishSec.getInt(key + ".custom-model-data", 0);
-            assertTrue(cmd >= 3001, "Fish " + key + " must define custom-model-data >= 3001");
+            assertTrue(cmd >= 3001 && cmd <= 3048, "Fish " + key + " must define custom-model-data in 3001..3048");
             assertTrue(seenCmds.add(cmd), "Duplicate custom-model-data " + cmd + " on " + key);
+
+            String env = fishSec.getString(key + ".environment", "WATER").toUpperCase();
+            if ("LAVA".equals(env)) lavaCount++;
+            else if ("VOID".equals(env)) voidCount++;
+            else waterCount++;
 
             String displayName = fishSec.getString(key + ".display-name", "");
             assertFalse(displayName.isBlank(), "Fish " + key + " must have a display-name");
             assertNotNull(Material.matchMaterial(fishSec.getString(key + ".material", "")),
                     "Invalid Bukkit material for fish " + key);
         }
+        assertEquals(36, waterCount, "Expected 36 Water species");
+        assertEquals(6, lavaCount, "Expected 6 Lava species");
+        assertEquals(6, voidCount, "Expected 6 Void species");
     }
 
     @Test

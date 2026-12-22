@@ -83,6 +83,15 @@ class UiHudV55Test {
         assertEquals(UiHudGlyphs.MENU_EMOJI_27, UiHudGlyphs.resolveMenuGlyph("emoji"));
         assertEquals(UiHudGlyphs.MENU_BP_REWARDS_54, UiHudGlyphs.resolveMenuGlyph("bp_rewards"));
         assertEquals(UiHudGlyphs.MENU_BP_QUESTS_36, UiHudGlyphs.resolveMenuGlyph("bp_quests"));
+        assertEquals(UiHudGlyphs.MENU_FISH_HUB_54, UiHudGlyphs.resolveMenuGlyph("fish_hub"));
+        assertEquals(UiHudGlyphs.MENU_FISH_SKILLS_36, UiHudGlyphs.resolveMenuGlyph("fish_skills"));
+        assertEquals(UiHudGlyphs.MENU_FISH_DELIVERY_36, UiHudGlyphs.resolveMenuGlyph("fish_delivery"));
+        assertEquals(UiHudGlyphs.MENU_FISH_GEAR_45, UiHudGlyphs.resolveMenuGlyph("fish_gear"));
+        assertEquals(UiHudGlyphs.MENU_FISH_TRAP_36, UiHudGlyphs.resolveMenuGlyph("fish_trap"));
+        String fishBedrock = PlainTextComponentSerializer.plainText().serialize(
+                UiHudGlyphs.buildPaintedMenuTitle("fish_hub", "<aqua><bold>Hub Memancing</bold></aqua>", false));
+        assertEquals("Hub Memancing", fishBedrock);
+        assertFalse(fishBedrock.contains(UiHudGlyphs.MENU_FISH_HUB_54), "Bedrock fallback must never emit V5.9 fishing PUA glyph");
         assertEquals(9910, UiHudGlyphs.BP_ICON_QUESTBOOK);
         assertEquals(9917, UiHudGlyphs.BP_ICON_UNLOCK);
     }
