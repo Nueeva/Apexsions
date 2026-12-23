@@ -23,8 +23,23 @@ public enum WeaponSkillArchetype {
     WHIRLWIND_BURST,
     /** Fan-spread homing/piercing arcane bolts (scepter/wand) or lightning/meteor volley on bow/crossbow shot. */
     ARCANE_VOLLEY,
+    /** Launches a sweeping tidal wave forward with foam/elemental dust crest. */
+    TIDAL_WAVE,
+    /** High-velocity 6-frame forward spear/lance thrust piercing targets in a line. */
+    PIERCE_IMPALE,
+    /** Fires a 5-frame spectral chain hook that pulls nearby foes inward. */
+    CHAIN_PULL,
     /** Purely cosmetic sparkle pulse for non-combat Galaxy tools (100% Non-P2W). */
     COSMETIC_PULSE;
+
+    public enum ForbiddenArt {
+        NONE,
+        JUDGMENT_CUT_END,
+        CELESTIAL_ORBITAL_SANCTUM,
+        CATACLYSM_METEOR_BARRAGE,
+        ABYSSAL_TIDAL_VORTEX,
+        GAIA_SOVEREIGN_PILLAR_STORM
+    }
 
     public enum SignaturePassive {
         NONE,

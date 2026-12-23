@@ -47,15 +47,15 @@ class WeaponSkillAndCosmeticAbilityTest {
     }
 
     @Test
-    @DisplayName("All 53 registered weapons have explicit WeaponSkillEngine profiles and bows use ARCANE_VOLLEY")
+    @DisplayName("All 59 registered weapons have explicit WeaponSkillEngine profiles and bows use ARCANE_VOLLEY")
     void allRegisteredWeaponsMappedToChoreographedSkills() {
         ApexsionsCorePlugin plugin = mockPlugin();
         VfxDisplayManager vfx = mock(VfxDisplayManager.class);
         LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, vfx);
         WeaponSkillEngine engine = new WeaponSkillEngine(plugin, vfx);
 
-        assertEquals(53, wm.getAllWeapons().size());
-        assertEquals(53, engine.getAllProfiles().size());
+        assertEquals(59, wm.getAllWeapons().size());
+        assertEquals(59, engine.getAllProfiles().size());
 
         for (LegendaryWeaponDef def : wm.getAllWeapons()) {
             assertTrue(engine.getAllProfiles().containsKey(def.id()),
@@ -160,7 +160,7 @@ class WeaponSkillAndCosmeticAbilityTest {
         assertEquals("[Panah · Shift+Kiri]", CombatHudService.formatTriggerHint(Material.BOW));
         assertEquals("[Panah · Shift+Kiri]", CombatHudService.formatTriggerHint(Material.CROSSBOW));
         assertEquals("[Tangkis · Shift+Kiri]", CombatHudService.formatTriggerHint(Material.SHIELD));
-        assertEquals("[Klik Kanan · Shift+Kanan]", CombatHudService.formatTriggerHint(Material.NETHERITE_SWORD));
-        assertEquals("[Klik Kanan]", CombatHudService.formatTriggerHint(null));
+        assertEquals("[Kanan · Shift+Kanan · Shift+Kiri]", CombatHudService.formatTriggerHint(Material.NETHERITE_SWORD));
+        assertEquals("[Kanan · Shift+Kanan · Shift+Kiri]", CombatHudService.formatTriggerHint(null));
     }
 }

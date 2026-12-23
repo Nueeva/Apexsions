@@ -19,6 +19,8 @@ public class CosmeticsGUIListener implements Listener {
 
         if (holder instanceof CosmeticsMainGUI cosmeticsGUI) {
             cosmeticsGUI.handleClick(event);
+        } else if (holder instanceof CosmeticSetWardrobeGUI wardrobeGUI) {
+            wardrobeGUI.handleClick(event);
         } else if (holder instanceof TitleVaultGUI titleGUI) {
             titleGUI.handleClick(event);
         }
@@ -27,7 +29,7 @@ public class CosmeticsGUIListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onInventoryDrag(InventoryDragEvent event) {
         InventoryHolder holder = event.getInventory().getHolder();
-        if (holder instanceof CosmeticsMainGUI || holder instanceof TitleVaultGUI) {
+        if (holder instanceof CosmeticsMainGUI || holder instanceof CosmeticSetWardrobeGUI || holder instanceof TitleVaultGUI) {
             event.setCancelled(true);
         }
     }

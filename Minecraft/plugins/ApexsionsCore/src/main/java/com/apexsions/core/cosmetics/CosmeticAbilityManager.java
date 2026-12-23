@@ -262,8 +262,44 @@ public class CosmeticAbilityManager implements Listener {
                 }
                 vfx.spawnSkillProp(loc.clone().add(0, 0.7, 0), SkillVfxModel.BUFF_HASTE, 1.6f, 14, Display.Billboard.CENTER);
                 vfx.spawnParticleRing(loc.clone().add(0, 0.8, 0), new Particle.DustOptions(Color.fromRGB(220, 38, 38), 1.3f), 1.6, 16);
-                vfx.playLayeredSound(loc, "littleroom_crownsplitter:halberd_strike", Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.85f, 1.3f);
+                vfx.playLayeredSound(loc, "apexsions:combat.warrior_charge", Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.85f, 1.3f);
                 player.sendActionBar(mm.deserialize("<red><bold>Shogun Gale</bold></red> <dark_gray>·</dark_gray> <gray>Panji Samurai</gray>"));
+            }
+            case "wings_zero_brutal" -> {
+                wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
+                grantMobilityGrace(player, 3400L);
+                Location dest = computeSafeBlinkDestination(loc, fwd, 6);
+                vfx.playAnimatedCharge(player, com.apexsions.core.weapons.WeaponElement.VOID, 1.55f);
+                player.teleport(dest);
+                player.setVelocity(fwd.multiply(0.45).setY(0.24));
+                vfx.playAnimatedSlash(player, com.apexsions.core.weapons.WeaponElement.VOID, false, 1.55f, 0f);
+                vfx.spawnParticleRing(dest.clone().add(0, 0.8, 0), new Particle.DustOptions(Color.fromRGB(99, 102, 241), 1.35f), 1.6, 18);
+                vfx.playLayeredSound(dest, "apexsions:combat.abyssion_dash", Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.15f);
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Zero Rift Surge", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<light_purple><bold>Zero Rift Surge</bold></light_purple> <dark_gray>·</dark_gray> <gray>Sayap Zero</gray>"));
+            }
+            case "wings_seraphim_brutal" -> {
+                wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
+                grantMobilityGrace(player, 3800L);
+                player.setVelocity(fwd.multiply(0.55).setY(0.92));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 60, 0, false, false));
+                vfx.playAnimatedCharge(player, com.apexsions.core.weapons.WeaponElement.SOLAR, 1.65f);
+                vfx.playAnimatedSlash(player, com.apexsions.core.weapons.WeaponElement.SOLAR, false, 1.65f, 20f);
+                vfx.spawnParticleRing(loc.clone().add(0, 0.35, 0), new Particle.DustOptions(Color.fromRGB(251, 191, 36), 1.4f), 2.1, 22);
+                vfx.playLayeredSound(loc, "apexsions:combat.judgement_leap", Sound.ENTITY_ENDER_DRAGON_FLAP, 0.95f, 1.2f);
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Seraphim Ascension", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<gold><bold>Seraphim Ascension</bold></gold> <dark_gray>·</dark_gray> <gray>Sayap Seraphim</gray>"));
+            }
+            case "wings_maji_radiant" -> {
+                wingCooldowns.put(uuid, now + KINGDOM_WING_COOLDOWN_MS);
+                grantMobilityGrace(player, 3800L);
+                player.setVelocity(fwd.multiply(0.92).setY(0.58));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 65, 0, false, false));
+                vfx.playAnimatedCharge(player, com.apexsions.core.weapons.WeaponElement.STORM, 1.55f);
+                vfx.spawnParticleRing(loc.clone().add(0, 0.6, 0), new Particle.DustOptions(Color.fromRGB(254, 240, 138), 1.35f), 1.9, 20);
+                vfx.playLayeredSound(loc, "apexsions:combat.warrior_charge", Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.25f);
+                if (plugin.getCombatHudService() != null) plugin.getCombatHudService().showWingCooldownBar(player, "Radiant Dawn Glide", KINGDOM_WING_COOLDOWN_MS / 1000.0);
+                else player.sendActionBar(mm.deserialize("<yellow><bold>Radiant Dawn Glide</bold></yellow> <dark_gray>·</dark_gray> <gray>Sayap Maji</gray>"));
             }
             default -> {
                 wingCooldowns.put(uuid, now + STANDARD_WING_COOLDOWN_MS);

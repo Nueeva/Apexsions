@@ -66,6 +66,7 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(mm.deserialize(" <yellow>Klik Kanan:</yellow> <white>" + def.skill1Name() + "</white> <gray>(" + def.skill1CooldownSec() + " dtk)</gray>"));
             if (def.hasUltimateUnlocked()) {
                 player.sendMessage(mm.deserialize(" <gold>Shift + Klik Kanan:</gold> <white>" + def.skill2Name() + "</white> <gray>(" + def.skill2CooldownSec() + " dtk)</gray>"));
+                player.sendMessage(mm.deserialize(" <light_purple>Shift + Klik Kiri:</light_purple> <white>Forbidden Art</white> <gray>(Ultimate)</gray>"));
             } else if (def.canEvolve()) {
                 player.sendMessage(mm.deserialize(" <light_purple>Syarat Evolusi:</light_purple> <white>Lv." + def.requiredEvoLevel() + " & " + def.requiredEvoKills() + " Kill</white> <gray>(/weapon evolve)</gray>"));
             }
@@ -74,6 +75,17 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
+            case "aura" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(mm.deserialize("<red>Hanya pemain di dalam game yang dapat mengatur aura senjata.</red>"));
+                    return true;
+                }
+                boolean enabled = wm.toggleLivingAura(player.getUniqueId());
+                player.sendMessage(mm.deserialize(enabled
+                        ? "<#f5c542>Aura Senjata</#f5c542> <dark_gray>·</dark_gray> <green>Aura senjata hidup <bold>AKTIF</bold>.</green>"
+                        : "<#f5c542>Aura Senjata</#f5c542> <dark_gray>·</dark_gray> <yellow>Aura senjata hidup <bold>NONAKTIF</bold>.</yellow>"));
+                return true;
+            }
             case "evolve" -> {
                 if (!(sender instanceof Player player)) {
                     sender.sendMessage(mm.deserialize("<red>Hanya pemain di dalam game yang dapat mengevolusi senjata.</red>"));
@@ -124,7 +136,7 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             default -> {
-                sender.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/weapon [gui|info|evolve|list|give]</white></gray>"));
+                sender.sendMessage(mm.deserialize("<#f5c542>Senjata</#f5c542> <dark_gray>·</dark_gray> <gray>Gunakan: <white>/weapon [gui|info|evolve|aura|list|give]</white></gray>"));
                 return true;
             }
         }
@@ -135,7 +147,7 @@ public class WeaponCommand implements CommandExecutor, TabCompleter {
         LegendaryWeaponManager wm = plugin.getLegendaryWeaponManager();
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            for (String s : List.of("gui", "info", "evolve", "list", "give")) {
+            for (String s : List.of("gui", "info", "evolve", "aura", "list", "give")) {
                 if (s.equals("give") && !sender.hasPermission(Permissions.ADMIN)) continue;
                 if (s.startsWith(args[0].toLowerCase(Locale.ROOT))) out.add(s);
             }

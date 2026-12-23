@@ -45,20 +45,20 @@ class LegendaryWeaponAndVfxTest {
     }
 
     @Test
-    @DisplayName("All 53 legendary weapons/tools/shield register with unique IDs, unique CMDs in [5001..5086], and valid evolution chains")
+    @DisplayName("All 59 legendary weapons/tools/shield register with unique IDs, unique CMDs in [5001..5092], and valid evolution chains")
     void allWeaponsRegisteredWithValidEvolutionChains() {
         ApexsionsCorePlugin plugin = mockPlugin();
         VfxDisplayManager vfx = new VfxDisplayManager(plugin);
         LegendaryWeaponManager manager = new LegendaryWeaponManager(plugin, vfx);
 
-        assertEquals(53, manager.getAllWeapons().size(), "Expected all 53 V5.8 Kingdom + BL + Galaxy + Earth + Japanese + CorePack + Soul Knight items");
+        assertEquals(59, manager.getAllWeapons().size(), "Expected all 59 V6.4 Kingdom + BL + Galaxy + Earth + Japanese + CorePack + Soul Knight + V6.4 items");
 
         Set<String> ids = new HashSet<>();
         Set<Integer> cmds = new HashSet<>();
         for (LegendaryWeaponDef def : manager.getAllWeapons()) {
             assertTrue(ids.add(def.id()), "Duplicate weapon ID: " + def.id());
-            assertTrue(def.customModelData() >= 5001 && def.customModelData() <= 5086,
-                    "Weapon CMD out of reserved range 5001..5086: " + def.id() + "=" + def.customModelData());
+            assertTrue(def.customModelData() >= 5001 && def.customModelData() <= 5092,
+                    "Weapon CMD out of reserved range 5001..5092: " + def.id() + "=" + def.customModelData());
             assertTrue(cmds.add(def.customModelData()), "Duplicate weapon CMD: " + def.customModelData());
             assertNotNull(def.material());
             assertNotNull(def.element());

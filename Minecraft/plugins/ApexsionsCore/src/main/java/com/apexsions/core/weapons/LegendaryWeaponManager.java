@@ -61,6 +61,7 @@ public class LegendaryWeaponManager implements Listener {
 
     public static final long COMBO_WINDOW_MS = 1300L;
     public static final long LOW_HP_COOLDOWN_MS = 45_000L;
+    public static final long FORBIDDEN_ART_COOLDOWN_MS = 42_000L;
     public static final float MIN_MELEE_COMBO_COOLDOWN = 0.55f;
     public static final float MIN_AIR_SWING_COOLDOWN = 0.70f;
     public static final double MAX_PVP_MELEE_DAMAGE = 14.0;
@@ -87,6 +88,10 @@ public class LegendaryWeaponManager implements Listener {
     private final Map<String, Long> skillCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lowHpCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> killFxCooldowns = new ConcurrentHashMap<>();
+    private final Set<UUID> auraDisabledPlayers = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, List<org.bukkit.entity.ItemDisplay>> livingAuraDisplays = new ConcurrentHashMap<>();
+    private org.bukkit.scheduler.BukkitTask livingAuraTask;
+    private long auraTick = 0L;
 
     private record ComboState(int step, long lastHitMs) {}
 
@@ -107,13 +112,109 @@ public class LegendaryWeaponManager implements Listener {
         return skillEngine;
     }
 
+    public void start() {
+        stop();
+        livingAuraTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickLivingWeaponAuras, 12L, 4L);
+    }
+
     public void stop() {
+        if (livingAuraTask != null && !livingAuraTask.isCancelled()) {
+            livingAuraTask.cancel();
+            livingAuraTask = null;
+        }
+        clearAllLivingAuras();
         skillEngine.stop();
         combos.clear();
         airSwingCooldowns.clear();
         skillCooldowns.clear();
         lowHpCooldowns.clear();
         killFxCooldowns.clear();
+    }
+
+    public boolean toggleLivingAura(UUID playerId) {
+        if (auraDisabledPlayers.remove(playerId)) {
+            return true;
+        }
+        auraDisabledPlayers.add(playerId);
+        removeLivingAura(playerId);
+        return false;
+    }
+
+    private void removeLivingAura(UUID playerId) {
+        List<org.bukkit.entity.ItemDisplay> old = livingAuraDisplays.remove(playerId);
+        if (old != null) {
+            for (org.bukkit.entity.ItemDisplay d : old) {
+                vfx.removeTrackedDisplay(d);
+            }
+        }
+    }
+
+    private void clearAllLivingAuras() {
+        for (List<org.bukkit.entity.ItemDisplay> list : livingAuraDisplays.values()) {
+            for (org.bukkit.entity.ItemDisplay d : list) {
+                vfx.removeTrackedDisplay(d);
+            }
+        }
+        livingAuraDisplays.clear();
+    }
+
+    private void tickLivingWeaponAuras() {
+        if (!plugin.isEnabled()) return;
+        auraTick += 4L;
+        Set<UUID> seen = new HashSet<>();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!p.isOnline() || p.isDead() || p.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
+            UUID uid = p.getUniqueId();
+            if (auraDisabledPlayers.contains(uid)) continue;
+            LegendaryWeaponDef def = identifyWeaponForVisualCombat(p.getInventory().getItemInMainHand()).orElse(null);
+            if (def == null || def.stage() < 2 || def.bonusDamage() <= 0.0) continue;
+            seen.add(uid);
+
+            int desired = def.stage() >= 3 ? 3 : 2;
+            List<org.bukkit.entity.ItemDisplay> orbs = livingAuraDisplays.computeIfAbsent(uid, k -> new ArrayList<>());
+            orbs.removeIf(d -> d == null || !d.isValid() || d.isDead());
+
+            ItemStack orbStack = com.apexsions.core.vfx.AnimatedVfxSet.createShardItem(
+                    com.apexsions.core.vfx.AnimatedVfxSet.groundRuneFrames(def.element())[0]);
+            while (orbs.size() < desired) {
+                org.bukkit.entity.ItemDisplay spawned = vfx.spawnTrackedOrbitDisplay(
+                        p.getLocation().add(0, 1.15, 0), orbStack, 0.34f, 4, 40);
+                if (spawned == null) break;
+                orbs.add(spawned);
+            }
+            while (orbs.size() > desired) {
+                vfx.removeTrackedDisplay(orbs.remove(orbs.size() - 1));
+            }
+
+            double spin = auraTick * 0.14;
+            Location base = p.getLocation();
+            for (int i = 0; i < orbs.size(); i++) {
+                org.bukkit.entity.ItemDisplay d = orbs.get(i);
+                if (!d.isValid() || d.isDead()) continue;
+                vfx.refreshDisplayTtl(d, 40);
+                double ang = spin + (2.0 * Math.PI * i) / orbs.size();
+                double bob = Math.sin(auraTick * 0.12 + i * 1.4) * 0.16;
+                Location target = base.clone().add(Math.cos(ang) * 1.05, 1.18 + bob, Math.sin(ang) * 1.05);
+                target.setYaw((float) Math.toDegrees(-ang));
+                d.teleport(target);
+            }
+            if (auraTick % 8L == 0L) {
+                p.getWorld().spawnParticle(Particle.DUST,
+                        base.getX() + Math.cos(spin) * 1.05, base.getY() + 1.18, base.getZ() + Math.sin(spin) * 1.05,
+                        1, 0.04, 0.04, 0.04, 0, WeaponSkillEngine.elementDust(def.element(), 0.75f));
+            }
+        }
+        // Clean up players who stopped holding Stage 2+/3 weapons or logged out
+        livingAuraDisplays.keySet().removeIf(uid -> {
+            if (!seen.contains(uid)) {
+                List<org.bukkit.entity.ItemDisplay> list = livingAuraDisplays.get(uid);
+                if (list != null) {
+                    for (org.bukkit.entity.ItemDisplay d : list) vfx.removeTrackedDisplay(d);
+                }
+                return true;
+            }
+            return false;
+        });
     }
 
     private void registerDefaultWeapons() {
@@ -294,6 +395,26 @@ public class LegendaryWeaponManager implements Listener {
         reg(new LegendaryWeaponDef("soulknight_spear", "<gradient:#38bdf8:#a78bfa><bold>Soul Knight Lance</bold></gradient>",
                 Material.NETHERITE_SWORD, 5086, WeaponElement.STORM, 2, null, 0, 0, 3.9,
                 "Phantom Impale", 9, "Cavalry Charge", 22, "Tombak kavaleri Soul Knight · Tusukan & serbuan berkuda"));
+
+        // --- V6.4 BRUTAL LEGENDS PLAYLIST ORIGINALS (CMD 5087..5092) ---
+        reg(new LegendaryWeaponDef("celestial_scythe_antares", "<gradient:#e11d48:#fde047><bold>Celestial Scythe of Antares</bold></gradient>",
+                Material.NETHERITE_SWORD, 5087, WeaponElement.CRIMSON, 3, null, 0, 0, 4.8,
+                "Crimson Crescent Reap", 8, "Starlight Chain Harvest", 22, "Sabit sabit langit Antares · Tebasan & tarikan rantai"));
+        reg(new LegendaryWeaponDef("darkness_blood_sword", "<gradient:#991b1b:#f87171><bold>Darkness Blood Sword</bold></gradient>",
+                Material.NETHERITE_SWORD, 5088, WeaponElement.CRIMSON, 3, null, 0, 0, 4.9,
+                "Crimson Tide", 8, "Bloody Cataclysm", 24, "Pedang darah obsidian · Gelombang merah & serapan jiwa"));
+        reg(new LegendaryWeaponDef("sin_of_pride_s1", "<gradient:#eab308:#c084fc><bold>Sin of Pride [Stage 1]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5089, WeaponElement.COSMIC, 1, "sin_of_pride_s2", 35, 150, 2.5,
+                "Royal Thrust", 9, "Imperial Sky Rain", 26, "Tahap 1 Pedang Kesombongan · Siap berevolusi 3 tahap"));
+        reg(new LegendaryWeaponDef("sin_of_pride_s2", "<gradient:#f59e0b:#e879f9><bold>Sin of Pride [Stage 2]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5090, WeaponElement.COSMIC, 2, "sin_of_pride_s3", 55, 350, 4.0,
+                "Sovereign Dash", 8, "Imperial Sky Rain", 24, "Tahap 2 Pedang Kesombongan · Membuka Forbidden Art"));
+        reg(new LegendaryWeaponDef("sin_of_pride_s3", "<gradient:#fde047:#f0abfc><bold>Sin of Pride [Apex]</bold></gradient>",
+                Material.NETHERITE_SWORD, 5091, WeaponElement.COSMIC, 3, null, 0, 0, 5.2,
+                "Sovereign Crescent", 8, "Crown Singularity", 24, "Tahap Puncak Sin of Pride · Aura mahkota melayang"));
+        reg(new LegendaryWeaponDef("maji_radiant_blade", "<gradient:#fbbf24:#fef9c3><bold>Maji Radiant Blade</bold></gradient>",
+                Material.NETHERITE_SWORD, 5092, WeaponElement.SOLAR, 2, null, 0, 0, 4.3,
+                "Solar Wave Cut", 8, "Dawn Judgement", 22, "Pedang cahaya fajar suci · Pancaran sinar matahari"));
     }
 
     private void reg(LegendaryWeaponDef def) {
@@ -454,7 +575,13 @@ public class LegendaryWeaponManager implements Listener {
             Map.entry("oni_kanabo", new MmoItemRef("HAMMER", "ONI_KANABO")),
             Map.entry("magma_staff", new MmoItemRef("STAFF", "MAGMA_STAFF")),
             Map.entry("soulknight_sword", new MmoItemRef("SWORD", "SOULKNIGHT_SWORD")),
-            Map.entry("soulknight_spear", new MmoItemRef("SPEAR", "SOULKNIGHT_SPEAR"))
+            Map.entry("soulknight_spear", new MmoItemRef("SPEAR", "SOULKNIGHT_SPEAR")),
+            Map.entry("celestial_scythe_antares", new MmoItemRef("HALBERD", "CELESTIAL_SCYTHE_ANTARES")),
+            Map.entry("darkness_blood_sword", new MmoItemRef("GREATSWORD", "DARKNESS_BLOOD_SWORD")),
+            Map.entry("sin_of_pride_s1", new MmoItemRef("SWORD", "SIN_OF_PRIDE_S1")),
+            Map.entry("sin_of_pride_s2", new MmoItemRef("SWORD", "SIN_OF_PRIDE_S2")),
+            Map.entry("sin_of_pride_s3", new MmoItemRef("GREATSWORD", "SIN_OF_PRIDE_S3")),
+            Map.entry("maji_radiant_blade", new MmoItemRef("SWORD", "MAJI_RADIANT_BLADE"))
     );
 
     public static Optional<MmoItemRef> resolveMmoItemsTarget(String weaponId) {
@@ -650,12 +777,11 @@ public class LegendaryWeaponManager implements Listener {
         if (event.getEntity() instanceof Player defender && defender.isBlocking()) {
             Location shieldLoc = defender.getEyeLocation().add(defender.getEyeLocation().getDirection().multiply(1.0)).add(0, -0.35, 0);
             boolean holdingEarthShield = isEarthShieldEquipped(defender);
-            vfx.spawnBillboardVfx(shieldLoc, holdingEarthShield ? VfxModel.SPELL_THORNS : VfxModel.IMPACT_PARRY_WHITE,
-                    holdingEarthShield ? 1.55f : 1.35f, 12, Display.Billboard.CENTER);
+            vfx.playAnimatedShieldBarrier(shieldLoc, defender.getLocation().getYaw(), holdingEarthShield ? 1.55f : 1.3f, 16);
             if (holdingEarthShield) {
                 vfx.spawnParticleRing(shieldLoc, WeaponSkillEngine.elementDust(WeaponElement.VERDANT, 1.25f), 1.4, 16);
             }
-            vfx.playCustomSound(shieldLoc, "littleroom_crownsplitter:shield_bash", 0.9f, holdingEarthShield ? 1.05f : 1.15f);
+            vfx.playLayeredSound(shieldLoc, "apexsions:combat.shield_summon", Sound.ITEM_SHIELD_BLOCK, 0.9f, holdingEarthShield ? 1.05f : 1.15f);
             if (event.getDamager() instanceof LivingEntity attacker) {
                 Vector push = attacker.getLocation().toVector().subtract(defender.getLocation().toVector()).normalize()
                         .multiply(holdingEarthShield ? 0.70 : 0.55).setY(0.22);
@@ -729,17 +855,21 @@ public class LegendaryWeaponManager implements Listener {
         Vector toAttacker = attacker.getLocation().toVector().subtract(target.getLocation().toVector()).normalize();
         boolean isBackstab = target.getLocation().getDirection().dot(toAttacker) < -0.5;
 
+        boolean isPierceWeapon = def.id().contains("spear") || def.id().contains("trident")
+                || def.id().contains("rapier") || def.id().contains("lance") || def.id().contains("halberd");
+
         if (step == 1) {
-            vfx.spawnDiagonalSlash(attacker, el.slash, false, 1.55f);
+            if (isPierceWeapon) vfx.playAnimatedPierce(attacker, el, 1.55f);
+            else vfx.playAnimatedSlash(attacker, el, false, 1.55f, 0f);
             vfx.spawnBillboardVfx(hitLoc, el.hitImpact, 1.35f, 10, Display.Billboard.CENTER);
             vfx.playLayeredSound(hitLoc, el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, pitchRand);
         } else if (step == 2) {
-            vfx.spawnDiagonalSlash(attacker, el.slash, true, 1.65f);
+            vfx.playAnimatedSlash(attacker, el, true, 1.65f, -8f);
             vfx.spawnBillboardVfx(hitLoc, el.hitImpact, 1.45f, 10, Display.Billboard.CENTER);
             vfx.playLayeredSound(hitLoc, el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.85f, pitchRand + 0.15f);
         } else {
             // Combo 3 X-Slash Finisher!
-            vfx.spawnCrossSlash(attacker, el.slash, 1.85f);
+            vfx.playAnimatedCrossSlash(attacker, el, 1.85f);
             vfx.spawnBillboardVfx(hitLoc, el.critImpact, 1.85f, 14, Display.Billboard.CENTER);
             vfx.spawnParticleRing(hitLoc, WeaponSkillEngine.elementDust(el, 1.2f), 1.35, 14);
             vfx.playLayeredSound(hitLoc, el.impactSound, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.95f, 1.0f);
@@ -775,16 +905,50 @@ public class LegendaryWeaponManager implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBasicSwingVfx(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
-        if (event.getAction() != Action.LEFT_CLICK_AIR) return;
+        Action action = event.getAction();
+        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) return;
 
         Player player = event.getPlayer();
-        if (!shouldTriggerAirSwingVfx(player.getAttackCooldown())) return;
-
         ItemStack hand = player.getInventory().getItemInMainHand();
         LegendaryWeaponDef def = identifyWeaponForVisualCombat(hand).orElse(null);
         if (def == null) return;
         if (def.material() == Material.BOW || def.material() == Material.CROSSBOW || def.material() == Material.SHIELD) return;
         if (def.bonusDamage() <= 0.0) return;
+
+        boolean mmoItem = isMmoItemsItem(hand);
+
+        // Shift + Left Click triggers Forbidden Art Ultimate on Stage 2+/3 standalone melee weapons
+        if (player.isSneaking() && def.hasUltimateUnlocked()) {
+            if (!mmoItem) {
+                boolean inSafeZone = isSafeZoneWorld(player.getLocation());
+                boolean visualOnly = false;
+                if (inSafeZone) {
+                    if (isAdminLobbyPreviewAllowed(true, player.hasPermission(Permissions.ADMIN))) {
+                        visualOnly = true;
+                    } else {
+                        sendActionBarRouted(player, ActionBarArbiter.Priority.CRITICAL,
+                                mm.deserialize("<yellow>Forbidden Art dinonaktifkan di SafeZone Lobby.</yellow>"), 30);
+                        return;
+                    }
+                }
+                String cdKey = player.getUniqueId() + ":" + def.id() + ":FA";
+                long now = System.currentTimeMillis();
+                long rem = computeCooldownRemainingMs(skillCooldowns.getOrDefault(cdKey, 0L), now);
+                if (rem > 0) {
+                    sendActionBarRouted(player, ActionBarArbiter.Priority.CRITICAL,
+                            mm.deserialize("<light_purple>Cooldown Forbidden Art:</light_purple> <white>"
+                                    + String.format(Locale.US, "%.1f", rem / 1000.0) + " dtk</white>"), 25);
+                    return;
+                }
+                skillCooldowns.put(cdKey, now + (visualOnly ? 2000L : FORBIDDEN_ART_COOLDOWN_MS));
+                skillEngine.execForbiddenArt(player, def, visualOnly);
+            }
+            // Suppress overlapping basic swing arc whenever sneaking on Stage 2+ weapon
+            return;
+        }
+
+        if (action != Action.LEFT_CLICK_AIR) return;
+        if (!shouldTriggerAirSwingVfx(player.getAttackCooldown())) return;
 
         long now = System.currentTimeMillis();
         if (now < airSwingCooldowns.getOrDefault(player.getUniqueId(), 0L)) return;
@@ -792,7 +956,10 @@ public class LegendaryWeaponManager implements Listener {
 
         WeaponElement el = def.element();
         float pitchRand = 0.94f + ThreadLocalRandom.current().nextFloat() * 0.20f;
-        vfx.spawnDiagonalSlash(player, el.slash, false, 1.05f);
+        boolean isPierceWeapon = def.id().contains("spear") || def.id().contains("trident")
+                || def.id().contains("rapier") || def.id().contains("lance") || def.id().contains("halberd");
+        if (isPierceWeapon) vfx.playAnimatedPierce(player, el, 1.3f);
+        else vfx.playAnimatedSlash(player, el, false, 1.25f, 0f);
         vfx.playLayeredSound(player.getLocation(), el.swingSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.45f, pitchRand);
         if (plugin.getAudioManager() != null && plugin.getApi() != null
                 && plugin.getApi().hasCustomResourcePack(player.getUniqueId())) {
@@ -915,15 +1082,26 @@ public class LegendaryWeaponManager implements Listener {
         if (def == null) return;
         boolean mmoItem = isMmoItemsItem(hand);
 
-        if (!mmoItem) {
-            int newKills = getWeaponKills(hand) + 1;
-            if (def.canEvolve()) {
+        // Safe PDC-only kill tracking on BOTH standalone and MMOItems evolvable weapons (never mutates MMOItems lore!)
+        int newKills = getWeaponKills(hand) + 1;
+        if (def.canEvolve()) {
+            if (!mmoItem) {
                 applyWeaponMetadata(hand, def, newKills);
-                if (newKills == def.requiredEvoKills()) {
-                    killer.sendMessage(mm.deserialize("<#f5c542>Evolusi Siap!</#f5c542> <gray>Senjatamu mencapai <white>"
-                            + newKills + " Kill</white>. Ketik <yellow>/weapon evolve</yellow> untuk membangkitkannya!</gray>"));
+            } else {
+                ItemMeta pdcMeta = hand.getItemMeta();
+                if (pdcMeta != null) {
+                    pdcMeta.getPersistentDataContainer().set(keyWeaponKills, PersistentDataType.INTEGER, newKills);
+                    hand.setItemMeta(pdcMeta);
                 }
             }
+            if (newKills == def.requiredEvoKills()) {
+                sendActionBarRouted(killer, ActionBarArbiter.Priority.CRITICAL,
+                        mm.deserialize("<#f5c542><bold>EVOLUSI SIAP!</bold></#f5c542> <white>" + newKills + " Kill</white> · Ketik <yellow>/weapon evolve</yellow>"), 45);
+                killer.sendMessage(mm.deserialize("<#f5c542>Evolusi Siap!</#f5c542> <gray>Senjatamu mencapai <white>"
+                        + newKills + " Kill</white>. Ketik <yellow>/weapon evolve</yellow> untuk membangkitkannya!</gray>"));
+            }
+        }
+        if (!mmoItem) {
             skillEngine.handleKillPassive(killer, event.getEntity(), def);
         }
 
@@ -951,9 +1129,20 @@ public class LegendaryWeaponManager implements Listener {
 
         player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 100, 1, false, false));
         player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 80, 1, false, false));
-        vfx.spawnBillboardVfx(player.getLocation().add(0, 1.1, 0), VfxModel.SPELL_DEFENSE, 1.9f, 22, Display.Billboard.CENTER);
+        vfx.playAnimatedShieldBarrier(player.getLocation().add(0, 1.1, 0), player.getLocation().getYaw(), 1.55f, 24);
         vfx.spawnBillboardVfx(player.getLocation().add(0, 1.0, 0), VfxModel.SPELL_HEAL, 1.6f, 20, Display.Billboard.CENTER);
+        vfx.playLayeredSound(player.getLocation(), "apexsions:combat.shield_summon", Sound.ITEM_TOTEM_USE, 0.85f, 1.15f);
         sendActionBarRouted(player, ActionBarArbiter.Priority.COMBAT,
                 mm.deserialize("<gold><bold>AWAKENING SHIELD</bold></gold> <gray>aktif saat HP <35%!</gray>"), 35);
+    }
+
+    @EventHandler
+    public void onPlayerQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        UUID uid = event.getPlayer().getUniqueId();
+        removeLivingAura(uid);
+        combos.remove(uid);
+        airSwingCooldowns.remove(uid);
+        lowHpCooldowns.remove(uid);
+        killFxCooldowns.remove(uid);
     }
 }

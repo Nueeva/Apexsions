@@ -112,6 +112,13 @@ public class CosmeticsManager implements Listener {
                 "Sayap naga bayangan (Cosmetics Expansion). Aktif: Shift di udara (Shadow Flap).", new PermissionCondition(Permissions.COSMETICS_VIP, "Boss Crate / Webstore"));
         regWing("wings_cyber_jetpack", 7026, "<gradient:#06b6d4:#e879f9><bold>Cyber Plasma Jetpack</bold></gradient>",
                 "Jetpack plasma futuristik beranimasi. Aktif: Shift di udara (Plasma Boost).", new LevelCondition(55));
+        // V6.4 Brutal Legends Restored & Original Wings (CMD 7027..7029)
+        regWing("wings_zero_brutal", 7027, "<gradient:#6366f1:#38bdf8><bold>Zero Night Wings</bold></gradient>",
+                "Sayap malam Zero bercahaya. Aktif: Shift di udara (Zero Rift Surge).", new PermissionCondition(Permissions.COSMETICS_VIP, "Brutal Crate / Webstore"));
+        regWing("wings_seraphim_brutal", 7028, "<gradient:#fbbf24:#fef08a><bold>Seraphim Six-Wings</bold></gradient>",
+                "Enam sayap emas surgawi berlapis. Aktif: Shift di udara (Seraphim Ascension).", new PermissionCondition(Permissions.COSMETICS_VIP, "Prestige Crate / Webstore"));
+        regWing("wings_maji_radiant", 7029, "<gradient:#38bdf8:#fef08a><bold>Maji Radiant Wings</bold></gradient>",
+                "Sayap kristal cahaya fajar emas. Aktif: Shift di udara (Radiant Dawn Glide).", new LevelCondition(50));
 
         // =========================================================================
         // 2. HEAD COSMETICS 3D — CROWNS, HORNS, MASKS & PLANET HALO (CMD 7101..7115)
@@ -164,6 +171,9 @@ public class CosmeticsManager implements Listener {
                 "Visor hologram futuristik beranimasi.", new LevelCondition(42));
         regHead("head_pirate_hat", 7123, "<gradient:#d97706:#fef08a><bold>Corsair Pirate Hat</bold></gradient>",
                 "Topi kapten bajak laut bergaya klasik.", new LevelCondition(24));
+        // V6.4 Original Radiant Halo (CMD 7124)
+        regHead("head_maji_radiant_halo", 7124, "<gradient:#fbbf24:#fef08a><bold>Radiant Solar Halo</bold></gradient>",
+                "Halo cahaya matahari bertingkat melayang di atas kepala.", new PermissionCondition(Permissions.COSMETICS_VIP, "Prestige Crate / Webstore"));
 
         // =========================================================================
         // 3. NATIVE 1.21.4-26.4 ARMOR SKINS (ZERO OPTIFINE, BESPOKE 32x32 ICONS + SET PASSIVES)
