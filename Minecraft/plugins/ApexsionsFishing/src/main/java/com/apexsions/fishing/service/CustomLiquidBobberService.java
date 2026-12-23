@@ -177,7 +177,8 @@ public class CustomLiquidBobberService {
             player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.9f, env == FishingEnvironment.VOID ? 1.5f : 1.15f);
             plugin.getMinigameService().startMinigame(player, useRod, zone, res, env, hookLoc);
         } else {
-            FishLeapAnimator.launchCatch(plugin, player, hookLoc, res.item, env, null);
+            com.apexsions.fishing.model.FishRarity leapRarity = res.lootItem != null ? res.lootItem.getRarity() : com.apexsions.fishing.model.FishRarity.COMMON;
+            FishLeapAnimator.launchCatch(plugin, player, hookLoc, res.item, env, leapRarity, null);
         }
         return true;
     }

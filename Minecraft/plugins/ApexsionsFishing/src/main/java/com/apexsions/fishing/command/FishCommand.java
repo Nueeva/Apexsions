@@ -168,6 +168,18 @@ public class FishCommand implements CommandExecutor, TabCompleter {
                 new FishingProfileGUI(plugin, player).open();
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
             }
+            case "kiosk", "kios", "dermaga", "booth" -> {
+                boolean opened = false;
+                try {
+                    if (com.apexsions.core.api.ApexsionsCoreProvider.isAvailable() && plugin.getKioskProvider() != null) {
+                        opened = com.apexsions.core.api.ApexsionsCoreProvider.get()
+                                .openWorldKiosk(player, plugin.getKioskProvider());
+                    }
+                } catch (Throwable ignored) {}
+                if (!opened) {
+                    new FishingProfileGUI(plugin, player).open();
+                }
+            }
             case "vault", "brankas" -> {
                 if (!player.hasPermission("apexsions.fishing.vault")) {
                     sendNoPermission(player);
@@ -1142,6 +1154,7 @@ public class FishCommand implements CommandExecutor, TabCompleter {
         List<String> list = new ArrayList<>();
         if (args.length == 1) {
             list.add("menu");
+            list.add("kiosk");
             list.add("vault");
             list.add("vaultshop");
             list.add("shop");

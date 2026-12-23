@@ -204,6 +204,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     private com.apexsions.core.ui.ApexsionsAudioManager audioManager;
     private com.apexsions.core.ui.NativeToastManager nativeToastManager;
     private com.apexsions.core.ui.NativeDialogManager nativeDialogManager;
+    private com.apexsions.core.kiosk.WorldKioskManager worldKioskManager;
     private com.apexsions.core.ui.FloatingCombatTextManager floatingCombatTextManager;
     private com.apexsions.core.ui.CombatHudService combatHudService;
     private com.apexsions.core.ui.ServerLinksManager serverLinksManager;
@@ -549,6 +550,8 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             this.audioManager.start();
             this.nativeToastManager.start();
             this.nativeDialogManager.start();
+            this.worldKioskManager = new com.apexsions.core.kiosk.WorldKioskManager(this);
+            this.worldKioskManager.start();
 
             Bukkit.getPluginManager().registerEvents(hudManager, this);
             Bukkit.getPluginManager().registerEvents(tooltipStyleManager, this);
@@ -558,6 +561,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(floatingCombatTextManager, this);
             Bukkit.getPluginManager().registerEvents(combatHudService, this);
             Bukkit.getPluginManager().registerEvents(serverLinksManager, this);
+            Bukkit.getPluginManager().registerEvents(worldKioskManager, this);
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.ui.HudToggleGUI.GuiListener(), this);
 
             // 19. Command Registration (All subsystems and managers are fully active)
@@ -644,6 +648,9 @@ public class ApexsionsCorePlugin extends JavaPlugin {
         }
         if (nativeDialogManager != null) {
             safeShutdown("nativeDialogManager", nativeDialogManager::stop);
+        }
+        if (worldKioskManager != null) {
+            safeShutdown("worldKioskManager", worldKioskManager::shutdownSync);
         }
         if (audioManager != null) {
             safeShutdown("audioManager", audioManager::stop);
@@ -1227,6 +1234,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
     public com.apexsions.core.ui.ApexsionsAudioManager getAudioManager() { return audioManager; }
     public com.apexsions.core.ui.NativeToastManager getNativeToastManager() { return nativeToastManager; }
     public com.apexsions.core.ui.NativeDialogManager getNativeDialogManager() { return nativeDialogManager; }
+    public com.apexsions.core.kiosk.WorldKioskManager getWorldKioskManager() { return worldKioskManager; }
     public com.apexsions.core.ui.FloatingCombatTextManager getFloatingCombatTextManager() { return floatingCombatTextManager; }
     public com.apexsions.core.ui.CombatHudService getCombatHudService() { return combatHudService; }
     public com.apexsions.core.ui.ServerLinksManager getServerLinksManager() { return serverLinksManager; }

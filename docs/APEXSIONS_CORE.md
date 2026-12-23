@@ -397,4 +397,8 @@ Engine utilitas resolusi nama pemain serbaguna (`com.apexsions.core.util.PlayerR
   - `NativeToastManager` (zero-disk `UpdateAdvancements`, FIFO maks-2 / 2,5 detik + fallback chat Bedrock).
   - `NativeDialogManager` + `PacketEventsDialogSender` (Java `>=1.21.6`, callback sekali pakai `/apexdialogcb`, `/guide`, `/rules`, konfirmasi tunggal `/kingdom`).
   - `FloatingCombatTextManager` (cap `80`, menggantikan angka abu-abu ganda `MythicLib`), `CombatHudService`, `ServerLinksManager` (ESC Pause + `/links`), `ApexsionsAudioManager` (4-level ducking + `/music`), dan menu `/hud` 36-slot (11 toggle `HudPreferenceStore`).
-  - Resource Pack Java V6.2 live: `https://pack.apexsions.com/apexsions-rp-7a8d16d8.zip` (`19.72 MB`, SHA-1 `7a8d16d8c5da08d13e6ffef8da2d9ff5d9a0463d`, UUID `31b06dcb-005c-4be4-8481-163c35a5ea58`, `6,103` file, `14` OGG SFX/BGM).
+  - Resource Pack Java V6.3 live: `https://pack.apexsions.com/apexsions-rp-a9f89b73.zip` (`19.83 MB`, `20,795,369 B`, SHA-1 `a9f89b73df78b1235785c04a25677fceee951b4a`, UUID `4ea75f38-cfbd-5011-9bcb-2960f45873c2`, `6,151` file, `258` `.ogg`, `48/48` ikan Fisch V3 `128×128`).
+- **V6.3 `WorldKioskEngine` SPI (`com.apexsions.core.kiosk.*`):**
+  - Mesin kios papan peta interaktif per-pemain (`4×3` virtual `GlowItemFrame` + `512×384` async `Graphics2D` `MapCanvas` 5-bit LUT + `diffDirtyTiles`).
+  - Isolasi penuh `PacketEvents` di `PacketEventsKioskTransport` (resolusi refleksi `HangingEntity.DATA_DIRECTION` & `ItemFrame.DATA_ITEM`/`DATA_ROTATION` dengan branching `ClientVersion.V_1_21_6`).
+  - Preview `ItemDisplay` khusus Java pada `Z=+0.06` di kotak ikon terpisah; pemain Bedrock menerima emblem 2D tajam. Raytrace 2-tick, klik/tap debounce `150 ms`, keluar `Shift 2×` (`450 ms`), dan cleanup sinkron di `onDisable()`. Dibuka lintas-plugin via `ApexsionsCoreProvider.get().openWorldKiosk(...)`.

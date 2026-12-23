@@ -791,12 +791,13 @@ public class FishingMinigameService {
             spot = spotSvc.getActiveSpotAt(player.getLocation());
         }
 
-        FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item, session.environment, null);
+        com.apexsions.fishing.model.FishRarity leapRarity = res.lootItem != null ? res.lootItem.getRarity() : com.apexsions.fishing.model.FishRarity.COMMON;
+        FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item, session.environment, leapRarity, null);
 
         if (spot != null) {
             if (spot.type.getExtraDropCount() > 0) {
                 for (int i = 0; i < spot.type.getExtraDropCount(); i++) {
-                    FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item.clone(), session.environment, null);
+                    FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item.clone(), session.environment, leapRarity, null);
                 }
             }
             spotSvc.consumeCatch(spot);
@@ -805,7 +806,7 @@ public class FishingMinigameService {
         // Synergy with ApexsionsCustomEnchants 'bait' enchant (double drop on manual reel win!)
         int baitEnchLvl = getCustomEnchantLevel(session.rodSnapshot, "bait");
         if (baitEnchLvl > 0 && ThreadLocalRandom.current().nextInt(100) < Math.min(60, 20 * baitEnchLvl)) {
-            FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item.clone(), session.environment, null);
+            FishLeapAnimator.launchCatch(plugin, player, session.hookLocation, res.item.clone(), session.environment, leapRarity, null);
             player.sendMessage(plugin.prefixedMessage("<#f5c542><bold>Enchant Bait!</bold></#f5c542> <gray>Tangkapan manualmu berlipat ganda.</gray>"));
         }
 

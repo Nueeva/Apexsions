@@ -594,6 +594,7 @@ public class FishingListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         cancelActiveFishing(player, null);
+        com.apexsions.fishing.service.FishLeapAnimator.flushAndCancelFor(player);
         plugin.getZoneManager().clearPlayerZone(player.getUniqueId());
         plugin.getVaultStorage().savePlayerData(player.getUniqueId());
     }

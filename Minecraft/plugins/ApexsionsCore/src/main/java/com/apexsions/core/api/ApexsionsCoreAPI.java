@@ -422,4 +422,20 @@ public interface ApexsionsCoreAPI {
     ) {
         broadcastBossBanner(bossName, subtitle);
     }
+
+    // --- V6.3 WorldKioskEngine SPI (Zero PacketEvents coupling outside Core) ---
+
+    default boolean openWorldKiosk(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull com.apexsions.core.kiosk.KioskBoardSpec.KioskProvider provider
+    ) {
+        provider.onFallbackChestOpen(player);
+        return false;
+    }
+
+    default void closeWorldKiosk(@NotNull UUID uuid) {}
+
+    default boolean hasActiveWorldKiosk(@NotNull UUID uuid) {
+        return false;
+    }
 }

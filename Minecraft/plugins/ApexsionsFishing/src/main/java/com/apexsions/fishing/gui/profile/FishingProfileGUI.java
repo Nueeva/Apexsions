@@ -88,6 +88,7 @@ public class FishingProfileGUI implements InventoryHolder {
     public static final int SLOT_AUTO_SELL = 43;
 
     // Footer
+    public static final int SLOT_KIOSK = 48;
     public static final int SLOT_CLOSE = 49;
 
     /**
@@ -516,6 +517,15 @@ public class FishingProfileGUI implements InventoryHolder {
                         )));
 
         // Footer
+        inventory.setItem(SLOT_KIOSK, createGuiItem(Material.ITEM_FRAME,
+                "<#f5c542><bold>Kios Dermaga</bold></#f5c542>",
+                List.of(
+                        "<gray>Buka kios layar interaktif langsung</gray>",
+                        "<gray>di depan Anda untuk beli joran,</gray>",
+                        "<gray>umpan, pelampung, & jual ikan.</gray>",
+                        "",
+                        "<yellow>▸ Klik untuk membuka (/fish kiosk)</yellow>"
+                )));
         inventory.setItem(SLOT_CLOSE, createGuiItem(Material.BARRIER,
                 "<red><bold>Tutup Hub Memancing</bold></red>",
                 List.of("<gray>Klik untuk keluar.</gray>")));
@@ -639,6 +649,11 @@ public class FishingProfileGUI implements InventoryHolder {
                 player.sendMessage(plugin.prefixedMessage("<gray>Auto-Sell saat Penuh sekarang:</gray> "
                         + (next ? "<green><bold>AKTIF</bold></green> <gray>(Legendary/Secret tetap dilindungi)</gray>" : "<red><bold>NONAKTIF</bold></red>")));
                 render();
+            }
+            case SLOT_KIOSK -> {
+                player.closeInventory();
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1.0f, 1.15f);
+                Bukkit.getScheduler().runTask(plugin, () -> player.performCommand("fish kiosk"));
             }
             case SLOT_CLOSE -> {
                 player.closeInventory();
