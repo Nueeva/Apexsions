@@ -179,7 +179,7 @@ Struktur modul berada di folder `Minecraft/plugins/`:
    - **Plugin Spoofing & Security (`/pl`, `/plugins`, `/ver`):** Intersepsi cerdas untuk pemain biasa menampilkan spoofing **38 Provinsi di Indonesia** lengkap dengan hover info, sementara staf/admin (`apexsions.admin` / OP) tetap dapat melihat daftar plugin aktual server.
    - **Single-Player Sleep Subsystem (`com.apexsions.core.sleep.*`):** Mekanisme tidur cukup 1 pemain di kasur untuk mempercepat malam (`PLAYERS_SLEEPING_PERCENTAGE = 0`), menjaga animasi tidur vanilla (~5 detik), sinkronisasi kamera Bedrock/Geyser, reset phantom timer, siaran MiniMessage dinamis dengan debounce cooldown per world (10s), pembersihan badai petir otomatis saat fajar, dan kompatibilitas vanish.
    - **Universal Essentials-Style PlayerResolver (`com.apexsions.core.util.PlayerResolver`):** Resolusi nama pemain serba guna untuk seluruh perintah suite (misal `/claim trust <player>`, `/ac inspect <player>`, `/pay <player>`, dll) dengan pembersihan awalan titik Bedrock (`.Player`), pencocokan parsial/fuzzy (misal `king` -> `Kingambit`), lookup offline aman, dan dual tab-completion.
-   - **Weapons Armory (`/weapon`), `HMCCosmetics 2.9.3` Bridge (`/cosmetics`), Custom HUD (`kingdom_hud_v1`), V5.6 `ScreenChoreographer` & V6.2 Combat Overhaul:** `53` senjata/alat/perisai terintegrasi `MMOItems` + `MythicLibSkillVfxBridge`, tebasan dasar mengikuti bidikan penuh tanpa sentak kamera, cooldown ActionBar nyata (`CooldownMap`), `65` kosmetik (`Oraxen` armor skins), BossBar kompas 16-sektor, container gelap, `/hud` 36-slot, `/links`, `/music`, `/guide`, `/rules`, dan `/ac bossbanner`.
+   - **Weapons Armory (`/weapon`), `HMCCosmetics 2.9.3` Bridge (`/cosmetics`), Custom HUD (`kingdom_hud_v1`), V5.6 `ScreenChoreographer`, V6.3 `WorldKioskEngine` SPI & V6.2–V6.4 Combat & Multi-Frame 20-FPS VFX:** `59` senjata/alat/perisai terintegrasi `MMOItems` + `MythicLibSkillVfxBridge` (5-input `SkillTier` **5 Forbidden Arts**, `/weapon aura`, pelacakan kill PDC-only, evolusi `sin_of_pride_s1..s3`), tebasan dasar mengikuti bidikan penuh tanpa sentak kamera, cooldown ActionBar nyata (`CooldownMap`), `69` kosmetik + **8 Preset Full-Set Wardrobe** (`Oraxen` armor skins), BossBar kompas 16-sektor, container gelap, `/hud` 36-slot, `/links`, `/music`, `/guide`, `/rules`, dan `/ac bossbanner`.
 2. **`ApexsionsChat`** (`com.apexsions.chat.*`):
    - Kyori MiniMessage formatting, Chat Channels (`Global`, `Kingdom`, `Staff`).
    - Settings GUI (`/channel settings`), Profile Hub (`/channel profile`), Show Item (`/showitem`), Offline Mail (`/mail`).
@@ -1018,9 +1018,9 @@ Pembaruan besar lintas PR #12 hingga PR #19 (`main @ a906e848`, 20 Desember 2026
 
 ---
 
-## ⚔️ 26. Ekosistem V5.7–V6.2: HMCCosmetics, Ultimate Fishing Wave 2, Kingdom Artisan HUD & Combat Overhaul
+## ⚔️ 26. Ekosistem V5.7–V6.4: HMCCosmetics, Fisch V3, WorldKioskEngine & Brutal Legends Multi-Frame VFX
 
-Pembaruan lintas PR #21 hingga PR #32 (`main @ ad6859b9`, 21–22 Desember 2026) membawa integrasi kosmetik native, ekspansi penuh memancing, tampilan HUD bergaya `kingdom_hud_v1`, dan perombakan mekanik tempur:
+Pembaruan lintas PR #21 hingga PR #35 (21–24 Desember 2026) membawa integrasi kosmetik native, ekspansi penuh memancing Fisch V3, kios interaktif `WorldKioskEngine`, tampilan HUD bergaya `kingdom_hud_v1`, serta sistem tempur 5-input & VFX multi-frame 20-FPS:
 
 1. **`HMCCosmetics 2.9.3` & `nightcore 2.16.7` Crates (V5.7–V5.8, PR #21–#26):**
    - Bridge native `HMCCosmetics 2.9.3` + `HibiscusCommons 0.9.4` mengelola `65` kosmetik (termasuk `16` skin armor `Oraxen`), sementara `ApexsionsCrates` bermigrasi ke `nightcore 2.16.7` (`6` kunci peti). Senjata drop boss Soul Knight (`5085..5086`) menambah katalog `/weapon` menjadi **`53` senjata MMOItems** dengan penjaga imutabilitas `11/11` badge rank V5.7 (`U+E101..U+E10B`).

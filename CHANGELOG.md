@@ -4,10 +4,10 @@
 > **Repository:** `Nueeva/Apexsions`  
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom)  
 > **Tagline:** `The Peak Civilizations`  
-> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 22 Desember 2026)
+> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 24 Desember 2026)
 > **Format:** Berdasarkan standar [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
-Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (22 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
+Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (24 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
 
 ---
 
@@ -33,6 +33,37 @@ Bagi AI Agent atau developer yang melanjutkan pekerjaan di repositori ini, perha
 5. **Kebijakan Git & Git Safety Mandate:**
    - Selalu lakukan validasi lokal sebelum commit.
    - **DILARANG push langsung ke branch main/master.** Mandate lama auto-push dicabut dan diganti. Seluruh pekerjaan wajib menggunakan branch baru (`audit/YYYY-MM-roundN`, `feat/...`, `fix/...`) dan diajukan lewat Pull Request (PR). Pengecualian satu-satunya adalah apabila user secara eksplisit memberikan instruksi tertulis "push ke main" di pesan pada saat itu.
+
+---
+
+## 🧠 V6.4 Skill & Documentation Hardening (/learn) [v6.4.1]
+> **Tanggal:** 24 Desember 2026 · **Branch/PR:** `docs/learn-v64-skills-and-ux` (PR #36) · **Status:** Sinkronisasi Skill & Dokumentasi
+
+### Changed
+- **Upgrade `.agents/skills/minecraft-resourcepack-3d/SKILL.md` (`4,610 B` → `7,669 B`):** Memperluas cakupan V6.4 penuh (*alpha-cutout layered planes* vs kubus kaku, margin tips `>= 6px`, kalibrasi punggung HMCCosmetics, Fisch V3 `48` spesies `128×128`, emisif native MC `26.3` `light_emission: 15`, preservasi geometri penuh, normalisasi VFX 20-FPS `display.fixed`, QA visual pure-PIL/NumPy, byte-identity aset permanen, batas pack `< 24.5 MB`).
+- **Update `GEMINI.md` (`16,676 B` → `17,526 B`):** Menambah kontrak UX/Cross-Platform di Bagian 7 (larangan label `"3D"` di copy pemain, koordinasi 7-zona HUD lewat `ScreenChoreographer`/`ActionBarArbiter`/`NativeToastManager`/`NativeDialogManager`, dan paritas Bedrock/Geyser sejak awal).
+- **Sinkronisasi Dokumentasi Menyeluruh:** Memperbarui `CHANGELOG.md`, `HANDOFF.md`, `README.md`, `DOKUMENTASI.md`, `Minecraft/DOKUMENTASI.md`, `docs/APEXSIONS_CORE.md`, `docs/APEXSIONS_FISHING.md`, serta `README.md`/`DOKUMENTASI.md` modul `ApexsionsCore` dan `ApexsionsFishing` agar selaras penuh dengan baseline V6.3–V6.4.
+- **Pembaruan Lokal 3 Skill Global (di luar git):** `minecraft-paper-plugin`, `apexsions-ops`, dan `cloudflare-r2-ops` diperbarui lokal di `C:\Users\Friel\.agents\skills\`.
+
+---
+
+## 🔥 V6.4 Brutal Legends 5-Input Skills, Multi-Frame 20-FPS VFX & Full-Set Wardrobe [v6.4.0]
+> **Tanggal:** 24 Desember 2026 · **Commit:** `ed51fec2` (PR #35) · **Status:** Live on Raznar (`Done (51.878s)!`)
+
+### Added & Changed
+- **`ApexsionsCore` V6.4:** `AnimatedVfxSet` (`CMD 6101..6357`), pemutar 20-FPS `spawnFrameSequence` (`ItemDisplayTransform.FIXED`), sistem tempur **5 input** (`LEFT_CLICK` kombo 7-frame, `RIGHT_CLICK`, `SHIFT+RIGHT_CLICK`, `SHIFT+LEFT_CLICK` **5 Forbidden Arts** pada senjata Stage 2+, `SNEAK`/tangkis 4-frame barrier), **Living Passive Weapon Aura** (`/weapon aura`, refresh TTL anti-flicker), pelacakan kill aman PDC-only untuk MMOItems, evolusi 3 tahap `sin_of_pride_s1..s3`, `59` senjata, `69` kosmetik (`HMCCosmetics 2.9.3`), **8 Preset Full-Set Wardrobe** (`CosmeticSetWardrobeGUI`), dan `114` JUnit 5 tests lulus.
+- **Resource Pack V6.4 (`apexsions-rp-dbb1033b.zip`):** `21,780,908 B` (`20.77 MiB`), SHA-1 `dbb1033b3211a4cfc8f5f48d897846ddb54ad2a4`, UUID `7b96f8f4-0f9d-5ecf-97e7-ac19536a54ba`, `6,728` file, `291` `.ogg` (termasuk `33` SFX tempur `apexsions:combat.*`), `211` model VFX multi-frame (`light_emission: 15`), pemulihan `1,159`-el `bl_ravenous_evo`, `Zero Wings` (`7027`), `Seraphim`/`Maji Radiant` (`7028`, `7029`, `7124`, `5087..5092`), serta mempertahankan `119` aset V6.3 identik byte-per-byte.
+- **Live Raznar YAML Reload:** `MythicMobs` `49` mobs / `198` skills (+5 Forbidden Arts), `MythicLib`, `MMOItems` `59` senjata, dan `HMCCosmetics` `69` kosmetik termuat bersih tanpa error baru.
+
+---
+
+## 🐟 V6.3 Pure Roblox Fisch V3 48/48, FishLeap Sinematik & WorldKioskEngine SPI [v6.3.0]
+> **Tanggal:** 23 Desember 2026 · **Status:** Live on Raznar
+
+### Added & Changed
+- **Resource Pack V6.3 (`apexsions-rp-a9f89b73.zip`):** `20,795,369 B`, SHA-1 `a9f89b73df78b1235785c04a25677fceee951b4a`, mengganti seluruh `48/48` ikan (`CMD 3001–3048`) ke atlas `128×128` Pure Roblox Fisch V3.
+- **`FishLeapAnimator` (`ApexsionsFishing`):** Lompatan `ItemDisplay` `1.4×–3.2×` khusus Java + partikel/suara habitat untuk Bedrock + flush sinkron saat quit/shutdown.
+- **`WorldKioskEngine` SPI & Kios Dermaga (`/fish kiosk`):** Papan peta virtual `4×3` (`512×384` `Graphics2D`, PacketEvents `1.21.6+` `dir=8, item=9, rot=10`, Java `ItemDisplay` `Z=+0.06`, `Shift 2×` tutup) + `4` tab kios memancing & tombol slot `48` di `/fish`.
 
 ---
 

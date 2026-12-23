@@ -8,17 +8,17 @@ Panduan teknis dan operasional untuk modul **`ApexsionsFishing`** pada ekosistem
 
 ---
 
-## 1. Ikhtisar Arsitektur (Ultimate Fusion Fishing V5.4–V5.6)
+## 1. Ikhtisar Arsitektur (Ultimate Fusion Fishing V5.4–V6.3)
 
-`ApexsionsFishing` menyediakan pengalaman **Ultimate Fusion Fishing**: memancing manual dengan **Minigame HUD Pixel-Art 3-Mode** (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`) yang mengunci `ActionBarArbiter` P4, **3-class Hybrid Auto-Catch** (`NATIVE`, `RANK_HYBRID`, `MANUAL_ONLY`), **`36` spesies ikan 3D** (`CMD 3001–3036`), **`15` joran 3D**, **`10` pelampung kosmetik 3D** (`CMD 2101–2110`), Hub 54-slot berlukis, **Scales** (`/fish scales`), mata uang **Entropy** (`/fish gut`), **8 Rod Augments** (`/fish augment`), Daily Bounties (`/fish bounty`), Global Surge (`/fish surge`), turnamen Derby (`/fish derby`), Fishing Vault 1–30 halaman, integrasi zona WorldEdit + Community Aura, F2P Auto-Trash + Sovereign+ Auto-Sell overflow, serta integrasi V5.6 (6 bingkai tooltip rarity, toast tangkapan langka, dan 3D floating catch text via `ApexsionsCoreProvider.get()`).
+`ApexsionsFishing` menyediakan pengalaman **Ultimate Fusion Fishing**: memancing manual dengan **Minigame HUD Pixel-Art 4-Mode** (`BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`, QTE `DIRECTION_DANCE`) yang mengunci `ActionBarArbiter` P4, **3-class Hybrid Auto-Catch** (`NATIVE`, `RANK_HYBRID`, `MANUAL_ONLY`), **`48` spesies Pure Roblox Fisch V3** (`CMD 3001–3048`, Water/Lava/Void `128×128`), **`15` joran**, **`10` pelampung kosmetik** (`CMD 2101–2110`), Hub 3-tingkat berlukis + **Kios Dermaga (`/fish kiosk`)**, **`FishLeapAnimator` (`1.4×–3.2×`)**, panduan **`/fish guide [1..4]` + Web Codex (`/guide/fishing`)**, **Scales** (`/fish scales`), mata uang **Entropy** (`/fish gut`), **6 Entropy Skills**, **10 Rod Augments** (`/fish augment`), Delivery/Fishfinder/Angler Gear/Fish Trap/Fishing Totem, Daily Bounties (`/fish bounty`), Global Surge (`/fish surge`), turnamen Derby 5-mode (`/fish derby`), Fishing Vault 1–30 halaman, integrasi zona WorldEdit + Community Aura, F2P Auto-Trash + Sovereign+ Auto-Sell overflow, serta integrasi V5.6 (6 bingkai tooltip rarity, toast tangkapan langka, dan floating catch text via `ApexsionsCoreProvider.get()`).
 
 ---
 
-## 2. Tabel Spesies & Rarity 6-Tier (`loot.yml` — `36` Spesies 3D)
+## 2. Tabel Spesies & Rarity 6-Tier (`loot.yml` — `48` Spesies Pure Roblox Fisch V3)
 
-Katalog V5.3–V5.6 memuat **`36` spesies ikan 3D (`CMD 3001–3036`)** lintas 6 tier rarity (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `SECRET`) berbasis distribusi bobot Gaussian. Setiap lemparan menggulung kategori loot bawaan (`55%` Ikan, `30%` Sampah Laut, `15%` Harta Karun) yang dimodifikasi oleh keberuntungan pancingan, augment joran, dan zona memancing. Harta karun berupa `ENCHANTED_BOOK`, `FISHING_ROD`, dan `BOW` otomatis dibekali enchantment vanilla valid.
+Katalog V5.9–V6.3 memuat **`48` spesies ikan Pure Roblox Fisch V3 (`CMD 3001–3048`, Water/Lava/Void `128×128`)** lintas 6 tier rarity (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `SECRET`) berbasis distribusi bobot Gaussian. Setiap lemparan menggulung kategori loot bawaan (`55%` Ikan, `30%` Sampah Laut, `15%` Harta Karun) yang dimodifikasi oleh keberuntungan pancingan, augment joran, dan zona memancing. Harta karun berupa `ENCHANTED_BOOK`, `FISHING_ROD`, dan `BOW` otomatis dibekali enchantment vanilla valid.
 
-*(15 spesies inti klasik di bawah tetap menjadi tulang punggung katalog, dilengkapi 21 spesies ekspansi 3D V5.3 di `loot.yml` — total `36` spesies):*
+*(15 spesies inti klasik di bawah tetap menjadi tulang punggung katalog, dilengkapi 33 spesies ekspansi Air/Lava/Void di `loot.yml` — total `48` spesies):*
 
 | Tier | Spesies (`loot.yml`) | Rentang Bobot Normal | Harga Dasar (`base-price`) |
 | :--- | :--- | :---: | :---: |
@@ -48,20 +48,20 @@ Penjualan melalui `/fish sell` menyalurkan pendapatan dalam mata uang **Rupiah**
 
 ---
 
-## 4. Pancingan 3D, Hybrid Auto-Catch, Pelampung 3D, Entropy & 8 Augment
+## 4. Pancingan, Hybrid Auto-Catch, Pelampung, Entropy & 10 Augment
 
-### Ekspansi Katalog V5.3–V5.6 (`rods.yml`, `baits.yml`, & Cosmetics)
-- **`15` Joran 3D (Fisch-Inspired):** Terbagi ke dalam **3 kelas Hybrid Auto-Catch**:
+### Ekspansi Katalog V5.3–V6.3 (`rods.yml`, `baits.yml`, & Cosmetics)
+- **`15` Joran (Fisch-Inspired):** Terbagi ke dalam **3 kelas Hybrid Auto-Catch**:
   - `NATIVE`: Selalu mendukung Auto-Catch (termasuk `standard_autocatch` & `lucky_autocatch`).
   - `RANK_HYBRID`: Membuka Auto-Catch bertahap berdasarkan rank (`Trident Rod` `Ascendant+`, `Rod of the Depths` `Archon+`, `Galaxy Astral Rod` `Emperor+`).
   - `MANUAL_ONLY`: Khusus minigame manual (`apexsions.fishing.autofish.bypass`, `default: false` termasuk OP).
-- **`10` Pelampung Kosmetik 3D (`CMD 2101–2110`):** Terpisah dari joran, dibuka/diberikan via `/fish bobber give`, terisolasi aman untuk Bedrock.
-- **Minigame HUD Pixel-Art 3-Mode (V5.4):** `BAR_BALANCE`, `REEL_TENSION`, dan `TIMING_ZONE` dengan penguncian `ActionBarArbiter` P4 (menunda banner wilayah dan toast non-kritis hingga tangkapan selesai).
-- **Scales, Entropy & 8 Rod Augments (V5.4):** Timbang/evaluasi ikan (`/fish scales`), potong ikan menjadi **Entropy** (`/fish gut`), lalu pasang hingga **8 Augment Joran** (`/fish augment`).
+- **`10` Pelampung Kosmetik (`CMD 2101–2110`):** Terpisah dari joran, dibuka/diberikan via `/fish bobber give`, terisolasi aman untuk Bedrock.
+- **Minigame HUD Pixel-Art 4-Mode (V5.4–V5.9):** `BAR_BALANCE`, `REEL_TENSION`, `TIMING_ZONE`, dan QTE `DIRECTION_DANCE` dengan penguncian `ActionBarArbiter` P4 (menunda banner wilayah dan toast non-kritis hingga tangkapan selesai).
+- **Scales, Entropy, 6 Entropy Skills & 10 Rod Augments (V5.4–V5.9):** Timbang/evaluasi ikan (`/fish scales`), potong ikan menjadi **Entropy** (`/fish gut`), buka **6 Entropy Skills**, lalu pasang hingga **10 Augment Joran** (`/fish augment`).
 - **Auto-Trash & Overflow Auto-Sell:** Auto-Trash sampah laut gratis untuk semua pemain; Auto-Sell saat Inventori + Vault penuh khusus `Sovereign+` (`apexsions.fishing.autosell.overflow`, selalu melindungi tangkapan `LEGENDARY`/`SECRET`).
-- **Event & Misi:** Daily Bounties (`/fish bounty`), Global Fishing Surge (`/fish surge`), turnamen Derby (`/fish derby`), dan alert DiscordSRV untuk tangkapan langka.
+- **Event & Misi:** Daily Bounties (`/fish bounty`), Global Fishing Surge (`/fish surge`), turnamen Derby 5-mode (`/fish derby`), dan alert DiscordSRV untuk tangkapan langka.
 - **Upgrade V6.3 (Fisch V3, FishLeap Sinematik & Kios Dermaga):**
-  - **`48/48` Spesies Fisch V3 (`CMD 3001–3048`):** Seluruh atlas & model ikan Air/Lava/Void diganti ke paket `128×128` cel-shaded mulus di RP V6.3 (`apexsions-rp-a9f89b73.zip`).
+  - **`48/48` Spesies Fisch V3 (`CMD 3001–3048`):** Seluruh atlas & model ikan Air/Lava/Void diganti ke paket `128×128` cel-shaded mulus di RP V6.3 (`apexsions-rp-a9f89b73.zip`); RP V6.4 (`apexsions-rp-dbb1033b.zip`) mempertahankan seluruh aset `48/48` Fisch V3 identik byte-per-byte.
   - **`FishLeapAnimator` (`1.4×–3.2×`):** Lompatan tangkapan berbasis `ItemDisplay` khusus Java (`COMMON`/`UNCOMMON` `1.4×`, `RARE` `1.8×`, `EPIC` `2.2×`, `LEGENDARY` `2.8×`, `SECRET` `3.2×`, `14–18` tick parabola), partikel & suara habitat untuk Bedrock, serta flush sinkron saat quit/shutdown (`shutdownSync()`).
   - **Kios Dermaga (`/fish kiosk`):** Implementasi `FishingKioskProvider` di atas `WorldKioskEngine` SPI `ApexsionsCore` (`4` tab: `JORAN`, `UMPAN & CHUM`, `PELAMPUNG`, `PASAR IKAN`, penjualan atomik slot `0..35` melindungi offhand, tombol akses cepat slot `48` di `/fish`).
 

@@ -386,7 +386,7 @@ Engine utilitas resolusi nama pemain serbaguna (`com.apexsions.core.util.PlayerR
 
 ---
 
-## ✨ 19. Armory Senjata (`/weapon`), `HMCCosmetics` Bridge, Kingdom HUD & V6.2 Combat Overhaul (V5.3–V6.2)
+## ✨ 19. Armory Senjata (`/weapon`), `HMCCosmetics` Bridge, Kingdom HUD, `WorldKioskEngine` & Combat VFX Overhaul (V5.3–V6.4)
 
 - **Armory Senjata (`/weapon`) & Skill Stack (V6.2–V6.4):** `59` senjata/alat/perisai terintegrasi dengan `MythicLib 1.7.1`, `MMOItems 6.10.1`, dan `MythicMobs 5.14.0` (`198` skill aktif, `49` mob). V6.4 menambahkan `AnimatedVfxSet` (`CMD 6101..6357`), pemutar 20-FPS `spawnFrameSequence`, **5-input `SkillTier`** (`SHIFT+LEFT_CLICK` **5 Forbidden Arts**: `JUDGMENT_CUT_END`, `CELESTIAL_ORBITAL_SANCTUM`, `CATACLYSM_METEOR_BARRAGE`, `ABYSSAL_TIDAL_VORTEX`, `GAIA_SOVEREIGN_PILLAR_STORM`; `SNEAK` barrier), **Living Passive Weapon Aura** (`/weapon aura`, TTL refreshed tiap 4 tick), pelacakan kill PDC-only untuk MMOItems, evolusi 3 tahap `sin_of_pride_s1..s3`, burst cap PvP `14.0` melee / `16.0` Forbidden Art, dan `33` SFX tempur `apexsions:combat.*`.
 - **Kosmetik (`/cosmetics`):** Native bridge `HMCCosmetics 2.9.3` (`69` kosmetik incl. `Zero Wings` `7027`, `Seraphim` `7028`, `Maji Radiant` `7029`, `Halo` `7124`, plus `16` skin armor `Oraxen`, `CosmeticDisplayManager` sebagai cadangan otomatis) & **8 Preset Full-Set Wardrobe** (`CosmeticSetWardrobeGUI`).

@@ -329,10 +329,11 @@ Modul `ApexsionsCore` mengintegrasikan sistem keamanan dan anti-cheat lapis pert
 
 ---
 
-## ✨ Ekspansi V5.3–V6.2 (Armory, `HMCCosmetics`, Kingdom HUD & Combat Overhaul)
+## ✨ Ekspansi V5.3–V6.4 (Armory, `HMCCosmetics`, Kingdom HUD, `WorldKioskEngine` & Multi-Frame Combat VFX)
 
 Dokumentasi menyeluruh fitur terbaru tersedia di [`docs/APEXSIONS_CORE.md`](../../../docs/APEXSIONS_CORE.md) dan [`DOKUMENTASI.md`](../../../DOKUMENTASI.md):
 
-- **Armory Senjata (`/weapon`), `HMCCosmetics 2.9.3` (`/cosmetics`) & V6.2 Combat Overhaul:** `53` senjata/alat/perisai (`MythicLib 1.7.1`, `MMOItems 6.10.1`, `MythicMobs 5.14.0` `193` skill), `MythicLibSkillVfxBridge`, tebasan dasar full-3D-aim tanpa sentak kamera, real `CooldownMap` ActionBar, SafeZone PvP cancel + burst cap `14.0`, `SOULKNIGHT_SPEAR` (`5086`) pada `NETHERITE_SWORD`, serta `65` kosmetik (`Oraxen` armor skins).
+- **Armory Senjata (`/weapon`, `/weapon aura`), `HMCCosmetics 2.9.3` (`/cosmetics`) & V6.2–V6.4 Combat VFX:** `59` senjata/alat/perisai (`MythicLib 1.7.1`, `MMOItems 6.10.1`, `MythicMobs 5.14.0` `198` skill), 5-input `SkillTier` (**5 Forbidden Arts** `SHIFT+LEFT_CLICK` + `SNEAK` barrier), VFX multi-frame 20-FPS (`CMD 6101..6357`), `33` SFX tempur `apexsions:combat.*`, Living Passive Weapon Aura, pelacakan kill PDC-only, evolusi 3 tahap `sin_of_pride_s1..s3`, `MythicLibSkillVfxBridge`, tebasan dasar full-3D-aim tanpa sentak kamera, real `CooldownMap` ActionBar, SafeZone PvP cancel + burst cap `14.0`/`16.0`, `SOULKNIGHT_SPEAR` (`5086`) pada `NETHERITE_SWORD`, serta `69` kosmetik (`Oraxen` armor skins + **8 Preset Full-Set Wardrobe**).
+- **V6.3 `WorldKioskEngine` SPI:** Mesin kios papan peta interaktif per-pemain (`4×3` virtual `GlowItemFrame` + `512×384` `Graphics2D`, PacketEvents `1.21.6+`, Java `ItemDisplay` `Z=+0.06`, `Shift 2×` tutup) diakses lintas-plugin lewat `ApexsionsCoreProvider.get()`.
 - **V5.5–V6.1 Custom HUD & Painted Menus (`/hud`):** BossBar kompas 16-sektor, Ribbon Banners, sprite artisan `kingdom_hud_v1` & container gelap, 5 placeholder PAPI (`%apexsions_icon_rupiah/diamond/entropy%`, `%apexsions_hud_zone/compass%`), dan relational `%rel_apexsions_rank_glyph%`.
 - **V5.6 7-Zone `ScreenChoreographer`:** `TooltipStyleManager` (6 bingkai 9-slice), `ActionBarArbiter` (`P4 > P3 > P2 > P1`), `NativeToastManager`, `NativeDialogManager` (`/apexdialogcb`, `/guide`, `/rules`), `FloatingCombatTextManager` (cap 80), `CombatHudService`, `ServerLinksManager` (`/links`), `ApexsionsAudioManager` (`/music`), serta `/ac portal|toast|dialog|tooltip|bossbanner`.

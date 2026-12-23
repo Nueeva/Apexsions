@@ -9,7 +9,7 @@ Dokumentasi lengkap dan terbaru modul **`ApexsionsFishing`** dikelola terpusat d
 ```text
 plugins/ApexsionsFishing/
 ├── config.yml        # Pengaturan AFK fishing, kedalaman air, batas vault, prefix & pesan
-├── loot.yml          # 36 spesies ikan 3D 6-tier (CMD 3001-3036), sampah laut, dan harta karun ber-enchant
+├── loot.yml          # 48 spesies ikan Fisch V3 6-tier (CMD 3001-3048, Water/Lava/Void), sampah laut, dan harta karun ber-enchant
 ├── rods.yml          # Katalog 15 pancingan 3D (3-class Hybrid Auto-Catch, enchantment & syarat level)
 ├── baits.yml         # Paket kuota umpan virtual (cache in-memory)
 ├── vault-prices.yml  # Harga ekspansi brankas halaman 2-30 (cache in-memory)
