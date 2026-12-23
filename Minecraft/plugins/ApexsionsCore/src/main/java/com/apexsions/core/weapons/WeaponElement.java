@@ -16,9 +16,9 @@ public enum WeaponElement {
             VfxModel.LIGHTNING_AURA,
             VfxModel.SHATTER_STORM,
             Particle.ELECTRIC_SPARK,
-            "littleroom_oathbreaker:sword_swing",
-            "littleroom_crownsplitter:halberd_strike",
-            "littleroom_crownsplitter:aoe_spell"
+            "apexsions:combat.warrior_slash",
+            "apexsions:combat.warrior_pierce",
+            "apexsions:combat.judgement_smash"
     ),
     SOLAR(
             VfxModel.SLASH_FIRE,
@@ -28,9 +28,9 @@ public enum WeaponElement {
             VfxModel.NOVA_EXPLOSION,
             VfxModel.SHATTER_FIRE,
             Particle.FLAME,
-            "littleroom_oathbreaker:sword_swing",
-            "littleroom_oathbreaker:sword_impact",
-            "littleroom_oathbreaker:ground_slash"
+            "apexsions:combat.warrior_slash",
+            "apexsions:combat.judgement_smash",
+            "apexsions:combat.judgement_leap"
     ),
     VERDANT(
             VfxModel.SLASH_VERDANT,
@@ -40,9 +40,9 @@ public enum WeaponElement {
             VfxModel.SPELL_HEAL,
             VfxModel.SHATTER_VERDANT,
             Particle.HAPPY_VILLAGER,
-            "littleroom_oathbreaker:sword_swing",
-            "littleroom_oathbreaker:sword_impact",
-            "littleroom_crownsplitter:spell_1"
+            "apexsions:combat.soul_swing",
+            "apexsions:combat.whirlwind",
+            "apexsions:combat.soul_stomp"
     ),
     VOID(
             VfxModel.SLASH_VOID,
@@ -52,9 +52,9 @@ public enum WeaponElement {
             VfxModel.VOID_SKULL,
             VfxModel.SHATTER_VOID,
             Particle.PORTAL,
-            "littleroom_oathbreaker:sword_swing",
-            "littleroom_oathbreaker:ghostsword_strike",
-            "littleroom_oathbreaker:ground_break"
+            "apexsions:combat.abyssion_slash",
+            "apexsions:combat.soul_skill",
+            "apexsions:combat.abyssion_wave"
     ),
     COSMIC(
             VfxModel.SLASH_STORM,
@@ -64,9 +64,9 @@ public enum WeaponElement {
             VfxModel.NOVA_EXPLOSION,
             VfxModel.SHATTER_VOID,
             Particle.END_ROD,
-            "littleroom_oathbreaker:sword_swing",
-            "littleroom_oathbreaker:ghostsword_strike",
-            "littleroom_crownsplitter:aoe_spell"
+            "apexsions:combat.abyssion_slash",
+            "apexsions:combat.abyssion_splash_big",
+            "apexsions:combat.judgement_smash"
     ),
     CRIMSON(
             VfxModel.SLASH_FIRE,
@@ -76,9 +76,9 @@ public enum WeaponElement {
             VfxModel.NOVA_EXPLOSION,
             VfxModel.SHATTER_FIRE,
             Particle.CRIMSON_SPORE,
-            "littleroom_oathbreaker:sword_swing",
-            "littleroom_crownsplitter:halberd_strike",
-            "littleroom_oathbreaker:ground_break"
+            "apexsions:combat.soul_swing",
+            "apexsions:combat.soul_weaponsmash",
+            "apexsions:combat.rampage"
     ),
     FROST(
             VfxModel.SLASH_STORM,
@@ -88,9 +88,9 @@ public enum WeaponElement {
             VfxModel.SPELL_ICE,
             VfxModel.SHATTER_STORM,
             Particle.SNOWFLAKE,
-            "littleroom_oathbreaker:sword_swing",
-            "littleroom_crownsplitter:spell_2",
-            "littleroom_crownsplitter:ground_break"
+            "apexsions:combat.abyssion_slash",
+            "apexsions:combat.abyssion_splash",
+            "apexsions:combat.abyssion_wave"
     );
 
     public final VfxModel slash;

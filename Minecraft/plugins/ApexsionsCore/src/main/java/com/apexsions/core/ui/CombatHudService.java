@@ -95,12 +95,17 @@ public class CombatHudService implements Listener {
     }
 
     public static @NotNull String formatTriggerHint(@Nullable Material material) {
-        if (material == null) return "[Klik Kanan]";
+        if (material == null) return "[Kanan · Shift+Kanan · Shift+Kiri]";
         return switch (material) {
             case BOW, CROSSBOW -> "[Panah · Shift+Kiri]";
             case SHIELD -> "[Tangkis · Shift+Kiri]";
-            default -> "[Klik Kanan · Shift+Kanan]";
+            default -> "[Kanan · Shift+Kanan · Shift+Kiri]";
         };
+    }
+
+    public void showCombatStatus(@NotNull Player player, @NotNull String badgeMiniMsg) {
+        if (!prefsStore.get(player.getUniqueId()).isCombatBarEnabled()) return;
+        arbiter.send(player, ActionBarArbiter.Priority.COMBAT, mm.deserialize(badgeMiniMsg), 25);
     }
 
     public void showWingCooldownBar(@NotNull Player player, @NotNull String abilityName, double remainingSec) {
@@ -195,7 +200,7 @@ public class CombatHudService implements Listener {
         try {
             if (!meta.hasCustomModelData()) return;
             int cmd = meta.getCustomModelData();
-            if (cmd < 5001 || cmd > 5086) return;
+            if (cmd < 5001 || cmd > 5099) return;
             String name = meta.hasDisplayName()
                     ? net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(meta.displayName())
                     : next.getType().name().toLowerCase(Locale.ROOT);

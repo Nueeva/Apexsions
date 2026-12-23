@@ -343,6 +343,7 @@ public class ApexsionsCorePlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(new com.apexsions.core.cosmetics.gui.CosmeticsGUIListener(), this);
 
             this.legendaryWeaponManager = new com.apexsions.core.weapons.LegendaryWeaponManager(this, this.vfxDisplayManager);
+            this.legendaryWeaponManager.start();
             Bukkit.getPluginManager().registerEvents(this.legendaryWeaponManager, this);
 
             this.mythicLibSkillVfxBridge = new com.apexsions.core.weapons.MythicLibSkillVfxBridge(this, this.legendaryWeaponManager);

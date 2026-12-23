@@ -150,6 +150,8 @@ public class CosmeticsMainGUI implements InventoryHolder {
         }
 
         boolean hmcActive = !bedrockViewer && plugin.getCosmeticDisplayManager() != null && plugin.getCosmeticDisplayManager().isHmcActive();
+        inventory.setItem(47, createSimpleBtn(Material.ARMOR_STAND, "<#f5c542><bold>Koleksi Set Penuh</bold></#f5c542>",
+                "<gray>Pasang 1-klik set Sayap, Mahkota, Armor, & Aura!</gray>"));
         inventory.setItem(48, createSimpleBtn(Material.LAVA_BUCKET, "<red><bold>Lepas Kategori Ini</bold></red>",
                 "<gray>Matikan kosmetik yang aktif di tab ini (Hal " + (page + 1) + "/" + totalPages + ").</gray>"));
         if (hmcActive) {
@@ -315,6 +317,11 @@ public class CosmeticsMainGUI implements InventoryHolder {
             page--;
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.15f);
             buildGUI();
+            return;
+        }
+        if (slot == 47) {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.25f);
+            new CosmeticSetWardrobeGUI(plugin, player, returnToAdminHub).open();
             return;
         }
         if (slot == 52) {

@@ -3,6 +3,7 @@ package com.apexsions.core.weapons;
 import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.security.MovementSecurityListener;
 import com.apexsions.core.ui.ActionBarArbiter;
+import com.apexsions.core.vfx.AnimatedVfxSet;
 import com.apexsions.core.vfx.SkillVfxModel;
 import com.apexsions.core.vfx.VfxDisplayManager;
 import com.apexsions.core.vfx.VfxModel;
@@ -34,24 +35,36 @@ import java.util.concurrent.ThreadLocalRandom;
 import static com.apexsions.core.weapons.WeaponSkillArchetype.*;
 
 /**
- * Choreographed Brutal-Legends / Viva-Fantasy / MMOItems-Pack Weapon Skills Engine.
+ * V6.4 Choreographed Brutal-Legends / Viva-Fantasy / Samus2002 Weapon Skills Engine.
  *
- * Maps all 31 Apexsions weapons to 9 distinct multi-stage dual-layer skill choreographies
- * (Java 3D sculpted props + 20FPS effects1 animations + Bedrock native RGB particles & vanilla audio).
- * Supports Admin visual-only SafeZone Lobby previews (0 damage, 0 knockback, 0 block modification)
- * and anti-one-shot PvP damage caps.
+ * Maps all 59 Apexsions weapons across 12 distinct multi-frame 3D combat archetypes
+ * AND 5 anime/Brutal-Legends Forbidden Arts (Shift + Left Click Ultimate), pairing
+ * Java-only 20-FPS ItemDisplay sequences + apexsions:combat.* SFX with crisp native
+ * RGB particle arcs and vanilla fallback audio for Bedrock players.
  */
 public class WeaponSkillEngine {
+
+    public enum SkillTier {
+        PRIMARY,
+        SECONDARY,
+        FORBIDDEN_ART
+    }
 
     public record WeaponSkillProfile(
             WeaponSkillArchetype skill1,
             WeaponSkillArchetype skill2,
+            ForbiddenArt forbiddenArt,
             SignaturePassive passive
-    ) {}
+    ) {
+        public WeaponSkillProfile(WeaponSkillArchetype skill1, WeaponSkillArchetype skill2, SignaturePassive passive) {
+            this(skill1, skill2, ForbiddenArt.NONE, passive);
+        }
+    }
 
     public static final int MAX_BLEED_STACKS = 5;
     public static final double MAX_PVP_SKILL1_DAMAGE = 9.0;
     public static final double MAX_PVP_ULTIMATE_DAMAGE = 14.0;
+    public static final double MAX_PVP_FORBIDDEN_DAMAGE = 16.0;
 
     private final ApexsionsCorePlugin plugin;
     private final VfxDisplayManager vfx;
@@ -69,80 +82,88 @@ public class WeaponSkillEngine {
     }
 
     private void registerAllWeaponProfiles() {
-        // 4 Apexsions V5.2 Hybrid-3D Signature Kingdom Weapons (Base + Awakened)
-        reg("stormbreaker",               CRESCENT_WAVE,   SKY_SWORD_RAIN,  SignaturePassive.CHAIN_LIGHTNING);
-        reg("stormbreaker_awakened",      CRESCENT_WAVE,   SKY_SWORD_RAIN,  SignaturePassive.CHAIN_LIGHTNING);
-        reg("solarflare_scythe",          CRESCENT_WAVE,   METEOR_CRASH,    SignaturePassive.NONE);
-        reg("solarflare_scythe_awakened", CRESCENT_WAVE,   METEOR_CRASH,    SignaturePassive.NONE);
-        reg("sylvan_fang_halberd",        PILLAR_DOMAIN,   PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("sylvan_fang_halberd_awakened", PILLAR_DOMAIN, PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("abyssal_trident",            SHADOW_DASH,     BLACK_HOLE,      SignaturePassive.NONE);
-        reg("abyssal_trident_awakened",   SHADOW_DASH,     BLACK_HOLE,      SignaturePassive.NONE);
+        // 4 Apexsions Signature Kingdom Weapons (Base + Awakened)
+        reg("stormbreaker",                 CRESCENT_WAVE,   SKY_SWORD_RAIN,  ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.CHAIN_LIGHTNING);
+        reg("stormbreaker_awakened",        CRESCENT_WAVE,   SKY_SWORD_RAIN,  ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.CHAIN_LIGHTNING);
+        reg("solarflare_scythe",            WHIRLWIND_BURST, METEOR_CRASH,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.NONE);
+        reg("solarflare_scythe_awakened",   WHIRLWIND_BURST, METEOR_CRASH,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.NONE);
+        reg("sylvan_fang_halberd",          PIERCE_IMPALE,   PILLAR_DOMAIN,   ForbiddenArt.GAIA_SOVEREIGN_PILLAR_STORM, SignaturePassive.NONE);
+        reg("sylvan_fang_halberd_awakened", PIERCE_IMPALE,   PILLAR_DOMAIN,   ForbiddenArt.GAIA_SOVEREIGN_PILLAR_STORM, SignaturePassive.NONE);
+        reg("abyssal_trident",              TIDAL_WAVE,      BLACK_HOLE,      ForbiddenArt.ABYSSAL_TIDAL_VORTEX,       SignaturePassive.NONE);
+        reg("abyssal_trident_awakened",     TIDAL_WAVE,      BLACK_HOLE,      ForbiddenArt.ABYSSAL_TIDAL_VORTEX,       SignaturePassive.NONE);
 
-        // 12 Brutal Legends F4 & EBT Animated 3D Weapons
-        reg("doombringer_greatsword",     CRESCENT_WAVE,   METEOR_CRASH,    SignaturePassive.NONE);
-        reg("blade_of_pride",             SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.NONE);
-        reg("gluttony_fang",              WHIRLWIND_BURST, BLACK_HOLE,      SignaturePassive.LIFESTEAL_DEVOUR);
-        reg("ravenous_evo",               WHIRLWIND_BURST, BLACK_HOLE,      SignaturePassive.LIFESTEAL_DEVOUR);
-        reg("envious_bow",                ARCANE_VOLLEY,   SKY_SWORD_RAIN,  SignaturePassive.CHAIN_LIGHTNING);
-        reg("envy_crossbow_evo",          ARCANE_VOLLEY,   SKY_SWORD_RAIN,  SignaturePassive.CHAIN_LIGHTNING);
-        reg("sloth_scepter",              ARCANE_VOLLEY,   PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("crimson_gladius",            WHIRLWIND_BURST, SHADOW_DASH,     SignaturePassive.HEMORRHAGE_BLEED);
-        reg("radiant_gauntlet",           SEISMIC_LEAP,    SEISMIC_LEAP,    SignaturePassive.NONE);
-        reg("avarice_greed",              WHIRLWIND_BURST, SKY_SWORD_RAIN,  SignaturePassive.MIDAS_GOLD_SPARK);
-        reg("wrath_cleaver",              CRESCENT_WAVE,   SEISMIC_LEAP,    SignaturePassive.EXECUTE_BELOW_30);
-        reg("imperial_pride",             SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.NONE);
+        // 12 Brutal Legends F4 & EBT Animated Weapons
+        reg("doombringer_greatsword",       CRESCENT_WAVE,   METEOR_CRASH,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.EXECUTE_BELOW_30);
+        reg("blade_of_pride",               SHADOW_DASH,     SKY_SWORD_RAIN,  ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.NONE);
+        reg("gluttony_fang",                CHAIN_PULL,      BLACK_HOLE,      ForbiddenArt.ABYSSAL_TIDAL_VORTEX,       SignaturePassive.LIFESTEAL_DEVOUR);
+        reg("ravenous_evo",                 CHAIN_PULL,      BLACK_HOLE,      ForbiddenArt.ABYSSAL_TIDAL_VORTEX,       SignaturePassive.LIFESTEAL_DEVOUR);
+        reg("envious_bow",                  ARCANE_VOLLEY,   SKY_SWORD_RAIN,  ForbiddenArt.NONE,                       SignaturePassive.CHAIN_LIGHTNING);
+        reg("envy_crossbow_evo",            ARCANE_VOLLEY,   SKY_SWORD_RAIN,  ForbiddenArt.NONE,                       SignaturePassive.CHAIN_LIGHTNING);
+        reg("sloth_scepter",                ARCANE_VOLLEY,   PILLAR_DOMAIN,   ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.NONE);
+        reg("crimson_gladius",              WHIRLWIND_BURST, SHADOW_DASH,     ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.HEMORRHAGE_BLEED);
+        reg("radiant_gauntlet",             SEISMIC_LEAP,    SKY_SWORD_RAIN,  ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.NONE);
+        reg("avarice_greed",                WHIRLWIND_BURST, CHAIN_PULL,      ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.MIDAS_GOLD_SPARK);
+        reg("wrath_cleaver",                CRESCENT_WAVE,   SEISMIC_LEAP,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.EXECUTE_BELOW_30);
+        reg("imperial_pride",               SHADOW_DASH,     SKY_SWORD_RAIN,  ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.NONE);
 
         // 7 Galaxy Combat Weapons + 4 Galaxy Cosmetic Tools
-        reg("galaxy_sword",               CRESCENT_WAVE,   METEOR_CRASH,    SignaturePassive.STARMARKED_EXPLOSION);
-        reg("galaxy_hammer",              SEISMIC_LEAP,    SEISMIC_LEAP,    SignaturePassive.STARMARKED_EXPLOSION);
-        reg("galaxy_claws",               SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.STARMARKED_EXPLOSION);
-        reg("galaxy_sickle",              WHIRLWIND_BURST, BLACK_HOLE,      SignaturePassive.STARMARKED_EXPLOSION);
-        reg("galaxy_mace",                WHIRLWIND_BURST, METEOR_CRASH,    SignaturePassive.STARMARKED_EXPLOSION);
-        reg("galaxy_wand",                ARCANE_VOLLEY,   BLACK_HOLE,      SignaturePassive.STARMARKED_EXPLOSION);
-        reg("galaxy_bow",                 ARCANE_VOLLEY,   METEOR_CRASH,    SignaturePassive.STARMARKED_EXPLOSION);
-        reg("galaxy_pickaxe",             COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
-        reg("galaxy_axe",                 COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
-        reg("galaxy_shovel",              COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
-        reg("galaxy_hoe",                 COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+        reg("galaxy_sword",                 CRESCENT_WAVE,   METEOR_CRASH,    ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.STARMARKED_EXPLOSION);
+        reg("galaxy_hammer",                SEISMIC_LEAP,    METEOR_CRASH,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.STARMARKED_EXPLOSION);
+        reg("galaxy_claws",                 SHADOW_DASH,     WHIRLWIND_BURST, ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.STARMARKED_EXPLOSION);
+        reg("galaxy_sickle",                CHAIN_PULL,      BLACK_HOLE,      ForbiddenArt.ABYSSAL_TIDAL_VORTEX,       SignaturePassive.STARMARKED_EXPLOSION);
+        reg("galaxy_mace",                  WHIRLWIND_BURST, METEOR_CRASH,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.STARMARKED_EXPLOSION);
+        reg("galaxy_wand",                  ARCANE_VOLLEY,   BLACK_HOLE,      ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.STARMARKED_EXPLOSION);
+        reg("galaxy_bow",                   ARCANE_VOLLEY,   METEOR_CRASH,    ForbiddenArt.NONE,                       SignaturePassive.STARMARKED_EXPLOSION);
+        reg("galaxy_pickaxe",               COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("galaxy_axe",                   COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("galaxy_shovel",                COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("galaxy_hoe",                   COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
 
-        // V5.3 Full The Earth Set (15 items: 10 Weapons/Bow/Crossbow + Shield + 4 Tools)
-        reg("earth_greatsword",           CRESCENT_WAVE,   PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("earth_rapier",               SHADOW_DASH,     WHIRLWIND_BURST, SignaturePassive.NONE);
-        reg("earth_dagger",               SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.NONE);
-        reg("earth_scythe",               WHIRLWIND_BURST, PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("earth_spear",                SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.NONE);
-        reg("earth_trident",              CRESCENT_WAVE,   PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("earth_hammer",               SEISMIC_LEAP,    SEISMIC_LEAP,    SignaturePassive.NONE);
-        reg("earth_staff",                ARCANE_VOLLEY,   PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("earth_bow",                  ARCANE_VOLLEY,   PILLAR_DOMAIN,   SignaturePassive.NONE);
-        reg("earth_crossbow",             ARCANE_VOLLEY,   SKY_SWORD_RAIN,  SignaturePassive.NONE);
-        reg("earth_shield",               COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
-        reg("earth_pickaxe",              COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
-        reg("earth_axe",                  COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
-        reg("earth_shovel",               COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
-        reg("earth_hoe",                  COSMETIC_PULSE,  COSMETIC_PULSE,  SignaturePassive.NONE);
+        // Full The Earth Set (15 items)
+        reg("earth_greatsword",             CRESCENT_WAVE,   PILLAR_DOMAIN,   ForbiddenArt.GAIA_SOVEREIGN_PILLAR_STORM, SignaturePassive.NONE);
+        reg("earth_rapier",                 PIERCE_IMPALE,   WHIRLWIND_BURST, ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.NONE);
+        reg("earth_dagger",                 SHADOW_DASH,     SKY_SWORD_RAIN,  ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.NONE);
+        reg("earth_scythe",                 WHIRLWIND_BURST, PILLAR_DOMAIN,   ForbiddenArt.GAIA_SOVEREIGN_PILLAR_STORM, SignaturePassive.NONE);
+        reg("earth_spear",                  PIERCE_IMPALE,   SKY_SWORD_RAIN,  ForbiddenArt.GAIA_SOVEREIGN_PILLAR_STORM, SignaturePassive.NONE);
+        reg("earth_trident",                TIDAL_WAVE,      PILLAR_DOMAIN,   ForbiddenArt.ABYSSAL_TIDAL_VORTEX,       SignaturePassive.NONE);
+        reg("earth_hammer",                 SEISMIC_LEAP,    PILLAR_DOMAIN,   ForbiddenArt.GAIA_SOVEREIGN_PILLAR_STORM, SignaturePassive.NONE);
+        reg("earth_staff",                  ARCANE_VOLLEY,   PILLAR_DOMAIN,   ForbiddenArt.GAIA_SOVEREIGN_PILLAR_STORM, SignaturePassive.NONE);
+        reg("earth_bow",                    ARCANE_VOLLEY,   PILLAR_DOMAIN,   ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("earth_crossbow",               ARCANE_VOLLEY,   SKY_SWORD_RAIN,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("earth_shield",                 COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("earth_pickaxe",                COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("earth_axe",                    COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("earth_shovel",                 COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
+        reg("earth_hoe",                    COSMETIC_PULSE,  COSMETIC_PULSE,  ForbiddenArt.NONE,                       SignaturePassive.NONE);
 
-        // V5.3 Galaxy Astral Dagger + Japanese Legends (3) + CorePack Magma Staff
-        reg("galaxy_dagger",              SHADOW_DASH,     BLACK_HOLE,      SignaturePassive.STARMARKED_EXPLOSION);
-        reg("samurai_katana",             SHADOW_DASH,     SKY_SWORD_RAIN,  SignaturePassive.HEMORRHAGE_BLEED);
-        reg("kitsune_shakujo",            ARCANE_VOLLEY,   METEOR_CRASH,    SignaturePassive.NONE);
-        reg("oni_kanabo",                 SEISMIC_LEAP,    SEISMIC_LEAP,    SignaturePassive.EXECUTE_BELOW_30);
-        reg("magma_staff",                ARCANE_VOLLEY,   METEOR_CRASH,    SignaturePassive.NONE);
+        // Galaxy Astral Dagger + Japanese Legends + CorePack Magma Staff
+        reg("galaxy_dagger",                SHADOW_DASH,     BLACK_HOLE,      ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.STARMARKED_EXPLOSION);
+        reg("samurai_katana",               SHADOW_DASH,     SKY_SWORD_RAIN,  ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.HEMORRHAGE_BLEED);
+        reg("kitsune_shakujo",              ARCANE_VOLLEY,   METEOR_CRASH,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.NONE);
+        reg("oni_kanabo",                   SEISMIC_LEAP,    WHIRLWIND_BURST, ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.EXECUTE_BELOW_30);
+        reg("magma_staff",                  ARCANE_VOLLEY,   METEOR_CRASH,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.NONE);
 
-        // V5.8 Soul Knight Boss Drop Weapons (5085..5086)
-        reg("soulknight_sword",           CRESCENT_WAVE,   SKY_SWORD_RAIN,  SignaturePassive.EXECUTE_BELOW_30);
-        reg("soulknight_spear",           SHADOW_DASH,     SEISMIC_LEAP,    SignaturePassive.STARMARKED_EXPLOSION);
+        // Soul Knight Boss Drop Weapons
+        reg("soulknight_sword",             CRESCENT_WAVE,   SKY_SWORD_RAIN,  ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.EXECUTE_BELOW_30);
+        reg("soulknight_spear",             PIERCE_IMPALE,   SEISMIC_LEAP,    ForbiddenArt.ABYSSAL_TIDAL_VORTEX,       SignaturePassive.STARMARKED_EXPLOSION);
+
+        // V6.4 Brutal Legends Playlist Missing Originals (CMD 5087..5092)
+        reg("celestial_scythe_antares",     WHIRLWIND_BURST, CHAIN_PULL,      ForbiddenArt.JUDGMENT_CUT_END,           SignaturePassive.HEMORRHAGE_BLEED);
+        reg("darkness_blood_sword",         TIDAL_WAVE,      SEISMIC_LEAP,    ForbiddenArt.CATACLYSM_METEOR_BARRAGE,   SignaturePassive.LIFESTEAL_DEVOUR);
+        reg("sin_of_pride_s1",              PIERCE_IMPALE,   SKY_SWORD_RAIN,  ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.NONE);
+        reg("sin_of_pride_s2",              SHADOW_DASH,     SKY_SWORD_RAIN,  ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.EXECUTE_BELOW_30);
+        reg("sin_of_pride_s3",              CRESCENT_WAVE,   BLACK_HOLE,      ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.EXECUTE_BELOW_30);
+        reg("maji_radiant_blade",           CRESCENT_WAVE,   SKY_SWORD_RAIN,  ForbiddenArt.CELESTIAL_ORBITAL_SANCTUM,  SignaturePassive.CHAIN_LIGHTNING);
     }
 
-    private void reg(String id, WeaponSkillArchetype s1, WeaponSkillArchetype s2, SignaturePassive passive) {
-        profiles.put(id.toLowerCase(Locale.ROOT), new WeaponSkillProfile(s1, s2, passive));
+    private void reg(String id, WeaponSkillArchetype s1, WeaponSkillArchetype s2, ForbiddenArt fa, SignaturePassive passive) {
+        profiles.put(id.toLowerCase(Locale.ROOT), new WeaponSkillProfile(s1, s2, fa, passive));
     }
 
     public WeaponSkillProfile getProfile(String weaponId) {
-        if (weaponId == null) return new WeaponSkillProfile(CRESCENT_WAVE, METEOR_CRASH, SignaturePassive.NONE);
+        if (weaponId == null) return new WeaponSkillProfile(CRESCENT_WAVE, METEOR_CRASH, ForbiddenArt.CATACLYSM_METEOR_BARRAGE, SignaturePassive.NONE);
         return profiles.getOrDefault(weaponId.toLowerCase(Locale.ROOT),
-                new WeaponSkillProfile(CRESCENT_WAVE, METEOR_CRASH, SignaturePassive.NONE));
+                new WeaponSkillProfile(CRESCENT_WAVE, METEOR_CRASH, ForbiddenArt.CATACLYSM_METEOR_BARRAGE, SignaturePassive.NONE));
     }
 
     public Map<String, WeaponSkillProfile> getAllProfiles() {
@@ -172,6 +193,11 @@ public class WeaponSkillEngine {
     public static double computeCappedPvpDamage(double rawDamage, boolean ultimate) {
         double scaled = Math.max(0.0, rawDamage) * 0.65;
         return Math.min(ultimate ? MAX_PVP_ULTIMATE_DAMAGE : MAX_PVP_SKILL1_DAMAGE, scaled);
+    }
+
+    public static double computeCappedPvpForbiddenDamage(double rawDamage) {
+        double scaled = Math.max(0.0, rawDamage) * 0.65;
+        return Math.min(MAX_PVP_FORBIDDEN_DAMAGE, scaled);
     }
 
     public static int advanceBleedStacks(int current) {
@@ -213,6 +239,13 @@ public class WeaponSkillEngine {
         applyElementalStatus(el, target, ultimate);
     }
 
+    private void applyForbiddenDamage(LivingEntity target, Player caster, WeaponElement el, double rawDmg, boolean visualOnly) {
+        if (!canHarm(target, caster, visualOnly)) return;
+        double dmg = (target instanceof Player) ? computeCappedPvpForbiddenDamage(rawDmg) : rawDmg;
+        target.damage(dmg, caster);
+        applyElementalStatus(el, target, true);
+    }
+
     private void applyElementalStatus(WeaponElement el, LivingEntity target, boolean ultimate) {
         int dur = ultimate ? 90 : 55;
         switch (el) {
@@ -247,7 +280,7 @@ public class WeaponSkillEngine {
                     vfx.spawnSkillProp(hitLoc, SkillVfxModel.BLOOD_SPLATTER, 1.85f, 16, Display.Billboard.CENTER);
                     vfx.spawnSkillProp(hitLoc.clone().add(0, 0.4, 0), SkillVfxModel.DEATH_MARK, 1.6f, 18, Display.Billboard.CENTER);
                     vfx.spawnParticleSphere(hitLoc, elementDust(WeaponElement.CRIMSON, 1.3f), 1.4, 24);
-                    vfx.playLayeredSound(hitLoc, "littleroom_crownsplitter:halberd_strike", Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.9f, 0.85f);
+                    vfx.playLayeredSound(hitLoc, "apexsions:combat.soul_weaponsmash", Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.9f, 0.85f);
                     applySkillDamage(target, attacker, WeaponElement.CRIMSON, 7.0, false, false);
                     sendCombatBar(attacker, "<red><bold>HEMORRHAGE BURST!</bold></red> <gray>(5/5 Stack)</gray>", 30);
                 } else {
@@ -255,7 +288,12 @@ public class WeaponSkillEngine {
                     sendCombatBar(attacker, "<red>Bleed Stack:</red> <white>" + next + "/" + MAX_BLEED_STACKS + "</white>", 25);
                 }
             }
-            case STARMARKED_EXPLOSION -> starMarkedUntil.put(target.getUniqueId(), System.currentTimeMillis() + 8000L);
+            case STARMARKED_EXPLOSION -> {
+                starMarkedUntil.put(target.getUniqueId(), System.currentTimeMillis() + 8000L);
+                if (plugin.getCombatHudService() != null) {
+                    plugin.getCombatHudService().showCombatStatus(attacker, "<light_purple>✦ Star-Marked!</light_purple>");
+                }
+            }
             case CHAIN_LIGHTNING -> {
                 if (ThreadLocalRandom.current().nextInt(3) == 0) {
                     int chained = 0;
@@ -285,7 +323,7 @@ public class WeaponSkillEngine {
             Location loc = victim.getLocation().add(0, 1.0, 0);
             vfx.spawnSkillProp(loc, SkillVfxModel.EXPLOSION_COSMIC, 2.0f, 18, Display.Billboard.CENTER);
             vfx.spawnParticleSphere(loc, elementDust(WeaponElement.COSMIC, 1.4f), 2.2, 28);
-            vfx.playLayeredSound(loc, "littleroom_crownsplitter:aoe_spell", Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.2f);
+            vfx.playLayeredSound(loc, "apexsions:combat.abyssion_splash_big", Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.2f);
             for (Entity e : loc.getWorld().getNearbyEntities(loc, 3.8, 3.0, 3.8)) {
                 if (e instanceof LivingEntity nearby && !nearby.getUniqueId().equals(victim.getUniqueId())) {
                     applySkillDamage(nearby, killer, WeaponElement.COSMIC, 6.0, false, false);
@@ -294,7 +332,7 @@ public class WeaponSkillEngine {
         }
     }
 
-    // --- Active Skill 1 & Ultimate Dispatcher ---
+    // --- Active Skill 1, Skill 2 & Forbidden Art Dispatcher ---
 
     public void castSkill(Player caster, LegendaryWeaponDef def, boolean ultimate, boolean visualOnly) {
         if (caster == null || def == null || !plugin.isEnabled()) return;
@@ -313,6 +351,9 @@ public class WeaponSkillEngine {
             case PILLAR_DOMAIN -> execPillarDomain(caster, def, rawDmg, ultimate, visualOnly);
             case WHIRLWIND_BURST -> execWhirlwindBurst(caster, def, rawDmg, ultimate, visualOnly);
             case ARCANE_VOLLEY -> execArcaneVolley(caster, def, rawDmg, ultimate, visualOnly);
+            case TIDAL_WAVE -> execTidalWave(caster, def, rawDmg, ultimate, visualOnly);
+            case PIERCE_IMPALE -> execPierceImpale(caster, def, rawDmg, ultimate, visualOnly);
+            case CHAIN_PULL -> execChainPull(caster, def, rawDmg, ultimate, visualOnly);
             case COSMETIC_PULSE -> {
                 Location l = caster.getLocation().add(0, 1.1, 0);
                 vfx.spawnBillboardVfx(l, VfxModel.SPARKLE_BURST, 1.4f, 16, Display.Billboard.CENTER);
@@ -324,24 +365,160 @@ public class WeaponSkillEngine {
         if (visualOnly) {
             sendCombatBar(caster, "<aqua>[Preview Lobby]</aqua> <gold><bold>" + skillName + "</bold></gold> <gray>(0 DMG)</gray>", 35);
         } else if (ultimate) {
-            sendCombatBar(caster, "<gold><bold>ULTIMATE:</bold></gold> <white>" + skillName + "</white>", 35);
+            sendCombatBar(caster, "<gold><bold>SKILL 2:</bold></gold> <white>" + skillName + "</white>", 35);
         } else {
             sendCombatBar(caster, "<#f5c542>" + skillName + "</#f5c542> <gray>diaktifkan!</gray>", 30);
         }
     }
 
+    public void execForbiddenArt(Player caster, LegendaryWeaponDef def, boolean visualOnly) {
+        if (caster == null || def == null || vfx == null || !plugin.isEnabled()) return;
+        ForbiddenArt art = getProfile(def.id()).forbiddenArt();
+        if (art == ForbiddenArt.NONE) {
+            castSkill(caster, def, true, visualOnly);
+            return;
+        }
+        WeaponElement el = def.element();
+        Particle.DustOptions dust = elementDust(el, 1.5f);
+        double rawDmg = 18.0 + def.bonusDamage() * 2.4;
+        Vector rawFwd = caster.getEyeLocation().getDirection().setY(0);
+        Vector fwd = (rawFwd.lengthSquared() < 0.01 ? new Vector(0, 0, 1) : rawFwd).normalize();
+        Location front = caster.getLocation().add(fwd.clone().multiply(4.6));
+
+        grantMobilityGrace(caster, 4500L);
+
+        switch (art) {
+            case JUDGMENT_CUT_END -> {
+                vfx.playAnimatedRuneCircle(front, el, dust, 2.8f, 4.5, 36);
+                vfx.playLayeredSound(front, "apexsions:combat.abyssion_slash", Sound.ENTITY_WITHER_SPAWN, 0.85f, 1.35f);
+                vfx.spawnAnimeCutBarrage(front, el, 4.4, 12, 22, () -> {
+                    vfx.playAnimatedCrossSlash(caster, el, 2.15f);
+                    vfx.spawnGroundShatter(front, el.shatter, 1.8f, 34);
+                    vfx.playLayeredSound(front, "apexsions:combat.judgement_smash", Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 0.95f);
+                    for (Entity e : front.getWorld().getNearbyEntities(front, 5.2, 3.8, 5.2)) {
+                        if (e instanceof LivingEntity t) applyForbiddenDamage(t, caster, el, rawDmg, visualOnly);
+                    }
+                });
+            }
+            case CELESTIAL_ORBITAL_SANCTUM -> {
+                Location center = caster.getLocation().clone();
+                vfx.playAnimatedRuneCircle(center, el, dust, 3.0f, 4.8, 42);
+                vfx.playLayeredSound(center, "apexsions:combat.judgement_leap", Sound.BLOCK_BEACON_ACTIVATE, 0.95f, 1.25f);
+                var swordProp = AnimatedVfxSet.createShardItem(AnimatedVfxSet.judgementSwordFrames(el)[0]);
+                vfx.spawnOrbitingPropRing(center, swordProp, dust, 8, 2.9, 1.15f, 28, release -> {
+                    vfx.spawnParticleRing(release, dust, 1.5, 14);
+                    vfx.spawnSkillProp(release, SkillVfxModel.RADIANT_BURST, 1.9f, 12, Display.Billboard.CENTER);
+                    vfx.playLayeredSound(release, "apexsions:combat.warrior_pierce", Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.65f, 1.2f);
+                    for (Entity e : release.getWorld().getNearbyEntities(release, 3.2, 3.0, 3.2)) {
+                        if (e instanceof LivingEntity t) applyForbiddenDamage(t, caster, el, rawDmg * 0.45, visualOnly);
+                    }
+                });
+            }
+            case CATACLYSM_METEOR_BARRAGE -> {
+                vfx.playAnimatedRuneCircle(front, el, dust, 3.3f, 5.4, 48);
+                vfx.playLayeredSound(front, "apexsions:combat.rampage", Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.7f);
+                double[][] drops = {{0, 0, -4, -3}, {2.8, -1.8, -3, 2.5}, {-2.6, 2.1, 3, -3.5}, {1.6, 3.0, -2, 3.2}, {-3.1, -1.5, 2.8, 2.4}, {0.4, -3.1, 0, 4.0}};
+                SkillVfxModel meteor = (el == WeaponElement.COSMIC || el == WeaponElement.VOID) ? SkillVfxModel.METEOR_COSMIC : SkillVfxModel.METEOR_FIRE;
+                SkillVfxModel boom = (el == WeaponElement.CRIMSON) ? SkillVfxModel.EXPLOSION_CRIMSON
+                        : (el == WeaponElement.COSMIC || el == WeaponElement.VOID ? SkillVfxModel.EXPLOSION_COSMIC : SkillVfxModel.EXPLOSION_SOLAR);
+                for (int i = 0; i < drops.length; i++) {
+                    final int idx = i;
+                    Location land = front.clone().add(drops[i][0], 0.0, drops[i][1]);
+                    vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (!plugin.isEnabled()) return;
+                        vfx.spawnFallingSkyProp(land, meteor, dust, el.particle, 14.0, drops[idx][2], drops[idx][3], 11, 2.0f, true, () -> {
+                            vfx.spawnSkillProp(land.clone().add(0, 1.5, 0), boom, 2.9f, 20, Display.Billboard.CENTER);
+                            vfx.spawnGroundShatter(land, el.shatter, 1.7f, 34);
+                            vfx.playLayeredSound(land, "apexsions:combat.soul_weaponsmash", Sound.ENTITY_GENERIC_EXPLODE, 0.95f, 0.8f + idx * 0.06f);
+                            for (Entity e : land.getWorld().getNearbyEntities(land, 4.2, 3.4, 4.2)) {
+                                if (e instanceof LivingEntity t) applyForbiddenDamage(t, caster, el, rawDmg * 0.48, visualOnly);
+                            }
+                        });
+                    }, 2L + idx * 4L));
+                }
+            }
+            case ABYSSAL_TIDAL_VORTEX -> {
+                vfx.playAnimatedRuneCircle(front, el, dust, 3.1f, 5.2, 44);
+                vfx.spawnTidalWaveSweep(caster.getLocation().add(0, 0.8, 0), fwd, el, 2.6f, 14, null);
+                vfx.playLayeredSound(front, "apexsions:combat.abyssion_wave", Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 0.8f);
+                vfx.spawnBlackHoleVortex(front, SkillVfxModel.VORTEX_RING, SkillVfxModel.CHARGE_RING_VIOLET, dust, 5.0, 36,
+                        () -> {
+                            if (visualOnly) return;
+                            Location pull = front.clone().add(0, 1.1, 0);
+                            for (Entity e : front.getWorld().getNearbyEntities(front, 6.8, 4.2, 6.8)) {
+                                if (e instanceof LivingEntity t && canHarm(t, caster, false)) {
+                                    Vector pv = pull.toVector().subtract(t.getLocation().toVector());
+                                    if (pv.lengthSquared() > 0.35) t.setVelocity(pv.normalize().multiply(0.46).setY(0.12));
+                                }
+                            }
+                        },
+                        () -> {
+                            vfx.playAnimatedWhirlwind(front, el, 2.5f, 2);
+                            vfx.spawnGroundShatter(front, el.shatter, 1.85f, 34);
+                            vfx.playLayeredSound(front, "apexsions:combat.abyssion_splash_big", Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.85f);
+                            for (Entity e : front.getWorld().getNearbyEntities(front, 5.8, 3.8, 5.8)) {
+                                if (e instanceof LivingEntity t) applyForbiddenDamage(t, caster, el, rawDmg, visualOnly);
+                            }
+                        });
+            }
+            case GAIA_SOVEREIGN_PILLAR_STORM -> {
+                Location center = caster.getLocation().clone();
+                vfx.playAnimatedRuneCircle(center, el, dust, 3.1f, 5.0, 44);
+                vfx.playAnimatedShieldBarrier(center.clone().add(0, 1.1, 0), caster.getLocation().getYaw(), 1.45f, 28);
+                vfx.spawnRisingPillarRing(center, SkillVfxModel.THORN_SPIRE, dust, 6, 3.0, 1.45f, 38);
+                vfx.playLayeredSound(center, "apexsions:combat.soul_stomp", Sound.ENTITY_EVOKER_FANGS_ATTACK, 1.0f, 0.9f);
+                vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (!plugin.isEnabled()) return;
+                    vfx.spawnRisingPillarRing(center, SkillVfxModel.THORN_SPIRE, dust, 8, 5.0, 1.75f, 38);
+                    vfx.spawnParticleRing(center.clone().add(0, 0.3, 0), dust, 5.2, 28);
+                    for (Entity e : center.getWorld().getNearbyEntities(center, 6.0, 3.8, 6.0)) {
+                        if (e instanceof LivingEntity t) applyForbiddenDamage(t, caster, el, rawDmg, visualOnly);
+                    }
+                }, 8L));
+            }
+            default -> {}
+        }
+
+        sendCombatBar(caster,
+                visualOnly
+                        ? "<aqua>[Preview Lobby]</aqua> <light_purple><bold>✦ FORBIDDEN ART</bold></light_purple> <gray>(0 DMG)</gray>"
+                        : "<light_purple><bold>✦ FORBIDDEN ART:</bold></light_purple> <white>" + formatArtLabel(art) + "</white>",
+                40);
+    }
+
+    private static String formatArtLabel(ForbiddenArt art) {
+        return switch (art) {
+            case JUDGMENT_CUT_END -> "Judgment Cut End";
+            case CELESTIAL_ORBITAL_SANCTUM -> "Celestial Orbital Sanctum";
+            case CATACLYSM_METEOR_BARRAGE -> "Cataclysm Meteor Barrage";
+            case ABYSSAL_TIDAL_VORTEX -> "Abyssal Tidal Vortex";
+            case GAIA_SOVEREIGN_PILLAR_STORM -> "Gaia Sovereign Pillar Storm";
+            default -> "Ultimate";
+        };
+    }
+
+    /** Backward-compatible overload delegating to {@link #playMmoSkillVisual(Player, LegendaryWeaponDef, SkillTier)}. */
+    public void playMmoSkillVisual(Player caster, LegendaryWeaponDef def, boolean ultimate) {
+        playMmoSkillVisual(caster, def, ultimate ? SkillTier.SECONDARY : SkillTier.PRIMARY);
+    }
+
     /**
      * Pure visual choreography bridge invoked when MMOItems/MythicLib casts an active weapon skill.
-     * Deals 0 damage, 0 knockback, 0 caster velocity mutations, and 0 ActionBar overrides so
-     * MythicMobs owns all gameplay balance while players still see crisp custom skill animations.
+     * Deals 0 damage, 0 knockback, and 0 caster velocity mutations so MythicMobs owns balance.
      */
-    public void playMmoSkillVisual(Player caster, LegendaryWeaponDef def, boolean ultimate) {
+    public void playMmoSkillVisual(Player caster, LegendaryWeaponDef def, SkillTier tier) {
         if (caster == null || def == null || vfx == null || !plugin.isEnabled()) return;
         long now = System.currentTimeMillis();
         Long readyAt = mmoVisualCooldowns.get(caster.getUniqueId());
         if (readyAt != null && now < readyAt) return;
         mmoVisualCooldowns.put(caster.getUniqueId(), now + 350L);
 
+        if (tier == SkillTier.FORBIDDEN_ART) {
+            execForbiddenArt(caster, def, true);
+            return;
+        }
+
+        boolean ultimate = (tier == SkillTier.SECONDARY);
         WeaponSkillProfile profile = getProfile(def.id());
         WeaponSkillArchetype archetype = ultimate ? profile.skill2() : profile.skill1();
         WeaponElement el = def.element();
@@ -353,52 +530,36 @@ public class WeaponSkillEngine {
         switch (archetype) {
             case CRESCENT_WAVE -> {
                 Location start = caster.getLocation().add(0, 1.15, 0).add(fwd.clone().multiply(1.0));
-                var waveItem = (el == WeaponElement.SOLAR || el == WeaponElement.CRIMSON)
-                        ? SkillVfxModel.FIRE_WAVE.createDisplayItem()
-                        : el.slash.createDisplayItem();
-                vfx.spawnDiagonalSlash(caster, el.slash, false, 1.55f);
-                vfx.spawnFlyingWaveProjectile(start, fwd, waveItem, dust, el.particle, 1.75f, 0.95, 11, null);
+                vfx.playAnimatedSlash(caster, el, false, 1.7f, 0f);
+                vfx.spawnTidalWaveSweep(start, fwd, el, 1.85f, 11, null);
                 vfx.playLayeredSound(start, el.impactSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.75f, 0.95f);
             }
             case SHADOW_DASH -> {
-                Location origin = caster.getLocation().clone();
-                SkillVfxModel portal = (el == WeaponElement.COSMIC || el == WeaponElement.STORM)
-                        ? SkillVfxModel.WARP_PORTAL_CYAN : SkillVfxModel.WARP_PORTAL_VIOLET;
-                vfx.spawnSkillProp(origin.clone().add(0, 1.1, 0), portal, 1.8f, 14, Display.Billboard.CENTER);
-                vfx.spawnParticleRing(origin.clone().add(0, 0.3, 0), dust, 1.5, 16);
+                vfx.playAnimatedCharge(caster, el, 1.65f);
                 for (int step = 1; step <= 2; step++) {
-                    final int s = step;
                     vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
                         if (!plugin.isEnabled() || !caster.isOnline()) return;
-                        Location cur = caster.getLocation();
-                        vfx.spawnCrossSlash(caster, el.slash, 1.45f);
-                        vfx.spawnParticleRing(cur.clone().add(0, 0.9, 0), dust, 1.6, 14);
-                        if (s == 2) {
-                            vfx.spawnSkillProp(cur.clone().add(0, 1.1, 0), portal, 1.85f, 14, Display.Billboard.CENTER);
-                        }
+                        vfx.playAnimatedCrossSlash(caster, el, 1.55f);
+                        vfx.spawnParticleRing(caster.getLocation().add(0, 0.9, 0), dust, 1.6, 14);
                     }, step * 3L));
                 }
             }
             case SKY_SWORD_RAIN -> {
                 Location center = caster.getLocation().add(fwd.clone().multiply(5.0));
-                SkillVfxModel circle = (el == WeaponElement.SOLAR || el == WeaponElement.CRIMSON || el == WeaponElement.VERDANT)
-                        ? SkillVfxModel.MAGIC_CIRCLE_GOLD : SkillVfxModel.MAGIC_CIRCLE_VOID;
-                SkillVfxModel pillar = (el == WeaponElement.SOLAR || el == WeaponElement.COSMIC)
-                        ? SkillVfxModel.LIGHTNING_PILLAR_GOLD : SkillVfxModel.LIGHTNING_PILLAR;
-                vfx.spawnSpinningMagicCircle(center, circle, dust, 2.5f, 3.8, 28);
+                vfx.playAnimatedRuneCircle(center, el, dust, 2.5f, 3.8, 30);
                 double[][] offsets = {{0, 0}, {2.2, 1.1}, {-2.2, -1.1}};
+                var swordItem = AnimatedVfxSet.createShardItem(AnimatedVfxSet.judgementSwordFrames(el)[0]);
                 for (int i = 0; i < offsets.length; i++) {
                     final int idx = i;
                     Location spot = center.clone().add(offsets[i][0], 0.0, offsets[i][1]);
                     vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
                         if (!plugin.isEnabled()) return;
                         vfx.spawnFallingSkyProp(spot, SkillVfxModel.FALLING_SWORD, dust, el.particle,
-                                10.5, 0.0, 0.0, 8, 1.6f, false, () -> {
-                                    vfx.spawnSkillProp(spot.clone().add(0, 1.6, 0), pillar, 1.9f, 14, Display.Billboard.CENTER);
+                                10.5, 0.0, 0.0, 8, 1.65f, false, () -> {
+                                    vfx.spawnFrameSequence(spot.clone().add(0, 1.5, 0), AnimatedVfxSet.judgementSwordFrames(el),
+                                            Display.Billboard.FIXED, null, null, 1.9f, 2, 1, null);
                                     vfx.spawnParticleRing(spot.clone().add(0, 0.25, 0), dust, 2.4, 16);
-                                    if (idx == 0) {
-                                        vfx.spawnGroundShatter(spot, el.shatter, 1.35f, 24);
-                                    }
+                                    if (idx == 0) vfx.spawnGroundShatter(spot, el.shatter, 1.35f, 24);
                                 });
                     }, 2L + idx * 4L));
                 }
@@ -406,11 +567,10 @@ public class WeaponSkillEngine {
             case METEOR_CRASH -> {
                 Location center = caster.getLocation().add(fwd.clone().multiply(5.2));
                 boolean cosmic = (el == WeaponElement.COSMIC || el == WeaponElement.VOID);
-                SkillVfxModel circle = cosmic ? SkillVfxModel.MAGIC_CIRCLE_VOID : SkillVfxModel.MAGIC_CIRCLE_GOLD;
                 SkillVfxModel meteor = cosmic ? SkillVfxModel.METEOR_COSMIC : SkillVfxModel.METEOR_FIRE;
                 SkillVfxModel boom = cosmic ? SkillVfxModel.EXPLOSION_COSMIC
                         : (el == WeaponElement.CRIMSON ? SkillVfxModel.EXPLOSION_CRIMSON : SkillVfxModel.EXPLOSION_SOLAR);
-                vfx.spawnSpinningMagicCircle(center, circle, dust, 2.7f, 4.2, 30);
+                vfx.playAnimatedRuneCircle(center, el, dust, 2.7f, 4.2, 30);
                 double[][] drops = {{0, 0, -3.5, -2.5}, {2.4, -1.6, -3.0, 2.2}};
                 for (int i = 0; i < drops.length; i++) {
                     final int idx = i;
@@ -428,24 +588,21 @@ public class WeaponSkillEngine {
             }
             case BLACK_HOLE -> {
                 Location center = caster.getLocation().add(fwd.clone().multiply(4.6));
-                vfx.spawnSpinningMagicCircle(center, SkillVfxModel.MAGIC_CIRCLE_VOID, dust, 2.5f, 4.2, 34);
+                vfx.playAnimatedRuneCircle(center, el, dust, 2.5f, 4.2, 34);
                 vfx.spawnBlackHoleVortex(center, SkillVfxModel.VORTEX_RING, SkillVfxModel.CHARGE_RING_VIOLET,
                         dust, 4.0, 30, null, () -> {
-                            vfx.spawnBillboardVfx(center.clone().add(0, 1.4, 0), VfxModel.VOID_SKULL, 2.4f, 20, Display.Billboard.CENTER);
-                            vfx.spawnSkillProp(center.clone().add(0, 1.2, 0), SkillVfxModel.EXPLOSION_COSMIC, 2.6f, 18, Display.Billboard.CENTER);
+                            vfx.playAnimatedWhirlwind(center, el, 2.2f, 2);
                             vfx.spawnGroundShatter(center, VfxModel.SHATTER_VOID, 1.5f, 28);
                             vfx.spawnParticleSphere(center.clone().add(0, 1.1, 0), dust, 3.4, 28);
                         });
             }
             case SEISMIC_LEAP -> {
-                vfx.spawnSkillProp(caster.getLocation().add(0, 0.6, 0), SkillVfxModel.RADIANT_BURST, 1.7f, 12, Display.Billboard.CENTER);
+                vfx.playAnimatedCharge(caster, el, 1.5f);
                 vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (!plugin.isEnabled() || !caster.isOnline()) return;
                     Location land = caster.getLocation().clone();
                     vfx.spawnGroundShatter(land, el.shatter, ultimate ? 1.6f : 1.3f, 28);
-                    vfx.spawnSkillProp(land.clone().add(0, 1.2, 0),
-                            el == WeaponElement.COSMIC ? SkillVfxModel.EXPLOSION_COSMIC : SkillVfxModel.RADIANT_BURST,
-                            2.2f, 16, Display.Billboard.CENTER);
+                    vfx.playAnimatedWhirlwind(land, el, 1.9f, 1);
                     for (int ring = 1; ring <= 3; ring++) {
                         final double r = ring * 1.4;
                         vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -457,39 +614,39 @@ public class WeaponSkillEngine {
             }
             case PILLAR_DOMAIN -> {
                 Location center = ultimate ? caster.getLocation().clone() : caster.getLocation().add(fwd.clone().multiply(4.2));
-                boolean isFrost = (el == WeaponElement.FROST);
-                SkillVfxModel pillar = isFrost ? SkillVfxModel.ICE_SPIKE : SkillVfxModel.THORN_SPIRE;
-                SkillVfxModel circle = isFrost ? SkillVfxModel.MAGIC_CIRCLE_VOID : SkillVfxModel.MAGIC_CIRCLE_GOLD;
+                SkillVfxModel pillar = (el == WeaponElement.FROST) ? SkillVfxModel.ICE_SPIKE : SkillVfxModel.THORN_SPIRE;
                 double ringR = ultimate ? 3.8 : 2.6;
-                vfx.spawnSpinningMagicCircle(center, circle, dust, ultimate ? 2.5f : 1.9f, ringR, 30);
+                vfx.playAnimatedRuneCircle(center, el, dust, ultimate ? 2.6f : 2.0f, ringR, 30);
                 vfx.spawnRisingPillarRing(center, pillar, dust, ultimate ? 8 : 6, ringR, ultimate ? 1.4f : 1.15f, 30);
             }
             case WHIRLWIND_BURST -> {
-                boolean isGreed = "avarice_greed".equals(def.id());
-                boolean isCrimson = (el == WeaponElement.CRIMSON);
-                for (int sweep = 0; sweep < 3; sweep++) {
-                    final int sw = sweep;
-                    vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                        if (!plugin.isEnabled() || !caster.isOnline()) return;
-                        Location c = caster.getLocation().clone();
-                        vfx.spawnDiagonalSlash(caster, el.slash, sw % 2 == 1, 1.55f + sw * 0.14f);
-                        vfx.spawnParticleRing(c.clone().add(0, 1.0, 0), dust, 2.0 + sw * 0.65, 20);
-                        if (sw == 1 && isCrimson) {
-                            vfx.spawnSkillProp(c.clone().add(0, 1.1, 0), SkillVfxModel.BLOOD_SPLATTER, 1.9f, 14, Display.Billboard.CENTER);
-                        } else if (sw == 1 && isGreed) {
-                            vfx.spawnBillboardVfx(c.clone().add(0, 1.2, 0), VfxModel.COIN_BURST, 1.9f, 16, Display.Billboard.CENTER);
-                        }
-                    }, sw * 4L));
-                }
+                vfx.playAnimatedWhirlwind(caster.getLocation(), el, 2.25f, 2);
+                vfx.playLayeredSound(caster.getLocation(), "apexsions:combat.whirlwind", Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.85f, 1.0f);
             }
             case ARCANE_VOLLEY -> {
                 Location start = caster.getEyeLocation().add(0, -0.25, 0);
                 Vector baseDir = start.getDirection().normalize();
-                var item = (el == WeaponElement.FROST) ? SkillVfxModel.ICE_SPIKE.createDisplayItem() : el.skill1Vfx.createDisplayItem();
+                var item = AnimatedVfxSet.createShardItem(AnimatedVfxSet.animeCutBeamCmd(el));
                 for (double deg : new double[]{-16.0, 0.0, 16.0}) {
                     Vector dir = baseDir.clone().rotateAroundY(Math.toRadians(deg));
                     vfx.spawnFlyingWaveProjectile(start.clone(), dir, item, dust, el.particle, 1.15f, 1.05, 11, null);
                 }
+            }
+            case TIDAL_WAVE -> {
+                Location start = caster.getLocation().add(0, 0.85, 0).add(fwd.clone().multiply(1.0));
+                vfx.spawnTidalWaveSweep(start, fwd, el, 2.25f, 12, null);
+                vfx.playLayeredSound(start, "apexsions:combat.abyssion_wave", Sound.ENTITY_GENERIC_SPLASH, 0.9f, 0.95f);
+            }
+            case PIERCE_IMPALE -> {
+                vfx.playAnimatedPierce(caster, el, 1.95f);
+                vfx.playLayeredSound(caster.getLocation(), "apexsions:combat.warrior_pierce", Sound.ITEM_TRIDENT_THROW, 0.9f, 1.1f);
+            }
+            case CHAIN_PULL -> {
+                Location loc = caster.getEyeLocation().add(fwd.clone().multiply(2.4));
+                loc.setYaw(caster.getLocation().getYaw());
+                vfx.spawnFrameSequence(loc, AnimatedVfxSet.chainHookFrames(), Display.Billboard.FIXED,
+                        null, null, 1.9f, 2, 1, null);
+                vfx.playLayeredSound(loc, "apexsions:combat.chain", Sound.ITEM_CROSSBOW_SHOOT, 0.9f, 0.9f);
             }
             case COSMETIC_PULSE -> {
                 Location l = caster.getLocation().add(0, 1.1, 0);
@@ -499,9 +656,6 @@ public class WeaponSkillEngine {
         }
     }
 
-    /**
-     * Triggered when an arrow shot from a Legendary Bow/Crossbow lands!
-     */
     public void handleBowArrowImpact(Player shooter, Location impactLoc, LegendaryWeaponDef def, boolean ultimate, boolean visualOnly) {
         if (shooter == null || impactLoc == null || impactLoc.getWorld() == null || def == null || !plugin.isEnabled()) return;
         WeaponElement el = def.element();
@@ -516,56 +670,36 @@ public class WeaponSkillEngine {
             vfx.spawnParticleRing(impactLoc.clone().add(0, 0.25, 0), dust, 3.4, 28);
             vfx.playLayeredSound(impactLoc, el.impactSound, Sound.BLOCK_ROOTED_DIRT_BREAK, 0.95f, 0.9f);
             for (Entity e : impactLoc.getWorld().getNearbyEntities(impactLoc, 4.0, 3.0, 4.0)) {
-                if (e instanceof LivingEntity t) {
-                    applySkillDamage(t, shooter, el, rawDmg, true, visualOnly);
-                }
+                if (e instanceof LivingEntity t) applySkillDamage(t, shooter, el, rawDmg, true, visualOnly);
             }
         } else if (ultimate) {
             castSkySwordsAt(shooter, impactLoc, def, rawDmg, visualOnly);
         } else {
-            // Skill 1 Arrow Volley Impact: Verdant Thorn Spire / Cosmic / Lightning burst
-            if (el == WeaponElement.VERDANT) {
-                vfx.spawnSkillProp(impactLoc.clone().add(0, 0.2, 0), SkillVfxModel.THORN_SPIRE, 1.75f, 18, Display.Billboard.FIXED);
-            } else {
-                vfx.spawnSkillProp(impactLoc.clone().add(0, 1.1, 0),
-                        el == WeaponElement.COSMIC ? SkillVfxModel.EXPLOSION_COSMIC : SkillVfxModel.LIGHTNING_PILLAR,
-                        1.85f, 16, Display.Billboard.CENTER);
-            }
+            vfx.spawnBillboardVfx(impactLoc.clone().add(0, 1.1, 0), el.skill1Vfx, 1.85f, 16, Display.Billboard.CENTER);
             vfx.spawnParticleRing(impactLoc.clone().add(0, 0.2, 0), dust, 2.4, 20);
             vfx.playLayeredSound(impactLoc, el.impactSound,
                     el == WeaponElement.STORM ? Sound.ENTITY_LIGHTNING_BOLT_THUNDER : Sound.ENTITY_FIREWORK_ROCKET_BLAST, 0.85f, 1.1f);
             for (Entity e : impactLoc.getWorld().getNearbyEntities(impactLoc, 3.0, 2.8, 3.0)) {
-                if (e instanceof LivingEntity t) {
-                    applySkillDamage(t, shooter, el, rawDmg, false, visualOnly);
-                }
+                if (e instanceof LivingEntity t) applySkillDamage(t, shooter, el, rawDmg, false, visualOnly);
             }
         }
     }
 
     // =========================================================================
-    // 9 CHOREOGRAPHED SKILL IMPLEMENTATIONS (DUAL-LAYER JAVA 3D + BEDROCK RGB)
+    // 12 CHOREOGRAPHED SKILL IMPLEMENTATIONS (MULTI-FRAME 3D + BEDROCK RGB)
     // =========================================================================
 
     private void execCrescentWave(Player caster, LegendaryWeaponDef def, double rawDmg, boolean ultimate, boolean visualOnly) {
         WeaponElement el = def.element();
-        Location eye = caster.getEyeLocation();
-        Vector rawDir = eye.getDirection().setY(0);
-        final Vector dir = (rawDir.lengthSquared() < 0.01
-                ? caster.getLocation().getDirection()
-                : rawDir).normalize();
+        Vector rawDir = caster.getEyeLocation().getDirection().setY(0);
+        final Vector dir = (rawDir.lengthSquared() < 0.01 ? caster.getLocation().getDirection() : rawDir).normalize();
         Location start = caster.getLocation().add(0, 1.15, 0).add(dir.clone().multiply(1.0));
 
-        vfx.spawnDiagonalSlash(caster, el.slash, false, 2.15f);
+        vfx.playAnimatedSlash(caster, el, false, 1.85f, 0f);
         vfx.playLayeredSound(start, el.impactSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.95f, 0.9f);
-        vfx.applyMicroRecoil(caster, -1.6f);
 
         Set<UUID> hitOnce = new HashSet<>();
-        Particle.DustOptions dust = elementDust(el, 1.35f);
-        var waveItem = (el == WeaponElement.SOLAR || el == WeaponElement.CRIMSON)
-                ? SkillVfxModel.FIRE_WAVE.createDisplayItem()
-                : el.slash.createDisplayItem();
-
-        vfx.spawnFlyingWaveProjectile(start, dir, waveItem, dust, el.particle, 2.35f, 0.92, 15, loc -> {
+        vfx.spawnTidalWaveSweep(start, dir, el, 2.1f, 14, loc -> {
             for (Entity e : loc.getWorld().getNearbyEntities(loc, 2.1, 2.0, 2.1)) {
                 if (e instanceof LivingEntity target && hitOnce.add(target.getUniqueId())) {
                     applySkillDamage(target, caster, el, rawDmg, ultimate, visualOnly);
@@ -578,33 +712,92 @@ public class WeaponSkillEngine {
         });
     }
 
+    private void execTidalWave(Player caster, LegendaryWeaponDef def, double rawDmg, boolean ultimate, boolean visualOnly) {
+        WeaponElement el = def.element();
+        Vector rawDir = caster.getEyeLocation().getDirection().setY(0);
+        final Vector dir = (rawDir.lengthSquared() < 0.01 ? new Vector(0, 0, 1) : rawDir).normalize();
+        Location start = caster.getLocation().add(0, 0.85, 0).add(dir.clone().multiply(1.0));
+
+        vfx.playLayeredSound(start, "apexsions:combat.abyssion_wave", Sound.ENTITY_GENERIC_SPLASH, 1.0f, 0.9f);
+        Set<UUID> hitOnce = new HashSet<>();
+        vfx.spawnTidalWaveSweep(start, dir, el, ultimate ? 2.8f : 2.3f, 15, loc -> {
+            for (Entity e : loc.getWorld().getNearbyEntities(loc, 2.4, 2.3, 2.4)) {
+                if (e instanceof LivingEntity target && hitOnce.add(target.getUniqueId())) {
+                    applySkillDamage(target, caster, el, rawDmg, ultimate, visualOnly);
+                    if (!visualOnly && canHarm(target, caster, false)) {
+                        target.setVelocity(dir.clone().multiply(0.75).setY(0.32));
+                    }
+                }
+            }
+        });
+    }
+
+    private void execPierceImpale(Player caster, LegendaryWeaponDef def, double rawDmg, boolean ultimate, boolean visualOnly) {
+        WeaponElement el = def.element();
+        Location eye = caster.getEyeLocation();
+        Vector dir = eye.getDirection().normalize();
+
+        vfx.playAnimatedPierce(caster, el, ultimate ? 2.3f : 1.95f);
+        vfx.playLayeredSound(eye, "apexsions:combat.warrior_pierce", Sound.ITEM_TRIDENT_THROW, 0.95f, 1.05f);
+
+        Set<UUID> hitOnce = new HashSet<>();
+        for (int dist = 1; dist <= 6; dist++) {
+            Location probe = eye.clone().add(dir.clone().multiply(dist * 1.1));
+            for (Entity e : probe.getWorld().getNearbyEntities(probe, 1.7, 1.7, 1.7)) {
+                if (e instanceof LivingEntity target && hitOnce.add(target.getUniqueId())) {
+                    applySkillDamage(target, caster, el, rawDmg, ultimate, visualOnly);
+                    vfx.spawnBillboardVfx(target.getLocation().add(0, 1.0, 0), el.critImpact, 1.55f, 10, Display.Billboard.CENTER);
+                }
+            }
+        }
+    }
+
+    private void execChainPull(Player caster, LegendaryWeaponDef def, double rawDmg, boolean ultimate, boolean visualOnly) {
+        WeaponElement el = def.element();
+        Location eye = caster.getEyeLocation();
+        Vector fwd = eye.getDirection().setY(0);
+        if (fwd.lengthSquared() < 0.01) fwd = new Vector(0, 0, 1);
+        fwd.normalize();
+
+        Location mid = eye.clone().add(fwd.clone().multiply(3.0));
+        mid.setYaw(eye.getYaw());
+        vfx.spawnFrameSequence(mid, AnimatedVfxSet.chainHookFrames(), Display.Billboard.FIXED, null, null, 2.0f, 2, 1, null);
+        vfx.playLayeredSound(mid, "apexsions:combat.chain", Sound.ITEM_CROSSBOW_SHOOT, 0.95f, 0.95f);
+
+        Location pullTarget = caster.getLocation().add(fwd.clone().multiply(1.8)).add(0, 0.5, 0);
+        vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!plugin.isEnabled() || !caster.isOnline()) return;
+            for (Entity e : caster.getWorld().getNearbyEntities(mid, 4.5, 3.0, 4.5)) {
+                if (e instanceof LivingEntity target && canHarm(target, caster, visualOnly)) {
+                    Vector pv = pullTarget.toVector().subtract(target.getLocation().toVector());
+                    if (pv.lengthSquared() > 0.2) target.setVelocity(pv.normalize().multiply(0.85).setY(0.26));
+                    applySkillDamage(target, caster, el, rawDmg * 0.75, ultimate, visualOnly);
+                    vfx.playLayeredSound(target.getLocation(), "apexsions:combat.chain_hit", Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.85f, 1.1f);
+                }
+            }
+        }, 4L));
+    }
+
     private void execShadowDash(Player caster, LegendaryWeaponDef def, double rawDmg, boolean ultimate, boolean visualOnly) {
         WeaponElement el = def.element();
         Location origin = caster.getLocation().clone();
-        Vector dir = caster.getEyeLocation().getDirection().setY(0).normalize();
-        if (dir.lengthSquared() < 0.01) dir = origin.getDirection().setY(0).normalize();
+        Vector dir = caster.getEyeLocation().getDirection().setY(0);
+        if (dir.lengthSquared() < 0.01) dir = origin.getDirection().setY(0);
+        dir.normalize();
         Particle.DustOptions dust = elementDust(el, 1.25f);
-        SkillVfxModel portal = (el == WeaponElement.COSMIC || el == WeaponElement.STORM)
-                ? SkillVfxModel.WARP_PORTAL_CYAN : SkillVfxModel.WARP_PORTAL_VIOLET;
 
         grantMobilityGrace(caster, 3000L);
-        vfx.spawnSkillProp(origin.clone().add(0, 1.1, 0), portal, 2.0f, 16, Display.Billboard.CENTER);
-        vfx.spawnParticleRing(origin.clone().add(0, 0.3, 0), dust, 1.6, 18);
-        vfx.playLayeredSound(origin, "littleroom_oathbreaker:ghostsword_strike", Sound.ENTITY_ENDERMAN_TELEPORT, 0.95f, 1.15f);
-
+        vfx.playAnimatedCharge(caster, el, 1.75f);
+        vfx.playLayeredSound(origin, "apexsions:combat.abyssion_dash", Sound.ENTITY_ENDERMAN_TELEPORT, 0.95f, 1.15f);
         caster.setVelocity(dir.clone().multiply(1.45).setY(0.24));
 
         Set<UUID> hitOnce = new HashSet<>();
         for (int step = 1; step <= 3; step++) {
-            final int s = step;
             vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!plugin.isEnabled() || !caster.isOnline()) return;
                 Location cur = caster.getLocation();
-                vfx.spawnCrossSlash(caster, el.slash, 1.95f);
+                vfx.playAnimatedCrossSlash(caster, el, 1.75f);
                 vfx.spawnParticleRing(cur.clone().add(0, 1.0, 0), dust, 1.8, 16);
-                if (s == 3) {
-                    vfx.spawnSkillProp(cur.clone().add(0, 1.1, 0), portal, 2.1f, 16, Display.Billboard.CENTER);
-                }
                 for (Entity e : cur.getWorld().getNearbyEntities(cur, 2.6, 2.4, 2.6)) {
                     if (e instanceof LivingEntity target && hitOnce.add(target.getUniqueId())) {
                         applySkillDamage(target, caster, el, rawDmg, ultimate, visualOnly);
@@ -623,14 +816,8 @@ public class WeaponSkillEngine {
     private void castSkySwordsAt(Player caster, Location center, LegendaryWeaponDef def, double rawDmg, boolean visualOnly) {
         WeaponElement el = def.element();
         Particle.DustOptions dust = elementDust(el, 1.35f);
-        SkillVfxModel circle = (el == WeaponElement.SOLAR || el == WeaponElement.CRIMSON || el == WeaponElement.VERDANT)
-                ? SkillVfxModel.MAGIC_CIRCLE_GOLD : SkillVfxModel.MAGIC_CIRCLE_VOID;
-        SkillVfxModel pillar = (el == WeaponElement.SOLAR || el == WeaponElement.COSMIC)
-                ? SkillVfxModel.LIGHTNING_PILLAR_GOLD : SkillVfxModel.LIGHTNING_PILLAR;
-
-        vfx.spawnSpinningMagicCircle(center, circle, dust, 2.8f, 4.4, 34);
+        vfx.playAnimatedRuneCircle(center, el, dust, 2.8f, 4.4, 34);
         vfx.playLayeredSound(center, el.ultimateSound, Sound.BLOCK_BEACON_ACTIVATE, 0.9f, 1.25f);
-        vfx.applyMicroRecoil(caster, -2.4f);
 
         double[][] offsets = {{0, 0}, {2.4, 1.2}, {-2.4, -1.2}, {1.2, -2.5}, {-1.5, 2.3}};
         for (int i = 0; i < offsets.length; i++) {
@@ -640,16 +827,13 @@ public class WeaponSkillEngine {
                 if (!plugin.isEnabled()) return;
                 vfx.spawnFallingSkyProp(dropSpot, SkillVfxModel.FALLING_SWORD, dust, el.particle,
                         11.5, 0.0, 0.0, 9, 1.75f, false, () -> {
-                            vfx.spawnSkillProp(dropSpot.clone().add(0, 1.8, 0), pillar, 2.15f, 16, Display.Billboard.CENTER);
+                            vfx.spawnFrameSequence(dropSpot.clone().add(0, 1.6, 0), AnimatedVfxSet.judgementSwordFrames(el),
+                                    Display.Billboard.FIXED, null, null, 2.1f, 2, 1, null);
                             vfx.spawnParticleRing(dropSpot.clone().add(0, 0.25, 0), dust, 2.6, 18);
-                            if (idx == 0) {
-                                vfx.spawnGroundShatter(dropSpot, el.shatter, 1.55f, 28);
-                            }
+                            if (idx == 0) vfx.spawnGroundShatter(dropSpot, el.shatter, 1.55f, 28);
                             vfx.playLayeredSound(dropSpot, el.impactSound, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.85f, 1.0f + idx * 0.08f);
                             for (Entity e : dropSpot.getWorld().getNearbyEntities(dropSpot, 3.0, 3.2, 3.0)) {
-                                if (e instanceof LivingEntity t) {
-                                    applySkillDamage(t, caster, el, rawDmg * 0.45, true, visualOnly);
-                                }
+                                if (e instanceof LivingEntity t) applySkillDamage(t, caster, el, rawDmg * 0.45, true, visualOnly);
                             }
                         });
             }, 3L + idx * 4L));
@@ -665,14 +849,12 @@ public class WeaponSkillEngine {
         WeaponElement el = def.element();
         boolean cosmic = (el == WeaponElement.COSMIC || el == WeaponElement.VOID);
         Particle.DustOptions dust = elementDust(el, 1.45f);
-        SkillVfxModel circle = cosmic ? SkillVfxModel.MAGIC_CIRCLE_VOID : SkillVfxModel.MAGIC_CIRCLE_GOLD;
         SkillVfxModel meteor = cosmic ? SkillVfxModel.METEOR_COSMIC : SkillVfxModel.METEOR_FIRE;
         SkillVfxModel boom = cosmic ? SkillVfxModel.EXPLOSION_COSMIC
                 : (el == WeaponElement.CRIMSON ? SkillVfxModel.EXPLOSION_CRIMSON : SkillVfxModel.EXPLOSION_SOLAR);
 
-        vfx.spawnSpinningMagicCircle(center, circle, dust, 3.0f, 4.8, 36);
+        vfx.playAnimatedRuneCircle(center, el, dust, 3.0f, 4.8, 36);
         vfx.playLayeredSound(center, el.ultimateSound, Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.7f);
-        vfx.applyMicroRecoil(caster, -2.8f);
 
         double[][] drops = {{0, 0, -4.0, -3.0}, {2.8, -1.8, -3.5, 2.5}, {-2.6, 2.1, 3.0, -3.5}};
         for (int i = 0; i < drops.length; i++) {
@@ -686,7 +868,7 @@ public class WeaponSkillEngine {
                             vfx.spawnGroundShatter(land, el.shatter, 1.65f, 34);
                             land.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, land.clone().add(0, 0.6, 0), 1, 0, 0, 0, 0);
                             vfx.spawnParticleRing(land.clone().add(0, 0.25, 0), dust, 3.8, 24);
-                            vfx.playLayeredSound(land, "littleroom_oathbreaker:ground_break", Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.85f + idx * 0.08f);
+                            vfx.playLayeredSound(land, "apexsions:combat.soul_weaponsmash", Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.85f + idx * 0.08f);
                             for (Entity e : land.getWorld().getNearbyEntities(land, 4.4, 3.4, 4.4)) {
                                 if (e instanceof LivingEntity t) {
                                     applySkillDamage(t, caster, el, rawDmg * 0.55, true, visualOnly);
@@ -706,9 +888,8 @@ public class WeaponSkillEngine {
         Location center = caster.getLocation().add(caster.getLocation().getDirection().setY(0).normalize().multiply(4.8));
         Particle.DustOptions dust = elementDust(el, 1.4f);
 
-        vfx.spawnSpinningMagicCircle(center, SkillVfxModel.MAGIC_CIRCLE_VOID, dust, 2.8f, 4.8, 40);
-        vfx.playLayeredSound(center, "littleroom_crownsplitter:aoe_spell", Sound.BLOCK_END_PORTAL_SPAWN, 0.85f, 1.2f);
-        vfx.applyMicroRecoil(caster, -2.2f);
+        vfx.playAnimatedRuneCircle(center, el, dust, 2.8f, 4.8, 40);
+        vfx.playLayeredSound(center, "apexsions:combat.soul_skill", Sound.BLOCK_END_PORTAL_SPAWN, 0.85f, 1.2f);
 
         vfx.spawnBlackHoleVortex(center, SkillVfxModel.VORTEX_RING, SkillVfxModel.CHARGE_RING_VIOLET,
                 dust, 4.5, 36,
@@ -718,23 +899,20 @@ public class WeaponSkillEngine {
                     for (Entity e : center.getWorld().getNearbyEntities(center, 6.2, 4.0, 6.2)) {
                         if (e instanceof LivingEntity t && canHarm(t, caster, false)) {
                             Vector pull = pullPoint.toVector().subtract(t.getLocation().toVector());
-                            if (pull.lengthSquared() > 0.35) {
-                                t.setVelocity(pull.normalize().multiply(0.42).setY(0.10));
-                            }
+                            if (pull.lengthSquared() > 0.35) t.setVelocity(pull.normalize().multiply(0.42).setY(0.10));
                         }
                     }
                 },
                 () -> {
-                    vfx.spawnBillboardVfx(center.clone().add(0, 1.5, 0), VfxModel.VOID_SKULL, 2.8f, 24, Display.Billboard.CENTER);
+                    vfx.playAnimatedWhirlwind(center, el, 2.4f, 2);
                     vfx.spawnSkillProp(center.clone().add(0, 1.3, 0), SkillVfxModel.EXPLOSION_COSMIC, 3.0f, 22, Display.Billboard.CENTER);
                     vfx.spawnGroundShatter(center, VfxModel.SHATTER_VOID, 1.7f, 34);
                     vfx.spawnParticleSphere(center.clone().add(0, 1.2, 0), dust, 3.8, 36);
-                    vfx.playLayeredSound(center, "littleroom_oathbreaker:ground_break", Sound.ENTITY_WARDEN_SONIC_BOOM, 0.95f, 0.85f);
+                    vfx.playLayeredSound(center, "apexsions:combat.abyssion_splash_big", Sound.ENTITY_WARDEN_SONIC_BOOM, 0.95f, 0.85f);
                     for (Entity e : center.getWorld().getNearbyEntities(center, 5.4, 3.8, 5.4)) {
                         if (e instanceof LivingEntity t) {
                             applySkillDamage(t, caster, el, rawDmg, true, visualOnly);
-                            if (!visualOnly && ("gluttony_fang".equals(def.id()) || "ravenous_evo".equals(def.id()))
-                                    && canHarm(t, caster, false)) {
+                            if (!visualOnly && ("gluttony_fang".equals(def.id()) || "ravenous_evo".equals(def.id())) && canHarm(t, caster, false)) {
                                 caster.setHealth(Math.min(caster.getMaxHealth(), caster.getHealth() + 2.5));
                             }
                         }
@@ -747,30 +925,25 @@ public class WeaponSkillEngine {
         Particle.DustOptions dust = elementDust(el, 1.4f);
 
         grantMobilityGrace(caster, 3800L);
-        vfx.spawnSkillProp(caster.getLocation().add(0, 0.6, 0), SkillVfxModel.RADIANT_BURST, 1.9f, 14, Display.Billboard.CENTER);
-        vfx.playLayeredSound(caster.getLocation(), "littleroom_oathbreaker:flap", Sound.ENTITY_ENDER_DRAGON_FLAP, 0.9f, 1.15f);
+        vfx.playAnimatedCharge(caster, el, 1.65f);
+        vfx.playLayeredSound(caster.getLocation(), "apexsions:combat.judgement_leap", Sound.ENTITY_ENDER_DRAGON_FLAP, 0.9f, 1.15f);
         Vector fwd = caster.getLocation().getDirection().setY(0).normalize();
         caster.setVelocity(fwd.clone().multiply(0.55).setY(ultimate ? 0.95 : 0.72));
 
-        // Slam downward mid-air
         vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!plugin.isEnabled() || !caster.isOnline()) return;
             grantMobilityGrace(caster, 2500L);
             caster.setVelocity(fwd.clone().multiply(0.35).setY(-1.55));
         }, 10L));
 
-        // Impact + 4 concentric shockwave rings (mmoitems-pack Leap_Of_Faith choreography!)
         vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!plugin.isEnabled() || !caster.isOnline()) return;
             caster.setFallDistance(0f);
             Location land = caster.getLocation().clone();
             vfx.spawnGroundShatter(land, el.shatter, ultimate ? 1.85f : 1.45f, 34);
-            vfx.spawnSkillProp(land.clone().add(0, 1.3, 0),
-                    el == WeaponElement.COSMIC ? SkillVfxModel.EXPLOSION_COSMIC : SkillVfxModel.RADIANT_BURST,
-                    2.6f, 20, Display.Billboard.CENTER);
+            vfx.playAnimatedWhirlwind(land, el, 2.2f, 1);
             land.getWorld().spawnParticle(Particle.EXPLOSION, land.clone().add(0, 0.4, 0), 3, 0.6, 0.2, 0.6, 0);
-            vfx.playLayeredSound(land, "littleroom_oathbreaker:ground_break", Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.9f);
-            vfx.applyMicroRecoil(caster, -3.0f);
+            vfx.playLayeredSound(land, "apexsions:combat.soul_stomp", Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.9f);
 
             double radius = ultimate ? 5.6 : 4.2;
             for (Entity e : land.getWorld().getNearbyEntities(land, radius, 3.2, radius)) {
@@ -799,13 +972,11 @@ public class WeaponSkillEngine {
         Particle.DustOptions dust = elementDust(el, 1.35f);
         boolean isFrost = (el == WeaponElement.FROST);
         SkillVfxModel pillar = isFrost ? SkillVfxModel.ICE_SPIKE : SkillVfxModel.THORN_SPIRE;
-        SkillVfxModel circle = isFrost ? SkillVfxModel.MAGIC_CIRCLE_VOID : SkillVfxModel.MAGIC_CIRCLE_GOLD;
 
         double ringR = ultimate ? 4.2 : 2.8;
-        vfx.spawnSpinningMagicCircle(center, circle, dust, ultimate ? 2.9f : 2.1f, ringR, 36);
+        vfx.playAnimatedRuneCircle(center, el, dust, ultimate ? 2.9f : 2.1f, ringR, 36);
         vfx.spawnRisingPillarRing(center, pillar, dust, ultimate ? 8 : 6, ringR, ultimate ? 1.55f : 1.25f, 36);
         vfx.playLayeredSound(center, el.ultimateSound, isFrost ? Sound.BLOCK_GLASS_BREAK : Sound.ENTITY_EVOKER_FANGS_ATTACK, 0.95f, 1.0f);
-        vfx.applyMicroRecoil(caster, -2.0f);
 
         if (!visualOnly && el == WeaponElement.VERDANT && ultimate) {
             caster.setHealth(Math.min(caster.getMaxHealth(), caster.getHealth() + 6.0));
@@ -830,18 +1001,17 @@ public class WeaponSkillEngine {
 
     private void execWhirlwindBurst(Player caster, LegendaryWeaponDef def, double rawDmg, boolean ultimate, boolean visualOnly) {
         WeaponElement el = def.element();
-        Particle.DustOptions dust = elementDust(el, 1.35f);
         boolean isGreed = "avarice_greed".equals(def.id());
         boolean isCrimson = (el == WeaponElement.CRIMSON);
 
-        vfx.playLayeredSound(caster.getLocation(), el.impactSound, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.95f, 0.95f);
+        vfx.playAnimatedWhirlwind(caster.getLocation(), el, 2.35f, 2);
+        vfx.playLayeredSound(caster.getLocation(), "apexsions:combat.whirlwind", Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.95f, 0.95f);
+
         for (int sweep = 0; sweep < 3; sweep++) {
             final int sw = sweep;
             vfx.trackTask(Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!plugin.isEnabled() || !caster.isOnline()) return;
                 Location c = caster.getLocation().clone();
-                vfx.spawnDiagonalSlash(caster, el.slash, sw % 2 == 1, 2.1f + sw * 0.2f);
-                vfx.spawnParticleRing(c.clone().add(0, 1.0, 0), dust, 2.2 + sw * 0.75, 24);
                 if (sw == 1 && isCrimson) {
                     vfx.spawnSkillProp(c.clone().add(0, 1.1, 0), SkillVfxModel.BLOOD_SPLATTER, 2.2f, 16, Display.Billboard.CENTER);
                 } else if (sw == 1 && isGreed) {
@@ -852,8 +1022,7 @@ public class WeaponSkillEngine {
                         applySkillDamage(t, caster, el, rawDmg * 0.42, ultimate, visualOnly);
                         if (!visualOnly && isCrimson && canHarm(t, caster, false)) {
                             handleMeleePassive(caster, t, def, false);
-                        } else if (!visualOnly && ("gluttony_fang".equals(def.id()) || "ravenous_evo".equals(def.id()))
-                                && canHarm(t, caster, false)) {
+                        } else if (!visualOnly && ("gluttony_fang".equals(def.id()) || "ravenous_evo".equals(def.id())) && canHarm(t, caster, false)) {
                             caster.setHealth(Math.min(caster.getMaxHealth(), caster.getHealth() + 1.5));
                         }
                     }
@@ -869,9 +1038,8 @@ public class WeaponSkillEngine {
         Particle.DustOptions dust = elementDust(el, 1.2f);
 
         vfx.playLayeredSound(start, el.impactSound, Sound.ENTITY_EVOKER_CAST_SPELL, 0.9f, 1.25f);
-        double[] angles = {-16.0, 0.0, 16.0};
-        var item = (el == WeaponElement.FROST) ? SkillVfxModel.ICE_SPIKE.createDisplayItem() : el.skill1Vfx.createDisplayItem();
-        for (double deg : angles) {
+        var item = AnimatedVfxSet.createShardItem(AnimatedVfxSet.animeCutBeamCmd(el));
+        for (double deg : new double[]{-16.0, 0.0, 16.0}) {
             Vector dir = baseDir.clone().rotateAroundY(Math.toRadians(deg));
             Set<UUID> hit = new HashSet<>();
             vfx.spawnFlyingWaveProjectile(start.clone(), dir, item, dust, el.particle, 1.25f, 1.05, 14, loc -> {

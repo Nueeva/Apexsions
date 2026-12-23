@@ -26,7 +26,7 @@ public class MythicLibSkillVfxBridge implements Listener {
 
     private static final String EVENT_CLASS = "io.lumine.mythic.lib.api.event.skill.SkillCastEvent";
     private static final Set<String> ACTIVE_VISUAL_TRIGGERS = Set.of(
-            "RIGHT_CLICK", "SHIFT_RIGHT_CLICK", "SHIFT_LEFT_CLICK", "ARROW_HIT", "CAST"
+            "RIGHT_CLICK", "SHIFT_RIGHT_CLICK", "SHIFT_LEFT_CLICK", "ARROW_HIT", "CAST", "SNEAK"
     );
     private static final Set<String> ULTIMATE_TRIGGERS = Set.of(
             "SHIFT_RIGHT_CLICK", "SHIFT_LEFT_CLICK"
@@ -52,6 +52,21 @@ public class MythicLibSkillVfxBridge implements Listener {
     public static boolean isUltimateTrigger(@Nullable String triggerName) {
         if (triggerName == null || triggerName.isBlank()) return false;
         return ULTIMATE_TRIGGERS.contains(triggerName.trim().toUpperCase(Locale.ROOT));
+    }
+
+    public static @Nullable WeaponSkillEngine.SkillTier resolveSkillTier(@Nullable String triggerName, @Nullable org.bukkit.Material mat) {
+        if (triggerName == null || triggerName.isBlank()) return null;
+        String trig = triggerName.trim().toUpperCase(Locale.ROOT);
+        return switch (trig) {
+            case "RIGHT_CLICK", "ARROW_HIT", "CAST" -> WeaponSkillEngine.SkillTier.PRIMARY;
+            case "SHIFT_RIGHT_CLICK" -> WeaponSkillEngine.SkillTier.SECONDARY;
+            case "SHIFT_LEFT_CLICK" -> (mat == org.bukkit.Material.BOW
+                    || mat == org.bukkit.Material.CROSSBOW
+                    || mat == org.bukkit.Material.SHIELD)
+                    ? WeaponSkillEngine.SkillTier.SECONDARY
+                    : WeaponSkillEngine.SkillTier.FORBIDDEN_ART;
+            default -> null;
+        };
     }
 
     public void register() {
@@ -90,10 +105,6 @@ public class MythicLibSkillVfxBridge implements Listener {
                     if (!Boolean.TRUE.equals(ok)) return;
 
                     MovementSecurityListener msl = plugin.getMovementSecurityListener();
-                    if (msl != null) {
-                        msl.grantSkillMobilityGrace(player.getUniqueId(), 3500L);
-                    }
-
                     Object castObj = getCastM.invoke(event);
                     if (castObj == null) return;
                     Object triggerObj = castObj.getClass().getMethod("getTrigger").invoke(castObj);
@@ -117,11 +128,29 @@ public class MythicLibSkillVfxBridge implements Listener {
                     }
                     if (def == null) return;
 
-                    boolean ultimate = isUltimateTrigger(triggerName);
-                    weaponManager.getSkillEngine().playMmoSkillVisual(player, def, ultimate);
+                    if ("SNEAK".equalsIgnoreCase(triggerName)) {
+                        if (plugin.getVfxDisplayManager() != null) {
+                            plugin.getVfxDisplayManager().playAnimatedShieldBarrier(
+                                    player.getLocation().add(0, 1.1, 0), player.getLocation().getYaw(), 1.2f, 18);
+                        }
+                        return;
+                    }
+
+                    WeaponSkillEngine.SkillTier tier = resolveSkillTier(triggerName, def.material());
+                    if (tier == null) return;
+                    if (msl != null) {
+                        msl.grantSkillMobilityGrace(player.getUniqueId(),
+                                tier == WeaponSkillEngine.SkillTier.FORBIDDEN_ART ? 4500L : 3500L);
+                    }
+                    weaponManager.getSkillEngine().playMmoSkillVisual(player, def, tier);
 
                     if (plugin.getCombatHudService() != null) {
-                        plugin.getCombatHudService().onSkillCast(player, ultimate ? def.skill2Name() : def.skill1Name());
+                        String label = switch (tier) {
+                            case PRIMARY -> def.skill1Name();
+                            case SECONDARY -> def.skill2Name();
+                            case FORBIDDEN_ART -> "✦ FORBIDDEN ART";
+                        };
+                        plugin.getCombatHudService().onSkillCast(player, label);
                     }
                 } catch (Throwable ignored) {}
             };

@@ -150,7 +150,7 @@ public class WeaponArmoryGUI implements InventoryHolder {
         if (cmd >= 5001 && cmd <= 5019) {
             return WeaponCategory.KINGDOM;
         }
-        if (cmd >= 5021 && cmd <= 5039) {
+        if ((cmd >= 5021 && cmd <= 5039) || (cmd >= 5087 && cmd <= 5099)) {
             return WeaponCategory.BRUTAL;
         }
         return WeaponCategory.CURATED;

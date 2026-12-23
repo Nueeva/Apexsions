@@ -46,8 +46,8 @@ class WeaponArmoryAndAdminHubTest {
         LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, new VfxDisplayManager(plugin));
         Collection<LegendaryWeaponDef> all = wm.getAllWeapons();
 
-        assertEquals(53, all.size());
-        assertEquals(53, WeaponArmoryGUI.filterWeapons(all, WeaponCategory.ALL).size());
+        assertEquals(59, all.size());
+        assertEquals(59, WeaponArmoryGUI.filterWeapons(all, WeaponCategory.ALL).size());
 
         List<LegendaryWeaponDef> kingdom = WeaponArmoryGUI.filterWeapons(all, WeaponCategory.KINGDOM);
         List<LegendaryWeaponDef> brutal = WeaponArmoryGUI.filterWeapons(all, WeaponCategory.BRUTAL);
@@ -56,11 +56,11 @@ class WeaponArmoryAndAdminHubTest {
         List<LegendaryWeaponDef> curated = WeaponArmoryGUI.filterWeapons(all, WeaponCategory.CURATED);
 
         assertEquals(8, kingdom.size(), "Expected 8 Kingdom V5 weapons (4 base + 4 awakened)");
-        assertEquals(12, brutal.size(), "Expected 12 Brutal Legends weapons");
+        assertEquals(18, brutal.size(), "Expected 18 Brutal Legends weapons");
         assertEquals(12, galaxy.size(), "Expected 12 Galaxy weapons/tools including galaxy_dagger");
         assertEquals(15, earth.size(), "Expected 15 The Earth weapons/shield/tools");
         assertEquals(6, curated.size(), "Expected 6 Japanese Legends, CorePack & Soul Knight weapons");
-        assertEquals(53, kingdom.size() + brutal.size() + galaxy.size() + earth.size() + curated.size());
+        assertEquals(59, kingdom.size() + brutal.size() + galaxy.size() + earth.size() + curated.size());
 
         // Spot-check edge-case galaxy_dagger (CMD 5076) classifies as GALAXY, not EARTH/CURATED
         LegendaryWeaponDef galaxyDagger = wm.getWeaponDef("galaxy_dagger").orElseThrow();
@@ -68,21 +68,23 @@ class WeaponArmoryAndAdminHubTest {
     }
 
     @Test
-    @DisplayName("WeaponArmoryGUI pagination cleanly slices 51 items across 2 pages (28 + 23) and clamps out-of-range pages")
+    @DisplayName("WeaponArmoryGUI pagination cleanly slices 59 items across 3 pages (28 + 28 + 3) and clamps out-of-range pages")
     void armoryPaginationSlicesAndClampsSafely() {
         ApexsionsCorePlugin plugin = mockPlugin();
         LegendaryWeaponManager wm = new LegendaryWeaponManager(plugin, new VfxDisplayManager(plugin));
         List<LegendaryWeaponDef> all = WeaponArmoryGUI.filterWeapons(wm.getAllWeapons(), WeaponCategory.ALL);
 
         assertEquals(28, WeaponArmoryGUI.ITEMS_PER_PAGE);
-        assertEquals(2, WeaponArmoryGUI.computeTotalPages(all.size(), WeaponArmoryGUI.ITEMS_PER_PAGE));
+        assertEquals(3, WeaponArmoryGUI.computeTotalPages(all.size(), WeaponArmoryGUI.ITEMS_PER_PAGE));
 
         List<LegendaryWeaponDef> page0 = WeaponArmoryGUI.slicePage(all, 0, WeaponArmoryGUI.ITEMS_PER_PAGE);
         List<LegendaryWeaponDef> page1 = WeaponArmoryGUI.slicePage(all, 1, WeaponArmoryGUI.ITEMS_PER_PAGE);
+        List<LegendaryWeaponDef> page2 = WeaponArmoryGUI.slicePage(all, 2, WeaponArmoryGUI.ITEMS_PER_PAGE);
         assertEquals(28, page0.size());
-        assertEquals(25, page1.size());
+        assertEquals(28, page1.size());
+        assertEquals(3, page2.size());
         assertEquals(page0, WeaponArmoryGUI.slicePage(all, -5, WeaponArmoryGUI.ITEMS_PER_PAGE));
-        assertEquals(page1, WeaponArmoryGUI.slicePage(all, 99, WeaponArmoryGUI.ITEMS_PER_PAGE));
+        assertEquals(page2, WeaponArmoryGUI.slicePage(all, 99, WeaponArmoryGUI.ITEMS_PER_PAGE));
         assertTrue(WeaponArmoryGUI.slicePage(List.of(), 0, 28).isEmpty());
         assertEquals(1, WeaponArmoryGUI.computeTotalPages(0, 28));
     }
@@ -208,6 +210,6 @@ class WeaponArmoryAndAdminHubTest {
             assertFalse(ref.type().isBlank() || ref.id().isBlank(), "Blank MMOItems ref for: " + def.id());
             assertTrue(seenPairs.add(ref.type() + ":" + ref.id()), "Duplicate MMOItems mapping for: " + def.id());
         }
-        assertEquals(53, seenPairs.size());
+        assertEquals(59, seenPairs.size());
     }
 }
