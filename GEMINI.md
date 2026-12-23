@@ -108,6 +108,10 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
    - Keep `WorldEdit/config.yml` bounded (`max-blocks-changed.default: 250000`, `max-radius: 64`) or use **FastAsyncWorldEdit (FAWE)** for large schematic pastes to avoid Paper Watchdog main-thread freezes.
    - Keep unused/typo worlds (`minecraft:loby`) at `auto-load: false` in `Multiverse-Core/worlds.yml`.
    - **NEVER shade-relocate `org.sqlite`** in plugin `pom.xml` files (`sqlite-jdbc` JNI native bindings break with `UnsatisfiedLinkError` if `org.sqlite.*` is relocated).
+5. **Player-Facing UX Copy, 7-Zone HUD & Bedrock Parity:**
+   - **Zero `"3D"` Player Copy:** Never write redundant `"3D"` labels in player-facing GUI titles, NPC holograms, ribbon banners, item lore, chat messages, or web headings (reserve `"3D"` strictly for internal code, scripts, and technical docs).
+   - **7-Zone HUD Coordination:** Route all new actionbars, bossbars, toasts, and dialogs through `ApexsionsCore`'s `ScreenChoreographer`, `ActionBarArbiter`, `NativeToastManager`, and `NativeDialogManager` so overlays never collide with the custom compass or fishing minigame HUD.
+   - **Bedrock/Geyser Graceful Parity:** Design a clean Bedrock fallback from day 1 for every custom glyph, HUD, model, or Display Entity mechanic (vanilla text, `Particle.DUST`, or map canvas — zero raw `\uE...` PUA squares or silent missing combat cues).
 
 ---
 
