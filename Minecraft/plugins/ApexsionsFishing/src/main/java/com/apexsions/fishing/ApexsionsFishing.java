@@ -14,7 +14,9 @@ import com.apexsions.fishing.model.PlayerVaultData;
 import com.apexsions.fishing.service.AFKFishingService;
 import com.apexsions.fishing.service.AutoCatchRodManager;
 import com.apexsions.fishing.service.CustomLiquidBobberService;
+import com.apexsions.fishing.service.FishLeapAnimator;
 import com.apexsions.fishing.service.FishTrapService;
+import com.apexsions.fishing.service.FishingKioskProvider;
 import com.apexsions.fishing.service.FishingBobberService;
 import com.apexsions.fishing.service.FishingBountyService;
 import com.apexsions.fishing.service.FishingDerbyService;
@@ -76,6 +78,7 @@ public class ApexsionsFishing extends JavaPlugin {
     private FishTrapService trapService;
     private FishingTotemService totemService;
     private FishingGuideService guideService;
+    private FishingKioskProvider kioskProvider;
 
     public static ApexsionsFishing getInstance() {
         return instance;
@@ -114,6 +117,7 @@ public class ApexsionsFishing extends JavaPlugin {
         this.trapService = new FishTrapService(this);
         this.totemService = new FishingTotemService(this);
         this.guideService = new FishingGuideService(this);
+        this.kioskProvider = new FishingKioskProvider(this);
 
         // Start lightweight main-thread trackers & async leaderboard refresh
         this.zoneManager.startZoneTracker();
@@ -191,6 +195,7 @@ public class ApexsionsFishing extends JavaPlugin {
                 minigameService.cancelAllSessions();
             }
         });
+        safeShutdown("FishLeapAnimator", FishLeapAnimator::shutdownSync);
         safeShutdown("FishingInputGUI", FishingInputGUI::clearAllSessions);
         safeShutdown("FishingSurgeService", () -> {
             if (surgeService != null) {
@@ -331,6 +336,10 @@ public class ApexsionsFishing extends JavaPlugin {
 
     public FishingGuideService getGuideService() {
         return guideService;
+    }
+
+    public FishingKioskProvider getKioskProvider() {
+        return kioskProvider;
     }
 
     public int getMaxVaultPages() {

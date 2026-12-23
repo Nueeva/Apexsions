@@ -5,7 +5,7 @@
 > **Primary Branch:** `main`
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom).
 > **Tagline:** `The Peak Civilizations`
-> **Dokumentasi Terakhir:** 22 Desember 2026 (Sinkronisasi Penuh V6.2 — Combat Overhaul, RP V6.2 `7a8d16d8`, Codex Memancing & Reset Pra-Rilis)
+> **Dokumentasi Terakhir:** 23 Desember 2026 (Sinkronisasi V6.3 — RP Fisch V3 48/48 `a9f89b73`, FishLeap Sinematik `1.4×–3.2×`, `WorldKioskEngine` SPI & `/fish kiosk`)
 > **Riwayat Perubahan & Handoff AI:** Lihat [CHANGELOG.md](file:///c:/Users/Friel/Documents/Rifqi%20Ariansyah/Apexsions/CHANGELOG.md) untuk detail kronologis pembaruan.
 
 Dokumen ini adalah **Single Source of Truth** untuk seluruh pengembang dan AI Coding Agent. Dokumen ini merangkum arsitektur, konfigurasi server, kredensial produksi, standar keamanan, sistem webstore, BlueMap, dual-theme, serta 9 plugin Minecraft secara komprehensif.
@@ -1031,3 +1031,7 @@ Pembaruan lintas PR #21 hingga PR #32 (`main @ ad6859b9`, 21–22 Desember 2026)
    - `scripts/build_v60_full_hud_and_fixes.py` menghasilkan **Resource Pack Java V6.2** di Cloudflare Pages CDN: **`https://pack.apexsions.com/apexsions-rp-7a8d16d8.zip`** (`20,678,071 B`, `19.72 MB`, SHA-1 `7a8d16d8c5da08d13e6ffef8da2d9ff5d9a0463d`, UUID `31b06dcb-005c-4be4-8481-163c35a5ea58`, `6,103` file, `13/13` sprite `kingdom_hud_v1` identik, `boss_bar/pink_*` alpha `(0,0)`, CMD `5086` di `netherite_sword`).
    - `ApexsionsCore` V6.2 menghadirkan `MythicLibSkillVfxBridge` (`SkillCastEvent`), tebasan dasar mengikuti bidikan penuh tanpa sentak kamera, cooldown ActionBar nyata (`CooldownMap`), SafeZone Lobby PvP cancel + burst cap `14.0`, `SOULKNIGHT_SPEAR` -> `NETHERITE_SWORD`, serta perbaikan 7 YAML live (`MMOItems` & `MythicMobs`, **`193` skill loaded**, `0` warning V6.2).
    - Reset data pemain pra-rilis (`2026-12-22`) selesai di Raznar & Azuriom MariaDB, menyisakan hanya 3 admin Conclave (`FrieLLL`, `NuevaID`, `KazrienVall`).
+4. **Fisch V3 48/48, FishLeap Sinematik & `WorldKioskEngine` SPI (V6.3, 23 Desember 2026):**
+   - `scripts/build_v63_fisch_v3_pack.py` memublikasikan **Resource Pack Java V6.3**: **`https://pack.apexsions.com/apexsions-rp-a9f89b73.zip`** (`20,795,369 B`, `19.83 MB`, SHA-1 `a9f89b73df78b1235785c04a25677fceee951b4a`, UUID `4ea75f38-cfbd-5011-9bcb-2960f45873c2`, `6,151` file, `258` `.ogg`) mengganti seluruh **`48/48` ikan** ke model/atlas mulus **`128×128` Pure Roblox Fisch V3** tanpa mengubah badge rank V5.7 (`11/11`), `kingdom_hud_v1` (`13/13`), maupun transparansi `boss_bar/pink_*`.
+   - `ApexsionsFishing`: `FishLeapAnimator` ditingkatkan ke **`ItemDisplay` melompat `1.4×–3.2×`** khusus Java (`14–18` tick, busur parabola, partikel & suara habitat untuk Bedrock, flush sinkron anti-hilang saat quit/shutdown).
+   - `ApexsionsCore` + `ApexsionsFishing`: **`WorldKioskEngine` SPI** (`com.apexsions.core.kiosk.*` via `ApexsionsCoreProvider`, nol `PacketEvents` di luar Core, papan `4×3` `512×384` `Graphics2D` per-pemain, indeks metadata MC `1.21.6+`/`26.3`, `ItemDisplay` `Z=+0.06` khusus Java, raytrace 2-tick, `Shift 2×` tutup) + **Kios Dermaga `/fish kiosk`** (`4` tab: `JORAN`, `UMPAN & CHUM`, `PELAMPUNG`, `PASAR IKAN`; tombol slot `48` di `/fish`).

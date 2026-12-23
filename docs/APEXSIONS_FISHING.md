@@ -60,6 +60,10 @@ Penjualan melalui `/fish sell` menyalurkan pendapatan dalam mata uang **Rupiah**
 - **Scales, Entropy & 8 Rod Augments (V5.4):** Timbang/evaluasi ikan (`/fish scales`), potong ikan menjadi **Entropy** (`/fish gut`), lalu pasang hingga **8 Augment Joran** (`/fish augment`).
 - **Auto-Trash & Overflow Auto-Sell:** Auto-Trash sampah laut gratis untuk semua pemain; Auto-Sell saat Inventori + Vault penuh khusus `Sovereign+` (`apexsions.fishing.autosell.overflow`, selalu melindungi tangkapan `LEGENDARY`/`SECRET`).
 - **Event & Misi:** Daily Bounties (`/fish bounty`), Global Fishing Surge (`/fish surge`), turnamen Derby (`/fish derby`), dan alert DiscordSRV untuk tangkapan langka.
+- **Upgrade V6.3 (Fisch V3, FishLeap Sinematik & Kios Dermaga):**
+  - **`48/48` Spesies Fisch V3 (`CMD 3001–3048`):** Seluruh atlas & model ikan Air/Lava/Void diganti ke paket `128×128` cel-shaded mulus di RP V6.3 (`apexsions-rp-a9f89b73.zip`).
+  - **`FishLeapAnimator` (`1.4×–3.2×`):** Lompatan tangkapan berbasis `ItemDisplay` khusus Java (`COMMON`/`UNCOMMON` `1.4×`, `RARE` `1.8×`, `EPIC` `2.2×`, `LEGENDARY` `2.8×`, `SECRET` `3.2×`, `14–18` tick parabola), partikel & suara habitat untuk Bedrock, serta flush sinkron saat quit/shutdown (`shutdownSync()`).
+  - **Kios Dermaga (`/fish kiosk`):** Implementasi `FishingKioskProvider` di atas `WorldKioskEngine` SPI `ApexsionsCore` (`4` tab: `JORAN`, `UMPAN & CHUM`, `PELAMPUNG`, `PASAR IKAN`, penjualan atomik slot `0..35` melindungi offhand, tombol akses cepat slot `48` di `/fish`).
 
 ### Katalog Pancingan Auto-Catch Inti (`rods.yml`)
 | ID | Nama | Mode | Jeda | Bonus | Min Level | Ketahanan | Harga |
@@ -107,7 +111,8 @@ Penjualan melalui `/fish sell` menyalurkan pendapatan dalam mata uang **Rupiah**
 
 | Perintah | Alias | Deskripsi | Konsol | Permission | Default |
 | :--- | :--- | :--- | :---: | :--- | :---: |
-| `/fish` | `/fishing`, `/mancing` | Membuka Profil & Hub Memancing | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish` | `/fishing`, `/mancing` | Membuka Profil & Hub Memancing (dilengkapi tombol Kios Dermaga di slot `48`) | Tidak | `apexsions.fishing.use` | `true` |
+| `/fish kiosk` | `/fish kios`, `/fish dermaga`, `/fish booth` | Membuka Kios Dermaga interaktif 4-tab (fallback otomatis ke `/fish` jika transport nonaktif) | Tidak | `apexsions.fishing.use` | `true` |
 | `/fishingarea` | `/fisharea`, `/areamancing` | Teleport langsung ke lokasi Fishing Area | Tidak | `apexsions.fishing.area` | `true` |
 | `/fishingarea set` | `/fishingarea sethere` | Menetapkan koordinat Fishing Area di lokasi admin berdiri | Tidak | `apexsions.fishing.admin` | `op` |
 | `/fishingarea set <x> <y> <z> [world] [yaw] [pitch]` | - | Menetapkan koordinat Fishing Area langsung via chat/konsol | Ya | `apexsions.fishing.admin` | `op` |

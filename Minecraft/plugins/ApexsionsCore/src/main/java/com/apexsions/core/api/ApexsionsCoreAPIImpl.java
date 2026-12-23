@@ -585,4 +585,28 @@ public class ApexsionsCoreAPIImpl implements ApexsionsCoreAPI {
             broadcastBossBanner(bossName, subtitle);
         }
     }
+
+    @Override
+    public boolean openWorldKiosk(
+            @NotNull org.bukkit.entity.Player player,
+            @NotNull com.apexsions.core.kiosk.KioskBoardSpec.KioskProvider provider
+    ) {
+        if (plugin.getWorldKioskManager() != null) {
+            return plugin.getWorldKioskManager().openKiosk(player, provider);
+        }
+        provider.onFallbackChestOpen(player);
+        return false;
+    }
+
+    @Override
+    public void closeWorldKiosk(@NotNull UUID uuid) {
+        if (plugin.getWorldKioskManager() != null) {
+            plugin.getWorldKioskManager().closeKiosk(uuid);
+        }
+    }
+
+    @Override
+    public boolean hasActiveWorldKiosk(@NotNull UUID uuid) {
+        return plugin.getWorldKioskManager() != null && plugin.getWorldKioskManager().hasActiveKiosk(uuid);
+    }
 }
