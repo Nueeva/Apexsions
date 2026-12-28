@@ -3,6 +3,7 @@ package com.apexsions.core.command;
 import com.apexsions.core.ApexsionsCorePlugin;
 import com.apexsions.core.daily.DailyRewardGUI;
 import com.apexsions.core.daily.DailyRewardManager;
+import com.apexsions.core.gui.admin.AdminDailyRewardListGUI;
 import com.apexsions.core.util.PlayerResolver;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -36,6 +37,34 @@ public class DailyCommand implements CommandExecutor, TabCompleter {
         DailyRewardManager manager = plugin.getDailyRewardManager();
         if (manager == null) {
             sender.sendMessage(mm.deserialize("<#f5c542>Daily Streak</#f5c542> <dark_gray>·</dark_gray> <red>Sistem hadiah harian belum aktif.</red>"));
+            return true;
+        }
+
+        if (args.length >= 1 && (args[0].equalsIgnoreCase("admin")
+                || args[0].equalsIgnoreCase("edit")
+                || args[0].equalsIgnoreCase("rewards"))) {
+            if (!sender.hasPermission("apexsions.daily.admin")) {
+                sender.sendMessage(mm.deserialize("<#f5c542>Daily Streak</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin admin.</red>"));
+                return true;
+            }
+            if (!(sender instanceof Player admin)) {
+                sender.sendMessage(mm.deserialize("<#f5c542>Daily Streak</#f5c542> <dark_gray>·</dark_gray> <gray>Editor GUI hanya dapat dibuka di dalam game.</gray>"));
+                return true;
+            }
+            new AdminDailyRewardListGUI(plugin, admin).open();
+            if (admin.getLocation() != null) {
+                admin.playSound(admin.getLocation(), "minecraft:ui.button.click", 0.85f, 1.15f);
+            }
+            return true;
+        }
+
+        if (args.length >= 1 && args[0].equalsIgnoreCase("reload")) {
+            if (!sender.hasPermission("apexsions.daily.admin")) {
+                sender.sendMessage(mm.deserialize("<#f5c542>Daily Streak</#f5c542> <dark_gray>·</dark_gray> <red>Kamu tidak memiliki izin admin.</red>"));
+                return true;
+            }
+            manager.loadRewardsConfig();
+            sender.sendMessage(mm.deserialize("<#f5c542>Daily Streak</#f5c542> <dark_gray>·</dark_gray> <green>Config <white>daily-rewards-config.yml</white> berhasil dimuat ulang.</green>"));
             return true;
         }
 
@@ -88,6 +117,8 @@ public class DailyCommand implements CommandExecutor, TabCompleter {
             List<String> opts = new ArrayList<>();
             opts.add("claim");
             if (sender.hasPermission("apexsions.daily.admin")) {
+                opts.add("admin");
+                opts.add("reload");
                 opts.add("reset");
             }
             return opts.stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();

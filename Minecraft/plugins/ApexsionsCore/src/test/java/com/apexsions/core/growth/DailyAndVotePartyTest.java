@@ -130,6 +130,45 @@ class DailyAndVotePartyTest {
     }
 
     @Test
+    @DisplayName("DailyRewardManager persists custom reward tiers in daily-rewards-config.yml and supports default reset")
+    void dailyRewardConfigEditableAndPersistent(@TempDir Path tempDir) {
+        File storage = tempDir.resolve("daily-rewards.yml").toFile();
+        File config = tempDir.resolve("daily-rewards-config.yml").toFile();
+        Clock clock = mutableClock(new AtomicReference<>(LocalDate.of(2026, 12, 28)));
+
+        ApexsionsCorePlugin plugin = mock(ApexsionsCorePlugin.class);
+        when(plugin.isEnabled()).thenReturn(false);
+        when(plugin.getLogger()).thenReturn(Logger.getLogger("test"));
+
+        DailyRewardManager manager = new DailyRewardManager(plugin, storage, config, clock);
+        assertTrue(config.exists(), "daily-rewards-config.yml should be seeded from defaults");
+        assertEquals(7, manager.getTiers().size());
+        assertEquals(2_500L, manager.getTier(1).rupiah());
+
+        // Edit Day 3 with negative bait (should clamp to 0) and uppercase key (should lowercase)
+        manager.updateTier(new DailyRewardManager.DailyRewardTier(
+                3, 50_000L, 400L, -5, "LEGENDARY", 2, 1, "Hari Sultan Spesial"
+        ));
+        assertEquals(50_000L, manager.getTier(3).rupiah());
+        assertEquals(0, manager.getTier(3).virtualBait());
+        assertEquals("legendary", manager.getTier(3).crateKeyId());
+        assertEquals(2, manager.getTier(3).crateKeyAmount());
+        assertEquals(1, manager.getTier(3).bonusVoteKeys());
+        assertEquals("Hari Sultan Spesial", manager.getTier(3).highlightLabel());
+
+        // Reload in a fresh manager instance and confirm persistence
+        DailyRewardManager reloaded = new DailyRewardManager(plugin, storage, config, clock);
+        assertEquals(50_000L, reloaded.getTier(3).rupiah());
+        assertEquals("legendary", reloaded.getTier(3).crateKeyId());
+        assertEquals("Hari Sultan Spesial", reloaded.getTier(3).highlightLabel());
+
+        // Reset Day 3 back to default
+        reloaded.resetTierToDefault(3);
+        assertEquals(DailyRewardManager.REWARDS.get(2), reloaded.getTier(3));
+        assertEquals("common", reloaded.getTier(3).crateKeyId());
+    }
+
+    @Test
     @DisplayName("VotePartyManager fires Fishing Surge + online rewards at threshold and resets counter")
     void votePartyFiresAtThresholdAndResets(@TempDir Path tempDir) {
         File storage = tempDir.resolve("voteparty.yml").toFile();

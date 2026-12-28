@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -90,19 +91,31 @@ public class DailyRewardManager {
 
     private final ApexsionsCorePlugin plugin;
     private final File storageFile;
+    private final File configFile;
     private final Clock clock;
     private final MiniMessage mm = MiniMessage.miniMessage();
     private final Map<UUID, StreakRecord> records = new ConcurrentHashMap<>();
+    private volatile List<DailyRewardTier> tiers = List.copyOf(REWARDS);
     private final AtomicBoolean saveScheduled = new AtomicBoolean(false);
 
     public DailyRewardManager(ApexsionsCorePlugin plugin) {
-        this(plugin, new File(plugin.getDataFolder(), "daily-rewards.yml"), Clock.system(WIB_ZONE));
+        this(plugin, new File(plugin.getDataFolder(), "daily-rewards.yml"),
+                new File(plugin.getDataFolder(), "daily-rewards-config.yml"),
+                Clock.system(WIB_ZONE));
     }
 
     public DailyRewardManager(ApexsionsCorePlugin plugin, File storageFile, Clock clock) {
+        this(plugin, storageFile,
+                new File(storageFile.getParentFile() != null ? storageFile.getParentFile() : new File("."), "daily-rewards-config.yml"),
+                clock);
+    }
+
+    public DailyRewardManager(ApexsionsCorePlugin plugin, File storageFile, File configFile, Clock clock) {
         this.plugin = plugin;
         this.storageFile = storageFile;
+        this.configFile = configFile;
         this.clock = clock;
+        loadRewardsConfig();
         load();
     }
 
@@ -183,9 +196,115 @@ public class DailyRewardManager {
         return hours + "j " + minutes + "m";
     }
 
+    public List<DailyRewardTier> getTiers() {
+        return tiers;
+    }
+
     public DailyRewardTier getTier(int day) {
+        List<DailyRewardTier> current = tiers;
+        int clamped = Math.max(1, Math.min(current.size(), day));
+        return current.get(clamped - 1);
+    }
+
+    public synchronized void updateTier(@NotNull DailyRewardTier updated) {
+        int day = Math.max(1, Math.min(REWARDS.size(), updated.day()));
+        String keyId = (updated.crateKeyId() == null || updated.crateKeyId().isBlank())
+                ? null : updated.crateKeyId().trim().toLowerCase(java.util.Locale.ROOT);
+        int keyAmt = keyId == null ? 0 : Math.max(0, updated.crateKeyAmount());
+        String label = (updated.highlightLabel() == null || updated.highlightLabel().isBlank())
+                ? "Hari ke-" + day : updated.highlightLabel().trim();
+        if (label.length() > 40) {
+            label = label.substring(0, 40).trim();
+        }
+        DailyRewardTier sanitized = new DailyRewardTier(
+                day,
+                Math.max(0L, updated.rupiah()),
+                Math.max(0L, updated.coreXp()),
+                Math.max(0, updated.virtualBait()),
+                keyId,
+                keyAmt,
+                Math.max(0, updated.bonusVoteKeys()),
+                label
+        );
+        List<DailyRewardTier> next = new ArrayList<>(tiers);
+        next.set(day - 1, sanitized);
+        this.tiers = List.copyOf(next);
+        saveRewardsConfigSync();
+    }
+
+    public synchronized void resetTierToDefault(int day) {
         int clamped = Math.max(1, Math.min(REWARDS.size(), day));
-        return REWARDS.get(clamped - 1);
+        updateTier(REWARDS.get(clamped - 1));
+    }
+
+    public synchronized void resetAllTiersToDefault() {
+        this.tiers = List.copyOf(REWARDS);
+        saveRewardsConfigSync();
+    }
+
+    public synchronized void loadRewardsConfig() {
+        if (!configFile.exists()) {
+            this.tiers = List.copyOf(REWARDS);
+            saveRewardsConfigSync();
+            return;
+        }
+        YamlConfiguration cfg = YamlConfiguration.loadConfiguration(configFile);
+        List<DailyRewardTier> loaded = new ArrayList<>(REWARDS.size());
+        for (DailyRewardTier def : REWARDS) {
+            String path = "rewards.day-" + def.day();
+            ConfigurationSection sec = cfg.getConfigurationSection(path);
+            if (sec == null) {
+                loaded.add(def);
+                continue;
+            }
+            long rupiah = Math.max(0L, sec.getLong("rupiah", def.rupiah()));
+            long coreXp = Math.max(0L, sec.getLong("core-xp", def.coreXp()));
+            int bait = Math.max(0, sec.getInt("virtual-bait", def.virtualBait()));
+            String rawKey = sec.getString("crate-key-id", def.crateKeyId());
+            String keyId = (rawKey == null || rawKey.isBlank() || rawKey.equalsIgnoreCase("none"))
+                    ? null : rawKey.trim().toLowerCase(java.util.Locale.ROOT);
+            int keyAmt = keyId == null ? 0 : Math.max(0, sec.getInt("crate-key-amount", def.crateKeyAmount()));
+            int bonusVote = Math.max(0, sec.getInt("bonus-vote-keys", def.bonusVoteKeys()));
+            String label = sec.getString("highlight-label", def.highlightLabel());
+            if (label == null || label.isBlank()) label = def.highlightLabel();
+            if (label.length() > 40) label = label.substring(0, 40).trim();
+            loaded.add(new DailyRewardTier(def.day(), rupiah, coreXp, bait, keyId, keyAmt, bonusVote, label));
+        }
+        this.tiers = List.copyOf(loaded);
+    }
+
+    public synchronized void saveRewardsConfigSync() {
+        YamlConfiguration cfg = new YamlConfiguration();
+        cfg.options().setHeader(List.of(
+                "Apexsions Daily Login Streak (7-Hari) Rewards Configuration",
+                "Diedit otomatis melalui Admin GUI (/daily admin) atau manual lalu jalankan /daily reload.",
+                "Data streak pemain tetap disimpan terpisah di daily-rewards.yml."
+        ));
+        for (DailyRewardTier tier : tiers) {
+            String path = "rewards.day-" + tier.day();
+            cfg.set(path + ".rupiah", tier.rupiah());
+            cfg.set(path + ".core-xp", tier.coreXp());
+            cfg.set(path + ".virtual-bait", tier.virtualBait());
+            cfg.set(path + ".crate-key-id", tier.crateKeyId() != null ? tier.crateKeyId() : "");
+            cfg.set(path + ".crate-key-amount", tier.crateKeyId() != null ? tier.crateKeyAmount() : 0);
+            cfg.set(path + ".bonus-vote-keys", tier.bonusVoteKeys());
+            cfg.set(path + ".highlight-label", tier.highlightLabel());
+        }
+        try {
+            File parent = configFile.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+            cfg.save(configFile);
+        } catch (IOException e) {
+            if (plugin != null && plugin.getLogger() != null) {
+                plugin.getLogger().log(Level.WARNING, "[DailyReward] Failed to save daily-rewards-config.yml: " + e.getMessage());
+            }
+        }
+    }
+
+    public File getConfigFile() {
+        return configFile;
     }
 
     /**
@@ -253,8 +372,9 @@ public class DailyRewardManager {
             Bukkit.broadcast(mm.deserialize(
                     "<#f5c542>Daily Streak</#f5c542> <dark_gray>·</dark_gray> <white><player></white> "
                             + "<gray>menuntaskan <gold>Streak 7 Hari Berturut-turut</gold> dan membawa pulang</gray> "
-                            + "<light_purple>1x Epic Key</light_purple> <dark_gray>+</dark_gray> <green>Rp 30.000</green>!",
-                    Placeholder.unparsed("player", name)
+                            + "<white><rewards></white>!",
+                    Placeholder.unparsed("player", name),
+                    Placeholder.unparsed("rewards", tier.describeRewards())
             ));
             if (plugin != null && plugin.getNativeToastManager() != null) {
                 plugin.getNativeToastManager().broadcastToast(

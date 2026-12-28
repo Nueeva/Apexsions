@@ -203,6 +203,17 @@ public class CoreAdminSubGUI implements InventoryHolder {
         }
         inventory.setItem(40, createActionItem(Material.END_PORTAL_FRAME, "<light_purple><bold>Segel Dimensi</bold></light_purple>", gateLore));
 
+        // Slot 41: Daily Login Rewards Admin Editor
+        inventory.setItem(41, createActionItem(Material.SUNFLOWER,
+                "<#f5c542><bold>Kelola Hadiah Daily</bold></#f5c542>",
+                List.of(
+                        "<gray>Atur hadiah Login Streak 7 hari (/daily):</gray>",
+                        "<dark_gray>·</dark_gray> <white>Rupiah, Core XP, Umpan & Crate Key</white>",
+                        "<dark_gray>·</dark_gray> <white>Tersimpan di daily-rewards-config.yml</white>",
+                        "",
+                        "<#f5c542>▸ Klik</#f5c542> <white>Buka Editor Hadiah Daily</white>"
+                )));
+
         // Slot 49: Back to Master Hub
         ItemStack backBtn = createActionItem(Material.OAK_DOOR, "<gray><bold>Kembali ke Admin Hub</bold></gray>",
                 List.of("<gray>Kembali ke menu utama panel administrasi.</gray>"));
@@ -353,6 +364,9 @@ public class CoreAdminSubGUI implements InventoryHolder {
 
         if (slot == 34) { // Reload Core
             plugin.getConfigManager().reload();
+            if (plugin.getDailyRewardManager() != null) {
+                plugin.getDailyRewardManager().loadRewardsConfig();
+            }
             player.sendMessage(mm.deserialize("<#f5c542>Apexsions</#f5c542> <dark_gray>·</dark_gray> <green>ApexsionsCore berhasil dimuat ulang.</green>"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.5f);
             buildGUI();
@@ -394,6 +408,12 @@ public class CoreAdminSubGUI implements InventoryHolder {
                 player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.2f);
                 buildGUI();
             }
+            return;
+        }
+
+        if (slot == 41) { // Daily Rewards Editor
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
+            new AdminDailyRewardListGUI(plugin, player).open();
         }
     }
 

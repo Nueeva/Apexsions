@@ -138,7 +138,7 @@ commands:
       - streak
     description: Klaim hadiah login harian bertingkat 7 hari berturut-turut (reset 00:00 WIB).
     permission: apexsions.daily.use
-    usage: /daily [claim]
+    usage: /daily [claim|admin|reload|reset]
   events:
     aliases:
       - event

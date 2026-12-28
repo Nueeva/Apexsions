@@ -83,8 +83,9 @@ public class DailyRewardGUI implements InventoryHolder {
                 )
         ));
 
-        for (int i = 0; i < DailyRewardManager.REWARDS.size(); i++) {
-            DailyRewardManager.DailyRewardTier tier = DailyRewardManager.REWARDS.get(i);
+        List<DailyRewardManager.DailyRewardTier> tiers = manager.getTiers();
+        for (int i = 0; i < tiers.size(); i++) {
+            DailyRewardManager.DailyRewardTier tier = tiers.get(i);
             int day = tier.day();
             boolean isClaimedInCycle = day <= completed;
             boolean isReadyToday = canClaim && day == targetDay;
@@ -103,10 +104,12 @@ public class DailyRewardGUI implements InventoryHolder {
             }
 
             List<String> lore = new ArrayList<>();
-            lore.add("<dark_gray>" + tier.highlightLabel() + "</dark_gray>");
+            lore.add("<dark_gray>" + mm.escapeTags(tier.highlightLabel()) + "</dark_gray>");
             lore.add("");
             lore.add("<gray>Hadiah:</gray>");
-            lore.add("  <green>• Rp " + String.format("%,d", tier.rupiah()) + "</green>");
+            if (tier.rupiah() > 0) {
+                lore.add("  <green>• Rp " + String.format("%,d", tier.rupiah()) + "</green>");
+            }
             if (tier.coreXp() > 0) {
                 lore.add("  <aqua>• " + tier.coreXp() + " Core XP</aqua>");
             }
@@ -114,8 +117,8 @@ public class DailyRewardGUI implements InventoryHolder {
                 lore.add("  <yellow>• " + tier.virtualBait() + " Umpan Virtual</yellow>");
             }
             if (tier.crateKeyId() != null && tier.crateKeyAmount() > 0) {
-                String niceKey = Character.toUpperCase(tier.crateKeyId().charAt(0)) + tier.crateKeyId().substring(1);
-                lore.add("  <light_purple>• " + tier.crateKeyAmount() + "x " + niceKey + " Crate Key</light_purple>");
+                String safeKey = mm.escapeTags(Character.toUpperCase(tier.crateKeyId().charAt(0)) + tier.crateKeyId().substring(1));
+                lore.add("  <light_purple>• " + tier.crateKeyAmount() + "x " + safeKey + " Crate Key</light_purple>");
             }
             if (tier.bonusVoteKeys() > 0) {
                 lore.add("  <gold>• " + tier.bonusVoteKeys() + "x Vote Crate Key</gold>");
