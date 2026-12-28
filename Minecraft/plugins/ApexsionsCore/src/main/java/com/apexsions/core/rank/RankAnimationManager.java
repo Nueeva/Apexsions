@@ -68,6 +68,16 @@ public class RankAnimationManager {
             new String[]{"#ff9f1a", "#ffd32a", "#FFD700"}
     );
 
+    // 3b. DUKE (Weight 95 - Authority Tier, Equal to Architect & Overseer): Sakura Blossom Pink
+    private static final List<String[]> DUKE_FRAMES = List.of(
+            new String[]{"#ec4899", "#f472b6", "#fbcfe8"},
+            new String[]{"#f472b6", "#fbcfe8", "#ec4899"},
+            new String[]{"#fbcfe8", "#ec4899", "#f472b6"},
+            new String[]{"#ec4899", "#db2777", "#f9a8d4"},
+            new String[]{"#db2777", "#f9a8d4", "#ec4899"},
+            new String[]{"#f9a8d4", "#ec4899", "#db2777"}
+    );
+
     // 4. WARDEN (Weight 90 - Head Staff / Admin): Deep Sapphire & Royal Navy
     private static final List<String[]> WARDEN_FRAMES = List.of(
             new String[]{"#1e3c72", "#2a5298", "#4a69bd"},
@@ -226,6 +236,10 @@ public class RankAnimationManager {
             case "overseer" -> {
                 String[] c = OVERSEER_FRAMES.get(currentFrame % OVERSEER_FRAMES.size());
                 yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[OVERSEER]</bold></gradient> ";
+            }
+            case "duke" -> {
+                String[] c = DUKE_FRAMES.get(currentFrame % DUKE_FRAMES.size());
+                yield "<gradient:" + c[0] + ":" + c[1] + ":" + c[2] + "><bold>[DUKE]</bold></gradient> ";
             }
             case "warden", "admin", "headadmin" -> {
                 String[] c = WARDEN_FRAMES.get(currentFrame % WARDEN_FRAMES.size());

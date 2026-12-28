@@ -142,6 +142,7 @@ const APX_I18N = {
         caste_staff_ancestor_desc: 'Pemilik dan perancang utama hukum dunia, siklus musim 120 hari, serta arah pengembangan.',
         caste_staff_architect_desc: 'Arsitektur dunia, pembangunan ibukota kerajaan, dungeon, dan stabilitas teknis plugin.',
         caste_staff_overseer_desc: 'Audit keseimbangan ekonomi, inspeksi celah anomali, dan integritas kompetisi.',
+        caste_staff_duke_desc: 'Operator dan pengawasan administrasi realm bersama Dewan Otoritas.',
         caste_staff_warden_desc: 'Penegakan peraturan server, penanganan tiket banding, dan koordinasi moderasi.',
         caste_staff_herald_desc: 'Pembimbing warga baru, moderasi obrolan harian, dan dukungan komunitas Discord.',
         caste_citizen_badge: 'Gratis Bawaan',
@@ -473,7 +474,7 @@ const APX_I18N = {
         rules_r3_2_desc: 'Setiap pemain maksimal memiliki 2 akun pribadi. Dilarang memakai alt untuk menimbun starter kit, manipulasi vote, atau lelang.',
         rules_r3_2_prev: 'Protokol /link membatasi satu akun Minecraft terverifikasi per akun portal web untuk pemerataan hadiah.',
         rules_r3_3_title: 'Penyamaran Identitas Staf',
-        rules_r3_3_desc: 'Dilarang meniru nama, prefix, atau mengaku sebagai staf (Ancestor, Architect, Overseer, Warden, Herald) untuk menipu warga.',
+        rules_r3_3_desc: 'Dilarang meniru nama, prefix, atau mengaku sebagai staf (Ancestor, Architect, Overseer, Duke, Warden, Herald) untuk menipu warga.',
         rules_r3_3_prev: 'ranks.yml otomatis memblokir perubahan /nick yang memakai kata kunci kasta staf.',
         rules_p4_title: 'IV. Keamanan & Hukum',
         rules_r4_1_title: 'Promosi Server Luar Tanpa Izin',
@@ -1255,6 +1256,7 @@ const APX_I18N = {
         caste_staff_ancestor_desc: 'Founder and chief architect of world laws, 120-day seasons, and long-term roadmap.',
         caste_staff_architect_desc: 'World architecture, kingdom capitals, dungeon builds, and core plugin engineering.',
         caste_staff_overseer_desc: 'Economy balance audits, exploit investigation, and competitive integrity.',
+        caste_staff_duke_desc: 'Realm operator and administrative oversight alongside the Authority Council.',
         caste_staff_warden_desc: 'Rule enforcement, appeal ticket resolution, and moderation leadership.',
         caste_staff_herald_desc: 'Newcomer guidance, daily chat moderation, and Discord community support.',
         caste_citizen_badge: 'Included Free',
@@ -1589,7 +1591,7 @@ const APX_I18N = {
         rules_r3_2_desc: 'Each player may own at most 2 personal accounts. No using alts to hoard kits, rig votes, or manipulate auctions.',
         rules_r3_2_prev: 'Web /link binds one verified Minecraft account per portal profile to keep rewards fair.',
         rules_r3_3_title: 'Staff Impersonation',
-        rules_r3_3_desc: 'Mimicking staff names, prefixes, or roles (Ancestor, Architect, Overseer, Warden, Herald) to deceive players is forbidden.',
+        rules_r3_3_desc: 'Mimicking staff names, prefixes, or roles (Ancestor, Architect, Overseer, Duke, Warden, Herald) to deceive players is forbidden.',
         rules_r3_3_prev: 'ranks.yml blocks /nick values containing protected staff rank titles.',
         rules_p4_title: 'IV. Security & Law',
         rules_r4_1_title: 'Unauthorized External Advertising',
@@ -4398,6 +4400,7 @@ const WIKI_DATA = {
 <tr><td>Tier V</td><td><code>ancestor</code></td><td>The Ancestor / Founder (World laws, 120-day season direction)</td></tr>
 <tr><td>Tier IV</td><td><code>architect</code></td><td>Realm Architect / World building &amp; technical stability</td></tr>
 <tr><td>Tier IV</td><td><code>overseer</code></td><td>Integrity, Economy Balance &amp; Competitive Audit</td></tr>
+<tr><td>Tier IV</td><td><code>duke</code></td><td>Operator &amp; Realm Administration Oversight</td></tr>
 <tr><td>Tier III</td><td><code>warden</code></td><td>Head Staff / Enforcement &amp; Appeal Coordination</td></tr>
 <tr><td>Tier III</td><td><code>herald</code></td><td>Staff Moderator &amp; Newcomer Guide</td></tr>
 <tr><td>Tier II</td><td><code>sions</code></td><td>Apex Donator (10 Homes, 20 Auctions, 15 Custom Enchants, 3.0x Bank, Full Auto-Fish +50% Bait Save, Permanent Free Sio+Exsio Pass &amp; 5 Kits)</td></tr>

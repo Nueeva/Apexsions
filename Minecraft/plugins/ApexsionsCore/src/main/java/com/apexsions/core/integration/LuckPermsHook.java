@@ -30,7 +30,7 @@ public class LuckPermsHook {
     private final Map<UUID, String> rankTestOriginalBackup = new ConcurrentHashMap<>();
 
     public static final List<String> OFFICIAL_RANKS = List.of(
-            "ancestor", "architect", "overseer", "warden", "herald",
+            "ancestor", "architect", "overseer", "duke", "warden", "herald",
             "sions", "emperor", "sovereign", "archon", "ascendant", "wanderer"
     );
 
@@ -136,7 +136,7 @@ public class LuckPermsHook {
         if (rankKey == null) return 0;
         return switch (rankKey.toLowerCase().trim()) {
             case "ancestor", "owner", "founder" -> 100;
-            case "architect", "overseer", "developer", "dev" -> 95;
+            case "architect", "overseer", "duke", "developer", "dev" -> 95;
             case "warden", "admin", "headadmin" -> 90;
             case "herald", "mod", "moderator", "helper", "staff", "conclave" -> 80;
             case "sions" -> 70;

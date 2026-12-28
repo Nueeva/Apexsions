@@ -174,6 +174,15 @@ MICRO_ICONS: Dict[str, List[str]] = {
         "...2...",
         ".......",
     ],
+    "flower": [
+        ".2.2.2.",
+        "2121212",
+        "1111111",
+        ".31113.",
+        "..3S3..",
+        ".L.S.L.",
+        "..LSL..",
+    ],
     "wanderer": [
         ".......",
         "...1...",
@@ -244,12 +253,19 @@ def draw_pixel_text(img: Image.Image, x: int, y: int, text: str, fg: RGBA, shado
 
 def draw_micro_icon(img: Image.Image, x: int, y: int, icon_key: str, primary: RGBA, highlight: RGBA, shade: RGBA):
     pattern = MICRO_ICONS[icon_key]
+    leaf = hex_rgba("#4ade80")
+    stem = hex_rgba("#16a34a")
     px = img.load()
     for ry, row in enumerate(pattern):
         for rx, cell in enumerate(row):
             if cell == ".":
                 continue
-            col = primary if cell == "1" else (highlight if cell == "2" else shade)
+            if cell == "L":
+                col = leaf
+            elif cell == "S":
+                col = stem
+            else:
+                col = primary if cell == "1" else (highlight if cell == "2" else shade)
             if 0 <= x + rx < img.width and 0 <= y + ry < img.height:
                 px[x + rx, y + ry] = col
 
@@ -785,6 +801,7 @@ RANK_SPECS = [
     ("ancestor",  "\uE101", "ANCESTOR",  "#e53935", "#f5c542", "crown",    True,  False),
     ("architect", "\uE102", "ARCHITECT", "#a855f7", "#e9d5ff", "compass",  True,  False),
     ("overseer",  "\uE103", "OVERSEER",  "#f59e0b", "#fef08a", "eye",      True,  False),
+    ("duke",      "\uE10C", "DUKE",      "#ec4899", "#fbcfe8", "flower",   True,  False),
     ("warden",    "\uE104", "WARDEN",    "#3b82f6", "#bfdbfe", "shield",   True,  False),
     ("herald",    "\uE105", "HERALD",    "#f43f5e", "#fecdd3", "banner",   True,  False),
     ("sions",     "\uE106", "SIONS",     "#22d3ee", "#f5c542", "crystal",  True,  False),

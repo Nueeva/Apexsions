@@ -86,19 +86,26 @@ public class RankListGUI implements InventoryHolder {
                         "<gray>Peran:</gray> <yellow>Pengembangan & arah utama Apexsions</yellow>"
                 ), currentRank));
 
-        // Row 2: Tingkat IV — Dewan Otoritas (Architect & Overseer)
-        inventory.setItem(21, createRankCard("architect", Material.AMETHYST_CLUSTER, viewerHasPack,
+        // Row 2: Tingkat IV — Dewan Otoritas (Architect, Overseer & Duke)
+        inventory.setItem(20, createRankCard("architect", Material.AMETHYST_CLUSTER, viewerHasPack,
                 "Tingkat IV · Dewan Otoritas",
                 List.of(
                         "<gray>Kategori:</gray> <light_purple>Tingkat IV (Dewan Otoritas)</light_purple>",
                         "<gray>Peran:</gray> <yellow>Perancangan dunia, bangunan & estetika realm</yellow>"
                 ), currentRank));
 
-        inventory.setItem(23, createRankCard("overseer", Material.ENDER_EYE, viewerHasPack,
+        inventory.setItem(22, createRankCard("overseer", Material.ENDER_EYE, viewerHasPack,
                 "Tingkat IV · Dewan Otoritas",
                 List.of(
                         "<gray>Kategori:</gray> <gold>Tingkat IV (Dewan Otoritas)</gold>",
                         "<gray>Peran:</gray> <yellow>Stabilitas ekonomi & keseimbangan permainan</yellow>"
+                ), currentRank));
+
+        inventory.setItem(24, createRankCard("duke", Material.PINK_TULIP, viewerHasPack,
+                "Tingkat IV · Dewan Otoritas",
+                List.of(
+                        "<gray>Kategori:</gray> <#ec4899>Tingkat IV (Dewan Otoritas)</#ec4899>",
+                        "<gray>Peran:</gray> <yellow>Operator & pengawasan administrasi realm</yellow>"
                 ), currentRank));
 
         // Row 3: Tingkat III — Staf (Warden & Herald)
@@ -253,7 +260,7 @@ public class RankListGUI implements InventoryHolder {
             player.closeInventory();
             player.sendMessage(mm.deserialize("<#f5c542>Daftar Tingkat Rank Apexsions</#f5c542>"));
             player.sendMessage(mm.deserialize("<gray>· Tier V:</gray> <#e53935>Ancestor</#e53935>"));
-            player.sendMessage(mm.deserialize("<gray>· Tier IV:</gray> <#a855f7>Architect</#a855f7> & <#f59e0b>Overseer</#f59e0b>"));
+            player.sendMessage(mm.deserialize("<gray>· Tier IV:</gray> <#a855f7>Architect</#a855f7>, <#f59e0b>Overseer</#f59e0b> & <#ec4899>Duke</#ec4899>"));
             player.sendMessage(mm.deserialize("<gray>· Tier III:</gray> <#3b82f6>Warden</#3b82f6> & <#f43f5e>Herald</#f43f5e>"));
             player.sendMessage(mm.deserialize("<gray>· Tier II (Donatur):</gray> <#22d3ee>Sions</#22d3ee>, <#ef4444>Emperor</#ef4444>, <#f59e0b>Sovereign</#f59e0b>, <#38bdf8>Archon</#38bdf8>, <#34d399>Ascendant</#34d399>"));
             player.sendMessage(mm.deserialize("<gray>· Tier I:</gray> <#94a3b8>Wanderer</#94a3b8> <dark_gray>(Default)</dark_gray>"));

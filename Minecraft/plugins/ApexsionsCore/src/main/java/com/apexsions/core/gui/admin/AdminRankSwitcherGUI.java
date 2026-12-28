@@ -30,12 +30,13 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
     private static final Map<Integer, RankSlotMeta> RANK_SLOTS = new LinkedHashMap<>();
 
     static {
-        // Row 2 (Slots 11..15): Tier V, IV, III (Staff & Authority)
+        // Row 2 (Slots 11..16): Tier V, IV, III (Staff & Authority)
         RANK_SLOTS.put(11, new RankSlotMeta("ancestor", Material.NETHER_STAR, "Tier V · Pendiri"));
         RANK_SLOTS.put(12, new RankSlotMeta("architect", Material.AMETHYST_CLUSTER, "Tier IV · Dewan Otoritas"));
         RANK_SLOTS.put(13, new RankSlotMeta("overseer", Material.ENDER_EYE, "Tier IV · Dewan Otoritas"));
-        RANK_SLOTS.put(14, new RankSlotMeta("warden", Material.SHIELD, "Tier III · Head Staff"));
-        RANK_SLOTS.put(15, new RankSlotMeta("herald", Material.WRITABLE_BOOK, "Tier III · Staff / Mod"));
+        RANK_SLOTS.put(14, new RankSlotMeta("duke", Material.PINK_TULIP, "Tier IV · Dewan Otoritas"));
+        RANK_SLOTS.put(15, new RankSlotMeta("warden", Material.SHIELD, "Tier III · Head Staff"));
+        RANK_SLOTS.put(16, new RankSlotMeta("herald", Material.WRITABLE_BOOK, "Tier III · Staff / Mod"));
 
         // Row 3 (Slots 20..24): Tier II (Donator Ranks)
         RANK_SLOTS.put(20, new RankSlotMeta("sions", Material.BEACON, "Tier II · Apex Donator"));

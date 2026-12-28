@@ -303,6 +303,16 @@
             'desc' => 'Audit keseimbangan ekonomi, inspeksi celah anomali, dan integritas kompetisi.',
         ],
         [
+            'id' => 'duke',
+            'name' => 'Duke',
+            'tier' => 'Tier IV · Otoritas',
+            'icon' => 'flower1',
+            'badgeKey' => 'caste_staff_conclave_badge',
+            'badge' => 'Aetherion Conclave',
+            'descKey' => 'caste_staff_duke_desc',
+            'desc' => 'Operator dan pengawasan administrasi realm bersama Dewan Otoritas.',
+        ],
+        [
             'id' => 'warden',
             'name' => 'Warden',
             'tier' => 'Tier III · Head Staff',

@@ -120,6 +120,7 @@
                                         'ancestor' => 'bg-warning text-dark',
                                         'architect' => 'bg-info text-dark',
                                         'overseer' => 'bg-primary',
+                                        'duke' => 'text-white',
                                         'warden' => 'bg-primary',
                                         'herald' => 'bg-success',
                                         'sions' => 'bg-danger',
@@ -131,13 +132,13 @@
                                     ];
                                     $rBadge = $rankColors[strtolower($player->rank)] ?? 'bg-secondary';
                                 @endphp
-                                <span class="badge {{ $rBadge }} px-2 py-1" style="letter-spacing: 0.5px;">
+                                <span class="badge {{ $rBadge }} px-2 py-1" style="letter-spacing: 0.5px;{{ strtolower($player->rank) === 'duke' ? ' background-color: #ec4899;' : '' }}">
                                     {{ ucfirst($player->rank) }}
                                 </span>
                             </td>
                             <td>
                                 @php
-                                    $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+                                    $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
                                     $isStaff = in_array(strtolower($player->rank), $staffRanks, true);
                                     $kCode = strtoupper($player->kingdom ?? 'NONE');
 

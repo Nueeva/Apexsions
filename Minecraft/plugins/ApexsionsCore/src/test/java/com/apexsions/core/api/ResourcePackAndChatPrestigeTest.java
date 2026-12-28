@@ -66,7 +66,7 @@ class ResourcePackAndChatPrestigeTest {
     @DisplayName("All 11 ranks map to unique PUA glyphs and tiered MiniMessage prestige styling")
     void rankGlyphsUniqueAndTieredPrestige() {
         List<String> ranks = List.of(
-                "ancestor", "architect", "overseer", "warden", "herald",
+                "ancestor", "architect", "overseer", "duke", "warden", "herald",
                 "sions", "emperor", "sovereign", "archon", "ascendant", "wanderer"
         );
         Set<String> seenGlyphs = new HashSet<>();
@@ -81,6 +81,9 @@ class ResourcePackAndChatPrestigeTest {
 
         // Prestige hierarchy check: Sovereign+ & Staff stand out over Ascendant/Archon and Wanderer
         assertEquals("#ffffff", IdentityFormatter.getChatMessageColorHex("ancestor"));
+        assertEquals("#ec4899", IdentityFormatter.getRankHex("duke"));
+        assertEquals(95, IdentityFormatter.getRankWeight("duke"));
+        assertEquals("\uE10C", IdentityFormatter.getRankGlyph("duke"));
         assertEquals("#ffffff", IdentityFormatter.getChatMessageColorHex("sions"));
         assertEquals("#ffffff", IdentityFormatter.getChatMessageColorHex("sovereign"));
         assertEquals("#f1f5f9", IdentityFormatter.getChatMessageColorHex("archon"));

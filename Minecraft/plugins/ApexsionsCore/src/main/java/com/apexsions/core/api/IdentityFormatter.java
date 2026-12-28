@@ -53,6 +53,7 @@ public final class IdentityFormatter {
             case "ancestor", "owner" -> "#e53935";
             case "architect" -> "#a855f7";
             case "overseer" -> "#f59e0b";
+            case "duke" -> "#ec4899";
             case "warden", "admin", "headadmin" -> "#3b82f6";
             case "herald", "mod", "moderator" -> "#f43f5e";
             case "sions" -> "#22d3ee";
@@ -70,6 +71,7 @@ public final class IdentityFormatter {
             case "ancestor", "owner" -> "Ancestor";
             case "architect" -> "Architect";
             case "overseer" -> "Overseer";
+            case "duke" -> "Duke";
             case "warden", "admin", "headadmin" -> "Warden";
             case "herald", "mod", "moderator" -> "Herald";
             case "sions" -> "Sions";
@@ -97,7 +99,7 @@ public final class IdentityFormatter {
         if (rankKey == null || rankKey.isBlank()) return 10;
         return switch (rankKey.toLowerCase(Locale.ROOT).trim()) {
             case "ancestor", "owner" -> 100;
-            case "architect", "overseer" -> 95;
+            case "architect", "overseer", "duke" -> 95;
             case "warden", "admin", "headadmin" -> 90;
             case "herald", "mod", "moderator" -> 80;
             case "sions" -> 70;
@@ -118,6 +120,7 @@ public final class IdentityFormatter {
             case "ancestor", "owner" -> "\uE101";
             case "architect" -> "\uE102";
             case "overseer" -> "\uE103";
+            case "duke" -> "\uE10C";
             case "warden", "admin", "headadmin" -> "\uE104";
             case "herald", "mod", "moderator" -> "\uE105";
             case "sions" -> "\uE106";
@@ -255,6 +258,7 @@ public final class IdentityFormatter {
             case "ancestor", "owner" -> new String[]{"<gradient:#f5c542:#ef4444><bold>", "</bold></gradient>"};
             case "architect" -> new String[]{"<gradient:#c084fc:#818cf8><bold>", "</bold></gradient>"};
             case "overseer" -> new String[]{"<gradient:#fbbf24:#f59e0b><bold>", "</bold></gradient>"};
+            case "duke" -> new String[]{"<gradient:#f472b6:#ec4899><bold>", "</bold></gradient>"};
             case "warden", "admin", "headadmin" -> new String[]{"<#60a5fa><bold>", "</bold></#60a5fa>"};
             case "herald", "mod", "moderator" -> new String[]{"<#fb7185><bold>", "</bold></#fb7185>"};
             case "sions" -> new String[]{"<gradient:#22d3ee:#f5c542><bold>", "</bold></gradient>"};
