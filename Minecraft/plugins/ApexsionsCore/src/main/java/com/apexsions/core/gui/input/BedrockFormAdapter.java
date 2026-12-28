@@ -300,9 +300,21 @@ public class BedrockFormAdapter {
 
             Object form = builder.getClass().getMethod("build").invoke(builder);
             Class<?> formClass = Class.forName("org.geysermc.cumulus.form.Form");
-            apiClass.getMethod("sendForm", UUID.class, formClass).invoke(api, player.getUniqueId(), form);
+            Method sendFormMethod = apiClass.getMethod("sendForm", UUID.class, formClass);
+            player.closeInventory();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline()) return;
+                try {
+                    sendFormMethod.invoke(api, player.getUniqueId(), form);
+                } catch (Throwable ex) {
+                    plugin.getLogger().warning("[BedrockFormAdapter] Gagal mengirim Vote SimpleForm ke "
+                            + player.getName() + ": " + ex.getMessage());
+                }
+            }, 2L);
             return true;
         } catch (Throwable t) {
+            plugin.getLogger().warning("[BedrockFormAdapter] Vote SimpleForm tidak tersedia untuk "
+                    + player.getName() + ": " + t.getMessage());
             return false;
         }
     }

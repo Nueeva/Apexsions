@@ -123,7 +123,8 @@ public class ApexsionsHudManager implements Listener {
         UUID uuid = player.getUniqueId();
         HudPreferenceStore.Prefs prefs = preferenceStore.get(uuid);
 
-        if (!prefs.hasTopBarEnabled()) {
+        boolean isBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(uuid);
+        if (!prefs.hasTopBarEnabled() || isBedrock) {
             BossBar existing = activeBars.remove(uuid);
             if (existing != null) {
                 player.hideBossBar(existing);
@@ -260,12 +261,12 @@ public class ApexsionsHudManager implements Listener {
             titleComp = UiHudGlyphs.uiGlyph(bannerGlyph);
         } else {
             String fallbackHeader = switch (upper) {
-                case "ZENITHAR" -> "<#f5c542><bold>✦ KERAJAAN ZENITHAR ✦</bold></#f5c542>";
-                case "SOLTERRA" -> "<#ef5350><bold>✦ KERAJAAN SOLTERRA ✦</bold></#ef5350>";
-                case "SYLVAMOOR" -> "<#38bdf8><bold>✦ KERAJAAN SYLVAMOOR ✦</bold></#38bdf8>";
-                case "SIONS" -> "<light_purple><bold>✦ TERRA INTERDICTA ✦</bold></light_purple>";
-                case "LOBBY" -> "<#f5c542><bold>✦ LOBBY APEXSIONS ✦</bold></#f5c542>";
-                case "FISHING" -> "<aqua><bold>✦ AREA MEMANCING ✦</bold></aqua>";
+                case "ZENITHAR" -> "<#f5c542><bold>KERAJAAN ZENITHAR</bold></#f5c542>";
+                case "SOLTERRA" -> "<#ef5350><bold>KERAJAAN SOLTERRA</bold></#ef5350>";
+                case "SYLVAMOOR" -> "<#38bdf8><bold>KERAJAAN SYLVAMOOR</bold></#38bdf8>";
+                case "SIONS" -> "<light_purple><bold>TERRA INTERDICTA</bold></light_purple>";
+                case "LOBBY" -> "<#f5c542><bold>LOBBY APEXSIONS</bold></#f5c542>";
+                case "FISHING" -> "<aqua><bold>AREA MEMANCING</bold></aqua>";
                 default -> "<#f5c542><bold>" + upper + "</bold></#f5c542>";
             };
             titleComp = mm.deserialize(fallbackHeader);
@@ -289,7 +290,7 @@ public class ApexsionsHudManager implements Listener {
                 Placeholder.unparsed("sub", subtitle)
         );
         Component packTitle = UiHudGlyphs.uiGlyph(UiHudGlyphs.BANNER_BOSS);
-        Component fallbackTitle = mm.deserialize("<#ef4444><bold>⚔ WORLD BOSS MUNCUL! ⚔</bold></#ef4444>");
+        Component fallbackTitle = mm.deserialize("<#ef4444><bold>WORLD BOSS MUNCUL!</bold></#ef4444>");
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!preferenceStore.get(player.getUniqueId()).isBannerEnabled()) continue;

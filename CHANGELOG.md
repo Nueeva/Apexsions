@@ -4,10 +4,10 @@
 > **Repository:** `Nueeva/Apexsions`  
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom)  
 > **Tagline:** `The Peak Civilizations`  
-> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 24 Desember 2026)
+> **Standar Riwayat:** Commit-Based Reverse-Chronological Changelog (Diperbarui s.d. 28 Desember 2026)
 > **Format:** Berdasarkan standar [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
-Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (24 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
+Dokumen ini mendokumentasikan riwayat evolusi repositori dari inisiasi proyek (27 Agustus 2026) hingga kondisi terkini (28 Desember 2026). Dokumen ini dirancang sebagai referensi tunggal bagi developer dan AI Coding Agent untuk memahami riwayat arsitektur, modul yang tersentuh, serta evolusi fitur.
 
 ---
 
@@ -33,6 +33,24 @@ Bagi AI Agent atau developer yang melanjutkan pekerjaan di repositori ini, perha
 5. **Kebijakan Git & Git Safety Mandate:**
    - Selalu lakukan validasi lokal sebelum commit.
    - **DILARANG push langsung ke branch main/master.** Mandate lama auto-push dicabut dan diganti. Seluruh pekerjaan wajib menggunakan branch baru (`audit/YYYY-MM-roundN`, `feat/...`, `fix/...`) dan diajukan lewat Pull Request (PR). Pengecualian satu-satunya adalah apabila user secara eksplisit memberikan instruksi tertulis "push ke main" di pesan pada saat itu.
+
+---
+
+## 🛡️ V6.5 Bedrock UI/UX Overhaul & Complete Tier IV `duke` Rank Sync [v6.5.0]
+> **Tanggal:** 28 Desember 2026 · **Branch:** `feat/bedrock-polish-and-duke-sync` · **Status:** RP V6.5 Live CDN · VPS Synced · Menunggu Merge PR + 1 Restart Raznar
+
+### Added & Fixed (Bedrock Display & Gameplay Fixes)
+- **Hentikan Mappings Lawas `ResourcePackManager` pada Geyser:** Menonaktifkan `bedrockConversionEnabled`, `geyserExtensionAutoInstall`, dan `bedrockAutoDeployToGeyser` serta menghapus `rspm_geyser_mappings.json` dan `ResourcePackManager.jar` dari `Geyser-Spigot/extensions/` yang sebelumnya menyuntikkan `2,895` override usang (21 Des 2026) ke klien Bedrock.
+- **BossBar, Nameplate & Floating Text Bersih (`ApexsionsCore`):** Menyembunyikan Top HUD BossBar persisten untuk pemain Bedrock di `ApexsionsHudManager` (bebas bar kosong magenta/kuning di layar HP); memakai teks solid non-gradient & offset `0f` pada fallback `NameplateManager` Bedrock; menyembunyikan `TextDisplay` damage/heal popups (`FloatingCombatTextManager`) dari Bedrock agar bebas kotak hitam/emoji tofu.
+- **ActionBar Tempur & Sayap Bebas Emoji Rusak (`CombatHudService`):** Menghapus emoji Unicode 15 `🪽` (`[Sayap]`) dan menyederhanakan ActionBar kombo/cooldown untuk layar mobile Bedrock.
+- **Proteksi Zero-Paper Diperluas (`PacketEventsPassengerBridge`):** Menambah filter `ENTITY_METADATA` (selain `ENTITY_EQUIPMENT`) untuk membuang `PAPER` kosmetik (`CMD 7000..7299`) dari seluruh paket ke penonton Bedrock.
+- **Prioritas Nama Eksak `PlayerResolver` (6 Plugin):** Memisahkan pencocokan exact username (`Pass 1a`) sebelum stripped Bedrock prefix (`Pass 1b`) agar hadiah `.FrieLLL` (Bedrock) tidak pernah nyasar ke `FrieLLL` (Java).
+- **Vote SimpleForm, Wardrobe 36-Slot & Copy Hub:** Menunda pengiriman `SimpleForm` `/vote` 2 tick setelah `closeInventory()` (`BedrockFormAdapter`) + log warning; memperbaiki `CosmeticSetWardrobeGUI` 36-slot agar tidak memakai tekstur 54-slot; menyinkronkan copy `OnboardingHubGUI` (`48 spesies ikan kustom`, tanpa `"3D"`).
+- **Scoreboard Bedrock Ringkas (`Minecraft/config/tab/config.yml`):** Menyatukan `bossbar.enabled: false`, `duke`, `ENTROPY`, `LEVEL` di bawah `PROFIL` (dari branch `style/tab-scoreboard-move-level`), serta merapikan `scoreboard-bedrock` untuk layar ponsel.
+
+### Added & Synced (Rank Baru Tier IV `duke` · 11 → 12 Rank Resmi)
+- **Resource Pack V6.5 (`apexsions-rp-d551fa0d.zip`):** `21,835,795 B` (`20.82 MiB`), SHA-1 `d551fa0db3d8da9b4073c70e86d257f9eeac1bd2`, UUID `d4461851-d3a9-528a-a472-dcca40cfc26e`, `6,729` file — menambah badge **`rank_duke.png` (`\uE10C`, Pink Tulip `#ec4899`)** sambil menjaga `11/11` badge V5.7, `80` aset `fish_`, `kingdom_hud_v1`, dan `boss_bar/pink_*` identik byte-per-byte. V6.4 `dbb1033b` tetap dipertahankan berdampingan.
+- **Tindak Lanjut Commit Rekan (`91c64359` Daily Reward Admin GUI & `3449c87f`/`28069618` `feat/rank-duke`):** Menuntaskan sinkronisasi `duke` (`weight: 95`, Aetherion Conclave) ke seluruh `LORE.md` (Bab I, VIII, XI), web (`public-profile`, `leaderboard`, `GlobalSearchController`, `RankConfig`, `home.blade.php` `Staf (6)`, `app.blade.php`, `app.js` `12 kasta`), Live VPS MariaDB (`apexsions_rank_configs` & `roles`), GUI admin/rank Java (`11 → 12`), dan seluruh dokumentasi.
 
 ---
 

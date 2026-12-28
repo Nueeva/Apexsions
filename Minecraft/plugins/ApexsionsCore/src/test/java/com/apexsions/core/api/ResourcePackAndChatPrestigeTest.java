@@ -63,7 +63,7 @@ class ResourcePackAndChatPrestigeTest {
     }
 
     @Test
-    @DisplayName("All 11 ranks map to unique PUA glyphs and tiered MiniMessage prestige styling")
+    @DisplayName("All 12 ranks map to unique PUA glyphs and tiered MiniMessage prestige styling")
     void rankGlyphsUniqueAndTieredPrestige() {
         List<String> ranks = List.of(
                 "ancestor", "architect", "overseer", "duke", "warden", "herald",
@@ -156,5 +156,41 @@ class ResourcePackAndChatPrestigeTest {
             assertFalse(tracker.hasLoadedPack(javaUuid),
                     "Explicit DECLINED status must permanently switch player to MiniMessage fallback until reload/rejoin");
         }
+    }
+
+    @Test
+    @DisplayName("Bedrock PlayerResolver prioritizes exact raw username (.FrieLLL vs FrieLLL)")
+    void playerResolverExactRawMatchBeatsStrippedMatch() {
+        Player javaPlayer = mock(Player.class);
+        when(javaPlayer.getName()).thenReturn("FrieLLL");
+        when(javaPlayer.isOnline()).thenReturn(true);
+
+        Player bedrockPlayer = mock(Player.class);
+        when(bedrockPlayer.getName()).thenReturn(".FrieLLL");
+        when(bedrockPlayer.isOnline()).thenReturn(true);
+
+        List<Player> online = List.of(javaPlayer, bedrockPlayer);
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getOnlinePlayers).thenReturn(online);
+
+            assertEquals(bedrockPlayer, com.apexsions.core.util.PlayerResolver.resolveOnline(".FrieLLL"));
+            assertEquals(javaPlayer, com.apexsions.core.util.PlayerResolver.resolveOnline("FrieLLL"));
+        }
+    }
+
+    @Test
+    @DisplayName("Bedrock combat actionbar uses compact text with zero wing tofu emoji")
+    void bedrockCombatHudAndNameplateCleanFallback() {
+        String wingReady = com.apexsions.core.ui.CombatHudService.formatWingCooldownMiniMessage("Zero Wings", 0.0);
+        assertFalse(wingReady.contains("\uD83E\uDEBD"), "Wing cooldown must not emit Unicode 15 wing emoji");
+        assertTrue(wingReady.contains("[Sayap]"));
+
+        String bedrockBar = com.apexsions.core.ui.CombatHudService.formatBedrockCombatBar(2, "Judgment Cut", 4.5);
+        assertTrue(bedrockBar.contains("Kombo 2/3"));
+        assertFalse(bedrockBar.contains("█"));
+        assertFalse(bedrockBar.contains("Shift+Kanan"));
+
+        String solidLine = IdentityFormatter.formatNameplateLine1MiniMessage("Novice", "ZENITHAR", "Zenithar", 85, false);
+        assertFalse(solidLine.contains("<gradient"), "Bedrock nameplate fallback must avoid per-char gradient tags");
     }
 }

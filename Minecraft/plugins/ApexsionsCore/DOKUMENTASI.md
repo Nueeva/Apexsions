@@ -234,7 +234,7 @@ Kekaisaran Sions yang telah runtuh kini berstatus sebagai **Terra Interdicta** (
 ---
 
 ## ✦ The Aetherial Conclave (Dimensi Atas Aetherion)
-Sesuai amanat `LORE.md` Bab I & VIII, staf dan penguasa tertinggi server (*Ancestor, Architect, Overseer, Warden, Herald*) diakui sebagai entitas kosmik dari dimensi atas (**Aetherion**):
+Sesuai amanat `LORE.md` Bab I & VIII, staf dan penguasa tertinggi server (*Ancestor, Architect, Overseer, Duke, Warden, Herald*) diakui sebagai entitas kosmik dari dimensi atas (**Aetherion**):
 1. **Pencegahan Keterikatan Kerajaan Mortal**:
    - `LuckPermsHook.isConclaveStaff(player)` mendeteksi staf berdasarkan OP, izin staf, atau bobot rank $\ge 80$.
    - Staf dilarang bersumpah setia kepada 3 kerajaan mortal bangsa fana (*Zenithar*, *Solterra*, *Sylvamoor*). Perintah `/kingdom choose`, `/k join`, `RegionSelectionGUI`, dan `KingdomConfirmGUI` dibatalkan seketika.
@@ -304,7 +304,7 @@ Modul `ApexsionsCore` mengintegrasikan sistem keamanan dan anti-cheat lapis pert
    - **True Server-Side NoFall**: Server menghitung jarak jatuh nyata di udara secara independen dan menerapkan damage jatuh saat mendarat, mengabaikan manipulasi paket klien.
 2. **Auth Security Gatekeeper (`AuthSecurityGateKeeper`)**:
    - **Pre-Login Lockdown (`LOWEST` Priority)**: Memblokir seluruh perintah non-auth (`/login`, `/l`, `/register`, `/reg`, `/2fa`, `/totp` diizinkan), interaksi kontainer/GUI, melempar/mengambil item di spawn, dan penyerangan sebelum pemain terotentikasi.
-   - **Staff Account Shield & Anti-Brute-Force**: Khusus akun jajaran Staf (`ancestor`, `architect`, `overseer`, `warden`, `herald`), 3x kesalahan kata sandi otomatis memutus koneksi (kick), memblokir IP 10 menit, dan menyiarkan peringatan darurat ke staf online & konsol.
+   - **Staff Account Shield & Anti-Brute-Force**: Khusus akun jajaran Staf (`ancestor`, `architect`, `overseer`, `duke`, `warden`, `herald`), 3x kesalahan kata sandi otomatis memutus koneksi (kick), memblokir IP 10 menit, dan menyiarkan peringatan darurat ke staf online & konsol.
 3. **Combat Guard (`CombatSecurityListener`)**:
    - **KillAura Angle Check**: Membatalkan serangan dengan sudut $> 95^\circ$ antara arah pandang mata penyerang dan posisi target (menolak pukulan ke belakang/samping).
    - **Wall-Hit (Phase Strike) Raycast**: Memastikan tidak ada blok padat oklusif di antara penyerang dan korban (mencegah pukulan tembus dinding/pintu).
@@ -329,9 +329,11 @@ Modul `ApexsionsCore` mengintegrasikan sistem keamanan dan anti-cheat lapis pert
 
 ---
 
-## ✨ Ekspansi V5.3–V6.4 (Armory, `HMCCosmetics`, Kingdom HUD, `WorldKioskEngine` & Multi-Frame Combat VFX)
+## ✨ Ekspansi V5.3–V6.5 (Armory, `HMCCosmetics`, Kingdom HUD, `WorldKioskEngine`, VFX & Bedrock Polish)
 
 Dokumentasi menyeluruh fitur terbaru tersedia di [`docs/APEXSIONS_CORE.md`](../../../docs/APEXSIONS_CORE.md) dan [`DOKUMENTASI.md`](../../../DOKUMENTASI.md):
+
+- **V6.5 Bedrock Polish, `PlayerResolver` Exact-Match & 12 Rank (`duke`):** Perbaikan HUD/BossBar/CombatBar/Nameplate/FloatingCombatText/`ENTITY_METADATA` khusus viewer Bedrock, form Vote tunda 2-tick, tekstur 36-slot `CosmeticSetWardrobeGUI`, prioritas pencocokan username mentah sebelum prefix strip `.` di 6 `PlayerResolver`, serta sinkronisasi rank Tier IV **`duke`** (`weight: 95`, `#ec4899`, glyph RP V6.5 `\uE10C`).
 
 - **Armory Senjata (`/weapon`, `/weapon aura`), `HMCCosmetics 2.9.3` (`/cosmetics`) & V6.2–V6.4 Combat VFX:** `59` senjata/alat/perisai (`MythicLib 1.7.1`, `MMOItems 6.10.1`, `MythicMobs 5.14.0` `198` skill), 5-input `SkillTier` (**5 Forbidden Arts** `SHIFT+LEFT_CLICK` + `SNEAK` barrier), VFX multi-frame 20-FPS (`CMD 6101..6357`), `33` SFX tempur `apexsions:combat.*`, Living Passive Weapon Aura, pelacakan kill PDC-only, evolusi 3 tahap `sin_of_pride_s1..s3`, `MythicLibSkillVfxBridge`, tebasan dasar full-3D-aim tanpa sentak kamera, real `CooldownMap` ActionBar, SafeZone PvP cancel + burst cap `14.0`/`16.0`, `SOULKNIGHT_SPEAR` (`5086`) pada `NETHERITE_SWORD`, serta `69` kosmetik (`Oraxen` armor skins + **8 Preset Full-Set Wardrobe**).
 - **V6.3 `WorldKioskEngine` SPI:** Mesin kios papan peta interaktif per-pemain (`4×3` virtual `GlowItemFrame` + `512×384` `Graphics2D`, PacketEvents `1.21.6+`, Java `ItemDisplay` `Z=+0.06`, `Shift 2×` tutup) diakses lintas-plugin lewat `ApexsionsCoreProvider.get()`.

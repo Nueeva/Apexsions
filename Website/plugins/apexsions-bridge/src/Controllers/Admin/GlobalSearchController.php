@@ -63,7 +63,7 @@ class GlobalSearchController extends Controller
                 'subtitle' => 'Official hierarchy, permissions weights & assign ranks',
                 'url' => route('apexsions-bridge.admin.ranks.index'),
                 'icon' => 'bi bi-trophy-fill',
-                'keywords' => ['ranks', 'role', 'hierarchy', 'luckperms', 'ancestor', 'architect', 'warden', 'sions'],
+                'keywords' => ['ranks', 'role', 'hierarchy', 'luckperms', 'ancestor', 'architect', 'overseer', 'duke', 'warden', 'sions'],
             ],
             [
                 'title' => 'Moderation Desk',

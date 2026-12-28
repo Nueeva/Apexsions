@@ -132,10 +132,10 @@ public class OnboardingHubGUI implements Listener {
                 "<green>Klik Kiri:</green> <white>Profil & Hadiah (/level)</white>",
                 "<aqua>Klik Kanan:</aqua> <white>Ambil Kit (/kits)</white>"));
 
-        // Slot 14: 3D Fishing
+        // Slot 14: Fishing
         inv.setItem(14, makeItem(Material.FISHING_ROD,
-                "<aqua><bold>Memancing 3D & Bounty</bold></aqua>",
-                "<gray>Tangkap 36 spesies ikan 3D custom,</gray>",
+                "<aqua><bold>Memancing & Bounty</bold></aqua>",
+                "<gray>Tangkap 48 spesies ikan kustom,</gray>",
                 "<gray>kumpulkan Aura Komunitas & misi harian.</gray>",
                 "",
                 "<green>Klik Kiri:</green> <white>Menu Pancing (/fish)</white>",

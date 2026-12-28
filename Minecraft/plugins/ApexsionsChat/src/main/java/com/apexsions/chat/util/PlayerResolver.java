@@ -48,11 +48,17 @@ public final class PlayerResolver {
         Collection<? extends Player> online = Bukkit.getOnlinePlayers();
         if (online.isEmpty()) return null;
 
-        // Tier 1: Exact matches
+        // Tier 1a: Exact raw username match first (protects ".FrieLLL" vs "FrieLLL")
+        for (Player p : online) {
+            if (p.getName().equalsIgnoreCase(rawQuery)) {
+                return p;
+            }
+        }
+        // Tier 1b: Stripped Bedrock prefix fallback when no exact raw match exists
         for (Player p : online) {
             String rawName = p.getName().toLowerCase(Locale.ROOT);
             String cleanName = stripBedrockPrefix(p.getName()).toLowerCase(Locale.ROOT);
-            if (rawName.equals(rawQuery) || cleanName.equals(cleanQuery) || rawName.equals(cleanQuery) || cleanName.equals(rawQuery)) {
+            if (cleanName.equals(cleanQuery) || rawName.equals(cleanQuery) || cleanName.equals(rawQuery)) {
                 return p;
             }
         }
@@ -111,10 +117,15 @@ public final class PlayerResolver {
         OfflinePlayer[] offlinePlayers = Bukkit.getOfflinePlayers();
         if (offlinePlayers != null && offlinePlayers.length > 0) {
             for (OfflinePlayer op : offlinePlayers) {
+                if (op.getName() != null && op.getName().equalsIgnoreCase(rawQuery)) {
+                    return op;
+                }
+            }
+            for (OfflinePlayer op : offlinePlayers) {
                 if (op.getName() == null) continue;
                 String rawName = op.getName().toLowerCase(Locale.ROOT);
                 String cleanName = stripBedrockPrefix(op.getName()).toLowerCase(Locale.ROOT);
-                if (rawName.equals(rawQuery) || cleanName.equals(cleanQuery) || rawName.equals(cleanQuery) || cleanName.equals(rawQuery)) {
+                if (cleanName.equals(cleanQuery) || rawName.equals(cleanQuery) || cleanName.equals(rawQuery)) {
                     return op;
                 }
             }

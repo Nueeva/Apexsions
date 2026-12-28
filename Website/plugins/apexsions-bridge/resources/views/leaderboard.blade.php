@@ -8,6 +8,7 @@
         'ancestor' => ['name' => 'Ancestor', 'tone' => 'apx-tag--danger'],
         'architect' => ['name' => 'Architect', 'tone' => 'apx-tag--gold'],
         'overseer' => ['name' => 'Overseer', 'tone' => 'apx-tag--gold'],
+        'duke' => ['name' => 'Duke', 'tone' => 'apx-tag--gold'],
         'warden' => ['name' => 'Warden', 'tone' => 'apx-tag--warn'],
         'herald' => ['name' => 'Herald', 'tone' => 'apx-tag--warn'],
         'sions' => ['name' => 'Sions', 'tone' => 'apx-tag--gold'],

@@ -33,7 +33,7 @@
             $pageTitle = $rawTitle . ' | ' . $site;
         }
 
-        $defaultDesc = 'Apexsions adalah server Minecraft Survival Java & Bedrock 26.3 Indonesia dengan tiga kerajaan berdaulat, 11 kasta sosial, ekonomi Rupiah & Diamond, Battlepass, dan perang wilayah.';
+        $defaultDesc = 'Apexsions adalah server Minecraft Survival Java & Bedrock 26.3 Indonesia dengan tiga kerajaan berdaulat, 12 kasta sosial, ekonomi Rupiah & Diamond, Battlepass, dan perang wilayah.';
         $rawDesc = trim($__env->yieldContent('description'));
         if (empty($rawDesc) || $rawDesc === 'The Peak Civilizations' || $rawDesc === setting('description')) {
             $metaDesc = $defaultDesc;
@@ -108,7 +108,7 @@
                 "@@type": "VideoGame",
                 "@@id": "{{ $canonicalBase }}/#game",
                 "name": "Apexsions: The Peak Civilizations",
-                "description": "Server Minecraft Survival Kerajaan dengan 3 kerajaan berdaulat (Zenithar, Solterra, Sylvamoor), 11 kasta sosial, ekonomi Rupiah & Diamond, dan perang wilayah.",
+                "description": "Server Minecraft Survival Kerajaan dengan 3 kerajaan berdaulat (Zenithar, Solterra, Sylvamoor), 12 kasta sosial, ekonomi Rupiah & Diamond, dan perang wilayah.",
                 "genre": ["Survival", "Role-playing", "Sandbox", "Multiplayer"],
                 "gamePlatform": ["Java Edition 26.3", "Bedrock Edition"],
                 "url": "{{ $canonicalBase }}",

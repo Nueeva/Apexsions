@@ -351,5 +351,5 @@ Panduan operasional bagi jajaran staf (Warden, Overseer, Architect, Ancestor) un
   4. Beritahukan pemain untuk mencoba login kembali. Seluruh saldo, inventori, dan level karakter tetap 100% aman di offline UUID.
 
 ### C. Matriks Izin Staf untuk FastLogin
-- `fastlogin.bukkit.command.cracked`: Diberikan otomatis ke grup `warden`, `overseer`, `architect`, dan `ancestor` untuk memulihkan akun anggota komunitas.
+- `fastlogin.bukkit.command.cracked`: Diberikan otomatis ke grup `warden`, `duke`, `overseer`, `architect`, dan `ancestor` untuk memulihkan akun anggota komunitas.
 - Pemain Bedrock dicegah menjalankan perintah `/premium` melalui negasi izin LuckPerms `context[origin=bedrock]`.

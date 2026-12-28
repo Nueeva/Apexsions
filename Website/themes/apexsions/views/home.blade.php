@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Apexsions | Server Minecraft Survival & Kerajaan Indonesia')
-@section('description', 'Bermain Minecraft Survival Java & Bedrock 26.3 di tiga kerajaan Apexsions (Zenithar, Solterra, Sylvamoor) dengan 11 kasta sosial dan ekonomi Rupiah. Gabung langsung di apexsions.com (Java 25565 / Bedrock 19132).')
+@section('description', 'Bermain Minecraft Survival Java & Bedrock 26.3 di tiga kerajaan Apexsions (Zenithar, Solterra, Sylvamoor) dengan 12 kasta sosial dan ekonomi Rupiah. Gabung langsung di apexsions.com (Java 25565 / Bedrock 19132).')
 
 @push('scripts')
     <script src="{{ theme_asset('js/vendor/skinview3d.bundle.js') }}" defer></script>
@@ -337,7 +337,7 @@
 
     $casteTabs = [
         'patrons' => ['labelKey' => 'home_caste_tab_patrons', 'label' => 'Donatur (5)'],
-        'conclave' => ['labelKey' => 'home_caste_tab_conclave', 'label' => 'Staf (5)'],
+        'conclave' => ['labelKey' => 'home_caste_tab_conclave', 'label' => 'Staf (6)'],
         'foundation' => ['labelKey' => 'home_caste_tab_foundation', 'label' => 'Warga (1)'],
     ];
 
@@ -419,7 +419,7 @@
                 </h1>
 
                 <p class="apx-hero-desc" data-i18n="home_intro">
-                    Survival Minecraft Java &amp; Bedrock 26.3 di tiga kerajaan berdaulat dengan 11 kasta sosial, ekonomi Rupiah &amp; Diamond, serta musim 120 hari.
+                    Survival Minecraft Java &amp; Bedrock 26.3 di tiga kerajaan berdaulat dengan 12 kasta sosial, ekonomi Rupiah &amp; Diamond, serta musim 120 hari.
                 </p>
 
                 <div class="apx-hero-btns">
@@ -1053,7 +1053,7 @@
             </div>
         </div>
 
-        <!-- TAB 2: STAF (5) -->
+        <!-- TAB 2: STAF (6) -->
         <div class="apx-caste-panel" role="tabpanel" id="panel-caste-conclave" aria-labelledby="tab-caste-conclave" hidden data-apx-reveal>
             <div class="apx-caste-staff-grid">
                 @foreach($staffRanks as $staff)

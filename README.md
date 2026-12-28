@@ -651,7 +651,7 @@ Portal web resmi Apexsions dibangun di atas platform **Azuriom** dengan tema khu
 - **Penyimpanan Preferensi**: Pilihan bahasa tersimpan otomatis di `localStorage` peramban pengguna.
 - **Cakupan 100% Elemen Web**:
   - Navigasi, hero, dan slogan kedaulatan
-  - Kartu & perk 11 kasta peradaban
+  - Kartu & perk 12 kasta peradaban (termasuk Tier IV `Duke` — Aetherion Conclave)
   - Profil pengguna, saldo, dan status daily reward
   - Halaman tautkan akun (`/link`) dan instruksi PIN
   - Toko, detail paket, keranjang belanja, dan riwayat transaksi

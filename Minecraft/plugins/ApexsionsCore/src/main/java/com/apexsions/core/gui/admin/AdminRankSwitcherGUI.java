@@ -115,11 +115,11 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
             headerLore.add("<yellow>Mode Uji Aktif · Rank Asli:</yellow> " + IdentityFormatter.formatRankBadgeForViewer(orig, viewerHasPack));
         }
         headerLore.add("");
-        headerLore.add("<gray>Klik salah satu dari 11 rank di bawah untuk</gray>");
+        headerLore.add("<gray>Klik salah satu dari 12 rank di bawah untuk</gray>");
         headerLore.add("<gray>langsung mengganti rank & melihat visual card-nya.</gray>");
         inventory.setItem(4, createItem(Material.NAME_TAG, "<#f5c542><bold>Panel Uji & Switch Rank</bold></#f5c542>", headerLore, false));
 
-        // 11 Official Rank Cards
+        // 12 Official Rank Cards
         for (Map.Entry<Integer, RankSlotMeta> entry : RANK_SLOTS.entrySet()) {
             RankSlotMeta meta = entry.getValue();
             boolean active = currentRank.equalsIgnoreCase(meta.rankKey())
@@ -165,12 +165,12 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
             ));
         }
 
-        // Slot 48: Preview All 11 Cards in Chat
+        // Slot 48: Preview All 12 Cards in Chat
         inventory.setItem(48, createItem(
                 Material.PAINTING,
-                "<aqua><bold>Preview Semua 11 Rank Card di Chat</bold></aqua>",
+                "<aqua><bold>Preview Semua 12 Rank Card di Chat</bold></aqua>",
                 List.of(
-                        "<gray>Tampilkan seluruh 11 rank badge card</gray>",
+                        "<gray>Tampilkan seluruh 12 rank badge card</gray>",
                         "<gray>(Ancestor s/d Wanderer) di chat pribadi Anda.</gray>"
                 ),
                 false
@@ -229,7 +229,7 @@ public class AdminRankSwitcherGUI implements InventoryHolder {
         if (slot == 48) {
             admin.playSound(admin.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.2f);
             boolean hasPack = plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(admin.getUniqueId());
-            admin.sendMessage(mm.deserialize("<#f5c542><bold>Preview 11 Rank Card Apexsions</bold></#f5c542> <dark_gray>(" + (hasPack ? "Resource Pack Aktif" : "Fallback Pill") + ")</dark_gray>"));
+            admin.sendMessage(mm.deserialize("<#f5c542><bold>Preview 12 Rank Card Apexsions</bold></#f5c542> <dark_gray>(" + (hasPack ? "Resource Pack Aktif" : "Fallback Pill") + ")</dark_gray>"));
             for (String key : LuckPermsHook.OFFICIAL_RANKS) {
                 String badge = IdentityFormatter.formatRankBadgeForViewer(key, hasPack);
                 String[] nameTags = IdentityFormatter.getChatPlayerNameTags(key);

@@ -26,7 +26,8 @@ Semesta Apexsions berdiri di atas **tiga lapisan eksistensi vertikal** yang teri
                         │                              │
                         │    THE AETHERIAL CONCLAVE    │
                         │  Ancestor • Architect        │
-                        │  Overseer • Warden • Herald  │
+                        │  Overseer • Duke             │
+                        │  Warden • Herald             │
                         │  Pusat: The Aether Citadel   │
                         └──────────────┬───────────────┘
                                        │
@@ -335,12 +336,12 @@ Menghindari inflasi stat ekstrem yang merusak meta PvP, setiap kerajaan dirancan
                                ANCESTOR
                       (Penjaga Keseimbangan Kosmik)
                                    │
-                    ┌──────────────┴──────────────┐
-                    │                             │
-             REALM ARCHITECT               OVERSEER OF REALMS
-        (Penjaga Struktur & Kode)       (Pengawas Keadilan & Sistem)
-                    │                             │
-                    └──────────────┬──────────────┘
+             ┌─────────────────────┼─────────────────────┐
+             │                     │                     │
+      REALM ARCHITECT      OVERSEER OF REALMS    DUKE OF THE REALM
+ (Penjaga Struktur & Kode)(Pengawas Keadilan)   (Pengawas Operasional)
+             │                     │                     │
+             └─────────────────────┼─────────────────────┘
                                    │
                                 WARDEN
                          (Penegak Hukum Semesta)
@@ -367,6 +368,10 @@ Aktivitas teknis harian staf server (developer, builder, admin, moderator) memil
 │ (/inspect, test dupe, lag)   │ (The Watchers of Equilibrium)│ Mengamati titik kebocoran hukum semesta  │
 │                              │                              │ agar pertukaran materi tetap setara.     │
 ├──────────────────────────────┼──────────────────────────────┼──────────────────────────────────────────┤
+│ Operasi Realm & Administrasi │ ✦ DUKE OF THE REALM          │ "Tata Kelola Kelancaran Peradaban"       │
+│ (Koordinasi staf, layanan)   │ (The Stewards of Order)      │ Menjaga kelancaran tatanan operasional,  │
+│                              │                              │ pelayanan warga & harmonisasi kerajaan.  │
+├──────────────────────────────┼──────────────────────────────┼──────────────────────────────────────────┤
 │ Moderasi, Banning & Anticheat│ ✦ WARDEN                     │ "Penegakan Hukum Entropi"                │
 │ (/ban, mute, kick cheater)   │ (The Lawbringers)            │ Menetralisir agen anomali yang berupaya  │
 │                              │                              │ merusak hukum fisika dunia fana.         │
@@ -386,6 +391,7 @@ Staf tidak bertarung secara fisik sebagai karakter biasa dalam event dungeon. Ke
 * **The First Avatar:** Manifestasi kehendak Ancestor dalam event pengadilan peradaban.
 * **The Worldshaper:** Avatar batu monolit yang dipanggil oleh Architect di arena dungeon purba.
 * **The Eternal Watcher:** Avatar mata kosmik milik Overseer yang menguji integritas para pahlawan.
+* **The Aetherial Steward:** Manifestasi lentera bunga kosmik milik Duke yang menjaga stabilitas operasional arena peradaban.
 * **The Divine Warden:** Manifestasi petir keadilan untuk menantang persekutuan pasukan fana terkuat.
 
 ---
@@ -443,14 +449,14 @@ Wilayah ini bukan sekadar perairan berbahaya, melainkan **Luka Realitas Dunia (*
 
 ---
 
-## 👑 Bab XI: Tatanan Sebelas Kasta Sosial & Kedudukan Donatur Patron
+## 👑 Bab XI: Tatanan Dua Belas Kasta Sosial & Kedudukan Donatur Patron
 
 Hierarki sosial resmi mencerminkan pembagian tugas entitas kosmik di dimensi atas dan warga fana di dunia bawah:
 
 ```text
 [ TIER V ]  ✦ THE ANCESTOR (ancestor) — Supreme Creator & World Founder (Bobot: 100)
                │
-[ TIER IV ] ✦ REALM ARCHITECT (architect) ── ✦ OVERSEER OF REALMS (overseer) (Bobot: 95)
+[ TIER IV ] ✦ REALM ARCHITECT (architect) ── ✦ OVERSEER (overseer) ── ✦ DUKE (duke) (Bobot: 95)
                │
 [ TIER III ]✦ WARDEN (warden) ───────────── ✦ HERALD (herald) (Bobot: 90 / 80)
                │

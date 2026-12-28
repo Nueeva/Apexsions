@@ -15,7 +15,7 @@
                     </h3>
                 </div>
                 <p class="text-muted small mb-0" style="max-width: 750px;">
-                    Manajemen resmi 11 rank realm Apexsions yang terhubung langsung dengan LuckPerms server Minecraft (<code class="text-warning">ranks.yml</code>). Penugasan atau pengubahan rank dieksekusi secara instan dan tercatat di Unified Audit Log.
+                    Manajemen resmi 12 rank realm Apexsions yang terhubung langsung dengan LuckPerms server Minecraft (<code class="text-warning">ranks.yml</code>). Penugasan atau pengubahan rank dieksekusi secara instan dan tercatat di Unified Audit Log.
                 </p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
