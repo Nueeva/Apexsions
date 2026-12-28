@@ -14,6 +14,7 @@ claim-limits:
   herald: -1
   warden: -1
   overseer: -1
+  duke: -1
   architect: -1
   ancestor: -1
 

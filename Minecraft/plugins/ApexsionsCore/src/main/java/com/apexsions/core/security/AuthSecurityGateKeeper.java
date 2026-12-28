@@ -53,7 +53,7 @@ public class AuthSecurityGateKeeper implements Listener {
             String rank = plugin.getLuckPermsHook().getPlayerRankKey(player);
             if (rank != null) {
                 String r = rank.toLowerCase().trim();
-                return r.equals("ancestor") || r.equals("architect") || r.equals("overseer") ||
+                return r.equals("ancestor") || r.equals("architect") || r.equals("overseer") || r.equals("duke") ||
                        r.equals("warden") || r.equals("herald") || r.equals("admin") || r.equals("mod");
             }
         }

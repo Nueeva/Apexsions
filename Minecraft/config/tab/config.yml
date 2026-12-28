@@ -26,7 +26,7 @@ scoreboard-teams:
   enable-collision: true
   invisible-nametags: true
   sorting-types:
-  - GROUPS:ancestor,architect,overseer,warden,herald,sions,emperor,sovereign,archon,ascendant,wanderer,default
+  - GROUPS:ancestor,architect,overseer,duke,warden,herald,sions,emperor,sovereign,archon,ascendant,wanderer,default
   - PLACEHOLDER_A_TO_Z:%player%
   case-sensitive-sorting: false
   can-see-friendly-invisibles: false
@@ -183,6 +183,7 @@ primary-group-finding-list:
 - ancestor
 - architect
 - overseer
+- duke
 - warden
 - herald
 - sions

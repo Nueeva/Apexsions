@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+    $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
     $isStaff = in_array(strtolower($account->rank), $staffRanks, true) || ($currentRankMeta['weight'] ?? 0) >= 80;
     $kCode = strtoupper($account->kingdom ?? 'NONE');
 @endphp
@@ -507,7 +507,7 @@
                     <!-- 4. KINGDOM TAB -->
                     <div class="tab-pane fade" id="kingdom" role="tabpanel">
                         @php
-                            $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+                            $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
                             $isStaff = in_array(strtolower($account->rank), $staffRanks, true) || ($currentRankMeta['weight'] ?? 0) >= 80;
                             $kCode = strtoupper($account->kingdom ?? 'NONE');
                         @endphp

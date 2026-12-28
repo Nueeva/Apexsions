@@ -23,7 +23,7 @@
     }
     $currentRank = $rankMeta[$currentRankKey];
 
-    $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+    $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
     $isStaff = in_array($currentRankKey, $staffRanks, true);
 
     $kingdomMeta = [

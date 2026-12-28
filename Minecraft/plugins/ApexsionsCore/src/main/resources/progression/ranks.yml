@@ -34,6 +34,14 @@ ranks:
     color: "#f59e0b"
     weight: 95
 
+  duke:
+    display-name: "Duke"
+    formatted-name: "<#ec4899>Duke</#ec4899>"
+    prefix: "<#ec4899>[Duke]</#ec4899> "
+    badge: "<#ec4899>Duke</#ec4899>"
+    color: "#ec4899"
+    weight: 95
+
   warden:
     display-name: "Warden"
     formatted-name: "<#3b82f6>Warden</#3b82f6>"

@@ -474,7 +474,7 @@ public class PlaceholderApiHook extends PlaceholderExpansion implements Relation
                     if (p.isOp() || p.hasPermission(Permissions.STAFF)) return true;
                     if (plugin.getLuckPermsHook() != null) {
                         String r = plugin.getLuckPermsHook().getPlayerRankKey(p).toLowerCase();
-                        return r.equals("ancestor") || r.equals("architect") || r.equals("overseer") || r.equals("warden") || r.equals("herald") || r.equals("owner") || r.equals("admin") || r.equals("mod");
+                        return r.equals("ancestor") || r.equals("architect") || r.equals("overseer") || r.equals("duke") || r.equals("warden") || r.equals("herald") || r.equals("owner") || r.equals("admin") || r.equals("mod");
                     }
                     return false;
                 })

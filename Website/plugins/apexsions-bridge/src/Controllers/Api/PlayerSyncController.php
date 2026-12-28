@@ -140,7 +140,7 @@ class PlayerSyncController extends Controller
             $finalRankDisplay = $validated['rank_display'] ?? ($inGameRankMeta['display_name'] ?? ucfirst($inGameRank));
         }
 
-        $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+        $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
         $syncedKingdom = strtoupper($validated['kingdom'] ?? 'NONE');
         $syncedKingdomDisplay = $validated['kingdom_display'] ?? 'Belum Memilih';
 
@@ -224,6 +224,7 @@ class PlayerSyncController extends Controller
             'ancestor' => ['name' => 'Ancestor', 'power' => 100, 'color' => '#eab308'],
             'architect' => ['name' => 'Architect', 'power' => 95, 'color' => '#00ffff'],
             'overseer' => ['name' => 'Overseer', 'power' => 95, 'color' => '#9333ea'],
+            'duke' => ['name' => 'Duke', 'power' => 95, 'color' => '#ec4899'],
             'warden' => ['name' => 'Warden', 'power' => 90, 'color' => '#3b82f6'],
             'herald' => ['name' => 'Herald', 'power' => 80, 'color' => '#10b981'],
             'sions' => ['name' => 'Sions', 'power' => 70, 'color' => '#f43f5e'],

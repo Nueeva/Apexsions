@@ -206,7 +206,7 @@
                     'titleKey' => 'rules_r3_3_title',
                     'title' => 'Penyamaran Identitas Staf',
                     'descKey' => 'rules_r3_3_desc',
-                    'desc' => 'Dilarang meniru nama, prefix, atau mengaku sebagai staf (Ancestor, Architect, Overseer, Warden, Herald) untuk menipu warga.',
+                    'desc' => 'Dilarang meniru nama, prefix, atau mengaku sebagai staf (Ancestor, Architect, Overseer, Duke, Warden, Herald) untuk menipu warga.',
                     'prevKey' => 'rules_r3_3_prev',
                     'prev' => 'ranks.yml otomatis memblokir perubahan /nick yang memakai kata kunci kasta staf.',
                     'keywords' => 'staf staff admin menyamar nick prefix palsu',
