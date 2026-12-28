@@ -44,6 +44,10 @@ public class AdminHubListener implements Listener {
             rewardListGUI.handleClick(event);
         } else if (holder instanceof AdminLevelRewardEditorGUI rewardEditorGUI) {
             rewardEditorGUI.handleClick(event);
+        } else if (holder instanceof AdminDailyRewardListGUI dailyRewardListGUI) {
+            dailyRewardListGUI.handleClick(event);
+        } else if (holder instanceof AdminDailyRewardEditorGUI dailyRewardEditorGUI) {
+            dailyRewardEditorGUI.handleClick(event);
         } else if (holder instanceof AdminRankSwitcherGUI rankSwitcherGUI) {
             rankSwitcherGUI.handleClick(event);
         } else if (holder instanceof com.apexsions.core.gui.event.EventCalendarGUI eventCalendarGUI) {
@@ -70,6 +74,8 @@ public class AdminHubListener implements Listener {
                 || holder instanceof com.apexsions.core.gui.rank.RankListGUI
                 || holder instanceof AdminLevelRewardListGUI
                 || holder instanceof AdminLevelRewardEditorGUI
+                || holder instanceof AdminDailyRewardListGUI
+                || holder instanceof AdminDailyRewardEditorGUI
                 || holder instanceof AdminRankSwitcherGUI
                 || holder instanceof com.apexsions.core.gui.event.EventCalendarGUI
                 || holder instanceof com.apexsions.core.weapons.gui.WeaponArmoryGUI) {
