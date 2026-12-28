@@ -161,7 +161,7 @@ public class CoreAdminSubGUI implements InventoryHolder {
         // Row 5 (37..40): Rank Switcher, Weapons 3D, Cosmetics 3D, Phase Gate
         inventory.setItem(37, createActionItem(Material.NAME_TAG, "<#f5c542><bold>Rank Switcher & Tester</bold></#f5c542>",
                 List.of(
-                        "<gray>Uji cepat 11 rank resmi & preview badge card.</gray>",
+                        "<gray>Uji cepat 12 rank resmi & preview badge card.</gray>",
                         "",
                         "<#f5c542>▸ Klik</#f5c542> <white>Buka Rank Switcher</white>"
                 )));

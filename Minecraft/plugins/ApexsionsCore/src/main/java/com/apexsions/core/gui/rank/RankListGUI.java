@@ -67,7 +67,7 @@ public class RankListGUI implements InventoryHolder {
         if (hMeta != null) {
             hMeta.displayName(mm.deserialize("<#f5c542><bold>Daftar Rank Apexsions</bold></#f5c542>"));
             hMeta.lore(List.of(
-                    mm.deserialize("<gray>5 Tingkat & 11 Rank resmi Apexsions.</gray>"),
+                    mm.deserialize("<gray>5 Tingkat & 12 Rank resmi Apexsions.</gray>"),
                     Component.empty(),
                     mm.deserialize("<gray>Rank Anda:</gray> " + currentRankDisplay),
                     mm.deserialize("<gray>Toko Resmi:</gray> <yellow>web.apexsions.com/store</yellow>"),

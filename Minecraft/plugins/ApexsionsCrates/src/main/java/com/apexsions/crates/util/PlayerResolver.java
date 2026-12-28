@@ -38,11 +38,17 @@ public final class PlayerResolver {
         Player bestContains = null;
 
         for (Player online : Bukkit.getOnlinePlayers()) {
+            if (online.getName().equalsIgnoreCase(raw)) {
+                return online;
+            }
+        }
+
+        for (Player online : Bukkit.getOnlinePlayers()) {
             String pName = online.getName();
             String pLower = pName.toLowerCase(Locale.ROOT);
             String pStripped = stripBedrockPrefix(pName).toLowerCase(Locale.ROOT);
 
-            if (pLower.equals(lowerRaw) || pStripped.equals(stripped)) {
+            if (pStripped.equals(stripped) || pLower.equals(stripped) || pStripped.equals(lowerRaw)) {
                 return online;
             }
 
@@ -85,12 +91,19 @@ public final class PlayerResolver {
 
         for (OfflinePlayer op : Bukkit.getOfflinePlayers()) {
             String opName = op.getName();
+            if (opName != null && opName.equalsIgnoreCase(raw)) {
+                return op;
+            }
+        }
+
+        for (OfflinePlayer op : Bukkit.getOfflinePlayers()) {
+            String opName = op.getName();
             if (opName == null) continue;
 
             String opLower = opName.toLowerCase(Locale.ROOT);
             String opStripped = stripBedrockPrefix(opName).toLowerCase(Locale.ROOT);
 
-            if (opLower.equals(lowerRaw) || opStripped.equals(stripped)) {
+            if (opStripped.equals(stripped) || opLower.equals(stripped) || opStripped.equals(lowerRaw)) {
                 return op;
             }
 

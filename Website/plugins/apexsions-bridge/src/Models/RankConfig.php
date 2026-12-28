@@ -68,7 +68,7 @@ class RankConfig extends Model
     /**
      * Seed or return default rank configurations if table is empty.
     /**
-     * Complete master default matrix for all 11 official server ranks.
+     * Complete master default matrix for all 12 official server ranks.
      */
     public static function getDefaultRanksMatrix(): array
     {
@@ -495,7 +495,7 @@ class RankConfig extends Model
     }
 
     /**
-     * Seed or populate default rank configurations for all 11 ranks.
+     * Seed or populate default rank configurations for all 12 ranks.
      */
     public static function seedDefaultsIfEmpty(bool $forceAll = false): void
     {

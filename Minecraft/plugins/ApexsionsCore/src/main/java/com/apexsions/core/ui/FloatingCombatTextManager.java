@@ -170,9 +170,10 @@ public class FloatingCombatTextManager implements Listener {
             UUID tdId = td.getUniqueId();
             activeDisplays.add(tdId);
 
-            // Hide from viewers who turned off Damage Numbers in /hud
+            // Hide from Bedrock viewers (avoid Geyser ArmorStand black boxes/tofu emojis) and players who disabled Damage Numbers
             for (Player viewer : Bukkit.getOnlinePlayers()) {
-                if (!prefsStore.get(viewer.getUniqueId()).isDamageNumbersEnabled()) {
+                boolean isBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(viewer.getUniqueId());
+                if (isBedrock || !prefsStore.get(viewer.getUniqueId()).isDamageNumbersEnabled()) {
                     try {
                         viewer.hideEntity(plugin, td);
                     } catch (Throwable ignored) {}

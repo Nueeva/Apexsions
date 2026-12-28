@@ -186,6 +186,7 @@ public final class IdentityFormatter {
             case "ancestor", "owner" -> "\uE140\uE141\uE142\uE143\uE144";
             case "architect" -> "\uE145\uE146\uE147\uE148\uE149";
             case "overseer" -> "\uE14A\uE14B\uE14C\uE14D\uE14E";
+            case "duke" -> "\uE170\uE171\uE172";
             case "warden", "admin", "headadmin" -> "\uE14F\uE150\uE151\uE152";
             case "herald", "mod", "moderator" -> "\uE153\uE154\uE155\uE156";
             case "sions" -> "\uE157\uE158\uE159";

@@ -44,7 +44,7 @@ Plugin **ApexsionsCore** merupakan fondasi utama peradaban server Apexsions. Sel
 
 | Placeholder | Alias Alternatif | Tipe Nilai | Contoh Output | Keterangan Lengkap |
 | :--- | :--- | :--- | :--- | :--- |
-| `%apexsions_rank%` | - | String | `ancestor`, `architect`, `warden`, `wanderer` | Nama grup/pangkat LuckPerms murni pemain. |
+| `%apexsions_rank%` | - | String | `ancestor`, `architect`, `overseer`, `duke`, `warden`, `wanderer` | Nama grup/pangkat LuckPerms murni pemain. |
 | `%apexsions_rank_name%` | - | String | `Ancestor`, `Architect`, `Wanderer` | Display name pangkat pemain dari LuckPerms. |
 | `%apexsions_rank_display%` | `%apexsions_rank_formatted%` | Legacy Color | `§c§lANCESTOR`, `§7Wanderer` | Tampilan pangkat pemain yang telah diserialisasi ke format warna Minecraft standar. |
 | `%apexsions_rank_color%` | - | Hex Color | `#8B0000`, `#00FFFF`, `#808080` | Kode warna Hex resmi dari pangkat pemain. |

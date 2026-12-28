@@ -397,7 +397,7 @@ Engine utilitas resolusi nama pemain serbaguna (`com.apexsions.core.util.PlayerR
   - `NativeToastManager` (zero-disk `UpdateAdvancements`, FIFO maks-2 / 2,5 detik + fallback chat Bedrock).
   - `NativeDialogManager` + `PacketEventsDialogSender` (Java `>=1.21.6`, callback sekali pakai `/apexdialogcb`, `/guide`, `/rules`, konfirmasi tunggal `/kingdom`).
   - `FloatingCombatTextManager` (cap `80`, menggantikan angka abu-abu ganda `MythicLib`), `CombatHudService`, `ServerLinksManager` (ESC Pause + `/links`), `ApexsionsAudioManager` (4-level ducking + `/music`), dan menu `/hud` 36-slot (11 toggle `HudPreferenceStore`).
-  - Resource Pack Java V6.4 live: `https://pack.apexsions.com/apexsions-rp-dbb1033b.zip` (`20.77 MiB`, `21,780,908 B`, SHA-1 `dbb1033b3211a4cfc8f5f48d897846ddb54ad2a4`, UUID `7b96f8f4-0f9d-5ecf-97e7-ac19536a54ba`, `6,728` file, `291` `.ogg` incl. `33` SFX tempur, `211` model VFX multi-frame, `48/48` ikan Fisch V3 `128×128`).
+  - Resource Pack Java V6.5 live: `https://pack.apexsions.com/apexsions-rp-d551fa0d.zip` (`20.82 MiB`, `21,835,795 B`, SHA-1 `d551fa0db3d8da9b4073c70e86d257f9eeac1bd2`, UUID `d4461851-d3a9-528a-a472-dcca40cfc26e`, `6,729` file, `12/12` rank badges `U+E101..U+E10C` incl. Tier IV `duke` Pink Tulip, `291` `.ogg` incl. `33` SFX tempur, `211` model VFX multi-frame, `48/48` ikan Fisch V3 `128×128`).
 - **V6.3 `WorldKioskEngine` SPI (`com.apexsions.core.kiosk.*`):**
   - Mesin kios papan peta interaktif per-pemain (`4×3` virtual `GlowItemFrame` + `512×384` async `Graphics2D` `MapCanvas` 5-bit LUT + `diffDirtyTiles`).
   - Isolasi penuh `PacketEvents` di `PacketEventsKioskTransport` (resolusi refleksi `HangingEntity.DATA_DIRECTION` & `ItemFrame.DATA_ITEM`/`DATA_ROTATION` dengan branching `ClientVersion.V_1_21_6`).

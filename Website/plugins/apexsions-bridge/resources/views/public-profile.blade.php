@@ -7,6 +7,7 @@
         'ancestor'  => ['label' => 'ANCESTOR',  'sprite' => 'crown.svg'],
         'architect' => ['label' => 'ARCHITECT', 'sprite' => 'crystal.svg'],
         'overseer'  => ['label' => 'OVERSEER',  'sprite' => 'star.svg'],
+        'duke'      => ['label' => 'DUKE',      'sprite' => 'flower.svg'],
         'warden'    => ['label' => 'WARDEN',    'sprite' => 'shield.svg'],
         'herald'    => ['label' => 'HERALD',    'sprite' => 'book.svg'],
         'sions'     => ['label' => 'SIONS',     'sprite' => 'rank-sions.svg'],

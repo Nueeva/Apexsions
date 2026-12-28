@@ -13,8 +13,10 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
+import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -99,6 +101,33 @@ final class PacketEventsPassengerBridge {
                         }
                         if (changed) {
                             wrapper.setEquipment(sanitized);
+                            event.markForReEncode(true);
+                        }
+                        return;
+                    }
+
+                    if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) {
+                        if (!bedrockViewerUuids.contains(viewerUuid)) {
+                            return;
+                        }
+                        WrapperPlayServerEntityMetadata wrapper = new WrapperPlayServerEntityMetadata(event);
+                        List<EntityData<?>> metadata = wrapper.getEntityMetadata();
+                        if (metadata == null || metadata.isEmpty()) {
+                            return;
+                        }
+                        boolean changed = false;
+                        for (int i = 0; i < metadata.size(); i++) {
+                            EntityData<?> entry = metadata.get(i);
+                            if (entry != null && entry.getValue() instanceof ItemStack peItem
+                                    && isJavaOnlyCosmeticPaperPacket(peItem)) {
+                                @SuppressWarnings("unchecked")
+                                EntityData<ItemStack> itemEntry = (EntityData<ItemStack>) entry;
+                                itemEntry.setValue(ItemStack.EMPTY);
+                                changed = true;
+                            }
+                        }
+                        if (changed) {
+                            wrapper.setEntityMetadata(metadata);
                             event.markForReEncode(true);
                         }
                     }

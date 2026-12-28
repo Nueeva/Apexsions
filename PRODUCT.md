@@ -32,7 +32,7 @@ Accessed via desktop and mobile web browsers by players before launching Minecra
 
 - **Platform Architecture:** Built on the Azuriom CMS platform utilizing Laravel Blade templates, custom CSS stylesheets, and responsive vanilla JavaScript.
 - **Live Integration:** Connected to the Paper backend cluster on Raznar (`apexsions.com` Java SRV → `25089`, `play.apexsions.com:25089` Bedrock, live runtime Paper 26.3, BlueMap `https://maps.apexsions.com/`, Discord `https://discord.gg/4HzntXKYXg`) for real-time status query and player authentication.
-- **Hierarchy Structure:** Authoritative 11-tier rank system (`ancestor` [100], `architect` [95], `overseer` [95], `warden` [90], `herald` [80], `sions` [70], `emperor` [60], `sovereign` [50], `archon` [40], `ascendant` [30], `wanderer` [10]).
+- **Hierarchy Structure:** Authoritative 12-rank system (`ancestor` [100], `architect` [95], `overseer` [95], `duke` [95], `warden` [90], `herald` [80], `sions` [70], `emperor` [60], `sovereign` [50], `archon` [40], `ascendant` [30], `wanderer` [10]).
 - **Workflow Path:** Configured as `comp-first` (visual compositions and aesthetic alignment precede code modifications).
 
 ## Brand Commitments

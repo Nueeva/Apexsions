@@ -5,7 +5,7 @@
 > **Primary Branch:** `main`
 > **Brand Name:** `Apexsions` (DILARANG menambahkan kata Network/SMP/Kingdom).
 > **Tagline:** `The Peak Civilizations`
-> **Dokumentasi Terakhir:** 24 Desember 2026 (Sinkronisasi V6.4 — Brutal Legends 5-Input Forbidden Art, Multi-Frame 20-FPS VFX `dbb1033b`, `59` Senjata, `69` Kosmetik & Set Wardrobe)
+> **Dokumentasi Terakhir:** 28 Desember 2026 (Sinkronisasi V6.5 — Bedrock UI Overhaul, Rank Baru Tier IV `duke` · 12 Kasta Resmi, RP V6.5 `d551fa0d`, Daily Reward Admin GUI)
 > **Riwayat Perubahan & Handoff AI:** Lihat [CHANGELOG.md](file:///c:/Users/Friel/Documents/Rifqi%20Ariansyah/Apexsions/CHANGELOG.md) untuk detail kronologis pembaruan.
 
 Dokumen ini adalah **Single Source of Truth** untuk seluruh pengembang dan AI Coding Agent. Dokumen ini merangkum arsitektur, konfigurasi server, kredensial produksi, standar keamanan, sistem webstore, BlueMap, dual-theme, serta 9 plugin Minecraft secara komprehensif.
@@ -134,7 +134,7 @@ Karena akun payment gateway Midtrans belum aktif, seluruh checkout dialihkan oto
 
 ---
 
-## 👑 7. Hierarki 11 Kasta Sosial (Official Rank Hierarchy)
+## 👑 7. Hierarki 12 Kasta Sosial (Official Rank Hierarchy)
 
 Source of truth: `ranks.yml` & tabel database `apexsions_rank_configs`.
 
@@ -143,6 +143,7 @@ Source of truth: `ranks.yml` & tabel database `apexsions_rank_configs`.
 | **Tier V** | `ancestor` | 100 | The Ancestor / Founder / Owner (Apex Authority). |
 | **Tier IV** | `architect` | 95 | Realm Architect / Authority Builder (Setara). |
 | **Tier IV** | `overseer` | 95 | Integrity & Balance / Tribunal Authority (Setara). |
+| **Tier IV** | `duke` | 95 | Duke of the Realm / Aetherial Steward (Setara, `#ec4899`). |
 | **Tier III** | `warden` | 90 | Head Staff / Admin Realm. |
 | **Tier III** | `herald` | 80 | Staff / Moderator / Helper Realm. |
 | **Tier II** | `sions` | 70 | Apex Donator (Tier Tertinggi Donatur). 10 Homes, 50 AH Slots, +100% Exp, 2x Diskon. |
@@ -152,7 +153,7 @@ Source of truth: `ranks.yml` & tabel database `apexsions_rank_configs`.
 | **Tier II** | `ascendant` | 30 | Donator Tier 1. 3 Homes, 12 AH Slots, +15% Exp. |
 | **Tier I** | `wanderer` | 10 | Warga Baru / Default Citizen (Foundation). 1 Home, 5 AH Slots. |
 
-*Catatan Khusus Staff:* Staff ranks (`ancestor`, `architect`, `overseer`, `warden`, `herald`) adalah **uncapped**, staf dapat membeli rank donatur tanpa terkena validasi "rank Anda sudah lebih tinggi".
+*Catatan Khusus Staff:* Staff ranks (`ancestor`, `architect`, `overseer`, `duke`, `warden`, `herald`) adalah **uncapped**, staf dapat membeli rank donatur tanpa terkena validasi "rank Anda sudah lebih tinggi".
 
 ---
 
@@ -167,7 +168,7 @@ Struktur modul berada di folder `Minecraft/plugins/`:
    - **RPG Stat Scaling (Diminishing Curves):** Injeksi atribut native Paper (`Attribute.MAX_HEALTH` maks +12 HP, `Attribute.ATTACK_DAMAGE` maks +1.90), bonus PvE damage khusus monster (skalabilitas hingga maks +50.0% pada Lv 100), dan mitigasi resistensi monster (maks 10%).
    - **Unified Combat Engine & Smart PvP Normalizer:** Pipeline terisolasi dengan prioritas event (`NORMAL` -> `HIGH` -> `HIGHEST`), pemotongan excess attack > +0.80 di PvP, dan normalisasi proporsional defender ber-HP tinggi ke skala 24 HP tanpa bug heart-flicker.
    - **Sovereign Land Claiming & Dual-Tier Ownership (`/claim`):** Model Kepemilikan Ganda (Hak Sewa *Leasehold* & Hak Milik Permanen *Freehold Title* via `/claim freehold [all]`), Brankas deposit mandiri per wilayah (`Claim Bank`), Pajak Harian Progresif ($100 \times (1 + (\text{Total Chunks} - 1) \times 0.15)$), 50% setoran otomatis ke Kas Kerajaan (`KingdomTreasury`), Masa Tenggang 72 Jam (*Grace Period*) dengan auto-unclaim sewa, serta perlindungan *Inactivity Timeout* 60 hari untuk tanah Hak Milik.
-   - **Kedaulatan Upper Dimension Conclave:** Kuota klaim **Tanpa Batas (`∞`)** dan **Bebas Pajak Upkeep (`Rp 0.0/hari`)** bagi entitas Conclave (Weight $\ge 80$: `ancestor`, `architect`, `overseer`, `warden`, `herald`) sesuai kanon `LORE.md`.
+   - **Kedaulatan Upper Dimension Conclave:** Kuota klaim **Tanpa Batas (`∞`)** dan **Bebas Pajak Upkeep (`Rp 0.0/hari`)** bagi entitas Conclave (Weight $\ge 80$: `ancestor`, `architect`, `overseer`, `duke`, `warden`, `herald`) sesuai kanon `LORE.md`.
    - **Flags & Peran Granular:** Pengaturan flags wilayah (`pvp`, `mob_spawn`, `fire_spread`, `explosions`, `greeting`, `farewell`) dan 4 hierarki peran warga (`OWNER`, `MANAGER`, `BUILDER`, `VISITOR`).
    - **Kingdom War Siege Mode:** Perlindungan wilayah musuh terbuka untuk diserbu saat status perang resmi berkobar (jika pemilik online).
    - **Centralized Moderation Engine:** Sistem ban/unban otoritatif terpadu (`/ban`, `/tempban`, `/unban`, `/pardon`, `/banip`, `/unbanip`, `/checkban`, `/banlist`), socket-level pre-login gatekeeper menangkal bypass AuthMe, dan eliminasi fragmentasi sanksi EssentialsX.
@@ -338,7 +339,7 @@ Setiap pemain dapat melihat profil status fisiknya secara transparan di Slot 13 
 Berdasarkan kanon kosmologi di `LORE.md` (Bab I, II, VIII, dan XIV), tata kelola peran dan peradaban semesta Apexsions distandarkan secara ketat:
 
 ### A. Doktrin Transendensi The Aetherial Conclave
-Staf dan pengawas tertinggi server (*Ancestor, Architect, Overseer, Warden, Herald*) diakui secara sistemik sebagai entitas dimensi atas yang bersemayam di **The Aether Citadel (Aetherion)**:
+Staf dan pengawas tertinggi server (*Ancestor, Architect, Overseer, Duke, Warden, Herald*) diakui secara sistemik sebagai entitas dimensi atas yang bersemayam di **The Aether Citadel (Aetherion)**:
 * **Penetapan Status Transenden:** Diidentifikasi melalui `LuckPermsHook.isConclaveStaff(player/uuid)` berbasis OP, permission staff (`apexsions.admin`, `apexsions.staff`, `apexsionscore.admin`), dan bobot rank $\ge 80$.
 * **Larangan Sumpah Setia Mortal:** Staf Conclave dilarang keras terikat sumpah setia kepada kerajaan bangsa fana (*Zenithar*, *Solterra*, *Sylvamoor*). Upaya memilih kerajaan via `/kingdom choose`, `/k join`, `RegionSelectionGUI`, dan `KingdomConfirmGUI` dibatalkan seketika dengan pesan transenden kosmik.
 * **Slot Khusus di GUI Info (`KingdomInfoGUI`):** Slot 49 bagi staf menampilkan *Beacon of The Aetherial Conclave* (bukan tombol "Pilih Kerajaan"). Klik dibatalkan secara aman dengan efek suara `BLOCK_BEACON_ACTIVATE`.
@@ -376,7 +377,7 @@ Kekaisaran Sions bukan lagi kerajaan aktif atau faksi yang dapat dihuni, melaink
 
 ### D. Penyelarasan Web Platform & Admin Panel (Azuriom & WebBridge)
 1. **Fallback Mandat Staf Conclave (`AETHERION`):**
-   - Staf dimensi atas (`ancestor`, `architect`, `overseer`, `warden`, `herald`, atau weight $\ge 80$) tidak dapat berafiliasi dengan kerajaan fana (*Zenithar*, *Solterra*, *Sylvamoor*).
+   - Staf dimensi atas (`ancestor`, `architect`, `overseer`, `duke`, `warden`, `herald`, atau weight $\ge 80$) tidak dapat berafiliasi dengan kerajaan fana (*Zenithar*, *Solterra*, *Sylvamoor*).
    - Tindakan `SET_KINGDOM` pada web admin secara cerdas menolak penempatan staf Conclave ke kerajaan mortal demi integritas lore.
    - `RESET_KINGDOM` secara otomatis melakukan fallback transenden ke `AETHERION` (*Aetherion (The Conclave)*) bagi akun staf, dan `NONE` (*Belum Memilih*) bagi warga biasa.
    - Guard `APPOINT_KING`: Memblokir penobatan takhta mortal untuk entitas pengawas dimensi atas Conclave.
@@ -423,7 +424,7 @@ Untuk menjaga asas integritas kompetisi, keadilan bermain (*fair-play*), dan kes
 ### A. Kebijakan 6-Lapis Pengecualian Akun (Leaderboard Exemption Contract)
 Pemain otomatis **dikecualikan (dieliminasi)** dari seluruh papan peringkat publik jika memenuhi salah satu dari kriteria berikut:
 1. **Bukkit Operator (OP):** Terdaftar di `ops.json` atau berstatus `player.isOp() == true`.
-2. **Staff Rank Weight $\ge 80$:** Memiliki rank staf LuckPerms (`ancestor` [100], `architect` [95], `overseer` [95], `warden` [90], `herald` [80]).
+2. **Staff Rank Weight $\ge 80$:** Memiliki rank staf LuckPerms (`ancestor` [100], `architect` [95], `overseer` [95], `duke` [95], `warden` [90], `herald` [80]).
 3. **Afiliasi Kerajaan Transenden Aetherion:** Terdaftar dengan `kingdom_id = 'AETHERION'` (The Aetherial Conclave).
 4. **Hak Akses & Permission Nodes:** Memiliki salah satu permission administratif:
    - `apexsions.admin`
@@ -555,7 +556,7 @@ Menjawab kebutuhan pemain untuk memiliki aset tanah permanen tanpa terbebani sew
 ### D. Hak Istimewa Kedaulatan Upper Dimension Conclave (Lore-Compliant per `LORE.md`)
 Berdasarkan kanon kosmologi `LORE.md` (Bab I & Bab VIII: The Aetherial Conclave):
 1. **Klaim Tanpa Batas (Unlimited Claims):**
-   Entitas Upper Dimension (`ancestor` [100], `architect` [95], `overseer` [95], `warden` [90], `herald` [80], serta pemegang izin `apexsions.claim.unlimited`) memiliki kuota tanpa batas (`-1` / `Integer.MAX_VALUE`). Tugas suci mereka merajut realitas dan membangun monumen peradaban tidak dibatasi oleh kuota fana.
+   Entitas Upper Dimension (`ancestor` [100], `architect` [95], `overseer` [95], `duke` [95], `warden` [90], `herald` [80], serta pemegang izin `apexsions.claim.unlimited`) memiliki kuota tanpa batas (`-1` / `Integer.MAX_VALUE`). Tugas suci mereka merajut realitas dan membangun monumen peradaban tidak dibatasi oleh kuota fana.
 2. **Bebas Pajak Sewa Wilayah (Upkeep Tax Exemption):**
    Tarif harian dihitung `Rp 0.0/hari`. Wilayah Conclave dan staf dikecualikan dari pemotongan pajak dan tidak akan pernah mengalami masa tenggang (*grace period*) maupun penyitaan (*auto-unclaim*).
 3. **Format Antarmuka:** Kuota di `/claim gui` dan `/claim list` menampilkan `"∞ (Tak Terbatas)"`.
@@ -662,7 +663,7 @@ ApexsionsCore dilengkapi sistem proteksi keamanan dan integritas server berlapis
      - **Event Interception:** Membatalkan pembukaan peti/wadah (`InventoryOpenEvent`), klik GUI (`InventoryClickEvent`), membuang item (`PlayerDropItemEvent`), memungut item (`EntityPickupItemEvent`), interaksi blok/pintu/tombol (`PlayerInteractEvent`), dan penyerangan entitas (`EntityDamageByEntityEvent`).
      - **Movement Freeze:** Membekukan koordinat horizontal pemain di titik spawn belum login.
 2. **Staff Account Shield & Proteksi Brute-Force:**
-   - Akun jajaran Staf (`ancestor`, `architect`, `overseer`, `warden`, `herald`) dipantau secara ekstra ketat.
+   - Akun jajaran Staf (`ancestor`, `architect`, `overseer`, `duke`, `warden`, `herald`) dipantau secara ekstra ketat.
    - **Zero-Tolerance Brute Force:** Jika terjadi kesalahan kata sandi $\ge 3$ kali berturut-turut pada akun staf, pemain seketika ditendang (*kicked*), alamat IP diblokir sementara selama 10 menit, dan peringatan darurat disiarkan ke konsol serta seluruh staf online.
 3. **Hardening Konfigurasi AuthMe (`config/authme/config.yml`):**
    - `sessions.enabled: false`: Menghilangkan risiko eksploitasi *Session Hijacking* pada jaringan IP bersama (WiFi publik, kampus, warnet, tethering CGNAT).
@@ -1018,9 +1019,9 @@ Pembaruan besar lintas PR #12 hingga PR #19 (`main @ a906e848`, 20 Desember 2026
 
 ---
 
-## ⚔️ 26. Ekosistem V5.7–V6.4: HMCCosmetics, Fisch V3, WorldKioskEngine & Brutal Legends Multi-Frame VFX
+## ⚔️ 26. Ekosistem V5.7–V6.5: HMCCosmetics, Fisch V3, WorldKioskEngine, Multi-Frame VFX, Rank `duke` & Bedrock UI Overhaul
 
-Pembaruan lintas PR #21 hingga PR #35 (21–24 Desember 2026) membawa integrasi kosmetik native, ekspansi penuh memancing Fisch V3, kios interaktif `WorldKioskEngine`, tampilan HUD bergaya `kingdom_hud_v1`, serta sistem tempur 5-input & VFX multi-frame 20-FPS:
+Pembaruan lintas PR #21 hingga PR #36 serta V6.5 (`feat/bedrock-polish-and-duke-sync`, 21–28 Desember 2026) mencakup integrasi kosmetik native, Fisch V3, `WorldKioskEngine`, VFX 20-FPS, penambahan **Tier IV `duke`** (`weight: 95`, `#ec4899`, `\uE10C` Pink Tulip — total **12 rank resmi**), Daily Rewards Admin GUI, dan perombakan tampilan Bedrock:
 
 1. **`HMCCosmetics 2.9.3` & `nightcore 2.16.7` Crates (V5.7–V5.8, PR #21–#26):**
    - Bridge native `HMCCosmetics 2.9.3` + `HibiscusCommons 0.9.4` mengelola `65` kosmetik (termasuk `16` skin armor `Oraxen`), sementara `ApexsionsCrates` bermigrasi ke `nightcore 2.16.7` (`6` kunci peti). Senjata drop boss Soul Knight (`5085..5086`) menambah katalog `/weapon` menjadi **`53` senjata MMOItems** dengan penjaga imutabilitas `11/11` badge rank V5.7 (`U+E101..U+E10B`).

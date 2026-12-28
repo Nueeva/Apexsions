@@ -274,7 +274,7 @@ public class MasterAdminGUI implements InventoryHolder {
         inventory.setItem(SLOT_RANKS, createModuleItem(Material.NAME_TAG, 0,
                 "<#f5c542><bold>Rank Switcher & Tester</bold></#f5c542>",
                 List.of(
-                        "<gray>Uji cepat 11 rank resmi & preview badge card.</gray>",
+                        "<gray>Uji cepat 12 rank resmi & preview badge card.</gray>",
                         "",
                         "<#f5c542>▸ Klik</#f5c542> <white>Buka Rank Switcher</white>"
                 )));

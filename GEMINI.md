@@ -39,8 +39,9 @@ Do not hardcode rank trees across plugins or invent new ranks without explicit r
 | Tier | Rank | Weight | Role |
 | :--- | :--- | ---: | :--- |
 | Tier V | `ancestor` | 100 | The Ancestor / Owner / Founder (Apex) |
-| Tier IV | `architect` | 95 | Authority / Realm Architect (Equal to Overseer) |
-| Tier IV | `overseer` | 95 | Authority / Integrity & Balance (Equal to Architect) |
+| Tier IV | `architect` | 95 | Authority / Realm Architect (Equal to Overseer & Duke) |
+| Tier IV | `overseer` | 95 | Authority / Integrity & Balance (Equal to Architect & Duke) |
+| Tier IV | `duke` | 95 | Authority / Operator & Realm Administration (Pink Tulip `\uE10C`, Equal to Architect & Overseer) |
 | Tier III | `warden` | 90 | Head Staff / Admin |
 | Tier III | `herald` | 80 | Staff / Moderator / Helper |
 | Tier II | `sions` | 70 | Apex Donator / Highest Donator Rank |
@@ -62,7 +63,7 @@ Staff with weight `>= 80` belong to the transcendent **Aetherion Conclave** and 
 - **Connection (Default Ports — Single Root Domain):** Both Java & Bedrock join directly via **`apexsions.com`** (aliases `play.apexsions.com` / `bedrock.apexsions.com`) — Java default `25565/TCP` (DNS SRV -> Raznar `25089` + Nevacloud `160.19.166.100:25565` stream fallback) · Bedrock default `19132` (`Geyser v2.12.2+`, `transport: nethernet`, `mode: hybrid`, `webrtc-port: 0` on Raznar `19221`; Let's Encrypt HTTPS TLS signaling on `160.19.166.100:19132/TCP -> 51.79.163.165:19221` + WebRTC UDP advertised on `160.19.166.100:19132` stream relay & direct `51.79.163.165:19221`).
 - **BlueMap 3D:** `https://maps.apexsions.com/` (direct node `:10039`).
 - **Official Discord:** `https://discord.gg/4HzntXKYXg`.
-- **Live Java Resource Pack (V6.4):** `https://pack.apexsions.com/apexsions-rp-dbb1033b.zip` (`20.77 MiB`, `21,780,908 B`, SHA-1 `dbb1033b3211a4cfc8f5f48d897846ddb54ad2a4`, UUID `7b96f8f4-0f9d-5ecf-97e7-ac19536a54ba`, `6,728` files, `291` OGG audio files incl. `33` pro combat SFX `apexsions:combat.*`, `211` multi-frame VFX models `CMD 6101..6357`, `1,159`-element restored `bl_ravenous_evo`, `Zero Wings`/`Seraphim`/`Maji Radiant` originals, **48/48 Pure Roblox Fisch V3 fish** `128×128`, `16/16` armor icons, `11/11` V5.7 rank badges immutable, `13/13` `kingdom_hud_v1` sprites identical, `boss_bar/pink_*` alpha `(0,0)`, CMD `5001..5092` on `netherite_sword`).
+- **Live Java Resource Pack (V6.5):** `https://pack.apexsions.com/apexsions-rp-d551fa0d.zip` (`20.82 MiB`, `21,835,795 B`, SHA-1 `d551fa0db3d8da9b4073c70e86d257f9eeac1bd2`, UUID `d4461851-d3a9-528a-a472-dcca40cfc26e`, `6,729` files, `291` OGG audio files incl. `33` pro combat SFX `apexsions:combat.*`, `211` multi-frame VFX models `CMD 6101..6357`, `1,159`-el restored `bl_ravenous_evo`, `Zero Wings`/`Seraphim`/`Maji Radiant` originals, **48/48 Pure Roblox Fisch V3 fish** `128×128`, `16/16` armor icons, **`12/12` official rank badges (`U+E101..U+E10C` incl. `duke` Pink Tulip)**, `13/13` `kingdom_hud_v1` sprites identical, `boss_bar/pink_*` alpha `(0,0)`, CMD `5001..5092` on `netherite_sword`). V6.4 `dbb1033b` retained alongside.
 - **Live Third-Party RPG Stack:** `MythicLib 1.7.1`, `MMOItems 6.10.1` (`59` weapons & skills incl. `SHIFT_LEFT_CLICK` Forbidden Arts), `MythicMobs 5.14.0` (`198` skills, `49` mobs incl. `6` World Bosses), `HMCCosmetics 2.9.3` (`69` cosmetics), `Oraxen 1.222.1`, `WorldEdit 7.4.6` (`navigation-wand: minecraft:air`), `nightcore 2.16.7`, `Vulcan 2.9.7.30`, `BetterModel 3.9.0-563` (`18` models), `PacketEvents 2.15.0`.
 
 ### Web Platform (Azuriom CMS on Nevacloud Jakarta 02 VPS)

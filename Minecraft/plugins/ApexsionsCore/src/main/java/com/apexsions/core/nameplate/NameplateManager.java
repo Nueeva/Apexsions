@@ -509,7 +509,7 @@ public class NameplateManager implements Listener {
             d.setViewRange(viewRange);
             d.setTeleportDuration(teleportDuration);
             d.setTransformation(new Transformation(
-                    new Vector3f(0f, (float) getYOffset(), 0f),
+                    new Vector3f(0f, 0f, 0f),
                     new Quaternionf(),
                     new Vector3f(scale, scale, scale),
                     new Quaternionf()));
@@ -729,7 +729,9 @@ public class NameplateManager implements Listener {
         boolean monarch = resolveIsMonarch(player, kingdomKey);
 
         Component line1 = mm.deserialize(
-                IdentityFormatter.formatTieredNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
+                useCardGlyph
+                        ? IdentityFormatter.formatTieredNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
+                        : IdentityFormatter.formatNameplateLine1MiniMessage(titleRaw, kingdomKey, kingdomDisplay, level, monarch)
         );
         Component line2 = mm.deserialize(
                 IdentityFormatter.formatNameplateRankPrefixMiniMessage(rankKey, useCardGlyph)

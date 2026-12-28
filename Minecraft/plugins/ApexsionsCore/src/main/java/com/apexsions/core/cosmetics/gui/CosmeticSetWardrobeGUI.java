@@ -50,11 +50,7 @@ public class CosmeticSetWardrobeGUI implements InventoryHolder {
         this.returnToAdminHub = returnToAdminHub;
         this.bedrockViewer = ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
         this.viewerHasPack = !this.bedrockViewer && plugin.getApi() != null && plugin.getApi().hasCustomResourcePack(player.getUniqueId());
-        Component title = com.apexsions.core.ui.UiHudGlyphs.buildPaintedMenuTitle(
-                "cosmetics",
-                "<#f5c542><bold>Koleksi Set Kosmetik</bold></#f5c542>",
-                viewerHasPack
-        );
+        Component title = mm.deserialize("<#f5c542><bold>Koleksi Set Kosmetik</bold></#f5c542>");
         this.inventory = Bukkit.createInventory(this, 36, title);
         buildGUI();
     }
@@ -68,7 +64,7 @@ public class CosmeticSetWardrobeGUI implements InventoryHolder {
         inventory.clear();
         slotPresetMap.clear();
 
-        ItemStack border = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(viewerHasPack, Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack border = com.apexsions.core.ui.UiHudGlyphs.createMenuFiller(false, Material.BLACK_STAINED_GLASS_PANE);
         for (int i = 0; i < 36; i++) {
             if (i < 9 || i >= 27 || i % 9 == 0 || i % 9 == 8) {
                 inventory.setItem(i, border);

@@ -67,7 +67,15 @@ public class CombatHudService implements Listener {
     public void showCombatBar(@NotNull Player player, int comboStep, @Nullable String skillName, double remainingSec, double maxSec) {
         if (!prefsStore.get(player.getUniqueId()).isCombatBarEnabled()) return;
 
-        String dots = switch (Math.max(1, Math.min(3, comboStep))) {
+        int safeStep = Math.max(1, Math.min(3, comboStep));
+        boolean isBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
+        if (isBedrock) {
+            arbiter.send(player, ActionBarArbiter.Priority.COMBAT,
+                    mm.deserialize(formatBedrockCombatBar(safeStep, skillName, remainingSec)), 35);
+            return;
+        }
+
+        String dots = switch (safeStep) {
             case 1 -> "<#f5c542>●</#f5c542> <dark_gray>○ ○</dark_gray>";
             case 2 -> "<#f5c542>● ●</#f5c542> <dark_gray>○</dark_gray>";
             default -> "<#ef4444>● ● ●</#ef4444>";
@@ -94,6 +102,24 @@ public class CombatHudService implements Listener {
         arbiter.send(player, ActionBarArbiter.Priority.COMBAT, comp, 35);
     }
 
+    public static @NotNull String formatBedrockCombatBar(int comboStep, @Nullable String skillName, double remainingSec) {
+        int step = Math.max(1, Math.min(3, comboStep));
+        if (remainingSec > 0.05) {
+            String label = (skillName != null && !skillName.isBlank())
+                    ? MiniMessage.miniMessage().escapeTags(skillName)
+                    : "Skill";
+            return "<gold>Kombo " + step + "/3</gold> <dark_gray>|</dark_gray> <aqua>" + label + " " + CD_FMT.format(remainingSec) + "s</aqua>";
+        }
+        return "<gold>Kombo " + step + "/3</gold> <dark_gray>|</dark_gray> <green><bold>Skill SIAP</bold></green>";
+    }
+
+    public static @NotNull String formatWingCooldownMiniMessage(@NotNull String abilityName, double remainingSec) {
+        String safeName = MiniMessage.miniMessage().escapeTags(abilityName);
+        return remainingSec > 0.05
+                ? "<light_purple>[Sayap] " + safeName + "</light_purple> <dark_gray>|</dark_gray> <gray>CD <#e2e8f0>" + CD_FMT.format(remainingSec) + "s</#e2e8f0></gray>"
+                : "<light_purple>[Sayap] " + safeName + "</light_purple> <dark_gray>|</dark_gray> <green><bold>SIAP</bold></green>";
+    }
+
     public static @NotNull String formatTriggerHint(@Nullable Material material) {
         if (material == null) return "[Kanan · Shift+Kanan · Shift+Kiri]";
         return switch (material) {
@@ -110,11 +136,8 @@ public class CombatHudService implements Listener {
 
     public void showWingCooldownBar(@NotNull Player player, @NotNull String abilityName, double remainingSec) {
         if (!prefsStore.get(player.getUniqueId()).isCombatBarEnabled()) return;
-        String safeName = mm.escapeTags(abilityName);
-        Component comp = remainingSec > 0.05
-                ? mm.deserialize("<light_purple>🪽 " + safeName + "</light_purple> <dark_gray>·</dark_gray> <gray>CD <#e2e8f0>" + CD_FMT.format(remainingSec) + "s</#e2e8f0></gray>")
-                : mm.deserialize("<light_purple>🪽 " + safeName + "</light_purple> <dark_gray>·</dark_gray> <green><bold>SIAP</bold></green>");
-        arbiter.send(player, ActionBarArbiter.Priority.COMBAT, comp, 30);
+        arbiter.send(player, ActionBarArbiter.Priority.COMBAT,
+                mm.deserialize(formatWingCooldownMiniMessage(abilityName, remainingSec)), 30);
     }
 
     public void onWeaponSwing(@NotNull Player player, int comboStep) {
@@ -204,8 +227,11 @@ public class CombatHudService implements Listener {
             String name = meta.hasDisplayName()
                     ? net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(meta.displayName())
                     : next.getType().name().toLowerCase(Locale.ROOT);
-            Component comp = mm.deserialize("<#f5c542>⚔</#f5c542> <white>" + mm.escapeTags(name)
-                    + "</white> <dark_gray>·</dark_gray> <#4ade80>SIAP " + formatTriggerHint(next.getType()) + "</#4ade80>");
+            boolean isBedrock = com.apexsions.core.resourcepack.ResourcePackTracker.isBedrockPlayer(player.getUniqueId());
+            Component comp = isBedrock
+                    ? mm.deserialize("<gold>" + mm.escapeTags(name) + "</gold> <dark_gray>|</dark_gray> <green>Skill SIAP</green>")
+                    : mm.deserialize("<#f5c542>⚔</#f5c542> <white>" + mm.escapeTags(name)
+                            + "</white> <dark_gray>·</dark_gray> <#4ade80>SIAP " + formatTriggerHint(next.getType()) + "</#4ade80>");
             arbiter.send(player, ActionBarArbiter.Priority.AMBIENT, comp, 20);
         } catch (Throwable ignored) {}
     }
