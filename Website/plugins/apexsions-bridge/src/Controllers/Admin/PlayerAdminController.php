@@ -61,7 +61,7 @@ class PlayerAdminController extends Controller
 
         if (!empty($kingdom) && $kingdom !== 'all') {
             $upperK = strtoupper($kingdom);
-            $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+            $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
             if ($upperK === 'AETHERION') {
                 $query->where(function ($q) use ($staffRanks) {
                     $q->whereRaw('UPPER(kingdom) = ?', ['AETHERION'])
@@ -422,7 +422,7 @@ class PlayerAdminController extends Controller
         // 6. SET KINGDOM ALLEGIANCE
         if ($actionType === 'SET_KINGDOM') {
             $kingdom = strtoupper($validated['kingdom'] ?? 'ZENITHAR');
-            $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+            $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
             $isStaff = in_array(strtolower($account->rank), $staffRanks, true);
 
             // Lore Guard: Entitas dimensi atas (The Aetherial Conclave) tidak boleh berafiliasi dengan kerajaan mortal
@@ -487,7 +487,7 @@ class PlayerAdminController extends Controller
         // 7. RESET KINGDOM ALLEGIANCE
         if ($actionType === 'RESET_KINGDOM') {
             $command = "ac resetkingdom {$account->minecraft_username}";
-            $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+            $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
             $isStaff = in_array(strtolower($account->rank), $staffRanks, true);
 
             $oldKingdom = $account->kingdom;
@@ -797,7 +797,7 @@ class PlayerAdminController extends Controller
 
         // 15. APPOINT MONARCH / KING
         if ($actionType === 'APPOINT_KING') {
-            $staffRanks = ['ancestor', 'architect', 'overseer', 'warden', 'herald'];
+            $staffRanks = ['ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald'];
             $isStaff = in_array(strtolower($account->rank), $staffRanks, true);
 
             if ($isStaff) {

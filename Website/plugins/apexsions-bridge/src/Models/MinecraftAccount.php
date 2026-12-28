@@ -192,7 +192,7 @@ class MinecraftAccount extends Model
     {
         $rank = strtolower(trim($this->rank ?? ''));
         $upperRanks = [
-            'ancestor', 'architect', 'overseer', 'warden', 'herald',
+            'ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald',
             'owner', 'founder', 'admin', 'headadmin', 'mod', 'moderator',
             'helper', 'staff', 'conclave', 'dev', 'developer'
         ];
@@ -230,7 +230,7 @@ class MinecraftAccount extends Model
     public function scopeLeaderboardEligible($query)
     {
         $upperRanks = [
-            'ancestor', 'architect', 'overseer', 'warden', 'herald',
+            'ancestor', 'architect', 'overseer', 'duke', 'warden', 'herald',
             'owner', 'founder', 'admin', 'headadmin', 'mod', 'moderator',
             'helper', 'staff', 'conclave', 'dev', 'developer'
         ];
